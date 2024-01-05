@@ -588,7 +588,9 @@
 									$_POST['dcuenta'] = array();
 									$_POST['ncuenta'] = array();
 									$_POST['rvalor'] = array();
-									$sqlr="SELECT * FROM pptorecibocajappto WHERE vigencia = '$vigusu' AND cuenta != '' AND idrecibo = '".$_POST['idcomp']."'";
+                                    $fechaPartes = explode('-', $_POST['fecha']);
+                                    $fecVigencia = $fechaPartes[0];
+									$sqlr="SELECT * FROM pptorecibocajappto WHERE vigencia = '$fecVigencia' AND cuenta != '' AND idrecibo = '".$_POST['idcomp']."'";
 									$resd = mysqli_query($linkbd,$sqlr);
 									$iter = 'saludo1a';
 									$iter2 = 'saludo2';
@@ -608,7 +610,7 @@
 											<td></td>
 										</tr>";
 										$var1 = $rowd[3];
-										$var1 = $var1;
+										//$var1 = $var1;
 										$cuentavar1 = $cuentavar1+$var1;
 										$_POST['varto'] = number_format($cuentavar1,2,".",",");
 										$aux = $iter;
