@@ -1,6 +1,6 @@
 <?php 
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	//session_start();
 	sesion();
 	$linkbd=conectar_v7();	
@@ -92,7 +92,7 @@ else
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
         <script type="text/javascript" src="css/programas.js"></script>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />

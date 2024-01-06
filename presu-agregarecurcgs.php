@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?> 
 <!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -14,7 +14,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SieS - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -56,11 +56,11 @@ function validar(formulario){document.form2.action="presu-agregarecurcgs.php";do
       <tr  >
 	  <td class="saludo1">Codigo:
         </td>
-        <td><input name="codigo" type="text" value="<?php echo $_POST[codigo]?>" maxlength="3" size="3" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+        <td><input name="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="3" size="3" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">Nombre:
         </td>
-        <td><input name="nombre" type="text" value="<?php echo $_POST[nombre]?>" size="80" onKeyUp="return tabular(event,this)"><input type="hidden" name="oculto" value="1">
+        <td><input name="nombre" type="text" value="<?php echo $_POST['nombre']?>" size="80" onKeyUp="return tabular(event,this)"><input type="hidden" name="oculto" value="1">
         </td>
        </tr>  
 	   <tr><td></td></tr>                  
@@ -68,19 +68,19 @@ function validar(formulario){document.form2.action="presu-agregarecurcgs.php";do
     </form>
   <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto])
+if($_POST['oculto'])
 {
-$linkbd=conectar_bd();
-if ($_POST[nombre]!="")
+$linkbd=conectar_v7();
+if ($_POST['nombre']!="")
  {
  $nr="1";
- $sqlr="INSERT INTO pptosidefrecursos (codigo,nombre,estado)VALUES ('$_POST[codigo]','".$_POST[nombre]."', 'S')";
+ $sqlr="INSERT INTO pptosidefrecursos (codigo,nombre,estado)VALUES ('$_POST[codigo]','".$_POST['nombre']."', 'S')";
  //echo "sqlr:".$sqlr;
-  if (!mysql_query($sqlr,$linkbd))
+  if (!mysqli_query($linkbd,$sqlr))
 	{
-	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);

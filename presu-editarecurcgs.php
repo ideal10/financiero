@@ -1,11 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -19,7 +17,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -91,8 +89,8 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
         <table>
@@ -110,16 +108,16 @@
         </div>
  <form name="form2" method="post" action="">
   <?php
-			$linkbd=conectar_bd();
-			if ($_GET[idrecurso]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idrecurso];</script>";}
+			$linkbd=conectar_v7();
+			if ($_GET['idrecurso']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idrecurso];</script>";}
 			$sqlr="select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from pptosidefrecursos ORDER BY CONVERT(codigo, SIGNED INTEGER)";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idrecurso]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idrecurso']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="select *from pptosidefrecursos where codigo='$_POST[codrec]'";
 					}
 					else{
@@ -129,30 +127,30 @@
 				else{
 					$sqlr="select * from  pptosidefrecursos ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[0];
 			}
 
-			if($_POST[oculto]!="2"){
+			if($_POST['oculto']!="2"){
 		   		$sqlr="select *from pptosidefrecursos where codigo='$_POST[codigo]'";
-		   		$resp = mysql_query($sqlr,$linkbd);
-		   		while($row =mysql_fetch_row($resp)){
-				 	$_POST[idrecurso]=$row[0];
-				 	$_POST[codigo]=$row[0];
-				 	$_POST[nombre]=$row[1];
-				 	$_POST[estado]=$row[2];
+		   		$resp = mysqli_query($linkbd,$sqlr);
+		   		while($row =mysqli_fetch_row($resp)){
+				 	$_POST['idrecurso']=$row[0];
+				 	$_POST['codigo']=$row[0];
+				 	$_POST['nombre']=$row[1];
+				 	$_POST['estado']=$row[2];
 				}
 			} 
 			//NEXT
 			$sqln="select *from pptosidefrecursos WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="select *from pptosidefrecursos WHERE codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
 			
 	 ?>
@@ -165,35 +163,35 @@
 	  <td class="saludo1" style='width:8%'>Codigo:</td>
         <td style='width:10%'>
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-        	<input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo]?>" style='width:40%'  onKeyUp="return tabular(event,this)">
+        	<input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo']?>" style='width:40%'  onKeyUp="return tabular(event,this)">
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
+						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
        	</td>
         <td class="saludo1" style='width:8%'>Nombre:</td>
-        <td style='width:40%'><input name="nombre" id="nombre" type="text" value="<?php echo $_POST[nombre]?>" style='width:95%' onKeyUp="return tabular(event,this)"><input type="hidden" name="oculto" id="oculto" value="1"><input type="hidden" name="idrecurso" value="<?php echo $_POST[idrecurso]?>"></td>
+        <td style='width:40%'><input name="nombre" id="nombre" type="text" value="<?php echo $_POST['nombre']?>" style='width:95%' onKeyUp="return tabular(event,this)"><input type="hidden" name="oculto" id="oculto" value="1"><input type="hidden" name="idrecurso" value="<?php echo $_POST['idrecurso']?>"></td>
        <td class="saludo1" style='width:8%'>Estado:</td>
-        <td><input name="estado"  type="text" value="<?php echo $_POST[estado]?>" maxlength="1" size="1" onKeyUp="return tabular(event,this)">
+        <td><input name="estado"  type="text" value="<?php echo $_POST['estado']?>" maxlength="1" size="1" onKeyUp="return tabular(event,this)">
         </td>
        </tr>                   
     </table>
     </form>
   <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto]==2)
+if($_POST['oculto']==2)
 {
-$linkbd=conectar_bd();
-if ($_POST[nombre]!="")
+$linkbd=conectar_v7();
+if ($_POST['nombre']!="")
  {
  $nr="1";
- $sqlr="update pptosidefrecursos set codigo='$_POST[codigo]',nombre='".utf8_decode($_POST[nombre])."',estado='$_POST[estado]' where codigo='$_POST[idrecurso]'";
+ $sqlr="update pptosidefrecursos set codigo='$_POST[codigo]',nombre='".utf8_decode($_POST['	'])."',estado='$_POST[estado]' where codigo='$_POST[idrecurso]'";
  //echo "sqlr:".$sqlr;
-  if (!mysql_query($sqlr,$linkbd))
+  if (!mysqli_query($linkbd,$sqlr))
 	{
-	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);

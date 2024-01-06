@@ -1524,7 +1524,7 @@
 			$sqlr="SELECT codproyecto FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]'";
 			//echo $sqlr;
 			$res=mysql_query($sqlr,$linkbd);
-			$rowc=mysql_fetch_row($res);
+			$rowc=mysqli_num_rows($res);
 			$codigo=$rowc[0];
 			$_POST[codigoproy]=$codigo;
 			$_POST[codigo]=$codigo;
