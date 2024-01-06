@@ -598,7 +598,7 @@
 																	if ($rowTarifas[3] > 0)
 																	{
 																		$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
-																		$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
+																		$totalContribucionConsumo = $totalUnitario * $porcentajeContribucionConsumo;
 																		$contribucion[] = $totalContribucionConsumo;
 																		$subsidio[] = 0;
 																	}
@@ -628,7 +628,7 @@
 																	if ($rowTarifas[3] > 0)
 																	{
 																		$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
-																		$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
+																		$totalContribucionConsumo = $totalUnitario * $porcentajeContribucionConsumo;
 																		$contribucion[] = $totalContribucionConsumo;
 																		$subsidio[] = 0;
 																	}
