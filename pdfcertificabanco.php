@@ -2,28 +2,28 @@
 //V 1000 12/12/16
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	session_start();
 	
-	$_POST[datoaux][0]=0;
-	$_POST[datoaux2][0]=0;
+	$_POST['datoaux'][0]=0;
+	$_POST['datoaux2'][0]=0;
 	
 	class MYPDF extends TCPDF 
 	{
 			
 		public function Header() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$con=0;
-			$_POST[contador]=0;
+			$_POST['contador']=0;
 			$sql="SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo='$codigo'";
-			$result=mysql_query($sql,$linkbd);
-			$rowc = mysql_fetch_row($result);
-			$_POST[contador]=$rowc[0]+1;
+			$result=mysqli_query($linkbd,$sql);
+			$rowc = mysqli_fetch_row($result);
+			$_POST['contador']=$rowc[0]+1;
 			
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			$resp=mysqli_query($linkbd,$sql);
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			$this->Image('imagenes/escudo.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -52,18 +52,18 @@
 			$this->Cell(37.8,30.7,'','L',0,'L');
 			$this->SetY(24);
 			$this->SetX(162.5);
-			$this->Cell(35,5," FECHA: ".$_POST[fecha],0,0,'L');
+			$this->Cell(35,5," FECHA: ".$_POST['fecha'],0,0,'L');
 			$this->SetY(29);
 			$this->SetX(162.5);
-			$this->Cell(35,5," VIGENCIA: ".$_POST[vigencia],0,0,'L');
+			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],0,0,'L');
 
 			}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -91,10 +91,10 @@ EOD;
 		}
 	}
 	function obtenerCodigoMeta($proyecto,$meta){
-		$linkbd=conectar_bd();
+		$linkbd=conectar_v7();
 		$sql="SELECT planproyectos_det.cod_meta FROM planproyectos_det WHERE planproyectos_det.codigo='$proyecto' AND planproyectos_det.valor='$meta' ";
-		$res=mysql_query($sql,$linkbd);
-		$fila=mysql_fetch_row($res);
+		$res=mysqli_query($linkbd,$sql);
+		$fila=mysqli_fetch_row($res);
 		return $fila[0];
 	}
 		
@@ -102,7 +102,7 @@ EOD;
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
-	$pdf->SetAuthor('G&CSAS');
+	$pdf->SetAuthor('IDEAL10');
 	$pdf->SetTitle('Certificados');
 	$pdf->SetSubject('Certificado de Disponibilidad');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
@@ -118,15 +118,15 @@ EOD;
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	//-----------------------------------------------------
 	$sql="SELECT UPPER(razonsocial) from configbasica";
-	$res=mysql_query($sql,$linkbd);
-	$config=mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sql);
+	$config=mysqli_fetch_row($res);
 	
 	$sql="SELECT tipo,descripcion FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codigot]' ";
-	$res=mysql_query($sql,$linkbd);
-	$fila=mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sql);
+	$fila=mysqli_fetch_row($res);
 	$tipo="EL PROYECTO DENOMINADO";
 	if($fila[0]=='proyecto'){
 		$tipo="EL PROYECTO DENOMINADO";
@@ -140,7 +140,7 @@ EOD;
 	$pdf->SetY(70);	
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
-	$pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper(utf8_encode($_POST[nombre])).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST[codigoproy].', de fecha '.$_POST[fecha].' cuyo objeto es " '.strtoupper(utf8_encode($fila[1])).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper(utf8_encode($_POST['nombre'])).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST['codigoproy'].', de fecha '.$_POST['fecha'].' cuyo objeto es " '.strtoupper(utf8_encode($fila[1])).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	//---
 	$pdf->ln(10);
 	$pdf->SetFont('times','',9);
@@ -148,64 +148,64 @@ EOD;
 	$pdf->SetY($posy+1);
 	$pdf->SetFillColor(255,255,255);
 	$sql="SELECT contrasolicitudproyecto.metascert FROM contrasolicitudproyecto WHERE contrasolicitudproyecto.codsolicitud='$_POST[codigot]'  ";
-	$res=mysql_query($sql,$linkbd);
-	$fila = mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sql);
+	$fila = mysqli_fetch_row($res);
 	$cont=0;
 	$arreglo=explode("-",$fila[0]);
 	$cantidad=count($arreglo);
 	for($i=0;$i<$cantidad;$i++){
-		$nummeta=obtenerCodigoMeta($_POST[codigoproy],$arreglo[$i]);
+		$nummeta=obtenerCodigoMeta($_POST['codigoproy'],$arreglo[$i]);
 		$sql1="SELECT valor,nombre_valor FROM planproyectos_det WHERE codigo='$_POST[codigoproy]' AND cod_meta='$nummeta'  ORDER BY LENGTH(valor),cod_meta ASC ";
-		$res1=mysql_query($sql1,$linkbd);
-		while($row1 = mysql_fetch_row($res1)){
-			$_POST[datoaux][$cont]=$row1[0];
-			$_POST[datoaux2][$cont]=$row1[1];
-			$tam=strlen($row1[0])+strlen(strtoupper(utf8_decode($row1[1])))+1;
+		$res1=mysqli_query($linkbd,$sql1);
+		while($row1 = mysqli_fetch_row($res1)){
+			$_POST['datoaux'][$cont]=$row1[0];
+			$_POST['datoaux2'][$cont]=$row1[1];
+			$tam=strlen($row1[0])+strlen(strtoupper($row1[1]))+1;
 			$pdf->Cell(50.1);
-			$pdf->MultiCell(140,4.4,' '.$row1[0].' '.strtoupper(utf8_encode($row1[1])),1,1,'L');
+			$pdf->MultiCell(140,4.4,' '.$row1[0].' '.strtoupper($row1[1]),1,1,'L');
 			$cont++;
 		}$cont=0;
 	}
 	$sql="SELECT valor FROM planproyectos WHERE codigo='$_POST[codigoproy]' ";
-	$res=mysql_query($sql,$linkbd);
-	$fila=mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sql);
+	$fila=mysqli_fetch_row($res);
 	$pdf->Cell(50.1);
 	$pdf->Cell(140,5.5,' $'.number_format($fila[0],2,',','.'),1,1,'L');
 	$pdf->Cell(50.1);
 	$sql="SELECT val_actividad, apor_convenio, apor_municipio FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codigot]' ";
-	$res=mysql_query($sql,$linkbd);
-	$row = mysql_fetch_row($res);
-	$_POST[valacti]=$row[0];
-	$_POST[aporconv]=$row[1];
-	$_POST[apormuni]=$row[2];
-	$pdf->Cell(140,5.5,' '.$_POST[valacti],1,1,'L');
+	$res=mysqli_query($linkbd,$sql);
+	$row = mysqli_fetch_row($res);
+	$_POST['valacti']=$row[0];
+	$_POST['aporconv']=$row[1];
+	$_POST['apormuni']=$row[2];
+	$pdf->Cell(140,5.5,' '.$_POST['valacti'],1,1,'L');
 	$pdf->Cell(50.1);
-	$pdf->Cell(140,5.5,' '.$_POST[aporconv],1,1,'L');
+	$pdf->Cell(140,5.5,' '.$_POST['aporconv'],1,1,'L');
 	$pdf->Cell(50.1);
-	$pdf->Cell(140,5.5,' '.$_POST[apormuni],1,1,'L');
+	$pdf->Cell(140,5.5,' '.$_POST['apormuni'],1,1,'L');
 	$posicionfinal=$pdf->GetY();
 	$pdf->SetPage(1);
 	$pdf->SetY($posy+1);
 	$pdf->SetFont('times','',9);
 	$pdf->SetFillColor(255,255,255);
 	$sql="SELECT contrasolicitudproyecto.metascert FROM contrasolicitudproyecto WHERE contrasolicitudproyecto.codsolicitud='$_POST[codigot]'  ";
-	$res=mysql_query($sql,$linkbd);
-	$fila = mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sql);
+	$fila = mysqli_fetch_row($res);
 	$cantidad=count(explode("-",$fila[0]));
 	$numax=$cantidad;
 	for($x=0;$x<$numax; $x++){
 		$sqln="SELECT nombre, orden FROM plannivelespd WHERE estado='S' ORDER BY orden";
-		$resn=mysql_query($sqln,$linkbd);
+		$resn=mysqli_query($linkbd,$sqln);
 		$n=0; $j=0;
 		$pdf->Cell(0.1);
-		while($wres=mysql_fetch_array($resn))
+		while($wres=mysqli_fetch_array($resn))
 			{
 				if (strcmp($wres[0],'INDICADORES')!=0)
 				{
 					$pdf->SetFillColor(235,235,235);
 					if(!empty($_POST["matmetas$x"][$cont]) || !empty($_POST["matmetas1$x"][$cont]))
 					{
-						$tamano=strlen($_POST[datoaux][$cont])+strlen(strtoupper(utf8_decode($_POST[datoaux2][$cont])))+1;
+						$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(utf8_decode($_POST['datoaux2'][$cont])))+1;
 						$modulo=$tamano%80;
 						if($modulo==$tamano)
 						{
@@ -247,7 +247,7 @@ EOD;
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
 	$hoy=getdate();
-	$pdf->MultiCell(190,8,'La presente certificación se expide a los '.$hoy[mday].' dias del mes de Agosto de '.$hoy[year].' en el despacho de la Secretaría de Planeación e infraestructura en cumplimiento de los procesos y procedimientos establecidos por el Banco de Programas y Proyectos de Inversión Municipal.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->MultiCell(190,8,'La presente certificación se expide a los '.$hoy['mday'].' dias del mes de Agosto de '.$hoy['year'].' en el despacho de la Secretaría de Planeación e infraestructura en cumplimiento de los procesos y procedimientos establecidos por el Banco de Programas y Proyectos de Inversión Municipal.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 			//Termina cuerpo
 	$pdf->SetFont('helvetica','I',9);
 	$pdf->ln(15);
@@ -257,7 +257,7 @@ EOD;
 	$pdf->Cell(190,6,''.utf8_encode("FUNCIONARIO AUTORIZANTE"),0,1,'C',false,0,0,false,'T','C');
 	$pdf->SetFont('helvetica','',7);
 	$pdf->ln(15);
-	$pdf->Cell(80,5,'Elaboro: '.strtoupper($_SESSION[usuario]),'',0,'L');
+	$pdf->Cell(80,5,'Elaboro: '.strtoupper($_SESSION['usuario']),'',0,'L');
 	//$this->Cell(40,5,'Total: ',1,0,'C',false,0,0,false,'T','C');
 	
 	

@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contratacion</title>
+		<title>:: IDEAL 10 - Contratacion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -559,7 +559,7 @@
                             </tr>
 							<tr>
                                 <td class="saludo1" style="width:13%">Fecha:</td>
-                                <td width="13%"><input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fecha');" class="icobut"/></td>
+                                <td width="13%"><input name="fecha" type="text" onChange= "" id="fecha" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fecha');" class="icobut"/></td>
 								<td class="saludo1" style="width:13%"><?php if($_POST['tipo']==1){ echo "Solicitud:"; }else{ echo "Codigo UNSPSC"; }?></td>
 								<td style="width:30%">
 								<?php if($_POST['tipo']==1){ ?>
@@ -594,7 +594,7 @@
 									<input type='hidden' name='cnat' id='cnat' value='<?php echo $_POST['cnat'];?>' />
 								<?php } ?>
 								</td>
-								<td rowspan="6" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;"></td>
+								<td rowspan="6" colspan="2" style="background:url(imagenes/FONDO-1.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;"></td>
 								<td style="width:5%" ></td>
 								</tr>
 								<tr>
@@ -794,9 +794,9 @@
 					$planes=substr($planes,0,-1);
 					if(isset($aceptar)){
 						if($_POST['tipo']==1){
-							$sql="UPDATE contrasolicitudpaa SET estado='CE',observaciones='$_POST[observacion]',codigosaprob='$codigos',codplan='$planes',fecha_certi='$fechaf',valtotalcerti='$totalcerti'  WHERE codsolicitud=$solicitud";
+							$sql="UPDATE contrasolicitudpaa SET estado='CE',observaciones='$_POST[observacion]',codigosaprob='$codigos',codplan='$planes',fecha_certi='$fechaf',valtotalcerti='$totalcerti'  WHERE codsolicitud='$solicitud'";
 							mysqli_query($linkbd,$sql);
-							$sql="UPDATE contrasoladquisiciones SET codplan='$planes',objeto='$_POST[nomobjeto]',codproductos='$totprod',numproductos='$totnum',valunitariop='$totval' WHERE codsolicitud=$solicitud";
+							$sql="UPDATE contrasoladquisiciones SET codplan='$planes',objeto='$_POST[nomobjeto]',codproductos='$totprod',numproductos='$totnum',valunitariop='$totval' WHERE codsolicitud='$solicitud'";
 							mysqli_query($linkbd,$sql);
 						}else{						
 							$sql="INSERT INTO contrasolicitudpaa(codigo,codsolicitud,fecha,estado,vigencia,descripcion,observaciones,codigosaprob,codplan,fecha_certi,valtotalsol,valtotalcerti,valoresunit,cantidadunit,codigossol) VALUES ('$solicitud','0','$fechaf','CE','$vigusu','$_POST[nadquisicion]','$_POST[observacion]','$codigos','$planes','$fechaf','$vtotal','$totalcerti','$valores','$cantidad','$_POST[codigos]')";
@@ -804,7 +804,7 @@
 						}
 					}else if(isset($rechazar)){
 						if($_POST['tipo']==1){
-							$sql="UPDATE contrasolicitudpaa SET estado='CO',observaciones='$_POST[observacion]',codigosaprob='$codigos',codplan='$planes',fecha_certi='$fechaf',valtotalcerti='0'  WHERE codsolicitud=$solicitud";
+							$sql="UPDATE contrasolicitudpaa SET estado='CO',observaciones='$_POST[observacion]',codigosaprob='$codigos',codplan='$planes',fecha_certi='$fechaf',valtotalcerti='0'  WHERE codsolicitud='$solicitud'";
 							mysqli_query($linkbd,$sql);
 						}else{
 							$sql="INSERT INTO contrasolicitudpaa(codigo,codsolicitud,fecha,estado,vigencia,descripcion,observaciones,codigosaprob,codplan,fecha_certi,valtotalsol,valtotalcerti,valoresunit,cantidadunit,codigossol) VALUES ('$solicitud','0','$fechaf','CO','$vigusu','$_POST[nadquisicion]','$_POST[observacion]','$codigos','$planes','$fechaf','$vtotal','0','$valores','$cantidad','$_POST[codigos]')";

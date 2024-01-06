@@ -1,12 +1,10 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-error_reporting(0);
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 require "validaciones.inc";
-require"conversor.php";
+require "conversor.php";
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -610,101 +608,101 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
  		<form name="form2" method="post" enctype="multipart/form-data" >
 		<?php
 		
-    		$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
-  			$linkbd=conectar_bd();
+    		$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
+  			$linkbd=conectar_v7();
 			
-			if($_POST[oculto]=="" || $_POST[bcproyectos]=="1")
+			if($_POST['oculto']=="" || $_POST['bcproyectos']=="1")
 			{
-				$_POST[fecha]=date("d/m/Y");
-				unset($_POST[nomarchivos]);
-				unset($_POST[rutarchivos]);
-				unset($_POST[tamarchivos]);
-				unset($_POST[patharchivos]);
-				if($_POST[tipo]==1){
+				$_POST['fecha']=date("d/m/Y");
+				unset($_POST['nomarchivos']);
+				unset($_POST['rutarchivos']);
+				unset($_POST['tamarchivos']);
+				unset($_POST['patharchivos']);
+				if($_POST['tipo']==1){
 					$sql="SELECT codproyecto FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
-					$res=mysql_query($sql,$linkbd);
-					$row = mysql_fetch_row($res);
-					$_POST[codproyecto]=$row[0];
-					$codigo=$_POST[codproyecto];
+					$res=mysqli_query($linkbd,$sql);
+					$row = mysqli_fetch_row($res);
+					$_POST['codproyecto']=$row[0];
+					$codigo=$_POST['codproyecto'];
 				}else{
-					$codigo=$_POST[codproyecto];
+					$codigo=$_POST['codproyecto'];
 				}
 				$sql="SELECT * FROM planproyectos WHERE codigo='$codigo' ";
-				$result=mysql_query($sql,$linkbd);
-				$row = mysql_fetch_row($result);
-				$_POST[nproyecto]=$row[3];
-				$_POST[nomarchadj]=basename($row[4]);
-				$_POST[nomarch]=basename($row[4]);
-				$_POST[valorproyecto]=$row[6];
-				$_POST[valorproyectosinformato] = $row[6];
-				$_POST[descripcion]=$row[7];
-				$_POST[contador]=0;
-				$_POST[vigencia]=$vigusu;
+				$result=mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($result);
+				$_POST['nproyecto']=$row[3];
+				$_POST['nomarchadj']=basename($row[4]);
+				$_POST['nomarch']=basename($row[4]);
+				$_POST['valorproyecto']=$row[6];
+				$_POST['valorproyectosinformato'] = $row[6];
+				$_POST['descripcion']=$row[7];
+				$_POST['contador']=0;
+				$_POST['vigencia']=$vigusu;
 	
-				$_POST[onoffswitch]=1;	
-				$_POST[tabgroup1]=1;
+				$_POST['onoffswitch']=1;	
+				$_POST['tabgroup1']=1;
 				
 				$sql="SELECT MAX(contrasolicitudproyecto_det.cod_meta) FROM contrasolicitudproyecto_det,contrasolicitudproyecto WHERE contrasolicitudproyecto_det.codigosol=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[solproyecod] ";
-				$result=mysql_query($sql,$linkbd);
-				$rowc = mysql_fetch_row($result);
+				$result=mysqli_query($linkbd,$sql);
+				$rowc = mysqli_fetch_row($result);
 				if(is_null($rowc[0])){
-					$_POST[contadorsol]=0;
+					$_POST['contadorsol']=0;
 				}else{
-					$_POST[contadorsol]=$rowc[0]+1;
+					$_POST['contadorsol']=$rowc[0]+1;
 				}
 			
 				$sql="SELECT contrasolicitudpaa.valtotalsol FROM contrasolicitudpaa,contrasolicitudproyecto WHERE contrasolicitudpaa.codsolicitud=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[solproyecod] ";
-				$res=mysql_query($sql,$linkbd);
-				$row = mysql_fetch_row($res);
-				$_POST[valactiu]=$row[0];
-				$_POST[valacti]=$row[0];
+				$res=mysqli_query($linkbd,$sqk);
+				$row = mysqli_fetch_row($res);
+				$_POST['valactiu']=$row[0];
+				$_POST['valacti']=$row[0];
 				$sql="SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo='$codigo' ";
-				$result=mysql_query($sql,$linkbd);
-				$rowc = mysql_fetch_row($result);
+				$result=mysqli_query($linkbd,$sql);
+				$rowc = mysqli_fetch_row($result);
 				if(!empty($codigo)){
-					$_POST[contador]=$rowc[0]+1;
+					$_POST['contador']=$rowc[0]+1;
 				}
 				
 	
-				for($j=0;$j<$_POST[contador]; $j++){
+				for($j=0;$_POST['contador'] != null && $j<$_POST['contador']; $j++){
 					unset($_POST["matmetas$j"]);
 					unset($_POST["matmetasnom$j"]);
                  }
 
 				//----
 				$sql="SELECT valor,nombre_valor,cod_meta FROM planproyectos_det WHERE codigo='$codigo' ORDER BY LENGTH(valor),cod_meta ASC";
-					$result=mysql_query($sql,$linkbd);
-					while($row = mysql_fetch_row($result)){
+					$result=mysqli_query($linkbd,$sql);
+					while($row = mysqli_fetch_row($result)){
 						$j=$row[2];
 						$_POST["matmetas$j"][]=$row[0];
 						$_POST["matmetasnom$j"][]=$row[1];
 					}
 					
 				$sql="SELECT contrasolicitudproyecto_det.valor,contrasolicitudproyecto_det.nombre_valor,contrasolicitudproyecto_det.cod_meta FROM contrasolicitudproyecto_det,contrasolicitudproyecto WHERE contrasolicitudproyecto_det.codigosol=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[solproyecod] ORDER BY LENGTH(contrasolicitudproyecto_det.valor),contrasolicitudproyecto_det.cod_meta ASC";
-					$result=mysql_query($sql,$linkbd);
-					while($row = mysql_fetch_row($result)){
+					$result=mysqli_query($linkbd,$sql);
+					while($row = mysqli_fetch_row($result)){
 						//AQUI VAN LAS METAS SOLICITADAS
 					}
                  //-----
                 $sql="SELECT * FROM planproyectos_adj WHERE codigo='$codigo' ";
-               	$result=mysql_query($sql,$linkbd);
-               	while($row = mysql_fetch_row($result)){
-               		$_POST[nomarchivos][]=$row[2];
-                    $_POST[rutarchivos][]=basename($row[4]);
-                    $_POST[tamarchivos][]=filesize($row[4]);
-                    $_POST[patharchivos][]=basename($row[4]);
+               	$result=mysqli_query($linkbd,$sql);
+               	while($row = mysqli_fetch_row($result)){
+               		$_POST['nomarchivos'][]=$row[2];
+                    $_POST['rutarchivos'][]=basename($row[4]);
+                    $_POST['tamarchivos'][]=filesize($row[4]);
+                    $_POST['patharchivos'][]=basename($row[4]);
                	}
-            $_POST[bcproyectos]="";
+            $_POST['bcproyectos']="";
                	
 			}
-			if($_POST[oculto]==""){
-				$_POST[contadorcert]=0;
-				$_POST[aporconv]=0;
-				$_POST[aporconvu]=0;
-				$_POST[apormuni]=0;
-				$_POST[apormuniu]=0;
+			if($_POST['oculto']==""){
+				$_POST['contadorcert']=0;
+				$_POST['aporconv']=0;
+				$_POST['aporconvu']=0;
+				$_POST['apormuni']=0;
+				$_POST['apormuniu']=0;
 			}
-			switch($_POST[tabgroup1])
+			switch($_POST['tabgroup1'])
 			{
 				case 1:
 					$check1='checked';break;
@@ -720,8 +718,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		function existeSolicitudMeta($proyecto,$meta){
 			global $linkbd;
 			$sql="SELECT 1 FROM contrasolicitudproyecto,contrasolicitudproyecto_det where contrasolicitudproyecto.codigo='$proyecto' AND  contrasolicitudproyecto_det.valor='$meta' AND contrasolicitudproyecto.codsolicitud=contrasolicitudproyecto_det.codigosol";
-			$res=mysql_query($sql,$linkbd);
-			$num=mysql_num_rows($res);
+			$res=mysqli_query($linkbd,$sql);
+			$num=mysqli_num_rows($res);
 			return $num;
 		}
 		?>
@@ -734,8 +732,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						<tr>
 							<td class="titulos" style="width:100%;">.: Tipo
 								<select name="tipo" id="tipo" onKeyUp="return tabular(event,this)" onChange="cargarproyecto()" style="width:20%;" >
-									<option value='1' <?php if($_POST[tipo]==1){ echo SELECTED; }?>>Solicitud de Compra</option>
-									<option value='2' <?php if($_POST[tipo]==2){ echo SELECTED; }?>>Manual</option>
+									<option value='1' <?php if($_POST['tipo']==1){ echo 'SELECTED'; }?>>Solicitud de Compra</option>
+									<option value='2' <?php if($_POST['tipo']==2){ echo 'SELECTED'; }?>>Manual</option>
 								</select>
 							</td>
 							<td style="width:80%;">
@@ -750,20 +748,20 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							<tr>
 							
                                 <td class="saludo1" style="width:5%">Fecha:</td>
-                                <td width="6%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
+                                <td width="6%"><input name="fecha" onChange = "" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
 								<td class="saludo1" style="width:5%">Solicitud:</td>
                                 <td colspan="4" width="50%">
-									<select name="solproyecod" id="solproyecod" onChange="cargarproyecto(this)" style="width: 90%" <?php if($_POST[tipo]==2){?> disabled <?php }else{}?>>
+									<select name="solproyecod" id="solproyecod" onChange="cargarproyecto(this)" style="width: 90%" <?php if($_POST['tipo']==2){?> disabled <?php }else{}?>>
 										<option value='' >Seleccione...</option>
 										<?php
 										$sql="SELECT csp.codigo,csp.codsolicitud,csp.codproyecto,csp.descripcion from contrasolicitudproyecto csp,contrasoladquisiciones cs WHERE csp.estado='A' AND csp.vigencia='$vigusu' AND csp.codsolicitud=cs.codsolicitud";
-										$res=mysql_query($sql,$linkbd);
-										while($row = mysql_fetch_row($res)){
+										$res=mysqli_query($linkbd,$sql);
+										while($row = mysqli_fetch_row($res)){
 											
-											if($_POST[solproyecod]==$row[0]){
+											if($_POST['solproyecod']==$row[0]){
 												echo "<option value='$row[0]' SELECTED>$row[1] - ".substr($row[3],0,90)."...</option>";
-												$_POST[codigo]=$row[2];
-												$_POST[codsol]=$row[1];
+												$_POST['codigo']=$row[2];
+												$_POST['codsol']=$row[1];
 											}else{
 												echo "<option value='$row[0]' >$row[1] - ".substr($row[3],0,90)."...</option>";
 											}
@@ -773,66 +771,66 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										?>
 									</select>
 
-									<span style="text-decoration: underline; cursor:pointer"><b><a <?php if(!empty($_POST[codsol])){echo "href='informacion/proyectos/temp/solicitudbanco$_POST[codsol].pdf' target='_blank' ";}  ?> >VER</a></b></span>
+									<span style="text-decoration: underline; cursor:pointer"><b><a <?php if(!empty($_POST['codsol'])){echo "href='informacion/proyectos/temp/solicitudbanco$_POST[codsol].pdf' target='_blank' ";}  ?> >VER</a></b></span>
 								</td>
 								<td rowspan="2" width="10%" style="border: 1px dashed gray">
 									<div style="display:inline-block;"><label style="background-color: white !important">Liberar:</label></div>
-									<div class="c1" style="display:inline-block"><input type="checkbox" id="finaliza" name="finaliza"  onChange="validafinalizar(this)" <?php if(isset($_POST['finaliza'])){echo "checked";} ?> value="<?php echo $_POST[finaliza]?>"/><label for="finaliza" id="t1" ></label></div>
+									<div class="c1" style="display:inline-block"><input type="checkbox" id="finaliza" name="finaliza"  onChange="validafinalizar(this)" <?php if(isset($_POST['finaliza'])){echo "checked";} ?> value="<?php echo $_POST['finaliza']?>"/><label for="finaliza" id="t1" ></label></div>
 								</td>
                                 
                             </tr>
 							<tr>
                                 <td class="saludo1" style="width:5%">Valor Solicitado:</td>
                                 <td style="width:6%">
-								<input type="hidden" name="valactiu" id="valactiu" value="<?php echo $_POST[valactiu]; ?>"/>
-								<input type="text" name="valacti" id="valacti" value="<?php echo $_POST[valacti]; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('valactiu','valacti');" readonly/>
+								<input type="hidden" name="valactiu" id="valactiu" value="<?php echo $_POST['valactiu']; ?>"/>
+								<input type="text" name="valacti" id="valacti" value="<?php echo $_POST['valacti']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('valactiu','valacti');" readonly/>
 								
 								</td>
 								<td class="saludo1" style="width:5%">Aporte Convenio:</td>
                                 <td style="width:10%">
-								<input type="hidden" name="aporconvu" id="aporconvu" value="<?php if(!isset($_POST[aporconvu])) {$_POST[aporconvu] = 0;} echo $_POST[aporconvu]; ?>"/>
-								<input type="text" name="aporconv" id="aporconv" value="<?php echo $_POST[aporconv]; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('aporconvu','aporconv');" <?php if($_POST[bloqueartodo]=="1" && isset($_POST[bloqueartodo])) echo "readonly"; else echo ""; ?>/>
+								<input type="hidden" name="aporconvu" id="aporconvu" value="<?php if(!isset($_POST['aporconvu'])) {$_POST['aporconvu'] = 0;} echo $_POST['aporconvu']; ?>"/>
+								<input type="text" name="aporconv" id="aporconv" value="<?php echo $_POST['aporconv']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('aporconvu','aporconv');" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?>/>
 								</td>
 								<td class="saludo1" style="width:5%">Aporte Municipio:</td>
                                 <td style="width:10%">
-								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if(!isset($_POST[apormuniu])) {$_POST[apormuniu] = 0;} echo $_POST[apormuniu]; ?>"/>
-								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST[apormuni]; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');" <?php if($_POST[bloqueartodo]=="1" && isset($_POST[bloqueartodo])) echo "readonly"; else echo ""; ?>/>
+								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if(!isset($_POST['apormuniu'])) {$_POST['apormuniu'] = 0;} echo $_POST['apormuniu']; ?>"/>
+								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?>/>
 								</td>
                                 
                             </tr>
 							<tr>
 								<td class="saludo1" style="width:5%">Observaciones:</td>
-								<td colspan="6"><input name="observa" type="text" id="observa"  value="<?php echo $_POST[observa]; ?>" style="width: 100%;text-align:left;height: 40px" <?php if($_POST[bloqueartodo]=="1" && isset($_POST[bloqueartodo])) echo "readonly"; else echo ""; ?>></td>
+								<td colspan="6"><input name="observa" type="text" id="observa"  value="<?php echo $_POST['observa']; ?>" style="width: 100%;text-align:left;height: 40px" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?>></td>
 							</tr>
 					</table>
 					<table class="inicio" >
 						<tr>
 							<td class="titulos" colspan="10" >Asignacion de Proyecto</td>
 						</tr>
-						<?php if($_POST[tipo]==2){?>
+						<?php if($_POST['tipo']==2){?>
 						<tr>
 							<td class="saludo1" style="width:7%">Codigo: </td>
-							<input type="hidden" name="conproyec" id="conproyec" value="<?php echo $_POST[conproyec]; ?>"/>
+							<input type="hidden" name="conproyec" id="conproyec" value="<?php echo $_POST['conproyec']; ?>"/>
 							<td style="width:20%">
-								<input type="text" name="codproyecto" id="codproyecto" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="document.form2.submit()" value="<?php echo $_POST[codproyecto]?>" onClick="document.getElementById('codproyecto').focus();document.getElementById('codproyecto').select();" style="width:85%" >
+								<input type="text" name="codproyecto" id="codproyecto" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="document.form2.submit()" value="<?php echo $_POST['codproyecto']?>" onClick="document.getElementById('codproyecto').focus();document.getElementById('codproyecto').select();" style="width:85%" >
 								<a href="#" onClick="despliegamodal2('visible','7');"><img src='imagenes/find02.png' style='width:20px;cursor:pointer;'/></a>
 							</td>
 							<td class="saludo1" style="width:7%">Vigencia:</td>
-							<td style="width:7%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]?>" style="width:98%" ></td>
+							<td style="width:7%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" style="width:98%" ></td>
 							<td class="saludo1" style="width:8%">Archivo Adjunto:</td>
-							<td style="width:42.5%" colspan="4"><input type="text" name="nomarchadj" id="nomarchadj"  style="width:95%;text-align: right;" value="<?php echo $_POST[nomarchadj]?>" readonly><img <?php if(!empty($_POST[nomarchadj])){echo "src='imagenes/descargar.png' onClick='redireccion()' ";  }else{echo "src='imagenes/descargard.png' ";}; ?> title="Descargar" style="cursor:pointer !important"/></td>
+							<td style="width:42.5%" colspan="4"><input type="text" name="nomarchadj" id="nomarchadj"  style="width:95%;text-align: right;" value="<?php echo $_POST['nomarchadj']?>" readonly><img <?php if(!empty($_POST['nomarchadj'])){echo "src='imagenes/descargar.png' onClick='redireccion()' ";  }else{echo "src='imagenes/descargard.png' ";}; ?> title="Descargar" style="cursor:pointer !important"/></td>
 							<td rowspan="3" width="10%" style="background-image: url('imagenes/proyecto.png'); background-repeat: no-repeat; background-position:center center;background-size: 75px 75px">
 							</td>
 						</tr>
 						<?php }else{?>
 						<tr>
 							<td class="saludo1" style="width:7%">Codigo: </td>
-							<input type="hidden" name="conproyec" id="conproyec" value="<?php echo $_POST[conproyec]; ?>"/>
-							<td style="width:20%"><input type="text" name="codproyecto" id="codproyecto" readonly value="<?php echo $_POST[codproyecto]?>" style="width:92%" onKeyUp="return tabular(event,this)" onBlur="buscaproyectos()" onClick="document.getElementById('codproyecto').focus(); document.getElementById('codproyecto').select();" ><a href='#'></a></td>
+							<input type="hidden" name="conproyec" id="conproyec" value="<?php echo $_POST['conproyec']; ?>"/>
+							<td style="width:20%"><input type="text" name="codproyecto" id="codproyecto" readonly value="<?php echo $_POST['codproyecto']?>" style="width:92%" onKeyUp="return tabular(event,this)" onBlur="buscaproyectos()" onClick="document.getElementById('codproyecto').focus(); document.getElementById('codproyecto').select();" ><a href='#'></a></td>
 							<td class="saludo1" style="width:7%">Vigencia:</td>
-							<td style="width:7%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]?>" style="width:98%" readonly></td>
+							<td style="width:7%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" style="width:98%" readonly></td>
 							<td class="saludo1" style="width:8%">Archivo Adjunto:</td>
-							<td style="width:42.5%" colspan="4"><input type="text" name="nomarchadj" id="nomarchadj"  style="width:95%;text-align: right;" value="<?php echo $_POST[nomarchadj]?>" readonly><img <?php if(!empty($_POST[nomarchadj])){echo "src='imagenes/descargar.png' onClick='redireccion()' ";  }else{echo "src='imagenes/descargard.png' ";}; ?> title="Descargar" style="cursor:pointer !important"/></td>
+							<td style="width:42.5%" colspan="4"><input type="text" name="nomarchadj" id="nomarchadj"  style="width:95%;text-align: right;" value="<?php echo $_POST['nomarchadj']?>" readonly><img <?php if(!empty($_POST['nomarchadj'])){echo "src='imagenes/descargar.png' onClick='redireccion()' ";  }else{echo "src='imagenes/descargard.png' ";}; ?> title="Descargar" style="cursor:pointer !important"/></td>
 							<td rowspan="3" width="10%" style="background-image: url('imagenes/proyecto.png'); background-repeat: no-repeat; background-position:center center;background-size: 75px 75px">
 							</td>
 						</tr>
@@ -840,21 +838,21 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						<tr>
 							<td class="saludo1">Nombre:</td>
 							<td colspan="3">
-								<input type="text" name="nproyecto" id="nproyecto" value="<?php echo $_POST[nproyecto]?>" style="width:100%;text-transform: uppercase;" readonly> 
+								<input type="text" name="nproyecto" id="nproyecto" value="<?php echo $_POST['nproyecto']?>" style="width:100%;text-transform: uppercase;" readonly> 
 							</td>
 							<td class="saludo1">Valor del proyecto:</td>
 							<td>
 								<script>jQuery(function($){ $('#valorproyecto').autoNumeric('init');});</script>
-								<input type="hidden" name="valorp" id="valorp" value="<?php echo $_POST[valorp]?>"   />
-								<input type="hidden" name="valorproyectosinformato" id="valorproyectosinformato" value="<?php echo $_POST[valorproyectosinformato]?>"   />
-								<input type="text" id="valorproyecto" name="valorproyecto"  value="<?php echo $_POST[valorproyecto]?>" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valorp','valorproyecto');return tabular(event,this);" onBlur="validarcdp();" style="width:100%; text-align:right;" autocomplete="off" readonly>
-								<input type="hidden" name="saldo" id="saldo" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]?>" >
+								<input type="hidden" name="valorp" id="valorp" value="<?php echo $_POST['valorp']?>"   />
+								<input type="hidden" name="valorproyectosinformato" id="valorproyectosinformato" value="<?php echo $_POST['valorproyectosinformato']?>"   />
+								<input type="text" id="valorproyecto" name="valorproyecto"  value="<?php echo $_POST['valorproyecto']?>" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valorp','valorproyecto');return tabular(event,this);" onBlur="validarcdp();" style="width:100%; text-align:right;" autocomplete="off" readonly>
+								<input type="hidden" name="saldo" id="saldo" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['saldo']?>" >
 							</td>
 						</tr>
 						<tr>
 							<td class="saludo1">Descripci&oacute;n:</td>
 							<td colspan="5">
-								<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]?>" style="width:100%;text-transform: uppercase;" readonly> 
+								<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']?>" style="width:100%;text-transform: uppercase;" readonly> 
 							</td>
 						</tr>
 						<tr><td colspan="4"></td><td colspan="4" rowspan="2" valign="middle"></td></tr>
@@ -865,21 +863,21 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                         	 $conta=0;
 							 $suma=0;
                         	 $sqln="SELECT nombre, orden FROM plannivelespd WHERE estado='S' AND nombre!='INDICADORES' ORDER BY orden";
-                          	 $resn=mysql_query($sqln,$linkbd); // conexion
-							 $suma=mysql_num_rows($resn)+2; // variable creada guarda 
-							 $_POST[niveles]=$suma-2;
+                          	 $resn=mysqli_query($linkbd,$sqln); // conexion
+							 $suma=mysqli_num_rows($resn)+2; // variable creada guarda 
+							 $_POST['niveles']=$suma-2;
 							 echo"
 							 
                                 <div class='subpantalla' style='height:50%; width:99.5%; margin-top:0px; overflow-x:hidden'>
                                         <table class='inicio' width='99%'>
                                             <tr>
-                                                <td class='titulos' colspan='".($_POST[niveles]+1)."'>Detalle Metas</td>
+                                                <td class='titulos' colspan='".($_POST['niveles']+1)."'>Detalle Metas</td>
                                             </tr>
                                             <tr>";
                                 
                                 $n=0; $j=0;
 								echo "<td class='titulos2'><input type='checkbox' name='todosb' id='todosb' style= 'height:10px !important' onChange='aprobartodobanco(this)' $todos/>APROBAR</td>";
-                                while($wres=mysql_fetch_array($resn))
+                                while($wres=mysqli_fetch_array($resn))
                                 {
                                     if (strcmp($wres[0],'INDICADORES')!=0)
                                     {
@@ -893,9 +891,9 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                               		  echo "</tr>";
                                 $itern='saludo1a';
                                 $iter2n='saludo2';
-								for($x=0;$x<$_POST[contador]; $x++){
+								for($x=0;$x<$_POST['contador']; $x++){
 								
-									if(existeSolicitudMeta($_POST[solproyecod],$_POST["matmetas$x"][$conta-1])>0 ){
+									if(existeSolicitudMeta($_POST['solproyecod'],$_POST["matmetas$x"][$conta-1])>0 ){
 									
 										$estilo="style='background-color: yellow !important' ";
 										$disabled="";
@@ -906,7 +904,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 									
 									echo "<tr class='$itern' $estilo>";
 									
-									if(isset($_POST[aceptab][$x]) ||  $_POST[bloqueartodo]=="1"){
+									if(isset($_POST['aceptab'][$x]) ||  $_POST['bloqueartodo']=="1"){
 										$check="CHECKED";
 									}else{
 										$check="";
@@ -950,7 +948,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                             </tr>
                             <tr>
                                 <td class="saludo1" style="width:8%">Archivo Principal:</td>
-                                <td style="width:25%" ><input type="text" name="nomarch" id="nomarch"  style="width:100%;" value="<?php echo $_POST[nomarch]?>" readonly> </td>
+                                <td style="width:25%" ><input type="text" name="nomarch" id="nomarch"  style="width:100%;" value="<?php echo $_POST['nomarch']?>" readonly> </td>
                                     <td style="width:3%">
                                     	
                                     </td>
@@ -975,29 +973,29 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                                                 <td class='titulos2'></td>
                                          
                                             </tr>";
-                                if ($_POST[eliminarc]!='')
+                                if ($_POST['eliminarc']!='')
                                 { 
-                                    $posi=$_POST[eliminarc];
-                                    unset($_POST[nomarchivos][$posi]);
-                                    unset($_POST[rutarchivos][$posi]);
-                                    unset($_POST[tamarchivos][$posi]);
-                                    unset($_POST[patharchivos][$posi]);	 		 
-                                    $_POST[nomarchivos]= array_values($_POST[nomarchivos]); 
-                                    $_POST[rutarchivos]= array_values($_POST[rutarchivos]); 
-                                    $_POST[tamarchivos]= array_values($_POST[tamarchivos]); 
-                                    $_POST[patharchivos]= array_values($_POST[patharchivos]); 	
-                                    $_POST[eliminarc]='';	 		 		 		 
+                                    $posi=$_POST['eliminarc'];
+                                    unset($_POST['nomarchivos'][$posi]);
+                                    unset($_POST['rutarchivos'][$posi]);
+                                    unset($_POST['tamarchivos'][$posi]);
+                                    unset($_POST['patharchivos'][$posi]);	 		 
+                                    $_POST['nomarchivos']= array_values($_POST['nomarchivos']); 
+                                    $_POST['rutarchivos']= array_values($_POST['rutarchivos']); 
+                                    $_POST['tamarchivos']= array_values($_POST['tamarchivos']); 
+                                    $_POST['patharchivos']= array_values($_POST['patharchivos']); 	
+                                    $_POST['eliminarc']='';	 		 		 		 
                                 }	 
-                                if ($_POST[agregadet3]=='1')
+                                if ($_POST['agregadet3']=='1')
                                 {
-                                    $ch=esta_en_array($_POST[nomarchivos],$_POST[nomarchivo]);
+                                    $ch=esta_en_array($_POST['nomarchivos'],$_POST['nomarchivo']);
                                     if($ch!='1')
                                     {			 
-                                        $_POST[nomarchivos][]=$_POST[nomarchivo];
-                                        $_POST[rutarchivos][]=$_POST[rutarchivo];
-                                        $_POST[tamarchivos][]=$_POST[tamarchivo];
-                                        $_POST[patharchivos][]=$_POST[patharchivo];
-                                        $_POST[agregadet3]=0;
+                                        $_POST['nomarchivos'][]=$_POST['nomarchivo'];
+                                        $_POST['rutarchivos'][]=$_POST['rutarchivo'];
+                                        $_POST['tamarchivos'][]=$_POST['tamarchivo'];
+                                        $_POST['patharchivos'][]=$_POST['patharchivo'];
+                                        $_POST['agregadet3']=0;
                                         echo"
                                         <script>	
                                             document.form2.nomarchivo.value='';
@@ -1009,18 +1007,18 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                                 }
                                 $itern='saludo1a';
                                 $iter2n='saludo2';
-                                for ($x=0;$x<count($_POST[nomarchivos]);$x++)
+                                for ($x=0;$_POST['nomarchivos'] != null && $x<count($_POST['nomarchivos']);$x++)
                                 {
-                                	$rutaarchivo="informacion/proyectos/temp/".$_POST[patharchivos][$x];
+                                	$rutaarchivo="informacion/proyectos/temp/".$_POST['patharchivos'][$x];
                                     echo "
-                                    <input type='hidden' name='nomarchivos[]' value='".$_POST[nomarchivos][$x]."'/>
-                                    <input type='hidden' name='rutarchivos[]' value='".$_POST[rutarchivos][$x]."'/>
-                                    <input type='hidden' name='tamarchivos[]' value='".$_POST[tamarchivos][$x]."'/>
-                                    <input type='hidden' name='patharchivos[]' value='".$_POST[patharchivos][$x]."'/>
+                                    <input type='hidden' name='nomarchivos[]' value='".$_POST['nomarchivos'][$x]."'/>
+                                    <input type='hidden' name='rutarchivos[]' value='".$_POST['rutarchivos'][$x]."'/>
+                                    <input type='hidden' name='tamarchivos[]' value='".$_POST['tamarchivos'][$x]."'/>
+                                    <input type='hidden' name='patharchivos[]' value='".$_POST['patharchivos'][$x]."'/>
                                         <tr class='$itern'>
-                                            <td>".$_POST[nomarchivos][$x]."</td>
-                                            <td>".$_POST[rutarchivos][$x]."</td>
-                                            <td>".$_POST[tamarchivos][$x]." Bytes</td>
+                                            <td>".$_POST['nomarchivos'][$x]."</td>
+                                            <td>".$_POST['rutarchivos'][$x]."</td>
+                                            <td>".$_POST['tamarchivos'][$x]." Bytes</td>
                                             <td style='text-align:center;width: 30px'><a href='$rutaarchivo' target='_blank' ><img src='imagenes/descargar.png'  title='(Descargar)' ></a></td>
                                         
                                            
@@ -1037,11 +1035,11 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
      	</div>
         
     	    <input type="hidden" name="oculto" id="oculto" value="1">
-    		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia];?>">
-        	<input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST[oculgen];?>">
-        	<input type="hidden" name="indindex" id="indindex" value="<?php echo $_POST[indindex];?>">
-           	<input type="hidden" name="codid" id="codid" value="<?php echo $_POST[codid];?>">
-            <input type="hidden" name="pesactiva" id="pesactiva" value="<?php echo $_POST[pesactiva];?>">
+    		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia'];?>">
+        	<input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST['oculgen'];?>">
+        	<input type="hidden" name="indindex" id="indindex" value="<?php echo $_POST['indindex'];?>">
+           	<input type="hidden" name="codid" id="codid" value="<?php echo $_POST['codid'];?>">
+            <input type="hidden" name="pesactiva" id="pesactiva" value="<?php echo $_POST['pesactiva'];?>">
             <input type="hidden" name="busadq" id="busadq" value="0">
          	<input type="hidden" name="bctercero" id="bctercero" value="0">
            	<input type="hidden" name="agregadets" id="agregadets" value="0">
@@ -1055,59 +1053,60 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
             <input type="hidden" name="agregadet" value="0"> 
             <input type="hidden" name="agregadetadq" value="0">
             <input type='hidden' name='eliminar' id='eliminar'>
-			<input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST[banderin1];?>" >
-			<input type="hidden" name="contador" id="contador" value="<?php echo $_POST[contador];?>" >
-			<input type="hidden" name="contadorsol" id="contadorsol" value="<?php echo $_POST[contadorsol];?>" >
-			<input type="hidden" name="contadorcert" id="contadorcert" value="<?php echo $_POST[contadorcert];?>" >
-			<input type="hidden" name="niveles" id="niveles" value="<?php echo $_POST[niveles];?>" >
-			<input type="hidden" name="buscameta" id="buscameta" value="<?php echo $_POST[buscameta];?>">
-			<input type="hidden" name="bloqueartodo" id="bloqueartodo" value = "<?php echo $_POST[bloqueartodo];?>"  >
+			<input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST['banderin1'];?>" >
+			<input type="hidden" name="contador" id="contador" value="<?php echo $_POST['contador'];?>" >
+			<input type="hidden" name="contadorsol" id="contadorsol" value="<?php echo $_POST['contadorsol'];?>" >
+			<input type="hidden" name="contadorcert" id="contadorcert" value="<?php echo $_POST['contadorcert'];?>" >
+			<input type="hidden" name="niveles" id="niveles" value="<?php echo $_POST['niveles'];?>" >
+			<input type="hidden" name="buscameta" id="buscameta" value="<?php echo $_POST['buscameta'];?>">
+			<input type="hidden" name="bloqueartodo" id="bloqueartodo" value = "<?php echo $_POST['bloqueartodo'];?>"  >
 			
  		<?php  
 			//********guardar
-		 	if($_POST[oculto]=="2")
+		 	if($_POST['oculto']=="2")
 			{
-				$aceptar=$_POST[finaliza];
+				$aceptar=$_POST['finaliza'];
 				//$rechazar=$_POST[finaliza2];
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+				
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fecha=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				
 				$sql="SELECT codsolicitud FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
-				$res=mysql_query($sql,$linkbd);
-				$row = mysql_fetch_row($res);
+				$res=mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($res);
 				$soli=$row[0];
-				$aporconvenio=limpiarnum($_POST[aporconvu]);
-				$apormunicipio=limpiarnum($_POST[apormuniu]);
-				$valoracti=limpiarnum($_POST[valactiu]);
+				$aporconvenio=limpiarnum($_POST['aporconvu']);
+				$apormunicipio=limpiarnum($_POST['apormuniu']);
+				$valoracti=limpiarnum($_POST['valactiu']);
 				$metascert="";
-				for($x=0;$x<$_POST[contadorsol]; $x++){
+				for($x=0;$x<$_POST['contadorsol']; $x++){
 						
-						if($_POST[aceptab][$x]){
-							$meta=$_POST["matmetas$x"][$_POST[niveles]-1];
+						if($_POST['aceptab'][$x]){
+							$meta=$_POST["matmetas$x"][$_POST['niveles']-1];
 							$metascert.=($meta."-");
 							
 						  }
 					}
 				$metascert=substr($metascert,0,-1);
-				$sql="UPDATE contrasolicitudproyecto SET fecha_certi='$fecha', val_actividad=$valoracti,apor_convenio=$aporconvenio,apor_municipio=$apormunicipio,observaciones='$_POST[observa]',codproyecto='$_POST[codproyecto]',metascert='$metascert' WHERE codigo=$_POST[solproyecod]";
-				mysql_query($sql,$linkbd);				
+				$sql="UPDATE contrasolicitudproyecto SET fecha_certi='$fecha', val_actividad='$valoracti',apor_convenio='$aporconvenio',apor_municipio='$apormunicipio',observaciones='$_POST[observa]',codproyecto='$_POST[codproyecto]',metascert='$metascert' WHERE codigo='$_POST[solproyecod]'";
+				mysqli_query($linkbd,$sql);				
 				$sql="UPDATE contrasoladquisicionesgastos SET codproyecto='$_POST[codproyecto]' WHERE codsolicitud='$soli'  ";
-				mysql_query($sql,$linkbd);
+				mysqli_query($linkbd,$sql);		
 				$sql="UPDATE contrasolicitudcdp_det SET conproyecto='$_POST[codproyecto]' WHERE proceso='$soli'  ";
-				mysql_query($sql,$linkbd);
+				mysqli_query($linkbd,$sql);		
 				if(isset($aceptar)){
 					
 					$sql="UPDATE contrasolicitudproyecto SET estado='CE' WHERE codigo=$_POST[solproyecod]";
-					mysql_query($sql,$linkbd);
+					mysqli_query($linkbd,$sql);		
 					
 					$sql="UPDATE planproyectos SET estado='A' WHERE codigo='$_POST[codproyecto]'  ";
-					mysql_query($sql,$linkbd);
+					mysqli_query($linkbd,$sql);		
 				}else{
 					$sql="UPDATE contrasolicitudproyecto SET estado='A' WHERE codigo=$_POST[solproyecod]";
-					mysql_query($sql,$linkbd);
+					mysqli_query($linkbd,$sql);		
 					
 					$sql="UPDATE planproyectos SET estado='S' WHERE codigo='$_POST[codproyecto]'  ";
-					mysql_query($sql,$linkbd);
+					mysqli_query($linkbd,$sql);		
 				}
 				
 				

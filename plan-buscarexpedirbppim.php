@@ -1,17 +1,15 @@
-<?php //V 1000 12/12/16 ?> 
-<?php
-error_reporting(0);
-require"comun.inc";
-require"funciones.inc";
+<?php 
+require "comun.inc";
+require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
         <meta http-equiv="Content-Type" content="text/html" />
         <meta http-equiv="X-UA-Compatible" content="IE=9" />
-        <title>SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+        <title>IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
         <script>
 			function entra(id){
 				window.location.href='plan-editarexpedirbppim.php?id='+id;
@@ -109,7 +107,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
             <tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("plan");?></tr>
             <tr>
- 				<td colspan="3" class="cinta"><a href="plan-expedirbppim.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a><a href="#"  onClick="#" class="mgbt"><img src="imagenes/guardad.png"/></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" border="0" /></a><a href="#" class="mgbt" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+ 				<td colspan="3" class="cinta"><a href="plan-expedirbppim.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a><a href="#"  onClick="" class="mgbt"><img src="imagenes/guardad.png"/></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" border="0" /></a><a href="#" class="mgbt" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
 			</tr>
 		</table>	
  		<form name="form2" method="post" action="plan-buscarexpedirbppim.php" enctype="multipart/form-data">
@@ -120,51 +118,51 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
       </tr>
       <tr >
         <td style="width:6%" class="saludo1">C&oacute;digo:</td>
-        <td style="width:20%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]; ?>" style="width:98%" ></td>
+        <td style="width:20%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']; ?>" style="width:98%" ></td>
          <td style="width:7%" class="saludo1">Estado:</td>
         <td style="width:10%"><select name="estado" id="estado" style="width: 100%"> 
-        <option value="A" <?php if($_POST[estado]=='A'){echo "SELECTED"; }; ?> >Pendientes</option>
-        <option value="CE" <?php if($_POST[estado]=='CE'){echo "SELECTED"; }; ?>>Certificados</option>
-        <option value="CO" <?php if($_POST[estado]=='CO'){echo "SELECTED"; }; ?>>Por Corregir</option>
-        <option value="CC" <?php if($_POST[estado]=='CC'){echo "SELECTED"; }; ?>>Corregidos</option>
+        <option value="A" <?php if($_POST['estado']=='A'){echo "SELECTED"; }; ?> >Pendientes</option>
+        <option value="CE" <?php if($_POST['estado']=='CE'){echo "SELECTED"; }; ?>>Certificados</option>
+        <option value="CO" <?php if($_POST['estado']=='CO'){echo "SELECTED"; }; ?>>Por Corregir</option>
+        <option value="CC" <?php if($_POST['estado']=='CC'){echo "SELECTED"; }; ?>>Corregidos</option>
         </select></td>
         <td style="width:7%" class="saludo1">Descripcion:</td>
-        <td><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]; ?>" style="width:100%"></td>
+        <td><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']; ?>" style="width:100%"></td>
        </tr>                       
     </table>
 	<input name="oculto" type="hidden" value="1">
-    <input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST[iddel]?>">
-    <input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST[ocudel]?>">
-    <input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel]?>">
-    <input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST[nomdel]?>">
-    <input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase]?>">
-    <input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan]?>">
-    <input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador]?>">
-    <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>"/>
-    <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>"/> 
-	<input type="hidden" name="cambia" id="cambia" value="<?php echo $_POST[cambia];?>"/> 
+    <input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST['iddel']?>">
+    <input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST['ocudel']?>">
+    <input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST['archdel']?>">
+    <input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST['nomdel']?>">
+    <input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase']?>">
+    <input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan']?>">
+    <input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador']?>">
+    <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
+    <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/> 
+	<input type="hidden" name="cambia" id="cambia" value="<?php echo $_POST['cambia'];?>"/> 
     <div class="subpantallac5" style="height:68%">
 	<?php
 
 			$oculto=$_POST['oculto'];
 		
 			$contad=0;
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$crit1=" ";
 			$crit2=" ";
 			$crit3=" ";
 			$cmoff='imagenes/sema_rojoOFF.jpg';
 			$cmrojo='imagenes/sema_rojoOFF.jpg';
 			$cmverde='imagenes/sema_verdeON.jpg';
-			if ($_POST[codigo]!=""){$crit1=" AND codsolicitud LIKE '%$_POST[codigo]%' ";}
-			if ($_POST[descripcion]!=""){$crit2=" AND descripcion LIKE '%$_POST[descripcion]%' ";}
-			if ($_POST[estado]!=""){$crit3=" AND estado LIKE '%$_POST[estado]%' ";}
+			if ($_POST['codigo']!=""){$crit1=" AND codsolicitud LIKE '%$_POST[codigo]%' ";}
+			if ($_POST['descripcion']!=""){$crit2=" AND descripcion LIKE '%$_POST[descripcion]%' ";}
+			if ($_POST['estado']!=""){$crit3=" AND estado LIKE '%$_POST[estado]%' ";}
 			//sacar el consecutivo 
 			$sqlr="SELECT * FROM contrasolicitudproyecto WHERE codigo>0 AND estado<>'S' ".$crit1.$crit2.$crit3." ORDER BY CAST(codigo AS UNSIGNED)";
 			//echo $sqlr;
-			$resp = mysql_query($sqlr,$linkbd);
-			$ntr = mysql_num_rows($resp);
-			$_POST[numtop]=$ntr;
+			$resp = mysqli_query($linkbd,$sqlr);
+			$ntr = mysqli_num_rows($resp);
+			$_POST['numtop']=$ntr;
 			$con=1;
 			echo "
 				<table class='inicio' align='center' width='80%'>
@@ -197,15 +195,15 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					
 			$iter='saludo1a';
 			$iter2='saludo2';
-			while ($row =mysql_fetch_row($resp)) 
+			while ($row =mysqli_fetch_row($resp)) 
 			{
 				$imagen="b_edit.png";
 				$estilo="";
 				$url="";
 				$click="onDblClick='entra($row[0])' ";
 				$sql="SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$row[1]' ";
-				$res=mysql_query($sql,$linkbd);
-				$fila=mysql_fetch_row($res);
+				$res=mysqli_query($linkbd,$sql);
+				$fila=mysqli_fetch_row($res);
 				if($fila[0]=='1'){
 					$imagen="candado.png";
 					$estilo="style='width: 20px;height: 20px'";
@@ -247,7 +245,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				 $iter=$iter2;
 				 $iter2=$aux;
 			 }
-if ($_POST[numtop]==0)
+if ($_POST['numtop']==0)
 {
 	echo "
 	<table class='inicio'>
@@ -259,7 +257,7 @@ if ($_POST[numtop]==0)
  echo"</table>";
 
 ?></div>
- <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+ <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 </form>
 </td></tr>     
 </table>
