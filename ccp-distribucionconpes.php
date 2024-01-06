@@ -110,6 +110,45 @@
 					document.form2.submit();
  				}
  			}
+
+             function despliegamodalm(_valor,_tip,mensa,pregunta,variable) {
+
+                document.getElementById("bgventanamodalm").style.visibility=_valor;
+
+                if(_valor=="hidden") {
+
+                    document.getElementById('ventanam').src="";
+                }
+                else {
+
+                    switch(_tip) {
+
+                        case "1":	
+                            document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;
+                        break;
+
+                        case "2":	
+                            document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;
+                        break;
+
+                        case "3":	
+                            document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;
+                        break;
+                        
+                        case "4":	
+                            document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;
+                        break;	
+
+                        case "5":	
+                            document.getElementById('ventanam').src="ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;
+                        break;	
+                    }
+                }
+            }
+
+            function funcionmensaje() {
+                document.location.href = "ccp-editadistribucionconpes.php?is="+document.form2.codigo.value;
+            }
 		</script>
     </head>
     <body>
@@ -146,6 +185,12 @@
 			$_POST['codigo']=$row[0]+1;
 		}
 		?>
+        <div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
  		<form name="form2" method="post" action="">
 			<?php  //***** busca tercero
 			if($_POST['bt']=='1')
@@ -430,9 +475,11 @@
 						{
 							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado El Documento Conpes Cod $idconsig con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 						}
-					}	  
+					}
+                    //************** insercion de consignaciones **************
+                    echo "<script>despliegamodalm('visible','1','Se ha almacenado el eocumento conpes con Exito ');</script>";
 					
- 			} 
+ 			}
 			else {
 				echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
 			}

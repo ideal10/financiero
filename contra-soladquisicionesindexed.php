@@ -1,13 +1,11 @@
-<?php //V 1000 12/12/16 ?>  
-<?php
-	error_reporting(0);
-	require"comun.inc";
-	require"funciones.inc";
-	require"conversor.php";
-	require"validaciones.inc";
+<?php 
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
 	session_start(); 
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_V7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	
@@ -17,7 +15,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Almacen</title>
+        <title>:: IDEAL 10 - Almacen</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -1142,8 +1140,8 @@
 				document.form2.target="";
 			}
 			function refrescar(){
-				var ind="<?php echo $_GET[ind]; ?>";
-				var codid="<?php echo $_GET[codid]; ?>";
+				var ind="<?php echo $_GET['ind']; ?>";
+				var codid="<?php echo $_GET['codid']; ?>";
 				window.location.href="contra-soladquisicionesindexed.php?ind="+ind+"&codid="+codid;
 			}
 			function redireccion(){
@@ -1260,15 +1258,15 @@
 		function obtenerCodigoMeta($solicitud,$meta){
 			global $linkbd;
 			$sql="SELECT cod_meta FROM contrasolicitudproyecto_det WHERE codigosol='$solicitud' AND valor='$meta'  ";
-			$res=mysql_query($sql,$linkbd);
-			$fila=mysql_fetch_row($res);
+			$res=mysqli_query($linkbd,$sql);
+			$fila=mysqli_fetch_row($res);
 			return $fila[0];
 		}
 		function obtenerEstado($tabla,$solicitud){
 			global $linkbd;
 			$sql="SELECT estado FROM $tabla WHERE codsolicitud='$solicitud'  ";
-			$res=mysql_query($sql,$linkbd);
-			$fila=mysql_fetch_row($res);
+			$res=mysqli_query($linkbd,$sql);
+			$fila=mysqli_fetch_row($res);
 			return $fila[0];
 		}
 		?>
@@ -1301,86 +1299,86 @@
 		
         <?php
 			 
-			$_POST[indindex]=$_GET[ind];
-			$_POST[codid]=$_GET[codid];
+			$_POST['indindex']=$_GET['ind'];
+			$_POST['codid']=$_GET['codid'];
 			$sqlr="SELECT codproyecto FROM contrasoladquisicionesgastos WHERE codsolicitud='$_POST[codid]'";
-			$res=mysql_query($sqlr,$linkbd);
-			$rowc=mysql_fetch_row($res);
+			$res=mysqli_query($linkbd,$sqlr);
+			$rowc=mysqli_fetch_row($res);
 			$codigo=$rowc[0];
-			$_POST[codigoproy]=$codigo;	
+			$_POST['codigoproy']=$codigo;	
 			$cmoff='imagenes/sema_rojoOFF.jpg';
 			$cmrojo='imagenes/sema_rojoON.jpg';
 			$cmamarillo='imagenes/sema_amarilloON.jpg';
 			$cmverde='imagenes/sema_verdeON.jpg';
 			
 			$sqlr="SELECT codcdp,vigencia FROM contrasoladquisiciones WHERE codsolicitud='$_POST[codid]'";
-			$res=mysql_query($sqlr,$linkbd);
-			$row =mysql_fetch_row($res);
+			$res=mysqli_query($linkbd,$sqlr);
+			$row =mysqli_fetch_row($res);
 			if($row[0]=="")
 			{
 				$p2luzcem1=$cmrojo;$p2luzcem2=$cmoff;$p2luzcem3=$cmoff;
-				$_POST[conven2]="contra-soladquisicionescdpver.php?codcdp=0&solicitud=$_POST[codid]";
+				$_POST['conven2']="contra-soladquisicionescdpver.php?codcdp=0&solicitud=$_POST[codid]";
 				$actiblo="";
 			}
 			elseif($row[0]=="S")
 			{
 
 				$p2luzcem1=$cmoff;$p2luzcem2=$cmamarillo;$p2luzcem3=$cmoff;
-				$_POST[conven2]="contra-soladquisicionescdpver.php?codcdp=0&solicitud=$_POST[codid]";
+				$_POST['conven2']="contra-soladquisicionescdpver.php?codcdp=0&solicitud=$_POST[codid]";
 				$actiblo="";
 			}
 			else
 			{
 				$p2luzcem1=$cmoff;$p2luzcem2=$cmoff;$p2luzcem3=$cmverde;
-				$_POST[conven2]="contra-soladquisicionescdpver.php?is=$row[0]&vig=$row[1]&solicitud=$_POST[codid]";
+				$_POST['conven2']="contra-soladquisicionescdpver.php?is=$row[0]&vig=$row[1]&solicitud=$_POST[codid]";
 				$actiblo="readonly";
 			}
 			
-			if(isset($_POST[finaliza2])){
+			if(isset($_POST['finaliza2'])){
 				$p1luzcem1=$cmoff;$p1luzcem2=$cmoff;$p1luzcem3=$cmverde;
 				$actiblo="";
 			}
 			//*********************
-			if($_POST[busadq]=='1')
+			if($_POST['busadq']=='1')
 			{
-				$nresul=buscadquisicion($_POST[codadquisicion]);
+				$nresul=buscadquisicion($_POST['codadquisicion']);
 				if($nresul[1]!='')
 				{
 					$sql="SELECT contraplancompras.valortotalest FROM contraplancompras WHERE contraplancompras.codplan='$_POST[codadquisicion]'  ";
-					$res=mysql_query($sql,$linkbd);
-					$fila=mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sql);
+					$fila=mysqli_fetch_row($res);
 					$totalplan=$fila[0];
 					$sql="SELECT SUM(valtotalcerti) FROM contrasolicitudpaa WHERE codplan='$_POST[codadquisicion]' AND estado='CE' ";
-					$res=mysql_query($sql,$linkbd);
-					$fila=mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sql);
+					$fila=mysqli_fetch_row($res);
 					$totalcer=$fila[0];
-					$_POST[saldopaa1]=$totalplan-$totalcer;
-					$_POST[nadquisicion]=$nresul[1];
+					$_POST['saldopaa1']=$totalplan-$totalcer;
+					$_POST['nadquisicion']=$nresul[1];
 					$codunspsc=explode("-",$nresul[0]);
-					$t=count($_POST[dproductos1]);
+					$t=count($_POST['dproductos1']);
 					for ($x=0;$x<$t;$x++)
 					{
-						unset($_POST[acepta][$x]);
-						unset($_POST[dproductos1][$x]);
-						unset($_POST[dnproductos1][$x]);
-						unset($_POST[dcantidad1][$x]);
-						unset($_POST[dvaluni1][$x]);
-						unset($_POST[dtipos1][$x]);
+						unset($_POST['acepta'][$x]);
+						unset($_POST['dproductos1'][$x]);
+						unset($_POST['dnproductos1'][$x]);
+						unset($_POST['dcantidad1'][$x]);
+						unset($_POST['dvaluni1'][$x]);
+						unset($_POST['dtipos1'][$x]);
 					}
-					$_POST[dproductos1]= array_values($_POST[dproductos1]); 
-					$_POST[dnproductos1]= array_values($_POST[dnproductos1]); 
-					$_POST[dcantidad1]= array_values($_POST[dcantidad1]);
-					$_POST[dvaluni1]= array_values($_POST[dvaluni1]);
-					$_POST[dtipos1]= array_values($_POST[dtipos1]);
+					$_POST['dproductos1']= array_values($_POST['dproductos1']); 
+					$_POST['dnproductos1']= array_values($_POST['dnproductos1']); 
+					$_POST['dcantidad1']= array_values($_POST['dcantidad1']);
+					$_POST['dvaluni1']= array_values($_POST['dvaluni1']);
+					$_POST['dtipos1']= array_values($_POST['dtipos1']);
 					foreach ($codunspsc as &$valor)
 					{
 						$sqlr2="SELECT nombre FROM productospaa WHERE codigo='$valor' ORDER BY codigo";
-						$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
-						$_POST[dproductos1][]=$valor;
-						$_POST[dnproductos1][]=$row2[0]; 
-						$_POST[dcantidad1][]="0"; 
+						$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
+						$_POST['dproductos1'][]=$valor;
+						$_POST['dnproductos1'][]=$row2[0]; 
+						$_POST['dcantidad1'][]="0"; 
 						$nt=buscaproductotipo($valor);
-						$_POST[dtipos1][]=buscadominiov2("UNSPSC",$nt);
+						$_POST['dtipos1'][]=buscadominiov2("UNSPSC",$nt);
 					
 					}
 					unset($valor);
@@ -1388,33 +1386,33 @@
 			   else
 			   {
 					echo"<script>parent.despliegamodalm('visible','2','Codigo de Adquisicion $_POST[codadquisicion] No Asignado'); document.form2.codadquisicion.focus();</script>";
-					$_POST[nadquisicion]="";
-					$_POST[codadquisicion]="";	
+					$_POST['nadquisicion']="";
+					$_POST['codadquisicion']="";	
 			   }
 			}
 			//*** ESTADO DE SOLICITUD PAA
 			$sql="SELECT estado FROM contrasolicitudpaa WHERE codsolicitud='$_POST[codid]' ";
-				$res=mysql_query($sql,$linkbd);
-				$fila=mysql_fetch_row($res);
-				$num=mysql_num_rows($res);
+				$res=mysqli_query($linkbd,$sql);
+				$fila=mysqli_fetch_row($res);
+				$num=mysqli_num_rows($res);
 				if($num>0){
 					
 					if($fila[0]=='N' || $fila[0]=='CE'){
 					$p1luzcem1=$cmoff;$p1luzcem2=$cmoff;$p1luzcem3=$cmverde;
 					if(strcmp($fila[0],'N')==0){
-						$_POST[estadoc]='NO REQUIERE CERTIFICADO';
+						$_POST['estadoc']='NO REQUIERE CERTIFICADO';
 						$color=" style='font-weight: bold; background-color:#0CD02A ;color:#fff;text-align:center'"; 
 					}else{
-						$_POST[estadoc]='CERTIFICADO';
+						$_POST['estadoc']='CERTIFICADO';
 						$color=" style='font-weight: bold; background-color:#0CD02A ;color:#fff;text-align:center'";
 					}
 				}else if($fila[0]=='A' || $fila[0]=='CO' || $fila[0]=='CC'){
 					$p1luzcem1=$cmoff;$p1luzcem2=$cmamarillo;$p1luzcem3=$cmoff;
 					if(strcmp($fila[0],'A')==0){
-						$_POST[estadoc]='SOLICITUD ENVIADA';
+						$_POST['estadoc']='SOLICITUD ENVIADA';
 						$color=" style='font-weight: bold; background-color:#0CD02A ;color:#fff;text-align:center'"; 
 					}else{
-						$_POST[estadoc]='CORRECCION';
+						$_POST['estadoc']='CORRECCION';
 						$color=" style='font-weight: bold; background-color:#aa0000 ; color:#fff;text-align:center'"; 
 					}
 				}else{
@@ -1422,52 +1420,52 @@
 				}
 				}else{
 					$p1luzcem1=$cmrojo;$p1luzcem2=$cmoff;$p1luzcem3=$cmoff;
-					$_POST[estadoc]='ACTIVO';
+					$_POST['estadoc']='ACTIVO';
 					$color=" style='background-color:#0CD02A ;color:#fff'"; 
 				}
 
 			//*** ESTADO DE SOLICITUD BPIM
 				$sql="SELECT estado FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' ";
-				$res=mysql_query($sql,$linkbd);
-				$fila=mysql_fetch_row($res);
-				$num=mysql_num_rows($res);
+				$res=mysqli_query($linkbd,$sql);
+				$fila=mysqli_fetch_row($res);
+				$num=mysqli_num_rows($res);
 				if($num>0){
 					if($fila[0]=='N' || $fila[0]=='CE'){
 					if(strcmp($fila[0],'N')==0){
-						$_POST[estadob]='NO REQUIERE CERTIFICADO';
+						$_POST['estadob']='NO REQUIERE CERTIFICADO';
 						$colorbanco=" style='font-weight: bold; background-color:#0CD02A ;color:#fff;text-align:center'"; 
 					}else{
-						$_POST[estadob]='CERTIFICADO';
+						$_POST['estadob']='CERTIFICADO';
 						$colorbanco=" style='font-weight: bold; background-color:#0CD02A ;color:#fff;text-align:center'";
 					}
 				}else if($fila[0]=='A' || $fila[0]=='CO' || $fila[0]=='CC'){
 					if(strcmp($fila[0],'A')==0){
-						$_POST[estadob]='SOLICITUD ENVIADA';
+						$_POST['estadob']='SOLICITUD ENVIADA';
 						$colorbanco=" style='font-weight: bold; background-color:#0CD02A ;color:#fff;text-align:center'"; 
 					}else{
-						$_POST[estadob]='CORRECCION';
+						$_POST['estadob']='CORRECCION';
 						$colorbanco=" style='font-weight: bold; background-color:#aa0000 ; color:#fff;text-align:center'"; 
 					}
 				}
 			}else{
 					$p1luzcem1=$cmrojo;$p1luzcem2=$cmoff;$p1luzcem3=$cmoff;
-					$_POST[estadob]='ACTIVO';
+					$_POST['estadob']='ACTIVO';
 					$colorbanco=" style='background-color:#0CD02A ;color:#fff'"; 
 				}
 
 			$sql="SELECT estado,codigo FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' ";
-			$res=mysql_query($sql,$linkbd);
-			$rowe=mysql_fetch_row($res);
-			$nume=mysql_num_rows($res);
+			$res=mysqli_query($linkbd,$sql);
+			$rowe=mysqli_fetch_row($res);
+			$nume=mysqli_num_rows($res);
 			if($nume>0){
 				if($rowe[0]=='N' || $rowe[0]=='CE')
 			{
 				$p4luzcem1=$cmoff;$p4luzcem2=$cmoff;$p4luzcem3=$cmverde;
-				$_POST[rutabanco]="contra-soladquisicionesbancover.php?codcdp=0";
+				$_POST['rutabanco']="contra-soladquisicionesbancover.php?codcdp=0";
 	
 			}else if($rowe[0]=='A' || $rowe[0]=='CO' || $rowe[0]=='CC'){
 				$p4luzcem1=$cmoff;$p4luzcem2=$cmamarillo;$p4luzcem3=$cmoff;
-				$_POST[rutabanco]="contra-soladquisicionesbancover.php?codcdp=".$rowe[1];
+				$_POST['rutabanco']="contra-soladquisicionesbancover.php?codcdp=".$rowe[1];
 			}else{
 				$p4luzcem1=$cmrojo;$p4luzcem2=$cmoff;$p4luzcem3=$cmoff;
 			}
@@ -1478,33 +1476,33 @@
 			//*****************************************************************
 		   
 			$sql="SELECT 1 FROM contrasolicitudpaa WHERE codsolicitud='$_POST[codid]' AND estado='CE' ";
-			$res=mysql_query($sql,$linkbd);
-			$num=mysql_num_rows($res);
+			$res=mysqli_query($linkbd,$sql);
+			$num=mysqli_num_rows($res);
 			if($num>0){
-				$_POST[finaliza1]="1";
+				$_POST['finaliza1']="1";
 			}
 			$sql="SELECT 1 FROM contrasolicitudpaa WHERE codsolicitud='$_POST[codid]' AND estado='N' ";
-			$res=mysql_query($sql,$linkbd);
-			$num=mysql_num_rows($res);
+			$res=mysqli_query($linkbd,$sql);
+			$num=mysqli_num_rows($res);
 			if($num>0){
-				$_POST[finaliza2]="1";
+				$_POST['finaliza2']="1";
 			}
 			
 			$sql="SELECT 1 FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' AND estado='A' ";
-			$res=mysql_query($sql,$linkbd);
-			$num=mysql_num_rows($res);
+			$res=mysqli_query($sql,$linkbd);
+			$num=mysqli_num_rows($res);
 			if($num>0){
 				$_POST[finaliza7]="1";
 			}
 			$sql="SELECT 1 FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' AND estado='N' ";
 			$res=mysql_query($sql,$linkbd);
-			$num=mysql_num_rows($res);
+			$num=mysqli_num_rows($res);
 			if($num>0){
 				$_POST[finaliza8]="1";
 			}
 			$sql="SELECT tipo FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' ";
 			$res=mysql_query($sql,$linkbd);
-			$row=mysql_fetch_row($res);
+			$row=mysqli_num_rows($res);
 			if(!empty($row[0])){
 				if($row[0]=='proyecto'){
 				  $_POST[finaliza9]="1";
@@ -1514,8 +1512,8 @@
 			}
 			$sql="SELECT liberado FROM contrasolicitudcdp WHERE proceso='$_POST[codid]' ";
 			$res=mysql_query($sql,$linkbd);
-			$fila=mysql_fetch_row($res);
-			$num=mysql_num_rows($res);
+			$fila=mysqli_num_rows($res);
+			$num=mysqli_num_rows($res);
 			if($num>0){
 				if($fila[0]=='1'){
 					 $_POST[finaliza5]="1";

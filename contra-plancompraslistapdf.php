@@ -8,10 +8,10 @@
 	{
 		public function Header()
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 25, 'JPG', '', 'T', false, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
@@ -30,7 +30,7 @@
 			$this->Line(240, 25, 240, 41);
 			$this->SetY(27);
 			$this->SetX(242);
-			$this->Cell(35,5,'VIGENCIA : '.vigencia_usuarios($_SESSION[cedulausu]),10,0,'L');
+			$this->Cell(35,5,'VIGENCIA : '.vigencia_usuarios($_SESSION['cedulausu']),10,0,'L');
 			$this->SetY(33);
 			$this->SetX(242);
 			$this->Cell(35,5,'FECHA: '.date("d/m/Y"),0,0,'L');
@@ -54,10 +54,10 @@
 		
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -88,16 +88,16 @@
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();// add a page
-	$linkbd=conectar_bd();
-	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION[cedulausu])."' $crit1 $crit2  ORDER BY length(codplan), codplan";
-	$resp = mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
+	$linkbd=conectar_v7();
+	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY length(codplan), codplan";
+	$resp = mysqli_query($linkbd,$sqlr);
+	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$comcodigo=str_replace("-"," ",$row[4]);
 		$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
-		$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
+		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 		$sqlr3="SELECT nombre FROM (SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuentefunc) AS tabla WHERE codigo='$row[9]'";
-		$row3 =mysql_fetch_row(mysql_query($sqlr3,$linkbd));
+		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
 		switch($row[14])
 		{
 			case 'S':	$estados='Activo';break;
