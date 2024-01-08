@@ -87,7 +87,7 @@
 				<td>
 					<?php
 						$fecha = date("d/m/Y");
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fecha,$fechas);
+						preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fecha,$fechas);
 						$fechaf = $fechas[3]."-".$fechas[2]."-".$fechas[1];
 					?>
 				</td>
