@@ -529,6 +529,8 @@ var app = new Vue({
                 { nivel: 1, descontar: 2}
             ]; */
 
+            this.arbolFuncionamiento = [];
+
             const partsPorNiveles = this.cuentaMaxLargo.split('.');
 
             const ordenPorNiveles = partsPorNiveles.reverse().map((e,i) => {
