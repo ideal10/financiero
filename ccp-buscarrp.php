@@ -198,6 +198,11 @@
                         if($_POST['vigencia'] != ''){
                             $vigusu = $_POST['vigencia'];
                         }
+
+                        if($_POST['fechaini'] != ''){
+                            $partesFecha = explode('/', $_POST['fechaini']);
+                            $vigusu = $partesFecha[2];
+                        }
                         $sqlr="SELECT * FROM ccpetrp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
                         $resp = mysqli_query($linkbd,$sqlr);
                         $row =mysqli_fetch_row($resp);
