@@ -1210,7 +1210,7 @@ var app = new Vue({
                     }
                     
                     
-                    await this.cambiaTipoDeGasto();
+                    await this.cambiaParametro();
                 }
 
                 if(clave == 'cuenta'){
