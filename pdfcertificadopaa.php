@@ -1,19 +1,18 @@
 <?php
-	error_reporting(0);
 	setlocale(LC_ALL,"es_ES");
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	require"conversor.php";
+	require "conversor.php";
 	session_start();
 	class MYPDF extends TCPDF 
 	{
 		public function Header()
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 25, 'JPG', '', 'T', false, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
@@ -32,7 +31,7 @@
 			$this->Line(240, 25, 240, 41);
 			$this->SetY(27);
 			$this->SetX(242);
-			$this->Cell(35,5,'VIGENCIA : '.$_POST[vigencia],10,0,'L');
+			$this->Cell(35,5,'VIGENCIA : '.$_POST['vigencia'],10,0,'L');
 			$this->SetY(33);
 			$this->SetX(242);
 			$this->Cell(35,5,'FECHA: '.date("d/m/Y"),0,0,'L');
@@ -42,11 +41,11 @@
 		
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email,razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
+			$resp=mysqli_query($linkbd,$sqlr);
 			$razon="";
-			while($row=mysql_fetch_row($resp))
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -78,7 +77,7 @@
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();// add a page
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$pdf->SetFont('times','B',12);
 	$pdf->SetY(47);
 	$pdf->MultiCell(280,5,'EL PROFESIONAL UNIVERSITARIO CON FUNCIONES DE ALMACENISTA MUNICIPAL','','C');
@@ -86,7 +85,7 @@
 	$pdf->SetY(64);
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
-	$pdf->MultiCell(280,8,'Que en el Plan Anual de Adquisición Municipal vigencia '.$_POST[vigencia].', se encuentran incluidos los servicios y/o elementos que se detallan a continuación, mencionando sus características.',0,'C',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->MultiCell(280,8,'Que en el Plan Anual de Adquisición Municipal vigencia '.$_POST['vigencia'].', se encuentran incluidos los servicios y/o elementos que se detallan a continuación, mencionando sus características.',0,'C',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',10);
 	$margeny=$pdf->GetY();	
@@ -106,9 +105,9 @@
 	$solicitante="";
 	$fecha="";
 	$sqlr="SELECT razonsocial FROM configbasica WHERE estado='S'";
-	$resp=mysql_query($sqlr,$linkbd);
+	$resp=mysqli_query($linkbd,$sqlr);
 	$razon="";
-	while($row=mysql_fetch_row($resp))
+	while($row=mysqli_fetch_row($resp))
 	{
 		$razon=utf8_encode(strtoupper($row[0]));
 	}
@@ -117,16 +116,16 @@
 	$txtDias=convertir($numDias);	
 	$txtAnos=convertir($numAno);
 	$sql="SELECT planaccargos.nombrecargo,UPPER(CONCAT(terceros.nombre1,' ',terceros.apellido1)) FROM planaccargos,planestructura_terceros,terceros WHERE terceros.cedulanit = planestructura_terceros.cedulanit AND planaccargos.codcargo = planestructura_terceros.codcargo AND planaccargos.nombrecargo LIKE '%SECRETARIA DE PLANEACION%' AND  terceros.estado='S' ";
-	$res=mysql_query($sql,$linkbd);
-	$fila=mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sql);
+	$fila=mysqli_fetch_row($res);
 	$nombrePerson=$fila[1];
 	$cargoPerson=$fila[0];
-	if($_POST[tipo]=='1')
+	if($_POST['tipo']=='1')
 		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[codigot]' ";
 	else
 		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[solproyec]' ";
-	$res=mysql_query($sql,$linkbd);
-	$row=mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sql);
+	$row=mysqli_fetch_row($res);
 	$arregloplanes=explode("-",$row[1]);
 	$codigos=$row[0];
 	
@@ -137,23 +136,23 @@
 	$pdf->SetY($margeny+9);
 	for($i=0;$i<count($arreglocodigos);$i++ ){
 		$sqlr="SELECT cpc.duracionest,cpc.modalidad,cpc.fechaestinicio FROM contraplancompras AS cpc WHERE cpc.codplan='".$arregloplanes[$i]."' ";
-		$resp = mysql_query($sqlr,$linkbd);
-		while ($row =mysql_fetch_row($resp)) 
+		$resp = mysqli_query($linkbd,$sqlr);
+		while ($row =mysqli_fetch_row($resp)) 
 		{
 			$modalidad=$row[1];
 			$duracion=$row[0];
 			$fecha=$row[2];
 		}
 		$sql="SELECT codsolicitante FROM contrasoladquisiciones WHERE codsolicitud='$_POST[codigot]' ";
-		$res=mysql_query($sql,$linkbd);
-		$fila=mysql_fetch_row($res);
+		$res=mysqli_query($linkbd,$sql);
+		$fila=mysqli_fetch_row($res);
 		$solicitante=$fila[0];
 		$sqlr2="SELECT UPPER(descripcion_valor) FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$modalidad'";
-		$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
+		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 		$sqlr3="SELECT UPPER(CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)) FROM terceros WHERE cedulanit='$solicitante' ";
-		$row3 =mysql_fetch_row(mysql_query($sqlr3,$linkbd));
+		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
 		$sql="SELECT UPPER(nombre) FROM productospaa WHERE codigo='$arreglocodigos[$i]' AND estado='S' ";
-		$rowp=mysql_fetch_row(mysql_query($sql,$linkbd));
+		$rowp=mysqli_fetch_row(mysqli_query($linkbd,$sql));
 		$altura=9;
 		$tiempodiv=explode("/",$duracion);
 		$numero = cal_days_in_month(CAL_GREGORIAN, date("n"), date("Y"));
