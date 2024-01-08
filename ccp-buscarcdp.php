@@ -137,11 +137,8 @@
                     if($_POST['vigencia'] != ''){
                         $vigusu = $_POST['vigencia'];
                     }
-
-                    if($_POST['fechaini'] != ''){
-                        $partesFecha = explode('/', $_POST['fechaini']);
-                        $vigusu = $partesFecha[2];
-                    }
+                    
+                    
 					$sqlr="SELECT * FROM ccpetcdp WHERE idcdp='".$_POST['iddesh']."' AND vigencia='$vigusu'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp);
@@ -167,6 +164,11 @@
 					$sqlr = "UPDATE hum_nom_cdp_rp SET rp = '0', cdp = '0' WHERE rp = '$idrp' AND cdp = '".$_POST['iddesh']."' AND vigencia = '$vigusu'";
 					mysqli_query($linkbd,$sqlr);
 				}
+
+                if($_POST['fechaini'] != ''){
+                    $partesFecha = explode('/', $_POST['fechaini']);
+                    $_POST['vigencia'] = $partesFecha[2];
+                }
 				if ($_POST['vigencia'] != ""){
 					$crit1 = " AND vigencia = '".$_POST['vigencia']."' ";
 				}else{
