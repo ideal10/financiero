@@ -136,7 +136,26 @@
 								document.form2.oculto.value='3';document.form2.submit();break;
 				}
 			}
-			
+
+			function despliegaModalClasificadores(_valor, opc)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					if (opc == "bienes") {
+
+						document.getElementById('ventana2').src="bienesTransportables-ventana3.php";
+					}
+					else if (opc == "servicios") {
+						document.getElementById('ventana2').src="servicios-ventana3.php";
+					}
+				}
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -144,15 +163,15 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("inve");?></tr>
+            <tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
+            <tr><?php menu_desplegable("plan");?></tr>
     		<tr>
   				<td colspan="3" class="cinta">
 					<a href="contra-plancompras.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
 					<a href="contra-plancomprasbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" class="mgbt" onClick="mypop=window.open('contra-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" class="mgbt" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
 				</td>
 			</tr>
@@ -192,172 +211,172 @@
 				echo "<script>
 				document.form2.clear.value=0;
 					</script>";			
-			if($_POST['import']==1){
-					unset($_POST['adqprodtodos']);
-					unset($_POST['adqindice']);
-					unset($_POST['adqdescripcion']);
-					unset($_POST['adqfecha2']);
-					unset($_POST['adqduracion1']);	
-					unset($_POST['adqduracion2']);		
-					unset($_POST['adqmodalidad']);	
-					unset($_POST['adqfuente']);
-					unset($_POST['adqvlrestimado']);	
-					unset($_POST['adqvlrvig']);	
-					unset($_POST['adqfecha']);
-					unset($_POST['adqprodtodosg']);
-					unset($_POST['adqrequierevig']);
-					unset($_POST['adqestadovigfut']);
-					unset($_POST['codigoadqisicion']);
-					unset($_POST['adqmodalidad2']);
-					unset($_POST['adqfuente2']);
-					$_POST['adqprodtodos']= array_values($_POST['adqprodtodos']); 
-					$_POST['adqindice']= array_values($_POST['adqindice']); 
-					$_POST['adqdescripcion']= array_values($_POST['adqdescripcion']); 
-					$_POST['adqfecha2']= array_values($_POST['adqfecha2']); 
-					$_POST['adqduracion1']= array_values($_POST['adqduracion1']); 
-					$_POST['adqduracion2']= array_values($_POST['adqduracion2']); 
-					$_POST['adqmodalidad']= array_values($_POST['adqmodalidad']);
-					$_POST['adqfuente']= array_values($_POST['adqfuente']);
-					$_POST['adqvlrestimado']= array_values($_POST['adqvlrestimado']);
-					$_POST['adqvlrvig']= array_values($_POST['adqvlrvig']);
-					$_POST['adqfecha']= array_values($_POST['adqfecha']);
-					$_POST['adqprodtodosg']= array_values($_POST['adqprodtodosg']);
-					$_POST['adqrequierevig']= array_values($_POST['adqrequierevig']);
-					$_POST['adqestadovigfut']= array_values($_POST['adqestadovigfut']);
-					$_POST['codigoadqisicion']= array_values($_POST['codigoadqisicion']);
-					$_POST['adqmodalidad2']= array_values($_POST['adqmodalidad2']);
-					$_POST['adqfuente2']= array_values($_POST['adqfuente2']);
+			// if($_POST['import']==1){
+			// 		unset($_POST['adqprodtodos']);
+			// 		unset($_POST['adqindice']);
+			// 		unset($_POST['adqdescripcion']);
+			// 		unset($_POST['adqfecha2']);
+			// 		unset($_POST['adqduracion1']);	
+			// 		unset($_POST['adqduracion2']);		
+			// 		unset($_POST['adqmodalidad']);	
+			// 		unset($_POST['adqfuente']);
+			// 		unset($_POST['adqvlrestimado']);	
+			// 		unset($_POST['adqvlrvig']);	
+			// 		unset($_POST['adqfecha']);
+			// 		unset($_POST['adqprodtodosg']);
+			// 		unset($_POST['adqrequierevig']);
+			// 		unset($_POST['adqestadovigfut']);
+			// 		unset($_POST['codigoadqisicion']);
+			// 		unset($_POST['adqmodalidad2']);
+			// 		unset($_POST['adqfuente2']);
+			// 		$_POST['adqprodtodos']= array_values($_POST['adqprodtodos']); 
+			// 		$_POST['adqindice']= array_values($_POST['adqindice']); 
+			// 		$_POST['adqdescripcion']= array_values($_POST['adqdescripcion']); 
+			// 		$_POST['adqfecha2']= array_values($_POST['adqfecha2']); 
+			// 		$_POST['adqduracion1']= array_values($_POST['adqduracion1']); 
+			// 		$_POST['adqduracion2']= array_values($_POST['adqduracion2']); 
+			// 		$_POST['adqmodalidad']= array_values($_POST['adqmodalidad']);
+			// 		$_POST['adqfuente']= array_values($_POST['adqfuente']);
+			// 		$_POST['adqvlrestimado']= array_values($_POST['adqvlrestimado']);
+			// 		$_POST['adqvlrvig']= array_values($_POST['adqvlrvig']);
+			// 		$_POST['adqfecha']= array_values($_POST['adqfecha']);
+			// 		$_POST['adqprodtodosg']= array_values($_POST['adqprodtodosg']);
+			// 		$_POST['adqrequierevig']= array_values($_POST['adqrequierevig']);
+			// 		$_POST['adqestadovigfut']= array_values($_POST['adqestadovigfut']);
+			// 		$_POST['codigoadqisicion']= array_values($_POST['codigoadqisicion']);
+			// 		$_POST['adqmodalidad2']= array_values($_POST['adqmodalidad2']);
+			// 		$_POST['adqfuente2']= array_values($_POST['adqfuente2']);
 					
-					if(is_uploaded_file($_FILES['archivotexto']['tmp_name']))
-					{
-						$archivo = $_FILES['archivotexto']['name'];
-						$archivoF = "$archivo";
-						if(move_uploaded_file($_FILES['archivotexto']['tmp_name'],$archivoF))
-						{
-							$subio=1;
-						}
-					}
+			// 		if(is_uploaded_file($_FILES['archivotexto']['tmp_name']))
+			// 		{
+			// 			$archivo = $_FILES['archivotexto']['name'];
+			// 			$archivoF = "$archivo";
+			// 			if(move_uploaded_file($_FILES['archivotexto']['tmp_name'],$archivoF))
+			// 			{
+			// 				$subio=1;
+			// 			}
+			// 		}
 					
-					if(isset($archivo)){
+			// 		if(isset($archivo)){
 
-					$objPHPExcel = \PhpOffice\PhpSpreadsheet\IOFactory::load($archivo);
-					foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
-						$worksheetTitle     = $worksheet->getTitle();
-						$highestRow         = $worksheet->getHighestRow();
-						$highestColumn      = $worksheet->getHighestColumn();
-						$highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
-						$nrColumns = ord($highestColumn) - 64;
+			// 		$objPHPExcel = \PhpOffice\PhpSpreadsheet\IOFactory::load($archivo);
+			// 		foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
+			// 			$worksheetTitle     = $worksheet->getTitle();
+			// 			$highestRow         = $worksheet->getHighestRow();
+			// 			$highestColumn      = $worksheet->getHighestColumn();
+			// 			$highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
+			// 			$nrColumns = ord($highestColumn) - 64;
 						
 						
-						for ($j = 3; $j <= $highestRow; ++ $j) {
+			// 			for ($j = 3; $j <= $highestRow; ++ $j) {
 
-							$cell = $worksheet->getCellByColumnAndRow(0, $j);
-							$val1 = trim($cell->getValue());
-							if($val1!='' && existeProducto($val1)){
-							$cell = $worksheet->getCellByColumnAndRow(1, $j);
-							$val2 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(0, $j);
+			// 				$val1 = trim($cell->getValue());
+			// 				if($val1!='' && existeProducto($val1)){
+			// 				$cell = $worksheet->getCellByColumnAndRow(1, $j);
+			// 				$val2 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(2, $j);
-							$val3 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(2, $j);
+			// 				$val3 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(3, $j);
-							$val4 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(3, $j);
+			// 				$val4 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(4, $j);
-							$val5 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(4, $j);
+			// 				$val5 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(5, $j);
-							$val6 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(5, $j);
+			// 				$val6 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(6, $j);
-							$val7 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(6, $j);
+			// 				$val7 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(7, $j);
-							$val8 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(7, $j);
+			// 				$val8 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(8, $j);
-							$val9 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(8, $j);
+			// 				$val9 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(9, $j);
-							$val10 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(9, $j);
+			// 				$val10 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(10, $j);
-							$val11 = trim($cell->getValue());
+			// 				$cell = $worksheet->getCellByColumnAndRow(10, $j);
+			// 				$val11 = trim($cell->getValue());
 							
-							$cell = $worksheet->getCellByColumnAndRow(11, $j);
-							$val12 = trim($cell->getValue());
-							echo "<script>
-										document.getElementById('banderin1').value=parseInt(document.getElementById('banderin1').value)+1;
-									</script>";
+			// 				$cell = $worksheet->getCellByColumnAndRow(11, $j);
+			// 				$val12 = trim($cell->getValue());
+			// 				echo "<script>
+			// 							document.getElementById('banderin1').value=parseInt(document.getElementById('banderin1').value)+1;
+			// 						</script>";
 							
-							if($val1=='' || $val2=='' || $val3=='' || $val4=='' || $val5=='' ||$val6=='' || $val7=='' || $val8=='' || $val9=='' || $val10=='' || $val11=='' || $val12==''){
-								$_POST['clear']=1;
-								echo "<script>
-										document.form2.clear.value=1;
-									</script>";
-							}
+			// 				if($val1=='' || $val2=='' || $val3=='' || $val4=='' || $val5=='' ||$val6=='' || $val7=='' || $val8=='' || $val9=='' || $val10=='' || $val11=='' || $val12==''){
+			// 					$_POST['clear']=1;
+			// 					echo "<script>
+			// 							document.form2.clear.value=1;
+			// 						</script>";
+			// 				}
 							
-							$_POST['adqprodtodos'][]=$val1;
-							$_POST['adqdescripcion'][]=$val2;
-							$_POST['fecha']="";
-							$_POST['fecha2']=$val3;
-							$_POST['adqfecha2'][]=$val3;
-							$_POST['duracion1']=$val4;
-							$_POST['duracion2']=$val5;
-							$_POST['descripcion']=$val2;
-							$_POST['adqduracion1'][]=$val4;
-							$_POST['adqduracion2'][]=$val5;
-							$_POST['vlrestimadovl']=$val8;
-							$_POST['adqvlrestimado'][]=$val8;
-							$_POST['vlrestimadoactvl']=$val9;
-							$_POST['adqvlrvig'][]=$val9;
-							if($val6!=''){
-								$arreglo=explode("-",$val6);
-								$abrevi=$arreglo[0];
-								$sql="Select valor_inicial from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND descripcion_dominio='$abrevi' order by valor_inicial asc LIMIT 0,1";
-								$result=mysqli_query($linkbd,$sql);
-								$row=mysqli_fetch_row($result);
-								$num=mysqli_num_rows($result);
-								if($num==1){
+			// 				$_POST['adqprodtodos'][]=$val1;
+			// 				$_POST['adqdescripcion'][]=$val2;
+			// 				$_POST['fecha']="";
+			// 				$_POST['fecha2']=$val3;
+			// 				$_POST['adqfecha2'][]=$val3;
+			// 				$_POST['duracion1']=$val4;
+			// 				$_POST['duracion2']=$val5;
+			// 				$_POST['descripcion']=$val2;
+			// 				$_POST['adqduracion1'][]=$val4;
+			// 				$_POST['adqduracion2'][]=$val5;
+			// 				$_POST['vlrestimadovl']=$val8;
+			// 				$_POST['adqvlrestimado'][]=$val8;
+			// 				$_POST['vlrestimadoactvl']=$val9;
+			// 				$_POST['adqvlrvig'][]=$val9;
+			// 				if($val6!=''){
+			// 					$arreglo=explode("-",$val6);
+			// 					$abrevi=$arreglo[0];
+			// 					$sql="Select valor_inicial from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND descripcion_dominio='$abrevi' order by valor_inicial asc LIMIT 0,1";
+			// 					$result=mysqli_query($linkbd,$sql);
+			// 					$row=mysqli_fetch_row($result);
+			// 					$num=mysqli_num_rows($result);
+			// 					if($num==1){
 									
-									$_POST['modalidad']=$row[0];
-									$_POST['adqmodalidad'][]=$row[0];
-								}
-							}
+			// 						$_POST['modalidad']=$row[0];
+			// 						$_POST['adqmodalidad'][]=$row[0];
+			// 					}
+			// 				}
 
-								$_POST['requierev']=strtoupper(substr($val10,0,1));
+			// 					$_POST['requierev']=strtoupper(substr($val10,0,1));
 							
-							$arregloFuente=explode("-",$val7);
-							$_POST['fuente']=$arregloFuente[0];
-							if($val7!=''){
-								$sql="SELECT * FROM (Select codigo,nombre from pptofutfuentefunc UNION Select * from pptofutfuenteinv) AS u WHERE u.codigo=$arregloFuente[0]";
-								$result=mysqli_query($linkbd,$sql);
-								$row=mysqli_fetch_row($result);
-								$_POST['adqfuente'][]=$row[1];
-							}
-							$_POST['contacto1']=$val12;
-							$_POST['cargo']="ALMACENISTA";
-							if($val11!=''){
-								$sql="SELECT * FROM dominios WHERE nombre_dominio =  'ESTADO_VIGENCIASF' AND descripcion_valor='".strtoupper($val11)."' ";
-								$result=mysqli_query($linkbd,$sql);
-								$row=mysqli_fetch_row($result);
-								$_POST['estadorequierev']=$row[0];
-							}
-							}else{
-								echo "<script>
-										despliegamodalm('visible','2','Hay codigos que no existen');
-										</script>";
+			// 				$arregloFuente=explode("-",$val7);
+			// 				$_POST['fuente']=$arregloFuente[0];
+			// 				if($val7!=''){
+			// 					$sql="SELECT * FROM (Select codigo,nombre from pptofutfuentefunc UNION Select * from pptofutfuenteinv) AS u WHERE u.codigo=$arregloFuente[0]";
+			// 					$result=mysqli_query($linkbd,$sql);
+			// 					$row=mysqli_fetch_row($result);
+			// 					$_POST['adqfuente'][]=$row[1];
+			// 				}
+			// 				$_POST['contacto1']=$val12;
+			// 				$_POST['cargo']="ALMACENISTA";
+			// 				if($val11!=''){
+			// 					$sql="SELECT * FROM dominios WHERE nombre_dominio =  'ESTADO_VIGENCIASF' AND descripcion_valor='".strtoupper($val11)."' ";
+			// 					$result=mysqli_query($linkbd,$sql);
+			// 					$row=mysqli_fetch_row($result);
+			// 					$_POST['estadorequierev']=$row[0];
+			// 				}
+			// 				}else{
+			// 					echo "<script>
+			// 							despliegamodalm('visible','2','Hay codigos que no existen');
+			// 							</script>";
 								
-							}
+			// 				}
 							
-						}
-					}
-					echo "<script>
-							document.form2.import.value=2;
-						</script>";
+			// 			}
+			// 		}
+			// 		echo "<script>
+			// 				document.form2.import.value=2;
+			// 			</script>";
 						
-					}
-				}
+			// 		}
+			// }
 		
 				if($_POST['oculto']=='')
 				{
@@ -431,9 +450,22 @@
 						$_POST['dnproductos'][]=$_POST['ncuenta']; 
 						$nt=buscaproductotipo($_POST['cuenta']);
 						$_POST['dtipos'][]=buscadominiov2("UNSPSC",$nt);
+
+						if ($_POST['bienesCod'] != "" && $_POST['serviciosCod'] == "") {
+
+							$_POST['dclasificador'][] = $_POST['bienesCod'];
+						}
+						else if ($_POST['bienesCod'] == "" && $_POST['serviciosCod'] != "") {
+							$_POST['dclasificador'][] = $_POST['serviciosCod'];
+						}
+
 						$_POST['agregadet']=0;
 						$_POST['cuenta']="";
 						$_POST['ncuenta']="";
+						$_POST['bienesCod'] = "";
+						$_POST['bienesName'] = "";
+						$_POST['serviciosCod'] = "";
+						$_POST['serviciosName'] = "";
 					}
 					 //**** busca cuenta
 					if ($_POST['agregadetadq']=='1')
@@ -455,11 +487,14 @@
 					$_POST['adqrequierevig'][]=$_POST['requierev'];
 					$_POST['adqestadovigfut'][]=$_POST['estadorequierev'];
 					$_POST['adqcontacto'][]=$_POST['contactol'];
-					for($x=0;$_POST['dproductos'] != null && $x<count($_POST['dproductos']);$x++)
-					{$_POST['adqproductos'][$indice][$x]=$_POST['dproductos'][$x]; }
+					for($x=0;$_POST['dproductos'] != null && $x<count($_POST['dproductos']);$x++) {
+						$_POST['adqproductos'][$indice][$x]=$_POST['dproductos'][$x]; 
+						$_POST['adqclasificador'][$indice][$x] = $_POST['dclasificador'][$x];
+					}
 					$codigos=implode("<br>", $_POST['adqproductos'][$indice]);
 					$_POST['adqprodtodosg'][]=implode("-", $_POST['adqproductos'][$indice]);
 					$_POST['adqprodtodos'][]=$codigos;
+					$_POST['adqclasitodosg'][] = implode("-", $_POST['adqclasificador'][$indice]);
 					$_POST['agregadetadq']=0;
 					$_POST['codigoadqisicion'][]="";
 					$sqlr="SELECT valor_inicial FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='".$_POST['modalidad']."'";
@@ -474,15 +509,17 @@
 						unset($_POST['dproductos'][$x]);
 						unset($_POST['dnproductos'][$x]);
 						unset($_POST['dtipos'][$x]);
+						unset($_POST['dclasificador'][$x]);
 					}
 					$_POST['dproductos']= array_values($_POST['dproductos']); 
 					$_POST['dnproductos']= array_values($_POST['dnproductos']); 
 					$_POST['dtipos']= array_values($_POST['dtipos']);
+					$_POST['dclasificador']= array_values($_POST['dclasificador']);
 								
 				}
             ?>
 				<table  align="center" class="inicio" >
-				<tr >
+				<!-- <tr >
 					<td class="titulos" colspan="7">.: Importar Plan Anual de Adquisiciones</td>
 				</tr>   
 				<tr> 
@@ -495,11 +532,11 @@
 						<input type="hidden" name="import" id="import" value="<?php echo $_POST['import'] ?>" >
 						<input type="button" name="protocolo" value="Descargar Formato de Importacion" onClick="protocoloimport()">
 					</td>
-				</tr>                  
+				</tr>                   -->
 			</table>
- 			<table class="inicio" >
+ 			<table class="inicio">
                 <tr>
-                    <td colspan="8" class="titulos" >Plan Anual de Adquisiciones</td>
+                    <td colspan="10" class="titulos" >Plan Anual de Adquisiciones</td>
                     <td class="cerrar" style="width:7%"><a href="contra-principal.php">&nbsp;Cerrar</a></td>
                 </tr>
                 <tr>
@@ -549,7 +586,7 @@
                         <select name="fuente" id="fuente" style="width:100%;text-transform:uppercase;">
                             <option value=''>Seleccione ...</option>
                             <?php
-                                $sqlr="Select codigo,nombre from pptofutfuentefunc UNION Select * from pptofutfuenteinv order by CAST(codigo AS SIGNED INTEGER) asc";
+                                $sqlr="SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
                                 $resp = mysqli_query($linkbd,$sqlr);
                                 while ($row =mysqli_fetch_row($resp)) 
                                 {
@@ -571,7 +608,7 @@
                     	<input type="hidden" name="vlrestimadoact" id="vlrestimadoact" value="<?php echo $_POST['vlrestimadoact']; ?>">
                     	<input type="text" name="vlrestimadoactvl" id="vlrestimadoactvl" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('vlrestimadoact','vlrestimadoactvl');return tabular(event,this);" value="<?php echo $_POST['vlrestimadoactvl']; ?>" style='text-align:right;' autocomplete="off"/>
                     </td>
-                    <td class="saludo1">	 Futuras:</td>
+                    <td class="saludo1">Futuras:</td>
                     <td>
                         <select name="requierev" id="requierev">
                             <option value=''>SELECCIONE ...</option>
@@ -614,15 +651,35 @@
                     	<input type="text" name="cargo" id="cargo" value="<?php echo $_POST['cargo']; ?>" style="width:75%" />
                     </td>
 				</tr>
-           	 	<tr><td colspan="9" class="titulos2">Productos Adquisici&oacute;n</td></tr>
+           	 	<tr><td colspan="10" class="titulos2">Productos Adquisici&oacute;n</td></tr>
                 <tr>
                     <td class="saludo1">C&oacute;digo Producto:</td>
                     <td valign="middle">
-                        <input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" 
-              onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:70%" >
+                        <input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:70%" >
                         <input type="hidden" value="0" name="bc">
-                        <a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" class="icobut"></a></td>
-                    <td colspan='5'><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta']?>" style="width:100%"  readonly></td>
+                        <a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" class="icobut"></a>
+					</td>
+
+                    <td>
+						<input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta']?>" style="width:100%"  readonly>
+					</td>
+
+					<td class="saludo1">Clasificador bienes transportables:</td>
+					<td>
+						<input type="text" id="bienesCod" name="bienesCod" value="<?php echo $_POST['bienesCod']?>" ondblclick="despliegaModalClasificadores('visible', 'bienes')" style="width:100%" class="colordobleclik" readonly>
+					</td>
+					<td>
+						<input type="text" name="bienesName" id="bienesName" value="<?php echo $_POST['bienesName']?>"  readonly>
+					</td>
+
+					<td class="saludo1">Clasificador servicios:</td>
+					<td>
+						<input type="text" id="serviciosCod" name="serviciosCod" value="<?php echo $_POST['serviciosCod']?>" ondblclick="despliegaModalClasificadores('visible', 'servicios')" style="width:100%" class="colordobleclik" readonly>
+					</td>
+					<td>
+						<input type="text" name="serviciosName" id="serviciosName" value="<?php echo $_POST['serviciosName']?>"  readonly>
+					</td>
+
                     <td style="width:20%" colspan='2'>
                         <input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" >
                         <input type="hidden" value="0" name="agregadet"> 
@@ -637,7 +694,8 @@
                 <tr>
                     <td class="titulos2" style="width:10%">Codigo</td>
                     <td class="titulos2" style="width:60%">Nombre</td>
-                    <td class="titulos2"style="width:25%">Tipo</td>
+                    <td class="titulos2"style="width:15%">Tipo</td>
+					<td class="titulos2"style="width:10%">Clasificador</td>
                     <td class="titulos2" style="width:5%" align="middle">Eliminar<input type='hidden' name='eliminar' id='eliminar'></td>
                 </tr>
                 <?php
@@ -680,9 +738,11 @@
 						unset($_POST['dproductos'][$posi]);
 						unset($_POST['dnproductos'][$posi]);
 						unset($_POST['dtipos'][$posi]);
+						unset($_POST['dclasificador'][$posi]);
 						$_POST['dproductos']= array_values($_POST['dproductos']); 
 						$_POST['dnproductos']= array_values($_POST['dnproductos']); 
 						$_POST['dtipos']= array_values($_POST['dtipos']);
+						$_POST['dclasificador']= array_values($_POST['dclasificador']);
 						echo"<script>document.form2.oculto.value='1';</script>";
 					}
                     $iter='saludo1';
@@ -694,7 +754,8 @@
 onMouseOut=\"this.style.backgroundColor=anterior\" >
                                 <td><input class='inpnovisibles' name='dproductos[]' value='".$_POST['dproductos'][$x]."' type='text' readonly></td>
                                 <td><input class='inpnovisibles' name='dnproductos[]'  value='".$_POST['dnproductos'][$x]."' type='text' style=\"width:100%\" readonly></td>
-                                <td><input class='inpnovisibles' name='dtipos[]' value='".$_POST['dtipos'][$x]."' type='text'  readonly></td>";		
+                                <td><input class='inpnovisibles' name='dtipos[]' value='".$_POST['dtipos'][$x]."' type='text'  readonly></td>
+								<td><input class='inpnovisibles' name='dclasificador[]' value='".$_POST['dclasificador'][$x]."' type='text'  readonly></td>";		
                         echo "<td align=\"middle\"><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";	
                         $aux=$iter;
                         $iter=$iter2;
@@ -773,6 +834,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td align=\"middle\"><a href='#' onclick='eliminarlist($k)'><img src='imagenes/del.png'></a></td>
                             <input name='adqfecha[]' value='".$_POST['adqfecha'][$k]."' type='hidden' >
                             <input name='adqprodtodosg[]' value='".$_POST['adqprodtodosg'][$k]."' type='hidden' >
+							<input name='adqclasitodosg[]' value='".$_POST['adqclasitodosg'][$k]."' type='hidden' >
                             <input name='adqrequierevig[]' value='".$_POST['adqrequierevig'][$k]."' type='hidden' >
                             <input name='adqestadovigfut[]' value='".$_POST['adqestadovigfut'][$k]."' type='hidden' >
                             <input name='codigoadqisicion[]' value='".$_POST['codigoadqisicion'][$k]."' type='hidden' >
