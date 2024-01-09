@@ -1,3 +1,5 @@
+import { divideRubro } from "../../../funciones.js";
+
 var app = new Vue({
     el: '#myapp',
 	data:{
@@ -70,6 +72,8 @@ var app = new Vue({
 
         isActiveAd: true,
 
+        rubroPresupuestal: '',
+
     },
 
     mounted: async function(){
@@ -93,10 +97,22 @@ var app = new Vue({
             this.vigencia = fechaArr[0];
         },
 
-        cambiaTipoCuenta: function(){
+        cambiaTipoCuenta: function(bandera = true){
+            this.cuenta = '';
+            this.nombreCuenta = '';
+            this.fuente = '';
+            this.nombreFuente = '';
+            this.valor = '';
+            this.programatico = '';
+            this.nombreProgramatico = '';
+            this.codProyecto = '';
+            this.nombreProyecto = '';
+            
             if(this.tipo_cuenta == 'G'){
                 this.mostrarTipoGasto = true;
-                this.cargarTiposDeGasto();
+                if(bandera){
+                    this.cargarTiposDeGasto();
+                }
             }else{
                 this.mostrarTipoGasto = false;
             }
@@ -746,7 +762,7 @@ var app = new Vue({
             this.nombreProgramatico = '';
             this.codProyecto = '';
             this.nombreProyecto = '';
-
+            
             if(this.tiposDeGasto[this.tipoGasto-1][2] == 2.3){
                 this.mostrarInversion = true;
                 this.mostrarFuncionamiento = false;
@@ -1058,9 +1074,9 @@ var app = new Vue({
         
         },
 
-        buscarProgramatico: async function(){
+        buscarProgramatico: async function(bandera = false){
             if(this.programatico != ''){
-                if(this.codProyecto != ''){
+                if(this.codProyecto != '' || bandera){
                     await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarProgramatico&programatico=' + this.programatico)
                     .then((response) => {
                         if(response.data.resultBusquedaProgramatico.length > 0){
@@ -1100,6 +1116,77 @@ var app = new Vue({
         },
 
         aprobarFuentes(){
+            
+        },
+
+        async buscarRubroPresupuestal (){
+            let partesRubroPresupuestal = divideRubro(this.rubroPresupuestal);
+
+            const tipoGastos = {
+                'funcionamiento': 1,
+                'deuda': 2,
+                'inversion': 3,
+                'comercializacion': 4,
+                'ingresos': 5
+            }
+
+            let claves = Object.keys(partesRubroPresupuestal);
+
+            for(let i = 0; i < claves.length; i++){
+                let clave = claves[i];
+
+                if(clave == 'tipoObjeto'){
+                    if (tipoGastos[partesRubroPresupuestal[clave]] == 5){
+                        this.tipo_cuenta = 'I';
+                    }else{
+                        await this.cargarTiposDeGasto();
+                        this.tipo_cuenta = 'G';
+                        this.tipoGasto = tipoGastos[partesRubroPresupuestal[clave]];
+                        
+                        await this.cambiaTipoCuenta(false);
+                    }
+                    
+                    
+                    await this.cambiaTipoDeGasto();
+                }
+
+                if(clave == 'cuenta'){
+                    this.cuenta = partesRubroPresupuestal[clave];
+                    this.buscarCta();
+                }
+
+                if(clave == 'fuente'){
+                    this.fuente = partesRubroPresupuestal[clave];
+                    this.buscarFuente();
+                }
+
+                if(clave == 'bpim'){
+                    this.codProyecto = partesRubroPresupuestal[clave];
+                    await this.buscarProyecto();
+                }
+
+                if(clave == 'programatico'){
+                    this.programatico = partesRubroPresupuestal[clave];
+                    this.buscarProgramatico(true);
+                }
+
+                
+
+                if(clave == 'seccion_presupuestal'){
+                    this.selectUnidadEjecutora = partesRubroPresupuestal[clave];
+                }
+
+                if(clave == 'vigencia_gasto'){
+                    this.selectVigenciaGasto = partesRubroPresupuestal[clave];
+                }
+
+                if(clave == 'medio_pago'){
+                    this.selectMedioPago = partesRubroPresupuestal[clave];
+                }
+                
+            }
+
+            this.rubroPresupuestal = '';
             
         },
 

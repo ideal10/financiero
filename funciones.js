@@ -87,5 +87,47 @@ function traeParametros(name){
     return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
 }
 
+//Funcion que recibe un rubro presupuestal, se divide en partes y devuelve un objeto con el nombre de cada parte
 
-export {ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos, traeParametros};
+function divideRubro(rubro){
+
+    let partes = rubro.replace(/\s+/g, '').split('-');
+    let objeto = {};
+
+    let esFuncionamiento = partes[0].includes('.');
+
+    if(esFuncionamiento){
+
+        const opcionesRubro = {
+            '2.1': 'funcionamiento',
+            '2.2': 'deuda',
+            '2.4': 'comercializacion',
+            '1.1': 'ingresos',
+            '1.2': 'ingresos'
+        };
+
+        const InicioRubro = partes[0].toString().substring(0, 3);
+
+        objeto['tipoObjeto'] = opcionesRubro[InicioRubro];
+
+        const opciones = ['cuenta', 'fuente', 'seccion_presupuestal', 'vigencia_gasto', 'medio_pago'];
+
+        for(let i = 0; i < partes.length; i++){
+            objeto[opciones[i]] = partes[i].trim();
+        }
+
+    }else{
+
+        const opciones = ['programatico', 'bpim', 'fuente', 'seccion_presupuestal', 'vigencia_gasto', 'medio_pago'];
+        objeto['tipoObjeto'] = 'inversion';
+
+        for(let i = 0; i < partes.length; i++){
+            objeto[opciones[i]] = partes[i].trim();
+        }
+    }
+
+    return objeto;
+}
+
+
+export {ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos, traeParametros, divideRubro};

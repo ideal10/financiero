@@ -385,6 +385,20 @@
 
                         <div class="row" style="margin: -6px 0px 2px 0px">
                             <div class="col-12">
+
+                                <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
+                                    <div class="col-md-1" style="display: grid; align-content:center;">
+                                        <label for="" style="margin-bottom: 0;">Rubro:</label>
+                                    </div>
+
+                                    <div class="col-md-3" style="padding: 2px">
+                                        <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                    </div>
+                                    <div class="col-md-6" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
+                                        <label for="" style="margin-bottom: 0;">Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago</label>
+                                    </div>
+                                </div>
+
                                 <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
                                     <div class="col-md-1" style="display: grid; align-content:center;">
@@ -884,7 +898,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script src="presupuesto_ccpet/adicion/crear/ccp-adicion.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="presupuesto_ccpet/adicion/crear/ccp-adicion.js?<?php echo date('d_m_Y_h_i_s');?>" type="module"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 
