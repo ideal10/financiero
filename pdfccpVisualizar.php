@@ -350,18 +350,18 @@
 	
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
-		$pdf->ln(20);
+		/* $pdf->ln(6);
 		$v=$pdf->gety();
 		if($v>=180){
 			$pdf->AddPage();
-			$pdf->ln(20);
+			$pdf->ln(15);
 			$v=$pdf->gety();
-		}
+		} */
 		$pdf->setFont('times','B',8);
 		$pdf->ln(6);
 		$v=$pdf->gety();
 		if($v>=180)
-		{ 
+		{
 			$pdf->AddPage();
 			$pdf->ln(15);
 			$v=$pdf->gety();
