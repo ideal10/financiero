@@ -31,11 +31,10 @@
 			function despliegamodal2(_valor,_num)
 			{
 				document.getElementById("bgventanamodal2").style.visibility = _valor;
-				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
-				else 
-				{
-					switch(_num)
-					{
+				if(_valor == "hidden"){
+					document.getElementById('ventana2').src = "";
+				} else {
+					switch(_num){
 						case '0':	document.getElementById('ventana2').src = "cargosadministrativos-ventana01.php";break;
 						case '1':	document.getElementById('ventana2').src = "tercerosgral-ventana04.php?objeto=tercero&nobjeto=ntercero&nfoco=tercero&valsub=SI"; break;
 						case '2':	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=eps&nobjeto=neps&nfoco=arp";break;
@@ -54,14 +53,12 @@
 					}
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility = _valor;
-				if(_valor == "hidden"){document.getElementById('ventanam').src = "";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor == "hidden"){
+					document.getElementById('ventanam').src = "";
+				} else {
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
@@ -69,33 +66,25 @@
 					}
 				}
 			}
-			function funcionmensaje()
-			{
+			function funcionmensaje(){
 				var _cons = document.getElementById('egreso').value;
 				document.location.href = "teso-girarchequesver.php?idegre="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
 					case "1":	document.form2.oculto.value='2';document.form2.submit();break;
 				}
 			}
 			function validar(){document.form2.submit();}
-			function buscar(_num)
-			{
-				switch(_num)
-				{
+			function buscar(_num){
+				switch(_num){
 					case "1":
 						var validacion01 = document.getElementById('tercero').value;
-						if (validacion01.trim() != '')
-						{
+						if (validacion01.trim() != ''){
 							document.getElementById('vbuscar').value = "1";
 							document.form2.submit();
 							break;
-						}
-						else
-						{
+						} else {
 							document.getElementById('ntercero').value = ""
 							document.getElementById('direccion').value = "";
 							document.getElementById('telefono').value = "";
@@ -105,56 +94,49 @@
 						}
 				}
 			}
-			function guardar()
-			{
+			function guardar() {
 				if ((document.form2.fechain.value != '' && existeFecha(document.form2.fechain.value))  && (document.form2.fechaeps.value != '' && existeFecha(document.form2.fechaeps.value)) && (document.form2.fechaarl.value != '' && existeFecha(document.form2.fechaarl.value)) && document.form2.nomcargoad.value != '' && document.form2.ntercero.value!=''  && document.form2.neps.value != '' && document.form2.narp.value != '' && document.form2.nivsal.value != '' && document.form2.numcc.value != '')
 				{despliegamodalm('visible','4','Esta seguro de modificar el funcionario','1');}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
-			function cambiocheck()
-			{
+			function cambiocheck(){
 				if(document.getElementById('idswfun').value == 'S'){document.getElementById('idswfun').value = 'N';}
 				else{document.getElementById('idswfun').value = 'S';}
 				document.form2.submit();
 			}
-			function iratras(scrtop, numpag, limreg, filtro)
-			{
+			function iratras(scrtop, numpag, limreg, filtro){
 				var idfun = document.form2.idfun.value;
 				location.href = "hum-funcionariosbuscar.php?idfun=" + idfun + "&scrtop=" + scrtop + "&numpag=" + numpag+ "&limreg=" + limreg + "&filtro=" + filtro;
 			}
-			function adelante(scrtop, numpag, limreg, filtro)
-			{
+			function adelante(scrtop, numpag, limreg, filtro){
 				var maximo = document.getElementById('maximo').value;
 				var actual = document.getElementById('idfun').value;
 				actual = parseFloat(actual)+1;
-				if(actual <= parseFloat(maximo))
-				{
+				if(actual <= parseFloat(maximo)){
 					location.href="hum-funcionarioseditar.php?idfun=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
-			function atrasc(scrtop, numpag, limreg, filtro, prev)
-			{
+			function atrasc(scrtop, numpag, limreg, filtro, prev){
 				var minimo = document.getElementById('minimo').value;
 				var actual = document.getElementById('idfun').value;
 				actual = parseFloat(actual)-1;
-				if(actual >= parseFloat(minimo))
-				{
+				if(actual >= parseFloat(minimo)){
 					location.href="hum-funcionarioseditar.php?idfun=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
-			function validaproyecto()
-			{
-				if(document.getElementById('idproyecto').value != '')
-				{despliegamodal2('visible','8');}
-				else
-				{despliegamodalm('visible','2','Debe seleccionar primero un proyecto');}
+			function validaproyecto(){
+				if(document.getElementById('idproyecto').value != ''){
+					despliegamodal2('visible','8');
+				} else {
+					despliegamodalm('visible','2','Debe seleccionar primero un proyecto');
+				}
 			}
-			function validaprogramatico()
-			{
-				if(document.getElementById('idprogramatico').value != '')
-				{despliegamodal2('visible','9');}
-				else
-				{despliegamodalm('visible','2','Debe seleccionar primero un prográmatico');}
+			function validaprogramatico(){
+				if(document.getElementById('idprogramatico').value != ''){
+					despliegamodal2('visible','9');
+				} else {
+					despliegamodalm('visible','2','Debe seleccionar primero un prográmatico');
+				}
 			}
 		</script>
 		<?php titlepag();?>
@@ -165,7 +147,7 @@
 		<?php
 			$numpag = $_GET['numpag'];
 			$limreg = $_GET['limreg'];
-			$scrtop=26*$totreg;
+			$scrtop = 26*$totreg;
 		?>
 		<table>
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
@@ -267,8 +249,8 @@
 				}
 				if ($_POST['vbuscar'] == "1"){
 					$sqlr = "SELECT nombre1, nombre2, apellido1, apellido2, direccion, telefono, celular, email, id_tercero FROM terceros WHERE cedulanit = '".$_POST['tercero']."' AND estado='S'";
-					$res = mysql_query($sqlr,$linkbd);
-					while($r = mysql_fetch_row($res)){
+					$res = mysqli_query($linkbd,$sqlr);
+					while($r = mysqli_fetch_row($res)){
 						if ($r[3] != "" && $r[1] != ""){$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";}
 						elseif($r[3] != ""){$_POST['ntercero'] = "$r[2] $r[3] $r[0]";}
 						elseif($r[1] != ""){$_POST['ntercero'] = "$r[2] $r[0] $r[1]";}
@@ -284,11 +266,11 @@
 						$_POST['idterc'] = $r[8];
 					}
 					$sqlr00 = "SELECT T1.codcargo, T1.nombrecargo, T1.clasificacion FROM planaccargos T1 INNER JOIN planestructura_terceros T2 ON T1.codcargo = T2.codcargo WHERE T1.estado = 'S' AND T2.cedulanit = '".$_POST['tercero']."' AND T1.estado = 'S' AND T2.estado = 'S'";
-					$resp00 = mysql_query($sqlr00,$linkbd);
-					$row00 = mysql_fetch_row($resp00);
+					$resp00 = mysqli_query($linkbd,$sqlr00);
+					$row00 = mysqli_fetch_row($resp00);
 					$sqlr01 = "SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel = '$row00[2]'";
-					$resp01 = mysql_query($sqlr01,$linkbd);
-					$row01 = mysql_fetch_row($resp01);
+					$resp01 = mysqli_query($linkbd,$sqlr01);
+					$row01 = mysqli_fetch_row($resp01);
 					$_POST['idcargoad'] = $row00[0];
 					$_POST['nomcargoad'] = $row00[1];
 					$_POST['cargo'] = $row00[2];
