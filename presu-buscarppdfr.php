@@ -2,16 +2,16 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	session_start();
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -55,10 +55,10 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -106,29 +106,29 @@ EOD;
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	$vig=vigencia_usuarios($_SESSION[cedulausu]);
-	if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+	$vig=vigencia_usuarios($_SESSION['cedulausu']);
+	if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 	else {$crit1=" AND TB1.vigencia ='$vig' ";}
-	if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-	if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+	if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+	if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	{	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'], $fecha);
 		$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'], $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
 	$sqlr="SELECT TB1.*,TB2.user,TB2.detalle FROM pptorp TB1, pptorp_cab_r TB2 WHERE TB1.estado='R' AND TB1.vigencia=TB2.vigencia AND TB1.consvigencia=TB2.consvigencia AND TB2.tipo_mov='02' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia";
-	$resp = mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($resp))
+	$resp = mysqli_query($linkbd,$sqlr);
+	while ($row =mysqli_fetch_row($resp))
 	{
 		$sqlr1="SELECT sum(saldo) from pptorp_det_r where consvigencia='$row[1]' and vigencia='$row[0]'";
-		$resp1 = mysql_query($sqlr1,$linkbd);
-		$row1 =mysql_fetch_row($resp1);
+		$resp1 = mysqli_query($linkbd,$sqlr1);
+		$row1 =mysqli_fetch_row($resp1);
 		$altura=6;
 		$altini=6;
 		$ancini=50;

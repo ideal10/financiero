@@ -8,10 +8,10 @@
 	{
 		public function Header() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
-			$res=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($res))
+			$res=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($res))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -29,9 +29,9 @@
 			$this->Cell(270,20,'PRESUPUESTO',0,0,'C'); 
 			//$this->SetY(20);
 			$this->SetY(15);
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+			preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 			$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 			$this->Cell(270,20,'EJECUCION DE INGRESOS DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 			$this->SetFont('dejavusans','',6);
@@ -55,10 +55,10 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -106,31 +106,31 @@ EOD;
 	$sumapcr=0;	
 	$sumapccr=0;
 	$pdf->SetFont('dejavusans','',6);
-	for($x=0;$x<count($_POST[codcuenta]);$x++)
+	for($x=0;$x<count($_POST['codcuenta']);$x++)
 	{		
-		$nombrett=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcuenta][$x]);
-		$sumapred+=$_POST[predcuenta][$x];
-		$sumapad+=$_POST[padcuenta][$x];
-		$sumapi+=$_POST[picuenta][$x];
-		$sumai+=$_POST[pdefcuenta][$x]; 
-		$sumareca+=$_POST[vtotcuenta][$x];
+		$nombrett=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcuenta'][$x]);
+		$sumapred+=$_POST['predcuenta'][$x];
+		$sumapad+=$_POST['padcuenta'][$x];
+		$sumapi+=$_POST['picuenta'][$x];
+		$sumai+=$_POST['pdefcuenta'][$x]; 
+		$sumareca+=$_POST['vtotcuenta'][$x];
 		$lineas = $pdf->getNumLines($nombrett, 105);
 		$altura=(3*$lineas);
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
-		if($_POST[picuenta][$x]!=''){$ptoinic=$_POST[picuenta][$x];}
+		if($_POST['picuenta'][$x]!=''){$ptoinic=$_POST['picuenta'][$x];}
 		else {$ptoinic=0;}
-		if($_POST[pdefcuenta][$x]!=''){$ptopdef=$_POST[pdefcuenta][$x];}
+		if($_POST['pdefcuenta'][$x]!=''){$ptopdef=$_POST['pdefcuenta'][$x];}
 		else {$ptopdef=0;}
-		$pdf->cell(25,$altura,$_POST[codcuenta][$x],0,0,'L',1);
+		$pdf->cell(25,$altura,$_POST['codcuenta'][$x],0,0,'L',1);
 		$pdf->MultiCell(105,$altura,$nombrett,0,'L',true,0,'','',true,0,false,true,0,'T',false);
-		$pdf->cell(5,$altura,$_POST[fuente][$x],0,0,'C',1);
+		$pdf->cell(5,$altura,$_POST['fuente'][$x],0,0,'C',1);
 		$pdf->cell(25,$altura,number_format($ptoinic,2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST[padcuenta][$x],2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST[predcuenta][$x],2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format($_POST['padcuenta'][$x],2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format($_POST['predcuenta'][$x],2,',','.'),0,0,'R',1);
 		$pdf->Cell(25,$altura,number_format($ptopdef,2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST[vtotcuenta][$x],2,',','.'),0,0,'R',1);
-		$pdf->Cell(10,$altura,number_format(ROUND(($_POST[vtotcuenta][$x]/$_POST[pdefcuenta][$x])*100,2),2),0,1,'R',1);
+		$pdf->Cell(25,$altura,number_format($_POST['vtotcuenta'][$x],2,',','.'),0,0,'R',1);
+		$pdf->Cell(10,$altura,number_format(ROUND(($_POST['vtotcuenta'][$x]/$_POST['pdefcuenta'][$x])*100,2),2),0,1,'R',1);
 		$con=$con+1;
 	}
 	$pdf->Ln(2);
@@ -139,17 +139,17 @@ EOD;
 	$pdf->SetFillColor(150,150,150);
 	$pdf->SetTextColor(255,255,255);
 
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res))
+	$res=mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($res))
 	{
 		$rs=$row[1];
 		$nalca=$row[6];
 	}
 	$sqlr="select *from  tesoparametros where estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res)){$teso=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[4]);}
+	$res=mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($res)){$teso=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[4]);}
 	$pdf->ln(20);
 	$yy1=$pdf->gety();
 	$pdf->Cell(40);

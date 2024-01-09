@@ -1,11 +1,11 @@
 <?php //V 1001 20/12/16 Modificado implementacion de Reversion e ingresar al ver con doble clic?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css"/>
@@ -65,8 +65,8 @@
 		</table>
  		<form name="form2" method="post" action="presu-buscarp.php">
         	<?php 
-				if ($_POST[oculto]==""){$_POST[tabgroup1]=1;}
-				switch($_POST[tabgroup1])
+				if ($_POST['oculto']==""){$_POST['tabgroup1']=1;}
+				switch($_POST['tabgroup1'])
                 {
                     case 1:	$check1='checked';break;
                     case 2:	$check2='checked';break;
@@ -81,13 +81,13 @@
     			</tr>                       
     			<tr>
     				<td class="saludo1" >Vigencia:</td>
-    				<td><input type="search" name="vigencia" value="<?php echo $_POST[vigencia] ?>" style='width:95%' onKeyUp="return tabular(event,this)"/></td>
+    				<td><input type="search" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" style='width:95%' onKeyUp="return tabular(event,this)"/></td>
     				<td class="saludo1" >N&uacute;mero:</td>
-    				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero] ?>" style='width:95%' onKeyUp="return tabular(event,this)"/></td>
+    				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" style='width:95%' onKeyUp="return tabular(event,this)"/></td>
     				<td class="saludo1" >Fecha Inicial: </td>
-    				<td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style='width:80%'/>&nbsp;<img src="imagenes/calendario04.png"  style="width:21px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"/></td>
+    				<td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style='width:80%'/>&nbsp;<img src="imagenes/calendario04.png"  style="width:21px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"/></td>
   					<td class="saludo1">Fecha Final: </td>
-    				<td><input type="search" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" style='width:80%' value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"/>&nbsp;<img src="imagenes/calendario04.png" style="width:21px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"/></td>  
+    				<td><input type="search" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" style='width:80%' value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"/>&nbsp;<img src="imagenes/calendario04.png" style="width:21px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"/></td>  
         			 <td><input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
   				</tr>
 			</table>
@@ -97,26 +97,26 @@
                     <label for="tab-1">RP General</label>
                     <div class="content" style="overflow-x:hidden;">    
 						<?php
-                            $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+                            $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
                             $vigencia=$vigusu;
-                            $linkbd=conectar_bd();
+                            $linkbd=conectar_v7();
                             $crit1=" ";
                             $crit2=" ";
                             $crit3=" ";
-                            if ($_POST[vigencia]!=""){$crit1=" and TB1.vigencia ='$_POST[vigencia]' ";}
+                            if ($_POST['vigencia']!=""){$crit1=" and TB1.vigencia ='$_POST[vigencia]' ";}
                             else {$crit1=" and TB1.vigencia ='$vigusu' ";}
-                            if ($_POST[numero]!=""){$crit2=" and TB1.consvigencia like '%$_POST[numero]%' ";}
-                            if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+                            if ($_POST['numero']!=""){$crit2=" and TB1.consvigencia like '%$_POST[numero]%' ";}
+                            if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
                             {	
-                                ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+                                preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'], $fecha);
                                 $fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-                                ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+                                preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'], $fecha);
                                 $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
                                 $crit3=" and TB1.fecha between '$fechai' and '$fechaf'  ";
                             }
                             $sqlr="SELECT TB1.* FROM pptorp TB1 WHERE TB1.estado<>'' $crit1 $crit2 $crit3 AND tipo_mov='201' ORDER BY TB1.consvigencia DESC";
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
+                            $resp = mysqli_query($linkbd,$sqlr);
+                            $ntr = mysqli_num_rows($resp);
                             $con=1;
                             echo "
                             <table class='inicio' align='center' width='80%'>
@@ -136,7 +136,7 @@
                                 </tr>";	
                             $iter='saludo1a';
                             $iter2='saludo2';
-                            while ($row =mysql_fetch_row($resp)) 
+                            while ($row =mysqli_fetch_row($resp)) 
                             {
                                 switch ($row[3]) 
                                 {
@@ -148,11 +148,11 @@
                                 }
 								$ntercero=buscatercero($row[5]);
                                 $sqlr2="select pptocdp.objeto from pptocdp where pptocdp.consvigencia=$row[2] and pptocdp.vigencia=$row[0] and tipo_mov='201' ";
-                                $resp2 = mysql_query($sqlr2,$linkbd);
-                                $r2 =mysql_fetch_row($resp2);
+                                $resp2 = mysqli_query($linkbd,$sqlr2);
+                                $r2 =mysqli_fetch_row($resp2);
                                 $sqlr3="select concepto from pptocomprobante_cab where tipo_comp='7' and vigencia='$row[0]' and numerotipo='$row[1]'";
-                                $resp3 = mysql_query($sqlr3,$linkbd);
-                                $r3 =mysql_fetch_row($resp3);
+                                $resp3 = mysqli_query($linkbd,$sqlr3);
+                                $r3 =mysqli_fetch_row($resp3);
                                 echo "
                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
@@ -183,8 +183,8 @@
                     	<?php
 							$sqlr="SELECT TB1.*,(select valor FROM pptorp TB2 where TB2.consvigencia=TB1.consvigencia AND TB2.tipo_mov='201' AND TB2.vigencia = TB1.vigencia ) FROM pptorp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
                            // echo $sqlr;
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
+                            $resp = mysqli_query($linkbd,$sqlr);
+                            $ntr = mysqli_num_rows($resp);
                             $con=1;
                             echo "
                             <table class='inicio' align='center'>
@@ -203,11 +203,11 @@
 								</tr>";	
                             $iter='zebra1';
                             $iter2='zebra2';
-                            while ($row =mysql_fetch_row($resp)) 
+                            while ($row =mysqli_fetch_row($resp)) 
                             {
 								$sqlr1="SELECT sum(saldo) from pptorp_detalle where consvigencia='$row[1]' and vigencia='$row[0]' and tipo_mov like '4%' ";
-								$resp1 = mysql_query($sqlr1,$linkbd);
-								$row1 =mysql_fetch_row($resp1);
+								$resp1 = mysqli_query($linkbd,$sqlr1);
+								$row1 =mysqli_fetch_row($resp1);
                                 echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
@@ -237,8 +237,8 @@
                     	<?php
 						  $sqlr="SELECT TB1.* FROM pptorp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
+                            $resp = mysqli_query($linkbd,$sqlr);
+                            $ntr = mysqli_num_rows($resp);
                             $con=1;
                             echo "
                             <table class='inicio' align='center'>
@@ -257,11 +257,11 @@
 								</tr>";	
                             $iter='zebra1';
                             $iter2='zebra2';
-                            while ($row =mysql_fetch_row($resp)) 
+                            while ($row =mysqli_fetch_row($resp)) 
                             {
 								$sqlr1="SELECT sum(saldo) from pptorp_det_r where consvigencia='$row[1]' and vigencia='$row[0]'";
-								$resp1 = mysql_query($sqlr1,$linkbd);
-								$row1 =mysql_fetch_row($resp1);
+								$resp1 = mysqli_query($linkbd,$sqlr1);
+								$row1 =mysqli_fetch_row($resp1);
                                 echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
@@ -288,14 +288,14 @@
 		</form>
 						<script>
  jQuery(function($){
-  var user ="<?php echo $_SESSION[cedulausu]; ?>";
+  var user ="<?php echo $_SESSION['cedulausu']; ?>";
   var bloque='';
   $.post('peticionesjquery/seleccionavigencia.php',{usuario: user},selectresponse);
   
 
  $('#cambioVigencia').change(function(event) {
    var valor= $('#cambioVigencia').val();
-   var user ="<?php echo $_SESSION[cedulausu]; ?>";
+   var user ="<?php echo $_SESSION['cedulausu']; ?>";
    var confirma=confirm('¿Realmente desea cambiar la vigencia?');
    if(confirma){
     var anobloqueo=bloqueo.split("-");

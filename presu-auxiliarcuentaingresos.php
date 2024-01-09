@@ -1,9 +1,9 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -118,33 +118,33 @@
         </div>	  
 	<form name="form2" method="post" action="presu-auxiliarcuentaingresos.php">
 		<?php
-		$linkbd=conectar_bd();
+		$linkbd=conectar_v7();
 		
-		$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-		$_POST[vigencia]=$vigusu;
+		$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+		$_POST['vigencia']=$vigusu;
 		if(isset($_GET['cod'])){
 				if(!empty($_GET['cod'])){
-					$_POST[cuenta]=$_GET['cod'];
-					$_POST[ncuenta]=buscacuentapres($_POST[cuenta],2);
-					$_POST[fecha]=$_GET['fechai'];
-					$_POST[fecha2]=$_GET['fechaf'];
+					$_POST['cuenta']=$_GET['cod'];
+					$_POST['ncuenta']=buscacuentapres($_POST['cuenta'],2);
+					$_POST['fecha']=$_GET['fechai'];
+					$_POST['fecha2']=$_GET['fechaf'];
 				}
 			}
-		if($_POST[bc]!='')
+		if($_POST['bc']!='')
 		{
-			$nresul=buscacuentapres($_POST[cuenta],1);			
+			$nresul=buscacuentapres($_POST['cuenta'],1);			
 			if($nresul!='')
 			{
-				$_POST[ncuenta]=$nresul;
+				$_POST['ncuenta']=$nresul;
 				$sqlr="select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=".$vigusu." or vigenciaf='$vigusu')";
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-				$_POST[valor]=$row[0];		  
-				$_POST[valor2]=$row[1];		  			  
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+				$_POST['valor']=$row[0];		  
+				$_POST['valor2']=$row[1];		  			  
 			}
 			else
 			{
-				$_POST[ncuenta]="";	
+				$_POST['ncuenta']="";	
 			}
 		}
 		?>
@@ -156,29 +156,29 @@
 			<tr>
 				<td  class="saludo1">Cuenta:</td>
 				<td  valign="middle" ><input type="text" id="cuenta" name="cuenta" size="12" onKeyPress="javascript:return solonumeros(event)" 
-		  onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>  </td><td width="367"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta]?>" size="60" readonly>  </td>    
+		  onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>  </td><td width="367"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" size="60" readonly>  </td>    
 				<td  class="saludo1">Fecha Inicial:</td>
-				<td ><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        </td>
+				<td ><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        </td>
 				<td  class="saludo1">Fecha Final: </td>
-				<td ><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>       <input type="button" name="generar" value="Generar" onClick="validar()"> <input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto"> <input name="valor" type="hidden" value="<?php echo $_POST[valor]?>"  readonly><input name="valor2" type="hidden" value="<?php echo $_POST[valor2]?>"  readonly> </td>
+				<td ><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>       <input type="button" name="generar" value="Generar" onClick="validar()"> <input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto"> <input name="valor" type="hidden" value="<?php echo $_POST['valor']?>"  readonly><input name="valor2" type="hidden" value="<?php echo $_POST['valor2']?>"  readonly> </td>
 			</tr>      
 		</table>
 		<?php
-		if($_POST[oculto]==2){
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha1);
+		if($_POST['oculto']==2){
+			preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha1);
 			$fechaf=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha2);
+			preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha2);
 			$fechaf2=$fecha2[3]."-".$fecha2[2]."-".$fecha2[1];	
 			$sql="SELECT cuenta, regalias FROM pptocuentas WHERE cuenta='$_POST[cuenta]'";
-			$result=mysql_query($sql, $linkbd);
-			if(mysql_num_rows($result)!=0){
-				$rwp=mysql_fetch_array($result);
+			$result=mysqli_query($linkbd, $sql);
+			if(mysqli_num_rows($result)!=0){
+				$rwp=mysqli_fetch_array($result);
 				if($rwp[1]!='S'){
 					if($fecha1[3]==$fecha2[3]){
 						$correcto=1;
 						$sqlv="SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
-						$resv=mysql_query($sqlv,$linkbd);
-						if(mysql_num_rows($resv)!=0){
+						$resv=mysqli_query($linkbd,$sqlv);
+						if(mysqli_num_rows($resv)!=0){
 							$todos=1;
 						}
 						else{
@@ -194,8 +194,8 @@
 					if($fecha1[3]==$fecha2[3]){
 						$correcto=1;
 						$sqlv="SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
-						$resv=mysql_query($sqlv,$linkbd);
-						if(mysql_num_rows($resv)!=0){
+						$resv=mysqli_query($linkbd,$sqlv);
+						if(mysqli_num_rows($resv)!=0){
 							$todos=1;
 						}
 						else{
@@ -207,16 +207,16 @@
 						if(($numvig>0)&&($numvig<3)){
 							$vigenciarg=$fecha1[3].' - '.$fecha2[3];
 							$sqlv2="SELECT * FROM pptocuentas WHERE vigenciarg='$vigenciarg'";
-							$resv2=mysql_query($sqlv2,$linkbd);
-							if(mysql_num_rows($resv2)!=0){
+							$resv2=mysqli_query($linkbd,$sqlv2);
+							if(mysqli_num_rows($resv2)!=0){
 								$correcto=1;
 								if($numvig>0){
 									$todos=1;
 								}
 								else{
 									$sqlv="SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]'";
-									$resv=mysql_query($sqlv,$linkbd);
-									if(mysql_num_rows($resv)!=0){
+									$resv=mysqli_query($linkbd,$sqlv);
+									if(mysqli_num_rows($resv)!=0){
 										$todos=1;
 									}
 									else{
