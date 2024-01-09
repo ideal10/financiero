@@ -1,11 +1,11 @@
 <?php //V 1001 20/12/16 Modificado implementacion de Reversion, e ingresar al ver con doble clic?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css"/>
@@ -106,7 +106,7 @@
 			</script>";
 			$gidcta=$_GET['idcta'];
 			if(isset($_GET['filtro']))
-				$_POST[nombre]=$_GET['filtro'];
+				$_POST['nombre']=$_GET['filtro'];
 			?>
 	</head>
 	<body>
@@ -121,8 +121,8 @@
 		</table>	
  		<form name="form2" method="post" action="presu-buscacdp.php">
  			<?php 
-				if ($_POST[oculto]==""){$_POST[iddeshff]=0;$_POST[tabgroup1]=1;}
-				 switch($_POST[tabgroup1])
+				if ($_POST['oculto']==""){$_POST['iddeshff']=0;$_POST['tabgroup1']=1;}
+				 switch($_POST['tabgroup1'])
                 {
                     case 1:	$check1='checked';break;
                     case 2:	$check2='checked';break;
@@ -134,75 +134,75 @@
                     <td class="titulos" colspan="9">:: Buscar .: Certificado Disponibilidad Presupuestal</td>
                     <td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
                     <input type="hidden" name="oculto" id="oculto" value="1">
-                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>">	 
+                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">	 
                 </tr>                       
                 <tr>
                     <td class="saludo1">Vigencia:</td>
-                    <td><input type="search" name="vigencia" value="<?php echo $_POST[vigencia] ?>" onKeyUp="return tabular(event,this)" /></td>
+                    <td><input type="search" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" onKeyUp="return tabular(event,this)" /></td>
                     <td class="saludo1">Numero:</td>
-                    <td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero] ?>" onKeyUp="return tabular(event,this)" /></td>
+                    <td><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" onKeyUp="return tabular(event,this)" /></td>
                     <td  class="saludo1" >Fecha Inicial: </td>
-                    <td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+                    <td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
                     <td  class="saludo1" >Fecha Final: </td>
-                    <td ><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
+                    <td ><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
                     <td><input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
                 </tr>
 			</table>
-            <input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST[iddesh];?>"/>
+            <input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST['iddesh'];?>"/>
                 <?php
-                    $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-                    if($_POST[oculto]=='4')
+                    $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+                    if($_POST['oculto']=='4')
                     {
                         $sqlr="SELECT * FROM pptorp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
-                        $resp = mysql_query($sqlr,$linkbd);
-                        $row =mysql_fetch_row($resp);
+                        $resp = mysqli_query($linkbd,$sqlr);
+                        $row =mysqli_fetch_row($resp);
                         {		
                             $idrp=$row[1];
                             $sqlr="SELECT * FROM pptocdp_detalle WHERE consvigencia='$_POST[iddesh]' AND vigencia='$vigusu'";
-                            $resp2 = mysql_query($sqlr,$linkbd);
-                            while($row2 =mysql_fetch_row($resp2))
+                            $resp2 = mysqli_query($linkbd,$sqlr);
+                            while($row2 =mysqli_fetch_row($resp2))
                             {
                                 $sqlr="UPDATE pptocuentaspptoinicial SET saldos= saldos + $row2[5] WHERE cuenta='$row2[3]' AND vigencia='$vigusu'";
-                                mysql_query($sqlr,$linkbd);
+                                mysqli_query($linkbd,$sqlr);
                                 $sqlr="UPDATE pptocuentaspptoinicial SET saldoscdprp= saldoscdprp + $row2[5] WHERE cuenta='$row2[3]' AND vigencia='$vigusu'";
-                                mysql_query($sqlr,$linkbd);
+                                mysqli_query($linkbd,$sqlr);
                             }
                             $sqlr="DELETE FROM pptocdp WHERE consvigencia='$_POST[iddesh]' AND vigencia='$vigusu'";				
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd,$sqlr);
                             $sqlr="DELETE FROM pptorp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd,$sqlr);
                             $sqlr="DELETE FROM pptocomprobante_cab WHERE numerotipo='$idrp' AND tipo_comp='7' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd,$sqlr);
                             $sqlr="DELETE FROM pptocomprobante_det WHERE numerotipo='$idrp' AND tipo_comp='7' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);	
+                            mysqli_query($linkbd,$sqlr);	
                             $sqlr="DELETE FROM pptocomprobante_cab WHERE numerotipo='$_POST[iddesh]' AND tipo_comp='6' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd,$sqlr);
                             $sqlr="DELETE FROM pptocomprobante_det WHERE numerotipo='$_POST[iddesh]' AND tipo_comp='6' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd,$sqlr);
                         }	
                         $sqlr="DELETE FROM pptocdp_detalle WHERE consvigencia='$_POST[iddesh]' AND vigencia='$vigusu'";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                         $sqlr="DELETE FROM pptorp_detalle WHERE consvigencia='$idrp' AND vigencia='$vigusu'";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                         $sqlr="DELETE FROM humnom_rp WHERE consvigencia='$idrp' AND vigencia='$vigusu'";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                         $sqlr="UPDATE hum_nom_cdp_rp SET rp='0', cdp='0' WHERE rp='$idrp' AND cdp='$_POST[iddesh]' AND vigencia='$vigusu'";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                     }
-					$linkbd=conectar_bd();
+					$linkbd=conectar_v7();
 					$crit1=" ";
 					$crit2=" ";
 					$crit3=" ";
 					$crit4=" ";
 					$crit5=" ";
-					if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+					if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 					else {$crit1=" AND TB1.vigencia ='$vigusu' ";}
-					if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-					if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+					if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+					if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 					{	
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'], $fecha);
 						$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'], $fecha);;
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 					}
@@ -214,11 +214,11 @@
                     <div class="content" style="overflow-x:hidden;">        
 						<?php
                             $sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.estado<>'R' AND TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
+                            $resp = mysqli_query($linkbd,$sqlr);
+                            $ntr = mysqli_num_rows($resp);
                            
                             $con=1;
-                            if($_POST[iddeshff]==1){$tff01=9;$tff02=10;}
+                            if($_POST['iddeshff']==1){$tff01=9;$tff02=10;}
                             else {$tff01=8;$tff02=9;}
                             echo "
                             <table class='inicio' align='center'>
@@ -232,13 +232,13 @@
                                     <td class='titulos2'>Objeto</td>
                                     <td class='titulos2' style='width:7%'>Fecha</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST[iddeshff]==1)
+                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
                             {echo"<td class='titulos2' style='width:4%'>Deshacer</td>";}
                             echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
                             $iter='zebra1';
                             $iter2='zebra2';
 							$filas=1;
-                            while ($row =mysql_fetch_row($resp)) 
+                            while ($row =mysqli_fetch_row($resp)) 
                             {
                                 switch ($row[5]) 
                                 {
@@ -268,7 +268,7 @@
                                     
                                     <td style='text-align:center;'>".date('d-m-Y',strtotime($row[3]))."</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
-									if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST[iddeshff]==1)
+									if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
 									{	echo"<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";}
 									echo"
                                     <td style='text-align:center;'><img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\"/></td>
@@ -289,10 +289,10 @@
                     	<?php
 							$sqlr="SELECT TB1.*,(SELECT TB2.valor FROM pptocdp TB2 WHERE TB2.consvigencia=TB1.consvigencia AND TB2.estado<>'R' AND TB2.tipo_mov='201' AND TB2.vigencia=TB1.vigencia) FROM pptocdp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 							
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
+                            $resp = mysqli_query($linkbd,$sqlr);
+                            $ntr = mysqli_num_rows($resp);
                             $con=1;
-                            if($_POST[iddeshff]==1){$tff01=10;$tff02=11;}
+                            if($_POST['iddeshff']==1){$tff01=10;$tff02=11;}
                             else {$tff01=9;$tff02=10;}
                             echo "
                             <table class='inicio' align='center'>
@@ -307,17 +307,17 @@
                                     <td class='titulos2'>Detalle</td>
                                     <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST[iddeshff]==1)
+                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
                             {echo"<td class='titulos2' style='width:4%'>Deshacer</td>";}
                             echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
                             $iter='zebra1';
                             $iter2='zebra2';
-                            while ($row =mysql_fetch_row($resp)) 
+                            while ($row =mysqli_fetch_row($resp)) 
                             {
 								$sqlr1="SELECT sum(saldo) from pptocdp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
 
-								$resp1 = mysql_query($sqlr1,$linkbd);
-								$row1 =mysql_fetch_row($resp1);
+								$resp1 = mysqli_query($linkbd,$sqlr1);
+								$row1 =mysqli_fetch_row($resp1);
                                 echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
@@ -329,7 +329,7 @@
                                     <td>$row[7]</td>
                                     <td style='text-align:center;'>".date('d-m-Y',strtotime($row[3]))."</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                                if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST[iddeshff]==1)
+                                if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
                                 {echo"<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";}
                                 echo"
                                     <td style='text-align:center;'><img src='imagenes/lupa02.png' class='icoop' title='Ver' onClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\"/></td>
@@ -350,10 +350,10 @@
                     	<?php
 							$sqlr="SELECT TB1.*,(SELECT TB2.valor FROM pptocdp TB2 WHERE TB2.consvigencia=TB1.consvigencia AND TB2.estado<>'R' AND TB2.tipo_mov='201' AND TB2.vigencia=TB1.vigencia) FROM pptocdp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 							
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
+                            $resp = mysqli_query($linkbd,$sqlr);
+                            $ntr = mysqli_num_rows($resp);
                             $con=1;
-                            if($_POST[iddeshff]==1){$tff01=10;$tff02=11;}
+                            if($_POST['iddeshff']==1){$tff01=10;$tff02=11;}
                             else {$tff01=9;$tff02=10;}
                             echo "
                             <table class='inicio' align='center'>
@@ -368,17 +368,17 @@
                                     <td class='titulos2'>Detalle</td>
                                     <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST[iddeshff]==1)
+                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
                             {echo"<td class='titulos2' style='width:4%'>Deshacer</td>";}
                             echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
                             $iter='zebra1';
                             $iter2='zebra2';
-                            while ($row =mysql_fetch_row($resp)) 
+                            while ($row =mysqli_fetch_row($resp)) 
                             {
 								$sqlr1="SELECT sum(saldo) from pptocdp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
 
-								$resp1 = mysql_query($sqlr1,$linkbd);
-								$row1 =mysql_fetch_row($resp1);
+								$resp1 = mysqli_query($linkbd,$sqlr1);
+								$row1 =mysqli_fetch_row($resp1);
                                 echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
@@ -390,7 +390,7 @@
                                     <td>$row[7]</td>
                                     <td style='text-align:center;'>".date('d-m-Y',strtotime($row[3]))."</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                                if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST[iddeshff]==1)
+                                if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
                                 {echo"<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";}
                                 echo"
                                     <td style='text-align:center;'><img src='imagenes/lupa02.png' class='icoop' title='Ver' onClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\"/></td>
@@ -409,14 +409,14 @@
 		</form>
 		<script>
  jQuery(function($){
-  var user ="<?php echo $_SESSION[cedulausu]; ?>";
+  var user ="<?php echo $_SESSION['cedulausu']; ?>";
   var bloque='';
   $.post('peticionesjquery/seleccionavigencia.php',{usuario: user},selectresponse);
   
 
  $('#cambioVigencia').change(function(event) {
    var valor= $('#cambioVigencia').val();
-   var user ="<?php echo $_SESSION[cedulausu]; ?>";
+   var user ="<?php echo $_SESSION['cedulausu']; ?>";
    var confirma=confirm('¿Realmente desea cambiar la vigencia?');
    if(confirma){
     var anobloqueo=bloqueo.split("-");
