@@ -347,7 +347,7 @@
 		$v=$pdf->gety();
 	}
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra
-	
+	$pdf->ln(8);
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
 		/* $pdf->ln(6);
