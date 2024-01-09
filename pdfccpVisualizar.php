@@ -147,7 +147,8 @@
 			$this->Cell(25, 10, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(100, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(102);
+			//$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			
 		}
@@ -189,9 +190,9 @@
 	if ($_POST['numero'] != ""){$crit2=" AND TB1.consvigencia like '%".$_POST['numero']."%' ";}
 	if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "" )
 	{
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'], $fecha);
 		$fechai = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
@@ -357,18 +358,36 @@
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('times','B',8);
-		if (($x%2)==0) {
-			if(isset($_POST['ppto'][$x+1])){
-				$pdf->Line(17,$v,107,$v);
-				$pdf->Line(112,$v,202,$v);
+		$pdf->ln(6);
+		$v=$pdf->gety();
+		if($v>=180)
+		{ 
+			$pdf->AddPage();
+			$pdf->ln(15);
+			$v=$pdf->gety();
+		}
+		$pdf->setFont('times','B',7);
+		
+		if (($x%2)==0) 
+		{
+			if(isset($_POST['ppto'][$x+1]))
+			{
+				$pdf->Line(40,$v,130,$v);
+				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();
-				$pdf->Cell(104,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(200,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(150,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(150,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(295,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(200,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-			}else{
-				$pdf->Line(100,$v,200,$v);
+				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				
+			}
+			else
+			{
+				$v = $v + 5;
+				$pdf->ln(5);
+				
+				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
 			}
