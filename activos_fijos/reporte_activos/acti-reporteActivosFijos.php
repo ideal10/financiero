@@ -195,6 +195,13 @@ e<?php
 
             $valorPorDepreciar = $valorActivo - $valorDepreciado + $valorCorrecion;
 
+            $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$rowActivos[0]'";
+            $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+
+            $nombre = buscatercero($rowTercero[0]);
+
+            $responsable = $rowTercero[0] . " - " . $nombre;
+
             if ($tipoAnt != "" && $grupoAnt != "") {
                 if ($tipoAnt == $rowActivos[7] && $grupoAnt == $rowActivos[6]) {
 
@@ -220,6 +227,7 @@ e<?php
                     array_push($datosActi, $totalDepreciado); 
                     array_push($datosActi, $totalCorreccion); 
                     array_push($datosActi, $totalValorPorDepreciar); 
+                    array_push($datosActi, ""); 
                     array_push($datosActi, ""); 
                     array_push($datosActi, ""); 
         
@@ -262,6 +270,7 @@ e<?php
             array_push($datosActi, $valorPorDepreciar); 
             array_push($datosActi, $dependencia); 
             array_push($datosActi, $ubicacion); 
+            array_push($datosActi, $responsable); 
             array_push($activos, $datosActi);
 
             $cantidad++;
