@@ -1891,10 +1891,13 @@
 		return $nombre;
 	}
 	// busca si existe una cuenta de ingreso
-	function existecuentain($cuenta){
+	function existecuentain($cuenta, $vigusu = ''){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+        if($vigusu == ''){
+            $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+        }
+		
 		$co = 0;
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
 		$res = mysqli_query($linkbd,$sqlr);
