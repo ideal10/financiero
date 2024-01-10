@@ -8,7 +8,7 @@
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/New_York");
 
-	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."' ORDER BY id_cargo asc";
+	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."' ORDER BY id_cargo DESC";
 	$res = mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_assoc($res))
 	{
