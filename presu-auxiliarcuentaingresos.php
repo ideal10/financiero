@@ -242,19 +242,19 @@
 		}
 		//fin validacion
 		//**** busca cuenta
-		if($_POST[bc]!='')
+		if($_POST['bc']!='')
 		{
-			$nresul=buscacuentapres($_POST[cuenta],1);
+			$nresul=buscacuentapres($_POST['cuenta'],1);
 			if($nresul!='')
 			{
-				$_POST[ncuenta]=$nresul;
-				$linkbd=conectar_bd();
+				$_POST['ncuenta']=$nresul;
+				$linkbd=conectar_v7();
 				$sqlr="select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=".$vigusu." or vigenciaf='$vigusu')";
 				//echo $sqlr;
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-				$_POST[valor]=$row[0];
-				$_POST[valor2]=$row[1];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+				$_POST['valor']=$row[0];
+				$_POST['valor2']=$row[1];
 				?>
 				<script>
 					document.form2.fecha.focus();
@@ -264,7 +264,7 @@
 			}
 			else
 			{
-				$_POST[ncuenta]="";
+				$_POST['ncuenta']="";
 				?>
 				<script>despliegamodalm('visible','1','Cuenta Incorrecta');</script>
 				<?php
@@ -280,13 +280,13 @@
 			$sumaTotal=0.0;
 			if($correcto==1)
 			{
-				$_POST[tiporec]=array();
+				$_POST['tiporec']=array();
 				$tots=0;
 				$sumad=0;
 				$sumac=0;	
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
 				$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 				$fechafa=($fecha[3]-1)."-01-01";
 				$fechaf2a=($fecha[3]-1)."-12-31";
@@ -308,15 +308,15 @@
 						</div>";
 				echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' ><tbody>";
-					$linkbd=conectar_bd();
+					$linkbd=conectar_v7();
 				$iter='zebra1';
 				$iter2='zebra2';
 				$queryPresupuesto="SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$_POST[cuenta]' AND vigencia=$_POST[valor]";
 
-				$result=mysql_query($queryPresupuesto, $linkbd);
+				$result=mysqli_query($linkbd, $queryPresupuesto);
 				echo "<tr class='$iter'>";
 				echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Apropiacion Inicial' />Apropiacion Inicial</td>";
-				while($row=mysql_fetch_array($result)){		
+				while($row=mysqli_fetch_array($result)){		
 					  echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' /> $row[1]</td>";
 					  echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[1]-01-01' /> $row[1]-01-01</td>";
 					  echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Apropiacion Inicial' /> -</td>";
@@ -327,15 +327,15 @@
 					}
 				echo "</tr>";
 				$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$_POST[cuenta]' AND pad.vigencia=$_POST[valor] AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND pad.tipomovimiento<>'S' AND   pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
-						$result=mysql_query($queryAdiciones, $linkbd);
+						$result=mysqli_query($linkbd, $queryAdiciones);
 						$totentAdicion=0.0;
 						$totsalAdicion=0.0;
-						if(mysql_num_rows($result)==0){
+						if(mysqli_num_rows($result)==0){
 
 							//echo "<b>Dicho rubro no tiene adiciones</b>";
 						}
 						else{
-							while($row=mysql_fetch_array($result)){
+							while($row=mysqli_fetch_array($result)){
 							echo "<tr class='zebra2'>";
 						     echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Adicion' />Adicion</td>";
 						     echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
@@ -356,15 +356,15 @@
 			echo "</tr>";
 
 			$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$_POST[cuenta]' AND pad.vigencia=$_POST[valor] AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND pad.tipomovimiento='S' AND   pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
-						$result=mysql_query($queryAdiciones, $linkbd);
+						$result=mysqli_query($linkbd, $queryAdiciones);
 						$totentAdicion=0.0;
 						$totsalAdicion=0.0;
-						if(mysql_num_rows($result)==0){
+						if(mysqli_num_rows($result)==0){
 
 							//echo "<b>Dicho rubro no tiene adiciones</b>";
 						}
 						else{
-							while($row=mysql_fetch_array($result)){
+							while($row=mysqli_fetch_array($result)){
 							echo "<tr class='zebra2'>";
 						     echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Adicion' />Adicion</td>";
 						     echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
@@ -387,15 +387,15 @@
 
 				$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$_POST[cuenta]' AND pr.vigencia=$_POST[valor] AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
 						
-						$result=mysql_query($queryReducciones, $linkbd);
+						$result=mysqli_query($linkbd, $queryReducciones);
 						$totentReduccion=0.0;
 						$totsalReduccion=0.0;
-						if(mysql_num_rows($result)==0){
+						if(mysqli_num_rows($result)==0){
 
 							//echo "<b>Dicho rubro no tiene adiciones</b>";
 						}
 						else{
-							while($row=mysql_fetch_array($result)){
+							while($row=mysqli_fetch_array($result)){
 							 echo "<tr class='zebra2'>";
 						     echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Reduccion' />Reduccion</td>";
 						     echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
@@ -417,13 +417,13 @@
 						$presuSalida=0.0;
 						$totentTraslado=0.0;
 						$totsalTraslado=0.0;
-						$result=mysql_query($queryTraslados, $linkbd);
-						if(mysql_num_rows($result)==0)
+						$result=mysqli_query($linkbd, $queryTraslados);
+						if(mysqli_num_rows($result)==0)
 						{
 							//echo "<b>Dicho rubro no tiene traslados</b>";
 						}
 						else{
-							while($row=mysql_fetch_array($result)){
+							while($row=mysqli_fetch_array($result)){
 							echo "<tr class='zebra2'>";
 							echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Traslado' />Traslado</td>";
 							echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' /> $row[0]</td>";
@@ -464,8 +464,8 @@
 
 			$queryreccaja="SELECT trc.id_recibos,trc.id_recaudo,trc.vigencia,trc.fecha,SUM(prc.valor),trc.tipo FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY trc.id_recibos";
 			//echo $queryreccaja;
-			$result=mysql_query($queryreccaja,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryreccaja);
+			while($row = mysqli_fetch_row($result)){
 				$tipo="";
 				switch($row[5]){
 					case "1":
@@ -492,8 +492,8 @@
 
 			$querysinreccaja="SELECT tsrc.id_recibos,tsrc.id_recaudo,tsrc.vigencia,tsrc.fecha,SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta='$_POST[cuenta]' AND psrc.vigencia=$_POST[valor] AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY tsrc.id_recibos";
 			//echo $querysinreccaja;
-			$result=mysql_query($querysinreccaja,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$querysinreccaja);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Sin recibo de caja' />SIN RECIBO DE CAJA</td>";
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -509,8 +509,8 @@
 			
 			$queryregalias="SELECT prd.codigo,prd.liquidacion,prc.vigencia,prc.fecha,SUM(prd.valor) FROM pptoregalias_cab prc,pptoregalias_det prd WHERE prd.rubro='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND prc.codigo=prd.codigo AND NOT(prc.estado='N' OR prc.estado='R') AND prc.fecha between '$fechaf' AND '$fechaf2' GROUP BY prd.codigo";
 			//echo $queryregalias;
-			$result=mysql_query($queryregalias,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryregalias);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Ingreso de regalias' />INGRESO DE REGALIAS</td>";
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -526,8 +526,8 @@
 
 			$querysinreccajasp="SELECT tsrc.id_recibos,tsrc.id_recaudo,tsrc.vigencia,tsrc.fecha,SUM(psrc.valor) FROM pptosinrecibocajaspppto psrc,tesosinreciboscajasp tsrc WHERE psrc.cuenta='$_POST[cuenta]' AND psrc.vigencia=$_POST[valor] AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY tsrc.id_recibos";
 			//echo $querysinreccaja;
-			$result=mysql_query($querysinreccajasp,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$querysinreccajasp);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Sin recibo de caja' />SIN RECIBO DE CAJA SP</td>";
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -544,8 +544,8 @@
 			
 			$queryingssf="SELECT tissf.id_recaudo,tissf.idcomp,tissf.vigencia,tissf.fecha,SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta='$_POST[cuenta]' AND pissf.vigencia=$_POST[valor] AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$_POST[valor] AND tissf.fecha between '$fechaf' AND '$fechaf2' GROUP BY tissf.id_recaudo";
 
-			$result=mysql_query($queryingssf,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryingssf);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Ingreso SSF' />INGRESO SSF</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -560,8 +560,8 @@
 
 			$querynotasban="SELECT tnp.id_comp,tnp.id_comp,tnp.vigencia,tnp.fecha,SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta='$_POST[cuenta]' AND pnb.vigencia=$_POST[valor] AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$_POST[valor] AND tnp.fecha between '$fechaf' AND '$fechaf2' GROUP BY tnp.id_comp";
 			//echo $querynotasban;
-			$result=mysql_query($querynotasban,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$querynotasban);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Nota bancaria' />NOTA BANCARIA</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -577,8 +577,8 @@
 
 			$queryrecatrans="SELECT titp.id_recaudo,titp.idcomp,titp.vigencia,titp.fecha,SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta='$_POST[cuenta]' AND pitp.vigencia=$_POST[valor] AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.idrecibo";
 			//echo $queryrecatrans;
-			$result=mysql_query($queryrecatrans,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryrecatrans);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Recaudo Transferencia' />RECAUDO TRANSFERENCIA</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -593,8 +593,8 @@
 
 			$queryrecatrans="SELECT titp.id_recaudo,titp.vigencia,titp.fecha,SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta='$_POST[cuenta]' AND pitp.vigencia=$_POST[valor] AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.idrecibo";
 			//echo $queryrecatrans;
-			$result=mysql_query($queryrecatrans,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryrecatrans);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Recaudo Transferencia' />RECAUDO TRANSFERENCIA SGR</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -610,8 +610,8 @@
 
 			$querysuperavit="SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
 			//echo $queryretencion;
-			$result=mysql_query($querysuperavit,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$querysuperavit);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Superavit' />SUPERAVIT</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -626,8 +626,8 @@
 			
 		$queryreservas="SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
 			//echo $queryretencion;
-			$result=mysql_query($queryreservas,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryreservas);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Reservas' />RESERVA</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -641,8 +641,8 @@
 			}	
 			$queryreservas="SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
 			//echo $queryretencion;
-			$result=mysql_query($queryreservas,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryreservas);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Reservas' />INGRESO A PRESUPUESTO</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -656,8 +656,8 @@
 			}
 		$queryretencion="SELECT trc.id_egreso,trc.vigencia,trc.fecha,prc.valor FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND trc.tipo_mov='201' AND trc.fecha between '$fechaf' AND '$fechaf2' ";
 	
-			$result=mysql_query($queryretencion,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryretencion);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Retencion Egreso' />RETENCION EGRESO</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -671,8 +671,8 @@
 			}
 			$queryretencion1="SELECT trc.id_orden,trc.vigencia,trc.fecha,prc.valor FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') AND trc.tipo_mov='201' AND trc.fecha between '$fechaf' AND '$fechaf2' ";
 			//echo $queryretencion;
-			$result=mysql_query($queryretencion1,$linkbd);
-			while($row = mysql_fetch_row($result)){
+			$result=mysqli_query($linkbd,$queryretencion1);
+			while($row = mysqli_fetch_row($result)){
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Retencion Orden' />RETENCION ORDEN</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -696,18 +696,18 @@
 	</form>
 <script>
  jQuery(function($){
- 	var codigo="<?php echo $_GET[cod]; ?>";
+ 	var codigo="<?php echo $_GET['cod']; ?>";
  	if(codigo!=null && codigo!=''){
  		$('input[name=generar]').click();
  	}
-  var user ="<?php echo $_SESSION[cedulausu]; ?>";
+  var user ="<?php echo $_SESSION['cedulausu']; ?>";
   var bloque='';
   $.post('peticionesjquery/seleccionavigencia.php',{usuario: user},selectresponse);
   
 
  $('#cambioVigencia').change(function(event) {
    var valor= $('#cambioVigencia').val();
-   var user ="<?php echo $_SESSION[cedulausu]; ?>";
+   var user ="<?php echo $_SESSION['cedulausu']; ?>";
    var confirma=confirm('¿Realmente desea cambiar la vigencia?');
    if(confirma){
     var anobloqueo=bloqueo.split("-");

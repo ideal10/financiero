@@ -1,12 +1,12 @@
 <?php //V 1001 20/12/16 Modificado implementacion de Reversion?> 
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	require"validaciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
+	require "validaciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -15,7 +15,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
          <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet">
@@ -133,7 +133,7 @@ var restric=document.form2.restric.value;
 	if((Date.parse(fechabloqueo)) > (Date.parse(fechaCompara))){
 	despliegamodalm('visible','2','Fecha de documento menor que fecha de bloqueo');
 }else{
-	var vigencia="<?php echo vigencia_usuarios($_SESSION[cedulausu]) ?>";
+	var vigencia="<?php echo vigencia_usuarios($_SESSION['cedulausu']) ?>";
 	if(vigencia==nuevaFecha[2]){
 	if (document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.acuerdo.value!='-1' && document.form2.acuerdo.value!='')
   {

@@ -1,11 +1,9 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion?> 
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -14,7 +12,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -59,21 +57,21 @@
 
 		<form name="form2" method="post" action="presu-auxiliarcuentacomprobante.php">
 		<?php
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[vigencia]=$vigusu;
-			if($_POST[bc]!=''){
-				$nresul=buscacuentapres($_POST[cuenta],2);			
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['vigencia']=$vigusu;
+			if($_POST['bc']!=''){
+				$nresul=buscacuentapres($_POST['cuenta'],2);			
 				if($nresul!=''){
-					$_POST[ncuenta]=$nresul;
-					  $linkbd=conectar_bd();
+					$_POST['ncuenta']=$nresul;
+					  $linkbd=conectar_v7();
 					$sqlr="select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=".$vigusu." or vigenciaf='$vigusu')";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
-					$_POST[valor]=$row[0];		  
-					$_POST[valor2]=$row[1];		  			  
+					$res=mysqli_query($linkbd,$sqlr);
+					$row=mysqli_fetch_row($res);
+					$_POST['valor']=$row[0];		  
+					$_POST['valor2']=$row[1];		  			  
 				}
 				else{
-					$_POST[ncuenta]="";	
+					$_POST['ncuenta']="";	
 				}
 			}
 		?>
@@ -87,22 +85,22 @@
 				<td class="saludo1">Cuenta:</td>
 				<td  valign="middle" >
 					<input type="text" id="cuenta" name="cuenta" size="8" style="width: 85%;" onKeyPress="javascript:return solonumeros(event)" 
-					onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+					onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
 					<input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 				</td>
 				<td colspan="3">
-					<input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta]?>" style="width: 100%;" readonly> 
+					<input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style="width: 100%;" readonly> 
 					<input name="oculto" type="hidden" value="1"> 
-					<input name="valor" type="hidden" value="<?php echo $_POST[valor]?>"  readonly>
-					<input name="valor2" type="hidden" value="<?php echo $_POST[valor2]?>"  readonly>
+					<input name="valor" type="hidden" value="<?php echo $_POST['valor']?>"  readonly>
+					<input name="valor2" type="hidden" value="<?php echo $_POST['valor2']?>"  readonly>
 				</td>    
 				<td  class="saludo1">Fecha Inicial:</td>
 				<td >
-					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        
+					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        
 				</td>
 				<td class="saludo1">Fecha Final: </td>
 				<td >
-					<input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>       
+					<input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>       
 					<input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> 
 					<input type="hidden" value="1" name="oculto"> 
 				</td>
@@ -113,25 +111,25 @@
 				<td>
 					<select name="tipomov" id="tipomov" style="width: 100%;" >
 						<option value="" selected="">- Todas</option>
-	          			<option value="1" <?php if($_POST[tipomov]=='201') echo 'selected'; ?> >Entrada</option>
-	          			<option value="3" <?php if($_POST[tipomov]=='402') echo 'selected'; ?> >Reversado Parcial</option>
-	          			<option value="2" <?php if($_POST[tipomov]=='401') echo 'selected'; ?> >Reversado Total</option>
+	          			<option value="1" <?php if($_POST['tipomov']=='201') echo 'selected'; ?> >Entrada</option>
+	          			<option value="3" <?php if($_POST['tipomov']=='402') echo 'selected'; ?> >Reversado Parcial</option>
+	          			<option value="2" <?php if($_POST['tipomov']=='401') echo 'selected'; ?> >Reversado Total</option>
 	        		</select>
 				</td>
 				<td class="saludo1">Tipo Comprobante: </td>
 				<td>
 					<select name="tipocom" id="tipocom" style="width: 100%;">
 						<option value="" selected="">- Todas</option>
-	          			<option value="1" <?php if($_POST[tipocom]==1) echo 'selected'; ?> >APROPIACION INICIAL</option>
-	          			<option value="2" <?php if($_POST[tipocom]==2) echo 'selected'; ?> >APROPIACION ADICIONES</option>
-	          			<option value="3" <?php if($_POST[tipocom]==3) echo 'selected'; ?> >APROPIACION REDUCIONES</option>
-	          			<option value="5" <?php if($_POST[tipocom]==5) echo 'selected'; ?> >APROPIACION TRASLADOS</option>
-	          			<option value="6" <?php if($_POST[tipocom]==6) echo 'selected'; ?> >DISPONIBILIDAD CDP</option>
-	          			<option value="7" <?php if($_POST[tipocom]==7) echo 'selected'; ?> >REGISTRO RP</option>
-	          			<option value="8" <?php if($_POST[tipocom]==8) echo 'selected'; ?> >CUENTA POR PAGAR</option>
-						<option value="9" <?php if($_POST[tipocom]==9) echo 'selected'; ?> >CUENTA POR PAGAR NOMINA</option>
-						<option value="10" <?php if($_POST[tipocom]==10) echo 'selected'; ?> >EGRESO NOMINA</option>
-	          			<option value="11" <?php if($_POST[tipocom]==11) echo 'selected'; ?> >EGRESO</option>
+	          			<option value="1" <?php if($_POST['tipocom']==1) echo 'selected'; ?> >APROPIACION INICIAL</option>
+	          			<option value="2" <?php if($_POST['tipocom']==2) echo 'selected'; ?> >APROPIACION ADICIONES</option>
+	          			<option value="3" <?php if($_POST['tipocom']==3) echo 'selected'; ?> >APROPIACION REDUCIONES</option>
+	          			<option value="5" <?php if($_POST['tipocom']==5) echo 'selected'; ?> >APROPIACION TRASLADOS</option>
+	          			<option value="6" <?php if($_POST['tipocom']==6) echo 'selected'; ?> >DISPONIBILIDAD CDP</option>
+	          			<option value="7" <?php if($_POST['tipocom']==7) echo 'selected'; ?> >REGISTRO RP</option>
+	          			<option value="8" <?php if($_POST['tipocom']==8) echo 'selected'; ?> >CUENTA POR PAGAR</option>
+						<option value="9" <?php if($_POST['tipocom']==9) echo 'selected'; ?> >CUENTA POR PAGAR NOMINA</option>
+						<option value="10" <?php if($_POST['tipocom']==10) echo 'selected'; ?> >EGRESO NOMINA</option>
+	          			<option value="11" <?php if($_POST['tipocom']==11) echo 'selected'; ?> >EGRESO</option>
 	        		</select>
 				</td>
 			</tr>     
@@ -139,19 +137,19 @@
 
 		<?php
 			//**** busca cuenta
-			if($_POST[bc]!='')
+			if($_POST['bc']!='')
 			{
-				$nresul=buscacuentapres($_POST[cuenta],2);
+				$nresul=buscacuentapres($_POST['cuenta'],2);
 				if($nresul!='')
 				{
-					$_POST[ncuenta]=$nresul;
-					$linkbd=conectar_bd();
+					$_POST['ncuenta']=$nresul;
+					$linkbd=conectar_v7();
 					$sqlr="select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=".$vigusu." or vigenciaf='$vigusu')";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sqlr);
+					$row=mysqli_fetch_row($res);
 					//echo $sqlr;
-				 	$_POST[valor]=$row[0];		  
-					$_POST[valor2]=$row[1];			  			  
+				 	$_POST['valor']=$row[0];		  
+					$_POST['valor2']=$row[1];			  			  
 
 		?>
 				<script>
@@ -162,7 +160,7 @@
 				}
 				else
 				{
-					$_POST[ncuenta]="";
+					$_POST['ncuenta']="";
 		?>
 				<script>alert("Cuenta Incorrecta");document.form2.cuenta.focus();</script>
 		<?php
@@ -174,9 +172,9 @@
 					//**** para sacar la consulta del balance se necesitan estos datos ********
 					//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 					$oculto=$_POST['oculto'];
-					if($_POST[oculto])
+					if($_POST['oculto'])
 					{
-						$_POST[tiporec]=array();
+						$_POST['tiporec']=array();
 						$tots=0;
 						$sumad=0;
 						$sumac=0;	
@@ -190,9 +188,9 @@
 						$cxp=0;
 						$pagos=0;
 
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+						preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+						preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 						//$ti=substr($_POST[cuenta],0,1);
 						$ti=1;
@@ -210,12 +208,12 @@
 						$iter='zebra1';
 						$iter2='zebra2';
 
-						$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+						$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 						//****ppto inicial
 						//Todos
 						//echo $_POST[tipomov];
 						$tipocomScript="AND (pptocomprobante_det.tipo_comp='1' ||  pptocomprobante_det.tipo_comp='2' ||  pptocomprobante_det.tipo_comp='3' ||  pptocomprobante_det.tipo_comp='5' ||  pptocomprobante_det.tipo_comp='6' ||  pptocomprobante_det.tipo_comp='7' ||  pptocomprobante_det.tipo_comp='8' ||  pptocomprobante_det.tipo_comp='11' ||  pptocomprobante_det.tipo_comp='9') ";
-						if($_POST[tipocom] && $_POST[tipomov]){
+						if($_POST['tipocom'] && $_POST['tipomov']){
 							$sqlr3="SELECT 
 							pptocomprobante_det.cuenta,
 							pptocomprobante_det.valdebito,
@@ -231,7 +229,7 @@
 							AND pptotipo_comprobante.id_tipo=pptocomprobante_det.tipo_comp
 							AND pptocomprobante_det.cuenta='$_POST[cuenta]'
 							AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'";
-						}else if($_POST[tipocom]){
+						}else if($_POST['tipocom']){
 							$sqlr3="SELECT 
 							pptocomprobante_det.cuenta,
 							pptocomprobante_det.valdebito,
@@ -248,7 +246,7 @@
 							AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 							
 							//echo $sqlr3;
-						}else if($_POST[tipomov]){
+						}else if($_POST['tipomov']){
 							$sqlr3="SELECT 
 							pptocomprobante_det.cuenta,
 							pptocomprobante_det.valdebito,
@@ -283,11 +281,11 @@
 							AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 							
 						}
-						$res=mysql_query($sqlr3,$linkbd);
+						$res=mysqli_query($linkbd,$sqlr3);
 						$valdebito=0;
 						$valcredito=0;
 						
-						while($row =mysql_fetch_row($res))
+						while($row =mysqli_fetch_row($res))
 						{
 							echo "<tr class='$iter'>
 							<td ><input type='hidden' name='tiporec[]' value='Apropiacion Inicial'>$row[7]</td>

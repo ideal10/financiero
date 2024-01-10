@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -58,21 +58,21 @@
 
 		<form name="form2" method="post" action="presu-estadoregistro.php">
 		<?php
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[vigencia]=$vigusu;
-			if($_POST[bc]!=''){
-				$nresul=buscacuentapres($_POST[cuenta],2);			
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['vigencia']=$vigusu;
+			if($_POST['bc']!=''){
+				$nresul=buscacuentapres($_POST['cuenta'],2);			
 				if($nresul!=''){
-					$_POST[ncuenta]=$nresul;
-					  $linkbd=conectar_bd();
+					$_POST['ncuenta']=$nresul;
+					  $linkbd=conectar_v7();
 					$sqlr="select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=".$vigusu." or vigenciaf='$vigusu')";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
-					$_POST[valor]=$row[0];		  
-					$_POST[valor2]=$row[1];		  			  
+					$res=mysqli_query($linkbd,$sqlr);
+					$row=mysqli_fetch_row($res);
+					$_POST['valor']=$row[0];		  
+					$_POST['valor2']=$row[1];		  			  
 				}
 				else{
-					$_POST[ncuenta]="";	
+					$_POST['ncuenta']="";	
 				}
 			}
 		?>
@@ -87,32 +87,32 @@
 				<td>
 					<select name="tipoestado" id="tipoestado" style="width: 100%;">
 						<option value="" selected="">- Seleccione...</option>
-	          			<option value="1" <?php if($_POST[tipoestado]==1) echo 'selected'; ?> >Disponibles</option>
-	          			<option value="2" <?php if($_POST[tipoestado]==2) echo 'selected'; ?> >No Encontrado</option>
-	          			<option value="3" <?php if($_POST[tipoestado]==3) echo 'selected'; ?> >Incompletos</option>
-	          			<option value="4" <?php if($_POST[tipoestado]==4) echo 'selected'; ?> >Vacios</option>
+	          			<option value="1" <?php if($_POST['tipoestado']==1) echo 'selected'; ?> >Disponibles</option>
+	          			<option value="2" <?php if($_POST['tipoestado']==2) echo 'selected'; ?> >No Encontrado</option>
+	          			<option value="3" <?php if($_POST['tipoestado']==3) echo 'selected'; ?> >Incompletos</option>
+	          			<option value="4" <?php if($_POST['tipoestado']==4) echo 'selected'; ?> >Vacios</option>
 	        		</select>
 				</td>
 				<td class="saludo1">Tipo Comprobante: </td>
 				<td>
 					<select name="tipocom" id="tipocom" style="width: 100%;">
 						<option value="" selected="">- Todas</option>
-	          			<option value="2" <?php if($_POST[tipocom]==2) echo 'selected'; ?> >APROPIACION ADICIONES</option>
-	          			<option value="3" <?php if($_POST[tipocom]==3) echo 'selected'; ?> >APROPIACION REDUCIONES</option>
-	          			<option value="5" <?php if($_POST[tipocom]==5) echo 'selected'; ?> >APROPIACION TRASLADOS</option>
-	          			<option value="6" <?php if($_POST[tipocom]==6) echo 'selected'; ?> >DISPONIBILIDAD CDP</option>
-	          			<option value="7" <?php if($_POST[tipocom]==7) echo 'selected'; ?> >REGISTRO RP</option>
-	          			<option value="8" <?php if($_POST[tipocom]==8) echo 'selected'; ?> >CUENTA POR PAGAR</option>
-	          			<option value="11" <?php if($_POST[tipocom]==11) echo 'selected'; ?> >EGRESO</option>
+	          			<option value="2" <?php if($_POST['tipocom']==2) echo 'selected'; ?> >APROPIACION ADICIONES</option>
+	          			<option value="3" <?php if($_POST['tipocom']==3) echo 'selected'; ?> >APROPIACION REDUCIONES</option>
+	          			<option value="5" <?php if($_POST['tipocom']==5) echo 'selected'; ?> >APROPIACION TRASLADOS</option>
+	          			<option value="6" <?php if($_POST['tipocom']==6) echo 'selected'; ?> >DISPONIBILIDAD CDP</option>
+	          			<option value="7" <?php if($_POST['tipocom']==7) echo 'selected'; ?> >REGISTRO RP</option>
+	          			<option value="8" <?php if($_POST['tipocom']==8) echo 'selected'; ?> >CUENTA POR PAGAR</option>
+	          			<option value="11" <?php if($_POST['tipocom']==11) echo 'selected'; ?> >EGRESO</option>
 	        		</select>
 				</td>
 				<td  class="saludo1">Fecha Inicial:</td>
 				<td >
-					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width: 20px;" align="absmiddle" border="0"></a>        
+					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width: 20px;" align="absmiddle" border="0"></a>        
 				</td>
 				<td class="saludo1">Fecha Final: </td>
 				<td >
-					<input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width: 20px;" align="absmiddle" border="0"></a>       
+					<input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width: 20px;" align="absmiddle" border="0"></a>       
 					<input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> 
 					<input type="hidden" value="1" name="oculto"> 
 				</td>
@@ -122,19 +122,19 @@
     
 		<?php
 			//**** busca cuenta
-			if($_POST[bc]!='')
+			if($_POST['bc']!='')
 			{
-				$nresul=buscacuentapres($_POST[cuenta],2);
+				$nresul=buscacuentapres($_POST['cuenta'],2);
 				if($nresul!='')
 				{
-					$_POST[ncuenta]=$nresul;
-					$linkbd=conectar_bd();
+					$_POST['ncuenta']=$nresul;
+					$linkbd=conectar_v7();
 					$sqlr="select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=".$vigusu." or vigenciaf='$vigusu')";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sqlr);
+					$row=mysqli_fetch_row($res);
 					//echo $sqlr;
-				 	$_POST[valor]=$row[0];		  
-					$_POST[valor2]=$row[1];			  			  
+				 	$_POST['valor']=$row[0];		  
+					$_POST['valor2']=$row[1];			  			  
 
 		?>
 				<script>
@@ -145,7 +145,7 @@
 				}
 				else
 				{
-					$_POST[ncuenta]="";
+					$_POST['ncuenta']="";
 		?>
 				<script>alert("Cuenta Incorrecta");document.form2.cuenta.focus();</script>
 		<?php
@@ -157,9 +157,9 @@
 					//**** para sacar la consulta del balance se necesitan estos datos ********
 					//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 					$oculto=$_POST['oculto'];
-					if($_POST[oculto])
+					if($_POST['oculto'])
 					{
-						$_POST[tiporec]=array();
+						$_POST['tiporec']=array();
 						$tots=0;
 						$sumad=0;
 						$sumac=0;	
@@ -173,22 +173,22 @@
 						$cxp=0;
 						$pagos=0;
 
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+						preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+						preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 						//$ti=substr($_POST[cuenta],0,1);
 						$ti=1;
 						
-						$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+						$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 						//****ppto inicial
 						//Todos
 						//echo $_POST[tipomov];
 						$tipocomScript="AND (pptocomprobante_det.tipo_comp='2' ||  pptocomprobante_det.tipo_comp='3' ||  pptocomprobante_det.tipo_comp='5' ||  pptocomprobante_det.tipo_comp='6' ||  pptocomprobante_det.tipo_comp='7' ||  pptocomprobante_det.tipo_comp='8' ||  pptocomprobante_det.tipo_comp='11') ";
-						if($_POST[tipocom] && $_POST[tipoestado]){
+						if($_POST['tipocom'] && $_POST['tipoestado']){
 
 							//Disponibles----------------------------------------------------------------
-							if($_POST[tipoestado]=='1' && ($_POST[tipocom]=='6' || $_POST[tipocom]=='7' || $_POST[tipocom]=='8')){
+							if($_POST['tipoestado']=='1' && ($_POST['tipocom']=='6' || $_POST['tipocom']=='7' || $_POST['tipocom']=='8')){
 								$sqlr3="SELECT 
 								pptocomprobante_det.cuenta,
 								pptocomprobante_det.valdebito,
@@ -217,12 +217,12 @@
 								AND pptocomprobante_det.tipo_comp='$_POST[tipocom]'
 								AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
 								ORDER BY pptocomprobante_det.tipo_comp ASC, pptocomprobante_cab.numerotipo ASC, pptocomprobante_det.numerotipo ASC";*/
-							}else if($_POST[tipoestado]=='2'){//No Encontrado---------------------------------------------------
+							}else if($_POST['tipoestado']=='2'){//No Encontrado---------------------------------------------------
 								$sqlr3="SELECT * FROM pptocomprobante_cab 
 									WHERE pptocomprobante_cab.vigencia='$vigusu' AND tipo_comp!='1'
 									ORDER BY tipo_comp, numerotipo";
 
-							}else if($_POST[tipoestado]=='3'){//Incompletos------------------------------------------------------
+							}else if($_POST['tipoestado']=='3'){//Incompletos------------------------------------------------------
 								$sqlr3="SELECT * 
 								FROM pptocomprobante_det
 								WHERE tercero=''
@@ -234,10 +234,10 @@
 								OR (numerotipo='0' OR numerotipo='')
 								OR doc_receptor=''";
 								
-							}else if($_POST[tipoestado]=='4'){//Vacios----------------------------------------
+							}else if($_POST['tipoestado']=='4'){//Vacios----------------------------------------
 								$sqlr3="SELECT * FROM pptocomprobante_cab WHERE pptocomprobante_cab.estado!='0' AND pptocomprobante_cab.vigencia='$vigusu' AND pptocomprobante_cab.tipo_comp='$_POST[tipocom]' AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2' ORDER BY tipo_comp, numerotipo";
 							}
-						}else if($_POST[tipocom]){
+						}else if($_POST['tipocom']){
 							$sqlr3="SELECT 
 							pptocomprobante_det.cuenta,
 							pptocomprobante_det.valdebito,
@@ -254,9 +254,9 @@
 							AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 							
 							//echo $sqlr3;
-						}else if($_POST[tipoestado]){
+						}else if($_POST['tipoestado']){
 							//Disponibles
-							if($_POST[tipoestado]=='1'){//Disponibles--------------------------------------------------------
+							if($_POST['tipoestado']=='1'){//Disponibles--------------------------------------------------------
 								$sqlr3="SELECT 
 								pptocomprobante_det.cuenta,
 								pptocomprobante_det.valdebito,
@@ -279,7 +279,7 @@
 								AND (pptocomprobante_cab.tipo_comp='6' ||  pptocomprobante_cab.tipo_comp='7' ||  pptocomprobante_cab.tipo_comp='8')
 								AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
 								ORDER BY pptocomprobante_cab.tipo_comp ASC , pptocomprobante_cab.numerotipo ASC";*/
-							} else if($_POST[tipoestado]=='2'){//No Encontrado---------------------------------------------------
+							} else if($_POST['tipoestado']=='2'){//No Encontrado---------------------------------------------------
 
 								$sqlr3="SELECT * FROM pptocomprobante_cab 
 									WHERE pptocomprobante_cab.vigencia='$vigusu' AND tipo_comp!='1'
@@ -287,7 +287,7 @@
 
 								//$sqlr3="SELECT * FROM pptocomprobante_cab	WHERE pptocomprobante_cab.vigencia='$vigusu' ORDER BY numerotipo";
 
-							} else if($_POST[tipoestado]=='3'){//Incompletos------------------------------------------------------
+							} else if($_POST['tipoestado']=='3'){//Incompletos------------------------------------------------------
 								$sqlr3="SELECT * 
 								FROM pptocomprobante_det
 								WHERE tercero=''
@@ -298,7 +298,7 @@
 								OR (tipo_comp='0' OR tipo_comp='')
 								OR (numerotipo='0' OR numerotipo='')
 								OR doc_receptor=''";
-							} else if($_POST[tipoestado]=='4'){//Vacios-------------------------------------------------------------
+							} else if($_POST['tipoestado']=='4'){//Vacios-------------------------------------------------------------
 								$sqlr3="SELECT * FROM pptocomprobante_cab WHERE pptocomprobante_cab.estado!='0' AND pptocomprobante_cab.vigencia='$vigusu' AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2' ORDER BY tipo_comp, numerotipo";
 							}
 						}else{
@@ -320,7 +320,7 @@
 						}
 						//echo '----->'.$sqlr3;
 						
-						if($_POST[tipoestado]=='1'){
+						if($_POST['tipoestado']=='1'){
 							
 							echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Estado de Registro</td></tr>";
 							echo "<tr><td class='titulos2' style='width: 11%;'>Cuenta</td>
@@ -338,16 +338,16 @@
 							$iter2='zebra2';
 
 
-							$res=mysql_query($sqlr3,$linkbd);
+							$res=mysqli_query($linkbd,$sqlr3);
 							$valdebito=0;
 							$valcredito=0;						
-							while($row =mysql_fetch_row($res))
+							while($row =mysqli_fetch_row($res))
 							{
 
 								$sql4="SELECT COUNT(numerotipo) FROM pptocomprobante_det WHERE cuenta='$row[0]' AND numerotipo='$row[4]'";
 								
-								$res4=mysql_query($sql4,$linkbd);
-								$row4 =mysql_fetch_row($res4);
+								$res4=mysqli_query($linkbd,$sql4);
+								$row4 =mysqli_fetch_row($res4);
 								if ($row4[0]==1) {								
 									echo "<tr class='$iter'>
 									<td ><input type='hidden' name='cuentas[]' value='$row[0]'>$row[0]</td>
@@ -414,7 +414,7 @@
 							</tr>";
 							*/
 
-						} else if($_POST[tipoestado]=='2'){// NO Encontrado
+						} else if($_POST['tipoestado']=='2'){// NO Encontrado
 							
 							echo "<table class='inicio'>
 								<tr>
@@ -428,20 +428,20 @@
 							$iter='zebra1';
 							$iter2='zebra2';
 
-							$res=mysql_query($sqlr3,$linkbd);
+							$res=mysqli_query($linkbd,$sqlr3);
 
-							while($row = mysql_fetch_row($res)){
+							while($row = mysqli_fetch_row($res)){
 								$sql4="SELECT MAX(numerotipo) FROM pptocomprobante_cab WHERE tipo_comp='$row[1]'";
-								$res4=mysql_query($sql4,$linkbd);
-								$row4=mysql_fetch_row($res4);
+								$res4=mysqli_query($linkbd,$sql4);
+								$row4=mysqli_fetch_row($res4);
 
 								//echo '<br>'.$sql4.'<br>';
 								//echo '------------'.$row[0].'-------------<br>';
 								//echo '------------'.$row4[0].'-------------<br>';
 
 								$sql5="SELECT numerotipo FROM pptocomprobante_cab WHERE tipo_comp='$row[1]' AND vigencia='2016' ORDER BY numerotipo ASC";
-								$res5=mysql_query($sql5,$linkbd);
-								$row5=mysql_fetch_row($res);
+								$res5=mysqli_query($linkbd,$sql5);
+								$row5=mysqli_fetch_row($res);
 								//echo $sql5;
 								$auxNumeroTipo=1;
 								//echo '<br>***************'.$row[0].'********************<br>';
@@ -460,7 +460,7 @@
 									}else{
 										if($i < ($row4[0]-1)){
 											//echo '------->'.$row[0].'-----<br>';
-											$row = mysql_fetch_row($res);
+											$row = mysqli_fetch_row($res);
 											//echo '------->>	>'.$row[0].'-----<br>';
 										}
 									}
@@ -516,7 +516,7 @@
 							}
 
 							*/
-						} else if($_POST[tipoestado]=='3'){// Incompletos
+						} else if($_POST['tipoestado']=='3'){// Incompletos
 
 							echo "<table class='inicio' ><tr><td colspan='13' class='titulos'>Estado de Registro</td></tr>";
 							echo "<tr>							
@@ -538,10 +538,10 @@
 							$iter='zebra1';
 							$iter2='zebra2';
 
-							$res=mysql_query($sqlr3,$linkbd);
+							$res=mysqli_query($linkbd,$sqlr3);
 							$valdebito=0;
 							$valcredito=0;						
-							while($row =mysql_fetch_row($res))
+							while($row =mysqli_fetch_row($res))
 							{
 							
 									echo "<tr class='$iter'>
@@ -569,7 +569,7 @@
 							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$".number_format($valdebito,2)."</td>
 							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$".number_format($valcredito,2)."</td>
 							</tr>";
-						} else if($_POST[tipoestado]=='4'){// Vacio
+						} else if($_POST['tipoestado']=='4'){// Vacio
 															
 							echo "<table class='inicio'>
 								<tr>
@@ -589,15 +589,15 @@
 							$iter='zebra1';
 							$iter2='zebra2';
 
-							$res=mysql_query($sqlr3,$linkbd);
+							$res=mysqli_query($linkbd,$sqlr3);
 							$valdebito=0;
 							$valcredito=0;						
 							$valdiferencia=0;
-							while($row =mysql_fetch_row($res))
+							while($row =mysqli_fetch_row($res))
 							{
 								$sqlrvacio="SELECT numerotipo, tipo_comp FROM pptocomprobante_det WHERE numerotipo='$row[0]' AND tipo_comp='$row[1]'";
-								$resvacio=mysql_query($sqlrvacio,$linkbd);
-								if (mysql_num_rows($resvacio)==0) {
+								$resvacio=mysqli_query($linkbd,$sqlrvacio);
+								if (mysqli_num_rows($resvacio)==0) {
 																
 									echo "<tr class='$iter'>
 									<td style='text-align: center;'><input type='hidden' name='tiporec[]' value='$row[1]'>$row[1]</td>
