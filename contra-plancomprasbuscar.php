@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Almacen</title>
+		<title>:: IDEAL 10 - Planeación</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -89,17 +89,17 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("inve");?></tr>
+            <tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
+            <tr><?php menu_desplegable("plan");?></tr>
             <tr>
             	<td colspan="3" class="cinta">
 					<a onClick="location.href='contra-plancompras.php'" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a>
 					<a ><img src="imagenes/guardad.png" class="mgbt1"/></a>
 					<a onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="<?php echo paginasnuevas("inve");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a onClick="<?php echo paginasnuevas("plan");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
-					<a onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+					<!-- <a onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a> -->
 				</td>
 			</tr>
 		</table>	
@@ -199,7 +199,7 @@
 					echo "
 					<table class='inicio' align='center' width='75%'>
 						<tr>
-							<td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='12' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -217,6 +217,7 @@
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
 							<td class='titulos2' style='width:6%;'>Codigo UNSPSC</td>
+							<td class='titulos2' style='width:6%;'>Clasificadores</td>
 							<td class='titulos2' >Descripci&oacute;n</td>
 							<td class='titulos2' style='width:7%;'>Fecha Estimada Inicial</td>
 							<td class='titulos2' style='width:5%;'>Duracion Estimada</td>
@@ -257,9 +258,10 @@
 						}
 						$con2=$con+ $_POST['numpos'];
 						$comcodigo=str_replace("-","</br>",$row[4]);
+						$clasificadores=str_replace("-","</br>",$row[16]);
 						$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
 						$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
-						$sqlr3="SELECT nombre FROM (SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuentefunc) AS tabla WHERE codigo='$row[9]'";
+						$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
 						$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
 						$duramostrar="";
 						$duraciones=explode('/', $row[7]);
@@ -273,6 +275,7 @@
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onDblClick='redireccion($row[0])'>
 							<td>$row[0]</td>
 							<td>$comcodigo</td>
+							<td>$clasificadores</td>
 							<td>$row[5]</td>
 							<td style='text-align:center;'>".date('d-m-Y',strtotime($row[6]))."</td>
 							<td style='text-align:center;'>$duramostrar</td>

@@ -16,7 +16,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="utf-8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Contratacion</title>
+		<title>:: IDEAL 10 - Planeación</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -172,7 +172,7 @@
 					<a href="contra-plancomprasbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" class="mgbt" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
+					<!-- <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a> -->
 				</td>
 			</tr>
 		</table>
@@ -494,6 +494,8 @@
 					$codigos=implode("<br>", $_POST['adqproductos'][$indice]);
 					$_POST['adqprodtodosg'][]=implode("-", $_POST['adqproductos'][$indice]);
 					$_POST['adqprodtodos'][]=$codigos;
+					$clasificadores=implode("<br>", $_POST['adqclasificador'][$indice]);
+					$_POST['adqclasitodos'][] = $clasificadores;
 					$_POST['adqclasitodosg'][] = implode("-", $_POST['adqclasificador'][$indice]);
 					$_POST['agregadetadq']=0;
 					$_POST['codigoadqisicion'][]="";
@@ -580,7 +582,7 @@
                 <tr>
                     <td class="saludo1">Descripci&oacute;n:</td>
                     <td colspan="5">
-						<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']; ?>" style="width:100%"/></td>
+						<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']; ?>" style="width:100%" autocomplete="off"/></td>
                     <td class="saludo1">Fuente Recurso:</td>
                     <td colspan="2">
                         <select name="fuente" id="fuente" style="width:100%;text-transform:uppercase;">
@@ -643,12 +645,12 @@
 					<td class="saludo1"> Contacto responsable: </td>
 					 <td colspan="3">
                     	<input type="hidden" name="contacto" id="contacto" value="<?php echo $_POST['contacto']; ?>" />
-                    	<input type="text" name="contacto1" id="contacto1" value="<?php echo $_POST['contacto1']; ?>" style="width:100%" />
+                    	<input type="text" name="contacto1" id="contacto1" value="<?php echo $_POST['contacto1']; ?>" style="width:100%" autocomplete="off"/>
                     </td>
 					<td class="saludo1"> Cargo: </td>
 					 <td colspan="3">
                     	
-                    	<input type="text" name="cargo" id="cargo" value="<?php echo $_POST['cargo']; ?>" style="width:75%" />
+                    	<input type="text" name="cargo" id="cargo" value="<?php echo $_POST['cargo']; ?>" style="width:75%" autocomplete="off"/>
                     </td>
 				</tr>
            	 	<tr><td colspan="10" class="titulos2">Productos Adquisici&oacute;n</td></tr>
@@ -750,8 +752,7 @@
                     for ($x=0;$_POST['dproductos'] != null && $x<count($_POST['dproductos']);$x++)
                     {		 
                         echo "
-                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" >
+                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" >
                                 <td><input class='inpnovisibles' name='dproductos[]' value='".$_POST['dproductos'][$x]."' type='text' readonly></td>
                                 <td><input class='inpnovisibles' name='dnproductos[]'  value='".$_POST['dnproductos'][$x]."' type='text' style=\"width:100%\" readonly></td>
                                 <td><input class='inpnovisibles' name='dtipos[]' value='".$_POST['dtipos'][$x]."' type='text'  readonly></td>
@@ -769,6 +770,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                 <tr><td class="titulos" colspan="10">ADQUISICIONES</td></tr>
                 <tr>
                     <td class="titulos2" style="width:13%">Codigo UNSPSC</td>
+					<td class="titulos2">Clasificador</td>
                     <td class="titulos2">Descripcion</td>
                     <td class="titulos2">Fecha Estimada</td>
                     <td class="titulos2">Duracion Estimada</td>
@@ -808,10 +810,13 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                     {
                         $codigos=$_POST['adqprodtodos'][$k];
                         $codigos2=str_replace("</br>",", ",$codigos);
+
+						$clasificadores = $_POST["adqclasitodos"][$k];
+						$clasificadores2 = str_replace("</br>",", ",$clasificadores);
                         echo "
-                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\">
+                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>$codigos2 <input name='adqprodtodos[]' value='".$_POST['adqprodtodos'][$k]."' type='hidden' ></td>
+							<td>$clasificadores2<input name='adqclasitodos[]' value='".$_POST['adqclasitodos'][$k]."' type='hidden'></td>
                             <td>
                                 <input name='adqindice[]' value='".$_POST['adqindice'][$k]."' type='hidden'>
                                 <input name='adqdescripcion[]' value='".$_POST['adqdescripcion'][$k]."' type='hidden' >".$_POST['adqdescripcion'][$k]."</td>
@@ -864,10 +869,16 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['adqfecha2'][$k], $fecha1);
 						$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
-						if($_POST['codigoadqisicion'][$k]==""){$codadqisicion=$codplan;$codplan=$codplan+1;}
-						else {$codadqisicion=$_POST['codigoadqisicion'][$k];}
+						
+						if($_POST['codigoadqisicion'][$k]=="") {
+							$codadqisicion=$codplan;$codplan=$codplan+1;
+						}
+						else {
+							$codadqisicion=$_POST['codigoadqisicion'][$k];
+						}
+
 						$duraciontotal=$_POST['adqduracion1'][$k]."/".$_POST['adqduracion2'][$k];
-						$sqlr="INSERT INTO contraplancompras (codplan,vigencia,fecharegistro,codelaboradopor,codigosunspsc,descripcion, fechaestinicio,duracionest,modalidad,fuente,valortotalest,valorestvigactual,requierevigfut,estadovigfut,estado,contacto_respon ) VALUES ('$codadqisicion', '$_POST[vigenciactual]','$fechaf','$_SESSION[cedulausu]','".$_POST['adqprodtodosg'][$k]."','".$_POST['adqdescripcion'][$k]."','$fechaf1','$duraciontotal','".$_POST['adqmodalidad'][$k]."','".$_POST['adqfuente'][$k]."','".$_POST['adqvlrestimado'][$k]."', '".$_POST['adqvlrvig'][$k]."','".$_POST['adqrequierevig'][$k]."','".$_POST['adqestadovigfut'][$k]."','S','".$_POST['contacto1']."-".$_POST['cargo']."')";
+						$sqlr="INSERT INTO contraplancompras (codplan,vigencia,fecharegistro,codelaboradopor,codigosunspsc,descripcion, fechaestinicio,duracionest,modalidad,fuente,valortotalest,valorestvigactual,requierevigfut,estadovigfut,estado,contacto_respon,clasificador) VALUES ('$codadqisicion', '$_POST[vigenciactual]','$fechaf','$_SESSION[cedulausu]','".$_POST['adqprodtodosg'][$k]."','".$_POST['adqdescripcion'][$k]."','$fechaf1','$duraciontotal','".$_POST['adqmodalidad'][$k]."','".$_POST['adqfuente'][$k]."','".$_POST['adqvlrestimado'][$k]."', '".$_POST['adqvlrvig'][$k]."','".$_POST['adqrequierevig'][$k]."','".$_POST['adqestadovigfut'][$k]."','S','".$_POST['contacto1']."-".$_POST['cargo']."','".$_POST['adqclasitodosg'][$k]."')";
 						mysqli_query($linkbd,$sqlr);	
 					}
 					echo"<script>despliegamodalm('visible','1','Se ha almacenaron las Adquisiciones al Plan Anual con Exito');</script>";

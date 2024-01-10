@@ -40,9 +40,10 @@
 			$margeny=$this->GetY();	
 			$this->SetY($margeny);
 			$this->SetX(10);
-			$this->MultiCell(22, 9, 'Código Adquisición', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+			$this->MultiCell(14, 9, 'Código', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 			$this->MultiCell(18, 9, 'Codigos UNSPSC', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-			$this->Cell(67,9,'Descripción',1,0,'C',true,0,1,false,'T','C');
+			$this->MultiCell(18, 9, 'Clasificadores', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+			$this->Cell(57,9,'Descripción',1,0,'C',true,0,1,false,'T','C');
 			$this->MultiCell(18, 9, ' Fecha  Estimada', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 			$this->MultiCell(18, 9, 'Duración Estimada', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 			$this->MultiCell(30, 9, 'Modalidad Selección', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
@@ -94,9 +95,10 @@
 	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$comcodigo=str_replace("-"," ",$row[4]);
+		$clasificadores=str_replace("-"," ",$row[16]);
 		$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
 		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
-		$sqlr3="SELECT nombre FROM (SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuentefunc) AS tabla WHERE codigo='$row[9]'";
+		$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
 		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
 		switch($row[14])
 		{
@@ -111,6 +113,7 @@
 		$altura4=0;
 		$alturacl=0;
 		$primul=$comcodigo;
+		$quinto=$clasificadores;
 		$segmul=utf8_encode(strtoupper($row[5]));
 		$termul=utf8_encode(strtoupper($row2[0]));
 		$cuamul=utf8_encode(strtoupper($row3[0]));
@@ -126,9 +129,10 @@
 		if($altura < $alturacl){$altura=$alturacl;}
 		$pdf->SetFillColor(255,255,255);
 		$pdf->SetFont('helvetica','I',8);
-		$pdf->Cell(22,$altura,"$row[0]",1,0,'C',true,0,1,false,'T','C');
+		$pdf->Cell(14,$altura,"$row[0]",1,0,'C',true,0,1,false,'T','C');
 		$pdf->MultiCell(18, $altura, $primul, 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');
-		$pdf->MultiCell(67, $altura, $segmul, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+		$pdf->MultiCell(18, $altura, $quinto, 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');
+		$pdf->MultiCell(57, $altura, $segmul, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 		$pdf->Cell(18,$altura,date('d-m-Y',strtotime($row[6])),1,0,'C',true,0,1,false,'T','C');
 		$pdf->Cell(18,$altura,"$row[7] meses",1,0,'C',true,0,1,false,'T','C');
 		$pdf->MultiCell(30, $altura, $termul, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');

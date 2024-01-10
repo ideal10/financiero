@@ -17,7 +17,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Almacen</title> 
+		<title>:: IDEAL 10- Planeación</title> 
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -94,6 +94,25 @@
 								document.form2.oculto.value='3';document.form2.submit();break;
 				}
 			}
+			function despliegaModalClasificadores(_valor, opc)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					if (opc == "bienes") {
+
+						document.getElementById('ventana2').src="bienesTransportables-ventana3.php";
+					}
+					else if (opc == "servicios") {
+						document.getElementById('ventana2').src="servicios-ventana3.php";
+					}
+				}
+			}
 			function iratras(scrtop,numpag){
 				alert (numpag);
 				var idcta=document.getElementById('codigo').value;
@@ -111,15 +130,15 @@
 		$scrtop=26*$totreg;
 		?>
     	<table>
-        	<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-        	<tr><?php menu_desplegable("inve");?></tr>
+        	<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
+        	<tr><?php menu_desplegable("plan");?></tr>
     		<tr>
   				<td colspan="3" class="cinta">
 					<a href="contra-plancompras.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
 					<a href="contra-plancomprasbuscar.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" border="0" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" class="mgbt" onClick="mypop=window.open('contra-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" class="mgbt" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="contra-plancomprasbuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
@@ -169,6 +188,14 @@
 						$_POST['dtipos'][]=buscadominiov2("UNSPSC",$nt);
 					}
 					unset($valor);
+
+					$clasificadores=explode("-",$row[16]);
+					foreach ($clasificadores as &$valor)
+					{
+						$_POST['dclasificador'][]=$valor;
+					}
+					unset($valor);
+
 					$_POST['banderin2']=count($_POST['dnproductos']);
 					$_POST['banderin1']="0";
 					echo "<script>document.getElementById('oculgen').value='1';</script>";
@@ -193,15 +220,24 @@
 					unset($_POST['dproductos'][$posi]);
 					unset($_POST['dnproductos'][$posi]);
 					unset($_POST['dtipos'][$posi]);
+					unset($_POST['dclasificador'][$posi]);
 					$_POST['dproductos']= array_values($_POST['dproductos']); 
 					$_POST['dnproductos']= array_values($_POST['dnproductos']); 
 					$_POST['dtipos']= array_values($_POST['dtipos']);
+					$_POST['dclasificador']= array_values($_POST['dclasificador']);
 					echo"<script>document.form2.oculto.value='1';</script>";
 				}
 				if ($_POST['agregadet']=='1')
 				{
 					$_POST['dproductos'][]=$_POST['cuenta'];
 					$_POST['dnproductos'][]=$_POST['ncuenta']; 
+					if ($_POST['bienesCod'] != "" && $_POST['serviciosCod'] == "") {
+
+						$_POST['dclasificador'][] = $_POST['bienesCod'];
+					}
+					else if ($_POST['bienesCod'] == "" && $_POST['serviciosCod'] != "") {
+						$_POST['dclasificador'][] = $_POST['serviciosCod'];
+					}
 					$nt=buscaproductotipo($_POST['cuenta']);
 					$_POST['dtipos'][]=buscadominiov2("UNSPSC",$nt);
 					$_POST['agregadet']=0;
@@ -210,6 +246,7 @@
 				{
 					$_POST['dproductos']=array();
 					$_POST['dproductos']=array();
+					$_POST['dclasificador']=array();
 					$_POST['adqproductos'][]=array();
 					$_POST['adqindice']=array();
 					$_POST['adqdescripcion']=array();
@@ -231,7 +268,7 @@
             <input type="hidden" name="vigencia01" id="vigencia01" value="<?php echo $_POST['vigencia01'];?>">
  			<table class="inicio" >
                 <tr>
-                    <td colspan="8" class="titulos" style="width:90%">Adquisiciones Plan de Compras</td>
+                    <td colspan="10" class="titulos" style="width:90%">Adquisiciones Plan de Compras</td>
                     <td class="cerrar" style="width:8%"><a href="contra-principal.php"> Cerrar</a></td>
                 </tr>
                 <tr>
@@ -353,18 +390,35 @@
                     </td>
 				</tr>
                 <tr>
-                    <td colspan="9" class="titulos2">Productos Adquisici&oacute;n</td>
+                    <td colspan="10" class="titulos2">Productos Adquisici&oacute;n</td>
                 </tr>
                 <tr>
                     <td class="saludo1">C&oacute;digo Producto:</td>
                     <td valign="middle" >
-                        <input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" 
-                  onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:85%" >
+                        <input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:80%" >
                         <input type="hidden" value="0" name="bc">
                         <a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;" border="0"></a></td>
-                    <td colspan='5'>
+                    <td>
                         <input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta']?>" style="width:100%"  readonly>
                     </td>
+
+					<td class="saludo1">Clasificador bienes transportables:</td>
+					<td>
+						<input type="text" id="bienesCod" name="bienesCod" value="<?php echo $_POST['bienesCod']?>" ondblclick="despliegaModalClasificadores('visible', 'bienes')" style="width:100%" class="colordobleclik" readonly>
+					</td>
+					<td>
+						<input type="text" name="bienesName" id="bienesName" value="<?php echo $_POST['bienesName']?>"  readonly>
+					</td>
+
+					<td class="saludo1">Clasificador servicios:</td>
+					<td>
+						<input type="text" id="serviciosCod" name="serviciosCod" value="<?php echo $_POST['serviciosCod']?>" ondblclick="despliegaModalClasificadores('visible', 'servicios')" style="width:100%" class="colordobleclik" readonly>
+					</td>
+					<td>
+						<input type="text" name="serviciosName" id="serviciosName" value="<?php echo $_POST['serviciosName']?>"  readonly>
+					</td>
+
+
                     <td style="width:20%" colspan='2'>
                         <input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" >
                         <input type="hidden" value="0" name="agregadet"> 
@@ -377,7 +431,8 @@
                     <tr>
                         <td class="titulos2" style="width:10%">Codigo</td>
                         <td class="titulos2" style="width:60%">Nombre</td>
-                        <td class="titulos2"style="width:25%">Tipo</td>
+                        <td class="titulos2"style="width:15%">Tipo</td>
+						<td class="titulos2"style="width:10%">Clasificador</td>
                         <td class="titulos2" style="width:5%" align=\"middle\">Eliminar<input type='hidden' name='eliminar' id='eliminar'></td>
                     </tr>
                     <?php
@@ -389,7 +444,8 @@
                                 <tr class='$iter'>
                                     <td><input class='inpnovisibles' name='dproductos[]' value='".$_POST['dproductos'][$x]."' type='text' readonly></td>
                                     <td><input class='inpnovisibles' name='dnproductos[]'  value='".$_POST['dnproductos'][$x]."' type='text' style=\"width:100%\" readonly></td>
-                                    <td><input class='inpnovisibles' name='dtipos[]' value='".$_POST['dtipos'][$x]."' type='text'  readonly></td>";		
+                                    <td><input class='inpnovisibles' name='dtipos[]' value='".$_POST['dtipos'][$x]."' type='text'  readonly></td>
+									<td><input class='inpnovisibles' name='dclasificador[]' value='".$_POST['dclasificador'][$x]."' type='text'  readonly></td>	";		
                             echo "<td align=\"middle\"><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";	
                             $aux=$iter;
                             $iter=$iter2;
@@ -404,8 +460,9 @@
 							$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
                             $linkbd=conectar_v7();
                             $codigosunsps =implode("-", $_POST['dproductos']);
+							$clasificadores =implode("-", $_POST['dclasificador']);
 							$duraciontotal=$_POST['duracion1']."/".$_POST['duracion2'];
-                            $sqlr="UPDATE contraplancompras SET fecharegistro='$fechaf',codigosunspsc='$codigosunsps', descripcion='$_POST[descripcion]',fechaestinicio='$fechaf1', duracionest='$duraciontotal',modalidad='$_POST[modalidad]', fuente='$_POST[fuente]',valortotalest='$_POST[vlrestimado]',valorestvigactual='$_POST[vlrestimadoact]',requierevigfut='$_POST[requierev]' ,estadovigfut='$_POST[estadorequierev]',contacto_respon='".$_POST['contacto']."-".$_POST['cargo']."' WHERE codplan='$_POST[codadq]' AND vigencia='$_POST[vigencia01]'";
+                            $sqlr="UPDATE contraplancompras SET fecharegistro='$fechaf',codigosunspsc='$codigosunsps', descripcion='$_POST[descripcion]',fechaestinicio='$fechaf1', duracionest='$duraciontotal',modalidad='$_POST[modalidad]', fuente='$_POST[fuente]',valortotalest='$_POST[vlrestimado]',valorestvigactual='$_POST[vlrestimadoact]',requierevigfut='$_POST[requierev]' ,estadovigfut='$_POST[estadorequierev]',contacto_respon='".$_POST['contacto']."-".$_POST['cargo']."', clasificador='$clasificadores' WHERE codplan='$_POST[codadq]' AND vigencia='$_POST[vigencia01]'";
                             mysqli_query($linkbd,$sqlr);	
 							echo"
 							<script>

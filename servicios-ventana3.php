@@ -94,7 +94,7 @@
 			<div id="myapp">
 				<span id="start_page"> </span>
                 <div class="modal-footer">									
-                    <button type="button" class="btn btn-secondary" onClick="parent.despliegamodal4('hidden');">Cerrar</button>
+                    <button type="button" class="btn btn-secondary" onClick="parent.despliegaModalClasificadores('hidden');">Cerrar</button>
                 </div>
 				<div class="row">
 					<div class="col-12">
