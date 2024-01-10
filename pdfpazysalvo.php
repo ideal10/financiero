@@ -146,9 +146,10 @@ EOD;
     $pdf->Cell(20);
 	$partesCargo = explode(" ", $_POST['nomcargo'][0]);
 	if(detectaGenero($partesCargo[0]) == "Mas"){
-		$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C');
+		//$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C');
+		$pdf->multiCell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA',0,'C',0,1,'','',true,1,false,true,0,'M',false);
 	}else{
-		$pdf->Cell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C'); 
+		$pdf->multiCell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA',0,'C',0,1,'','',true,1,false,true,0,'M',false); 
 	}
 
 	$pdf->ln(14);
