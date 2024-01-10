@@ -8,7 +8,7 @@
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/New_York");
 
-	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."'";
+	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."' ORDER BY id_cargo asc";
 	$res = mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_assoc($res))
 	{
@@ -114,6 +114,11 @@
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
+
+            $sqlrLema = "SELECT lema FROM interfaz01";
+            $respLema = mysqli_query($linkbd,$sqlrLema);
+            $rowLema = mysqli_fetch_row($respLema);
+
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			$user = $_SESSION['nickusu'];	
@@ -127,6 +132,7 @@
 				$dirweb=strtoupper($row[3]);
 				$coemail=$row[2];
 			}
+
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
 			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
@@ -142,7 +148,10 @@
 			$varemail $varpagiw
 			EOD;
 			$this->Cell(277,10,'','T',0,'T');
-			$this->ln(2);
+            $this->ln(2);
+            //$this->Cell(277,10,$rowLema[0],'T',0,'T');
+            $this->Write(0, $rowLema[0] , '', 0, 'C', true, 0, false, false, 0);
+			//$this->ln(2);
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 			$this->Cell(25, 10, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(100, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
