@@ -506,17 +506,17 @@
 					$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 					$_POST['adqfuente2'][]=$row2[0];
 					
-					for ($x=0 ; $_POST['dproductos'] != null && $x<count($_POST['dproductos']); $x++)
-					{
-						unset($_POST['dproductos'][$x]);
-						unset($_POST['dnproductos'][$x]);
-						unset($_POST['dtipos'][$x]);
-						unset($_POST['dclasificador'][$x]);
+					for ($i=0; $i < count($_POST['dproductos']); $i++) { 
+						unset($_POST['dproductos'][$i]);
+						unset($_POST['dnproductos'][$i]);
+						unset($_POST['dtipos'][$i]);
+						unset($_POST['dclasificador'][$i]);
 					}
-					$_POST['dproductos']= array_values($_POST['dproductos']); 
-					$_POST['dnproductos']= array_values($_POST['dnproductos']); 
-					$_POST['dtipos']= array_values($_POST['dtipos']);
-					$_POST['dclasificador']= array_values($_POST['dclasificador']);
+
+					$_POST['dproductos'] = []; 
+					$_POST['dnproductos'] = [];
+					$_POST['dtipos'] = [];
+					$_POST['dclasificador'] = [];
 								
 				}
             ?>
