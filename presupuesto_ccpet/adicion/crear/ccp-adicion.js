@@ -440,7 +440,7 @@ var app = new Vue({
                                             
                                             let existeDetalle = 0;
                                             this.detalles.forEach(function(elemento){
-                                                result = app.comparaArrays(elemento, detallesAgr);
+                                                let result = app.comparaArrays(elemento, detallesAgr);
                                                 
                                                 if(result){
                                                     existeDetalle = 1;
