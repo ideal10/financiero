@@ -869,7 +869,7 @@
 		  								}
 		 							}
 		 							//*****INGRESOS PROPIOS
-		 							$sqlr="select distinct tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor), tesosinreciboscaja.cuentabanco,tesosinreciboscaja.cuentacaja, tesosinreciboscaja.valor ,tesosinreciboscaja.ID_RECIBOS from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S' and MONTH(tesosinreciboscaja.fecha)='$_POST[mes]' and YEAR(tesosinreciboscaja.fecha)='".$_POST['vigencias']."' and tesosinreciboscaja_det.ingreso='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos ";
+		 							$sqlr="select distinct tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor), tesosinreciboscaja.cuentabanco,tesosinreciboscaja.cuentacaja, tesosinreciboscaja.valor ,tesosinreciboscaja.id_recibos from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S' and MONTH(tesosinreciboscaja.fecha)='$_POST[mes]' and YEAR(tesosinreciboscaja.fecha)='".$_POST['vigencias']."' and tesosinreciboscaja_det.ingreso='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos GROUP BY tesosinreciboscaja.id_recibos";
 		 							$res=mysqli_query($linkbd, $sqlr);		 
 									//echo "<br> H3: ".$sqlr;
 									while ($row =mysqli_fetch_row($res)) 
