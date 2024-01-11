@@ -158,8 +158,10 @@
 					$_POST['vigencia01']=str_replace("#","",$_GET['vigen']);
 					$sqlr="SELECT * FROM contraplancompras WHERE codplan='$_POST[codadq]' AND vigencia='$_POST[vigencia01]'";
 					$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
-					$_POST['fecha']=$row[2];
-					$_POST['fecha2']=$row[6];
+					$fechaComoEntero = strtotime($row[2]);      
+					$_POST['fecha'] = date("d/m/Y", $fechaComoEntero);
+					$fechaComoEntero2 = strtotime($row[6]);      
+					$_POST['fecha2']= date("d/m/Y", $fechaComoEntero2);
 					$duraciones=explode('/', $row[7]);
 					if ($duraciones[0]==""){$_POST['duracion1']=0;}
 					else{$_POST['duracion1']=$duraciones[0];}
@@ -241,6 +243,14 @@
 					$nt=buscaproductotipo($_POST['cuenta']);
 					$_POST['dtipos'][]=buscadominiov2("UNSPSC",$nt);
 					$_POST['agregadet']=0;
+
+					$_POST['agregadet']=0;
+					$_POST['cuenta']="";
+					$_POST['ncuenta']="";
+					$_POST['bienesCod'] = "";
+					$_POST['bienesName'] = "";
+					$_POST['serviciosCod'] = "";
+					$_POST['serviciosName'] = "";
 				}
 				if($_POST['oculto']=='11')
 				{
@@ -316,7 +326,7 @@
                             <option value=''>Seleccione ...</option>
                             <?php
                                 $linkbd=conectar_v7();
-                                $sqlr="SELECT * FROM pptofutfuenteinv ORDER BY codigo ASC";
+                                $sqlr="SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
                                 $resp = mysqli_query($linkbd,$sqlr);
                                 while ($row =mysqli_fetch_row($resp)) 
                                 {
@@ -420,7 +430,7 @@
 
 
                     <td style="width:20%" colspan='2'>
-                        <input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" >
+                        <input type="button" name="agrega" value="Agregar" onclick="agregardetalle()" >
                         <input type="hidden" value="0" name="agregadet"> 
                     </td>
                 </tr>
