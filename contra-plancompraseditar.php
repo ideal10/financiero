@@ -436,7 +436,7 @@
                 </tr>
             </table>
             <input type="hidden" name="oculto" id="oculto" value="1">
-    		<div class="subpantalla" style="height:49.5%; width:99.5%; overflow-x:hidden">
+    		<div class="subpantalla" style="height:47.5%; width:99.5%; overflow-x:hidden">
                 <table class="inicio" style="width:100%">
                     <tr>
                         <td class="titulos2" style="width:10%">Codigo</td>
@@ -463,15 +463,18 @@
                         }	
                         if($_POST['oculgen']=="2")
                         {
+							$fechaComoEntero = strtotime($_POST['fecha']);
+							$fechaf = date("Y-m-d", $fechaComoEntero); 
 							
-							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
-							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha1);
-							$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
+							$fechaComoEntero2 = strtotime($_POST['fecha2']);
+							$fechaf1 = date("Y-m-d", $fechaComoEntero2);
+
                             $linkbd=conectar_v7();
+
                             $codigosunsps =implode("-", $_POST['dproductos']);
 							$clasificadores =implode("-", $_POST['dclasificador']);
 							$duraciontotal=$_POST['duracion1']."/".$_POST['duracion2'];
+							
                             $sqlr="UPDATE contraplancompras SET fecharegistro='$fechaf',codigosunspsc='$codigosunsps', descripcion='$_POST[descripcion]',fechaestinicio='$fechaf1', duracionest='$duraciontotal',modalidad='$_POST[modalidad]', fuente='$_POST[fuente]',valortotalest='$_POST[vlrestimado]',valorestvigactual='$_POST[vlrestimadoact]',requierevigfut='$_POST[requierev]' ,estadovigfut='$_POST[estadorequierev]',contacto_respon='".$_POST['contacto']."-".$_POST['cargo']."', clasificador='$clasificadores' WHERE codplan='$_POST[codadq]' AND vigencia='$_POST[vigencia01]'";
                             mysqli_query($linkbd,$sqlr);	
 							echo"
