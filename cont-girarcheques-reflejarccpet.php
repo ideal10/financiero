@@ -925,11 +925,11 @@
 									if($rowdes['iva']>0 && $rowdes['terceros']==1){
 										$val1 = $_POST['dvalores'][$j];
 										$val3 = $_POST['ddesvalores'][$x];
-										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,0);
+										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,2);
 									}else{
 										$val1 = $_POST['dvalores'][$j];
 										$val3 =  $_POST['ddesvalores'][$x];
-										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,0);
+										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,2);
 									}
 									/* echo $valorProcentaje."<br>"; */
 									if($valorProcentaje <= 100){
@@ -961,7 +961,7 @@
 										if($row1['cuenta']!='' && $valordes>0)
 										{
 											//echo "Hola 5  ";
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',".$valordes.",0,'1' ,'".$vigegreso."')";
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',".round($valordes, 2).",0,'1' ,'".$vigegreso."')";
 											mysqli_query($linkbd_V7, $sqlr);
 										}
 
@@ -980,7 +980,7 @@
 										if($row1['cuenta']!='' && $valordes>0)
 										{
 											//echo "Hola 5  ";
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".round($valordes,2).",'1' ,'".$vigegreso."')";
 											mysqli_query($linkbd_V7, $sqlr);
 
 											//$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('6 $ideg','".$_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]]."','$_POST[tercero]','$_POST[cc]','Descuento ".$gdndescuentos[$x]."','','".$valordes."','0','1', '".$vigegreso."')";
@@ -1002,7 +1002,7 @@
 										if($row1['cuenta']!='' && $valordes>0)
 										{
 											//echo "Hola 5  ";
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".round($valordes, 2).",'1' ,'".$vigegreso."')";
 											mysqli_query($linkbd_V7, $sqlr);
 										}
 
@@ -1030,7 +1030,7 @@
 									//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
 									if($row1['cuenta']!='' && $valordes>0)
 									{
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".round($valordes, 2).",'1' ,'".$vigegreso."')";
 										mysqli_query($linkbd_V7, $sqlr);
 									}
 
@@ -1059,10 +1059,10 @@
 										if($row1['cuenta']!='' && $valordes>0)
 										{
 											//echo "Hola 5  ";
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',".$valordes.",0,'1' ,'".$vigegreso."')";
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',".round($valordes, 2).",0,'1' ,'".$vigegreso."')";
 											mysqli_query($linkbd_V7, $sqlr);
 											if($valorProcentaje <= 100){
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$_POST['dndescuentos'][$x]."','',0,".round($valordes, 2).",'1' ,'".$vigegreso."')";
 												mysqli_query($linkbd_V7, $sqlr);
 											}
 										}
@@ -1087,11 +1087,11 @@
 							$valneto-=generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
 						}
 						if($valneto > 0){
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$_POST['cuentaDebito'][$x]."','$_POST[tercero]','$cc','Pago ".$_POST['dncuentas'][$x]."','','".$valneto."',0,'1' ,'$vigegreso')";
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$_POST['cuentaDebito'][$x]."','$_POST[tercero]','$cc','Pago ".$_POST['dncuentas'][$x]."','','".round($valneto, 2)."',0,'1' ,'$vigegreso')";
 							mysqli_query($linkbd_V7, $sqlr);;
 							$valorades+=$valneto;
 						}
-						$totdes = $valneto-(round(($valopb * $valneto/$_POST['valororden']),0));
+						$totdes = $valneto-(round(($valopb * $valneto/$_POST['valororden']),2));
 						if($_POST['codingreso']!=''){
 							if($_POST['entidadAdministradora'] == 'S'){
 								$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";
