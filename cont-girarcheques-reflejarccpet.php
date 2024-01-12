@@ -1088,9 +1088,9 @@
 						if($valneto > 0){
 							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$_POST['cuentaDebito'][$x]."','$_POST[tercero]','$cc','Pago ".$_POST['dncuentas'][$x]."','','".round($valneto, 2)."',0,'1' ,'$vigegreso')";
 							mysqli_query($linkbd_V7, $sqlr);;
-							$valorades+=round($valneto, 2);
+							$valorades+=round($valneto, 3);
 						}
-						$totdes = round($valneto, 2)-(round((round($valopb,2) * round($valneto, 2)/round($_POST['valororden'],2)),2));
+						$totdes = round($valneto, 3)-(round((round($valopb,3) * round($valneto, 3)/round($_POST['valororden'],3)),3));
 						if($_POST['codingreso']!=''){
 							if($_POST['entidadAdministradora'] == 'S'){
 								$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";
