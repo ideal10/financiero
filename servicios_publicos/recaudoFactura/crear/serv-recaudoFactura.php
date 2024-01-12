@@ -110,11 +110,17 @@
 
     if ($action == "guardar") {
 
-        $fechaComoEntero = strtotime($_POST['fecha']);      
-        $fecha = date("Y-m-d", $fechaComoEntero);
+        $numFactura = $_POST['factura'];
+
+        // $fechaComoEntero = strtotime($_POST['fecha']);      
+        // $fecha = date("Y-m-d", $fechaComoEntero);
 
         //srv_recaudo_factura
-        $sqlInsertsp = "INSERT INTO ";
+        // $sqlInsertsp = "INSERT INTO ";
+
+        //Saber cuanto es por cada servicio
+        
+        
     }
 
     header("Content-type: application/json");

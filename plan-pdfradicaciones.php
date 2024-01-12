@@ -1,29 +1,37 @@
 <?php
 //V 1000 12/12/16 
 	require_once("tcpdf/tcpdf_include.php");
-	require('comun.inc');
-	require"funciones.inc";
+	require 'comun.inc';
+	require "funciones.inc";
 	session_start();
-	class MYPDF extends TCPDF 
-	{
-		public function Header() 
-		{
-			$linkbd=conectar_bd();
+	class MYPDF extends TCPDF {
+		public function Header() {
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
-			if($_POST[nomdep]!='')
-			{
-				if($_POST[nompro]!=''){$titulo1="Listado: ".utf8_encode($_POST[nomdep]).", Proceso: ".utf8_encode($_POST[nompro]);}
-				else {$titulo1="Listado: ".utf8_encode($_POST[nomdep]);}
+			$resp = mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp)){
+				$nit = $row[0];
+				$rs = strtoupper($row[1]);
 			}
-			else
-			{
-				if($_POST[nompro]!=''){$titulo1="Listado Proceso: ".utf8_encode($_POST[nompro]);}
-				else {$titulo1="Listado General";}
+			if($_POST['nomdep'] != ''){
+				if($_POST['nompro'] != ''){
+					$titulo1 = "Listado: ".$_POST['nomdep'].", Proceso: ".$_POST['nompro'];
+				} else {
+					$titulo1 = "Listado: ".$_POST['nomdep'];
+				}
+			} else {
+				if($_POST['nompro'] != ''){
+					$titulo1 = "Listado Proceso: ".$_POST['nompro'];
+				} else {
+					$titulo1 = "Listado General";
+				}
 			}	
-			if($_POST[nomtiporadica]!=""){$nomtipro=utf8_encode($_POST[nomtiporadica]);}
-			else{$nomtipro="Todas";}
+			if($_POST['nomtiporadica']!=""){
+				$nomtipro = $_POST['nomtiporadica'];
+			} else {
+				$nomtipro="Todas";
+			}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -45,8 +53,7 @@
 			$this->SetY(31.2);
 			$this->SetX(62);
 			$this->Cell(190,7," Tipo Radicación: $nomtipro.",0,0,'L',false,0,1);
-			if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
-			{
+			if ($_POST['fechaini'] != "" && $_POST['fechafin'] != ""){
 				$this->SetY(35.5);
 				$this->SetX(62);
 				$this->Cell(190,7," Fecha Inicial: $_POST[fechaini]   Fecha Final: $_POST[fechafin]",0,0,'L',false,0,1); 
@@ -72,19 +79,18 @@
 			$this->Cell(22,5,'Estado',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(18,5,'Contestada',1,0,'C',false,0,0,false,'T','C');
 		}
-		public function Footer() 
-		{
-			$linkbd=conectar_bd();
-			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
-			{
-				$direcc=utf8_encode(strtoupper($row[0]));
-				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+		public function Footer(){
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
+			$styleline = '';
+			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp = mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp)){
+				$direcc = strtoupper($row[0]);
+				$telefonos = $row[1];
+				$dirweb = strtoupper($row[3]);
+				$coemail = strtoupper($row[2]);
 			}
-			
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
 			$txt = <<<EOD
@@ -110,130 +116,142 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
-	{
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) {
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$cond1="";
 	$cond2="";
 	$cond3="";
 	$cond4="";
 	$cond5="";
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
-	{$cond3=" AND TB1.fechar BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
-	if($_POST[dependencias]!="")
-	{
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecini);
+	$fechai = "$fecini[3]-$fecini[2]-$fecini[1]"; 
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecfin);
+	$fechaf = "$fecfin[3]-$fecfin[2]-$fecfin[1]";
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!=""){
+		$cond3 = " AND TB1.fechar BETWEEN '$fechai' AND '$fechaf' ";
+	}
+	if($_POST['dependencias'] != ""){
 		$cond2=" AND EXISTS(SELECT TB2.estado FROM planacresponsables TB2, planaccargos TB3 WHERE TB1.numeror=TB2.codradicacion AND TB3.codcargo=TB2.codcargo AND TB3.dependencia='$_POST[dependencias]' AND TB2.codigo=(SELECT MAX(TB4.codigo) FROM planacresponsables TB4 WHERE TB2.codradicacion=TB4.codradicacion AND (TB4.estado='AR' OR TB4.estado='AC' OR TB4.estado='AN')))";
 	}
-	if($_POST[numero]!=""){$cond1="AND concat_ws(' ', TB1.codigobarras,TB1.idtercero) LIKE '%$_POST[numero]%'";}
-	if($_POST[ntercero]!=""){$cond4="AND EXISTS(SELECT TB4.estado FROM terceros TB4 WHERE TB1.idtercero=TB4.cedulanit AND concat_ws(' ', TB4.nombre1,TB4.nombre2,TB4.apellido1,TB4.apellido2,TB4.razonsocial,TB4.cedulanit) LIKE '%$_POST[ntercero]%')";}
-	if($_POST[tradicacion]!=""){$cond5="AND tipor='$_POST[tradicacion]'";}
-	switch ($_POST[proceso]) 
-	{
-		case '':	$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='0' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
-		case 'LN':
-		case 'AC':
-		case 'AN':	$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado='$_POST[proceso]' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
-		case 'AV':	$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='0' AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror $cond2 $cond1 $cond3 $cond4 $cond5 AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) ORDER BY TB1.numeror DESC";break;
-		case 'DL': $presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
+	if($_POST['numero'] != ""){
+		$cond1 = "AND concat_ws(' ', TB1.codigobarras,TB1.idtercero) LIKE '%".$_POST['numero']."%'";
 	}
-	$sqlr="$presqlr";
-	$resp=mysql_query($sqlr,$linkbd);
-	$concolor=0;
-	while ($row = mysql_fetch_row($resp)) 
-	{
-		$tercero=strtoupper(utf8_encode(buscatercero($row[7])));
-		$descripcion=strtoupper(utf8_encode($row[8]));
-		$fechar=date("d-m-Y",strtotime($row[2]));
-		$fechav=date("d-m-Y",strtotime($row[6]));
-		$fechactual=date("d-m-Y");
+	if($_POST['ntercero'] != ""){
+		$cond4 = "AND EXISTS(SELECT TB4.estado FROM terceros TB4 WHERE TB1.idtercero=TB4.cedulanit AND concat_ws(' ', TB4.nombre1,TB4.nombre2,TB4.apellido1,TB4.apellido2,TB4.razonsocial,TB4.cedulanit) LIKE '%".$_POST['ntercero']."%')";
+	}
+	if($_POST['tradicacion'] != ""){
+		$cond5 = "AND tipor='".$_POST['tradicacion']."'";
+	}
+	switch ($_POST['proceso']){
+		case '':	$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+		case 'LN':
+		case 'LS':	$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' AND (TB1.estado='LS' OR TB1.estado='LN') $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+		case 'AC':
+		case 'AN':	$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado='".$_POST['proceso']."' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+		case 'AV':	$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror $cond2 $cond1 $cond3 $cond4 $cond5 AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) ORDER BY TB1.numeror DESC";break;
+		case 'DL': $presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
+	}
+	$sqlr = "$presqlr";
+	$resp = mysqli_query($linkbd,$sqlr);
+	$concolor = 0;
+	while ($row = mysqli_fetch_row($resp)){
+		$tercero = strtoupper(buscatercero($row[7]));
+		$descripcion = strtoupper($row[8]);
+		$fechar = date("d-m-Y",strtotime($row[2]));
+		$fechav = date("d-m-Y",strtotime($row[6]));
+		$fechactual = date("d-m-Y");
 		$tmp = explode('-',$fechav);
-		$fcpv=gregoriantojd($tmp[1],$tmp[0],$tmp[2]);
+		$fcpv = gregoriantojd($tmp[1],$tmp[0],$tmp[2]);
 		$tmp = explode('-',$fechactual);
-		$fcpa=gregoriantojd($tmp[1],$tmp[0],$tmp[2]);
-		switch($row[20])
-		{
+		$fcpa = gregoriantojd($tmp[1],$tmp[0],$tmp[2]);
+		switch($row[20]){
 			case "AC":
-				if($row[6]!="0000-00-00")
-				{
-					$sqlac="SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion='$row[0]'";
-					$rowac=mysql_fetch_row(mysql_query($sqlac,$linkbd));
-					$fechares=explode("-",date('d-m-Y',strtotime($rowac[0])));
-					if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2])){$imgsem="Vencida";}
-					else{$imgsem="Contestada";}
-					$imgcon="SI";
-					$mfechares=date('d-m-Y',strtotime($rowac[0]));
-				}
-				else
-				{
-					$imgcon="src='imagenes/confirm3.png' title='Concluida'";
-					$imgsem="Contestada";
-					$mfechares="Sin Limite";
-					$fechav="Sin Limite";
+				if($row[6]!="0000-00-00"){
+					$sqlac = "SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion='$row[0]'";
+					$rowac = mysqli_fetch_row(mysqli_query($linkbd,$sqlac));
+					$fechares = explode("-",date('d-m-Y',strtotime($rowac[0])));
+					if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2])){
+						$imgsem = "Vencida";
+					} else {
+						$imgsem = "Contestada";
+					}
+					$imgcon = "SI";
+					$mfechares = date('d-m-Y',strtotime($rowac[0]));
+				} else {
+					$imgcon = "src='imagenes/confirm3.png' title='Concluida'";
+					$imgsem = "Contestada";
+					$mfechares = "Sin Limite";
+					$fechav = "Sin Limite";
 				}
 				break;
 			case "LS":
-				$imgsem="Revisados";
-				$imgcon="SI";
-				$mfechares="Solo Lectura";
-				$fechav="Sin Limite";
+				$imgsem = "Revisados";
+				$imgcon = "SI";
+				$mfechares = "Solo Lectura";
+				$fechav = "Sin Limite";
 				break;
 			case "LN":
-				$sqlec="SELECT usuariocon FROM planacresponsables WHERE estado='LN' AND codradicacion='$row[0]'";
-				$reslec = mysql_query($sqlec,$linkbd);
-				$nlec = mysql_num_rows($reslec);
-				if ($nlec==0)
-				{
-					$imgsem="Revisados";
-					$imgcon="SI";
+				$sqlec = "SELECT usuariocon FROM planacresponsables WHERE estado='LN' AND codradicacion='$row[0]'";
+				$reslec = mysqli_query($linkbd,$sqlec);
+				$nlec = mysqli_num_rows($reslec);
+				if ($nlec==0){
+					$imgsem = "Revisados";
+					$imgcon = "SI";
+				} else {
+					$imgsem = "Pendiantes";
+					$imgcon = "NO";
 				}
-				else
-				{
-					$imgsem="Pendiantes";
-					$imgcon="NO";
-				}
-				$mfechares="Solo Lectura";
-				$fechav="Sin Limite";
+				$mfechares = "Solo Lectura";
+				$fechav = "Sin Limite";
 				break;
 			case "AN": 
-				if($row[6]!="0000-00-00")
-				{
+				if($row[6]!="0000-00-00"){
 					if ($fcpv <= $fcpa){$imgsem="Vencida";}
-					else {$imgsem="Sin Responder";}
+					else {$imgsem = "Sin Responder";}
+				} else {
+					$imgsem = "Sin Responder";
+					$fechav = "Sin Limite";
 				}
-				else
-				{
-					$imgsem="Sin Responder";
-					$fechav="Sin Limite";
-				}
-				$imgcon="NO";
-				$mfechares="00-00-000";
+				$imgcon = "NO";
+				$mfechares = "00-00-000";
 				break;
 		}
-		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
-		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
-		$altura=6;
-		$ancini=41;
-		$altini=6;
-		$coti=0;
-		$colst01=strlen($tercero);
-		$colst02=strlen($descripcion);
-		if($colst01>$colst02){$cantidad_lineas= $colst01;}
-		else{$cantidad_lineas= $colst02;}
+		if ($concolor == 0){
+			$pdf->SetFillColor(200,200,200);
+			$concolor = 1;
+		} else {
+			$pdf->SetFillColor(255,255,255);
+			$concolor = 0;
+		}
+		$altura = 6;
+		$ancini = 41;
+		$altini = 6;
+		$coti = 0;
+		$colst01 = strlen($tercero);
+		$colst02 = strlen($descripcion);
+		if($colst01 > $colst02){
+			$cantidad_lineas = $colst01;
+		}
+		else{
+			$cantidad_lineas = $colst02;
+		}
 		$altaux=0;
-		if($cantidad_lineas > $ancini)
-		{
+		if($cantidad_lineas > $ancini){
 			$coti++;
 			$cant_espacios = $cantidad_lineas/$ancini;
-			$rendondear=round($cant_espacios,0,PHP_ROUND_HALF_UP);
-			$altaux=$altini*round($cant_espacios);
+			$rendondear = round($cant_espacios,0,PHP_ROUND_HALF_UP);
+			$altaux = $altini*round($cant_espacios);
 		}
-		if($altaux>$altura){$altura=$altaux;}
+		if($altaux>$altura){
+			$altura = $altaux;
+		}
 		$pdf->Cell(20,$altura,$row[1],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(20,$altura,$fechar,1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(20,$altura,$fechav,1,0,'C',true,0,0,false,'T','C');
