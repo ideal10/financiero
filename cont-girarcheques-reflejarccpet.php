@@ -1090,7 +1090,7 @@
 							mysqli_query($linkbd_V7, $sqlr);;
 							$valorades+=round($valneto, 2);
 						}
-						$totdes = $valneto-(round(($valopb * $valneto/$_POST['valororden']),2));
+						$totdes = round($valneto, 2)-(round((round($valopb,2) * round($valneto, 2)/round($_POST['valororden'],2)),2));
 						if($_POST['codingreso']!=''){
 							if($_POST['entidadAdministradora'] == 'S'){
 								$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";
