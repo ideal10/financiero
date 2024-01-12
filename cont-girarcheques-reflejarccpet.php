@@ -925,11 +925,11 @@
 									if($rowdes['iva']>0 && $rowdes['terceros']==1){
 										$val1 = $_POST['dvalores'][$j];
 										$val3 = $_POST['ddesvalores'][$x];
-										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,3);
+										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,2);
 									}else{
 										$val1 = $_POST['dvalores'][$j];
 										$val3 =  $_POST['ddesvalores'][$x];
-										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,3);
+										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,2);
 									}
 									/* echo $valorProcentaje."<br>"; */
 									if($valorProcentaje <= 100){
@@ -1088,9 +1088,9 @@
 						if($valneto > 0){
 							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$_POST['cuentaDebito'][$x]."','$_POST[tercero]','$cc','Pago ".$_POST['dncuentas'][$x]."','','".round($valneto, 2)."',0,'1' ,'$vigegreso')";
 							mysqli_query($linkbd_V7, $sqlr);;
-							$valorades+=round($valneto, 0);
+							$valorades+=round($valneto, 2);
 						}
-						$totdes = round($valneto, 0)-(round((round($valopb,0) * round($valneto, 0)/round($_POST['valororden'],0)),0));
+						$totdes = round($valneto, 2)-(round((round($valopb,2) * round($valneto, 2)/round($_POST['valororden'],2)),2));
 						if($_POST['codingreso']!=''){
 							if($_POST['entidadAdministradora'] == 'S'){
 								$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";
