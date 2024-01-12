@@ -1,25 +1,24 @@
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require_once 'PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
+	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	if($_POST[nomdep]!=''){$titulos="$_POST[nomdep]";}
+	if($_POST['nomdep']!=''){$titulos="$_POST[nomdep]";}
 	else{$titulos="INFORMACION GENERAL";}
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
-	   ->setLastModifiedBy("HAFR")
-	   ->setTitle("Lista Documentos Radicados")
-	   ->setSubject("Planeacion Extrategica")
-	   ->setDescription("Planeacion Extrategica")
-	   ->setKeywords("Planeacion Extrategica")
-	   ->setCategory("Planeacion Extrategica");
+		->setLastModifiedBy("HAFR")
+		->setTitle("Lista Documentos Radicados")
+		->setSubject("Planeacion Extrategica")
+		->setDescription("Planeacion Extrategica")
+		->setKeywords("Planeacion Extrategica")
+		->setCategory("Planeacion Extrategica");
 	$objPHPExcel->setActiveSheetIndex(0)
 		->mergeCells('A1:H1')
 		->mergeCells('A2:H2')
-  		->setCellValue('A1', 'LISTA DE DOCUMENTOS RADICADOS')
-     	->setCellValue('A2', $titulos);
+		->setCellValue('A1', 'LISTA DE DOCUMENTOS RADICADOS')
+		->setCellValue('A2', $titulos);
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -27,11 +26,11 @@
         -> getStartColor ()
         -> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A1:A2")
+		-> getStyle ("A1:A2")
 		-> getFont ()
 		-> setBold ( true ) 
-      	-> setName ( 'Verdana' ) 
-      	-> setSize ( 10 ) 
+		-> setName ( 'Verdana' ) 
+		-> setSize ( 10 ) 
 		-> getColor ()
 		-> setRGB ('000000');
 	$objPHPExcel-> getActiveSheet ()	
@@ -55,13 +54,13 @@
         -> getStartColor ()
         -> setRGB ('2335FF');
 	$borders = array(
-      'borders' => array(
-        'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+		'borders' => array(
+		'allborders' => array(
+			'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'color' => array('argb' => 'FF000000'),
+		)
+		),
+	);
 	$objPHPExcel->getActiveSheet()->getStyle('A1:H1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:H3')->applyFromArray($borders);
@@ -74,11 +73,11 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('H')->setWidth(11);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode('RadicaciÛn'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Tercero',utf8_encode('DescripciÛn'),'Estado','Concluida'),NULL,'A3');
+	$objWorksheet->fromArray(array('Radicaci√≥n', "Fecha \nRadicado"," Fecha \nVencimiento", 'Fecha Respuesta', 'Tercero', 'Descripci√≥n', 'Estado', 'Concluida'), NULL, 'A3');
 	$cont=4;
-	for ($x=0;$x<count($_POST[vradica]);$x++)
+	for ($x=0;$x<count($_POST['vradica']);$x++)
 	{
-		$objWorksheet->fromArray(array($_POST[vradica][$x],$_POST[vfecharad][$x],$_POST[vfechaven][$x],$_POST[vfechares][$x], iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[vtercero][$x]),iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[vdescrip][$x]),$_POST[vestado][$x],$_POST[vconclu][$x]),NULL,"A$cont");
+		$objWorksheet->fromArray(array($_POST['vradica'][$x], $_POST['vfecharad'][$x], $_POST['vfechaven'][$x], $_POST['vfechares'][$x], $_POST['vtercero'][$x], $_POST['vdescrip'][$x], $_POST['vestado'][$x], $_POST['vconclu'][$x]),NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:H$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet ()->getStyle("E$cont:F$cont")->getAlignment()->setWrapText(true);
 		$objPHPExcel-> getActiveSheet ()	

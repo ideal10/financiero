@@ -522,37 +522,35 @@
 								<td style="height:35px;"><em class="botonflechaverde" onClick="fagregar();">Agragar</em></td>
 							</tr>
 						</table>
-						
-							<table class='tablamv' style="margin-left: 0.2%;">
-								<thead>
-									<tr style="text-align:left;">
-										<th class="titulos">Resultados Busqueda:</th>
-									</tr>
-									<tr style="text-align:Center;">
-										<th class="titulosnew00" style="width:7%;">código</th>
-										<th class="titulosnew00">Nombre</th>
-										<th class="titulosnew00" style="width:5%;">Eliminar</th>
-									</tr>
-								</thead>
-								<tbody style="max-height: 48.5vh;">
-									<?php
-										$iter = 'saludo1a';
-										$iter2 = 'saludo2';
-										for ($x = 0; $x < count($_POST['codprovi2']); $x++){
-											echo "
-											<tr class='$iter'>
-												<td style='text-align:center; width:7%;'>".$_POST['codprovi2'][$x]."</td>
-												<td >".$_POST['nomprovi2'][$x]."</td>
-												<td style='text-align:center; width:7%;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
-											</tr>";
-											$aux = $iter;
-											$iter = $iter2;
-											$iter2 = $aux;
-										}
-									?>
-								</tbody>
-							</table>
-						
+						<table class='tablamv' style="margin-left: 0.2%;">
+							<thead>
+								<tr style="text-align:left;">
+									<th class="titulos">Resultados Busqueda:</th>
+								</tr>
+								<tr style="text-align:Center;">
+									<th class="titulosnew00" style="width:7%;">código</th>
+									<th class="titulosnew00">Nombre</th>
+									<th class="titulosnew00" style="width:5%;">Eliminar</th>
+								</tr>
+							</thead>
+							<tbody style="max-height: 48.5vh;">
+								<?php
+									$iter = 'saludo1a';
+									$iter2 = 'saludo2';
+									for ($x = 0; $x < count($_POST['codprovi2']); $x++){
+										echo "
+										<tr class='$iter'>
+											<td style='text-align:center; width:7%;'>".$_POST['codprovi2'][$x]."</td>
+											<td >".$_POST['nomprovi2'][$x]."</td>
+											<td style='text-align:center; width:7%;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
+										</tr>";
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;
+									}
+								?>
+							</tbody>
+						</table>
 					</div>
 				</div>
 			</div>

@@ -6,7 +6,7 @@
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -18,8 +18,11 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
 			input[type='text']{height:30px;}
 			input[type='search']{height:30px;}
@@ -41,8 +44,32 @@
 				document.form2.target = "";
 			}
 			function anularrad(nid,codbar){
-				document.getElementById('idanul').value = nid;
-				despliegamodalm('visible','4','Esta Seguro de Anular la Radicación Nº: '+codbar,'1');
+				Swal.fire({
+					icon: 'question',
+					title: 'Esta Seguro de Anular la Radicación Nº: ' + codbar,
+					showDenyButton: true,
+					confirmButtonText: 'Anular',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.getElementById('oculto').value = "3";
+							document.getElementById('idanul').value = nid;
+							document.form2.submit();
+						}else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se Anulo',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
+				
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility = _valor;
@@ -62,12 +89,6 @@
 					}
 				}
 			}
-			function respuestaconsulta(pregunta){
-				switch(pregunta){
-					case "1":	document.getElementById('oculto').value = "3";
-								document.form2.submit();break;
-				}
-			}
 			function busquedaini(){
 				document.getElementById('oculto').value = "10";
 				document.form2.submit();
@@ -79,6 +100,11 @@
 				document.getElementById("titulog1").style.display = 'block';
 				document.getElementById("progreso").style.display = 'block';
 				document.getElementById("getProgressBarFill").style.display = 'block';
+			}
+			function ultimodiaMes(){
+				let fecha1 = document.getElementById('fc_1198971545').value.split("/");
+				let ultimodia = new Date(fecha1[2], fecha1[1], 0).getDate();
+				document.getElementById('fc_1198971546').value = ultimodia + "/" + fecha1[1] + "/" + fecha1[2];
 			}
 		</script>
 		<?php titlepag();?>
@@ -110,9 +136,13 @@
 			<?php
 				if($_POST['oculto'] == ""){
 					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+					$_POST['fechaini'] = date("01/m/Y");
+					$fechafv = new DateTime();
+					$fechafv->modify('last day of this month');
+					$_POST['fechafin'] = $fechafv->format('d/m/Y');
 				}
 			?>
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td style="height:25;" colspan="8" class="titulos" >:.Buscar Documento Radicado</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
@@ -129,9 +159,10 @@
 								while ($row = mysqli_fetch_row($resp)){
 									if("$row[0]" == $_POST['dependencias']){
 										echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
-										$_POST['nomdep']="Dependencia: $row[1]";
-									}
-									else {echo "<option value='$row[0]'>- $row[1]</option>";}	  
+										$_POST['nomdep'] = "Dependencia: $row[1]";
+									} else {
+										echo "<option value='$row[0]'>- $row[1]</option>";
+									}	  
 								}
 							?>
 						</select>
@@ -175,9 +206,9 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="height:31px">Fecha Inicial:</td>
-					<td><input type="date" id="fechaini" name="fechaini" value="<?php echo $_POST['fechaini'] ?>" class="tamano02"/></td>
+					<td><input type="text" name="fechaini" value="<?php echo $_POST['fechaini']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:100%;" title="DD/MM/YYYY" class="colordobleclik" autocomplete="off" onChange="ultimodiaMes();" onDblClick="displayCalendarFor('fc_1198971545');"/></td>
 					<td class="tamano01">Fecha Final:</td>
-					<td><input type="date" id="fechafin" name="fechafin" value="<?php echo $_POST['fechafin'] ?>" class="tamano02"/></td>
+					<td><input type="text" name="fechafin" value="<?php echo $_POST['fechafin']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:100%;" title="DD/MM/YYYY" class="colordobleclik" autocomplete="off" onChange="" onDblClick="displayCalendarFor('fc_1198971546');"/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="busquedaini();">Buscar</em></td>
 					<td></td>
 				</tr>
@@ -187,7 +218,7 @@
 			<input type="hidden" name="idanul" id="idanul" value="<?php echo $_POST['idanul'];?>"/>
 			<input type="hidden" name="nompro" id="nompro" value="<?php echo $_POST['nompro'];?>"/>
 			<input type="hidden" name="nomtiporadica" id="nomtiporadica" value="<?php echo $_POST['nomtiporadica'];?>"/>
-			<div class="subpantallac5" style="height:53.5%; width:99.5%; overflow-x:hidden">
+			<div class="subpantallac5" style="height:52.5%; width:99.5%; overflow-x:hidden">
 				<?php
 					ini_set('max_execution_time', 7200);
 					$c = 0;
@@ -197,32 +228,80 @@
 					$cond4 = "";
 					$cond5 = "";
 					if ($_POST['oculto'] == "3"){
-						$sqlr = "UPDATE planacradicacion SET estado2='3' WHERE numeror='$_POST[idanul]'";
+						$sqlr = "UPDATE planacradicacion SET estado2 = '3' WHERE numeror = '$_POST[idanul]'";
 						if(!mysqli_query($linkbd,$sqlr)){
-							$e = mysql_error(mysqli_query($linkbd,$sqlr));
-							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+							$e = mysqli_error($linkbd);
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'No se pudo ejecutar la petición: $e',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							</script>";
+						} else {
+							echo "
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Se Anulo la Radicación con Exito',
+									showConfirmButton: true,
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#01CC42',
+									timer: 3500
+								});
+							</script>";
 						}
-						else{
-							echo "<script>despliegamodalm('visible','3','Se Anulo la Radicación con Exito');</script>";
-						}
-						
 					}
 					if ($_POST['fechaini'] != "" xor $_POST['fechafin'] != ""){
 						if($_POST['fechaini'] == ""){
-							echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha inicial ')</script>";
+							echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Se deben ingresar la fecha inicial',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							</script>";
 						}
 						else {
-							echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha final ')</script>";
+							echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Se deben ingresar la fecha final',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							</script>";
 						}
-					}
-					elseif ($_POST['fechaini'] != "" && $_POST['fechafin'] != ""){
-						$fecini = explode("-",date('d-m-Y',strtotime($_POST['fechaini'])));
-						$fecfin = explode("-",date('d-m-Y',strtotime($_POST['fechafin'])));
-						if(gregoriantojd($fecfin[1],$fecfin[0],$fecfin[2]) < gregoriantojd($fecini[1],$fecini[0],$fecini[2])){
-							echo "<script>despliegamodalm('visible','2','La fecha inicial no debe ser mayor a la fecha final')</script>";
-						}
-						else{
-							$cond3 = " AND TB1.fechar BETWEEN CAST('".$_POST['fechaini']."' AS DATE) AND CAST('".$_POST['fechafin']."' AS DATE)";
+					} elseif ($_POST['fechaini'] != "" && $_POST['fechafin'] != ""){
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecini);
+						$fechai = "$fecini[3]-$fecini[2]-$fecini[1]"; 
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecfin);
+						$fechaf = "$fecfin[3]-$fecfin[2]-$fecfin[1]";
+						if(gregoriantojd($fecfin[2],$fecfin[1],$fecfin[3]) < gregoriantojd($fecini[2],$fecini[1],$fecini[3])){
+							echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'La fecha inicial no debe ser mayor a la fecha final',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							</script>";
+						} else {
+							$cond3 = " AND TB1.fechar BETWEEN '$fechai' AND '$fechaf'";
 						}
 					}
 					if($_POST['numero'] != ""){
@@ -236,20 +315,19 @@
 					}
 					switch ($_POST['proceso']){
 						case '':
-							$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'LN':
 						case 'LS':
-							$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND (TB1.estado='LS' OR TB1.estado='LN') $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' AND (TB1.estado='LS' OR TB1.estado='LN') $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'AC':
 						case 'AN':
-							$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado='".$_POST['proceso']."' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' AND TB1.estado='".$_POST['proceso']."' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'AV':
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror DESC";break;
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot = 'RA' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado = 'AN' AND TB1.fechalimite <= CURDATE()))) $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror DESC";break;
 						case 'DL':
 							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado2='3' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 					}
-					if ($_POST['oculto'] == "3" || $_POST['oculto'] == "10")
-					{
+					if ($_POST['oculto'] == "3" || $_POST['oculto'] == "10"){
 					$sqlr = "$presqlr";
 					$res = mysqli_query($linkbd,$sqlr);
 					$totalcli = mysqli_affected_rows ($linkbd);
@@ -257,7 +335,7 @@
 					$numcontrol = 1;
 					echo"
 					<table class='inicio'>
-						<tr><td class='titulos' colspan='13'>:: Lista de Documentos Radicados $_POST[nomdep]</td></tr>
+						<tr><td class='titulos' colspan='13'>:: Lista de Documentos Radicados ".$_POST['nomdep']."</td></tr>
 						<tr>
 							<td colspan='4' id='idtd01'></td>
 							<td colspan='9'>
@@ -283,26 +361,24 @@
 							<td style='width:5%;'>Estado</td>
 							<td style='width:5%;'>Concluida</td>
 						</tr>";
-					$iter='saludo1a';
-					$iter2='saludo2';
-					$con=0;
-					$c=0;
-					while ($row = mysqli_fetch_row($res))
-					{
-						if($_POST['dependencias']!= '')
-						{
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					$con = 0;
+					$c = 0;
+					while ($row = mysqli_fetch_row($res)){
+						if($_POST['dependencias']!= ''){
 							$sqlt1 = "SELECT MAX(codigo) FROM planacresponsables WHERE codradicacion = '$row[1]'";
 							$rest1 = mysqli_query($linkbd,$sqlt1);
 							$rowt1 = mysqli_fetch_row($rest1);
 							$sqlt2 = "SELECT TB1.estado FROM planacresponsables TB1, planaccargos TB2 WHERE TB1.codigo = '$rowt1[0]' AND TB2.codcargo = TB1.codcargo AND TB1.tipot = 'RA' AND TB2.dependencia = '".$_POST['dependencias']."'";
 							$rest2 = mysqli_query($linkbd,$sqlt2);
 							$rowt2 = mysqli_fetch_row($rest2);
-							if($rowt2[0] != ''){$bandera1 = 1;}
-							else{
+							if($rowt2[0] != ''){
+								$bandera1 = 1;
+							} else {
 								$bandera1 = 0;
 							}
-						}
-						else{
+						} else {
 							$bandera1 = 1;
 						}
 						if($bandera1 == 1){
@@ -311,7 +387,7 @@
 								$tercero = buscatercero($row[7]);
 							}
 							else{
-								$sqlter = "SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[1]'";
+								$sqlter = "SELECT nombre FROM planradicacionsindoc WHERE numeror = '$row[1]'";
 								$rester = mysqli_query($linkbd,$sqlter);
 								$rowter = mysqli_fetch_row($rester);
 								$tercero = $rowter[0];
@@ -326,7 +402,7 @@
 							switch($row[20]){
 								case "AC":
 									if($row[6] != "0000-00-00"){
-										$sqlac = "SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion='$row[0]'";
+										$sqlac = "SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion = '$row[0]'";
 										$rowac = mysqli_fetch_row(mysqli_query($linkbd,$sqlac));
 										$fechares = explode("-",date('d-m-Y',strtotime($rowac[0])));
 										if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2])){
@@ -462,7 +538,7 @@
 						ob_flush();
 						usleep(5);
 					}
-					if ($_POST[numtop]==0){
+					if ($_POST['numtop']==0){
 						echo "
 						<table class='inicio'>
 							<tr>
@@ -476,7 +552,7 @@
 					}
 				?>
 			</div>
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>

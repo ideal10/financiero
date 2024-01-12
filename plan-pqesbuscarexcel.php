@@ -1,9 +1,8 @@
 	<?php
 	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -15,7 +14,7 @@
 		->setKeywords("PQRS")
 		->setCategory("Planeación estratégica");
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:M1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'REPORTE PQRS DEPENDENCIA: '.$_POST[nomdep]);
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'REPORTE PQRS DEPENDENCIA: '.$_POST['nomdep']);
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
@@ -61,8 +60,7 @@
 			->setCellValue('L2', 'FECHA RESP')
 			->setCellValue('M2', 'FECHA LIMITE');
 	$i=3;count ($_POST['tpclasifica']);
-	for($ii=0;$ii<count ($_POST['tpclasifica']);$ii++)
-	{
+	for($ii=0;$ii<count ($_POST['tpclasifica']);$ii++){
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $ii+1, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST['tpclasifica'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
