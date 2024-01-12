@@ -78,7 +78,14 @@ var app = new Vue({
                         text: response.data.mensaje
                     })
 
-                    this.factura = "";  
+                    this.factura = ""; 
+                    this.codUsuario = "";
+                    this.documento = "";
+                    this.tercero = "";
+                    this.concepto = "";
+                    this.valorFactura = "";
+                    this.valorPago = "";
+                    this.valorIntereses = "";
                 }
                 else {
                     this.codUsuario = response.data.codUsuario;
@@ -111,7 +118,7 @@ var app = new Vue({
                 
                 var porcentaje = this.porcentaje / 100;
                 var valorDescuento = this.valorIntereses * porcentaje; 
-                var valorPago = this.factura - valorDescuento;
+                var valorPago = this.valorFactura - valorDescuento;
                 valorPago = Math.ceil(valorPago / 100) * 100;
                 this.valorPago = valorPago;
             }
@@ -132,22 +139,38 @@ var app = new Vue({
             }
         },
 
-        guardar: function() {
+        guardar: async function() {
 
             const fecha = document.getElementById('fechaRecaudo').value;
 
-            var formData = new FormData();
-            formData.append("fecha", fecha);
-            formData.append("factura", this.factura);
-            formData.append("codUsuario", this.codUsuario);
-            formData.append("documento", this.documento);
-            formData.append("nombre", this.tercero);
-            formData.append("valorFactura", this.valorFactura);
-            formData.append("porcentaje", this.porcentaje);
-            formData.append("valorPago", this.valorPago);
-            formData.append("medioPago", this.medioPago);
-            formData.append("banco", this.banco);
-            formData.append("concepto", this.concepto);
+            if (this.movimiento == "1") {
+
+                var formData = new FormData();
+                formData.append("fecha", fecha);
+                formData.append("factura", this.factura);
+                formData.append("codUsuario", this.codUsuario);
+                formData.append("documento", this.documento);
+                formData.append("nombre", this.tercero);
+                formData.append("valorFactura", this.valorFactura);
+                formData.append("porcentaje", this.porcentaje);
+                formData.append("valorPago", this.valorPago);
+                formData.append("medioPago", this.medioPago);
+                formData.append("banco", this.banco);
+                formData.append("concepto", this.concepto);
+
+                await axios.post(URL+'?action=datosIniciales'. formData)
+                .then((response) => {
+                    
+                    console.log(response.data);
+                });
+            }
+            else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'No disponible',
+                    text: 'La reversión aún no esta disponible'
+                })
+            }
         },
 
     },
