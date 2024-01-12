@@ -104,7 +104,7 @@
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href='serv-recaudoFactura'" class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" @click="" title="Guardar"  class="mgbt">
+								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
@@ -232,7 +232,7 @@
                                 <td v-if="showBanco==true" style="width: 11%;">
                                     <select v-model="banco" style="width: 100%; text-align:center;">
                                         <option value="">Seleccione medio de recaudo</option>
-                                        <option v-for="banco in bancos" v-bind:value="banco">
+                                        <option v-for="banco in bancos" v-bind:value="banco[0]">
                                             {{ banco[2] }} - {{ banco[3] }} - {{ banco[4] }}
                                         </option>
                                     </select>

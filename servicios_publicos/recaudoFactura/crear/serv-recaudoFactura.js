@@ -16,6 +16,7 @@ var app = new Vue({
         consecutivo: '',
         factura: '',
         codUsuario: '',
+        clienteId: '',
         documento: '',
         tercero: '',
         valorFactura: 0,
@@ -86,6 +87,7 @@ var app = new Vue({
                     this.valorFactura = "";
                     this.valorPago = "";
                     this.valorIntereses = "";
+                    this.clienteId = "";
                 }
                 else {
                     this.codUsuario = response.data.codUsuario;
@@ -95,6 +97,7 @@ var app = new Vue({
                     this.valorFactura = response.data.valor;
                     this.valorPago = response.data.valor;
                     this.valorIntereses = response.data.valorIntereses;
+                    this.clienteId = response.data.clienteId;
                 }
             });
         },
@@ -149,6 +152,7 @@ var app = new Vue({
                 formData.append("fecha", fecha);
                 formData.append("factura", this.factura);
                 formData.append("codUsuario", this.codUsuario);
+                formData.append("clienteId", this.clienteId);
                 formData.append("documento", this.documento);
                 formData.append("nombre", this.tercero);
                 formData.append("valorFactura", this.valorFactura);
@@ -158,7 +162,7 @@ var app = new Vue({
                 formData.append("banco", this.banco);
                 formData.append("concepto", this.concepto);
 
-                await axios.post(URL+'?action=datosIniciales'. formData)
+                await axios.post(URL+'?action=guardar', formData)
                 .then((response) => {
                     
                     console.log(response.data);
