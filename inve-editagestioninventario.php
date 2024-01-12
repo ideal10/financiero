@@ -56,19 +56,12 @@
 				}
 			}
 			function pdf(){
-				document.form2.action = "pdfinventcompra.php";
-				document.form2.target = "_BLANK";
-				document.form2.submit(); 
-				document.form2.action = "";
-				document.form2.target = "";
-			}
-			function pdf2(){
 				var tipo = document.getElementById('tipomov').value;
 				if(tipo == '2'){
 					var beneficiario = prompt("Digite el numero de firmas que necesita:");
-					document.form2.action = "pdfinventcompra2.php?beneficiario="+beneficiario;
+					document.form2.action = "inve-editagestioninventariopdf.php?beneficiario="+beneficiario;
 				}
-				else {document.form2.action = "pdfinventcompra2.php";}
+				else {document.form2.action = "inve-editagestioninventariopdf.php";}
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
@@ -136,7 +129,15 @@
 			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("inve");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='inve-buscagestioninventario.php'"><img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" title="nueva ventana" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/print111.png" title="Imprimir_v2" onClick="pdf2()" class="mgbt"><img src="imagenes/excel.png" title="Excell" onclick="crearexcel()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-buscagestioninventario.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt">
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='inve-buscagestioninventario.php'">
+					<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" title="nueva ventana" class="mgbt">
+					<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
+					<img src="imagenes/excel.png" title="Excell" onclick="crearexcel()" class="mgbt">
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-buscagestioninventario.php'" class="mgbt">
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
