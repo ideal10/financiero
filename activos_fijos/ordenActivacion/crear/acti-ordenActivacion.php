@@ -195,11 +195,13 @@
             $valorUsado = buscaValores2($documentos, $row[0]);
             $valorDisponible = $row[3] - $valorUsado;
 
-            $datosTemp[] = $row[0];
-            $datosTemp[] = $row[1];
-            $datosTemp[] = $row[2];
-            $datosTemp[] = $valorDisponible;
-            array_push($registros, $datosTemp);
+            if ($valorDisponible > 0) {
+                $datosTemp[] = $row[0];
+                $datosTemp[] = $row[1];
+                $datosTemp[] = $row[2];
+                $datosTemp[] = $valorDisponible;
+                array_push($registros, $datosTemp);
+            }
         }
 
         $out['registros'] = $registros;
