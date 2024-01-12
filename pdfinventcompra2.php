@@ -59,7 +59,6 @@
 	    $this->Cell(149,20,''.$_POST['ntipoentra'],0,0,'C'); 
 //************************************
 	    $this->SetFont('Arial','B',10);
-	
 		$this->SetY(27);
 		$this->Cell(50.2);
 		$this->multiCell(209.5,4,''.utf8_decode($_POST['nombre']),'T','L');

@@ -226,13 +226,20 @@
                     /* Buscamos la cuenta credito que depende del origen del 1 - 4 van por registro presupuestral y de 5 en adelante
                     se busca por origen de activos*/
 
-                    if ($_POST['origen'] <= 4) {
+                    if ($_POST['origen'] < 4) {
                         $vigencia = $rowDetalles['YEAR(fechact)'];
 
                         $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
                         $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
 
                         $cuentaCredito = $rowCredito['cuenta_debito'];
+                    }
+                    else if ($_POST['origen'] == 4) {
+                        
+                        $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'CT' AND CCD.tipo = 'CT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
+                        $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+        
+                        $cuentaCredito = $rowConceptosContables[2];
                     }
                     else if ($_POST['origen'] > 4) {
 
@@ -304,11 +311,18 @@
             /* Buscamos la cuenta credito que depende del origen del 1 - 4 van por registro presupuestral y de 5 en adelante
             se busca por origen de activos*/
 
-            if ($_POST['origen'] <= 4) {
+            if ($_POST['origen'] < 4) {
                 $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
                 $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
 
                 $cuentaCredito = $rowCredito['cuenta_debito'];
+            }
+            else if ($_POST['origen'] == 4) {
+                
+                $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'CT' AND CCD.tipo = 'CT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
+                $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+
+                $cuentaCredito = $rowConceptosContables[2];
             }
             else if ($_POST['origen'] > 4) {
 

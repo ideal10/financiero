@@ -195,11 +195,13 @@
             $valorUsado = buscaValores2($documentos, $row[0]);
             $valorDisponible = $row[3] - $valorUsado;
 
-            $datosTemp[] = $row[0];
-            $datosTemp[] = $row[1];
-            $datosTemp[] = $row[2];
-            $datosTemp[] = $valorDisponible;
-            array_push($registros, $datosTemp);
+            if ($valorDisponible > 0) {
+                $datosTemp[] = $row[0];
+                $datosTemp[] = $row[1];
+                $datosTemp[] = $row[2];
+                $datosTemp[] = $valorDisponible;
+                array_push($registros, $datosTemp);
+            }
         }
 
         $out['registros'] = $registros;
@@ -330,7 +332,7 @@
             }
             else if ($_POST['origen'] == 4) {
                 
-                $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'AT' AND CCD.tipo = 'AT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
+                $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'CT' AND CCD.tipo = 'CT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
                 $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
 
                 $cuentaCredito = $rowConceptosContables[2];
