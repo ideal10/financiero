@@ -311,7 +311,7 @@
             /* Buscamos la cuenta credito que depende del origen del 1 - 4 van por registro presupuestral y de 5 en adelante
             se busca por origen de activos*/
 
-            if ($_POST['origen'] <= 4) {
+            if ($_POST['origen'] < 4) {
                 $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
                 $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
 
