@@ -925,11 +925,11 @@
 									if($rowdes['iva']>0 && $rowdes['terceros']==1){
 										$val1 = $_POST['dvalores'][$j];
 										$val3 = $_POST['ddesvalores'][$x];
-										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,2);
+										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,3);
 									}else{
 										$val1 = $_POST['dvalores'][$j];
 										$val3 =  $_POST['ddesvalores'][$x];
-										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,2);
+										$valordes = round(($val1/$_POST['valororden'])*($val2/100)*$val3,3);
 									}
 									/* echo $valorProcentaje."<br>"; */
 									if($valorProcentaje <= 100){
