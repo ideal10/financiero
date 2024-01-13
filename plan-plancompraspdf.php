@@ -266,6 +266,7 @@
 	}
 	//$pdf->ln(4);
 	//echo $pdf->GetY();
+	/*
 	$pdf->ln(15);
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -327,9 +328,6 @@
 		$pdf->SetY($v3);
 		$pdf->SetFont('helvetica','',7);
 	}
-	/*$pdf->ln(15);
-	$pdf->SetFont('helvetica','',7);
-	$pdf->Cell(138.4,4,'Elaborado Por:____________________________________________________                     Revisado Por:____________________________________________________',0,0,'L',false,0,0,false,'T','C');
 	*/
 	$pdf->Output();
 ?> 

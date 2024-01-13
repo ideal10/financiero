@@ -156,11 +156,11 @@
 	$lineass = $pdf->getNumLines($concepto, 174);
 	$alturadt=(4*$lineass);
 	$pdf->MultiCell(23,$alturadt,'Concepto: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->MultiCell(254,$alturadt,"$concepto",'RB','L',false,1,'','',true,0,false,true,$alturadt,'T',false);
 
 	//	$pdf->Cell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($_POST['concepto'])),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
-	
+
 	
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
