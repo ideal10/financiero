@@ -165,7 +165,7 @@
 						}else{
 							$crit2="";
 						}
-						$sqlr="SELECT * FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_del AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY T1.id_recibos DESC ";echo $sqlr;
+						$sqlr="SELECT * FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY T1.id_recibos DESC ";echo $sqlr;
 						$resp = mysqli_query($linkbd,$sqlr);
 						$con = 1;
 						echo "<table class='inicio' align='center' >
