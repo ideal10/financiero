@@ -190,7 +190,7 @@
 					}
 					if($_POST['tiporec'] != 1){
 						$bandera = '';
-						$sqlvt = "SELECT T1.valortotal FROM tesoreciboscaja AS T1 INNER JOIN tesoindustria T2 ON T1.id_comp = T2.id_industria WHERE T1.tipo = '2' AND T1.estado = 'P' AND T2.tercero = '$row[1]' AND T2.ageliquidado = '".$_POST['vigeactual']."'";
+						$sqlvt = "SELECT valortotal FROM tesoindustria  WHERE estado = 'P' AND tercero = '$row[1]' AND ageliquidado = '".$_POST['vigeactual']."'";
 						$resvt = mysqli_query($linkbd,$sqlvt);
 						$rowvt = mysqli_fetch_row($resvt);
 						if($rowvt[0] != ''){
