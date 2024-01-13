@@ -129,23 +129,23 @@
 			}
 		?>
 		<form name="form2" method="post" action="">
-			<table  class="tablamv3 ancho" >
-				<thead>
-					<tr >
-						<th class="titulos" style="text-align:left;">:. Buscar ingresos propios</th>
-						<th class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</th>
-					</tr>
-					<tr>
-						<th class="tamano01" style="width:3cm;">Numero recibo:</th>
-						<th colspan="4"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;"/></th>
-						<th class="tamano01" style="width:2.2cm;">Concepto:</th>
-						<th colspan="4"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></th>
-						<th class="tamano01" style="width:2.2cm;">Fecha inicial: </th>
-						<th style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" onchange="" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()" title="Calendario"></th>
-						<th class="tamano01" style="width:2.2cm;">Fecha final: </th>
-						<th style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechafin'];?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%"  onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()" title="Calendario"/></th>  
-						<th style="padding-bottom:1px"><em class="botonflechaverde" onClick="buscarbotonfiltro();">Buscar</em></th>
-					</tr>   
+			<table class="inicio ancho" >
+				<tr>
+					<td class="titulos" colspan = "16" style="text-align:left;" >:. Buscar ingresos propios</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td class="tamano01" style="width:3cm;">Numero recibo:</td>
+					<td colspan="4"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;"/></td>
+					<td class="tamano01" style="width:2.2cm;">Concepto:</td>
+					<td colspan="4"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></td>
+					<td class="tamano01" style="width:2.2cm;">Fecha inicial: </td>
+					<td style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" onchange="" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()" title="Calendario"></td>
+					<td class="tamano01" style="width:2.2cm;">Fecha final: </td>
+					<td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechafin'];?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%"  onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()" title="Calendario"/></td>  
+					<td style="padding-bottom:1px"><em class="botonflechaverde" onClick="buscarbotonfiltro();">Buscar</em></td>
+				</tr>  
+			</table> 
 					<input id="oculto" name="oculto" type="hidden" value="1">
 					<input name="var1" type="hidden" id="var1" value=<?php echo $_POST['var1'];?> >
 					<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -165,10 +165,12 @@
 						}else{
 							$crit2="";
 						}
-						$sqlr="SELECT * FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY T1.id_recibos DESC ";echo $sqlr;
+						$sqlr="SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY T1.id_recibos DESC ";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$con = 1;
 						echo "<table class='inicio' align='center' >
+						<thead>
+						
 							<tr>
 								<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							</tr>
@@ -208,7 +210,7 @@
 								while ($row =mysqli_fetch_row($resp)){
 									$ntr2 = $ntr;
 									echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos encontrados: $ntr2'</script>";
-									$ntercero=buscatercero($rowt[4]);
+									$ntercero=buscatercero($row[4]);
 									if($gidcta!=""){
 										if($gidcta==$row[0]){
 											$estilo='background-color:yellow';
@@ -242,25 +244,19 @@
 									echo"
 									<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 										<td>$row[0]</td>
-										<td>$rowt[6]</td>
+										<td>$rowt[1]</td>
 										<td>$row[2]</td>
-										<td>$row[15] $ntercero</td>
-										<td>".number_format($row[8],2)."</td>
-										<td >$row[4]</td>
-										<td>".$tipos[$row[10]-1]."</td>";
-									if ($row[9]=='S'){
+										<td>$row[3]</td>
+										<td>$ntercero</td>
+										<td>".number_format($row[5],2)."</td>";
+									if ($row[6]=='S'){
 										echo "<td ><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";
 									}
-									if ($row[9]=='N'){
+									if ($row[6]=='N'){
 										echo "<td ><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";
 									}
-									echo"
-										<td style='text-align:center;'>
-											<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-												<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-											</a>
-										</td>
-									</tr>";
+									
+									
 					$con+=1;
 					$aux=$iter;
 					$iter=$iter2;
