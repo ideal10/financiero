@@ -29,7 +29,7 @@
         ->setCategory("Tesoreria");
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:E1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Industria y Comercio');
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', $titulos);
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New'); 
