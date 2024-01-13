@@ -3,6 +3,20 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
+	if($_POST['tiporec'] != 1){
+		if($rowvt[0] != ''){
+			if($_POST['tiporec'] == 2){
+				$titulos = "Industria y Comercio que cancelaron en el periodo ".$_POST['vigeactual'];
+			}
+		}else{
+			if($_POST['tiporec'] == 3){
+				$titulos = "Industria y Comercio que no cancelaron en el periodo ".$_POST['vigeactual'];
+			}
+		}
+	}
+	else{
+		$titulos = " Inscritos Industria y Comercio";
+	}
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -65,7 +79,7 @@
         $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValueExplicit ("A$i", $_POST['id'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("B$i", $_POST['cedulaNit'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombre'][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("C$i", $_POST['nombre'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("D$i", $_POST['fecha'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("E$i", $_POST['estado'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
