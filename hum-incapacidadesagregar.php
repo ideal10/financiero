@@ -329,7 +329,7 @@
 						<select name="periodo" id="periodo" style="width:98%;">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr = "SELECT * FROM meses WHERE estado = 'S' ";
+								$sqlr = "SELECT * FROM meses WHERE estado = 'S'";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp)){
 									if($row[0] == $_POST['periodo']){

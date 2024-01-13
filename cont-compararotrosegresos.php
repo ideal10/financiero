@@ -77,8 +77,7 @@
 						<td></td>
 					</tr>
 				</table>
-				<div class='subpantalla' style='height:66vh; width:99.2%; margin-top:0px; overflow:hidden'>
-					<table class='tablamv'>
+					<table class='tablamv'  style='height:66vh; width:99.2%; margin-top:0px; overflow:hidden'>
 						<thead>
 							<tr style="text-align:Center;">
 								<th class="titulosnew02" >Tesoreria</th>
@@ -115,7 +114,7 @@
 							</tr>
                         </tbody>
 					</table>
-				</div>
+
 				<div id="cargando" v-if="loading" class="loading">
 					<span>Cargando...</span>
 				</div>

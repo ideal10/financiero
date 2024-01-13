@@ -125,20 +125,20 @@ EOD;
 	$pdf->SetFont('helvetica','I',9);
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$cond1="";
-	$cond2="";
-	$cond3="";
-	$cond4="";
-	$cond5="";
+	$cond1 = "";
+	$cond2 = "";
+	$cond3 = "";
+	$cond4 = "";
+	$cond5 = "";
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecini);
 	$fechai = "$fecini[3]-$fecini[2]-$fecini[1]"; 
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecfin);
 	$fechaf = "$fecfin[3]-$fecfin[2]-$fecfin[1]";
-	if ($_POST['fechaini']!="" && $_POST['fechafin']!=""){
+	if ($_POST['fechaini'] != "" && $_POST['fechafin'] != ""){
 		$cond3 = " AND TB1.fechar BETWEEN '$fechai' AND '$fechaf' ";
 	}
 	if($_POST['dependencias'] != ""){
-		$cond2=" AND EXISTS(SELECT TB2.estado FROM planacresponsables TB2, planaccargos TB3 WHERE TB1.numeror=TB2.codradicacion AND TB3.codcargo=TB2.codcargo AND TB3.dependencia='$_POST[dependencias]' AND TB2.codigo=(SELECT MAX(TB4.codigo) FROM planacresponsables TB4 WHERE TB2.codradicacion=TB4.codradicacion AND (TB4.estado='AR' OR TB4.estado='AC' OR TB4.estado='AN')))";
+		$cond2 = " AND EXISTS(SELECT TB2.estado FROM planacresponsables TB2, planaccargos TB3 WHERE TB1.numeror=TB2.codradicacion AND TB3.codcargo=TB2.codcargo AND TB3.dependencia='$_POST[dependencias]' AND TB2.codigo=(SELECT MAX(TB4.codigo) FROM planacresponsables TB4 WHERE TB2.codradicacion=TB4.codradicacion AND (TB4.estado='AR' OR TB4.estado='AC' OR TB4.estado='AN')))";
 	}
 	if($_POST['numero'] != ""){
 		$cond1 = "AND concat_ws(' ', TB1.codigobarras,TB1.idtercero) LIKE '%".$_POST['numero']."%'";
@@ -150,13 +150,13 @@ EOD;
 		$cond5 = "AND tipor='".$_POST['tradicacion']."'";
 	}
 	switch ($_POST['proceso']){
-		case '':	$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+		case '':	$presqlr = "SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot = 'RA' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 		case 'LN':
-		case 'LS':	$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' AND (TB1.estado='LS' OR TB1.estado='LN') $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+		case 'LS':	$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' AND (TB1.estado = 'LS' OR TB1.estado = 'LN') $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 		case 'AC':
-		case 'AN':	$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado='".$_POST['proceso']."' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
-		case 'AV':	$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror $cond2 $cond1 $cond3 $cond4 $cond5 AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) ORDER BY TB1.numeror DESC";break;
-		case 'DL': $presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
+		case 'AN':	$presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' AND TB1.estado = '".$_POST['proceso']."' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+		case 'AV':	$presqlr = "SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion = TB1.numeror $cond2 $cond1 $cond3 $cond4 $cond5 AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) ORDER BY TB1.numeror DESC";break;
+		case 'DL': $presqlr = "SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot = 'RA' AND TB1.estado2 = '3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
 	}
 	$sqlr = "$presqlr";
 	$resp = mysqli_query($linkbd,$sqlr);
