@@ -1,13 +1,16 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-error_reporting(0);
-require"comun.inc";
-require"funciones.inc";
-require "conversor.php";
-session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-header("Cache-control: private"); // Arregla IE 6
-date_default_timezone_set("America/Bogota");
+    error_reporting(0);
+    require "comun.inc";
+    require "funciones.inc";
+    require "conversor.php";
+
+    $linkbd = conectar_v7();
+    $linkbd -> set_charset("utf8");
+    session_start();
+    cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+    header("Cache-control: private"); // Arregla IE 6
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -33,19 +36,18 @@ date_default_timezone_set("America/Bogota");
 		
  		<form name="form2" method="post" action="">
 		<?php
- 		$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+ 		$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 		$estilo="";
 	
-			$linkbd=conectar_bd();
 			$sqlr="SELECT * FROM contrasoladquisiciones WHERE codsolicitud='$_GET[solicitud]'";
-			$res=mysql_query($sqlr,$linkbd);
-			$row =mysql_fetch_row($res);
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[ovigencia]= $vigusu;
-			$_POST[codigot]=$row[0];
-			$_POST[fechat]=$row[1];
-			$_POST[nadquisicion]=$row[2];
-			$_POST[numero]=$row[6];
+			$res = mysqli_query($linkbd, $sqlr);
+			$row = mysqli_fetch_row($res);
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['ovigencia']= $vigusu;
+			$_POST['codigot']=$row[0];
+			$_POST['fechat']=$row[1];
+			$_POST['nadquisicion']=$row[2];
+			$_POST['numero']=$row[6];
 			$codsolicita=explode("-",$row[3]);
 			foreach ($codsolicita as &$valor)
 			{	
