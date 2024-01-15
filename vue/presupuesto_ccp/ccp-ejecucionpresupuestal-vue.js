@@ -2303,6 +2303,18 @@ var app = new Vue({
             this.sumaTotalGastosInversion.push(sumTot);
         },
 
+        auxiliarDetalle: function(aux) {
+            if (aux[2] == 'C') {
+
+                var fechaIni = document.getElementById('fc_1198971545').value;
+                var fechaFin = document.getElementById('fc_1198971546').value;
+
+                var x = "ccp-ejecuGastosAuxiliarGeneral.php?vig="+aux[5]+"&sec="+aux[4]+"&cuenta="+aux[0]+"&fuente="+aux[3]+"&medio="+aux[6]+"&fechaIni="+fechaIni+"&fechaFin="+fechaFin;
+                window.open(x, '_blank');
+                window.focus();
+            }
+        },
+
         formatNumber: function (value) {
             
             return numeralIntl.NumberFormat(value);

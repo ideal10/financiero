@@ -86,7 +86,6 @@ var app = new Vue({
             
             await axios.post('presupuesto_ccpet/adicion/visualizar/ccp-visualizaAdicion.php?action=datosFormulario&acuerdoId='+acuerdoId, formData)
             .then((response) => {
-                
                 this.fecha = response.data.fecha;
                 this.vigencia = response.data.vigencia;
                 this.actoAdm = response.data.actoAdm;

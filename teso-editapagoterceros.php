@@ -107,7 +107,7 @@
 			<tr>
   				<td colspan="3" class="cinta">
   					<a onClick="location.href='teso-pagoterceros.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-  					<a onClick="" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
+  					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
   					<a class="mgbt" onClick="location.href='teso-buscapagoterceros.php'"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>  
   					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
@@ -121,7 +121,7 @@
 			<?php
 				$vigencia = date('Y');
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				$sqlr = "select *from cuentamiles where estado='S' ";
+				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 				$res = mysqli_query($linkbd_v7, $sqlr);
 				while ($row = mysqli_fetch_row($res)){$_POST['cuentamiles'] = $row[1];}
 	  			//*********** cuenta origen va al credito y la destino al debito
