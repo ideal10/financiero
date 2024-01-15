@@ -246,17 +246,17 @@
 									}
 									echo"
 									<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-										<td style='width:11%;'>$row[0]</td>
-										<td style='width:16%;text-align:left;'>$row[1]</td>
+										<td style='width:10%;text-align:center;'>$row[0]</td>
+										<td style='width:17%;text-align:center;'>$row[1]</td>
 										<td style='width:10%;text-align:center;'>$row[2]</td>
 										<td style='width:16%;text-align:left;'>$row[3]</td>
 										<td style='width:22%;text-align:left;'>$ntercero</td>
-										<td style='width:8%;'>".number_format($row[5],2)."</td>";//$
+										<td style='width:10%;text-align:right;'>".number_format($row[5],2)."</td>";//$
 									if ($row[6]=='S'){
-										echo "<td style='width:14%;'><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";
+										echo "<td style='width:12%;'><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";
 									}
 									if ($row[6]=='N'){
-										echo "<td style='width:14%;'><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";
+										echo "<td style='width:12%;'><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";
 									}
 									
 									
