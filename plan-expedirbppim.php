@@ -1,17 +1,17 @@
 <?php
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
 session_start();
 cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
         <meta http-equiv="Content-Type" content="text/html" />
-		<!-- ETIQUETA QUE SIRVE PARA PONER ACENTOS A LAS PALABRAS, PARA NO USAR CARACTERES ESPECIALES ::RECICLAR CÓDIGO:: <meta charset="UTF-8"> -->
-        <title>SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+        <title>IDEAL 10 - Planeación estrategica</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
@@ -24,9 +24,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			{
     			position: relative !important; 
 				width: 69px !important;
-    			-webkit-user-select:none !important; 
+    			/* -webkit-user-select:none !important; 
 				-moz-user-select:none !important; 
-				-ms-user-select: none !important;
+				-ms-user-select: none !important; */
 			}
 			.onoffswitch-checkbox { display: none !important;}
 			.onoffswitch-label 
