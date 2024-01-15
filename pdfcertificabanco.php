@@ -16,7 +16,7 @@
 			$linkbd=conectar_v7();
 			$con=0;
 			$_POST['contador']=0;
-			$sql="SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo='$codigo'";
+			$sql="SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo='$_POST[conproyec]'";
 			$result=mysqli_query($linkbd,$sql);
 			$rowc = mysqli_fetch_row($result);
 			$_POST['contador']=$rowc[0]+1;
