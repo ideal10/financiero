@@ -199,7 +199,7 @@
               	<tr>
                     <td style='width:5cm' class="saludo1">C&oacute;digo o nombre del ingreso:</td>
                     <td>
-                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style='width:50%'/>
+                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:50%'/>
                     	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
                     </td>
                	</tr>                       
