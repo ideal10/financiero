@@ -169,7 +169,8 @@
 						$sqlr="SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY T1.id_recibos DESC ";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$con = 1;
-						?>
+						$ntr = mysqli_num_rows($resp);
+						echo"
 							<tr>
 								<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							</tr>
@@ -185,8 +186,9 @@
 								<td class='titulos2'>Valor</td>
 								
 								<td class='titulos2'>ESTADO</td>
-							</tr>
-			</thead>
+							</tr>";
+							?>
+							</thead>
 							<tbody style='height:54vh;' >
 							
 							<?php
@@ -196,19 +198,17 @@
 
 							if($_POST['fechaini'] == '' && $_POST['fechafin'] == ''){
 								echo "
-								<table class='inicio'>
 									<tr>
 										<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Se debe ingresar una fecha inicial y una fecha final</td>
 									</tr>
-								</table>";
+								";
 								$nuncilumnas = 0;
 							}elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0'){
 								echo "
-								<table class='inicio'>
 									<tr>
 										<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
 									</tr>
-								</table>";
+								";
 							}else{
 								while ($row =mysqli_fetch_row($resp)){
 									$ntr2 = $ntr;
