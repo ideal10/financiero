@@ -279,8 +279,8 @@
 									<td width='150' class='titulos2'>C&oacute;digo</td>
 									<td class='titulos2'>Nombre</td>
 									<td class='titulos2'>Presupuesto</td>
-									<td class='titulos2'>Concepto</td>
 									<td class='titulos2'>Propio / Tercero</td>
+									<td class='titulos2'>Concepto</td>
 									<td class='titulos2' style=\"width:8%; text-align:center;\">Tipo ingreso</td>
 								</tr>";	
 							$iter='saludo1a';
