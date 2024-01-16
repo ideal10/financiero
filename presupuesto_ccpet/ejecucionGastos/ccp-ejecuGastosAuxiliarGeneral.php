@@ -59,16 +59,26 @@
             $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
             while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
                 
-                $sqlrAcuerdo = "SELECT consecutivo FROM ccpetacuerdos WHERE id_acuerdo = $rowAdiciones[0]";
+                $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowAdiciones[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
                 $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+
+                $tipoActo = '';
+                if ($rowrAcuerdo[1] == 1) {
+                    $tipoActo = 'Acuerdo';
+                }elseif ($rowrAcuerdo[1] == 2) {
+                    $tipoActo = 'Resolucion';
+                }else {
+                    $tipoActo = 'Decreto';
+                }
+
                 $datos = array();
 
                 $estado = $rowAdiciones[3] == 'S' ? 'Activo' : 'Anulado';
     
                 array_push($datos, "D");
                 array_push($datos, "Adición");
-                array_push($datos, $rowAdiciones[0] . '- Acuerdo: ' . $rowrAcuerdo[0]);
+                array_push($datos, $rowAdiciones[0] . '- ' . $tipoActo . ': ' . $rowrAcuerdo[0]);
                 array_push($datos, $rowAdiciones[1]);
                 array_push($datos, $estado);
                 array_push($datos, $rowAdiciones[2]);
@@ -92,9 +102,18 @@
             $resReducciones = mysqli_query($linkbd, $sqlReducciones);
             while ($rowReducciones = mysqli_fetch_row($resReducciones)) {
 
-                $sqlrAcuerdo = "SELECT consecutivo FROM ccpetacuerdos WHERE id_acuerdo = $rowReducciones[0]";
+                $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowReducciones[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
                 $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+
+                $tipoActo = '';
+                if ($rowrAcuerdo[1] == 1) {
+                    $tipoActo = 'Acuerdo';
+                }elseif ($rowrAcuerdo[1] == 2) {
+                    $tipoActo = 'Resolucion';
+                }else {
+                    $tipoActo = 'Decreto';
+                }
                 
                 $datos = array();
 
@@ -102,7 +121,7 @@
     
                 array_push($datos, "D");
                 array_push($datos, "Reducción");
-                array_push($datos, $rowReducciones[0] . '- Acuerdo: ' . $rowrAcuerdo[0]);
+                array_push($datos, $rowReducciones[0] . '-  ' . $tipoActo . ': ' . $rowrAcuerdo[0]);
                 array_push($datos, $rowReducciones[1]);
                 array_push($datos, $estado);
                 array_push($datos, $rowReducciones[2]);
@@ -127,9 +146,18 @@
             $resCredito = mysqli_query($linkbd, $sqlCredito);
             while ($rowCredito = mysqli_fetch_row($resCredito)) {
 
-                $sqlrAcuerdo = "SELECT consecutivo FROM ccpetacuerdos WHERE id_acuerdo = $rowCredito[0]";
+                $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowCredito[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
                 $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+
+                $tipoActo = '';
+                if ($rowrAcuerdo[1] == 1) {
+                    $tipoActo = 'Acuerdo';
+                }elseif ($rowrAcuerdo[1] == 2) {
+                    $tipoActo = 'Resolucion';
+                }else {
+                    $tipoActo = 'Decreto';
+                }
                 
                 $datos = array();
 
@@ -137,7 +165,7 @@
     
                 array_push($datos, "D");
                 array_push($datos, "Credito");
-                array_push($datos, $rowCredito[0] . '- Acuerdo: ' . $rowrAcuerdo[0]);
+                array_push($datos, $rowCredito[0] . '- ' . $tipoActo . ': ' . $rowrAcuerdo[0]);
                 array_push($datos, $rowCredito[1]);
                 array_push($datos, $estado);
                 array_push($datos, $rowCredito[2]);
@@ -162,9 +190,18 @@
             $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
             while ($rowContraCredito = mysqli_fetch_row($resContraCredito)) {
 
-                $sqlrAcuerdo = "SELECT consecutivo FROM ccpetacuerdos WHERE id_acuerdo = $rowContraCredito[0]";
+                $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowContraCredito[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
                 $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+
+                $tipoActo = '';
+                if ($rowrAcuerdo[1] == 1) {
+                    $tipoActo = 'Acuerdo';
+                }elseif ($rowrAcuerdo[1] == 2) {
+                    $tipoActo = 'Resolucion';
+                }else {
+                    $tipoActo = 'Decreto';
+                }
                 
                 $datos = array();
 
@@ -172,7 +209,7 @@
     
                 array_push($datos, "D");
                 array_push($datos, "ContraCredito");
-                array_push($datos, $rowContraCredito[0] . '- Acuerdo: ' . $rowrAcuerdo[0]);
+                array_push($datos, $rowContraCredito[0] . '- ' . $tipoActo . ': ' . $rowrAcuerdo[0]);
                 array_push($datos, $rowContraCredito[1]);
                 array_push($datos, $estado);
                 array_push($datos, $rowContraCredito[2]);
