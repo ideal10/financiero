@@ -357,23 +357,16 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				var aporteMunicipio = document.form2.aporconvu.value;
 				var aporteConvenio = document.form2.apormuniu.value;
 				var valorTotalProyecto = document.form2.valorproyectosinformato.value;
-				var totalAporte = parseFloat(aporteMunicipio) + parseFloat(aporteConvenio);
-				console.log("totalAporte: ",totalAporte, "Total proyecto: ",valorTotalProyecto);
-				if(totalAporte <= valorTotalProyecto){
-					if (document.form2.fecha.value!='' && document.form2.codproyecto.value!='' && document.form2.contador.value>0)
-					{
-						despliegamodalm4('visible','4','Esta Seguro de Guardar');
-					}
-					else
-					{
-						despliegamodalm4('visible','2','Falta informacion para poder guardar');
-
-					}
-				}else{
-					despliegamodalm4('visible','2','El total de aportes debe ser menor que el valor del proyecto');
+			
+				if (document.form2.fecha.value!='' && document.form2.codproyecto.value!='')
+				{
+					despliegamodalm4('visible','4','Esta seguro de aprobar este proyecto?');
 				}
-				
-				
+				else
+				{
+					despliegamodalm4('visible','2','Falta informacion para poder guardar');
+
+				}	
 			}
 			
 			function despliegamodalm(_valor,_tip,mensa)
@@ -626,6 +619,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				unset($_POST['rutarchivos']);
 				unset($_POST['tamarchivos']);
 				unset($_POST['patharchivos']);
+				$_POST['valactiu'] = $_POST['aporconvu'] = $_POST['apormuniu'] = $_POST['valorproyecto'] = 0;
 
 				if($_POST['tipo']==1){
 					$sql="SELECT codproyecto FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
@@ -675,20 +669,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			}
 
 			if ($_POST['calculaValor'] == "1") {
-
-				echo $_POST['aporconv'] . "<br>";
-				echo $_POST['apormuni'];
-
-				$_POST['valactiu'] = $_POST['valactiu'] + $_POST['aporconvu'];
+				$_POST['valactiu'] = $_POST['aporconvu'] + $_POST['apormuniu'];
 				$_POST['valacti'] = $_POST['valactiu'];
-			}
-
-			if($_POST['oculto']==""){
-				$_POST['contadorcert']=0;
-				$_POST['aporconv']=0;
-				$_POST['aporconvu']=0;
-				$_POST['apormuni']=0;
-				$_POST['apormuniu']=0;
+				$_POST['valorproyecto'] = $_POST['valactiu'];
 			}
 
 			switch($_POST['tabgroup1'])
@@ -771,7 +754,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 							<tr>
 								<td class="saludo1" style="width:5%">Valor Solicitado:</td>
 								<td style="width:6%">
-								<input type="text" name="valactiu" id="valactiu" value="<?php echo $_POST['valactiu']; ?>"/>
+								<input type="hidden" name="valactiu" id="valactiu" value="<?php echo $_POST['valactiu']; ?>"/>
 								<input type="text" name="valacti" id="valacti" value="<?php echo $_POST['valacti']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('valactiu','valacti');" readonly/>
 								
 								</td>
@@ -1041,54 +1024,11 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			//********guardar
 			 if($_POST['oculto']=="2")
 			{
-				$aceptar=$_POST['finaliza'];
-				//$rechazar=$_POST[finaliza2];
 				
-				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
-				$fecha=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				
-				$sql="SELECT codsolicitud FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
-				$res=mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($res);
-				$soli=$row[0];
-				$aporconvenio=limpiarnum($_POST['aporconvu']);
-				$apormunicipio=limpiarnum($_POST['apormuniu']);
-				$valoracti=limpiarnum($_POST['valactiu']);
-				$metascert="";
-				for($x=0;$x<$_POST['contadorsol']; $x++){
-						
-						if($_POST['aceptab'][$x]){
-							$meta=$_POST["matmetas$x"][$_POST['niveles']-1];
-							$metascert.=($meta."-");
-							
-						  }
-					}
-				$metascert=substr($metascert,0,-1);
-				$sql="UPDATE contrasolicitudproyecto SET fecha_certi='$fecha', val_actividad='$valoracti',apor_convenio='$aporconvenio',apor_municipio='$apormunicipio',observaciones='$_POST[observa]',codproyecto='$_POST[codproyecto]',metascert='$metascert' WHERE codigo='$_POST[solproyecod]'";
-				mysqli_query($linkbd,$sql);				
-				$sql="UPDATE contrasoladquisicionesgastos SET codproyecto='$_POST[codproyecto]' WHERE codsolicitud='$soli'  ";
-				mysqli_query($linkbd,$sql);		
-				$sql="UPDATE contrasolicitudcdp_det SET conproyecto='$_POST[codproyecto]' WHERE proceso='$soli'  ";
-				mysqli_query($linkbd,$sql);		
-				if(isset($aceptar)){
-					
-					$sql="UPDATE contrasolicitudproyecto SET estado='CE' WHERE codigo=$_POST[solproyecod]";
-					mysqli_query($linkbd,$sql);		
-					
-					$sql="UPDATE planproyectos SET estado='A' WHERE codigo='$_POST[codproyecto]'  ";
-					mysqli_query($linkbd,$sql);		
-				}else{
-					$sql="UPDATE contrasolicitudproyecto SET estado='A' WHERE codigo=$_POST[solproyecod]";
-					mysqli_query($linkbd,$sql);		
-					
-					$sql="UPDATE planproyectos SET estado='S' WHERE codigo='$_POST[codproyecto]'  ";
-					mysqli_query($linkbd,$sql);		
-				}
-				
+				$sqlUpdate = "UPDATE ccpproyectospresupuesto SET aprobado = 'S', aporte_convenio = $_POST[aporconvu], aporte_municipio = $_POST[apormuniu], valor_solicitado = $_POST[valacti], observaciones = '$_POST[observa]' WHERE codigo = '$_POST[codproyecto]' AND vigencia = '$vigusu'";
+				mysqli_query($linkbd, $sqlUpdate);
 				
 				echo "<script>despliegamodalm4('visible','5','Certificado Generado con Exito');</script>";
-					
-
 			}
 	
 			
