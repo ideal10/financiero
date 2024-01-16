@@ -435,7 +435,7 @@
                                     <td style="width:2%;">{{ row[7] }} {{ row[8] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
                                     <td style="width:2%;">{{ row[5] }}</td>
-                                    <td style="width:5%;">{{ row[0] }}</td>
+                                    <td style="width:5%;" v-on:dblclick="auxiliarDetalle(row)" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[0] }}</td>
                                     <td>{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[2] }}</td>
                                     <td style="width:4%;">{{ row[3] }}</td>
