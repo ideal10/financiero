@@ -253,7 +253,7 @@
 				$cont=0;
 				while ($row = mysqli_fetch_assoc($res)){
 					$_POST['dtipoGasto'][$cont] = $row['tipo_gasto'];
-					$sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '".intVal($row['seccion_presupuestal'])."'";
+					$sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE (id_seccion_presupuestal = '".intVal($row['seccion_presupuestal'])."' OR id_seccion_presupuestal = '$row[seccion_presupuestal]')";
 					$resSeccionPresupuestal = mysqli_query($linkbd,$sqlSeccionPresupuestal);
 					$rowSeccionPresupuestal = mysqli_fetch_row($resSeccionPresupuestal);
 					$_POST['dsecPresupuestal'][$cont] = $row['seccion_presupuestal']. ' - ' .$rowSeccionPresupuestal[0];
