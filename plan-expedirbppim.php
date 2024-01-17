@@ -669,9 +669,12 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			}
 
 			if ($_POST['calculaValor'] == "1") {
-				$_POST['valactiu'] = $_POST['aporconvu'] + $_POST['apormuniu'];
-				$_POST['valacti'] = $_POST['valactiu'];
-				$_POST['valorproyecto'] = $_POST['valactiu'];
+				$total = 0;
+				$total = $_POST['aporconvu'] + $_POST['apormuniu'];
+				$_POST['valactiu'] = $total;
+				$_POST['valacti'] = $total;
+				$_POST['valorproyecto'] = number_format($total, 2);
+				$_POST['valorproyectosinformato'] = $total;
 			}
 
 			switch($_POST['tabgroup1'])
@@ -766,7 +769,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								<td class="saludo1" style="width:5%">Aporte Municipio:</td>
 								<td style="width:10%">
 								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if(!isset($_POST['apormuniu'])) {$_POST['apormuniu'] = 0;} echo $_POST['apormuniu']; ?>"/>
-								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?>/>
+								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');"/>
 								</td>
 								
 							</tr>
@@ -814,10 +817,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 							</td>
 							<td class="saludo1">Valor del proyecto:</td>
 							<td>
-								<script>jQuery(function($){ $('#valorproyecto').autoNumeric('init');});</script>
 								<input type="hidden" name="valorp" id="valorp" value="<?php echo $_POST['valorp']?>"   />
 								<input type="hidden" name="valorproyectosinformato" id="valorproyectosinformato" value="<?php echo $_POST['valorproyectosinformato']?>"   />
-								<input type="text" id="valorproyecto" name="valorproyecto"  value="<?php echo $_POST['valorproyecto']?>" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valorp','valorproyecto');return tabular(event,this);" onBlur="validarcdp();" style="width:100%; text-align:right;" autocomplete="off" readonly>
+								<input type="text" id="valorproyecto" name="valorproyecto"  value="<?php echo $_POST['valorproyecto']?>" style="width:100%; text-align:right;" readonly>
 								<input type="hidden" name="saldo" id="saldo" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['saldo']?>" >
 							</td>
 						</tr>
@@ -1024,9 +1026,16 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			//********guardar
 			 if($_POST['oculto']=="2")
 			{
-				
+				$fechaComoEntero = strtotime($_POST['fecha']); 
+				$fecha = date("Y-m-d", $fechaComoEntero);
+
 				$sqlUpdate = "UPDATE ccpproyectospresupuesto SET aprobado = 'S', aporte_convenio = $_POST[aporconvu], aporte_municipio = $_POST[apormuniu], valor_solicitado = $_POST[valacti], observaciones = '$_POST[observa]' WHERE codigo = '$_POST[codproyecto]' AND vigencia = '$vigusu'";
 				mysqli_query($linkbd, $sqlUpdate);
+
+				$codigo = selconsecutivo('contrasolicitudproyecto', 'codigo');
+
+				$sqlInsert = "INSERT INTO contrasolicitudproyecto (codigo, codsolicitud, codproyecto, vigencia, estado, fecha, val_actividad, apor_convenio, apor_municipio, observaciones, descripcion) VALUES ($codigo, '$_POST[codproyecto]', '$_POST[codproyecto]', '$vigusu', 'S', '$fecha', '$_POST[aporconvu]', '$_POST[valorproyectosinformato]', '$_POST[apormuniu]', '$_POST[observa]', '$_POST[descripcion]')";
+				mysqli_query($linkbd, $sqlInsert);
 				
 				echo "<script>despliegamodalm4('visible','5','Certificado Generado con Exito');</script>";
 			}
