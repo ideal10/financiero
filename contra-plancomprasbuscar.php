@@ -259,7 +259,7 @@
 						$con2=$con+ $_POST['numpos'];
 						$comcodigo=str_replace("-","</br>",$row[4]);
 						$clasificadores=str_replace("-","</br>",$row[16]);
-						$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
+						$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
 						$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 						$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
 						$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
@@ -291,7 +291,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 					$aux=$iter;
 					$iter=$iter2;
 					$iter2=$aux;
-       				$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
+       				$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
 					$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 					$_POST['adqmodalidad2'][]=$row2[0];
 					$sqlr3="SELECT nombre FROM (SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuentefunc) AS tabla WHERE codigo='$row[9]'";

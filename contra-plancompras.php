@@ -156,6 +156,15 @@
 					}
 				}
 			}
+
+			function revisaFuente() {
+				var fuente =document.getElementById("fuente").value;
+
+				if (fuente != "") {
+					document.getElementById('bcFuente').value="1";
+					document.form2.submit();
+				}
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -187,6 +196,7 @@
             <input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST['banderin1'];?>">
             <input type="hidden" name="banderin2" id="banderin2" value="<?php echo $_POST['banderin2'];?>">
             <input type="hidden" name="limpiar" id="limpiar" value="<?php echo $_POST['limpiar'];?>"> 
+			<input type="hidden" name="bcFuente" id="bcFuente" value="<?php echo $_POST['bcFuente'];?>"> 
 			<input type="hidden" name="clear" id="clear" value="<?php echo $_POST['clear'];?>"> 
 			<?php
 
@@ -444,6 +454,25 @@
 						$_POST['adqfuente2']= array_values($_POST['adqfuente2']);
 						echo"<script>document.form2.oculto.value='1';</script>";
 					}
+
+					if($_POST['bcFuente'] == "1") {
+
+						$sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$_POST[fuente]' AND version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
+						$resFuente = mysqli_query($linkbd, $sqlFuente);
+						$cantidad = mysqli_num_rows($resFuente);
+
+						if ($cantidad > 0) {
+							
+						}
+						else {
+							$_POST['fuente'] = "";
+							echo"
+							<script>
+								despliegamodalm('visible','2','Fuente no existe');
+			 				</script>";
+						}
+					}
+
 					if ($_POST['agregadet']=='1')
 					{
 						$_POST['dproductos'][]=$_POST['cuenta'];
@@ -562,19 +591,13 @@
                         <select name="modalidad" id="modalidad" style="width:100%;text-transform:uppercase;">
                             <option value=''>Seleccione ...</option>
                             <?php
-                                $sqlr="Select * from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') order by valor_inicial asc"; 
-                                $resp = mysqli_query($linkbd,$sqlr);
-                                while ($row =mysqli_fetch_row($resp)) 
-                                {
-									$sqlr2="SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND valor_final='$row[0]' AND tipo='S' ORDER BY valor_inicial ASC  ";
-									$res2=mysqli_query($linkbd,$sqlr2);
-									$ntr = mysqli_num_rows($res2);
-									if($ntr!=0)
-									{
-                                 		if($row[0]==$_POST['modalidad']){echo "<option value=$row[0] SELECTED>$row[0] - $row[2]</option>";}
-                                    	else{echo "<option value=$row[0]>$row[0] - $row[2]</option>";}
-									}
-                                 }			
+								$sqlr="SELECT id, modalidad FROM contramodalidad WHERE estado = 'S'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
+								{
+									if($row[0]==$_POST['modalidad']){echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";}
+									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
+								}					
                             ?>
                         </select>
                     </td>    
@@ -585,18 +608,7 @@
 						<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']; ?>" style="width:100%" autocomplete="off"/></td>
                     <td class="saludo1">Fuente Recurso:</td>
                     <td colspan="2">
-                        <select name="fuente" id="fuente" style="width:100%;text-transform:uppercase;">
-                            <option value=''>Seleccione ...</option>
-                            <?php
-                                $sqlr="SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
-                                $resp = mysqli_query($linkbd,$sqlr);
-                                while ($row =mysqli_fetch_row($resp)) 
-                                {
-                                    if($row[0]==$_POST['fuente']){echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";}
-                                    else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
-                                 }			
-                            ?>
-                        </select>
+                        <input type="text" name="fuente" id="fuente" value="<?php echo $_POST['fuente'] ?>" onblur="revisaFuente()">
                     </td>
                 </tr>
                 <tr>
@@ -645,7 +657,7 @@
 					<td class="saludo1"> Contacto responsable: </td>
 					 <td colspan="3">
                     	<input type="hidden" name="contacto" id="contacto" value="<?php echo $_POST['contacto']; ?>" />
-                    	<input type="text" name="contacto1" id="contacto1" value="<?php echo $_POST['contacto1']; ?>" style="width:100%" autocomplete="off"/>
+                    	<input type="text" name="contacto1" id="contacto1" value="<?php echo $_POST['contacto1']; ?>" style="width:100%"/>
                     </td>
 					<td class="saludo1"> Cargo: </td>
 					 <td colspan="3">

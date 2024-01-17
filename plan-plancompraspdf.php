@@ -211,7 +211,7 @@
 	{
         $comcodigo=str_replace("-"," ",$row[4]);
 		$clasificadores=str_replace("-"," ",$row[16]);
-		$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
+		$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
 		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 		$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
 		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
