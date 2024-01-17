@@ -260,7 +260,7 @@
 						echo "
 							<table class='inicio' align='center'>
 								<tr>
-									<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+									<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 									<td class='submenu'>
 										<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 											<option value='10'"; if ($_POST['numres']=='10'){echo 'selected';} echo ">10</option>
@@ -279,19 +279,47 @@
 									<td width='150' class='titulos2'>C&oacute;digo</td>
 									<td class='titulos2'>Nombre</td>
 									<td class='titulos2'>Presupuesto</td>
+									<td class='titulos2'>Propio / Tercero</td>
 									<td class='titulos2'>Concepto</td>
 									<td class='titulos2' style=\"width:8%; text-align:center;\">Tipo ingreso</td>
 								</tr>";	
 							$iter='saludo1a';
 							$iter2='saludo2';
 							$filas=1;
-							while ($row =mysqli_fetch_row($resp)) 
+							while ($row = mysqli_fetch_row($resp)) 
 							{
 								$sqlr2="SELECT * FROM tesoingresos_det WHERE tesoingresos_det.estado='S' AND tesoingresos_det.codigo='$row[0]' AND tesoingresos_det.modulo=4 AND tesoingresos_det.vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 								$resp2 = mysqli_query($linkbd, $sqlr2);
 								$row2 =mysqli_fetch_row($resp2);
 								$concep=$row2[2];
 								$cp=$row2[6];
+
+                                $sqlrRubrosHabilitados = "SELECT * FROM cuentasingresosccpetseleccionadas WHERE codigo = '".$cp."'";
+                                $respRubrosHabilitados = mysqli_query($linkbd, $sqlrRubrosHabilitados);
+                                $rowRubrosHabilitados = mysqli_fetch_row($respRubrosHabilitados);
+
+                                $sqlrTerceros = '';
+
+                                $opcionsTerceros = [
+                                    '' => 'Propio',
+                                    'D' => 'Departamental',
+                                    'M' => 'Municipal',
+                                    'N' => 'Nacional',
+                                    '1' => 'Terceros',
+                                ];
+
+                                $sqlrTerceros = $opcionsTerceros[$row[4]];
+
+                                if($sqlrTerceros == 'Propio' && $cp == ''){
+                                    $rowBaclGroundTer = "style='color: #FC2D39;'";
+                                }else{
+                                    $rowBaclGroundTer = "";
+                                }
+                                if($rowRubrosHabilitados[0] == ""){
+                                    $rowBackGround = "style='color: #FC2D39;'";
+                                }else{
+                                    $rowBackGround = "";
+                                }
 								if($row[3]=="S")
 								{
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
@@ -323,7 +351,8 @@
 								echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 									<td>$row[0]</td>
 									<td>$row[1]</td>
-									<td>$cp</td>
+									<td $rowBackGround>$cp</td>
+									<td $rowBaclGroundTer>$sqlrTerceros</td>
 									<td>$concep</td>";
 									if($row[5]=='salud')
 									{

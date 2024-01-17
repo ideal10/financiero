@@ -121,7 +121,7 @@
 			<?php
 				$vigencia = date('Y');
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				$sqlr = "select *from cuentamiles where estado='S' ";
+				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 				$res = mysqli_query($linkbd_v7, $sqlr);
 				while ($row = mysqli_fetch_row($res)){$_POST['cuentamiles'] = $row[1];}
 	  			//*********** cuenta origen va al credito y la destino al debito

@@ -258,19 +258,19 @@
         }
 		
         $termul=strtoupper($row[2]);
-        $lineasnombre = $pdf ->getNumLines($termul, 30);
-        $valorMax = max($lineasnombre);
-        $altura = $valorMax * 3;
+        $lineasnombres = $pdf ->getNumLines($termul, 66);
+        $valorMaxs = max($lineasnombres);
+        $alturas = $valorMaxs * 3;
 
         $pdf->cell(0.2);
-        $pdf->MultiCell(20,$altura,$cont,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(31,$altura,$row[0],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(31,$altura,$row[1],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(66,$altura,$row[2],0,'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$altura,$cant,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,$altura,$row[7],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$altura,'$ '.number_format($row[5]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$altura,'$ '.number_format($row[6]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,$alturas,$cont,0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(31,$alturas,$row[0],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(31,$alturas,$row[1],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(66,$alturas,$row[2],0,'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,$cant,0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,$alturas,$row[7],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format($row[5]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format($row[6]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
         $total=$total+$row[6];		
         $con=$con+1;
 	    $cont+=1;

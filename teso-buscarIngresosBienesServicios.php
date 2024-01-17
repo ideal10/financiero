@@ -129,7 +129,8 @@
 			}
 		?>
 		<form name="form2" method="post" action="">
-			<table class="inicio ancho" >
+			<table class='tablamv3 ancho' >
+			<thead>
 				<tr>
 					<td class="titulos" colspan = "16" style="text-align:left;" >:. Buscar ingresos propios</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
@@ -145,7 +146,7 @@
 					<td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechafin'];?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%"  onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()" title="Calendario"/></td>  
 					<td style="padding-bottom:1px"><em class="botonflechaverde" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>  
-			</table> 
+			
 					<input id="oculto" name="oculto" type="hidden" value="1">
 					<input name="var1" type="hidden" id="var1" value=<?php echo $_POST['var1'];?> >
 					<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -168,9 +169,8 @@
 						$sqlr="SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY T1.id_recibos DESC ";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$con = 1;
-						echo "<table class='inicio' align='center' >
-						<thead>
-						
+						$ntr = mysqli_num_rows($resp);
+						echo"
 							<tr>
 								<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							</tr>
@@ -186,26 +186,29 @@
 								<td class='titulos2'>Valor</td>
 								
 								<td class='titulos2'>ESTADO</td>
-							</tr>";	
+							</tr>";
+							?>
+							</thead>
+							<tbody style='height:54vh;' >
+							
+							<?php
 							$iter='saludo1a';
 							$iter2='saludo2';
 							$filas=1;
 
 							if($_POST['fechaini'] == '' && $_POST['fechafin'] == ''){
 								echo "
-								<table class='inicio'>
 									<tr>
 										<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Se debe ingresar una fecha inicial y una fecha final</td>
 									</tr>
-								</table>";
+								";
 								$nuncilumnas = 0;
 							}elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0'){
 								echo "
-								<table class='inicio'>
 									<tr>
 										<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
 									</tr>
-								</table>";
+								";
 							}else{
 								while ($row =mysqli_fetch_row($resp)){
 									$ntr2 = $ntr;
@@ -243,17 +246,17 @@
 									}
 									echo"
 									<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-										<td>$row[0]</td>
-										<td>$rowt[1]</td>
-										<td>$row[2]</td>
-										<td>$row[3]</td>
-										<td>$ntercero</td>
-										<td>".number_format($row[5],2)."</td>";
+										<td style='width:10%;text-align:center;'>$row[0]</td>
+										<td style='width:17%;text-align:center;'>$row[1]</td>
+										<td style='width:10%;text-align:center;'>$row[2]</td>
+										<td style='width:16%;text-align:left;'>$row[3]</td>
+										<td style='width:22%;text-align:left;'>$ntercero</td>
+										<td style='width:10%;text-align:right;'>".number_format($row[5],2)."</td>";//$
 									if ($row[6]=='S'){
-										echo "<td ><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";
+										echo "<td style='width:12%;'><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";
 									}
 									if ($row[6]=='N'){
-										echo "<td ><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";
+										echo "<td style='width:12%;'><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";
 									}
 									
 									
@@ -265,7 +268,7 @@
 				}
 			}
 
-?></div>
+?></table> </div>
 </form> 
 </body>
 </html>

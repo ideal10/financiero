@@ -150,12 +150,12 @@
 					if($_POST['cambioestado']=="1")
 					{
 						$sqlr="UPDATE pptouniejecu SET estado='S' WHERE id_cc='".$_POST['idestado']."'";
-						mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+						mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
 					}
 					else 
 					{
 						$sqlr="UPDATE pptouniejecu SET estado='N' WHERE id_cc='".$_POST['idestado']."'";
-						mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+						mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
@@ -193,7 +193,7 @@
 				//if($_POST[oculto])
 				{
 					$crit1="";
-					if ($_POST[nombre]!=""){$crit1=" WHERE concat_ws(' ', id_cc, nombre) LIKE '%".$_POST['nombre']."%'";}
+					if ($_POST['nombre']!=""){$crit1=" WHERE concat_ws(' ', id_cc, nombre) LIKE '%".$_POST['nombre']."%'";}
 					
 					$sqlr="SELECT * FROM pptouniejecu $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
