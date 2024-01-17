@@ -204,8 +204,9 @@
 							<tr>
 								<td class='titulos2'>No Prescripcion</td>
 								<td class='titulos2' style='width:5%;'>Resolucion</td>
-								<td class='titulos2' style='width:10S%;'>Codigo catastral</td>
-								<td class='titulos2' style='width:25%;'>Vigencia</td>
+								<td class='titulos2' style='width:10%;'>Codigo catastral</td>
+								<td class='titulos2' style='width:20%;'>Direccion</td>
+								<td class='titulos2' style='width:10%;'>Vigencia</td>
 								<td class='titulos2'>Fecha</td>
 								<td class='titulos2'>Avaluo</td>
 
@@ -242,10 +243,15 @@
 
                                 $total = $predial + $bomberil;
 
+                                $sqlrDir = "SELECT direccion FROM tesopredios WHERE cedulacatastral = '$row[3]'";
+                                $resDir = mysqli_query($linkbd, $sqlrDir);
+                                $rowDir = mysqli_fetch_row($resDir);
+
 								echo "<tr>
 										<td class='$iter'>".$row[0]."</td>
 										<td class='$iter'>".$row[2]."</td>
 										<td class='$iter'>".$row[3]."</td>
+										<td class='$iter'>".$rowDir[0]."</td>
 										<td class='$iter'>".$row[6]."</td>
 										<td class='$iter'>".$row[1]."</td>
 										<td class='$iter'>".$row[7]."</td>
