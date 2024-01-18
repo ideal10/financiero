@@ -1,0 +1,236 @@
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+?>
+<!DOCTYPE >
+<html lang=es>
+	<head>
+    <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Planeación</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+        <script type="text/javascript" src="css/programas.js"></script>
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+	</head>
+	<body>
+		<header>
+			<table>
+				<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
+			</table>
+		</header>
+
+		<form name="form2" method="post" action="">
+			<section id="myapp" v-cloak >
+				<nav>
+					<table>
+						<tr><?php menu_desplegable("plan");?></tr>
+						<tr>
+							<td colspan="3" class="cinta">
+								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
+								<img src="imagenes/guarda.png" @click="" title="Guardar"  class="mgbt">
+								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							</td>
+						</tr>
+					</table>
+				</nav>
+
+				<article>
+                    <div>
+                        <table class="inicio">
+                            <tr>
+                                <td class="titulos" colspan="8">.: Datos de plan de adquisición</td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="textonew01" style="width:10%;">.: Fecha registro:</td>
+                                <td style="width: 11%;">
+                                    <input type="text" name="fechaReg"  value="<?php echo $_POST['fechaReg']?>" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Fecha estimida inicio:</td>
+                                <td style="width: 11%;">
+                                    <input type="text" name="fechaIni"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Duración contrato  (días / meses):</td>
+                                <td style="width: 11%;">
+                                    <input type="number" style="text-align:center; width: 45%;">
+                                    <input type="number" style="text-align:center; width: 45%;">
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Modalidad selección:</td>
+                                <td style="width: 11%;">
+                                    <select name="" id="" style="width: 100%;">
+                                        <option value="">Seleccionar modalidad</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textonew01" style="width:10%;">.: Descripción:</td>
+                                <td colspan="7">
+                                    <textarea style="width: 100%;"></textarea>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textonew01" style="width:10%;">.: Valor estimado:</td>
+                                <td style="width: 11%;">
+                                    <input type="text">
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Valor estimado vigencia actual:</td>
+                                <td style="width: 11%;">
+                                    <input type="text">
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Vigencias futuras:</td>
+                                <td style="width: 11%;">
+                                    <select>
+                                        <option value="">Seleccionar vigencia</option>
+                                        <option value="">Si</option>
+                                        <option value="">No</option>
+                                    </select>
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Vigencias futuras:</td>
+                                <td>
+                                    <select>
+                                    <option value="">Seleccionar vigencias futuras</option>
+                                        <option value="">N/A</option>
+                                        <option value="">No solicitadas</option>
+                                        <option value="">Si solicitadas</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textonew01" style="width:10%;">.: Contacto responsable:</td>
+                                <td colspan="3">
+                                    <input type="text" style="width: 95%;">
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Cargo responsable:</td>
+                                <td colspan="3">
+                                    <input type="text" style="width: 95%;">
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table class="inicio">
+                            <tr>
+                                <td class="titulos2" colspan="15">.: Agregar productos</td>
+                            </tr>
+
+                            <tr>
+                                <td class="textonew01" style="width:10%;">.: Producto:</td>
+                                <td style="width: 11%;">
+                                    <input type="text" class="colordobleclik" autocomplete="off">
+                                </td>
+                                <td colspan="2">
+                                    <input type="text" style="width: 99%;" readonly>
+                                </td>
+
+                                <!-- Clasificador de bienes transportables -->
+                                <div v-show="true">
+                                    <td class="textonew01" v-show="true" style="width:10%;">.: Clasificador bienes transportables:</td>
+                                    <td style="width: 11%;">
+                                        <input type="text" v-show="true" class="colordobleclik" autocomplete="off">
+                                    </td>
+                                    <td colspan="2">
+                                        <input type="text" v-show="true" style="width: 99%;" readonly>
+                                    </td>
+                                </div>
+
+                                <!-- Clasificador de servicios para entidad -->
+                                <div v-show="false">
+                                    <td class="textonew01" v-show="false" style="width:10%;">.: Clasificador servicios:</td>
+                                    <td style="width: 11%;">
+                                        <input type="text" v-show="false" class="colordobleclik" autocomplete="off">
+                                    </td>
+                                    <td colspan="2">
+                                        <input type="text" v-show="false" style="width: 99%;" readonly>
+                                    </td>
+                                </div>
+
+                                <td>
+                                    <input type="button" class="btn btn-primary" value="Agregar producto">
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div class='subpantalla' style='height:20vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                            <table class=''>        
+                                <thead>
+                                    <tr>
+                                        <th class="titulosnew00" style="width: 20%;">Código</th>
+                                        <th class="titulosnew00">Nombre</th>
+                                        <th class="titulosnew00" style="width: 10%;">Tipo</th>
+                                        <th class="titulosnew00" style="width: 20%;">Clasificador</th>
+                                        <th class="titulosnew00" style="width: 10%;">Eliminar</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+
+                        <table class="inicio">
+                            <tr>
+                                <td class="titulos2" colspan="15">.: Agregar fuentes</td>
+                            </tr>
+
+                            <tr>
+                                <td class="textonew01" style="width:10%;">.: Fuente:</td>
+                                <td style="width: 11%;">
+                                    <input type="text" class="colordobleclik" autocomplete="off">
+                                </td>
+                                <td colspan="2">
+                                    <input type="text" style="width: 99%;" readonly>
+                                </td>
+
+                                <td>
+                                    <input type="button" class="btn btn-primary" value="Agregar fuente">
+                                </td>
+                            </tr>
+                        </table>
+ 
+                        <div class='subpantalla' style='height:15vh; width:100%; margin-top:0px; overflow-x:hidden'>
+                            <table class=''>        
+                                <thead>
+                                    <tr>
+                                        <th class="titulosnew00" style="width: 20%;">Código fuente</th>
+                                        <th class="titulosnew00">Nombre</th>
+                                        <th class="titulosnew00" style="width: 10%;">Eliminar</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+				</article>
+			</section>
+		</form>
+
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="servicios_publicos/recaudoFactura/crear/serv-recaudoFactura.js"></script>
+        
+	</body>
+</html>
