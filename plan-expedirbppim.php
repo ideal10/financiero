@@ -619,7 +619,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				unset($_POST['rutarchivos']);
 				unset($_POST['tamarchivos']);
 				unset($_POST['patharchivos']);
-				$_POST['valactiu'] = $_POST['aporconvu'] = $_POST['apormuniu'] = $_POST['valorproyecto'] = 0;
+				// $_POST['valactiu'] = $_POST['aporconvu'] = $_POST['apormuniu'] = $_POST['valorproyecto'] = 0;
 
 				if($_POST['tipo']==1){
 					$sql="SELECT codproyecto FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
@@ -631,7 +631,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					$codigo=$_POST['codproyecto'];
 				}
 				
-				   $sqlProyectoCab = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigusu'";
+				$sqlProyectoCab = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigusu'";
 				$rowProyectoCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlProyectoCab));
 
 				$sqlProyectoProductos = "SELECT sector, programa, subprograma, producto, indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = $rowProyectoCab[0]";
@@ -669,8 +669,10 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			}
 
 			if ($_POST['calculaValor'] == "1") {
-				$total = 0;
-				$total = $_POST['aporconvu'] + $_POST['apormuniu'];
+				$total = $valorMunicipio = $valorConvenio = 0;
+				$valorMunicipio = $_POST['apormuniu'];
+				$valorConvenio = $_POST['aporconvu'];
+				$total = $valorMunicipio + $valorConvenio;
 				$_POST['valactiu'] = $total;
 				$_POST['valacti'] = $total;
 				$_POST['valorproyecto'] = number_format($total, 2);
@@ -763,13 +765,13 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								</td>
 								<td class="saludo1" style="width:5%">Aporte Convenio:</td>
 								<td style="width:10%">
-								<input type="hidden" name="aporconvu" id="aporconvu" value="<?php if(!isset($_POST['aporconvu'])) {$_POST['aporconvu'] = 0;} echo $_POST['aporconvu']; ?>"/>
-								<input type="text" name="aporconv" id="aporconv" value="<?php echo $_POST['aporconv']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('aporconvu','aporconv');" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?>/>
+									<input type="hidden" name="aporconvu" id="aporconvu" value="<?php if(!isset($_POST['aporconvu'])) {$_POST['aporconvu'] = 0;} echo $_POST['aporconvu']; ?>"/>
+									<input type="text" name="aporconv" id="aporconv" value="<?php echo $_POST['aporconv']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('aporconvu','aporconv');"/>
 								</td>
 								<td class="saludo1" style="width:5%">Aporte Municipio:</td>
 								<td style="width:10%">
-								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if(!isset($_POST['apormuniu'])) {$_POST['apormuniu'] = 0;} echo $_POST['apormuniu']; ?>"/>
-								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');"/>
+									<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if(!isset($_POST['apormuniu'])) {$_POST['apormuniu'] = 0;} echo $_POST['apormuniu']; ?>"/>
+									<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');"/>
 								</td>
 								
 							</tr>
@@ -1026,15 +1028,15 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			//********guardar
 			 if($_POST['oculto']=="2")
 			{
-				$fechaComoEntero = strtotime($_POST['fecha']); 
-				$fecha = date("Y-m-d", $fechaComoEntero);
-
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
+				$fecha = "$f[3]-$f[2]-$f[1]";
+				
 				$sqlUpdate = "UPDATE ccpproyectospresupuesto SET aprobado = 'S', aporte_convenio = $_POST[aporconvu], aporte_municipio = $_POST[apormuniu], valor_solicitado = $_POST[valacti], observaciones = '$_POST[observa]' WHERE codigo = '$_POST[codproyecto]' AND vigencia = '$vigusu'";
 				mysqli_query($linkbd, $sqlUpdate);
 
 				$codigo = selconsecutivo('contrasolicitudproyecto', 'codigo');
 
-				$sqlInsert = "INSERT INTO contrasolicitudproyecto (codigo, codsolicitud, codproyecto, vigencia, estado, fecha, val_actividad, apor_convenio, apor_municipio, observaciones, descripcion) VALUES ($codigo, '$_POST[codproyecto]', '$_POST[codproyecto]', '$vigusu', 'S', '$fecha', '$_POST[aporconvu]', '$_POST[valorproyectosinformato]', '$_POST[apormuniu]', '$_POST[observa]', '$_POST[descripcion]')";
+				$sqlInsert = "INSERT INTO contrasolicitudproyecto (codigo, codsolicitud, codproyecto, vigencia, estado, fecha, val_actividad, apor_convenio, apor_municipio, observaciones, descripcion) VALUES ($codigo, '$_POST[codproyecto]', '$_POST[codproyecto]', '$vigusu', 'CE', '$fecha', '$_POST[aporconvu]', '$_POST[valorproyectosinformato]', '$_POST[apormuniu]', '$_POST[observa]', '$_POST[descripcion]')";
 				mysqli_query($linkbd, $sqlInsert);
 				
 				echo "<script>despliegamodalm4('visible','5','Certificado Generado con Exito');</script>";

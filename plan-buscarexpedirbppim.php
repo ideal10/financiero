@@ -159,8 +159,6 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			if ($_POST['estado']!=""){$crit3=" AND estado LIKE '%$_POST[estado]%' ";}
 			//sacar el consecutivo 
 			$sqlr="SELECT * FROM contrasolicitudproyecto WHERE codigo>0 AND estado<>'S' ".$crit1.$crit2.$crit3." ORDER BY CAST(codigo AS UNSIGNED)";
-			echo $sqlr;
-			//echo $sqlr;
 			$resp = mysqli_query($linkbd,$sqlr);
 			$ntr = mysqli_num_rows($resp);
 			$_POST['numtop']=$ntr;
@@ -179,7 +177,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 						<td class='titulos2' style=\"width:28%\" rowspan='2'>Nombre del Proyecto</td>
 						<td class='titulos2' style=\"width:8%\" rowspan='2'>Vigencia</td>
 						<td class='titulos2' style=\"width:10%\" align=\"middle\" colspan='5' >Estado</td>
-						<td class='titulos2' width='3%' align=\"middle\" rowspan='2'>Editar</td>
+						<td class='titulos2' width='3%' align=\"middle\" rowspan='2'>Visualizar</td>
 					</tr>
 					<tr>
 						

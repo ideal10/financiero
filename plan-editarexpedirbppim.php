@@ -1,11 +1,15 @@
 <?php 
-require "comun.inc";
-require "funciones.inc";
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require 'comun.inc';
+require 'funciones.inc';
 require "validaciones.inc";
-require"conversor.php";
+require "conversor.php";
 session_start();
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
+date_default_timezone_set("America/Bogota");
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
@@ -15,368 +19,18 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script src="JQuery/jquery-2.1.4.min.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
         <script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
-        <style>
-			.onoffswitch
-			{
-    			position: relative !important; 
-				width: 69px !important;
-    			-webkit-user-select:none !important; 
-				-moz-user-select:none !important; 
-				-ms-user-select: none !important;
-			}
-			.onoffswitch-checkbox { display: none !important;}
-			.onoffswitch-label 
-			{
-    			display: block !important; 
-				overflow: hidden !important; 
-				cursor: pointer !important;
-    			border: 2px solid #999999 !important; 
-				border-radius: 20px !important;
-				padding: 0 !important;
-			}
-			.onoffswitch-inner 
-			{
-   				display: block !important; 
-				width: 200% !important; 
-				margin-left: -100% !important;
-    			transition: margin 0.3s ease-in 0s !important;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after 
-			{
-    			display: block !important; 
-				float: left !important; 
-				width: 50% !important; 
-				height: 20px !important; 
-				padding: 0 !important; 
-				line-height: 20px !important;
-    			font-size: 14px !important; 
-				color: white !important; 
-				font-family: Trebuchet, Arial, sans-serif !important; 
-				font-weight: bold !important;
-    			box-sizing: border-box !important;
-				
 
-			}
-			.onoffswitch-inner:before 
-			{
-    			content: "SI" !important;
-    			padding-left: 10px !important;
-    			background-color: #34A7C1 !important; 
-				color: #FFFFFF !important;
-			}
-			.onoffswitch-inner:after 
-			{
-    			content: "NO" !important;
-				padding-right: 10px !important;
-				background-color: #EEEEEE !important; 
-				color: #999999 !important;
-				text-align: right !important;
-				
-			}
-			.onoffswitch-switch 
-			{
-				display: block !important; 
-				width: 15px !important; 
-				height: 15px !important; 
-				margin: 1.5px !important;
-				background: #FFFFFF !important;
-				position: absolute !important; 
-				top: 0 !important; 
-				bottom: 0 !important;
-				right: 45px !important;
-				border: 2px solid #999999 !important; 
-				border-radius: 20px !important;
-				transition: all 0.3s ease-in 0s !important; 
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0 !important;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px !important;}
-			
-		.c1 input[type="checkbox"]:not(:checked),
-		.c1 input[type="checkbox"]:checked {
-		  position: absolute !important;
-		  left: -9999px !important;
-		}
-		.c1 input[type="checkbox"]:not(:checked) +  #t1,
-		.c1 input[type="checkbox"]:checked +  #t1 {
-		  position: relative !important;
-		  padding-left: 1.95em !important;
-		  cursor: pointer !important;
-		}
-
-		/* checkbox aspect */
-		.c1 input[type="checkbox"]:not(:checked) +  #t1:before,
-		.c1 input[type="checkbox"]:checked +  #t1:before {
-		  content: '' !important;
-		  position: absolute !important;
-		  left: 0 !important; top: 2 !important;
-		  width: 1.55em !important; height: 1.55em !important;
-		  border: 2px solid #ccc !important;
-		  background: #fff !important;
-		  border-radius: 4px !important;
-		  box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
-		}
-		/* checked mark aspect */
-		.c1 input[type="checkbox"]:not(:checked) +  #t1:after,
-		.c1 input[type="checkbox"]:checked + #t1:after {
-		  content: url(imagenes/tilde.png) !important;
-		  position: absolute !important;
-		  top: .1em; left: .3em !important;
-		  font-size: 1.3em !important;
-		  line-height: 0.8 !important;
-		  color: #09ad7e !important;
-		  transition: all .2s !important;
-		}
-		/* checked mark aspect changes */
-		.c1 input[type="checkbox"]:not(:checked) +  #t1:after {
-		  opacity: 0 !important;
-		  transform: scale(0) !important;
-		}
-		.c1 input[type="checkbox"]:checked +  #t1:after {
-		  opacity: 1 !important;
-		  transform: scale(1) !important;
-		}
-		/* disabled checkbox */
-		.c1 input[type="checkbox"]:disabled:not(:checked) +  #t1:before,
-		.c1 input[type="checkbox"]:disabled:checked +  #t1:before {
-		  box-shadow: none !important;
-		  border-color: #bbb !important;
-		  background-color: #ddd !important;
-		}
-		.c1 input[type="checkbox"]:disabled:checked +  #t1:after {
-		  color: #999 !important;
-		}
-		.c1 input[type="checkbox"]:disabled +  #t1 {
-		  color: #aaa !important;
-		}
-		/* accessibility */
-		.c1 input[type="checkbox"]:checked:focus + #t1:before,
-		.c1 input[type="checkbox"]:not(:checked):focus + #t1:before {
-		  border: 2px dotted blue !important;
-		}
-
-		/* hover style just for information */
-		.c1 #t1:hover:before {
-		  border: 2px solid #4778d9 !important;
-		}
-		#t1{
-			background-color: white !important;
-		}
-		
-		
-		
-		
-		
-		.c2 input[type="checkbox"]:not(:checked),
-		.c2 input[type="checkbox"]:checked {
-		  position: absolute !important;
-		  left: -9999px !important;
-		}
-		.c2 input[type="checkbox"]:not(:checked) +  #t2,
-		.c2 input[type="checkbox"]:checked +  #t2 {
-		  position: relative !important;
-		  padding-left: 1.95em !important;
-		  cursor: pointer !important;
-		}
-
-		/* checkbox aspect */
-		.c2 input[type="checkbox"]:not(:checked) +  #t2:before,
-		.c2 input[type="checkbox"]:checked +  #t2:before {
-		  content: '' !important;
-		  position: absolute !important;
-		  left: 0 !important; top: 2 !important;
-		  width: 1.55em !important; height: 1.55em !important;
-		  border: 2px solid #ccc !important;
-		  background: #fff !important;
-		  border-radius: 4px !important;
-		  box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
-		}
-		/* checked mark aspect */
-		.c2 input[type="checkbox"]:not(:checked) +  #t2:after,
-		.c2 input[type="checkbox"]:checked + #t2:after {
-		  content: url(imagenes/tilde.png) !important;
-		  position: absolute !important;
-		  top: .1em; left: .3em !important;
-		  font-size: 1.3em !important;
-		  line-height: 0.8 !important;
-		  color: #09ad7e !important;
-		  transition: all .2s !important;
-		}
-		/* checked mark aspect changes */
-		.c2 input[type="checkbox"]:not(:checked) +  #t2:after {
-		  opacity: 0 !important;
-		  transform: scale(0) !important;
-		}
-		.c2 input[type="checkbox"]:checked +  #t2:after {
-		  opacity: 1 !important;
-		  transform: scale(1) !important;
-		}
-		/* disabled checkbox */
-		.c2 input[type="checkbox"]:disabled:not(:checked) +  #t2:before,
-		.c2 input[type="checkbox"]:disabled:checked +  #t2:before {
-		  box-shadow: none !important;
-		  border-color: #bbb !important;
-		  background-color: #ddd !important;
-		}
-		.c2 input[type="checkbox"]:disabled:checked +  #t2:after {
-		  color: #999 !important;
-		}
-		.c2 input[type="checkbox"]:disabled +  #t2 {
-		  color: #aaa !important;
-		}
-		/* accessibility */
-		.c2 input[type="checkbox"]:checked:focus + #t2:before,
-		.c2 input[type="checkbox"]:not(:checked):focus + #t2:before {
-		  border: 2px dotted blue !important;
-		}
-
-		/* hover style just for information */
-		.c2 #t2:hover:before {
-		  border: 2px solid #4778d9 !important;
-		}
-		#t2{
-			background-color: white !important;
-		}
-		</style>
 		<script>
 		jQuery(function($){  $('#valacti').autoNumeric('init');});
 		jQuery(function($){ $('#aporconv').autoNumeric('init');});
 		jQuery(function($){ $('#apormuni').autoNumeric('init');});
 		
-		function compruebabanco(verifica,index){
-			var bloqueo = document.form2.bloqueartodo.value;
-			
-			if(bloqueo!="1"){
-				if(verifica.checked){
-				document.getElementById("contadorcert").value=parseInt(document.getElementById("contadorcert").value)+1;
-				document.getElementById("aceptab[" + index + "]").value = "0";
-				}else{
-					document.getElementById("contadorcert").value=parseInt(document.getElementById("contadorcert").value)-1;
-					document.getElementById("aceptab[" + index + "]").value = "1";
-				}
-			}
-			
-			document.form2.submit();
-		}
-		function aprobartodobanco(vari){
-			var opciones=document.getElementById("contadorsol").value;
-			if(vari.checked){
-				document.getElementById("contadorcert").value=opciones;
-				for(var i=0;i<opciones;i++){
-					document.getElementById("aceptab["+i+"]").checked=true;
-				}
-			}else{
-				document.getElementById("contadorcert").value=0;
-				for(var i=0;i<opciones;i++){
-					document.getElementById("aceptab["+i+"]").checked=false;
-				}
-			
-			}
-			document.form2.submit();
-		}
-		 function validafinalizar(e){
-		 var id=e.id;
-		 var check=e.checked;
-		 var cantidad=document.getElementById("contadorcert").value;
-		 var aporteMunicipio = document.form2.aporconvu.value;
-		 var aporteConvenio = document.form2.apormuniu.value;
-		 var valorTotalProyecto = document.form2.valorproyectosinformato.value;
-		 var totalAporte = aporteMunicipio + aporteConvenio;
-		 
-		if(id=='finaliza'){
-			 if(cantidad==0){
-				 despliegamodalm4('visible','4','Debe certificar por lo menos una meta');
-				 document.form2.finaliza.checked=false;
-			 }else if(totalAporte > valorTotalProyecto){
-				 despliegamodalm4('visible','4','El total de aportes debe ser menor que el valor del proyecto');
-				 document.form2.finaliza.checked=false;
-			 }else{
-				 if(check){
-					 document.getElementById("bloqueartodo").value = "1";
-				 }else{
-					 document.getElementById("bloqueartodo").value = "0";
-				 }
-				 document.form2.submit();
-				 
-			 }
-		 }else{
-			 
-			 document.form2.finaliza.checked=false;
-			 document.form2.submit();
-		 } 
 		
-	 }
-	 
-		function pdfsolicitudbanco(){
-			 	document.form2.action="pdfbancoproyecto.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-			 }
-		function buscarubro(e)
- 			{if (document.form2.codrubro.value!=""){document.form2.bcrubro.value='1';document.form2.submit();}}
-		function despliegamodal2(_valor,_tip)
-			{
-
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventana2').src="contra-soladquisicionesventana.php";break;
-						case "2":
-							document.getElementById('ventana2').src="contra-soladquisicionesterceros.php";break;
-						case "3":
-							document.getElementById('ventana2').src="contra-productos-ventana.php";break;
-						case "4":
-							var tipo="inversion";
-							document.getElementById('ventana2').src="contra-soladquisicionescuentasppto2.php?ti=2&ti2="+tipo;break;
-						case "5":
-							document.getElementById('ventana2').src="contra-soladquisicionesproyectos.php";break;
-					}
-				}
-			}
-			function validar()
-			{
-				document.form2.oculto.value=3;
-				document.form2.submit();
-			}
-			function guardar()
-			{
-				var liberado=document.getElementById("esliberado").value;
-				var aporteMunicipio = document.form2.aporconvu.value;
-				var aporteConvenio = document.form2.apormuniu.value;
-				var valorTotalProyecto = document.form2.valorproyectosinformato.value;
-				var totalAporte = parseFloat(aporteMunicipio) + parseFloat(aporteConvenio);
-				console.log("totalAporte: ",totalAporte, "Total proyecto: ",valorTotalProyecto);
-				
-				if(liberado=='1'){
-					despliegamodalm4('visible','2','El certificado ya ha sido utilizado');
-				}else{
-					
-					if(totalAporte <= valorTotalProyecto){
-						if (document.form2.solproyecod.value!='' && document.form2.fecha.value!='' && document.form2.codigoproy.value!='' && document.form2.contador.value>0)
-						{
-							despliegamodalm('visible','4','Esta Seguro de Guardar');
-						}
-						else
-						{
-							despliegamodalm4('visible','2','Falta informacion para poder guardar');
-
-						}
-							
-					}else{
-						despliegamodalm4('visible','2','El total de aportes debe ser menor que el valor del proyecto');
-					}
-						
-				}
-				
-				
-			}
 			
 			function despliegamodalm(_valor,_tip,mensa)
 			{
@@ -466,18 +120,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				}else {despliegamodalm4('visible','2','Falta informacion para poder Agregar');}
 			}
 		}
-			function agregarchivo(){
-				if(document.form2.rutarchivo.value!=""){
-							document.form2.agregadet3.value=1;
-							document.form2.submit();
-				}
-				else {despliegamodalm4('visible','2','Debe especificar la ruta del archivo');}
-			}
-			function agregameta(){
-				document.getElementById('contador').value=parseInt(document.getElementById('contador').value)+1;
-				document.form2.agregadet7.value=1;
-				document.form2.submit();
-			}
+			
 			function despliegamodalm4(_valor,_tip,mensa)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -498,58 +141,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				}
 			}
 			
-			function recargarPagina(){
-				
-				document.form2.submit();
-				
-			}
 			
-			function eliminar2(variable)
-			{
-				if (confirm("Esta Seguro de Eliminar"))
-			  	{
-			  		var eliminar=document.getElementById('elimina');
-			  		eliminar.value=variable;
-					document.getElementById('banderin1').value=parseInt(document.getElementById('banderin1').value)-1;
-					document.form2.submit();
-				}
-			}
-			function eliminar3(variable)
-			{
-				if (confirm("Esta Seguro de Eliminar"))
-			  	{
-			  		var eliminar=document.getElementById('eliminarc');
-			  		eliminar.value=variable;
-					document.form2.submit();
-				}
-			}
-			
-			function cambiocheck()
-			{
-				if(document.getElementById('myonoffswitch').value==1){document.getElementById('myonoffswitch').value=0;}
-				else{document.getElementById('myonoffswitch').value=1;}
-
-				document.form2.submit();
-			}
-			function descarga($arreglo){
-				var nombre="<?php echo sizeof($arreglo); ?>";
-				//alert(nombre);
-			}
-			function cargarproyecto(variable){
-				document.form2.oculto.value="";
-				document.form2.submit();
-			}
-			function generabppim(){
-				document.form2.action="pdfcertificabanco.php";
-				document.form2.target="_blank";
-				document.form2.submit();
-				document.form2.action="";
-				document.form2.target="";
-			}
-			function buscaproyectos(){
-				document.form2.bcproyectos.value="1";
-				document.form2.submit();
-			}
 			function pdf(){
 				document.form2.action="pdfcertificabanco.php";
 				document.form2.target="_blank";
@@ -562,50 +154,6 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				window.location.href='informacion/proyectos/temp/'+nombre ;
 			}
 		</script>
-        <?php 
-        function calcularTamano($ruta){
-        	return filesize($ruta);
-        }
-			titlepag();
-		
-		function eliminarDir()
-		{
-			$carpeta="informacion/proyectos/temp";
-			foreach(glob($carpeta . "/*") as $archivos_carpeta)
-			{
-				if (is_dir($archivos_carpeta)){eliminarDir($archivos_carpeta);}
-				else{unlink($archivos_carpeta);}
-			}
-			rmdir($carpeta);
-		}
-		//****
-		
-	?>
-	<?php
-		function existeSolicitudMeta($proyecto,$meta){
-			global $linkbd;
-			$sql="SELECT metascert FROM contrasolicitudproyecto where contrasolicitudproyecto.codigo='$proyecto' ";
-			$res=mysqli_query($linkbd,$sql);
-			$row=mysqli_fetch_row($res);
-			$metascert=explode("-",$row[0]);
-			if(in_array($meta,$metascert)){
-				$num=1;
-			}else{
-				$num=0;
-			}
-			return $num;
-		}
-		function obtenerCodigoMeta($solicitud,$meta){
-			global $linkbd;
-			$sql="SELECT codsolicitud FROM contrasolicitudproyecto WHERE codigo='$solicitud' ";
-			$res=mysqli_query($linkbd,$sql);
-			$row=mysqli_fetch_row($res);
-			$sql="SELECT cod_meta FROM contrasolicitudproyecto_det WHERE codigosol='".$row[0]."' AND valor='$meta'  ";
-			$res=mysqli_query($linkbd,$sql);
-			$fila=mysqli_fetch_row($res);
-			return $fila[0];
-		}
-	?>
 	</head>
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -625,214 +173,73 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
      	</table>
  		<form name="form2" method="post" enctype="multipart/form-data" >
 		<?php
-			function limpiarnum($numero){
-				$acum="";
-				if(strpos($numero,"$")===false){
-					return $numero;
-				}else{
-					for($i=0;$i<strlen($numero);$i++ ){
-					if(!($numero[$i]=='$' || $numero[$i]=='.')){
-						$acum.=$numero[$i];
-					}
-				}
-					$pos=strpos($acum,",");
-					return substr($acum,0,$pos);
-				}
-				
-			}
 			
     		$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
   			$linkbd=conectar_v7(); 
-			if(isset($_GET['id'])){
-					$_POST['autoincre']=$_GET['id'];
-				}
-				
-				
-				
-				$sql="SELECT * FROM contrasolicitudproyecto WHERE codigo=$_POST[autoincre]";
-				$result=mysqli_query($linkbd,$sql);
-				while($row1 = mysqli_fetch_row($result)){
-					
-					$sqles="SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$row1[1]' ";
-					$resi=mysqli_query($linkbd,$sqles);
-		            $fila=mysqli_fetch_row($resi);
-					$_POST['esliberado']=$fila[0];
-					if($_POST['oculto']==""){
-						if(!empty($row1[13])){
-							$arreglomet=explode("-",$row1[13]);
-							$_POST['contadorcert']=count($arreglomet);
-						}else{
-							$_POST['contadorcert']=0;
-						}
-						
-						$_POST['codigoproy']=$row1[2];
-						if($row1[4]=='CE'){
-							$_POST['finaliza']="1";
-							$_POST['bloqueartodo'] = "1";
-						}else if($row1[4]=='CO'){
-							$_POST['finaliza2']="1";
-						}
-						$_POST['observa']=$row1[9];
-						if(!empty($row1[11])){
-							$_POST['fecha']=$row1[11];
-						}else{
-							$_POST['fecha']=date("d/m/Y");
-						}
-						
-						$_POST['apormuni']=$row1[8];
-						$_POST['aporconv']=$row1[7];
-						$sqlpa="SELECT valtotalsol FROM contrasolicitudpaa WHERE codsolicitud='$row1[1]' ";
-						$resa=mysqli_query($linkbd,$sqlpa);
-						$valorpaa=mysqli_fetch_row($resa);
-						$_POST['valacti']=$valorpaa[0];
-					}
-					
-					$_POST['solproyecod']=$row1[0];
-					
-					
-				}
-				
+
+			if(isset($_GET['id'])) {
+				$_POST['autoincre']=$_GET['id'];
+			}
+								
   			if($_POST['oculto']==""){
 
-  				unset($_POST['nomarchivos']);
-				unset($_POST['rutarchivos']);
-				unset($_POST['tamarchivos']);
-				unset($_POST['patharchivos']);
-				
-				
-				$codigo=$_POST['codigoproy'];
-				$sql="SELECT * FROM planproyectos WHERE codigo='$codigo' ";
-				//echo $sql;
-				$result=mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($result);
-				$_POST['nombre']=$row[3];
-				$_POST['nomarchadj']=basename($row[4]);
-				$_POST['nomarch']=basename($row[4]);
-				$_POST['valorproyecto']=$row[6];
-				$_POST['valorproyectosinformato'] = $row[6];
-				$_POST['descripcion']=$row[7];
-				$_POST['contador']=0;
-				$_POST['vigencia']=$vigusu;
-	
-				$_POST['onoffswitch']=1;	
-				$_POST['tabgroup1']=1;
-				$sql="SELECT MAX(contrasolicitudproyecto_det.cod_meta) FROM contrasolicitudproyecto_det,contrasolicitudproyecto WHERE contrasolicitudproyecto_det.codigosol=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[autoincre] ";
-				//$sql="SELECT MAX(planproyectos_det.cod_meta) FROM planproyectos,planproyectos_det WHERE planproyectos.codigo=planproyectos_det.codigo AND planproyectos.codigo='$_POST[codigoproy]' AND planproyectos.estado NOT IN ('N','R') ";
-				$result=mysqli_query($linkbd,$sql);
-				$rowc = mysqli_fetch_row($result);
-				if(!empty($codigo)){
-					$_POST['contador']=$rowc[0]+1;
-				}
-				
-	
-				for($j=0;$j<$_POST['contador']; $j++){
-					unset($_POST["matmetas$j"]);
-					unset($_POST["matmetasnom$j"]);
-                 }
+				$_POST['tabgroup1'] = 1;
 
-				$sql="SELECT MAX(contrasolicitudproyecto_det.cod_meta) FROM contrasolicitudproyecto_det,contrasolicitudproyecto WHERE contrasolicitudproyecto_det.codigosol=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[autoincre] ";
-				//$sql="SELECT MAX(planproyectos_det.cod_meta) FROM planproyectos,planproyectos_det WHERE planproyectos.codigo=planproyectos_det.codigo AND planproyectos.codigo='$_POST[codigoproy]' AND planproyectos.estado NOT IN ('N','R')";
-				$result=mysqli_query($linkbd,$sql);
-				$rowc = mysqli_fetch_row($result);
-				if(is_null($rowc[0])){
-					$_POST['contadorsol']=0;
-				}else{
-					$_POST['contadorsol']=$rowc[0]+1;
-				}
+				$sql = "SELECT codproyecto, vigencia, val_actividad, apor_convenio, apor_municipio, observaciones, fecha 
+				FROM contrasolicitudproyecto 
+				WHERE codigo = $_POST[autoincre]";
+				$res = mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($res);
 
-				$sql="SELECT contrasolicitudproyecto_det.valor,contrasolicitudproyecto_det.nombre_valor,contrasolicitudproyecto_det.cod_meta FROM contrasolicitudproyecto_det,contrasolicitudproyecto WHERE contrasolicitudproyecto_det.codigosol=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[autoincre] ORDER BY LENGTH(contrasolicitudproyecto_det.valor),contrasolicitudproyecto_det.cod_meta ASC";
-				//$sql = "SELECT planproyectos_det.valor,planproyectos_det.nombre_valor,planproyectos_det.cod_meta FROM planproyectos,planproyectos_det WHERE planproyectos.codigo=planproyectos_det.codigo AND planproyectos.codigo='$_POST[codigoproy]' AND planproyectos.estado NOT IN ('N','R') ORDER BY LENGTH(planproyectos_det.valor),planproyectos_det.cod_meta ASC";
-				$result=mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($result)){
-					$j=$row[2];
-					$_POST["matmetas$j"][]=$row[0];
-					$_POST["matmetasnom$j"][]=$row[1];
-				}
-	
-               
-			
+				$sqlCab = "SELECT nombre, descripcion, id FROM ccpproyectospresupuesto WHERE codigo = '$row[0]' AND vigencia = '$row[1]'";
+				$rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
+
+				$fechaComoEntero = strtotime($row[6]);
+				$_POST['fecha'] = date("d/m/Y", $fechaComoEntero);
+				$_POST['valactiu'] = $_POST['valacti'] = $row[2];
+				$_POST['aporconvu'] = $_POST['aporconv'] = $row[3];
+				$_POST['apormuniu'] = $_POST['apormuni'] = $row[4];
+				$_POST['observa'] = $row[5];
+				$_POST['codigoproy'] = $row[0];
+				$_POST['vigencia'] = $row[1];
+				$_POST['nombre'] = $rowCab[0];
+				$_POST['valorproyecto'] = $row[2];
+				$_POST['descripcion'] = $rowCab[1];
+
+				$sqlProyectoProductos = "SELECT sector, programa, subprograma, producto, indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = $rowCab[2]";
+				$resProyectoProductos = mysqli_query($linkbd, $sqlProyectoProductos);
+				while ($rowProyectosProductos = mysqli_fetch_row($resProyectoProductos)) {
 					
+					$_POST['fuentes'][] = $rowProyectosProductos[0];
+					$_POST['ccs'][] = $rowProyectosProductos[1];
 
-                 //-----
-                $sql="SELECT * FROM planproyectos_adj WHERE codigo='$codigo' ";
-               	$result=mysqli_query($linkbd,$sql);
-               	while($row = mysqli_fetch_row($result)){
-               		$_POST['nomarchivos'][]=$row[2];
-                    $_POST['rutarchivos'][]=basename($row[4]);
-                    $_POST['tamarchivos'][]=filesize($row[4]);
-                    $_POST['patharchivos'][]=basename($row[4]);
-               	}
+					$sqlSector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$rowProyectosProductos[0]' AND version = (SELECT MAX(version) FROM ccpetsectores)";
+					$rowSector = mysqli_fetch_row(mysqli_query($linkbd, $sqlSector));
+
+					$_POST['sectores'][] = $rowProyectosProductos[0] . " - " . $rowSector[0];
+
+					$sqlPrograma = "SELECT nombre FROM ccpetprogramas WHERE codigo = '$rowProyectosProductos[1]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
+					$rowPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlPrograma));
+
+					$_POST['programas'][] = $rowProyectosProductos[1] . " - " . $rowPrograma[0];
+
+					$sqlSubPrograma = "SELECT nombre_subprograma FROM ccpetprogramas WHERE codigo_subprograma = '$rowProyectosProductos[2]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
+					$rowSubPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlSubPrograma));
+
+					$_POST['subProgramas'][] = $rowProyectosProductos[2] . " - " . $rowSubPrograma[0];
+
+					$sqlProducto = "SELECT producto FROM ccpetproductos WHERE cod_producto = '$rowProyectosProductos[3]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
+					$rowProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlProducto));
+
+					$_POST['productos'][] = $rowProyectosProductos[3] . " - " . $rowProducto[0];
+
+					$sqlIndicadorProducto = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowProyectosProductos[4]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
+					$rowIndicadorProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlIndicadorProducto));
+
+					$_POST['indicadorProductos'][] = $rowProyectosProductos[4] . " - " . $rowIndicadorProducto[0];
+				}
   			}
 
-			if( $_POST['bcproyectos']=="1")
-			{
-				unset($_POST['nomarchivos']);
-				unset($_POST['rutarchivos']);
-				unset($_POST['tamarchivos']);
-				unset($_POST['patharchivos']);
-
-				$codigo=$_POST['codigoproy'];
-				$sql="SELECT * FROM planproyectos WHERE codigo='$codigo' ";
-				$result=mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($result);
-				$_POST['nombre']=$row[3];
-				$_POST['nomarchadj']=basename($row[4]);
-				$_POST['nomarch']=basename($row[4]);
-				$_POST['valorproyecto']=$row[6];
-				$_POST['valorproyectosinformato'] = $row[6];
-				$_POST['descripcion']=$row[7];
-				$_POST['contador']=0;
-				$_POST['contadorsol']=0;
-				$_POST['vigencia']=$vigusu;
-	
-				$_POST['onoffswitch']=1;	
-				$_POST['tabgroup1']=1;
-				$sql="SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo='$codigo' ";
-				$result=mysqli_query($linkbd,$sql);
-				$rowc = mysqli_fetch_row($result);
-				if(!empty($codigo)){
-					$_POST['contador']=$rowc[0]+1;
-				}
-				//--
-				for($j=0;$j<$_POST['contador']; $j++){
-					unset($_POST["matmetas$j"]);
-					unset($_POST["matmetasnom$j"]);
-                 }
-
-					$sql="SELECT MAX(contrasolicitudproyecto_det.cod_meta) FROM contrasolicitudproyecto_det,contrasolicitudproyecto WHERE contrasolicitudproyecto_det.codigosol=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[autoincre] ";
-					//$sql="SELECT MAX(planproyectos_det.cod_meta) FROM planproyectos,planproyectos_det WHERE planproyectos.codigo=planproyectos_det.codigo AND planproyectos.codigo='$_POST[codigoproy]' AND planproyectos.estado NOT IN ('N','R') ";
-					$result=mysqli_query($linkbd,$sql);
-					$rowc = mysqli_fetch_row($result);
-					if(is_null($rowc[0])){
-						$_POST['contadorsol']=0;
-					}else{
-						$_POST['contadorsol']=$rowc[0]+1;
-					}
-				
-					$sql="SELECT contrasolicitudproyecto_det.valor,contrasolicitudproyecto_det.nombre_valor,contrasolicitudproyecto_det.cod_meta FROM contrasolicitudproyecto_det,contrasolicitudproyecto WHERE contrasolicitudproyecto_det.codigosol=contrasolicitudproyecto.codsolicitud AND contrasolicitudproyecto.codigo=$_POST[autoincre] ORDER BY LENGTH(contrasolicitudproyecto_det.valor),contrasolicitudproyecto_det.cod_meta ASC";
-					//$sql = "SELECT planproyectos_det.valor,planproyectos_det.nombre_valor,planproyectos_det.cod_meta FROM planproyectos,planproyectos_det WHERE planproyectos.codigo=planproyectos_det.codigo AND planproyectos.codigo='$_POST[codigoproy]' AND planproyectos.estado NOT IN ('N','R') ORDER BY LENGTH(planproyectos_det.valor),planproyectos_det.cod_meta ASC";
-					$result=mysqli_query($linkbd,$sql);
-					while($row = mysqli_fetch_row($result)){
-						$j=$row[2];
-						$_POST["matmetas$j"][]=$row[0];
-						$_POST["matmetasnom$j"][]=$row[1];
-					}
-	
-               
-			
-					
-
-                $sql="SELECT * FROM planproyectos_adj WHERE codigo='$codigo' ";
-               	$result=mysqli_query($linkbd,$sql);
-               	while($row = mysqli_fetch_row($result)){
-               		$_POST['nomarchivos'][]=$row[2];
-                    $_POST['rutarchivos'][]=basename($row[4]);
-                    $_POST['tamarchivos'][]=filesize($row[4]);
-                    $_POST['patharchivos'][]=basename($row[4]);
-               	}
-            $_POST['bcproyectos']="";
-               	
-			}
 			switch($_POST['tabgroup1'])
 			{
 				case 1:
@@ -850,200 +257,188 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
                     <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
                     <label for="tab-1">Proyecto</label>
                     <div class="content" style="overflow:hidden;">
+				
 					<table class="inicio">
 						<tr>
-							<td class="titulos" style="width:100%;">.: Reversar
-								<select name="tipo" id="tipo" onKeyUp="return tabular(event,this)" onChange="cargarproyecto()" style="width:20%;" >
-									<option value='1' <?php if($_POST['tipo']==1){ echo 'SELECTED'; }?>>Total</option>
-								</select>
+							<td class="titulos" colspan="8">Certificar BPPIM</td>	
+						</tr>
+						<tr>
+							<td class="saludo1" style="width:5%">Fecha:</td>
+							<td width="6%">
+								<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" readonly/>
 							</td>
-							<td style="width:80%;">
+
+							<td class="saludo1" style="width:5%">Solicitud:</td>
+							<td colspan="4" width="50%">
+								<select name="solproyecod" id="solproyecod" onChange="cargarproyecto(this)" style="width: 90%" disabled>
+									<option value='' >Seleccione...</option>
+									<?php
+									$sql="SELECT csp.codigo,csp.codsolicitud,csp.codproyecto,csp.descripcion from contrasolicitudproyecto csp,contrasoladquisiciones cs WHERE csp.vigencia='$vigusu' AND csp.codsolicitud=cs.codsolicitud";
+									$res=mysqli_query($linkbd,$sql);
+									while($row = mysqli_fetch_row($res)){
+										if($_POST['solproyecod']==$row[0]){
+											echo "<option value='$row[0]' SELECTED>$row[1] - ".substr($row[3],0,90)."...</option>";
+											$_POST['codigo']=$row[2];
+											$_POST['codsol']=$row[1];
+											$_POST['codigot']=$row[1];
+										}else{
+											echo "<option value='$row[0]'>$row[1] - ".substr($row[3],0,90)."...</option>";
+										}
+										
+									}
+									echo "<input type='hidden' name='codsol' id='codsol' value='$_POST[codsol]' />";
+									?>
+								</select>
+
+								<span style="text-decoration: underline; cursor:pointer"><b><a <?php if(!empty($_POST['codsol'])){echo "href='informacion/proyectos/temp/solicitudbanco$_POST[codsol].pdf' target='_blank' ";}  ?> >VER</a></b></span>
+							</td>
+							<td rowspan="2" width="10%" style="border: 1px dashed gray">
+								<div style="display:inline-block;"><label style="background-color: white !important">Liberar:</label></div>
+								<div class="c1" style="display:inline-block"><input type="checkbox" id="finaliza" name="finaliza"  onChange="validafinalizar(this)" <?php if(isset($_POST['finaliza'])){echo "checked";} ?> value="<?php echo $_POST['finaliza']?>"/><label for="finaliza" id="t1" ></label></div>
+							</td>	
+						</tr>
+
+						<tr>
+							<td class="saludo1" style="width:5%">Valor Solicitud:</td>
+							<td style="width:6%">
+								<input type="hidden" name="valactiu" id="valactiu" value="<?php echo $_POST['valactiu']; ?>"/>
+								<input type="text" name="valacti" id="valacti" value="<?php echo $_POST['valacti']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('valactiu','valacti');" readonly/>
+							</td>
+
+							<td class="saludo1" style="width:5%">Aporte Convenio:</td>
+							<td style="width:10%">
+								<input type="hidden" name="aporconvu" id="aporconvu" value="<?php if(!isset($_POST['aporconvu'])) {$_POST['aporconvu'] = 0;} echo $_POST['aporconvu']; ?>"/>
+								<input type="text" name="aporconv" id="aporconv" value="<?php echo $_POST['aporconv']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('aporconvu','aporconv');" readonly/>
+							</td>
+
+							<td class="saludo1" style="width:5%">Aporte Municipio:</td>
+							<td style="width:10%">
+								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if(!isset($_POST['apormuniu'])) {$_POST['apormuniu'] = 0;} echo $_POST['apormuniu']; ?>"/>
+								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');" readonly/>
+							</td>
+						</tr>
+
+						<tr>
+							<td class="saludo1" style="width:5%">Observaciones:</td>
+							<td colspan="6">
+								<input name="observa" type="text" id="observa"  value="<?php echo $_POST['observa']; ?>" style="width: 100%;text-align:left;height: 40px" readonly>
 							</td>
 						</tr>
 					</table>
+
 					<table class="inicio" >
-                            <tr>
-                                <td class="titulos" colspan="8">Certificar BPPIM</td>
-                                
-                            </tr>
-							<tr>
-							
-                                <td class="saludo1" style="width:5%">Fecha:</td>
-                                <td width="6%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
-								<td class="saludo1" style="width:5%">Solicitud:</td>
-                                <td colspan="4" width="50%">
-									<select name="solproyecod" id="solproyecod" onChange="cargarproyecto(this)" style="width: 90%" disabled>
-										<option value='' >Seleccione...</option>
-										<?php
-										$sql="SELECT csp.codigo,csp.codsolicitud,csp.codproyecto,csp.descripcion from contrasolicitudproyecto csp,contrasoladquisiciones cs WHERE csp.vigencia='$vigusu' AND csp.codsolicitud=cs.codsolicitud";
-										$res=mysqli_query($linkbd,$sql);
-										while($row = mysqli_fetch_row($res)){
-											if($_POST['solproyecod']==$row[0]){
-												echo "<option value='$row[0]' SELECTED>$row[1] - ".substr($row[3],0,90)."...</option>";
-												$_POST['codigo']=$row[2];
-												$_POST['codsol']=$row[1];
-												$_POST['codigot']=$row[1];
-											}else{
-												echo "<option value='$row[0]'>$row[1] - ".substr($row[3],0,90)."...</option>";
-											}
-											
-										}
-										echo "<input type='hidden' name='codsol' id='codsol' value='$_POST[codsol]' />";
-										?>
-									</select>
+						<tr>
+							<td class="titulos" colspan="10" >Asignacion de Proyecto</td>
 
-									<span style="text-decoration: underline; cursor:pointer"><b><a <?php if(!empty($_POST['codsol'])){echo "href='informacion/proyectos/temp/solicitudbanco$_POST[codsol].pdf' target='_blank' ";}  ?> >VER</a></b></span>
-								</td>
-								<td rowspan="2" width="10%" style="border: 1px dashed gray">
-									<div style="display:inline-block;"><label style="background-color: white !important">Liberar:</label></div>
-									<div class="c1" style="display:inline-block"><input type="checkbox" id="finaliza" name="finaliza"  onChange="validafinalizar(this)" <?php if(isset($_POST['finaliza'])){echo "checked";} ?> value="<?php echo $_POST['finaliza']?>"/><label for="finaliza" id="t1" ></label></div>
-								</td>
-                                
-                            </tr>
-							<tr>
-                                <td class="saludo1" style="width:5%">Valor Solicitud:</td>
-                                <td style="width:6%">
-								<input type="hidden" name="valactiu" id="valactiu" value="<?php echo $_POST['valactiu']; ?>"/>
-								<input type="text" name="valacti" id="valacti" value="<?php echo $_POST['valacti']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('valactiu','valacti');" readonly/>
-								
-								</td>
-								<td class="saludo1" style="width:5%">Aporte Convenio:</td>
-                                <td style="width:10%">
-								<input type="hidden" name="aporconvu" id="aporconvu" value="<?php if(!isset($_POST['aporconvu'])) {$_POST['aporconvu'] = 0;} echo $_POST['aporconvu']; ?>"/>
-								<input type="text" name="aporconv" id="aporconv" value="<?php echo $_POST['aporconv']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('aporconvu','aporconv');" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?> />
-								</td>
-								<td class="saludo1" style="width:5%">Aporte Municipio:</td>
-                                <td style="width:10%">
-								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if(!isset($_POST['apormuniu'])) {$_POST['apormuniu'] = 0;} echo $_POST['apormuniu']; ?>"/>
-								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?>/>
-								</td>
-                                
-                            </tr>
-							<tr>
-								<td class="saludo1" style="width:5%">Observaciones:</td>
-								<td colspan="6"><input name="observa" type="text" id="observa"  value="<?php echo $_POST['observa']; ?>" style="width: 100%;text-align:left;height: 40px" <?php if($_POST['bloqueartodo']=="1" && isset($_POST['bloqueartodo'])) echo "readonly"; else echo ""; ?>></td>
+						</tr>
+						<tr>
+							<td class="saludo1" style="width:7%">Codigo: </td>
+							<td style="width:20%">
+								<input type="text" name="codigoproy" id="codigoproy" value="<?php echo $_POST['codigoproy']?>" style="width:92%; text-align:center;" readonly>
+							</td>
+
+							<td class="saludo1" style="width:7%">Vigencia:</td>
+							<td style="width:7%">
+								<input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" style="width:98%; text-align:center;" readonly>
+							</td>
+
+							<td class="saludo1" style="width:8%">Archivo Adjunto:</td>
+							<td style="width:42.5%" colspan="4">
+								<input type="text" name="nomarchadj" id="nomarchadj"  style="width:95%;text-align: right;" value="<?php echo $_POST['nomarchadj']?>" readonly><img <?php if(!empty($_POST['nomarchadj'])){echo "src='imagenes/descargar.png' onClick='redireccion()' ";  }else{echo "src='imagenes/descargard.png' ";}; ?> title="Descargar" style="cursor:pointer !important" />
+							</td>
+
+							<td rowspan="3" width="10%" style="background-image: url('imagenes/proyecto.png'); background-repeat: no-repeat; background-position:center center;background-size: 75px 75px"></td>
+						</tr>
+						
+						<tr>
+							<td class="saludo1">Nombre:</td>
+							<td colspan="3">
+								<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:100%;text-transform: uppercase;" readonly> 
+							</td>
+							<td class="saludo1">Valor del proyecto:</td>
+							<td>
 	
-							</tr>
-					</table>
-                        <table class="inicio" >
-                            <tr>
-                                <td class="titulos" colspan="10" >Asignacion de Proyecto</td>
- 
-                            </tr>
-                            <tr>
-                                <td class="saludo1" style="width:7%">Codigo: </td>
-								<input type="hidden" name="conproyec" id="conproyec" value="<?php echo $_POST['conproyec']; ?>"/>
-                                <td style="width:20%"><input type="text" name="codigoproy" id="codigoproy" value="<?php echo $_POST['codigoproy']?>" readonly style="width:92%" onKeyUp="return tabular(event,this)" onBlur="buscaproyectos()" onClick="document.getElementById('codigoproy').focus(); document.getElementById('codigoproy').select();" ><a href='#' ><img src='imagenes/find02.png' style='width:20px;cursor:pointer;'/></a></td>
-                                <td class="saludo1" style="width:7%">Vigencia:</td>
-                                <td style="width:7%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" style="width:98%" readonly></td>
-                                <td class="saludo1" style="width:8%">Archivo Adjunto:</td>
-                                <td style="width:42.5%" colspan="4"><input type="text" name="nomarchadj" id="nomarchadj"  style="width:95%;text-align: right;" value="<?php echo $_POST['nomarchadj']?>" readonly><img <?php if(!empty($_POST['nomarchadj'])){echo "src='imagenes/descargar.png' onClick='redireccion()' ";  }else{echo "src='imagenes/descargard.png' ";}; ?> title="Descargar" style="cursor:pointer !important" /></td>
-								<td rowspan="3" width="10%" style="background-image: url('imagenes/proyecto.png'); background-repeat: no-repeat; background-position:center center;background-size: 75px 75px">
-                                	
-								</td>
-                            </tr>
-                            <tr>
-                                <td class="saludo1">Nombre:</td>
-                                <td colspan="3">
-                                    <input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:100%;text-transform: uppercase;" readonly> 
-                                </td>
-                                <td class="saludo1">Valor del proyecto:</td>
-                                <td>
-       
-                                    <script>jQuery(function($){ $('#valorproyecto').autoNumeric('init');});</script>
-                                    <input type="hidden" name="valorp" id="valorp" value="<?php echo $_POST['valorp']?>"   />
-									<input type="hidden" name="valorproyectosinformato" id="valorproyectosinformato" value="<?php echo $_POST['valorproyectosinformato']?>"   />
-                                    <input type="text" id="valorproyecto" name="valorproyecto"  value="<?php echo $_POST['valorproyecto']?>" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valorp','valorproyecto');return tabular(event,this);" style="width:100%; text-align:right;" autocomplete="off" readonly>
-                                    <input type="hidden" name="saldo" id="saldo" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['saldo']?>" > 
+								<script>jQuery(function($){ $('#valorproyecto').autoNumeric('init');});</script>
+								<input type="hidden" name="valorproyectosinformato" id="valorproyectosinformato" value="<?php echo $_POST['valorproyectosinformato']?>"   />
+								<input type="text" id="valorproyecto" name="valorproyecto"  value="<?php echo $_POST['valorproyecto']?>" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valorp','valorproyecto');return tabular(event,this);" style="width:100%; text-align:right;" autocomplete="off" readonly>
+								<input type="hidden" name="saldo" id="saldo" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['saldo']?>" > 
 
-                                </td>
-                                <input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST['banderin1'];?>" >
-                                <input type="hidden" name="contador" id="contador" value="<?php echo $_POST['contador'];?>" >
-								<input type="hidden" name="contadorsol" id="contadorsol" value="<?php echo $_POST['contadorsol'];?>" >
-								<input type="hidden" name="bloqueartodo" id="bloqueartodo" value = "<?php echo $_POST['bloqueartodo'];?>"  >
-                            </tr>
-							<tr>
-                                <td class="saludo1">Descripci&oacute;n:</td>
-                                <td colspan="3">
-                                    <input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']?>" style="width:100%;text-transform: uppercase;" readonly> 
-                                </td>
-                                
-                              
-                            </tr>
-                           
-                            <tr><td colspan="4"></td><td colspan="4" rowspan="2" valign="middle"><input type="button" name="agregar6" id="agregar6" value="   Generar certificado   " onClick="generabppim()" style="position: relative;top: -25px" /></td></tr>
-                        </table>
+							</td>
+							<input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST['banderin1'];?>" >
+							<input type="hidden" name="contador" id="contador" value="<?php echo $_POST['contador'];?>" >
+							<input type="hidden" name="contadorsol" id="contadorsol" value="<?php echo $_POST['contadorsol'];?>" >
+							<input type="hidden" name="bloqueartodo" id="bloqueartodo" value = "<?php echo $_POST['bloqueartodo'];?>"  >
+						</tr>
+						<tr>
+							<td class="saludo1">Descripci&oacute;n:</td>
+							<td colspan="6">
+								<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']?>" style="width:100%;text-transform: uppercase;" readonly> 
+							</td>
+							
+							
+						</tr>
+						
+						
+					</table>
+
+
 							<?php
-							if(!$_POST['oculto']){
-								for($x=0;$x<$_POST['contador']; $x++){
-									$_POST['aceptab'][$x] = "0";
-								}
-							}
-                        	 $conta=0;
-							 $suma=0;
-                        	 $sqln="SELECT nombre, orden FROM plannivelespd WHERE estado='S' AND nombre!='INDICADORES' ORDER BY orden";
-                          	 $resn=mysqli_query($linkbd,$sqln); // conexion
-							 $suma=mysqli_num_rows($resn)+2; // variable creada guarda 
-							 $_POST['niveles']=$suma-2;
 							 echo"
-							 
                                 <div class='subpantalla' style='height:50%; width:99.5%; margin-top:0px; overflow-x:hidden'>
                                         <table class='inicio' width='99%'>
                                             <tr>
-                                                <td class='titulos' colspan='".($_POST['niveles']+1)."'>Detalle Metas</td>
+                                                <td class='titulos' colspan='6'>Detalle Proyecto</td>
                                             </tr>
-                                            <tr>";
+											<tr>									
+												<td class='titulos2' style='width: 18% !important'>Sector</td>
+												<td class='titulos2' style='width: 18% !important'>Programa</td>
+												<td class='titulos2' style='width: 18% !important'>SubPrograma</td>
+												<td class='titulos2' style='width: 18% !important'>Producto</td>
+												<td class='titulos2' style='width: 18% !important'>Indicador producto</td>
+											</tr>";
                                 
-                                $n=0; $j=0;
-								echo "<td class='titulos2'><input type='checkbox' name='todosb' id='todosb' style= 'height:10px !important' onChange='aprobartodobanco(this)' $todos/>APROBAR</td>";
-                                while($wres=mysqli_fetch_array($resn))
-                                {
-                                    if (strcmp($wres[0],'INDICADORES')!=0)
-                                    {
-                         				$conta++;
-                                        echo "<td class='titulos2' style='width: 18% !important'>".strtoupper($wres[0])."</td>";
-                                        	
-                                    }
-                                }
-								
-								
-                              		  echo "</tr>";
-                                $itern='saludo1a';
-                                $iter2n='saludo2';
-								for($x=0;$x<$_POST['contador']; $x++){
-									if(existeSolicitudMeta($_POST['autoincre'],$_POST["matmetas$x"][$conta-1])>0 && isset($_POST['aceptab'][$x]) || $_POST['bloqueartodo']=="1"){
-										$estilo="style='background-color: yellow !important' ";
-										$disabled="";
-										$check="CHECKED";
-										$cont++;
-									}else{
-										$disabled="";
-										$estilo="";
-										$check="";
-									}
+											$itern='saludo1a';
+											$iter2n='saludo2';
+
+											for($x=0;$x<count($_POST['sectores']); $x++){
 									
-									echo "<tr class='$itern' $estilo>";
-									
-									for ($y=0;$y<$conta;$y++)
-									{
-		
-										if($y==0){
-												echo "<td><input type='checkbox' name='aceptab[$x]' id='aceptab[$x]'  onChange='compruebabanco(this,$x)' $check $disabled /></td>";
+												$sector = $_POST['sectores'][$x];
+												$programa = $_POST['programas'][$x];
+												$subPrograma = $_POST['subProgramas'][$x];
+												$producto = $_POST['productos'][$x];
+												$indicadorProducto = $_POST['indicadorProductos'][$x];
+			
+												echo "
+													<tr class='$itern'>
+														<td>
+															$sector
+															<input type='hidden' name='sectores[]' value='{$_POST['sectores'][$x]}' readonly>
+														</td>
+														<td>
+															$programa
+															<input type='hidden' name='programas[]' value='{$_POST['programas'][$x]}' readonly>
+														</td>
+														<td>
+															$subPrograma
+															<input type='hidden' name='subProgramas[]' value='{$_POST['subProgramas'][$x]}' readonly>
+														</td>
+														<td>
+															$producto
+															<input type='hidden' name='productos[]' value='{$_POST['productos'][$x]}' readonly>
+														</td>
+														<td>
+															$indicadorProducto
+															<input type='hidden' name='indicadorProductos[]' value='{$_POST['indicadorProductos'][$x]}' readonly>
+														</td>
+													<tr>
+												";
+											
+												$auxn=$itern;
+												$itern=$itern2;
+												$itern2=$auxn;
 											}
-										echo "<td>";
-										if(!empty($_POST["matmetas$x"][$y])){
-											echo $_POST["matmetas$x"][$y]." - ".$_POST["matmetasnom$x"][$y];
-										}
-										echo "<input type='hidden' name='matmetas".$x."[]' value='".$_POST["matmetas$x"][$y]."' />";
-										echo "<input type='hidden' name='matmetasnom".$x."[]' value='".$_POST["matmetasnom$x"][$y]."' />";
-										echo "</td>";
-										$auxn=$itern;
-										$itern=$itern2;
-										$itern2=$auxn;
-                                    }
 									
 								echo "</tr>";
-								}
                                 
                                 echo "
                                     </table></div>";
