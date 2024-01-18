@@ -1036,7 +1036,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 
 				$codigo = selconsecutivo('contrasolicitudproyecto', 'codigo');
 
-				$sqlInsert = "INSERT INTO contrasolicitudproyecto (codigo, codsolicitud, codproyecto, vigencia, estado, fecha, val_actividad, apor_convenio, apor_municipio, observaciones, descripcion) VALUES ($codigo, '$_POST[codproyecto]', '$_POST[codproyecto]', '$vigusu', 'CE', '$fecha', '$_POST[valorproyectosinformato], '$_POST[aporconvu]', '$_POST[apormuniu]', '$_POST[observa]', '$_POST[descripcion]')";
+				$sqlInsert = "INSERT INTO contrasolicitudproyecto (codigo, codsolicitud, codproyecto, vigencia, estado, fecha, val_actividad, apor_convenio, apor_municipio, observaciones, descripcion) VALUES ($codigo, '$_POST[codproyecto]', '$_POST[codproyecto]', '$vigusu', 'CE', '$fecha', '$_POST[aporconvu]', '$_POST[valorproyectosinformato]', '$_POST[apormuniu]', '$_POST[observa]', '$_POST[descripcion]')";
 				mysqli_query($linkbd, $sqlInsert);
 				
 				echo "<script>despliegamodalm4('visible','5','Certificado Generado con Exito');</script>";
