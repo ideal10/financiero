@@ -799,8 +799,8 @@
 							$sql="UPDATE contrasoladquisiciones SET codplan='$planes',objeto='$_POST[nomobjeto]',codproductos='$totprod',numproductos='$totnum',valunitariop='$totval' WHERE codsolicitud='$solicitud'";
 							mysqli_query($linkbd,$sql);
 						}else{						
-							$sql="INSERT INTO contrasolicitudpaa(codigo,codsolicitud,fecha,estado,vigencia,descripcion,observaciones,codigosaprob,codplan,fecha_certi,valtotalsol,valtotalcerti,valoresunit,cantidadunit,codigossol) VALUES ('$solicitud','$solicitud','$fechaf','CE','$vigusu','$_POST[nadquisicion]','$_POST[observacion]','$codigos','$planes','$fechaf','$vtotal','$totalcerti','$valores','$cantidad','$_POST[codigos]')";
-							echo $sql;
+							$sql="INSERT INTO contrasolicitudpaa(codigo,codsolicitud,fecha,estado,vigencia,descripcion,observaciones,codigosaprob,codplan,fecha_certi,valtotalsol,valtotalcerti,valoresunit,cantidadunit,codigossol) VALUES ('$solicitud','$_POST[codadquisicion]','$fechaf','CE','$vigusu','$_POST[nadquisicion]','$_POST[observacion]','$codigos','$planes','$fechaf','$vtotal','$totalcerti','$valores','$cantidad','$_POST[codigos]')";
+							// echo $sql;
 							view($sql);
 						}
 					}else if(isset($rechazar)){
@@ -812,7 +812,7 @@
 							view($sql);
 						}
 					}
-					echo"<script>despliegamodalm('visible','1','Certificado Generado con Exito');</script>";
+					// echo"<script>despliegamodalm('visible','1','Certificado Generado con Exito');</script>";
 				}
    			?>
 		</form>
