@@ -31,10 +31,11 @@
 			$this->Line(240, 25, 240, 41);
 			$this->SetY(27);
 			$this->SetX(242);
-			$this->Cell(35,5,'VIGENCIA : '.$_POST['vigencia'],10,0,'L');
+			$this->Cell(35,7,'VIGENCIA : '.$_POST['vigencia'],10,0,'L');
 			$this->SetY(33);
 			$this->SetX(242);
-			$this->Cell(35,5,'FECHA: '.date("d/m/Y"),0,0,'L');
+			$this->Cell(35,7,'FECHA: '.date("d/m/Y"),0,0,'L');
+			$this->Image('imagenes/bandera.jpg', 253, 11, 25, 13, 'JPG', '', 'T', false, 250, '', false, false, 0, false, false, false);// Logo
 			//$this->ln(15); 
 			
 		}
