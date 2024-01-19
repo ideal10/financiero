@@ -18,7 +18,7 @@
         ->setCategory("reportes");
 
         //----Cuerpo de Documento----
-        $objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
+        $objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
         $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue('A1', 'Archivos Maestros - Terceros');
 
@@ -40,24 +40,42 @@
             ->setCellValue('D2', 'Segundo Apellido')
             ->setCellValue('E2', 'Primer Nombre')
             ->setCellValue('F2', 'Segundo Nombre')
-            ->setCellValue('G2', 'Documento');
+            ->setCellValue('G2', 'Documento')
+            ->setCellValue('H2', 'Bancos');
 
     $sqlr="select *from terceros where terceros.estado='S' order by terceros.apellido1, terceros.apellido2, terceros.nombre1, terceros.nombre2, terceros.razonsocial";
     $resp = mysqli_query($linkbd, $sqlr);
     $i=3;
     while ($row =mysqli_fetch_row($resp)){
-    
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$i-2);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[5]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[3]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[4]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[1]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[2]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[12]);
-    
-    $i+=1;
-                
-}
+        
+        $bancos = '';
+        $cont = 0;
+        $sqlrBancos = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = '$row[0]'";
+        $respBancos = mysqli_query($linkbd, $sqlrBancos);
+        while($rowBancos = mysqli_fetch_row($respBancos)){
+           
+            $sqlrBancosNom = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$rowBancos[1]'";
+            $respBancosNom = mysqli_query($linkbd, $sqlrBancosNom);
+            $rowBancosNombre = mysqli_fetch_row($respBancosNom);
+            $rowBancosNom = $rowBancosNombre[0];
+            
+            $bancos .= $cont === 0 ? $rowBancos[0].": ".$rowBancosNom." Nro. Cuenta: ".$rowBancos[2] : ' - '.$rowBancos[0].": ".$rowBancosNom." Nro. Cuenta: ".$rowBancos[2];
+
+            $cont++;
+        }
+
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$i-2);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[5]);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[3]);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[4]);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[1]);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[2]);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[12]);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$bancos);
+        
+        $i+=1;
+                    
+    }
             
 
 //----Propiedades de la hoja
@@ -68,6 +86,7 @@ $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->setTitle('Terceros');
 $objPHPExcel->setActiveSheetIndex(0);
 
