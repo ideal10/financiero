@@ -230,16 +230,10 @@
 					</td>  
 				</tr>
 			</table>
-			<div class="tabs" style="height:38%; width:99.7%;" id="myDiv">
-				<div class="tab" >
-					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-					<label id="clabel" for="tab-1">Orden de pago</label>
-					<div class="content" style="overflow:hidden;height:93%;">
-						<table class='tablamv3' style="height:99%;">
+			
+					<div class="subpantallap" style="height:32%; width:99.6%; overflow-x:hidden;" id="divdet">
+						<table class='inicio' style="height:99%;">
 							<thead>
-								<tr>
-									<th class="titulos" style="text-align:left;">Detalle Recaudo</th>
-								</tr>
 								<tr >
 									<th class="titulosnew02" style="width: 5%;">Código</th>
 									<th class="titulosnew02">Nombre</th>
@@ -282,7 +276,6 @@
 							</tbody>
 						</table>
 					</div>
-				</div>
 				
 				<div id="bgventanamodal2">
 					<div id="ventanamodal2">
