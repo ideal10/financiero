@@ -369,19 +369,53 @@
 	
 	$pdf->RoundedRect(8, $v-1, 282, 8, 1.2,'' );
 	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
+    $pdf->ln(8);
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
-		$pdf->ln(20);
+		/* $pdf->ln(6);
 		$v=$pdf->gety();
 		if($v>=180){
 			$pdf->AddPage();
-			$pdf->ln(20);
+			$pdf->ln(15);
+			$v=$pdf->gety();
+		} */
+		$pdf->setFont('times','B',8);
+		$pdf->ln(6);
+		$v=$pdf->gety();
+		if($v>=180)
+		{
+			$pdf->AddPage();
+			$pdf->ln(15);
 			$v=$pdf->gety();
 		}
-		$pdf->setFont('times','B',10);
-		$pdf->Line(100,$v,200,$v);
-		$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
-		$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
+		$pdf->setFont('times','B',7);
+		
+		if (($x%2)==0) 
+		{
+			if(isset($_POST['ppto'][$x+1]))
+			{
+				$pdf->Line(40,$v,130,$v);
+				$pdf->Line(170,$v,260,$v);
+				$v2=$pdf->gety();
+				$pdf->Cell(150,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(150,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->SetY($v2);
+				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				
+			}
+			else
+			{
+				$v = $v + 5;
+				$pdf->ln(5);
+				
+				$pdf->Line(105,$v,195,$v);
+				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
+			}
+			$v3=$pdf->gety();
+		}
+		$pdf->SetY($v3);
 		$pdf->SetFont('helvetica','',7);
 	}
 	
