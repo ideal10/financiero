@@ -163,7 +163,7 @@
 		$dias=intval($tiempodiv[0])+intval($tiempodiv[1])*$numero;
 
 		$pdf->SetFillColor(255,255,255);
-		$pdf->SetFont('helvetica','I',8);
+		$pdf->SetFont('helvetica','I',7);
 		$pdf->Cell(22,$altura,($i+1),1,0,'C',true,0,1,false,'T','C');
 		$pdf->Cell(30,$altura,$arreglocodigos[$i],1,0,'C',true,0,1,false,'T','C');
 		$pdf->MultiCell(67, $altura, $rowp[0], 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');

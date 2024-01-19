@@ -812,7 +812,7 @@
 							view($sql);
 						}
 					}
-					// echo"<script>despliegamodalm('visible','1','Certificado Generado con Exito');</script>";
+					echo"<script>despliegamodalm('visible','1','Certificado Generado con Exito');</script>";
 				}
    			?>
 		</form>
