@@ -35,7 +35,7 @@
 			$this->SetY(33);
 			$this->SetX(242);
 			$this->Cell(35,7,'FECHA: '.date("d/m/Y"),0,0,'L');
-			$this->Image('imagenes/bandera.jpg', 253, 11, 25, 13, 'JPG', '', 'T', false, 250, '', false, false, 0, false, false, false);// Logo
+			$this->Image('imagenes/bandera2.jpg', 253, 11, 25, 13, 'JPG', '', 'T', false, 250, '', false, false, 0, false, false, false);// Logo
 			//$this->ln(15); 
 			
 		}
