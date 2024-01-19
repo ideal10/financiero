@@ -3,6 +3,8 @@
 	require __DIR__ . '/vendor/autoload.php';
 
 	//error_reporting(0);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");	
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
@@ -199,195 +201,11 @@
 			<input type="hidden" name="bcFuente" id="bcFuente" value="<?php echo $_POST['bcFuente'];?>"> 
 			<input type="hidden" name="clear" id="clear" value="<?php echo $_POST['clear'];?>"> 
 			<?php
-
-			function existeProducto($codpro){
-				$registros=explode(" ",$codpro);
-				$retorno=false;
-				$linkbd = conectar_v7();
-				for($i=0;$registros != null && $i<count($registros);$i++){
-					$sql="SELECT * FROM productospaa WHERE codigo='$registros[$i]' AND estado='S' ";
-					$result=mysqli_query($linkbd,$sql);
-					$num=mysqli_num_rows($result);
-					if($num==0){
-						$retorno=false;
-						break;
-					}else{
-						$retorno=true;
-					}
-				}
-				return $retorno;
-			}
 				$_POST['clear']=0;
 				echo "<script>
 				document.form2.clear.value=0;
 					</script>";			
-			// if($_POST['import']==1){
-			// 		unset($_POST['adqprodtodos']);
-			// 		unset($_POST['adqindice']);
-			// 		unset($_POST['adqdescripcion']);
-			// 		unset($_POST['adqfecha2']);
-			// 		unset($_POST['adqduracion1']);	
-			// 		unset($_POST['adqduracion2']);		
-			// 		unset($_POST['adqmodalidad']);	
-			// 		unset($_POST['adqfuente']);
-			// 		unset($_POST['adqvlrestimado']);	
-			// 		unset($_POST['adqvlrvig']);	
-			// 		unset($_POST['adqfecha']);
-			// 		unset($_POST['adqprodtodosg']);
-			// 		unset($_POST['adqrequierevig']);
-			// 		unset($_POST['adqestadovigfut']);
-			// 		unset($_POST['codigoadqisicion']);
-			// 		unset($_POST['adqmodalidad2']);
-			// 		unset($_POST['adqfuente2']);
-			// 		$_POST['adqprodtodos']= array_values($_POST['adqprodtodos']); 
-			// 		$_POST['adqindice']= array_values($_POST['adqindice']); 
-			// 		$_POST['adqdescripcion']= array_values($_POST['adqdescripcion']); 
-			// 		$_POST['adqfecha2']= array_values($_POST['adqfecha2']); 
-			// 		$_POST['adqduracion1']= array_values($_POST['adqduracion1']); 
-			// 		$_POST['adqduracion2']= array_values($_POST['adqduracion2']); 
-			// 		$_POST['adqmodalidad']= array_values($_POST['adqmodalidad']);
-			// 		$_POST['adqfuente']= array_values($_POST['adqfuente']);
-			// 		$_POST['adqvlrestimado']= array_values($_POST['adqvlrestimado']);
-			// 		$_POST['adqvlrvig']= array_values($_POST['adqvlrvig']);
-			// 		$_POST['adqfecha']= array_values($_POST['adqfecha']);
-			// 		$_POST['adqprodtodosg']= array_values($_POST['adqprodtodosg']);
-			// 		$_POST['adqrequierevig']= array_values($_POST['adqrequierevig']);
-			// 		$_POST['adqestadovigfut']= array_values($_POST['adqestadovigfut']);
-			// 		$_POST['codigoadqisicion']= array_values($_POST['codigoadqisicion']);
-			// 		$_POST['adqmodalidad2']= array_values($_POST['adqmodalidad2']);
-			// 		$_POST['adqfuente2']= array_values($_POST['adqfuente2']);
-					
-			// 		if(is_uploaded_file($_FILES['archivotexto']['tmp_name']))
-			// 		{
-			// 			$archivo = $_FILES['archivotexto']['name'];
-			// 			$archivoF = "$archivo";
-			// 			if(move_uploaded_file($_FILES['archivotexto']['tmp_name'],$archivoF))
-			// 			{
-			// 				$subio=1;
-			// 			}
-			// 		}
-					
-			// 		if(isset($archivo)){
-
-			// 		$objPHPExcel = \PhpOffice\PhpSpreadsheet\IOFactory::load($archivo);
-			// 		foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
-			// 			$worksheetTitle     = $worksheet->getTitle();
-			// 			$highestRow         = $worksheet->getHighestRow();
-			// 			$highestColumn      = $worksheet->getHighestColumn();
-			// 			$highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
-			// 			$nrColumns = ord($highestColumn) - 64;
-						
-						
-			// 			for ($j = 3; $j <= $highestRow; ++ $j) {
-
-			// 				$cell = $worksheet->getCellByColumnAndRow(0, $j);
-			// 				$val1 = trim($cell->getValue());
-			// 				if($val1!='' && existeProducto($val1)){
-			// 				$cell = $worksheet->getCellByColumnAndRow(1, $j);
-			// 				$val2 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(2, $j);
-			// 				$val3 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(3, $j);
-			// 				$val4 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(4, $j);
-			// 				$val5 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(5, $j);
-			// 				$val6 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(6, $j);
-			// 				$val7 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(7, $j);
-			// 				$val8 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(8, $j);
-			// 				$val9 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(9, $j);
-			// 				$val10 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(10, $j);
-			// 				$val11 = trim($cell->getValue());
-							
-			// 				$cell = $worksheet->getCellByColumnAndRow(11, $j);
-			// 				$val12 = trim($cell->getValue());
-			// 				echo "<script>
-			// 							document.getElementById('banderin1').value=parseInt(document.getElementById('banderin1').value)+1;
-			// 						</script>";
-							
-			// 				if($val1=='' || $val2=='' || $val3=='' || $val4=='' || $val5=='' ||$val6=='' || $val7=='' || $val8=='' || $val9=='' || $val10=='' || $val11=='' || $val12==''){
-			// 					$_POST['clear']=1;
-			// 					echo "<script>
-			// 							document.form2.clear.value=1;
-			// 						</script>";
-			// 				}
-							
-			// 				$_POST['adqprodtodos'][]=$val1;
-			// 				$_POST['adqdescripcion'][]=$val2;
-			// 				$_POST['fecha']="";
-			// 				$_POST['fecha2']=$val3;
-			// 				$_POST['adqfecha2'][]=$val3;
-			// 				$_POST['duracion1']=$val4;
-			// 				$_POST['duracion2']=$val5;
-			// 				$_POST['descripcion']=$val2;
-			// 				$_POST['adqduracion1'][]=$val4;
-			// 				$_POST['adqduracion2'][]=$val5;
-			// 				$_POST['vlrestimadovl']=$val8;
-			// 				$_POST['adqvlrestimado'][]=$val8;
-			// 				$_POST['vlrestimadoactvl']=$val9;
-			// 				$_POST['adqvlrvig'][]=$val9;
-			// 				if($val6!=''){
-			// 					$arreglo=explode("-",$val6);
-			// 					$abrevi=$arreglo[0];
-			// 					$sql="Select valor_inicial from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND descripcion_dominio='$abrevi' order by valor_inicial asc LIMIT 0,1";
-			// 					$result=mysqli_query($linkbd,$sql);
-			// 					$row=mysqli_fetch_row($result);
-			// 					$num=mysqli_num_rows($result);
-			// 					if($num==1){
-									
-			// 						$_POST['modalidad']=$row[0];
-			// 						$_POST['adqmodalidad'][]=$row[0];
-			// 					}
-			// 				}
-
-			// 					$_POST['requierev']=strtoupper(substr($val10,0,1));
-							
-			// 				$arregloFuente=explode("-",$val7);
-			// 				$_POST['fuente']=$arregloFuente[0];
-			// 				if($val7!=''){
-			// 					$sql="SELECT * FROM (Select codigo,nombre from pptofutfuentefunc UNION Select * from pptofutfuenteinv) AS u WHERE u.codigo=$arregloFuente[0]";
-			// 					$result=mysqli_query($linkbd,$sql);
-			// 					$row=mysqli_fetch_row($result);
-			// 					$_POST['adqfuente'][]=$row[1];
-			// 				}
-			// 				$_POST['contacto1']=$val12;
-			// 				$_POST['cargo']="ALMACENISTA";
-			// 				if($val11!=''){
-			// 					$sql="SELECT * FROM dominios WHERE nombre_dominio =  'ESTADO_VIGENCIASF' AND descripcion_valor='".strtoupper($val11)."' ";
-			// 					$result=mysqli_query($linkbd,$sql);
-			// 					$row=mysqli_fetch_row($result);
-			// 					$_POST['estadorequierev']=$row[0];
-			// 				}
-			// 				}else{
-			// 					echo "<script>
-			// 							despliegamodalm('visible','2','Hay codigos que no existen');
-			// 							</script>";
-								
-			// 				}
-							
-			// 			}
-			// 		}
-			// 		echo "<script>
-			// 				document.form2.import.value=2;
-			// 			</script>";
-						
-			// 		}
-			// }
-		
+	
 				if($_POST['oculto']=='')
 				{
 					$_POST['dproductos']=array();

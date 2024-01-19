@@ -209,6 +209,7 @@
 	$resp = mysqli_query($linkbd,$sqlr);
     while ($row =mysqli_fetch_row($resp)) 
 	{
+		$fuentes=str_replace("-"," ",$row[9]);
         $comcodigo=str_replace("-"," ",$row[4]);
 		$clasificadores=str_replace("-"," ",$row[16]);
 		$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
@@ -232,7 +233,7 @@
         $quinto=$clasificadores;
         $segmul=strtoupper($row[5]);
         $termul=strtoupper($row2[0]);
-        $cuamul=strtoupper($row3[0]);
+        $cuamul=strtoupper($fuentes);
         $lineaspro = $pdf-> getNumLines($primul, 23);
         $lineasprog = $pdf->getNumLines($segmul, 51);
         $lineascc = $pdf->getNumLines($termul, 30);

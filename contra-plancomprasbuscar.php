@@ -1,4 +1,6 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");	
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
@@ -258,6 +260,7 @@
 						}
 						$con2=$con+ $_POST['numpos'];
 						$comcodigo=str_replace("-","</br>",$row[4]);
+						$fuentes=str_replace("-","</br>",$row[9]);
 						$clasificadores=str_replace("-","</br>",$row[16]);
 						$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
 						$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
@@ -280,7 +283,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 							<td style='text-align:center;'>".date('d-m-Y',strtotime($row[6]))."</td>
 							<td style='text-align:center;'>$duramostrar</td>
 							<td>$row2[0]</td>
-							<td>$row3[0]</td>
+							<td>$fuentes</td>
 							<td style='text-align:right;'>$".number_format($row[10],2)."</td>
 							<td style='text-align:right;'>$".number_format($row[11],2)."</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
