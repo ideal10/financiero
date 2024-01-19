@@ -63,6 +63,10 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+			function verUltimaPos(pos)
+			{
+				location.href="teso-visualizarIngresosBienesServicios.php?pos="+pos;
+			}
 		</script>
         <?php
 			if(isset($_GET['fini']) && isset($_GET['ffin'])){
@@ -245,7 +249,7 @@
 										echo"<input type='hidden' name='estadoE[]' value='PAGO'>";
 									}
 									echo"
-									<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+									<tr class='$iter' onDblClick=\"verUltimaPos($idcta)\" style='text-transform:uppercase; $estilo' >
 										<td style='width:10%;text-align:center;'>$row[0]</td>
 										<td style='width:17%;text-align:center;'>$row[1]</td>
 										<td style='width:10%;text-align:center;'>$row[2]</td>

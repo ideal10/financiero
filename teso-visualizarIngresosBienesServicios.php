@@ -186,7 +186,7 @@
 									echo "<tr>
 										<td class='saludo1'>Cuenta :</td>
 										<td>
-											<input type='text' name='cb' id='cb' value='".$_POST['cb']."' style='width:80%;'/>&nbsp;
+											<input type='text' name='cb' id='cb' value='".$_POST['cb']."' style='width:80%;' readonly/>&nbsp;
 										</td>
 										<td colspan='4'>
 												<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='".$_POST['nbanco']."'  readonly>
