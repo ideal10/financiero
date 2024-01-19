@@ -172,7 +172,7 @@
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
 					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT * FROM contraplancompras WHERE vigencia='$_POST[vigenciactual]' $crit1 $crit2 ORDER BY codplan DESC   $cond2";
+					$sqlr="SELECT * FROM contraplancompras WHERE vigencia='$_POST[vigenciactual]' $crit1 $crit2 ORDER BY CAST(codplan AS INT) DESC $cond2";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$con=1;
 					$numcontrol=$_POST['nummul']+1;
