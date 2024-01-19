@@ -121,9 +121,9 @@
 	$nombrePerson=$fila[1];
 	$cargoPerson=$fila[0];
 	if($_POST['tipo']=='1')
-		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[codigot]' ";
+		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='3' ";
 	else
-		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[solproyec]' ";
+		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='3' ";
 	$res=mysqli_query($linkbd,$sql);
 	$row=mysqli_fetch_row($res);
 	$arregloplanes=explode("-",$row[1]);
@@ -135,19 +135,22 @@
 	$margeny=$pdf->GetY();	
 	$pdf->SetY($margeny+9);
 	for($i=0;$i<count($arreglocodigos);$i++ ){
-		$sqlr="SELECT cpc.duracionest,cpc.modalidad,cpc.fechaestinicio FROM contraplancompras AS cpc WHERE cpc.codplan='".$arregloplanes[$i]."' ";
+		$sql = "SET lc_time_names = 'es_ES'";
+		mysqli_query($linkbd,$sql);
+		$sqlr="SELECT duracionest,modalidad,UPPER(MONTHNAME(fechaestinicio)), contacto_respon FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' ";
 		$resp = mysqli_query($linkbd,$sqlr);
 		while ($row =mysqli_fetch_row($resp)) 
 		{
 			$modalidad=$row[1];
 			$duracion=$row[0];
 			$fecha=$row[2];
+			$contacto = $row[3];
 		}
 		$sql="SELECT codsolicitante FROM contrasoladquisiciones WHERE codsolicitud='$_POST[codigot]' ";
 		$res=mysqli_query($linkbd,$sql);
 		$fila=mysqli_fetch_row($res);
 		$solicitante=$fila[0];
-		$sqlr2="SELECT UPPER(descripcion_valor) FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$modalidad'";
+		$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$modalidad'";
 		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 		$sqlr3="SELECT UPPER(CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)) FROM terceros WHERE cedulanit='$solicitante' ";
 		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
@@ -165,8 +168,8 @@
 		$pdf->MultiCell(67, $altura, utf8_encode($rowp[0]), 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');
 		$pdf->MultiCell(30, $altura, $dias.' DIAS', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 		$pdf->Cell(35,$altura,utf8_encode($row2[0]),1,0,'C',true,0,1,false,'T','C');
-		$pdf->MultiCell(30, $altura, obtenerMes($nuevafecha[1]), 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->MultiCell(58, $altura, utf8_encode("SECRETARIA DE PLANEACION E INFRAESTRUCTURA"), 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+		$pdf->MultiCell(30, $altura, $fecha, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+		$pdf->MultiCell(58, $altura, utf8_encode($contacto), 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 		$pdf->ln($altura);
 	}
 	$pdf->ln(7);
@@ -182,7 +185,7 @@
 	$pdf->Cell(40);
 	$pdf->Cell(190,6,''.utf8_encode("FUNCIONARIO AUTORIZANTE"),0,1,'C',false,0,0,false,'T','C');
 	$pdf->Cell(40);
-	$pdf->Cell(190,6,utf8_encode($cargoPerson),0,0,'C',false,0,0,false,'T','C');		
+	$pdf->Cell(190,6,$cargoPerson,0,0,'C',false,0,0,false,'T','C');		
 	function obtenerMes($mes){
 		switch($mes){
 			case "01":

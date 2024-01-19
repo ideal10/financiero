@@ -495,13 +495,13 @@
 						}else{
 							$_POST['fecha']=date("d/m/Y");
 						}
-						$_POST['codadquisicion']=$registro[7];
+						$_POST['codadquisicion']=$registro[0];
 						$_POST['solproyec']=$registro[0];
 						$_POST['tipo']=1;
 						if($_POST['solproyec']==0){
 							$_POST['tipo']=2;
 							$div = explode("-", $registro[7]);
-							$_POST['codadquisicion']= $div[0];
+							$_POST['codadquisicion']= $registro[0];
 							$_POST['codigos']= $registro[9];
 							$_POST['nadquisicion']=$registro[5];
 						}

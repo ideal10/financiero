@@ -173,7 +173,7 @@
 				if(div[1]!=""){
 					cod = div[1]+'-';
 				}
-				document.form2.codadquisicion.value = cod+document.form2.codadquisicion.value;
+				document.form2.codadquisicion.value = document.form2.codadquisicion.value;
 				document.form2.submit();
 			}
 			function guardar()
@@ -799,7 +799,8 @@
 							$sql="UPDATE contrasoladquisiciones SET codplan='$planes',objeto='$_POST[nomobjeto]',codproductos='$totprod',numproductos='$totnum',valunitariop='$totval' WHERE codsolicitud='$solicitud'";
 							mysqli_query($linkbd,$sql);
 						}else{						
-							$sql="INSERT INTO contrasolicitudpaa(codigo,codsolicitud,fecha,estado,vigencia,descripcion,observaciones,codigosaprob,codplan,fecha_certi,valtotalsol,valtotalcerti,valoresunit,cantidadunit,codigossol) VALUES ('$solicitud','0','$fechaf','CE','$vigusu','$_POST[nadquisicion]','$_POST[observacion]','$codigos','$planes','$fechaf','$vtotal','$totalcerti','$valores','$cantidad','$_POST[codigos]')";
+							$sql="INSERT INTO contrasolicitudpaa(codigo,codsolicitud,fecha,estado,vigencia,descripcion,observaciones,codigosaprob,codplan,fecha_certi,valtotalsol,valtotalcerti,valoresunit,cantidadunit,codigossol) VALUES ('$solicitud','$solicitud','$fechaf','CE','$vigusu','$_POST[nadquisicion]','$_POST[observacion]','$codigos','$planes','$fechaf','$vtotal','$totalcerti','$valores','$cantidad','$_POST[codigos]')";
+							echo $sql;
 							view($sql);
 						}
 					}else if(isset($rechazar)){

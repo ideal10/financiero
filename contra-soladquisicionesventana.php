@@ -18,6 +18,7 @@
         <script> 
 			function ponprefijo(cod,codigos,desc)
 			{ 
+				
 				parent.document.form2.codadquisicion.value =cod;
 				parent.document.form2.nadquisicion.value =desc;
 				parent.buscadquisicion(codigos);
