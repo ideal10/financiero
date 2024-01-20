@@ -107,8 +107,6 @@
                         
                         $_POST['codigos'][] = $rowDet[0];
                         $_POST['nombres'][] = $rowDet[1];
-                        $_POST['tipos'][] = $rowDet[2];
-                        $_POST['porcentajes'][] = $rowDet[3];
                         $_POST['valores'][] = $rowDet[4];
                         $_POST['ccs'][] = $rowDet[5];
                         $_POST['fuentes'][] = $rowDet[6];
@@ -120,8 +118,6 @@
                         
                         $_POST['codigos2'][] = $rowDet[0];
                         $_POST['nombres2'][] = $rowDet[1];
-                        $_POST['tipos2'][] = $rowDet[2];
-                        $_POST['porcentajes2'][] = $rowDet[3];
                         $_POST['valores2'][] = $rowDet[4];
                         $_POST['ccs2'][] = $rowDet[5];
                         $_POST['fuentes2'][] = $rowDet[6];
@@ -133,8 +129,6 @@
                         
                         $_POST['codigos3'][] = $rowDet[0];
                         $_POST['nombres3'][] = $rowDet[1];
-                        $_POST['tipos3'][] = $rowDet[2];
-                        $_POST['porcentajes3'][] = $rowDet[3];
                         $_POST['valores3'][] = $rowDet[4];
                         $_POST['ccs3'][] = $rowDet[5];
                         $_POST['fuentes3'][] = $rowDet[6];
@@ -270,8 +264,6 @@
 									<tr >
 										<th class="titulosnew02" style="width: 5%;">Código</th>
 										<th class="titulosnew02">Nombre</th>
-										<th class="titulosnew02" style="width: 10%;">Tipo</th>
-										<th class="titulosnew02" style="width: 10%;">Porcentaje</th>
 										<th class="titulosnew02" style="width: 15%;">Valor</th>
 										<th class="titulosnew02" style="width: 10%;">CC</th>
 										<th class="titulosnew02" style="width: 15%;">Fuente</th>
@@ -285,8 +277,6 @@
 										echo "
 											<input type='hidden' name='codigos[]' value='$_POST[codigos][]'>
 											<input type='hidden' name='nombres[]' value='$_POST[nombres][]'>
-											<input type='hidden' name='tipos[]' value='$_POST[tipos][]'>
-											<input type='hidden' name='porcentajes[]' value='$_POST[porcentajes][]'>
 											<input type='hidden' name='valores[]' value='$_POST[valores][]'>
 											<input type='hidden' name='ccs[]' value='$_POST[ccs][]'>
 											<input type='hidden' name='fuentes[]' value='$_POST[fuentes][]'>
@@ -298,8 +288,6 @@
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>".$_POST['codigos'][$x]."</td>
 												<td>".$_POST['nombres'][$x]."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['tipos'][$x]."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['porcentajes'][$x]."</td>
 												<td style='width: 15%;text-align:center;'>".number_format($_POST['valores'][$x],2,".",",")."</td>
 												<td style='width: 10%;text-align:center;''>".$_POST['ccs'][$x]."</td>
 												<td style='width: 15%;text-align:center;''>".$_POST['fuentes'][$x]."</td>
@@ -328,8 +316,6 @@
 									<tr >
 										<th class="titulosnew02" style="width: 5%;">Código</th>
 										<th class="titulosnew02">Nombre</th>
-										<th class="titulosnew02" style="width: 10%;">Tipo</th>
-										<th class="titulosnew02" style="width: 10%;">Porcentaje</th>
 										<th class="titulosnew02" style="width: 15%;">Valor</th>
 										<th class="titulosnew02" style="width: 10%;">CC</th>
 										<th class="titulosnew02" style="width: 15%;">Fuente</th>
@@ -343,8 +329,6 @@
 										echo "
 											<input type='hidden' name='codigos2[]' value='$_POST[codigos2][]'>
 											<input type='hidden' name='nombres2[]' value='$_POST[nombres2][]'>
-											<input type='hidden' name='tipos2[]' value='$_POST[tipos2][]'>
-											<input type='hidden' name='porcentajes2[]' value='$_POST[porcentajes2][]'>
 											<input type='hidden' name='valores2[]' value='$_POST[valores2][]'>
 											<input type='hidden' name='ccs2[]' value='$_POST[ccs2][]'>
 											<input type='hidden' name='fuentes2[]' value='$_POST[fuentes2][]'>
@@ -356,8 +340,6 @@
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>".$_POST['codigos2'][$x]."</td>
 												<td>".$_POST['nombres2'][$x]."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['tipos2'][$x]."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['porcentajes2'][$x]."</td>
 												<td style='width: 15%;text-align:center;'>".number_format($_POST['valores2'][$x],2,".",",")."</td>
 												<td style='width: 10%;text-align:center;''>".$_POST['ccs2'][$x]."</td>
 												<td style='width: 15%;text-align:center;''>".$_POST['fuentes2'][$x]."</td>
@@ -387,8 +369,6 @@
 									<tr >
 										<th class="titulosnew02" style="width: 5%;">Código</th>
 										<th class="titulosnew02">Nombre</th>
-										<th class="titulosnew02" style="width: 10%;">Tipo</th>
-										<th class="titulosnew02" style="width: 10%;">Porcentaje</th>
 										<th class="titulosnew02" style="width: 15%;">Valor</th>
 										<th class="titulosnew02" style="width: 10%;">CC</th>
 										<th class="titulosnew02" style="width: 15%;">Fuente</th>
@@ -402,8 +382,6 @@
 										echo "
 											<input type='hidden' name='codigos3[]' value='$_POST[codigos3][]'>
 											<input type='hidden' name='nombres3[]' value='$_POST[nombres3][]'>
-											<input type='hidden' name='tipos3[]' value='$_POST[tipos3][]'>
-											<input type='hidden' name='porcentajes3[]' value='$_POST[porcentajes3][]'>
 											<input type='hidden' name='valores3[]' value='$_POST[valores3][]'>
 											<input type='hidden' name='ccs3[]' value='$_POST[ccs3][]'>
 											<input type='hidden' name='fuentes3[]' value='$_POST[fuentes3][]'>
@@ -415,8 +393,6 @@
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>".$_POST['codigos3'][$x]."</td>
 												<td>".$_POST['nombres3'][$x]."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['tipos3'][$x]."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['porcentajes3'][$x]."</td>
 												<td style='width: 15%;text-align:center;'>".number_format($_POST['valores3'][$x],2,".",",")."</td>
 												<td style='width: 10%;text-align:center;''>".$_POST['ccs3'][$x]."</td>
 												<td style='width: 15%;text-align:center;''>".$_POST['fuentes3'][$x]."</td>
