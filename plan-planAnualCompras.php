@@ -79,6 +79,9 @@
                                 <td style="width: 11%;">
                                     <select name="" id="" style="width: 100%;">
                                         <option value="">Seleccionar modalidad</option>
+                                        <option v-for="modalidad in modalidades" v-bind:value="modalidad[0]">
+                                            {{ modalidad[0] }} - {{ modalidad[1] }}
+                                        </option>
                                     </select>
                                 </td>
                             </tr>
@@ -114,9 +117,9 @@
                                 <td>
                                     <select>
                                     <option value="">Seleccionar vigencias futuras</option>
-                                        <option value="">N/A</option>
-                                        <option value="">No solicitadas</option>
-                                        <option value="">Si solicitadas</option>
+                                        <option value="1">N/A</option>
+                                        <option value="2">No solicitadas</option>
+                                        <option value="3">Si solicitadas</option>
                                     </select>
                                 </td>
                             </tr>
@@ -230,7 +233,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="servicios_publicos/recaudoFactura/crear/serv-recaudoFactura.js"></script>
+		<script type="module" src="planeacion/planCompras/crear/plan-planAnualCompras.js"></script>
         
 	</body>
 </html>
