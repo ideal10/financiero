@@ -71,7 +71,17 @@
                 $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia']);
             }
 
-            $nombreFuente = buscafuenteccpet($row['fuente']);
+            /* $nombreFuente = buscafuenteccpet($row['fuente']); */
+
+            $sqlrFuentesF05 = "SELECT fuentef05 FROM ccpet_homologarfuentesf05 WHERE fuenteCuipo = '$row[fuente]'";
+            $resFuentesF05 = mysqli_query($linkbd, $sqlrFuentesF05);
+            $rowFuentesF05 = mysqli_fetch_assoc($resFuentesF05);
+
+            if($rowFuentesF05['fuentef05'] != ''){
+                $nombreFuente = $rowFuentesF05['fuentef05'];
+            }else{
+                $nombreFuente = 'Sin homologar';
+            }
 
             $det = array();
             array_push($det, $row['consvigencia']);
@@ -82,7 +92,7 @@
             array_push($det, $valorRp);
             array_push($det, $row['idcdp']);
             array_push($det, $row['contrato']);
-            array_push($det, str_replace($comas, "", $row['detalle'])); 
+            array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle']))); 
             array_push($det, str_replace($comas, "", buscatercero($row['tercero']))); 
             array_push($det, $row['tercero']); 
 
