@@ -258,8 +258,10 @@
         }
 		
         $termul=strtoupper($row[2]);
+		
         $lineasnombres = $pdf ->getNumLines($termul, 66);
-        $valorMaxs = max($lineasnombres);
+		$lineasnombress = $pdf ->getNumLines($row[7], 30);
+        $valorMaxs = max($lineasnombres, $lineasnombress);
         $alturas = $valorMaxs * 3;
 
         $pdf->cell(0.2);
