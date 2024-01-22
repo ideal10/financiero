@@ -83,12 +83,12 @@
 		$pdf->setLanguageArray($l);
 	}
 
+	
+	$pdf->AddPage();// add a page
+	$linkbd=conectar_v7();
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
     $res=mysqli_query($linkbd,$sqlr);
     $rowCargo=mysqli_fetch_row($res);
-
-	$pdf->AddPage();// add a page
-	$linkbd=conectar_v7();
 	$pdf->SetFont('times','B',12);
 	$pdf->SetY(47);
 	$pdf->MultiCell(280,5,"El $rowCargo[1]",'','C');
