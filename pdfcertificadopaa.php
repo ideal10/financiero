@@ -82,11 +82,16 @@
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
+
+	
 	$pdf->AddPage();// add a page
 	$linkbd=conectar_v7();
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+    $res=mysqli_query($linkbd,$sqlr);
+    $rowCargo=mysqli_fetch_row($res);
 	$pdf->SetFont('times','B',12);
 	$pdf->SetY(47);
-	$pdf->MultiCell(280,5,'EL PROFESIONAL UNIVERSITARIO CON FUNCIONES DE ALMACENISTA MUNICIPAL','','C');
+	$pdf->MultiCell(280,5,"El $rowCargo[1]",'','C');
 	$pdf->Cell(280,12,'HACE CONSTAR:',0,0,'C');
 	$pdf->SetY(64);
 	$pdf->SetFont('times','',11);
@@ -192,7 +197,7 @@
 	$pdf->Cell(40);
 	$pdf->Cell(190,6,''.utf8_encode("FUNCIONARIO AUTORIZANTE"),0,1,'C',false,0,0,false,'T','C');
 	$pdf->Cell(40);
-	$pdf->Cell(190,6,"PROFESIONAL UNIVERSITARIO CON FUNCIONES DE ALMACENISTA MUNICIPAL",0,0,'C',false,0,0,false,'T','C');		
+	$pdf->Cell(190,6,$rowCargo[1],0,0,'C',false,0,0,false,'T','C');		
 	function obtenerMes($mes){
 		switch($mes){
 			case "01":
