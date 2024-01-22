@@ -170,6 +170,7 @@ let app = new Vue({
         },
 
         cambiaCriteriosBusqueda: function(){
+            this.fuentesOpciones();
             this.detalles = [];
             this.arbolIngresos = [];
         },
