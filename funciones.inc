@@ -1544,7 +1544,7 @@
 			if ($r[16] == '1'){
 				$ntercero = $r[5];
 			}else {
-				$ntercero = "$r[3] $r[4] $r[1] $r[2]";
+				$ntercero = "$r[1] $r[2] $r[3] $r[4]";
 			}
 			$valor = $r[12];
 			$valor2 = $ntercero;
