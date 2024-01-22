@@ -82,11 +82,16 @@
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
+
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+    $res=mysqli_query($linkbd,$sqlr);
+    $rowCargo=mysqli_fetch_row($res);
+
 	$pdf->AddPage();// add a page
 	$linkbd=conectar_v7();
 	$pdf->SetFont('times','B',12);
 	$pdf->SetY(47);
-	$pdf->MultiCell(280,5,'EL PROFESIONAL UNIVERSITARIO CON FUNCIONES DE ALMACENISTA MUNICIPAL','','C');
+	$pdf->MultiCell(280,5,"El $rowCargo[1]",'','C');
 	$pdf->Cell(280,12,'HACE CONSTAR:',0,0,'C');
 	$pdf->SetY(64);
 	$pdf->SetFont('times','',11);
@@ -185,10 +190,6 @@
 	$pdf->RoundedRect(10, $y, 275,10, 1,'' );
 	$pdf->Cell(0, 5, "En constancia de lo anterior, se firma en el $razon, a los $txtDias ($numDias) dias del mes de ".obtenerMes(date("n"))." de $txtAnos ($numAno) ",0, 1, 'C', 0, '', 0, false, 'T', 'M');
 	
-	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
-    $res=mysqli_query($linkbd,$sqlr);
-    $rowCargo=mysqli_fetch_row($res);
-
 	$pdf->ln(30);
 	$v=$pdf->gety();
 	$pdf->setFont('times','B',10);
