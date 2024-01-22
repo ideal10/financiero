@@ -34,7 +34,7 @@
             array_push($fuentes, $rowFuentes);
         }
 
-        $sqlrRps = "SELECT fuente FROM ccpetrp_detalle WHERE vigencia = '$vigencia' GROUP BY fuente";
+        $sqlrRps = "SELECT fuente FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND fuente != '' GROUP BY fuente";
         $respRps = mysqli_query($linkbd, $sqlrRps);
         while($rowRps = mysqli_fetch_row($respRps)){
             array_push($fuentesUsadas, $rowRps[0]);
