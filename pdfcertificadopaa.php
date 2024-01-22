@@ -192,7 +192,7 @@
 	$pdf->Cell(40);
 	$pdf->Cell(190,6,''.utf8_encode("FUNCIONARIO AUTORIZANTE"),0,1,'C',false,0,0,false,'T','C');
 	$pdf->Cell(40);
-	$pdf->Cell(190,6,"TECNICO ADMINISTRATIVO DE ALMACEN",0,0,'C',false,0,0,false,'T','C');		
+	$pdf->Cell(190,6,"PROFESIONAL UNIVERSITARIO CON FUNCIONES DE ALMACENISTA MUNICIPAL",0,0,'C',false,0,0,false,'T','C');		
 	function obtenerMes($mes){
 		switch($mes){
 			case "01":
