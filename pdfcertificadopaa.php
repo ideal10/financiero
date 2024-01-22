@@ -185,6 +185,10 @@
 	$pdf->RoundedRect(10, $y, 275,10, 1,'' );
 	$pdf->Cell(0, 5, "En constancia de lo anterior, se firma en el $razon, a los $txtDias ($numDias) dias del mes de ".obtenerMes(date("n"))." de $txtAnos ($numAno) ",0, 1, 'C', 0, '', 0, false, 'T', 'M');
 	
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+    $res=mysqli_query($linkbd,$sqlr);
+    $rowCargo=mysqli_fetch_row($res);
+
 	$pdf->ln(30);
 	$v=$pdf->gety();
 	$pdf->setFont('times','B',10);
@@ -192,7 +196,7 @@
 	$pdf->Cell(40);
 	$pdf->Cell(190,6,''.utf8_encode("FUNCIONARIO AUTORIZANTE"),0,1,'C',false,0,0,false,'T','C');
 	$pdf->Cell(40);
-	$pdf->Cell(190,6,"PROFESIONAL UNIVERSITARIO CON FUNCIONES DE ALMACENISTA MUNICIPAL",0,0,'C',false,0,0,false,'T','C');		
+	$pdf->Cell(190,6,$rowCargo[1],0,0,'C',false,0,0,false,'T','C');		
 	function obtenerMes($mes){
 		switch($mes){
 			case "01":
