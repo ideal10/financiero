@@ -80,7 +80,7 @@
             if($rowFuentesF05['fuentef05'] != ''){
                 $nombreFuente = $rowFuentesF05['fuentef05'];
             }else{
-                $nombreFuente = 'Sin homologar';
+                $nombreFuente = buscafuenteccpet($row['fuente']);
             }
 
             $det = array();
