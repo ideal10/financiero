@@ -27,12 +27,15 @@
 			$this->SetY(10);
 			$this->SetX(62);
 			$this->Cell(226,15,'CERTIFICADO PLAN ANUAL DE ADQUISICIONES',1,0,'C'); 
-			$this->SetFont('helvetica','B',10);
+			$this->SetFont('helvetica','B',8);
 			$this->Line(240, 25, 240, 41);
-			$this->SetY(27);
+			$this->SetY(25);
+			$this->SetX(242);
+			$this->Cell(35,7,'CÓDIGO: '.$_POST['codadquisicion'],10,0,'L');
+			$this->SetY(30);
 			$this->SetX(242);
 			$this->Cell(35,7,'VIGENCIA : '.$_POST['vigencia'],10,0,'L');
-			$this->SetY(33);
+			$this->SetY(35);
 			$this->SetX(242);
 			$fechaComoEntero = strtotime($_POST['fecha']);    
 			$fecha = date("d/m/Y", $fechaComoEntero);
