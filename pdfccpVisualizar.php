@@ -232,7 +232,7 @@
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(41,10,"SOLICITANTE:",0,0,'L');
 	$pdf->SetFont('times','',10);
-	$pdf->Cell(35,10,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(100,10,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(17,5,"OBJETO:",0,0,'L');
 	$pdf->SetFont('times','',10);
