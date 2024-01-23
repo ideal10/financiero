@@ -380,7 +380,7 @@
         
         $saldoPorCuentaIng = saldoPorRubroIngreso($parametros);
 
-        $out['saldoPorCuentaIng'] = $saldoPorCuentaIng;
+        $out['saldoPorCuentaIng'] = round($saldoPorCuentaIng, 2);
     }
 
     header("Content-type: application/json");

@@ -131,7 +131,7 @@
         
         $saldoPorCuenta = saldoPorRubro($parametros);
 
-        $out['saldoPorCuenta'] = $saldoPorCuenta;
+        $out['saldoPorCuenta'] = round($saldoPorCuenta, 2);
     }
 
     if($action == 'cargarCuentas'){

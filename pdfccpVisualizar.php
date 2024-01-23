@@ -230,9 +230,13 @@
 	$pdf->MultiCell(280,6,'Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de '.$_POST['vigencia'].', existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->ln(4);
 	$pdf->SetFont('times','B',10);
-	$pdf->Cell(41,10,"SOLICITANTE:",0,0,'L');
+	$pdf->Cell(30,10,"SOLICITANTE:",0,0,'L');
 	$pdf->SetFont('times','',10);
+<<<<<<< Updated upstream
 	$pdf->Cell(100,10,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
+=======
+	$pdf->Cell(250,10,$_POST['solicita'],0,1,'L',false,0,0,false,'T','C');
+>>>>>>> Stashed changes
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(17,5,"OBJETO:",0,0,'L');
 	$pdf->SetFont('times','',10);
