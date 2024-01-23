@@ -232,11 +232,9 @@
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(30,10,"SOLICITANTE:",0,0,'L');
 	$pdf->SetFont('times','',10);
-<<<<<<< Updated upstream
-	$pdf->Cell(100,10,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
-=======
+	
 	$pdf->Cell(250,10,$_POST['solicita'],0,1,'L',false,0,0,false,'T','C');
->>>>>>> Stashed changes
+
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(17,5,"OBJETO:",0,0,'L');
 	$pdf->SetFont('times','',10);

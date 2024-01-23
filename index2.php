@@ -322,7 +322,7 @@
 								});
 							</script>";
 						}else{
-							echo"<script>document.form1.action='principal.php';document.form1.submit();</script>";
+							echo"<script>document.form1.action='principal';document.form1.submit();</script>";
 						}
 					}else if($_POST['user']=="" && $_POST['oculto']=="1"){
 						echo"

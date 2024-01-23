@@ -153,7 +153,7 @@
 	$pdf->cell(0.2);
 
 	$concepto = ucfirst(strtolower($_POST['concepto']));
-	$lineass = $pdf->getNumLines($concepto, 174);
+	$lineass = $pdf->getNumLines($concepto, 254);
 	$alturadt=(4*$lineass);
 	$pdf->MultiCell(23,$alturadt,'Concepto: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
 	$pdf->SetFont('helvetica','',8);
