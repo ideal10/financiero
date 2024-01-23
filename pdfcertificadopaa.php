@@ -122,7 +122,8 @@
 	{
 		$razon=utf8_encode(strtoupper($row[0]));
 	}
-	$numDias=intval(date("j"));
+	$fechaComoEntero = strtotime($_POST['fecha']);    
+	$numDias = date("d", $fechaComoEntero);
 	$numAno=intval(date("Y"));
 	$txtDias=convertir($numDias);	
 	$txtAnos=convertir($numAno);
