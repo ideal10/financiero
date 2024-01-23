@@ -25,6 +25,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+        <link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -255,7 +256,7 @@
 				<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
 				<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscaegresobanco.php'" class="mgbt"/>
 				<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("teso");?>"  class="mgbt">
-				<img src="imagenes/print.png" title="Buscar" style="width:29px;height:25px;" onClick="pdf()" class="mgbt"/>
+				<!-- <img src="imagenes/print.png" title="Buscar" style="width:29px;height:25px;" onClick="pdf()" class="mgbt"/> -->
 				<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt">
 			</td>
 			</tr>		  
@@ -379,10 +380,11 @@
 									<input type="text" name="vigencia"  value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" style="width:22%;" readonly> 
 								</td>
 								<td class="saludo1" style="width:3.0cm;">Fecha: </td>
-									<td style="width:12%"><input type="text" id="fc_1198971545" name="fecha" value="<?php echo $_POST['fecha']?>" title="DD/MM/YYYY" maxlength="10" onKeyDown="mascara(this,'/',patron,true)" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:80%">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" ></a></td>      
+									<td style="width:12%">
+                                        <input type="text" id="fc_1198971545" name="fecha" value="<?php echo $_POST['fecha']?>" title="DD/MM/YYYY" maxlength="10" onKeyDown="mascara(this,'/',patron,true)" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:80%" readonly>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" ></a></td>
 								<td class="saludo1" style="width:12%;">Forma de Pago:</td>
 								<td style="width:15%">
-									<select name="tipop"  onChange="validar()"  style="width:100%">
+									<select name="tipop"  onChange="validar()"  style="width:100%" disabled>
 										<option value="cheque" <?php if($_POST['tipop']=='cheque') echo "SELECTED"?>>Cheque</option>
 										<option value="transferencia" <?php if($_POST['tipop']=='transferencia') echo "SELECTED"?>>Transferencia</option>
 									</select> 

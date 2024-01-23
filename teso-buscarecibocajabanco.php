@@ -1,19 +1,22 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+        <link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
    	 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css"/>
@@ -42,7 +45,7 @@
        		}
 			function archivocsv()
 			{
-				document.form2.action= "archivos/<?php echo $_SESSION[usuario];?>-reporterecibos.csv";
+				document.form2.action= "archivos/<?php echo $_SESSION['usuario'];?>-reporterecibos.csv";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -59,7 +62,7 @@
 			if($scrtop=="") {$scrtop=0;}
 			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
 			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro'])){$_POST[nombre]=$_GET['filtro'];}
+			if(isset($_GET['filtro'])){$_POST['nombre']=$_GET['filtro'];}
 		?>
 	</head>
 	<body>
@@ -83,39 +86,39 @@
        </table>
         <?php
 		
-			if($_GET[numpag]!="")
+			if($_GET['numpag']!="")
 			{
-				$oculto=$_POST[oculto];
+				$oculto=$_POST['oculto'];
 				if($oculto!=2)
 				{
-					$_POST[numres]=$_GET[limreg];
-					$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-					$_POST[nummul]=$_GET[numpag]-1;
+					$_POST['numres']=$_GET['limreg'];
+					$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+					$_POST['nummul']=$_GET['numpag']-1;
 				}
 			}
 			else
 			{
-				if($_POST[nummul]=="")
+				if($_POST['nummul']=="")
 				{
-					$_POST[numres]=10;
-					$_POST[numpos]=0;
-					$_POST[nummul]=0;
+					$_POST['numres']=10;
+					$_POST['numpos']=0;
+					$_POST['nummul']=0;
 				}
 			}
 		?>
  		<form name="form2" method="post" action="teso-buscarecibocajabanco.php">
 		<?php  
-			if ($_POST[oculto]==""){$_POST[tabgroup1]=1;}
-			 switch($_POST[tabgroup1])
+			if ($_POST['oculto']==""){$_POST['tabgroup1']=1;}
+			 switch($_POST['tabgroup1'])
                 {
                     case 1:	$check1='checked';break;
                     case 2:	$check2='checked';break;
                     case 3:	$check3='checked';break;
                 }
 		?>
-    		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+    		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<table  class="inicio" align="center" >
     			<tr >
         			<td class="titulos" colspan="2">:. Buscar Recibos de Caja</td>
@@ -124,13 +127,13 @@
       			<tr>
          			<td style="width:3.5cm" class="saludo1"> N&uacute;mero Recibo: </td>
     				<td  >
-            			<input type="search" name="nombre" id="nombre"  value="<?php echo $_POST[nombre];?>" style="width:40%" >
+            			<input type="search" name="nombre" id="nombre"  value="<?php echo $_POST['nombre'];?>" style="width:40%" >
                         <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
            			</td>
      			</tr>                       
   			</table>    
             <input type="hidden" name="oculto" id="oculto"  value="1">
-          	<input type="hidden" name="var1" value=<?php echo $_POST[var1];?>>
+          	<input type="hidden" name="var1" value=<?php echo $_POST['var1'];?>>
 			<div class="tabsmeci"  style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<div class="tab">
                     <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
@@ -138,76 +141,76 @@
            	<div class="content" style="overflow-x:hidden;" id="divdet">
 			<?php
 					$oculto=$_POST['oculto'];
-                    if($_POST[oculto]==2)
+                    if($_POST['oculto']==2)
                     {
 						$sqlr="select * from tesoreciboscaja where id_recibos=$_POST[var1]";
-                        $resp = mysql_query($sqlr,$linkbd);
-                        $row=mysql_fetch_row($resp);
+                        $resp = mysqli_query($linkbd, $sqlr);
+                        $row=mysqli_fetch_row($resp);
                         //********Comprobante contable en 000000000000
                         $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd, $sqlr);
                         $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd, $sqlr);
                         $sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='16' and numerotipo=$row[0]";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd, $sqlr);
                         //********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
                         if($row[10]=='1')
                         {
                             $sqlr="update tesoliquidapredial set estado='N' where id_predial=$row[4]";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd, $sqlr);
                             $sqlr="select *from tesoliquidapredial where id_predial=$row[4] ";
-                            $respr = mysql_query($sqlr,$linkbd);
-                            $rowr=mysql_fetch_row($respr);
+                            $respr = mysqli_query($linkbd, $sqlr);
+                            $rowr=mysqli_fetch_row($respr);
                             $sqlr="select *from tesoliquidapredial_det where id_predial=$row[4] ";	   
-                            $resprd = mysql_query($sqlr,$linkbd);
-                            while($rowrd=mysql_fetch_row($resprd))
+                            $resprd = mysqli_query($linkbd, $sqlr);
+                            while($rowrd=mysqli_fetch_row($resprd))
                             {
                                 $sqlr="update tesoprediosavaluos set estado='S' where codigocatastral='$rowr[1]' and ord='$rowr[19]' and tot='$rowr[20]' and vigencia=$rowrd[1] ";
-                                mysql_query($sqlr,$linkbd);
+                                mysqli_query($linkbd, $sqlr);
                             }
                         }
                         if($row[10]=='2')
                         {
                             $sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
-                            mysql_query($sqlr,$linkbd);		 
+                            mysqli_query($linkbd, $sqlr);		 
                         }
                         if($row[10]=='3')
                         {
                             $sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd, $sqlr);
                         } 
                         //******** RECIBO DE CAJA ANULAR 'N'	 
                         $sqlr="update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd, $sqlr);
                         $sqlr="select * from pptorecibocajappto where idrecibo=$row[0]";
-                        $resp=mysql_query($sqlr,$linkbd);
-                        while($r=mysql_fetch_row($resp))
+                        $resp=mysqli_query($linkbd, $sqlr);
+                        while($r=mysqli_fetch_row($resp))
 						{
                         	$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-                        	mysql_query($sqlr,$linkbd);
+                        	mysqli_query($linkbd, $sqlr);
                     	}	
                    	 	$sqlr="delete from pptorecibocajappto where idrecibo=$row[0]";
-                    	$resp=mysql_query($sqlr,$linkbd); 
+                    	$resp=mysqli_query($linkbd, $sqlr); 
 					}
                 	$oculto=$_POST['oculto'];
                 	$crit1="";
-                	if ($_POST[nombre]!=""){
+                	if ($_POST['nombre']!=""){
                 		$crit1=" and TB1.id_recibos like '%$_POST[nombre]%' ";
                 	}
 					$sqlr="select * from tesoreciboscaja TB1 where TB1.estado<>'' $crit1 order by TB1.id_recibos DESC";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
-					$_POST[numtop]=$ntr;
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr = mysqli_num_rows($resp);
+					$_POST['numtop']=$ntr;
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
-					if ($_POST[numres]!="-1"){
+					if ($_POST['numres']!="-1"){
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 					}
 
 					$sqlr="select * from tesoreciboscaja TB1 where TB1.estado<>'' $crit1 order by TB1.id_recibos DESC $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
-					$numcontrol=$_POST[nummul]+1;
-					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+					$resp = mysqli_query($linkbd, $sqlr);
+					$numcontrol=$_POST['nummul']+1;
+					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -217,7 +220,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -234,12 +237,12 @@
 							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-									<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 								</select>
 							</td>
 						</tr>
@@ -262,16 +265,16 @@
 					$iter2='saludo2';
 					$filas=1;
 					$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
-					$namearch="archivos/".$_SESSION[usuario]."-reporterecibos.csv";
+					$namearch="archivos/".$_SESSION['usuario']."-reporterecibos.csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
 					fputs($Descriptor1,"RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
-					while ($row =mysql_fetch_row($resp))
+					while ($row =mysqli_fetch_row($resp))
 					{
 						if($row[10]==1){$sqlrt="select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";}
 						if($row[10]==2){$sqlrt="select tercero from tesoindustria where $row[4]=tesoindustria.id_industria";}
 						if($row[10]==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";}
-						$rest=mysql_query($sqlrt,$linkbd);
-						$rowt=mysql_fetch_row($rest);	 	
+						$rest=mysqli_query($linkbd, $sqlrt);
+						$rowt=mysqli_fetch_row($rest);	 	
 						$ntercero=buscatercero($rowt[0]);
 						fputs($Descriptor1,"$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];".$tipos[$row[10]-1].";$row[9]\r\n");
 						if($gidcta!="")
@@ -338,62 +341,62 @@
 					<div class="content" style="overflow-x:hidden;" id="divdet">
 					<?php
 					$oculto=$_POST['oculto'];
-                    if($_POST[oculto]==2)
+                    if($_POST['oculto']==2)
                     {
 						$sqlr="select * from tesoreciboscaja,tesoreciboscaja_banco where tesoreciboscaja.id_recibos=$_POST[var1] AND tesoreciboscaja.id_recibos=tesoreciboscaja_banco.id_recibos";
-                        $resp = mysql_query($sqlr,$linkbd);
-                        $row=mysql_fetch_row($resp);
+                        $resp = mysqli_query($linkbd, $sqlr);
+                        $row=mysqli_fetch_row($resp);
                         //********Comprobante contable en 000000000000
                         if($row[10]=='1')
                         {
 
                             $sqlr="select *from tesoliquidapredial where id_predial=$row[4] ";
-                            $respr = mysql_query($sqlr,$linkbd);
-                            $rowr=mysql_fetch_row($respr);
+                            $respr = mysqli_query($linkbd, $sqlr);
+                            $rowr=mysqli_fetch_row($respr);
                
                         }
                         if($row[10]=='2')
                         {
                             $sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
-                            mysql_query($sqlr,$linkbd);		 
+                            mysqli_query($linkbd, $sqlr);		 
                         }
                         if($row[10]=='3')
                         {
                             $sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd, $sqlr);
                         } 
                         //******** RECIBO DE CAJA ANULAR 'N'	 
                         $sqlr="update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd, $sqlr);
                         $sqlr="select * from pptorecibocajappto where idrecibo=$row[0]";
-                        $resp=mysql_query($sqlr,$linkbd);
-                        while($r=mysql_fetch_row($resp))
+                        $resp=mysqli_query($linkbd, $sqlr);
+                        while($r=mysqli_fetch_row($resp))
 						{
                         	$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-                        	mysql_query($sqlr,$linkbd);
+                        	mysqli_query($linkbd, $sqlr);
                     	}	
                    	 	$sqlr="delete from pptorecibocajappto where idrecibo=$row[0]";
-                    	$resp=mysql_query($sqlr,$linkbd); 
+                    	$resp=mysqli_query($linkbd, $sqlr); 
 					}
                 	$oculto=$_POST['oculto'];
                 	$crit1="";
-                	if ($_POST[nombre]!=""){
+                	if ($_POST['nombre']!=""){
                 		$crit1=" and TB1.id_recibos like '%$_POST[nombre]%' ";
                 	}
 					$sqlr="select * from tesoreciboscaja TB1,tesoreciboscaja_banco TB2 where TB1.estado<>'' AND TB1.id_recibos=TB2.id_recibos $crit1 order by TB1.id_recibos DESC";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
-					$_POST[numtop]=$ntr;
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr = mysqli_num_rows($resp);
+					$_POST['numtop']=$ntr;
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
-					if ($_POST[numres]!="-1"){
+					if ($_POST['numres']!="-1"){
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 					}
 
 					$sqlr="select * from tesoreciboscaja TB1,tesoreciboscaja_banco TB2 where TB1.estado<>'' AND TB1.id_recibos=TB2.id_recibos $crit1 order by TB1.id_recibos DESC $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
-					$numcontrol=$_POST[nummul]+1;
-					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+					$resp = mysqli_query($linkbd, $sqlr);
+					$numcontrol=$_POST['nummul']+1;
+					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -403,7 +406,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -420,12 +423,12 @@
 							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-									<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 								</select>
 							</td>
 						</tr>
@@ -448,16 +451,16 @@
 					$iter2='saludo2';
 					$filas=1;
 					$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
-					$namearch="archivos/".$_SESSION[usuario]."-reporterecibos.csv";
+					$namearch="archivos/".$_SESSION['usuario']."-reporterecibos.csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
 					fputs($Descriptor1,"RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
-					while ($row =mysql_fetch_row($resp))
+					while ($row =mysqli_fetch_row($resp))
 					{
 						if($row[10]==1){$sqlrt="select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";}
 						if($row[10]==2){$sqlrt="select tercero from tesoindustria where $row[4]=tesoindustria.id_industria";}
 						if($row[10]==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";}
-						$rest=mysql_query($sqlrt,$linkbd);
-						$rowt=mysql_fetch_row($rest);	 	
+						$rest=mysqli_query($linkbd, $sqlrt);
+						$rowt=mysqli_fetch_row($rest);	 	
 						$ntercero=buscatercero($rowt[0]);
 						fputs($Descriptor1,"$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];".$tipos[$row[10]-1].";$row[9]\r\n");
 						if($gidcta!="")
