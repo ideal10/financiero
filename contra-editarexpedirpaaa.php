@@ -427,7 +427,6 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" class="mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
-					<a href="#" onClick="pdf2()" class="mgbt"> <img src="imagenes/print111.png"  alt="Buscar2" title="Imprimir_v2"/></a>
 					<a href="contra-expedirpaabuscar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
@@ -542,6 +541,7 @@
             <table class="inicio">
 				<tr>
 					<td class="titulos" style="width:100%;">.: Tipo
+						<input type="hidden" name="codigosol" id="codigosol" value="<?php echo $_POST['codigosol'];?>"> 
 						<select name="tipo" id="tipo" onKeyUp="return tabular(event,this)" onChange="cargarproyecto()" style="width:20%;" >
 							<option value='1' <?php if($_POST['tipo']==1){ echo 'SELECTED'; }?>>Orden de Compra</option>
 							<option value='2' <?php if($_POST['tipo']==2){ echo 'SELECTED'; }?>>Manual</option>
