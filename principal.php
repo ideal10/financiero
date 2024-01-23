@@ -383,7 +383,7 @@
 							<td>
 								<div class="cmarquesina" >
 									<img src="imagenes\tareas.png">
-									<a href="plan-actareasbusca.php" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: TAREAS IDEAL 10::: </a>
+									<a href="plan-actareasbusca" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: TAREAS IDEAL 10::: </a>
 									<label class="etiq1">(<script>document.write(contarmen);</script>)</label><br>
 									<marquee  id="cmarquesina"  direction="up" scrollamount="2" scrolldelay="100" height="60">
 										<script>
@@ -398,7 +398,7 @@
 							<td>
 								<div class="cmarquesina">
 									<img src="imagenes\agenda.png">
-									<a href="plan-agenda.php?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
+									<a href="plan-agenda?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
 									<label class="etiq1">(<script>document.write(acontarmen);</script>)</label>
 									<marquee  id="cmarquesina2"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
 										<script>

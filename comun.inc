@@ -82,37 +82,37 @@ function view($sql,$return=''){
 function paginasnuevas($modulo){
 	switch ($modulo){
 		case "cont":	
-			$pagina = "window.open('cont-principal.php');";
+			$pagina = "window.open('cont-principal');";
 			break;
 		case "meci":	
-			$pagina = "window.open('meci-principal.php');";
+			$pagina = "window.open('meci-principal');";
 			break;
 		case "teso":	
-			$pagina = "window.open('teso-principal.php');";
+			$pagina = "window.open('teso-principal');";
 			break;
 		case "hum":		
-			$pagina = "window.open('hum-principal.php');";
+			$pagina = "window.open('hum-principal');";
 			break;
 		case "plan":	
-			$pagina = "window.open('plan-principal.php');";
+			$pagina = "window.open('plan-principal');";
 			break;
 		case "inve":	
-			$pagina = "window.open('inve-principal.php');";
+			$pagina = "window.open('inve-principal');";
 			break;
 		case "adm":		
-			$pagina = "window.open('adm-principal.php');";
+			$pagina = "window.open('adm-principal');";
 			break;
 		case "presu":	
-			$pagina = "window.open('presu-principal.php');";
+			$pagina = "window.open('presu-principal');";
 			break;
 		case "contra":	
-			$pagina = "window.open('contra-principal.php');";
+			$pagina = "window.open('contra-principal');";
 			break;
 		case "serv":	
-			$pagina = "window.open('serv-principal.php');";
+			$pagina = "window.open('serv-principal');";
 			break;
 		case "ccpet":	
-			$pagina = "window.open('ccp-principal.php');";
+			$pagina = "window.open('ccp-principal');";
 			break;
 	}
 	return $pagina;
