@@ -463,12 +463,13 @@
                         }	
                         if($_POST['oculgen']=="2")
                         {
-							$fechaComoEntero = strtotime($_POST['fecha']);
-							$fechaf = date("Y-m-d", $fechaComoEntero); 
-							
-							$fechaComoEntero2 = strtotime($_POST['fecha2']);
-							$fechaf1 = date("Y-m-d", $fechaComoEntero2);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+							$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+							echo $fechaf;
 
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
+							$fechaf1="$fecha[3]-$fecha[2]-$fecha[1]";
+							
                             $linkbd=conectar_v7();
 
                             $codigosunsps =implode("-", $_POST['dproductos']);
