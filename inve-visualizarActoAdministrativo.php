@@ -12,7 +12,7 @@
 <!DOCTYPE >
 <html lang=es>
 	<head>
-    <meta charset="utf-8"/>
+        <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Almacen</title>
@@ -29,15 +29,14 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
             function pdf(){
-				document.form2.action = "inve-pdfActoAdministrativo";
+				document.form2.action = "inve-ActoAdministrativopdf";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
 				document.form2.target = "";
 			}
         </script>
-	
-	</head>
+    </head>
 	<body>
 		<header>
 			<table>
