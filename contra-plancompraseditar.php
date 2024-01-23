@@ -465,7 +465,6 @@
                         {
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-							echo $fechaf;
 
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf1="$fecha[3]-$fecha[2]-$fecha[1]";

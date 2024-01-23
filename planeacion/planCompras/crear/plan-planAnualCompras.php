@@ -34,21 +34,21 @@
             array_push($modalidades, $rowModalidad);
         }
 
-        $sqlProducto = "SELECT codigo, nombre FROM productospaa WHERE estado = 'S'";
+        $sqlProducto = "SELECT codigo, nombre FROM productospaa WHERE tipo = '5' AND estado = 'S' ORDER BY codigo ASC";
         $resProducto = mysqli_query($linkbd, $sqlProducto);
         while ($rowProducto = mysqli_fetch_row($resProducto)) {
             
             array_push($productos, $rowProducto);
         }
 
-        $sqlBienesTransportables = "SELECT grupo, nombre FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7";
+        $sqlBienesTransportables = "SELECT grupo, titulo FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 ORDER BY grupo ASC";
         $resBienesTransportables = mysqli_query($linkbd, $sqlBienesTransportables);
         while ($rowBienesTransportables = mysqli_fetch_row($resBienesTransportables)) {
             
             array_push($clasificadoresB, $rowBienesTransportables);
         }
 
-        $sqlServicios = "SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetservicios ) AND LENGTH(grupo) = 7";
+        $sqlServicios = "SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetservicios ) AND LENGTH(grupo) = 5";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
         while ($rowServicios = mysqli_fetch_row($resServicios)) {
             
@@ -67,6 +67,76 @@
         $out['clasificadoresB'] = $clasificadoresB;
         $out['clasificadoresS'] = $clasificadoresS;
         $out['fuentes'] = $fuentes;
+    }
+
+    if ($action == "filtroProductos") {
+
+        $productos = [];
+        $producto = "";
+        $producto = $_GET['producto'];
+
+        $sqlProducto = "SELECT codigo, nombre FROM productospaa WHERE tipo = '5' AND estado = 'S' AND (codigo LIKE '%$producto%' OR nombre LIKE '%$producto%') ORDER BY codigo ASC";
+        $resProducto = mysqli_query($linkbd, $sqlProducto);
+        while ($rowProducto = mysqli_fetch_row($resProducto)) {
+            
+            array_push($productos, $rowProducto);
+        }
+
+        $out['productos'] = $productos;
+    }
+
+    if ($action == "buscaProducto") {
+
+        $producto = "";
+        $producto = $_GET['producto'];
+
+        $sqlProducto = "SELECT codigo, nombre FROM productospaa WHERE tipo = '5' AND estado = 'S' AND codigo = '$producto'";
+        $resProducto = mysqli_query($linkbd, $sqlProducto);
+        $cantResult = mysqli_num_rows($resProducto);
+
+        if ($cantResult > 0) {
+            $rowProducto = mysqli_fetch_row($resProducto);
+
+            $out['productName'] = $rowProducto[1];
+        }
+        else {
+            $out["error"] = true;
+        }
+    }
+
+    if ($action == "buscaCpcBienes") {
+
+        $cpc = "";
+        $cpc = $_GET['cpc'];
+
+        $sqlBienesTransportables = "SELECT grupo, titulo FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND grupo = '$cpc' AND LENGTH(grupo) = 7";
+        $resBienesTransportables = mysqli_query($linkbd, $sqlBienesTransportables);
+        $cantResult = mysqli_num_rows($resBienesTransportables);
+
+        if ($cantResult > 0) {
+            $rowBienesTransportables = mysqli_fetch_row($resBienesTransportables);
+            $out['cpcBienName'] = $rowBienesTransportables[1];
+        }
+        else {
+            $out['error'] = true;
+        }
+    }
+
+    if ($action == "buscaCpcServicios") {
+        $cpc = "";
+        $cpc = $_GET['cpc'];
+
+        $sqlServicios = "SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetservicios ) AND grupo = '$cpc'";
+        $resServicios = mysqli_query($linkbd, $sqlServicios);
+        $cantResult = mysqli_num_rows($resServicios);
+
+        if ($cantResult > 0) {
+            $rowServicios = mysqli_fetch_row($resServicios);
+            $out['cpcServicioName'] = $rowServicios[1];
+        }
+        else {
+            $out['error'] = true;
+        }
     }
 
     header("Content-type: application/json");
