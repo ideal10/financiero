@@ -30,6 +30,11 @@ var app = new Vue({
         searchServicios: '',
         cpcServicio: '',
         cpcServicioName: '',
+        groupProducts: [],
+        showFuentes: false,
+        fuente: '',
+        fuenteName: '',
+        searchFuente: '',
     },
 
     mounted: function(){
@@ -175,6 +180,8 @@ var app = new Vue({
             this.cpcBien = cpc[0];
             this.cpcBienName = cpc[1];
             this.showCpcBienes = false;
+            this.searchCodBienes = "";
+            this.clasificadoresBienes = this.clasificadoresBienesCopy;
         },
 
         despliegaModalServicios: function() {
@@ -196,6 +203,8 @@ var app = new Vue({
             this.cpcServicio = cpc[0];
             this.cpcServicioName = cpc[1];
             this.showCpcServicios = false;
+            this.searchCodServicios = "";
+            this.clasificadoresServicios = this.clasificadoresServiciosCopy;
         },
 
         searchCodServicios: function() {
@@ -217,5 +226,60 @@ var app = new Vue({
                 }
             });
         },
+
+        agregarProductos: function() {
+
+            if (this.product != "" && this.productName != "" && ((this.cpcBien != "" && this.cpcBienName != "") || (this.showServicios != "" && this.cpcServicioName != ""))) {
+
+                var temporal = [];
+
+                temporal.push(this.product);
+                temporal.push(this.productName);
+
+                if (this.cpcBien != "") {
+                    temporal.push(this.cpcBien);
+                    temporal.push(this.cpcBienName);
+                }
+                else if (this.cpcServicio != "") {
+                    temporal.push(this.cpcServicio);
+                    temporal.push(this.cpcServicioName);
+                }
+
+                this.groupProducts.push(temporal);
+
+                this.product = this.productName = this.cpcBien = this.cpcBienName = this.showServicios = this.cpcServicioName = "";
+            }
+        },
+
+        eliminarProducto: function(products) {
+
+            var i = this.groupProducts.indexOf( products );
+            
+            if ( i !== -1 ) {
+                this.groupProducts.splice( i, 1 );
+            }   
+        },
+
+        despliegaFuentes: function() {
+            this.showFuentes = true;
+        },
+
+        selecFuente: function(fuente) {
+
+            this.fuente = fuente[0];
+            this.fuenteName = fuente[1];
+            this.showFuentes = false;
+            this.fuentes = this.fuentesCopy;
+        },
+
+        filtraFuentes: async function() {
+            const data = this.fuentesCopy;
+            var text = this.searchFuente;
+            var resultado = [];
+
+            resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+
+            this.fuentes = resultado;
+        }
     },
 });

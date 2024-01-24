@@ -181,22 +181,30 @@
                                 </div>
 
                                 <td>
-                                    <input type="button" class="btn btn-primary" value="Agregar producto">
+                                    <input type="button" class="btn btn-primary" @click="agregarProductos" value="Agregar producto">
                                 </td>
                             </tr>
                         </table>
 
                         <div class='subpantalla' style='height:20vh; width:100%; margin-top:0px;  overflow-x:hidden'>
-                            <table class=''>        
-                                <thead>
+                            <table class='inicio'>        
+                                <tbody>
                                     <tr>
-                                        <th class="titulosnew00" style="width: 20%;">Código</th>
+                                        <th class="titulosnew00" style="width: 20%;">Código Producto</th>
                                         <th class="titulosnew00">Nombre</th>
-                                        <th class="titulosnew00" style="width: 10%;">Tipo</th>
-                                        <th class="titulosnew00" style="width: 20%;">Clasificador</th>
+                                        <th class="titulosnew00" style="width: 20%;">CPC</th>
+                                        <th class="titulosnew00" style="width: 20%;">CPC Nombre</th>
                                         <th class="titulosnew00" style="width: 10%;">Eliminar</th>
                                     </tr>
-                                </thead>
+
+                                    <tr v-for="(products,index) in groupProducts" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')">
+                                        <td style="text-align: center;">{{ products[0] }}</td>
+                                        <td>{{ products[1] }}</td>
+                                        <td style="text-align: center;">{{ products[2] }}</td>
+                                        <td>{{ products[3] }}</td>
+                                        <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="eliminarProducto(products)"></td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
 
@@ -208,10 +216,10 @@
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Fuente:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" class="colordobleclik" autocomplete="off">
+                                    <input type="text" v-model="fuente" @dblclick="despliegaFuentes" class="colordobleclik" autocomplete="off">
                                 </td>
                                 <td colspan="2">
-                                    <input type="text" style="width: 99%;" readonly>
+                                    <textarea v-model="fuenteName" style="width: 99%;" readonly></textarea>
                                 </td>
 
                                 <td>
@@ -345,6 +353,43 @@
 												<tr v-for="(servicios,index) in clasificadoresServicios" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="selecCpcServicio(servicios)">
 													<td style="width:20%; text-align:center;"> {{ servicios[0] }} </td>
 													<td style="text-align:left;"> {{ servicios[1] }} </td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div> 
+
+                    <div v-show="showFuentes">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Fuentes CCPET</td>
+												<td class="cerrar" style="width:7%" @click="showFuentes = false">Cerrar</td>
+											</tr>
+                                            <tr>
+                                                <td>
+                                                    <input type="text" v-model="searchFuente" v-on:keyup="filtraFuentes" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                                </td>
+                                            </tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width: 20%;">Código</th>
+													<th class="titulosnew00">Nombre</th>
+                                                    <th style="width: 1%;"></th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(fuente,index) in fuentes" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="selecFuente(fuente)">
+													<td style="width:20%; text-align:center;"> {{ fuente[0] }} </td>
+													<td style="text-align:left;"> {{ fuente[1] }} </td>
 												</tr>
 											</tbody>
 										</table>
