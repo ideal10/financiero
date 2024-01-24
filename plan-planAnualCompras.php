@@ -49,7 +49,7 @@
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" @click="" title="Guardar"  class="mgbt">
+								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
@@ -77,16 +77,16 @@
 
                                 <td class="textonew01" style="width:10%;">.: Duración contrato  (días / meses):</td>
                                 <td style="width: 11%;">
-                                    <input type="number" style="text-align:center; width: 45%;">
-                                    <input type="number" style="text-align:center; width: 45%;">
+                                    <input type="number" v-model="dias" style="text-align:center; width: 45%;">
+                                    <input type="number" v-model="meses" style="text-align:center; width: 45%;">
                                 </td>
 
                                 <td class="textonew01" style="width:10%;">.: Modalidad selección:</td>
                                 <td style="width: 11%;">
-                                    <select name="" id="" style="width: 100%;">
+                                    <select v-model="modalidad" style="width: 100%;">
                                         <option value="">Seleccionar modalidad</option>
-                                        <option v-for="modalidad in modalidades" v-bind:value="modalidad[0]">
-                                            {{ modalidad[0] }} - {{ modalidad[1] }}
+                                        <option v-for="moda in modalidades" v-bind:value="moda[0]">
+                                            {{ moda[0] }} - {{ moda[1] }}
                                         </option>
                                     </select>
                                 </td>
@@ -95,34 +95,36 @@
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Descripción:</td>
                                 <td colspan="7">
-                                    <textarea style="width: 100%;"></textarea>
+                                    <textarea v-model="descripcion" style="width: 100%;"></textarea>
                                 </td>
                             </tr>
 
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Valor estimado:</td>
-                                <td style="width: 11%;">
-                                    <input type="text">
+                                <td style="width: 11%; text-align:center;">
+                                    <input type="number" v-model="valorEstimado" style="width: 99%; text-align:center;">
+                                    {{ formatonumero(valorEstimado) }}
                                 </td>
 
-                                <td class="textonew01" style="width:10%;">.: Valor estimado vigencia actual:</td>
-                                <td style="width: 11%;">
-                                    <input type="text">
+                                <td class="textonew01" style="width:10%;">.: Valor estimado <br> vigencia actual:</td>
+                                <td style="width: 11%; text-align:center;">
+                                    <input type="number" v-model="valorEstimadoVigActual" style="width: 99%; text-align:center;">
+                                    {{ formatonumero(valorEstimadoVigActual) }}
                                 </td>
 
-                                <td class="textonew01" style="width:10%;">.: Vigencias futuras:</td>
+                                <td class="textonew01" style="width:10%;">.: Requiere vigencias futuras:</td>
                                 <td style="width: 11%;">
-                                    <select>
+                                    <select v-model="requiereVigFuturas">
                                         <option value="">Seleccionar vigencia</option>
                                         <option value="">Si</option>
                                         <option value="">No</option>
                                     </select>
                                 </td>
 
-                                <td class="textonew01" style="width:10%;">.: Vigencias futuras:</td>
+                                <td class="textonew01" style="width:10%;">.: Estado vigencias futuras:</td>
                                 <td>
-                                    <select>
-                                    <option value="">Seleccionar vigencias futuras</option>
+                                    <select v-model="estadoVigFuturas">
+                                        <option value="">Seleccionar vigencias futuras</option>
                                         <option value="1">N/A</option>
                                         <option value="2">No solicitadas</option>
                                         <option value="3">Si solicitadas</option>
@@ -133,12 +135,12 @@
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Contacto responsable:</td>
                                 <td colspan="3">
-                                    <input type="text" style="width: 95%;">
+                                    <input type="text" v-model="contactoResposable" style="width: 95%;">
                                 </td>
 
                                 <td class="textonew01" style="width:10%;">.: Cargo responsable:</td>
                                 <td colspan="3">
-                                    <input type="text" style="width: 95%;">
+                                    <input type="text" v-model="cargoResponsable" style="width: 95%;">
                                 </td>
                             </tr>
                         </table>
@@ -216,14 +218,14 @@
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Fuente:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" v-model="fuente" @dblclick="despliegaFuentes" class="colordobleclik" autocomplete="off">
+                                    <input type="text" v-model="fuente" @dblclick="despliegaFuentes" v-on:keyup.enter="searchCodFuente" v-on:change="searchCodFuente" class="colordobleclik" autocomplete="off">
                                 </td>
                                 <td colspan="2">
                                     <textarea v-model="fuenteName" style="width: 99%;" readonly></textarea>
                                 </td>
 
                                 <td>
-                                    <input type="button" class="btn btn-primary" value="Agregar fuente">
+                                    <input type="button" class="btn btn-primary" @click="agregarFuente" value="Agregar fuente">
                                 </td>
                             </tr>
                         </table>
@@ -235,6 +237,12 @@
                                         <th class="titulosnew00" style="width: 20%;">Código fuente</th>
                                         <th class="titulosnew00">Nombre</th>
                                         <th class="titulosnew00" style="width: 10%;">Eliminar</th>
+                                    </tr>
+
+                                    <tr v-for="(fuente,index) in groupFuentes" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')">
+                                        <td style="text-align: center;">{{ fuente[0] }}</td>
+                                        <td>{{ fuente[1] }}</td>
+                                        <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="eliminarFuente(fuente)"></td>
                                     </tr>
                                 </thead>
                             </table>

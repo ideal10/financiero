@@ -2,7 +2,6 @@
 
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
-    require '../../../funcionesSP.inc.php';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
     session_start();
@@ -137,6 +136,63 @@
         else {
             $out['error'] = true;
         }
+    }
+    
+    if ($action == "buscaFuente") {
+
+        $codFuente = "";
+        $codFuente = $_GET['cod'];
+
+        $sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND codigo_fuente";
+        $resFuente = mysqli_query($linkbd, $sqlFuente);
+        $cantResult = mysqli_num_rows($resFuente);
+
+        if ($cantResult > 0) {
+
+            $rowFuente = mysqli_fetch_row($resFuente);
+            $out['fuenteName'] = $rowFuente[1];
+        }
+        else {
+            $out['error'] = true;
+        }
+    }
+
+    if ($action == "guardar") {
+        
+        $modalidad = $descripcion = $requiereVigFuturas = $estadoVigFuturas = $contactoResposable = $cargoResponsable = $fechaRegistro = $fechaEstimada = $productos = $fuentes = $clasificadores = "";
+        $valorEstimado = $valorEstimadoVigActual = 0;
+        $groupProducts = [];
+        $groupFuentes = [];
+
+        $modalidad = $_POST['modalidad'];
+        $descripcion = $_POST['descripcion'];
+        $valorEstimado = $_POST['valorEstimado'];
+        $valorEstimadoVigActual = $_POST['valorEstimadoVigActual'];
+        $requiereVigFuturas = $_POST['requiereVigFuturas'];
+        $estadoVigFuturas = $_POST['estadoVigFuturas'];
+        $contactoResposable = $_POST['contactoResposable'];
+        $cargoResponsable = $_POST['cargoResponsable'];
+        $fechaComoEntero = strtotime($_POST['fechaRegistro']);
+        $fechaRegistro = date("Y-m-d", $fechaComoEntero);
+        $fechaComoEntero2 = strtotime($_POST['fechaEstimada']);
+        $fechaEstimada = date("Y-m-d", $fechaComoEntero);
+        $groupProducts = $_POST['groupProducts'];
+        $groupFuentes = $_POST['groupFuentes'];
+
+        foreach ($groupProducts as $i => $product) {
+            
+            $codigosunspsc[] = $product[0];
+            $codclasificadores[] = $product[2];
+        }
+
+        foreach ($groupFuentes as $key => $fuent) {
+            
+            $codFuentes[] = $fuent[0];
+        }
+
+        $productos = implode("-", $codigosunspsc);
+        $clasificadores = implode("-", $codclasificadores);
+        $fuentes = implode("-", $codFuentes);
     }
 
     header("Content-type: application/json");
