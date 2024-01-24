@@ -326,7 +326,7 @@
 							$restipo = mysqli_query($linkbd,$sqltipo);
 							$rwtipo = mysqli_fetch_row($restipo);
 
-							$sq="SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and tipo_comp='100'";
+							$sq="SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and (tipo_comp='22' OR tipo_comp='78') ";
 							$rs=mysqli_query($linkbd,$sq);
 							$rw=mysqli_fetch_row($rs);
 							//echo $sq."<br>";
@@ -469,7 +469,7 @@
 									/*$sql="SELECT valdepdic FROM acti_deprecia_inicial_det WHERE placa='$row[1]'";
 									$rs=mysqli_query($sql,$linkbd);
 									$rw=mysqli_fetch_row($rs);*/
-									$sq="SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and tipo_comp='100'";
+									$sq="SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and (tipo_comp='22' OR tipo_comp='78')";
 									$rs=mysqli_query($linkbd,$sq);
 									$rw=mysqli_fetch_row($rs);
 
