@@ -77,7 +77,7 @@ const app = Vue.createApp({
           let fechaFinal = document.getElementById('fc_1198971546').value;
 
           let arrFechaFinal = fechaFinal.split("/");
-          const nombreArchivo = `formato_${arrFechaFinal[2]}${arrFechaFinal[1]}_f03_agr.csv`;
+          const nombreArchivo = `formato_${arrFechaFinal[2]}${arrFechaFinal[1]}_f05_CDM.csv`;
 
           const dataDet = this.detalles;
           let csvContent = "data:text/csv;charset=utf-8," + dataDet.map(e => e.join(",")).join("\n");

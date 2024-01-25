@@ -36,15 +36,16 @@
 				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"><img src="imagenes/guardad.png" style="width:24px;" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"></td>
 			</tr>
 		</table>
-		<form name="form2" method="post" action="">
-			<table class="inicio">
-				<tr>
-					<td class="titulos" colspan="2">.: Ejecuci&oacute;n Presupuestal </td>
-					<td class="cerrar" style="width:7%;" ><a href="ccp-principal.php">&nbsp;Cerrar</a></td>
-				</tr>
+		<form name="form2" method="post" action="" >
+			<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; height: 500px; overflow: scroll; overflow-x: hidden; resize: vertical">  
+				<table class="inicio">
+					<tr>
+						<td class="titulos" colspan="2">.:  Ejecuci&oacute;n Presupuestal </td>
+						<td class="cerrar" style="width:7%;" ><a href="ccp-principal.php">&nbsp;Cerrar</a></td>
+					</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='ccp-ejecuPresuIngresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de ingresos</li>
+                            <li onClick="location.href='ccp-ejecuPresuIngresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de ingresos</li>
 							<!-- <li onClick="location.href='ccp-ejecucionpresupuestalcuipo.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos</li> -->
 							<li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - General</li>
 							<li onClick="location.href='ccp-ejecucionpresupuestal-inv.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - Por Sectores - Inversión</li>
@@ -58,11 +59,14 @@
 							<li onClick="location.href='ccp-saldosrp.php'" style="cursor:pointer;">Reportes saldos Registros Presupuestales</li>  
 							<li onClick="location.href='ccp-saldoscuentasejecucion.php'" style="cursor:pointer;">Valor de rp's por rubros presupuestales</li>
                             <li onClick="location.href='ccp-homologarfuentesf05.php'" style="cursor:pointer;">Homologar fuentes F05</li>  
-							<li onClick="location.href='ccp-formatof05.php'" style="cursor:pointer;">Formato F05</li>  
+							<li onClick="location.href='ccp-formatof05.php'" style="cursor:pointer;">Formato F05</li>
+							<li onClick="location.href='ccp-formatof06c.php'" style="cursor:pointer;">Formato F06C - Modificaciones al presupuesto de ingresos</li>
+							<li onClick="location.href='ccp-formatof07c.php'" style="cursor:pointer;">Formato F07C - Modificiones presupuesto de gastos.</li>
+							<li onClick="location.href='ccp-formatof16.php'" style="cursor:pointer;">Formato F16 - CONSTITUCION DE RESERVAS PRESUPUESTALES.</li>
 						</ol>
-				</td>
-				</tr>
-			</table>
+					</td>
+				</table>
+			</div>
 		</form>
 	</body>
 	<script>
