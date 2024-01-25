@@ -30,12 +30,12 @@
 
         if($medioDePago != '-1'){
             $crit1 = "AND TB2.medio_pago = '$medioDePago'";
-            $crit1VigTeso = "AND T2.medio_pago = '$medioDePago'";
-            $crit1Vig = "AND medio_pago = '$medioDePago'";
         }
 
         if($vigenciaDelGasto != '-1'){
             $crit2 = "AND TB2.codigo_vigenciag = '$vigenciaDelGasto'";
+            $crit1VigTeso = "AND T2.codigo_vigenciag = '$vigenciaDelGasto'";
+            $crit1Vig = "AND codigo_vigenciag = '$vigenciaDelGasto'";
         }
 
         $reservas = [];
