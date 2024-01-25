@@ -24,10 +24,14 @@
 
         $crit1 = '';
         $crit2 = '';
+        $crit1Vig = '';
+        $crit1VigTeso = '';
         $comas = [",", ";"];
 
         if($medioDePago != '-1'){
             $crit1 = "AND TB2.medio_pago = '$medioDePago'";
+            $crit1VigTeso = "AND T2.medio_pago = '$medioDePago'";
+            $crit1Vig = "AND medio_pago = '$medioDePago'";
         }
 
         if($vigenciaDelGasto != '-1'){
@@ -53,11 +57,11 @@
             $tercero = '';
             $nombreFuente = "";
 
-            $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
+            $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%' $crit1Vig ";
             $resRev = mysqli_query($linkbd, $sqlrRev);
             $rowRev = mysqli_fetch_assoc($resRev);
 
-            $sqlrCxp = "SELECT SUM(T2.valor) FROM tesoordenpago AS T1, tesoordenpago_det AS T2 WHERE (T1.estado = 'S' OR T1.estado = 'P') AND T1.id_orden = T2.id_orden AND T1.id_rp = '".$row['consvigencia']."' AND T1.vigencia = '".$row['vigencia']."' AND T2.cuentap = '".$row['cuenta']."' AND T2.indicador_producto = '".$row['indicador_producto']."' AND T2.bpim = '".$row['bpim']."' AND T2.fuente = '".$row['fuente']."'";
+            $sqlrCxp = "SELECT SUM(T2.valor) FROM tesoordenpago AS T1, tesoordenpago_det AS T2 WHERE (T1.estado = 'S' OR T1.estado = 'P') AND T1.id_orden = T2.id_orden AND T1.id_rp = '".$row['consvigencia']."' AND T1.vigencia = '".$row['vigencia']."' AND T2.cuentap = '".$row['cuenta']."' AND T2.indicador_producto = '".$row['indicador_producto']."' AND T2.bpim = '".$row['bpim']."' AND T2.fuente = '".$row['fuente']."' $crit1VigTeso";
             $resCxp = mysqli_query($linkbd, $sqlrCxp);
             $rowCxp = mysqli_fetch_row($resCxp);
 
