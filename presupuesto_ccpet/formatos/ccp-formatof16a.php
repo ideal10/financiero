@@ -76,6 +76,9 @@
 
             $valorCxp = $rowCxp[0] + $row_cxp_nom[0];
 
+            if($valorRp == 0 && $valorCxp == 0){
+                continue;
+            }
             
             if(substr($row['cuenta'],0,3) != '2.3'){
                 $rubro = $row['cuenta'].' - '.$row['fuente'];
