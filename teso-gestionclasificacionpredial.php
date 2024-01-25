@@ -55,11 +55,13 @@
                         <?php
                             $username = $_SESSION['nickusu'];
 
-                            $result = $linkbd->query('SELECT pass_usu FROM usuarios WHERE usu_usu = ' . $username);
-                            
-                            $password = $result->fetch_object()->pass_usu;
+                            $result = mysqli_query($linkbd, 'SELECT pass_usu FROM usuarios WHERE usu_usu = ' . $username);
 
-                            Route::iframe('', ['username' => $username, 'password' => $password]);
+                            if ($result && $result->num_rows > 0) {
+                                $password = $result->fetch_object()->pass_usu;
+
+                                Route::iframe('financiero', ['username' => $username, 'password' => $password]);
+                            }
                         ?>
                     </td>
                 </tr>
