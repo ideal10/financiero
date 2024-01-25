@@ -19,7 +19,7 @@ class Route
             $parameters .= '&' . $key . '=' . $value;
         }
 
-        $parameters = str_replace('&', '?', $parameters, 1);
+        $parameters = str_replace_first('&', '?', $parameters);
 
         echo '<iframe href="' . self::get($path) . $parameters . '" id="laravel-iframe" class="laravel-iframe"></iframe>';
     }

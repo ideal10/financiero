@@ -55,7 +55,7 @@
                         <?php
                             $username = $_SESSION['nickusu'];
 
-                            $result = mysqli_query($linkbd, 'SELECT pass_usu FROM usuarios WHERE usu_usu = ' . $username);
+                            $result = mysqli_query($linkbd, 'SELECT pass_usu FROM usuarios WHERE usu_usu = \'' . $username . '\';');
 
                             $password = mysqli_fetch_object($result)->pass_usu;
 
