@@ -33,9 +33,9 @@
         }
 
         if($vigenciaDelGasto != '-1'){
-            $crit2 = "AND TB2.codigo_vigenciag = '$vigenciaDelGasto'";
-            $crit1VigTeso = "AND T2.codigo_vigenciag = '$vigenciaDelGasto'";
-            $crit1Vig = "AND codigo_vigenciag = '$vigenciaDelGasto'";
+            $crit2 = "AND (TB2.codigo_vigenciag = '2' OR TB2.codigo_vigenciag = '5')";
+            $crit1VigTeso = "AND (T2.codigo_vigenciag = '2' OR T2.codigo_vigenciag = '5')";
+            $crit1Vig = "AND (codigo_vigenciag = '2' OR codigo_vigenciag = '5')";
         }
 
         $reservas = [];
