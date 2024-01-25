@@ -25,7 +25,7 @@
         <link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 
         <style>
             .laravel-iframe {
@@ -57,11 +57,9 @@
 
                             $result = mysqli_query($linkbd, 'SELECT pass_usu FROM usuarios WHERE usu_usu = ' . $username);
 
-                            if ($result && $result->num_rows > 0) {
-                                $password = $result->fetch_object()->pass_usu;
+                            $password = mysqli_fetch_object($result)->pass_usu;
 
-                                Route::iframe('financiero', ['username' => $username, 'password' => $password]);
-                            }
+                            Route::iframe('financiero', ['username' => $username, 'password' => $password]);
                         ?>
                     </td>
                 </tr>
