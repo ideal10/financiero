@@ -61,9 +61,14 @@
             $resCxp = mysqli_query($linkbd, $sqlrCxp);
             $rowCxp = mysqli_fetch_row($resCxp);
 
+            $sqlr_cxp_nom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '".$row['consvigencia']."' AND TB1.vigencia = '".$row['vigencia']."' AND TB1.nomina = TB2.id_nom AND TB2.estado = 'P' AND TB2.cuenta = '".$row['cuenta']."' AND TB2.fuente = '".$row['fuente']."' AND TB2.indicador = '".$row['indicador_producto']."' AND TB2.bpin = '".$row['bpim']."'";
+
+            $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
+            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
+
             $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
 
-            $saldoRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'] - $rowCxp[0];
+            $saldoRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'] - $rowCxp[0] - $row_cxp_nom[0];
 
             if($saldoRp > 0){
 
