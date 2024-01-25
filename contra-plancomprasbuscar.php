@@ -95,7 +95,7 @@
             <tr><?php menu_desplegable("plan");?></tr>
             <tr>
             	<td colspan="3" class="cinta">
-					<a onClick="location.href='contra-plancompras.php'" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a>
+					<a onClick="location.href='plan-planAnualCompras'" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a>
 					<a ><img src="imagenes/guardad.png" class="mgbt1"/></a>
 					<a onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>

@@ -214,7 +214,7 @@ var app = new Vue({
             this.cpcServicio = cpc[0];
             this.cpcServicioName = cpc[1];
             this.showCpcServicios = false;
-            this.searchCodServicios = "";
+            this.searchServicios = "";
             this.clasificadoresServicios = this.clasificadoresServiciosCopy;
         },
 
@@ -258,7 +258,9 @@ var app = new Vue({
 
                 this.groupProducts.push(temporal);
 
-                this.product = this.productName = this.cpcBien = this.cpcBienName = this.showServicios = this.cpcServicioName = "";
+                this.product = this.productName = this.cpcBien = this.cpcBienName = this.cpcServicio = this.cpcServicioName = "";
+                this.showBienes = false;
+                this.showServicios = false;
             }
         },
 
@@ -347,167 +349,105 @@ var app = new Vue({
             const fechaRegistro = document.getElementById("fechaReg").value;
             const fechaEstimada = document.getElementById("fechaIni").value;
 
-            // if (this.modalidad != "" && this.descripcion != "" && this.valorEstimado > 0 && this.valorEstimadoVigActual > 0 && this.requiereVigFuturas != "" && this.estadoVigFuturas != "" && this.contactoResposable != "" && this.cargoResponsable != "" && fechaRegistro != "" && fechaEstimada != "") {
-
-            //     if (this.groupProducts.length > 0) {
-
-            //         if(this.groupFuentes.length > 0) {
-
-            //             Swal.fire({
-            //                 icon: 'question',
-            //                 title: 'Esta seguro que quiere guardar?',
-            //                 showDenyButton: true,
-            //                 confirmButtonText: 'Guardar!',
-            //                 denyButtonText: 'Cancelar',
-            //             }).then((result) => {
-            
-            //                 if (result.isConfirmed) {
-            
-            //                     var formData = new FormData();
-            
-            //                     formData.append("modalidad", this.modalidad);
-            //                     formData.append("descripcion", this.descripcion);
-            //                     formData.append("valorEstimado", this.valorEstimado);
-            //                     formData.append("valorEstimadoVigActual", this.valorEstimadoVigActual);
-            //                     formData.append("requiereVigFuturas", this.requiereVigFuturas);
-            //                     formData.append("estadoVigFuturas", this.estadoVigFuturas);
-            //                     formData.append("contactoResposable", this.contactoResposable);
-            //                     formData.append("cargoResponsable", this.cargoResponsable);
-            //                     formData.append("fechaRegistro", fechaRegistro);
-            //                     formData.append("fechaEstimada", fechaEstimada);
+            if (this.modalidad != "" && this.descripcion != "" && this.valorEstimado > 0 && this.valorEstimadoVigActual > 0 && this.requiereVigFuturas != "" && this.estadoVigFuturas != "" && this.contactoResposable != "" && this.cargoResponsable != "" && fechaRegistro != "" && fechaEstimada != "") {
                 
+                if (this.groupProducts.length > 0) {
+
+                    if(this.groupFuentes.length > 0) {
+
+                        Swal.fire({
+                            icon: 'question',
+                            title: 'Esta seguro que quiere guardar?',
+                            showDenyButton: true,
+                            confirmButtonText: 'Guardar!',
+                            denyButtonText: 'Cancelar',
+                        }).then((result) => {
             
-            //                     for(let i=0; i <= this.groupProducts.length-1; i++) {
+                            if (result.isConfirmed) {
             
-            //                         const val = Object.values(this.groupProducts[i]).length-1;
+                                var formData = new FormData();
             
-            //                         for(let x = 0; x <= val; x++) {
-            //                             formData.append("groupProducts["+i+"][]", Object.values(this.groupProducts[i])[x]);
-            //                         }
-            //                     }
+                                formData.append("modalidad", this.modalidad);
+                                formData.append("descripcion", this.descripcion);
+                                formData.append("valorEstimado", this.valorEstimado);
+                                formData.append("valorEstimadoVigActual", this.valorEstimadoVigActual);
+                                formData.append("requiereVigFuturas", this.requiereVigFuturas);
+                                formData.append("estadoVigFuturas", this.estadoVigFuturas);
+                                formData.append("contactoResposable", this.contactoResposable);
+                                formData.append("cargoResponsable", this.cargoResponsable);
+                                formData.append("fechaRegistro", fechaRegistro);
+                                formData.append("fechaEstimada", fechaEstimada);
+                                formData.append("dias", this.dias);
+                                formData.append("meses", this.meses);
             
-            //                     for(let i=0; i <= this.groupFuentes.length-1; i++) {
+                                for(let i=0; i <= this.groupProducts.length-1; i++) {
             
-            //                         const val = Object.values(this.groupFuentes[i]).length-1;
+                                    const val = Object.values(this.groupProducts[i]).length-1;
             
-            //                         for(let x = 0; x <= val; x++) {
-            //                             formData.append("groupFuentes["+i+"][]", Object.values(this.groupFuentes[i])[x]);
-            //                         }
-            //                     }
+                                    for(let x = 0; x <= val; x++) {
+                                        formData.append("groupProducts["+i+"][]", Object.values(this.groupProducts[i])[x]);
+                                    }
+                                }
             
-            //                     axios.post(URL + '?action=guardar', formData)
-            //                     .then((response) => {
-            //                         console.log(response.data);
-            //                         // if(response.data.insertaBien){
-            //                         //     Swal.fire({
-            //                         //         icon: 'success',
-            //                         //         title: 'La orden de activación ha sido guardada con exito',
-            //                         //         showConfirmButton: false,
-            //                         //         timer: 1500
-            //                         //     });
-            //                         // }
-            //                         // else{
+                                for(let i=0; i <= this.groupFuentes.length-1; i++) {
+            
+                                    const val = Object.values(this.groupFuentes[i]).length-1;
+            
+                                    for(let x = 0; x <= val; x++) {
+                                        formData.append("groupFuentes["+i+"][]", Object.values(this.groupFuentes[i])[x]);
+                                    }
+                                }
+            
+                                axios.post(URL + '?action=guardar', formData)
+                                .then((response) => {
+                                    // console.log(response.data);
+                                    if(response.data.insertaBien){
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'PAA guardado con exito con código '+ response.data.cod,
+                                            showConfirmButton: false,
+                                            timer: 1500
+                                        });
+
+                                        location.reload();
+                                    }
+                                    else{
                                     
-            //                         //     Swal.fire(
-            //                         //         'Error!',
-            //                         //         'No se pudo guardar.',
-            //                         //         'error'
-            //                         //     );
-            //                         // }
+                                        Swal.fire(
+                                            'Error!',
+                                            'No se pudo guardar.',
+                                            'error'
+                                        );
+                                    }
                                     
-            //                     });
-            //                 } 
-            //             })  
-            //         }
-            //         else {
-            //             Swal.fire({
-            //                 icon: 'warning',
-            //                 title: 'Faltan datos',
-            //                 text: 'No ha agregado ninguna fuente'
-            //             })    
-            //         }
-            //     }
-            //     else {
-            //         Swal.fire({
-            //             icon: 'warning',
-            //             title: 'Faltan datos',
-            //             text: 'No ha agregado ningun producto'
-            //         })    
-            //     }
-            // }
-            // else {
-            //     Swal.fire({
-            //         icon: 'warning',
-            //         title: 'Faltan datos',
-            //         text: 'Faltan datos en la cabecera, por favor revisar'
-            //     })
-            // }
-
-            Swal.fire({
-                icon: 'question',
-                title: 'Esta seguro que quiere guardar?',
-                showDenyButton: true,
-                confirmButtonText: 'Guardar!',
-                denyButtonText: 'Cancelar',
-            }).then((result) => {
-
-                if (result.isConfirmed) {
-
-                    var formData = new FormData();
-
-                    formData.append("modalidad", this.modalidad);
-                    formData.append("descripcion", this.descripcion);
-                    formData.append("valorEstimado", this.valorEstimado);
-                    formData.append("valorEstimadoVigActual", this.valorEstimadoVigActual);
-                    formData.append("requiereVigFuturas", this.requiereVigFuturas);
-                    formData.append("estadoVigFuturas", this.estadoVigFuturas);
-                    formData.append("contactoResposable", this.contactoResposable);
-                    formData.append("cargoResponsable", this.cargoResponsable);
-                    formData.append("fechaRegistro", fechaRegistro);
-                    formData.append("fechaEstimada", fechaEstimada);
-    
-
-                    for(let i=0; i <= this.groupProducts.length-1; i++) {
-
-                        const val = Object.values(this.groupProducts[i]).length-1;
-
-                        for(let x = 0; x <= val; x++) {
-                            formData.append("groupProducts["+i+"][]", Object.values(this.groupProducts[i])[x]);
-                        }
+                                });
+                            } 
+                        })  
                     }
-
-                    for(let i=0; i <= this.groupFuentes.length-1; i++) {
-
-                        const val = Object.values(this.groupFuentes[i]).length-1;
-
-                        for(let x = 0; x <= val; x++) {
-                            formData.append("groupFuentes["+i+"][]", Object.values(this.groupFuentes[i])[x]);
-                        }
+                    else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Faltan datos',
+                            text: 'No ha agregado ninguna fuente'
+                        })    
                     }
-
-                    axios.post(URL + '?action=guardar', formData)
-                    .then((response) => {
-                        console.log(response.data);
-                        // if(response.data.insertaBien){
-                        //     Swal.fire({
-                        //         icon: 'success',
-                        //         title: 'La orden de activación ha sido guardada con exito',
-                        //         showConfirmButton: false,
-                        //         timer: 1500
-                        //     });
-                        // }
-                        // else{
-                        
-                        //     Swal.fire(
-                        //         'Error!',
-                        //         'No se pudo guardar.',
-                        //         'error'
-                        //     );
-                        // }
-                        
-                    });
-                } 
-            })  
+                }
+                else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Faltan datos',
+                        text: 'No ha agregado ningun producto'
+                    })    
+                }
+            }
+            else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Faltan datos',
+                    text: 'Faltan datos en la cabecera, por favor revisar'
+                })
+            }
+            
         },
     },
 });
