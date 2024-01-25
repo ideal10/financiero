@@ -39,11 +39,11 @@
             $valorCxp = 0;
             $saldoPorEjecu = 0;
 
-            $sqlr_rev_tot = "SELECT SUM(valor) AS valor FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND tipo_mov LIKE '4%'";
+            $sqlr_rev_tot = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND tipo_mov LIKE '4%'";
             $res_rev_tot = mysqli_query($linkbd, $sqlr_rev_tot);
             $row_rev_tot = mysqli_fetch_assoc($res_rev_tot);
 
-            $sqlr_det = "SELECT cuenta, productoservicio, fuente, valor, tipo_mov, medio_pago, codigo_vigenciag, bpim, indicador_producto, seccion_presupuestal FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."'";
+            $sqlr_det = "SELECT cuenta, productoservicio, fuente, valor, tipo_mov, medio_pago, codigo_vigenciag, bpim, indicador_producto, seccion_presupuestal FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND tipo_mov LIKE '201'";
             $res_det = mysqli_query($linkbd, $sqlr_det);
             while($row_det = mysqli_fetch_assoc($res_det)){
 
