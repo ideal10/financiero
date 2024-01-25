@@ -32,7 +32,7 @@
             $critNumContrato = " AND contrato LIKE '%".$_POST['numContrato']."%' ";
         }
 
-        $sqlr = "SELECT vigencia, consvigencia, fecha, detalle, tercero, contrato, idcdp FROM ccpetrp WHERE estado!='N' AND estado!='R' $critFecha $critNumContrato ORDER BY consvigencia DESC";
+        $sqlr = "SELECT vigencia, consvigencia, fecha, detalle, tercero, contrato, idcdp FROM ccpetrp WHERE estado!='N' tipo_mov='201' $critFecha $critNumContrato ORDER BY consvigencia DESC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorRp = 0;
