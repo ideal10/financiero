@@ -16,7 +16,7 @@ $objPHPExcel->getProperties()
         ->setCategory("reportes");
 
 //----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:E1');
+$objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
 $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A1', 'Traslados - Traslados bancos');
 
@@ -39,7 +39,7 @@ $objPHPExcel-> getActiveSheet ()
 -> setRGB ('C8C8C8');
 
 $objPHPExcel-> getActiveSheet ()
--> getStyle ("A2:E2")
+-> getStyle ("A2:F2")
 -> getFill ()
 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 -> getStartColor ()
@@ -53,8 +53,8 @@ $borders = array(
         )
     ),
 );
-$objPHPExcel->getActiveSheet()->getStyle('A1:E1')->applyFromArray($borders);
-$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
+$objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
+$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
 
 $objPHPExcel->setActiveSheetIndex(0)
 ->setCellValue('A2', 'No Traslad.')
@@ -62,6 +62,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 ->setCellValue('C2', 'Concepto traslado')
 ->setCellValue('D2', 'Valor')
 ->setCellValue('E2', 'Estado')
+->setCellValue('F2', 'Destino')
 ;
 
 $i = 3;
@@ -74,6 +75,7 @@ for($x = 0; $x < count($_POST['nTrasladE']); $x++ )
 	->setCellValueExplicit ("C$i", $_POST['conceptoTrasladoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("D$i", $_POST['valorE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("E$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+    ->setCellValueExplicit ("F$i", $_POST['destino'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
     ;
 	$i++;
 }
@@ -84,6 +86,7 @@ $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
+$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->setTitle('Traslados bancos');
 $objPHPExcel->setActiveSheetIndex(0);
 
