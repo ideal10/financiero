@@ -39,11 +39,24 @@
             $valorCxp = 0;
             $saldoPorEjecu = 0;
 
+            $sqlr_rev_tot = "SELECT SUM(valor) AS valor FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND tipo_mov LIKE '4%'";
+            $res_rev_tot = mysqli_query($linkbd, $sqlr_rev_tot);
+            $row_rev_tot = mysqli_fetch_assoc($res_rev_tot);
+
             $sqlr_det = "SELECT cuenta, productoservicio, fuente, valor, tipo_mov, medio_pago, codigo_vigenciag, bpim, indicador_producto, seccion_presupuestal FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."'";
             $res_det = mysqli_query($linkbd, $sqlr_det);
             while($row_det = mysqli_fetch_assoc($res_det)){
 
+                
+                $valorRpInd = 0;
                 if($_POST['check'] == ''){
+
+                    $sqlr_det_rev = "SELECT valor FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND productoservicio = '".$row_det['productoservicio']."' AND fuente = '".$row_det['fuente']."' AND tipo_mov LIKE '4%' AND medio_pago = '".$row_det['medio_pago']."' AND codigo_vigenciag = '".$row_det['codigo_vigenciag']."' AND bpim = '".$row_det['bpim']."' AND indicador_producto = '".$row_det['indicador_producto']."' AND seccion_presupuestal = '".$row_det['seccion_presupuestal']."'";
+                    $res_det_rev = mysqli_query($linkbd, $sqlr_det_rev);
+                    $row_det_rev = mysqli_fetch_row($res_det_rev);
+
+                    $valorRpInd = round($row_det['valor'] - $row_det_rev[0], 2);
+
                     $saldoPorEjecu = 0;
                     $det = array();
 
@@ -65,11 +78,12 @@
                     array_push($det, $row_det['bpim']);
                     array_push($det, $row_det['indicador_producto']);
                     array_push($det, $row_det['seccion_presupuestal']);
-                    array_push($det, $row_det['valor']);
+                    array_push($det, $valorRpInd);
 
                 }else{
-                    $valorRp += $row_det['valor'];
-                    
+                    $valorRpInd = $row_det['valor'] - $row_rev_tot['valor'];
+                    $valorRp += $valorRpInd;
+                    $row_rev_tot['valor'] = 0;
                 }
 
                 $valorCxp_det = 0;
@@ -83,7 +97,7 @@
                     $valorCxp_det += $row_cxp[0];
 
                     //array_push($det, $row_cxp[0]);
-                    $saldoPorEjecu = $row_det['valor'] - $row_cxp[0];
+                    $saldoPorEjecu = $valorRpInd - $row_cxp[0];
                     //array_push($det, $saldoPorEjecu);
 
                     /* array_push($contratos, $det); */
