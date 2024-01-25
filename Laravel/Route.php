@@ -11,8 +11,16 @@ class Route
         return 'laravel.ideal-10.com/' . $host[0] . '/' . $path;
     }
 
-    public static function iframe(string $path): void
+    public static function iframe(string $path, array $data = []): void
     {
-        echo '<iframe href="' . self::get($path) . '" id="laravel-iframe" class="laravel-iframe"></iframe>';
+        $parameters = '';
+
+        foreach($data as $key => $value) {
+            $parameters .= '&' . $key . '=' . $value;
+        }
+
+        $parameters = str_replace('&', '?', $parameters, 1);
+
+        echo '<iframe href="' . self::get($path) . $parameters . '" id="laravel-iframe" class="laravel-iframe"></iframe>';
     }
 }

@@ -52,7 +52,15 @@
                 </tr>
                 <tr>
                     <td colspan="4">
-                        <?php Route::iframe(''); ?>
+                        <?php
+                            $username = $_SESSION['nickusu'];
+
+                            $result = $linkbd->query('SELECT pass_usu FROM usuarios WHERE usu_usu = ' . $username);
+                            
+                            $password = $result->fetch_object()->pass_usu;
+
+                            Route::iframe('', ['username' => $username, 'password' => $password]);
+                        ?>
                     </td>
                 </tr>
             </table>
