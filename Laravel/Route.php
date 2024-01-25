@@ -8,7 +8,7 @@ class Route
     {
         $host = explode('.', $_SERVER['HTTP_HOST']);
 
-        return 'laravel.ideal-10.com/' . $host[0] . '/' . $path;
+        return 'https://laravel.ideal-10.com/' . $host[0] . '/' . $path;
     }
 
     public static function iframe(string $path, array $data = []): void
