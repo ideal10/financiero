@@ -15,7 +15,7 @@
 	session_start();
     date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE html>
 <html lang="es">
     <head>
         <meta charset="utf-8"/>
@@ -60,7 +60,7 @@
                     <td class="cerrar" style="width: 7%;" onClick="location.href = 'cont-principal.php'">Cerrar</td>
                 </tr>
                 <tr>
-                    <td colspan="4">
+                    <td colspan="6">
                         <?php Route::iframe('financiero', ['username' => $username, 'password' => $password]); ?>
                     </td>
                 </tr>
