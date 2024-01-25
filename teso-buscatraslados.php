@@ -169,7 +169,7 @@
 							$iter='saludo1a';
 							$iter2='saludo2';
 							while ($row = mysqli_fetch_row($resp)){
-								$sqlr = "SELECT SUM(VALOR), tipo_traslado, destino_ext, origen FROM tesotraslados WHERE id_trasladocab=$row[0]";
+								$sqlr = "SELECT SUM(VALOR), tipo_traslado, destino_ext FROM tesotraslados WHERE id_trasladocab=$row[0]";
 								$resp2 = mysqli_query($linkbd,$sqlr);
 								$row2 = mysqli_fetch_row($resp2);
 								$valor = $row2[0];
@@ -183,7 +183,7 @@
 									$estilo = "";
 								}
 								if ($row2[1] == 'INT'){
-									$destino = $row2[3];
+									$destino = $row[6];
 								} else {
 									$destino = $row2[2];
 								}
