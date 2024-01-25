@@ -72,33 +72,32 @@
 
             $valorCxp = $rowCxp[0] + $row_cxp_nom[0];
 
-            if($saldoRp > 0){
-
-                if(substr($row['cuenta'],0,3) != '2.3'){
-                    $rubro = $row['cuenta'].' - '.$row['fuente'];
-                    $nombreRubro = buscacuentaccpetgastos($row['cuenta'], $maxVersion);
-                }else{
-                    $rubro = $row['indicador_producto'].' - '.$row['bpim'].' - '.$row['fuente'];
-                    $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia']);
-                }
-
-                
-                $nombreFuente = buscafuenteccpet($row['fuente']);
-                
-
-                $det = array();
-                
-                array_push($det, $rubro);
-                array_push($det, $row['consvigencia']);
-                array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
-                array_push($det, $row['contrato']);
-                array_push($det, $row['fecha']);
-                array_push($det, round($valorRp, 2));
-                array_push($det, round($valorCxp, 2));
-
-                array_push($reservas, $det);
-                
+            
+            if(substr($row['cuenta'],0,3) != '2.3'){
+                $rubro = $row['cuenta'].' - '.$row['fuente'];
+                $nombreRubro = buscacuentaccpetgastos($row['cuenta'], $maxVersion);
+            }else{
+                $rubro = $row['indicador_producto'].' - '.$row['bpim'].' - '.$row['fuente'];
+                $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia']);
             }
+
+            
+            $nombreFuente = buscafuenteccpet($row['fuente']);
+            
+
+            $det = array();
+            
+            array_push($det, $rubro);
+            array_push($det, $row['consvigencia']);
+            array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
+            array_push($det, $row['contrato']);
+            array_push($det, $row['fecha']);
+            array_push($det, round($valorRp, 2));
+            array_push($det, round($valorCxp, 2));
+
+            array_push($reservas, $det);
+                
+            
         }
         $out['reservas'] = $reservas;
     }
