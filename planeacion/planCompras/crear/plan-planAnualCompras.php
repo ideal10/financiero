@@ -159,7 +159,7 @@
 
     if ($action == "guardar") {
         
-        $modalidad = $descripcion = $requiereVigFuturas = $estadoVigFuturas = $contactoResposable = $cargoResponsable = $fechaRegistro = $fechaEstimada = $productos = $fuentes = $clasificadores = "";
+        $modalidad = $descripcion = $requiereVigFuturas = $estadoVigFuturas = $contactoResposable = $cargoResponsable = $fechaRegistro = $fechaEstimada = $productos = $fuentes = $clasificadores = $vigencia = $cedulaUsu = $duracion = $contacto ="";
         $valorEstimado = $valorEstimadoVigActual = 0;
         $groupProducts = [];
         $groupFuentes = [];
@@ -172,12 +172,16 @@
         $estadoVigFuturas = $_POST['estadoVigFuturas'];
         $contactoResposable = $_POST['contactoResposable'];
         $cargoResponsable = $_POST['cargoResponsable'];
-        $fechaComoEntero = strtotime($_POST['fechaRegistro']);
-        $fechaRegistro = date("Y-m-d", $fechaComoEntero);
-        $fechaComoEntero2 = strtotime($_POST['fechaEstimada']);
-        $fechaEstimada = date("Y-m-d", $fechaComoEntero);
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaRegistro'],$fecha);
+        $fechaRegistro="$fecha[3]-$fecha[2]-$fecha[1]";
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaRegistro'],$fecha);
+        $fechaEstimada="$fecha[3]-$fecha[2]-$fecha[1]";
         $groupProducts = $_POST['groupProducts'];
         $groupFuentes = $_POST['groupFuentes'];
+        $vigencia = vigencia_usuarios($_SESSION['cedulausu']);
+        $cedulaUsu = $_SESSION['cedulausu'];
+        $duracion = $_POST['dias'] ."/". $_POST['meses'];
+        $contacto = $contactoResposable . "-" . $cargoResponsable; 
 
         foreach ($groupProducts as $i => $product) {
             
@@ -193,6 +197,16 @@
         $productos = implode("-", $codigosunspsc);
         $clasificadores = implode("-", $codclasificadores);
         $fuentes = implode("-", $codFuentes);
+
+        $sqlConsec = "SELECT MAX(CONVERT(codplan, SIGNED INTEGER)) FROM contraplancompras WHERE vigencia = '$vigencia'";
+        $rowConsec = mysqli_fetch_row(mysqli_query($linkbd,$sqlConsec));
+        $planCod = $rowConsec[0] + 1;	
+
+        $sqlInsert ="INSERT INTO contraplancompras (codplan, vigencia, fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, estado, contacto_respon, clasificador) VALUES ('$planCod', '$vigencia', '$fechaRegistro', '$cedulaUsu', '$productos', '$descripcion', '$fechaEstimada', '$duracion', '$modalidad', '$fuentes', $valorEstimado, $valorEstimadoVigActual, '$requiereVigFuturas', '$estadoVigFuturas', 'S', '$contacto', '$clasificadores')";
+        mysqli_query($linkbd, $sqlInsert);
+
+        $out['insertaBien'] = true;
+        $out['cod'] = $planCod;
     }
 
     header("Content-type: application/json");
