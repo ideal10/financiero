@@ -51,7 +51,7 @@
                 $valorRpInd = 0;
                 if($_POST['check'] == ''){
 
-                    $sqlr_det_rev = "SELECT valor FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND productoservicio = '".$row_det['productoservicio']."' AND fuente = '".$row_det['fuente']."' AND tipo_mov LIKE '4%' AND medio_pago = '".$row_det['medio_pago']."' AND codigo_vigenciag = '".$row_det['codigo_vigenciag']."' AND bpim = '".$row_det['bpim']."' AND indicador_producto = '".$row_det['indicador_producto']."' AND seccion_presupuestal = '".$row_det['seccion_presupuestal']."'";
+                    $sqlr_det_rev = "SELECT valor FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND cuenta = '".$row_det['cuenta']."' AND productoservicio = '".$row_det['productoservicio']."' AND fuente = '".$row_det['fuente']."' AND tipo_mov LIKE '4%' AND medio_pago = '".$row_det['medio_pago']."' AND codigo_vigenciag = '".$row_det['codigo_vigenciag']."' AND bpim = '".$row_det['bpim']."' AND indicador_producto = '".$row_det['indicador_producto']."' AND seccion_presupuestal = '".$row_det['seccion_presupuestal']."'";
                     $res_det_rev = mysqli_query($linkbd, $sqlr_det_rev);
                     $row_det_rev = mysqli_fetch_row($res_det_rev);
 
