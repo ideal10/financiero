@@ -216,9 +216,9 @@
 						$consec=$r[0];	  
 						$_POST['rp']=$r[4];
 	 				}
-					$_POST['idcomp']=$consec;	
-					ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
-					$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
+					$_POST['idcomp']=$consec;
+					preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
+					$fechaf="$fecha[3]/$fecha[2]/$fecha[1]";
 					$_POST['fecha']=$fechaf;	
 				}
 				$sqlr="select *from tesosinrecaudossp where tesosinrecaudossp.id_recaudo=$_POST[idcomp] ";
