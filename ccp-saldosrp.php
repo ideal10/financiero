@@ -161,7 +161,7 @@
 
                 <table class="inicio ancho">
                     <tr>
-                        <td class="titulos" colspan="10" >Buscar contratos</td>
+                        <td class="titulos" colspan="10" >Buscar contratos.</td>
                         <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                     </tr>
                     <tr>
