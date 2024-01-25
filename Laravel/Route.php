@@ -4,14 +4,7 @@ namespace Laravel;
 
 class Route
 {
-    public static function get(string $path): string
-    {
-        $host = explode('.', $_SERVER['HTTP_HOST']);
-
-        return 'https://laravel.ideal-10.com/' . $host[0] . '/' . $path;
-    }
-
-    public static function iframe(string $path, array $data = []): void
+    private static function query_params($data) : string
     {
         $parameters = '';
 
@@ -19,8 +12,18 @@ class Route
             $parameters .= '&' . $key . '=' . $value;
         }
 
-        $parameters = str_replace_first('&', '?', $parameters);
+        return substr_replace($parameters, '?', 0, 1);
+    }
 
-        echo '<iframe href="' . self::get($path) . $parameters . '" id="laravel-iframe" class="laravel-iframe"></iframe>';
+    public static function get(string $path, array $data): string
+    {
+        $host = explode('.', $_SERVER['HTTP_HOST']);
+
+        return 'https://laravel.ideal-10.com/' . $host[0] . '/' . $path . self::query_params($data);
+    }
+
+    public static function iframe(string $path, array $data = []): void
+    {
+        echo '<iframe href="' . self::get($path, $data) . '" id="laravel-iframe" class="laravel-iframe"></iframe>';
     }
 }
