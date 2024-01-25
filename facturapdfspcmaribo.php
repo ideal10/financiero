@@ -222,17 +222,6 @@
 				$zyx++;
 			}
 
-			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '19'";
-			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
-			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
-			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
-				$valor_otros[$zyx] = $rowotrostipo[0];
-				$saldosOtrosPagos += $rowotrostipo[0];
-				$zyx++;
-			}
-
 			$FacturasVencidas = 0;
 			$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = '$idcliente' AND id_corte < '$numcorte' ORDER BY id_corte DESC ";
 			$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
@@ -510,6 +499,13 @@
 
 			//total Factura
 			$total_factura = $total_servicios + $saldosOtrosPagos + $valor_ap;
+			$valorAproximado = ceil ($total_factura / 100) * 100;
+			$ajustePeso = $valorAproximado - $total_factura;
+			
+			$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
+			$valor_otros[$zyx] = $ajustePeso;
+			$saldosOtrosPagos += $ajustePeso;
+			$zyx++;
 
 			//consumos
 			$consumo7 = $consumo6 = $consumo5 = $consumo4 = $consumo3 = $consumo2 = $consumo1 = 0;
