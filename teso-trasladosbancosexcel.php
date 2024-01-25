@@ -73,7 +73,7 @@ for($x = 0; $x < count($_POST['nTrasladE']); $x++ )
 	->setCellValueExplicit ("A$i", $_POST['nTrasladE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("B$i", $_POST['fechaE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", $_POST['conceptoTrasladoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-	->setCellValueExplicit ("D$i", $_POST['valorE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+	->setCellValueExplicit ("D$i", $_POST['valorE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
     ->setCellValueExplicit ("F$i", $_POST['destino'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
     ;

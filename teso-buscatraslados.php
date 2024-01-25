@@ -192,7 +192,7 @@
 								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
 								<input type='hidden' name='conceptoTrasladoE[]' value='".$row[5]."'>
 								<input type='hidden' name='destino[]' value='$destino'>
-								<input type='hidden' name='valorE[]' value='".number_format($row2[0],2)."'>
+								<input type='hidden' name='valorE[]' value='".number_format($row2[0],2,',','.')."'>
 								";
 								if ($row[4] == 'S'){
 									echo"<input type='hidden' name='estadoE[]' value='ACTIVO'>";
