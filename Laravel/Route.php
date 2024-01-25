@@ -24,6 +24,6 @@ class Route
 
     public static function iframe(string $path, array $data = []): void
     {
-        echo '<iframe href="' . self::get($path, $data) . '" id="laravel-iframe" class="laravel-iframe"></iframe>';
+        echo '<iframe href="' . self::get($path, $data) . '" csp="default-src \'self\' laravel.ideal-10.com" sandbox="allow-downloads allow-modals allow-scripts allow-popups allow-same-origin allow-forms" id="laravel-iframe" class="laravel-iframe"></iframe>';
     }
 }
