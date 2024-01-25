@@ -159,7 +159,8 @@
 									<tr>
 										<th class='titulosnew00' style='width:8%'><center>No Traslado</th>
 										<th class='titulosnew00' style='width:10%'><center>Fecha</th>
-										<th class='titulosnew00' style='width:58%'>Concepto Traslado</th>
+										<th class='titulosnew00' style='width:50%'>Concepto Traslado</th>
+										<th class='titulosnew00' style='width:8%'><center>Destino</th>
 										<th class='titulosnew00' style='width:16%'>Valor</th>
 										<th class='titulosnew00' >Estado</th>
 									</tr>
@@ -168,10 +169,10 @@
 							$iter='saludo1a';
 							$iter2='saludo2';
 							while ($row = mysqli_fetch_row($resp)){
-								$sqlr="SELECT SUM(VALOR) FROM tesotraslados WHERE id_trasladocab=$row[0]";
-								$resp2=mysqli_query($linkbd,$sqlr);
-								$row2 =mysqli_fetch_row($resp2);
-								$valor=$row2[0];
+								$sqlr = "SELECT SUM(VALOR), tipo_traslado, destino_ext, origen FROM tesotraslados WHERE id_trasladocab=$row[0]";
+								$resp2 = mysqli_query($linkbd,$sqlr);
+								$row2 = mysqli_fetch_row($resp2);
+								$valor = $row2[0];
 								if($_GET['idr'] != ""){
 									if($_GET['idr'] == $row[0]){
 										$estilo = 'background-color:yellow';
@@ -181,10 +182,16 @@
 								}else{
 									$estilo = "";
 								}
+								if ($row2[1] == 'INT'){
+									$destino = $row2[3];
+								} else {
+									$destino = $row2[2];
+								}
 								echo"
 								<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
 								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
 								<input type='hidden' name='conceptoTrasladoE[]' value='".$row[5]."'>
+								<input type='hidden' name='destino[]' value='$destino'>
 								<input type='hidden' name='valorE[]' value='".number_format($row2[0],2)."'>
 								";
 								if ($row[4] == 'S'){
@@ -209,7 +216,8 @@
 								<tr class='$iter' onDblClick=\"verUltimaPos($idr, $dc)\" style='text-transform:uppercase; $estilo' >
 									<td style='text-align:center; width:8%'>$row[0]</td>
 									<td style='text-align:center; width:10%'>$row[2]</td>
-									<td style='width:58%'>$row[5]</td>
+									<td style='width:50%'>$row[5]</td>
+									<td style='text-align:center; width:8%'>$destino</td>
 									<td style='text-align:right;width:16%'>".number_format($valor,2,".",",")."</td>
 									<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('".$row[0]."')\"><div class='$clase' title='$titulo'></td>
 								</tr>";
