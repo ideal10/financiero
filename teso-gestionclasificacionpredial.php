@@ -43,15 +43,6 @@
             <tr><?php menu_desplegable("teso");?></tr>
         </table>
         <div style="height: 89%;">
-
-            <?php
-                $username = $_SESSION['nickusu'];
-
-                $result = mysqli_query($linkbd, 'SELECT pass_usu FROM usuarios WHERE usu_usu = \'' . $username . '\';');
-
-                $password = mysqli_fetch_object($result)->pass_usu;
-            ?>
-
             <table class="inicio">
                 <tr style="height: 5%;">
                     <td id="title" class="titulos" colspan="2"></td>
@@ -72,7 +63,15 @@
                 </tr>
                 <tr>
                     <td colspan="6">
-                        <?php Route::iframe('financiero', ['username' => $username, 'password' => $password]); ?>
+                        <?php
+                            $username = $_SESSION['nickusu'];
+
+                            $result = mysqli_query($linkbd, 'SELECT pass_usu FROM usuarios WHERE usu_usu = \'' . $username . '\';');
+
+                            $password = mysqli_fetch_object($result)->pass_usu;
+                        
+                            Route::iframe('financiero', ['username' => $username, 'password' => $password]);
+                        ?>
                     </td>
                 </tr>
             </table>
