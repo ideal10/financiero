@@ -1051,16 +1051,20 @@
 						$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado, fecha_corte, version_tarifa) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S', '$fechaCorte', $versionTarifas)";
 						mysqli_query($linkbd,$sqlCorte);
 						
-						foreach ($id_cliente2 as $x => $cliente2) {
-							$sqlCortesDetalles = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES ('$cliente2[$x]', '$id_corte[$x]', '$numero_facturacion2[$x]', '$estado_pago[$x]') ";
+                        $contador1 = count($id_cliente2);
+
+                        for($x=0; $x < $contador1; $x++)
+						{
+							$sqlCortesDetalles = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES ('$id_cliente2[$x]', '$id_corte[$x]', '$numero_facturacion2[$x]', '$estado_pago[$x]') ";
 							mysqli_query($linkbd,$sqlCortesDetalles);
+
 
 							$cuotaActual = 0;
 							$valorCuota = 0;
 							$valorLiquidado = 0;
 							$totalCuotas = 0;
 
-							$sqlAcuerdoPago = "SELECT codigo_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$cliente2[$x]' AND estado_acuerdo = 'Activo'";
+							$sqlAcuerdoPago = "SELECT codigo_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado_acuerdo = 'Activo'";
 							$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
 							$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
 
@@ -1084,15 +1088,21 @@
 							}
 						}
 						
-						foreach ($id_cliente as $x => $cliente) {
-							
-							$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$cliente[$x]', '$numero_facturacion[$x]', '$tipoMovimiento[$x]', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$credito[$x]', '$debito[$x]', '$saldo[$x]','S') ";
+                        $contador2 = count($id_cliente);
+
+						for($x=0; $x < $contador2; $x++)
+						{
+							$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '$tipoMovimiento[$x]', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$credito[$x]', '$debito[$x]', '$saldo[$x]','S') ";
 							mysqli_query($linkbd,$sqlDetalles_Facturacion);
 						}
 
-						foreach ($cliente as $x => $client) {
-							
-							$sqlVisualizarFactura = "INSERT INTO srvfacturas (corte, cliente, cod_usuario, id_ruta, num_factura, nombre_suscriptor, documento, id_servicio, cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado) VALUES ('$corte', '$client[$x]', '$codUsuario[$x]', '$idRuta[$x]', '$num_factura[$x]', '$nombre_suscriptor[$x]', '$documento[$x]', '$servicio[$x]', '$cargo_f[$x]', '$consumo_b[$x]', '$consumo_c[$x]', '$consumo_s[$x]', '$subsidio_cf[$x]', '$subsidio_cb[$x]', '$subsidio_cc[$x]', '$subsidio_cs[$x]', '$contribucion_cf[$x]', '$contribucion_cb[$x]', '$contribucion_cc[$x]', '$contribucion_cs[$x]', '$deuda_anterior[$x]', '$abonos[$x]', '$acuerdo_pago[$x]', '$venta_medidor[$x]', '$interes_mora[$x]', '$alumbrado[$x]', 'ACTIVO')";
+						$codigoComprobante = '29';
+
+                        $contador3 = count($cliente);
+						for($x = 0; $x < $contador3; $x++)
+						{
+							$sqlVisualizarFactura = "INSERT INTO srvfacturas (corte, cliente, cod_usuario, id_ruta, num_factura, nombre_suscriptor, documento, id_servicio, cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado) VALUES ('$corte', '$cliente[$x]', '$codUsuario[$x]', '$idRuta[$x]', '$num_factura[$x]', '$nombre_suscriptor[$x]', '$documento[$x]', '$servicio[$x]', '$cargo_f[$x]', '$consumo_b[$x]', '$consumo_c[$x]', '$consumo_s[$x]', '$subsidio_cf[$x]', '$subsidio_cb[$x]', '$subsidio_cc[$x]', '$subsidio_cs[$x]', '$contribucion_cf[$x]', '$contribucion_cb[$x]', '$contribucion_cc[$x]', '$contribucion_cs[$x]', '$deuda_anterior[$x]', '$abonos[$x]', '$acuerdo_pago[$x]', '$venta_medidor[$x]', '$interes_mora[$x]', '$alumbrado[$x]', 'ACTIVO')";
+							//echo $sqlVisualizarFactura."<br>";
 							mysqli_query($linkbd, $sqlVisualizarFactura);
 						}
 					}
