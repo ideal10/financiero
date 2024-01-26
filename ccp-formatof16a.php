@@ -190,7 +190,7 @@
                             </select>
                         </td>
 
-                        <td class="" style = "width: 8%;">
+                        <!-- <td class="" style = "width: 8%;">
                             <label class="labelR">Vig. del gasto:</label>
                         </td>
                         <td  style = "width: 10%;">
@@ -200,7 +200,7 @@
                                     {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
                                 </option>
                             </select>
-                        </td>
+                        </td> -->
                         
                         <td colspan="2" style="padding-bottom:0px">
                             <em class="botonflechaverde" @click="buscarSaldos">Buscar</em>

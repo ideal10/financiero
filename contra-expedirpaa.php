@@ -566,7 +566,7 @@
 									<select name="solproyec" id="solproyec" onChange="cargarproyecto()" style="width: 90%">
 										<option value='' >Seleccione...</option>
 										<?php
-										$sql="SELECT csp.codigo,csp.codsolicitud,csp.descripcion FROM contrasolicitudpaa AS csp,contrasoladquisiciones AS csa WHERE csp.estado='A' AND csp.codsolicitud=csa.codsolicitud";
+										$sql="SELECT csp.codigo,csp.codsolicitud,csp.descripcion FROM contrasolicitudpaa AS csp WHERE csp.estado='A'";
 										$res=mysqli_query($linkbd,$sql);
 										while($row = mysqli_fetch_row($res)){
 											if($_POST['solproyec']==$row[1]){
@@ -794,9 +794,7 @@
 					$planes=substr($planes,0,-1);
 					if(isset($aceptar)){
 						if($_POST['tipo']==1){
-							$sql="UPDATE contrasolicitudpaa SET estado='CE',observaciones='$_POST[observacion]',codigosaprob='$codigos',codplan='$planes',fecha_certi='$fechaf',valtotalcerti='$totalcerti'  WHERE codsolicitud='$solicitud'";
-							mysqli_query($linkbd,$sql);
-							$sql="UPDATE contrasoladquisiciones SET codplan='$planes',objeto='$_POST[nomobjeto]',codproductos='$totprod',numproductos='$totnum',valunitariop='$totval' WHERE codsolicitud='$solicitud'";
+							$sql="UPDATE contrasolicitudpaa SET estado='CE',observaciones='$_POST[observacion]' WHERE codsolicitud='$solicitud'";
 							mysqli_query($linkbd,$sql);
 						}else{						
 							$sql="INSERT INTO contrasolicitudpaa(codigo,codsolicitud,fecha,estado,vigencia,descripcion,observaciones,codigosaprob,codplan,fecha_certi,valtotalsol,valtotalcerti,valoresunit,cantidadunit,codigossol) VALUES ('$solicitud','$_POST[codadquisicion]','$fechaf','CE','$vigusu','$_POST[nadquisicion]','$_POST[observacion]','$codigos','$planes','$fechaf','$vtotal','$totalcerti','$valores','$cantidad','$_POST[codigos]')";
