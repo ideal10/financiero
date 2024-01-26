@@ -62,6 +62,7 @@
 							<li onClick="location.href='ccp-formatof05.php'" style="cursor:pointer;">Formato F05</li>
 							<li onClick="location.href='ccp-formatof06c.php'" style="cursor:pointer;">Formato F06C - Modificaciones al presupuesto de ingresos</li>
 							<li onClick="location.href='ccp-formatof07c.php'" style="cursor:pointer;">Formato F07C - Modificiones presupuesto de gastos.</li>
+                            <li onClick="location.href='ccp-formatof15.php'" style="cursor:pointer;">Formato F15 - CONSTITUCION CUENTAS POR PAGAR.</li>
 							<li onClick="location.href='ccp-formatof16.php'" style="cursor:pointer;">Formato F16 - CONSTITUCION DE RESERVAS PRESUPUESTALES.</li>
 							<li onClick="location.href='ccp-formatof16a.php'" style="cursor:pointer;">Formato F16A - CANCELACION DE RESERVAS PRESUPUESTALES.</li>
 						</ol>
