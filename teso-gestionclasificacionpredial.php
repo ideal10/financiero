@@ -26,6 +26,7 @@
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
         <style>
             .laravel-iframe {
@@ -53,10 +54,20 @@
 
             <table class="inicio">
                 <tr style="height: 5%;">
-                    <td class="titulos" colspan="2">.: Clasificaci&oacute;n Predial</td>
-                    <td class="cerrar" style="width: 10%;" onClick="window.open('<?php echo Route::get('financiero', ['username' => $username, 'password' => $password]); ?>', '_blank')">Pantalla completa</td>
-                    <td class="cerrar" style="width: 10%;" onClick="document.getElementById('laravel-iframe').contentWindow.history.back()">Atrás</td>
-                    <td class="cerrar" style="width: 10%;" onClick="document.getElementById('laravel-iframe').contentWindow.history.forward()">Adelante</td>
+                    <td id="title" class="titulos" colspan="2"></td>
+                    <td id="fullscreen-btn" class="cerrar" style="width: 10%;">Pantalla completa</td>
+                    <td id="back-btn" class="cerrar" style="width: 8%;">
+                        Atrás
+                        <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12l4-4m-4 4 4 4"/>
+                        </svg>
+                    </td>
+                    <td id="forward-btn" class="cerrar" style="width: 8%;">
+                        Adelante
+                        <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0-4 4m4-4-4-4"/>
+                        </svg>
+                    </td>
                     <td class="cerrar" style="width: 7%;" onClick="location.href = 'cont-principal.php'">Cerrar</td>
                 </tr>
                 <tr>
@@ -66,5 +77,26 @@
                 </tr>
             </table>
         </div>
+
+        <script>
+            $(document).ready(() => {
+                $('#laravel-iframe').load(() => {
+                    let title = $(this).contents().find('title').text()
+                    $('#title').text(title)
+                })
+
+                $('#fullscreen-btn').click(() =>
+                    window.open($('#laravel-iframe').src, '_blank')
+                )
+
+                $('#back-btn').click(() =>
+                    $('#laravel-iframe').contentWindow.history.back()
+                )
+
+                $('#forward-btn').click(() =>
+                    $('#laravel-iframe').contentWindow.history.forward()
+                )
+            })
+        </script>
     </body>
 </html>

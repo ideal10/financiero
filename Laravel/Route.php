@@ -2,6 +2,8 @@
 
 namespace Laravel;
 
+use Jenssegers\Blade\Blade;
+
 class Route
 {
     private static function query_params($data) : string
@@ -19,7 +21,7 @@ class Route
     {
         $host = explode('.', $_SERVER['HTTP_HOST']);
 
-        return 'https://laravel.ideal-10.com/' . $host[0] . '/' . $path . self::query_params($data);
+        return 'https://ams.ideal-10.com/' . $host[0] . '/' . $path . self::query_params($data);
     }
 
     public static function iframe(string $path, array $data = []): void
