@@ -46,6 +46,7 @@
         if($_POST['fechaInicial'] != '' && $_POST['fechaFinal'] != ''){
             $critFecha = " AND TB1.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
             $critFechaNom = " AND TB3.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
+            $critFechaNomEgreso = " AND T1.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
         }
 
 
@@ -111,7 +112,7 @@
 
         /* $sqlr_cxp_nom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '".$row['consvigencia']."' AND TB1.vigencia = '".$row['vigencia']."' AND TB1.nomina = TB2.id_nom AND TB2.estado = 'P' AND TB2.cuenta = '".$row['cuenta']."' AND TB2.fuente = '".$row['fuente']."' AND TB2.indicador = '".$row['indicador_producto']."' AND TB2.bpin = '".$row['bpim']."'"; */
 
-        $sqlr = "SELECT TB1.nomina, TB2.cuenta, TB2.indicador, TB2.bpin, TB2.fuente, TB3.fecha, SUM(TB2.valor), TB1.rp, TB1.vigencia FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2, humnomina AS TB3 WHERE TB1.nomina = TB2.id_nom AND TB2.id_nom = TB3.id_nom  $critFechaNom AND TB2.estado = 'S' $crit1 $crit2 GROUP BY TB1.nomina, TB2.cuenta, TB2.indicador, TB2.bpin, TB2.fuente";
+        $sqlr = "SELECT TB1.nomina, TB2.cuenta, TB2.indicador, TB2.bpin, TB2.fuente, TB3.fecha, SUM(TB2.valor), TB1.rp, TB1.vigencia FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2, humnomina AS TB3 WHERE TB1.nomina = TB2.id_nom AND TB2.id_nom = TB3.id_nom  $critFechaNom $crit1 $crit2 GROUP BY TB1.nomina, TB2.cuenta, TB2.indicador, TB2.bpin, TB2.fuente";
 
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
@@ -126,25 +127,16 @@
             $resRp = mysqli_query($linkbd, $sqlrRp);
             $rowRp = mysqli_fetch_row($resRp);
 
-            /* $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%' $crit1Vig ";
-            $resRev = mysqli_query($linkbd, $sqlrRev);
-            $rowRev = mysqli_fetch_assoc($resRev); */
+            $sqlrEgresoNom = "SELECT SUM(T2.valordevengado) FROM tesoegresosnomina AS T1, tesoegresosnomina_det AS T2 WHERE T1.id_egreso = T2.id_egreso AND T2.id_orden = '$row[nomina]' AND T1.estado != 'N' AND T2.cuentap = '$row[cuenta]' AND T2.fuente = '$row[fuente]' AND T2.indicador_producto = '$row[indicador]' AND T2.bpin = '$row[bpin]' $critFechaNomEgreso GROUP BY T2.id_orden, T2.cuentap, T2.indicador_producto, T2.bpin, T2.fuente";
+            $resEgresoNom = mysqli_query($linkbd, $sqlrEgresoNom);
+            $rowEgresoNom = mysqli_fetch_row($resEgresoNom);
 
-            /* $sqlrCxp = "SELECT SUM(T2.valor) FROM tesoordenpago AS T1, tesoordenpago_det AS T2 WHERE (T1.estado = 'S' OR T1.estado = 'P') AND T1.id_orden = T2.id_orden AND T1.id_rp = '".$row['consvigencia']."' AND T1.vigencia = '".$row['vigencia']."' AND T2.cuentap = '".$row['cuenta']."' AND T2.indicador_producto = '".$row['indicador_producto']."' AND T2.bpim = '".$row['bpim']."' AND T2.fuente = '".$row['fuente']."' $crit1VigTeso";
-            $resCxp = mysqli_query($linkbd, $sqlrCxp);
-            $rowCxp = mysqli_fetch_row($resCxp); */
-
-            /* $sqlr_cxp_nom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '".$row['consvigencia']."' AND TB1.vigencia = '".$row['vigencia']."' AND TB1.nomina = TB2.id_nom AND TB2.estado = 'P' AND TB2.cuenta = '".$row['cuenta']."' AND TB2.fuente = '".$row['fuente']."' AND TB2.indicador = '".$row['indicador_producto']."' AND TB2.bpin = '".$row['bpim']."'"; */
-
-            /* $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
-            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom); */
-
-            $valorCxp = $row['SUM(TB2.valor)'];
+            $valorCxp = $row['SUM(TB2.valor)'] - $rowEgresoNom[0];
 
             $valorNeto = $row['SUM(TB2.valor)'];
 
 
-            if($valorCxp == 0){
+            if($valorCxp <= 0){
                 continue;
             }
             
@@ -169,7 +161,7 @@
             array_push($det, $row['fecha']);
             array_push($det, round($valorCxp, 2));
             array_push($det, $row['fuente'] . ' - ' . str_replace($comas, "", $nombreFuente));
-            array_push($det, round($valorNeto, 2));
+            array_push($det, round($valorCxp, 2));
             array_push($det, round(0, 2));
 
             array_push($cxp, $det);
