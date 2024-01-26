@@ -19,7 +19,9 @@
 			}
             $dept = "META"; // se debe hacer consulta en la base de datos el departamento del municipio
             $titulo = "SECRETARIA DE PLANEACIÓN, INFRAESTRUCTURA Y TIC";
-            $codigo = "130";
+            $codigo = $_POST['consecutivo'];
+            preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
+            $fechaSolicitud="$fecha[3]/$fecha[2]/$fecha[1]";
 			//Parte Izquierda
 			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -54,9 +56,9 @@
             $this->SetX(120);
 			$this->Cell(51,7.2,' CODIGO : '.$codigo,'R',1,'L');
             $this->SetX(120);
-			$this->Cell(51,7.2,' VERSIÓN: '.$_POST['fecha'],'RT',1,'L');
+			$this->Cell(51,7.2,' VERSIÓN: '.$fechaSolicitud,'RT',1,'L');
             $this->SetX(120);
-			$this->Cell(51,7.2,' Aprobación: '.$_POST['vigencia'],'RT',1,'L');
+			$this->Cell(51,7.2,' Aprobación: '.$_POST['codPaa'],'RT',1,'L');
             $this->SetX(120);
 			$this->Cell(51,7.2,' Página '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(),'RT',0,'L');
             $this->Image('imagenes/bandera.jpg', 173, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
@@ -122,17 +124,23 @@
         $rs=$row[1];
     }
     $razon = explode(" ",$rs);
-
+    $sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+    $res=mysqli_query($linkbd,$sqlr);
+    $rowCargo=mysqli_fetch_row($res);
+    preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$f);
+    $fechaComoEntero = strtotime($_POST['fecha']);   
     //variables a llenar
-    $fecha = "XX de febrero de 2024";
-    $nombre = "JESICA LORENA PÁEZ.";
-    $rol = "Técnico Operativo de Almacén y Archivo.";
-    $vigencia ="2024";
+    $mes = date("m", $fechaComoEntero);
+    $año = date("Y", $fechaComoEntero);
+    $fecha = "{$f[3]} de $mes de $año";
+    $nombre = $rowCargo[0];
+    $rol = $rowCargo[1];
+    $vigencia = $f[1];
 
     $pdf->ln(3);
     $pdf->SetX(20);
     $pdf->SetFont('times','',12);
-    $pdf->MultiCell(80,6,$razon[2]. ' '.$razon[4]. ' , '. $fecha,0,'L',0,1);
+    $pdf->MultiCell(90,6,$rs. ', '.$fecha,0,'L',0,1);
     $pdf->ln(10);
     $pdf->SetX(20);
     $pdf->Cell(18,6,'Señor(a).',0,1,'L');
@@ -160,10 +168,22 @@
     $pdf->SetX(20);
     
     //variables a llenar
-    $objeto = "XXXX";
-    $duracion = "5 MESES";
-    $modalidad = "CONTRATACION DIRECTA";
-    $fuente = "1.2.1.0.00 – INGRESOS CORRIENTES DE LIBRE DESTINACIÓN";
+    $sql = "SELECT duracionest, modalidad, fuente, contacto_respon FROM contraplancompras WHERE codplan = $_POST[codPaa]";
+    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+    $sqlModalidad = "SELECT id, modalidad FROM contramodalidad WHERE id = $row[1] AND estado = 'S' ORDER BY id ASC";
+    $resModalidad = mysqli_query($linkbd, $sqlModalidad);
+    $rowModalidad = mysqli_fetch_row($resModalidad);
+    
+    $nom = explode("-", $row[3]);
+    $cargo = $nom[1];
+    $responsable = $nom[0];
+    $dura = explode("/", $row[0]);
+
+    $objeto = "$_POST[descripcionPaa]";
+    $duracion = "{$dura[0]} días y {$dura[1]} meses";
+    $modalidad = $rowModalidad[1];
+    $fuente = $row[2];
 
     $pdf->SetFont('times','B',12);
     $pdf->MultiCell(70,15,'OBJETO DEL CONTRATO',1,'L',0,0,'','',true,0,false,true,'','M', true);
@@ -176,7 +196,7 @@
     $pdf->MultiCell(100,15,$duracion,1,'L',0,1,'','',true,0,false,true,'','M', true);
     $pdf->SetX(20);
     $pdf->SetFont('times','B',12);
-    $pdf->MultiCell(70,15,'NOMBRE DEL RUBRO PRESUPUESTAL',1,'L',0,0,'','',true,0,false,true,'','M', true);
+    $pdf->MultiCell(70,15,'MODALIDAD DE ADQUISICIÓN',1,'L',0,0,'','',true,0,false,true,'','M', true);
     $pdf->SetFont('times','',12);
     $pdf->MultiCell(100,15,$modalidad,1,'L',0,1,'','',true,0,false,true,'','M', true);
     $pdf->SetX(20);
@@ -196,12 +216,12 @@
     $pdf->Cell(35,6,"CODIGO",1,0,'C',1);
     $pdf->Cell(100,6,"DESCRIPCIÓN",1,1,'C',1);
 
-    $item = array("hola", "chao", "hola", "ocha");
     $codigo = array("1", "2", "4", "7");
     $desc = array("he", "12", "ht", "yy");
     $pdf->SetFont('helvetica','',12);
-    for($x=0;$x<count($item);$x++)
+    for($x=0;$x<count($_POST['productos']);$x++)
 	{
+        $item = 1;
         $lineaitem = $pdf ->getNumLines($desc[$x], 100);
         $lineacod = $pdf ->getNumLines($codigo[$x], 35);
         $valorMax = max($lineaitem,$lineacod);
@@ -209,18 +229,19 @@
         if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
         $pdf->SetX(20);
-        $pdf->MultiCell(35,$altura,$item[$x],1,'C',1,0);
-        $pdf->MultiCell(35,$altura,$codigo[$x],1,'C',1,0);
-        $pdf->MultiCell(100,$altura,$desc[$x],1,'C',1,1);;
+        $pdf->MultiCell(35,$altura,$item,1,'C',1,0);
+        $pdf->MultiCell(35,$altura,$_POST['productos'][$x],1,'C',1,0);
+        $pdf->MultiCell(100,$altura,$_POST['nombres'][$x],1,'C',1,1);;
         $con=$con+1;
+        $item++;
     }
     $pdf->ln(15);
     $pdf->SetX(20);
     
     $pdf->Cell(30,6,"Atentamente,",0,1,'L');
     $pdf->ln(15);
-    $nombre = "XXXXXXXXX";
-    $cargo = "Secretario de XXXX";
+    $nombre = $responsable;
+    $cargo = $cargo;
     $pdf->SetX(65);
     $pdf->Cell(80,6,$nombre,0,1,'C');
     $pdf->SetX(65);

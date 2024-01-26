@@ -48,9 +48,9 @@
 						<tr><?php menu_desplegable("plan");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='plan-solicitudCertificadoPAA'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='plan-buscaCertificadoPAA'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
