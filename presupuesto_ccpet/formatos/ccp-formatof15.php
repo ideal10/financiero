@@ -127,7 +127,7 @@
             $resRp = mysqli_query($linkbd, $sqlrRp);
             $rowRp = mysqli_fetch_row($resRp);
 
-            $sqlrEgresoNom = "SELECT SUM(T2.valordevengado) FROM tesoegresosnomina AS T1, tesoegresosnomina_det AS T2 WHERE T1.id_egreso = T2.id_egreso AND T2.id_orden = '$row[nomina]' AND T1.estado != 'N' AND T2.cuentap = '$row[cuenta]' AND T2.fuente = '$row[fuente]' AND T2.indicador_producto = '$row[indicador]' AND T2.bpin = '$row[bpin]' $critFechaNomEgreso GROUP BY T2.id_orden, T2.cuentap, T2.indicador_producto, T2.bpin, T2.fuente";
+            $sqlrEgresoNom = "SELECT SUM(T2.valordevengado) FROM tesoegresosnomina AS T1, tesoegresosnomina_det AS T2 WHERE T1.id_egreso = T2.id_egreso AND T2.id_orden = '$row[nomina]' AND T1.estado != 'N' AND T2.cuentap = '$row[cuenta]' AND T2.fuente = '$row[fuente]' AND T2.indicador_producto = '$row[indicador]' AND T2.bpin = '$row[bpin]' AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') $critFechaNomEgreso GROUP BY T2.id_orden, T2.cuentap, T2.indicador_producto, T2.bpin, T2.fuente";
             $resEgresoNom = mysqli_query($linkbd, $sqlrEgresoNom);
             $rowEgresoNom = mysqli_fetch_row($resEgresoNom);
 
