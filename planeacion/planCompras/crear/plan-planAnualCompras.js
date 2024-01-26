@@ -406,7 +406,7 @@ var app = new Vue({
                                             icon: 'success',
                                             title: 'PAA guardado con exito con código '+ response.data.cod,
                                             showConfirmButton: false,
-                                            timer: 1500
+                                            timer: 3500
                                         });
 
                                         location.reload();
