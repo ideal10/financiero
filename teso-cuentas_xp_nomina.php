@@ -14,21 +14,6 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<script>
-	function direccionaCuentaGastos(row){
-		var cell = row.getElementsByTagName("td")[1];
-		var id = cell.innerHTML;
-		var fec = document.form2.fechai.value.split("/");
-		var fec1 = document.form2.fechaf.value.split("/");
-		if(fec==''){
-			alert("Falta digitar las fechas");
-		}else{
-			let fechai = fec[2]+"-"+fec[1]+"-"+fec[0];
-			let fechaf = fec1[2]+"-"+fec1[1]+"-"+fec1[0];
-			window.open("cont-conciliacion.php?cod="+id+"&fec="+fechai+"&fec1="+fechaf);
-		}
-	}
-</script>
 <!DOCTYPE > 
 <html lang="es">
 	<head>
@@ -161,7 +146,7 @@
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
-								echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)'>
+								echo"<tr class='$iter'>
 										<td style='width:3.2%;'>$cont</td>
 										<td style='width:10%;'>$row[0]</td>
 										<td style='width:17.3%;'>$row[1]</td>
