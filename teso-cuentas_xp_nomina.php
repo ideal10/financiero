@@ -136,8 +136,8 @@
 						$iter2 = 'saludo2';
 						$cont = 1;
 						while ($row = mysqli_fetch_row($resp)){
-							$restric = " AND NOT(estado = 'N' OR estado = 'R') AND NOT(tipo = 'SE' OR tipo = 'PE' OR tipo = 'DS' OR tipo = 'RE' OR tipo = 'FS')";
-							$sqlr1 = "SELECT SUM(valordevengado) FROM tesoegresosnomina_det WHERE id_orden = '$row[0]' AND cuentap = '$row[1]' AND fuente = '$row[3]' AND indicador_producto = '$row[4]' AND bpin = '$row[5]' $restric";
+							$restric = " AND NOT(T2.estado = 'N' OR T2.estado = 'R') AND NOT(T1.tipo = 'SE' OR T1.tipo = 'PE' OR T1.tipo = 'DS' OR T1.tipo = 'RE' OR T1.tipo = 'FS') AND T2.fecha BETWEEN '$fechaini' AND '$fechafin'";
+							$sqlr1 = "SELECT SUM(T1.valordevengado) FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_orden = '$row[0]' AND T1.cuentap = '$row[1]' AND T1.fuente = '$row[3]' AND T1.indicador_producto = '$row[4]' AND T1.bpin = '$row[5]' $restric";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
 							$dif = $row[2] - $row1[0];
