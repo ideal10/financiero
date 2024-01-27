@@ -61,9 +61,9 @@
 								<li onClick="location.href='teso-saldosrp.php'" style="cursor:pointer;">Saldo rp</li>
 								<li onClick="location.href='teso-cxpreporte.php'" style="cursor:pointer;">Saldos Cxp</li>
 								<li onClick="location.href='teso-reporteprescripcion.php'" style="cursor:pointer;">Reporte de prescripcion predial</li>
+								<li onClick="location.href='teso-cuentas_xp_nomina.php'" style="cursor:pointer;">Saldos Nomina</li>
 							</ol>
 						</td> 
-						
 					</tr>							
 				</table>
 			</div>
