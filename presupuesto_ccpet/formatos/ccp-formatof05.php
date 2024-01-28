@@ -100,6 +100,73 @@
             
             /* array_push($contratos, $row); */
         }
+
+        $sqlrBaseReg = "SELECT base, usuario FROM redglobal WHERE unirreporte = 'S' AND cuipo = 'N'";
+        $respBaseReg = mysqli_query($linkbd, $sqlrBaseReg);
+        $rowBaseReg = mysqli_fetch_row($respBaseReg);
+
+        $linkmulti = conectar_Multi($rowBaseReg[0], $rowBaseReg[1]);
+	    $linkmulti -> set_charset("utf8");
+
+        $sqlr = "SELECT TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.idcdp, TB1.contrato, TB1.detalle, TB1.tercero, TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia $critFecha AND TB1.tipo_mov = TB2.tipo_mov AND TB1.tipo_mov = '201' $crit1 $crit2 GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
+        $res = mysqli_query($linkmulti, $sqlr);
+        while($row = mysqli_fetch_assoc($res)){
+            $valorRp = 0;
+            $saldoPorEjecu = 0;
+            $rubro = '';
+            $nombreRubro = '';
+            $tercero = '';
+            $comas = [];
+            $nombreFuente = "";
+
+            $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
+            $resRev = mysqli_query($linkmulti, $sqlrRev);
+            $rowRev = mysqli_fetch_assoc($resRev);
+
+            $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
+
+            $comas = [",", ";"];
+
+
+            if(substr($row['cuenta'],0,3) != '2.3'){
+                $rubro = $row['cuenta'].' - '.$row['fuente'];
+                $nombreRubro = buscacuentaccpetgastos($row['cuenta'], $maxVersion);
+            }else{
+                $rubro = $row['indicador_producto'].' - '.$row['bpim'].' - '.$row['fuente'];
+                $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia']);
+            }
+
+            /* $nombreFuente = buscafuenteccpet($row['fuente']); */
+
+            $sqlrFuentesF05 = "SELECT fuentef05 FROM ccpet_homologarfuentesf05 WHERE fuenteCuipo = '$row[fuente]'";
+            $resFuentesF05 = mysqli_query($linkmulti, $sqlrFuentesF05);
+            $rowFuentesF05 = mysqli_fetch_assoc($resFuentesF05);
+
+            if($rowFuentesF05['fuentef05'] != ''){
+                $nombreFuente = $rowFuentesF05['fuentef05'];
+            }else{
+                $nombreFuente = buscafuenteccpet($row['fuente']);
+            }
+
+            $det = array();
+            array_push($det, $row['consvigencia']);
+            array_push($det, $rubro);
+            array_push($det, str_replace($comas, "", $nombreRubro));
+            array_push($det, str_replace($comas, "", $nombreFuente));
+            array_push($det, $row['fecha']);
+            array_push($det, $valorRp);
+            array_push($det, $row['idcdp']);
+            array_push($det, $row['contrato']);
+            array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle']))); 
+            array_push($det, str_replace($comas, "", buscatercero($row['tercero']))); 
+            array_push($det, $row['tercero']); 
+
+            array_push($contratos, $det);
+            
+            /* array_push($contratos, $row); */
+        }
+
+
         $out['contratos'] = $contratos;
     }
 
