@@ -1712,9 +1712,14 @@
 		$nombre = $valor2;
 		return $nombre;
 	}
-	function buscafuenteccpet($fuente){
-		$linkbd = conectar_v7();
-		$linkbd -> set_charset("utf8");
+    function buscafuenteccpet($fuente, $base = "", $usuario = ""){
+        if($usuario == ""){
+            $linkbd = conectar_v7();
+            $linkbd -> set_charset("utf8");
+        }else{
+            $linkbd = conectar_Multi($base, $usuario);
+	        $linkbd -> set_charset("utf8");
+        }
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);	
 		$sqlr = "select fuente_financiacion from ccpet_fuentes where id_fuente='$fuente'";
 		$res  =mysqli_query($linkbd,$sqlr);
@@ -6448,9 +6453,14 @@
 		return $genero;
 	}
 
-	function buescarNombreProyecto($bpim, $vigencia){
-		$linkbd = conectar_v7();
-		$linkbd -> set_charset("utf8");
+    function buescarNombreProyecto($bpim, $vigencia, $base = "", $usuario = "") {
+        if($base == "") {
+            $linkbd = conectar_v7();
+            $linkbd -> set_charset("utf8");
+        } else {
+            $linkbd = conectar_Multi($base, $usuario);
+	        $linkbd -> set_charset("utf8");
+        }
 		$sqlr = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpim' AND vigencia = '$vigencia'";
 		$res = mysqli_query($linkbd, $sqlr);
 		$row = mysqli_fetch_row($res);
