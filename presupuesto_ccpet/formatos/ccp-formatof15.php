@@ -50,7 +50,7 @@
         }
 
 
-        $sqlr = "SELECT TB1.id_orden, TB2.cuentap, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.valorretenciones, TB1.id_rp, TB1.conceptorden, TB1.tercero, TB1.vigencia, TB1.valorpagar FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden $critFecha AND (TB1.estado != 'R' OR TB1.estado != 'N') AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = TB1.id_orden and tesoegresos.estado='S' AND tesoegresos.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."') $crit1 $crit2 GROUP BY TB1.id_orden, TB2.cuentap, TB2.indicador_producto, TB2.bpim, TB2.fuente";
+        $sqlr = "SELECT TB1.id_orden, TB2.cuentap, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.valorretenciones, TB1.id_rp, TB1.conceptorden, TB1.tercero, TB1.vigencia, TB1.valorpagar FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden $critFecha AND (TB1.estado != 'R' AND TB1.estado != 'N') AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = TB1.id_orden and tesoegresos.estado='S' AND tesoegresos.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."') $crit1 $crit2 GROUP BY TB1.id_orden, TB2.cuentap, TB2.indicador_producto, TB2.bpim, TB2.fuente";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorRp = 0;
@@ -125,7 +125,7 @@
             $tercero = '';
             $nombreFuente = "";
 
-            $restric = " AND NOT(T2.estado = 'N' OR T2.estado = 'R') AND NOT(T1.tipo = 'SE' OR T1.tipo = 'PE' OR T1.tipo = 'DS' OR T1.tipo = 'RE' OR T1.tipo = 'FS') AND T2.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
+            $restric = " AND NOT(T2.estado = 'N' AND T2.estado = 'R') AND NOT(T1.tipo = 'SE' OR T1.tipo = 'PE' OR T1.tipo = 'DS' OR T1.tipo = 'RE' OR T1.tipo = 'FS') AND T2.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
             $sqlr1 = "SELECT SUM(T1.valordevengado) FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_orden = '".$row['id_nom']."' AND T1.cuentap = '".$row['cuenta']."' AND T1.fuente = '".$row['fuente']."' AND T1.indicador_producto = '".$row['indicador']."' AND T1.bpin = '".$row['bpin']."' $restric";
             $resp1 = mysqli_query($linkbd, $sqlr1);
             $row1 = mysqli_fetch_row($resp1);
