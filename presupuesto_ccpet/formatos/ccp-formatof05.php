@@ -133,7 +133,7 @@
                 $nombreRubro = buscacuentaccpetgastos($row['cuenta'], $maxVersion);
             }else{
                 $rubro = $row['indicador_producto'].' - '.$row['bpim'].' - '.$row['fuente'];
-                $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia']);
+                $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia'], $linkmulti);
             }
 
             /* $nombreFuente = buscafuenteccpet($row['fuente']); */
@@ -145,7 +145,7 @@
             if($rowFuentesF05['fuentef05'] != ''){
                 $nombreFuente = $rowFuentesF05['fuentef05'];
             }else{
-                $nombreFuente = buscafuenteccpet($row['fuente']);
+                $nombreFuente = buscafuenteccpet($row['fuente'], $linkmulti);
             }
 
             $det = array();
