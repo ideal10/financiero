@@ -1319,7 +1319,7 @@
 			$pdf->SetFont('helvetica', '', 6);
 			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 			$pdf->Image('imagenes/firma.png',150,174,40,18);
-			$pdf->SetY(188 +$yy);
+			$pdf->SetY(190 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->MultiCell(40,0,'Carlos Andres Chiquito Barco Gerente',0,'C',false,0,'','',true,0,false,true,19,'T',false);
