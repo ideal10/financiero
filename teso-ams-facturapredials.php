@@ -74,6 +74,12 @@
                 $('#forward-btn').click(() =>
                     $('#laravel-iframe').contentWindow.history.forward()
                 )
+
+                window.addEventListener('message', evt => {
+                    if (evt.origin === 'https://ams.ideal-10.com') {
+                        window.open('teso-principal', '_blank')
+                    }
+                })
             })
         </script>
     </body>
