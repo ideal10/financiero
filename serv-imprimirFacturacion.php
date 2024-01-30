@@ -198,7 +198,7 @@
 						</td>
 						<td ><em class='botonflecha' onClick='pdf();' >Imprimir</em></td>
 					</tr>";
-					$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa FROM srvcortes WHERE numero_corte = '".$_POST['idCorte']."'";
+					$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa FROM srvcortes WHERE numero_corte = '$_POST[idCorte]'";
 					$rescorte = mysqli_query($linkbd,$sqlcorte);
 					$rowcorte = mysqli_fetch_row($rescorte);
 					echo "
@@ -218,7 +218,7 @@
 						$respser = mysqli_query($linkbd,$sqlser);
 						while ($rowser = mysqli_fetch_row($respser))
 						{
-							$sqldet = "SELECT id_tipo_cobro,credito,debito,id_cliente,tipo_movimiento,id_servicio FROM srvdetalles_facturacion WHERE numero_facturacion='$x' AND id_servicio='$rowser[0]'";
+							$sqldet = "SELECT id_tipo_cobro,credito,debito,id_cliente,tipo_movimiento FROM srvdetalles_facturacion WHERE numero_facturacion='$x' AND corte = '$_POST[idCorte]' AND id_servicio='$rowser[0]' AND tipo_movimiento = '101' ORDER BY id ASC";
 							$resdet = mysqli_query($linkbd,$sqldet);
 							while ($rowdet = mysqli_fetch_row($resdet))
 							{
