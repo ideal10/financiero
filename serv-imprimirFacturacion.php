@@ -125,7 +125,7 @@
 					<td  class="cerrar" style="width: 5%;"><a href="serv-principal.php">Cerrar</a></td>
 				</tr>
 				<tr>
-					<td class="tamano01" style='width:3cm;'>Generar Corte AAA:</td>
+					<td class="tamano01" style='width:3cm;'>Generar Corte:</td>
 					<td style='width:10%;'>
 						<select name="idCorte" id="idCorte" class="centrarSelect" style="width:98%;height:30px;align-content:center;" onchange="actualizar()">
 							<option class='aumentarTamaño' value="-1">Seleccione Corte</option>
