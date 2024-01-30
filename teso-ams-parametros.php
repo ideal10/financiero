@@ -76,7 +76,7 @@
                 )
 
                 window.addEventListener('message', evt => {
-                    if (evt.origin === 'https://ams.ideal-10.com') {
+                    if (evt.data === 'duplicateWindow') {
                         window.open('teso-principal', '_blank')
                     }
                 })
