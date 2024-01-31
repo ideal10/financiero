@@ -114,15 +114,22 @@
 
     if ($action == "guardar") {
 
-        var_dump($_POST);
         $tipoComprobante = "30";
         $numFactura = $_POST['factura'];
-        $fechaComoEntero = strtotime($_POST['fecha']);      
-        $fecha = date("Y-m-d", $fechaComoEntero);
-        $vigencia = date("Y", $fechaComoEntero);
+        $fec = explode("/", $_POST['fecha']);
+        $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
+        $vigencia = $fec[2];
         $clienteId = $_POST['clienteId'];
         $documento = $_POST['documento'];
+        $codUsuario = $_POST['codUsuario'];
+        $nombre = $_POST['nombre'];
         $medioPago = $_POST['medioPago'];
+        $valorFactura = $_POST['valorFactura'];
+        $valorPago = $_POST['valorPago'];
+        $porcentajeDescuento = $_POST['porcentaje'];
+        $concepto = $_POST['concepto'];
+        $usuario = $_SESSION['usuario'];
+
         $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
 
         if ($medioPago == "caja") {
@@ -216,6 +223,12 @@
             $cargoFijo[$i] = $cargoFijo[$i] - $subCargoFijo[$i];
             $consumo[$i] = $consumo[$i] - $subConsumo[$i];
         }
+
+        $sqlRecaudoFactura = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado) VALUES ($consecutivo, $clienteId, '$codUsuario', '$nombre', '$documento', $numFactura, '$fecha', '$medioPago', '$cuentaDebito', '$concepto', $valorPago, '$usuario', 'ACTIVO')";
+        mysqli_query($linkbd, $sqlRecaudoFactura);
+
+        $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ($consecutivo, '$tipoComprobante', '$fecha', 'Pago de la factura numero $factura', 0, 0, '1')";
+        mysqli_query($linkbd, $sqlComprobanteCabecera);
 
         for ($i=1; $i <= count($cargoFijo); $i++) { 
     
@@ -317,6 +330,14 @@
 
             if ($interesMoratorio[$i] > 0) {
 
+                if ($porcentajeDescuento != "") {
+                
+                    $porcentaje = 0;
+                    $porcentaje = $porcentajeDescuento / 100;
+
+                    $interesMoratorio[$i] = $interesMoratorio[$i] * $porcentaje;
+                }   
+
                 $sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = $i ";
                 $resServicio = mysqli_query($linkbd,$sqlServicio);
                 $rowServicio = mysqli_fetch_row($resServicio);
@@ -325,12 +346,24 @@
 
                 for ($x=0; $x < count($concepto); $x++) 
                 { 
-                    if($concepto[$x][2] == 'S')
-                    {
+                    if($concepto[$x][3] == 'S' and $concepto[$x][2] == 'N') {
+                        $cuentaCuatro = $concepto[$x][0];
+                    }
+                    if ($concepto[$x][3] == 'N' and $concepto[$x][2] == 'S') {
                         $cuentaCredito = $concepto[$x][0];
                     }
                 }
 
+                //Liquidación de intereses
+                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
+                mysqli_query($linkbd,$sqlr);
+        
+                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+                    VALUES ('$tipoComprobante $consecutivo', '$cuentaCuatro', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', 0, $interesMoratorio[$i], '1', '$vigencia')";
+                mysqli_query($linkbd,$sqlr);
+
+                //Pago de intereses
                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
                     VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago de interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
                 mysqli_query($linkbd,$sqlr);
@@ -364,7 +397,48 @@
                     VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', 0, $consumo[$i], '1', '$vigencia')";
                 mysqli_query($linkbd,$sqlr);
             }
+
+            $valorServicio = 0;
+            $valorServicio = $cargoFijo[$i] + $consumo[$i] + $contribucion[$i] + $acuerdoPago[$i] + $interesMoratorio[$i] + $saldoInicial[$i];
+
+            $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $i";
+            $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+
+            $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, $i, $valorServicio, '$vigencia', '$rowServicio[0]', '$rowServicio[1]', '$rowServicio[2]', '$rowServicio[3]', 'CSF', '1')";
+            mysqli_query($linkbd, $sqlRecaudoPresupuesto);
         }
+
+        //Diferencia encontrada en valor
+        $sqlSum = "SELECT SUM(valdebito) FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND LEFT(cuenta,2) = '11'";
+        $rowSum = mysqli_fetch_row(mysqli_query($linkbd, $sqlSum));
+
+        $diferencia = 0;
+        $diferencia = $valorPago - $rowSum[0];
+
+        $sql = "SELECT cargo_fijo_u, cc, nombre, cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = 1";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+    
+        $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
+    
+        for ($x=0; $x < count($concepto); $x++) 
+        { 
+            if($concepto[$x][2] == 'S')
+            {
+                $cuentaCredito = $concepto[$x][0];
+            }
+        }
+
+        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+            VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Ajuste al valor', '', $diferencia, 0, '1', '$vigencia')";
+        mysqli_query($linkbd,$sqlr);
+
+        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+            VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Ajuste al valor', '', 0, $diferencia, '1', '$vigencia')";
+        mysqli_query($linkbd,$sqlr);
+
+        $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, 1, $diferencia, '$vigencia', '$rowServicio[4]', '$rowServicio[5]', '$rowServicio[6]', '$rowServicio[7]', 'CSF', '1')";
+        mysqli_query($linkbd, $sqlRecaudoPresupuesto);
     }
 
     header("Content-type: application/json");
