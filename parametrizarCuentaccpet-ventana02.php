@@ -77,143 +77,144 @@
 					$crit2="";
 					$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
 					$resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
-					$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
+					while($rowCuentaSector = mysqli_fetch_row($resCuentaSector)){
 
-					$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '".$_POST['cuenta']."' AND estado = 'S'";
-					$resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
-					$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
+                        $sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '".$_POST['cuenta']."' AND estado = 'S'";
+                        $resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
+                        $rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 
-					$sec = intval($_POST['seccion']);
-					$sqlr_seccion_cc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = '$sec' OR id_sp = '$_POST[seccion]')";
-					$res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
-					$row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
+                        $sec = intval($_POST['seccion']);
+                        $sqlr_seccion_cc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = '$sec' OR id_sp = '$_POST[seccion]')";
+                        $res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
+                        $row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
 
-					if(substr($_POST['cuenta'], 0, 5) == '2.1.1')
-					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]' AND tipo = '$rowconceptoContable[1]'";
-						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
-						$con=1;
-						echo "
-						<table class='inicio' align='center' width='99%'>
-							<tr>
-								<td class='titulos2' style='width:3%'>Item</td>
-								<td class='titulos2' style='width:20%'>Cuenta contable</td>
-								<td class='titulos2' style='width:60'>Nombre cuenta</td>
-								<td class='titulos2' style='width:10/'>Centro costo</td>
-							</tr>";
-						$iter='saludo1a';
-						$iter2='saludo2'; 
-						$cuentasDebito = array();
-						$cuentasCredito = array();
-						$cc = array();
-						while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable))
-						{
-							if($rowCuentaContable[1] == 'S'){$cuentasDebito[] = $rowCuentaContable[0];}
-							else {$cuentasCredito[] = $rowCuentaContable[0];}
-							$cc[] = $rowCuentaContable[3];
-						}
-						for($x = 0; $x < count($cuentasDebito); $x++)
-						{
-							$nombreCuentaContable = buscacuenta($cuentasDebito[0]);
+                        if(substr($_POST['cuenta'], 0, 5) == '2.1.1')
+                        {
+                            $sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]' AND tipo = '$rowconceptoContable[1]'";
+                            $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
+                            $con=1;
+                            echo "
+                            <table class='inicio' align='center' width='99%'>
+                                <tr>
+                                    <td class='titulos2' style='width:3%'>Item</td>
+                                    <td class='titulos2' style='width:20%'>Cuenta contable</td>
+                                    <td class='titulos2' style='width:60'>Nombre cuenta</td>
+                                    <td class='titulos2' style='width:10/'>Centro costo</td>
+                                </tr>";
+                            $iter='saludo1a';
+                            $iter2='saludo2'; 
+                            $cuentasDebito = array();
+                            $cuentasCredito = array();
+                            $cc = array();
+                            while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable))
+                            {
+                                if($rowCuentaContable[1] == 'S'){$cuentasDebito[] = $rowCuentaContable[0];}
+                                else {$cuentasCredito[] = $rowCuentaContable[0];}
+                                $cc[] = $rowCuentaContable[3];
+                            }
+                            for($x = 0; $x < count($cuentasDebito); $x++)
+                            {
+                                $nombreCuentaContable = buscacuenta($cuentasDebito[0]);
 
-							$con2 = $con + $_POST['numpos'];
-							echo"
-							<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]','$cuentasCredito[$x]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
-								<td>$con2</td>
-								<td>$cuentasDebito[$x]</td>
-								<td>$nombreCuentaContable</td>
-								<td>$cc[$x]</td>
-							</tr>";
-							$con += 1;
-							$aux = $iter;
-							$iter = $iter2;
-							$iter2 = $aux;
-						} 
-						echo"</table>";
-					}
-					else if(substr($_POST['cuenta'], 0, 5) == '2.3.1')
-					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."'";
-						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
-						$con = 1;
-						echo "
-						<table class='inicio' align='center' width='99%'>
-							<tr>
-								<td class='titulos2' style='width:3%'>Item</td>
-								<td class='titulos2' style='width:20%'>Cuenta contable</td>
-								<td class='titulos2' style='width:60'>Nombre cuenta</td>
-								<td class='titulos2' style='width:10%'>Centro costo</td>
-							</tr>";
-						$iter = 'saludo1a';
-						$iter2 = 'saludo2'; 
-						$cuentasDebito = array();
-						$cuentasCredito = array();
-						$cc = array();
-						while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
-						{
-							if($rowCuentaContable[1] == 'S'){$cuentasDebito[] = $rowCuentaContable[0];}
-							else {$cuentasCredito[] = $rowCuentaContable[0];}
-							$cc[] = $rowCuentaContable[3];
-						}
-						for($x = 0; $x < count($cuentasDebito); $x++)
-						{
-							if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
-							{
-								$nombreCuentaContable = buscacuenta($cuentasDebito[0]);
+                                $con2 = $con + $_POST['numpos'];
+                                echo"
+                                <tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]','$cuentasCredito[$x]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                    <td>$con2</td>
+                                    <td>$cuentasDebito[$x]</td>
+                                    <td>$nombreCuentaContable</td>
+                                    <td>$cc[$x]</td>
+                                </tr>";
+                                $con += 1;
+                                $aux = $iter;
+                                $iter = $iter2;
+                                $iter2 = $aux;
+                            } 
+                            echo"</table>";
+                        }
+                        else if(substr($_POST['cuenta'], 0, 5) == '2.3.1')
+                        {
+                            $sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."'";
+                            $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
+                            $con = 1;
+                            echo "
+                            <table class='inicio' align='center' width='99%'>
+                                <tr>
+                                    <td class='titulos2' style='width:3%'>Item</td>
+                                    <td class='titulos2' style='width:20%'>Cuenta contable</td>
+                                    <td class='titulos2' style='width:60'>Nombre cuenta</td>
+                                    <td class='titulos2' style='width:10%'>Centro costo</td>
+                                </tr>";
+                            $iter = 'saludo1a';
+                            $iter2 = 'saludo2'; 
+                            $cuentasDebito = array();
+                            $cuentasCredito = array();
+                            $cc = array();
+                            while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
+                            {
+                                if($rowCuentaContable[1] == 'S'){$cuentasDebito[] = $rowCuentaContable[0];}
+                                else {$cuentasCredito[] = $rowCuentaContable[0];}
+                                $cc[] = $rowCuentaContable[3];
+                            }
+                            for($x = 0; $x < count($cuentasDebito); $x++)
+                            {
+                                if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
+                                {
+                                    $nombreCuentaContable = buscacuenta($cuentasDebito[0]);
 
-								$con2=$con+ $_POST['numpos'];
-								echo"
-								<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
-									<td>$con2</td>
-									<td>$cuentasDebito[0]</td>
-									<td>$nombreCuentaContable</td>
-									<td>$cc[$x]</td>
-								</tr>";
-								$con+=1;
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
-							}
-						}
-						echo"</table>";
-					}
-					else
-					{
-						$sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '".$_POST['destino']."'";
-						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
-						$con=1;
-						echo "
-						<table class='inicio' align='center' width='99%'>
-							<tr>
-								<td class='titulos2' style='width:3%'>Item</td>
-								<td class='titulos2' style='width:20%'>Cuenta contable</td>
-								<td class='titulos2' style='width:60'>Nombre cuenta</td>
-								<td class='titulos2' style='width:10%'>Centro costo</td>
-							</tr>";
-						$iter='saludo1a';
-						$iter2='saludo2'; 
-						while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
-						{
-							if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
-							{
-								$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
+                                    $con2=$con+ $_POST['numpos'];
+                                    echo"
+                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                        <td>$con2</td>
+                                        <td>$cuentasDebito[0]</td>
+                                        <td>$nombreCuentaContable</td>
+                                        <td>$cc[$x]</td>
+                                    </tr>";
+                                    $con+=1;
+                                    $aux=$iter;
+                                    $iter=$iter2;
+                                    $iter2=$aux;
+                                }
+                            }
+                            echo"</table>";
+                        }
+                        else
+                        {
+                            $sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '".$_POST['destino']."'";
+                            $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
+                            $con=1;
+                            echo "
+                            <table class='inicio' align='center' width='99%'>
+                                <tr>
+                                    <td class='titulos2' style='width:3%'>Item</td>
+                                    <td class='titulos2' style='width:20%'>Cuenta contable</td>
+                                    <td class='titulos2' style='width:60'>Nombre cuenta</td>
+                                    <td class='titulos2' style='width:10%'>Centro costo</td>
+                                </tr>";
+                            $iter='saludo1a';
+                            $iter2='saludo2'; 
+                            while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
+                            {
+                                if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
+                                {
+                                    $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
-								$con2=$con+ $_POST['numpos'];
-								echo"
-								<tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
-									<td>$con2</td>
-									<td>$rowCuentaContable[0]</td>
-									<td>$nombreCuentaContable</td>
-									<td>$rowCuentaContable[2]</td>
-								</tr>";
-								$con+=1;
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
-							}
-						} 
-						echo"</table>";
-					}
+                                    $con2=$con+ $_POST['numpos'];
+                                    echo"
+                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                        <td>$con2</td>
+                                        <td>$rowCuentaContable[0]</td>
+                                        <td>$nombreCuentaContable</td>
+                                        <td>$rowCuentaContable[2]</td>
+                                    </tr>";
+                                    $con+=1;
+                                    $aux=$iter;
+                                    $iter=$iter2;
+                                    $iter2=$aux;
+                                }
+                            } 
+                            echo"</table>";
+                        }
+                    }
 				?>
 			</div>
 		</form>

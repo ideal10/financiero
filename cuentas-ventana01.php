@@ -50,17 +50,17 @@
     		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
        		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
   			<div class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
-				<script>document.form2.numero.focus();</script>
+				<!-- <script>document.form2.numero.focus();</script> -->
 				<?php
 					$crit1="";
 					if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', cuenta, nombre) LIKE '%$_POST[nombre]%'";}
-					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $cond ORDER BY 1";
+					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' $crit1) AS tabla $cond ORDER BY 1";
 					$resp = mysqli_query($linkbd, $sqlr);		
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
 					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $cond ORDER BY 1";
+					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' $crit1) AS tabla $cond ORDER BY 1";
 					$resp = mysqli_query($linkbd, $sqlr);	
 					$co='saludo1a';
 					$co2='saludo2';	
@@ -113,7 +113,7 @@
 					{
 						$con2=$i+ $_POST['numpos'];
 						echo "<tr class='$co'  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' ";
-						if ($r[5]=='Auxiliar'){echo "onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";}
+						if ($r[5]=='Auxiliar' || $r[5]=='AUXILIAR'){echo "onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";}
 						echo"><td>$con2</td>
 						<td>$r[0]</td>
 						<td>$r[1]</td>
