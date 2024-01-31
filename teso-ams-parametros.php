@@ -76,7 +76,7 @@
                 )
 
                 window.addEventListener('message', evt => {
-                    if (evt.data === 'duplicateWindow') {
+                    if (evt.data == 'duplicateWindow') {
                         window.open('teso-principal', '_blank')
                     }
                 })
