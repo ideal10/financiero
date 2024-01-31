@@ -700,7 +700,7 @@
 									$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
 									mysqli_query($linkbd,$sqlr);
 
-                                    $res = mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = '" . $_POST['codcatastral'] . "' LIMIT 1");
+                                    $res = mysqli_query($linkbd, "SELECT group_concat(id) FROM predios WHERE codigo_catastro = '" . $_POST['codcatastral'] . "' GROUP BY codigo_catastro");
                                     $predio_nuevo = mysqli_fetch_row($res);
 
                                     $sqlr="Select * from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo'];
@@ -711,7 +711,8 @@
 										$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=".$_POST['idrecaudo'].") AND vigencia=$rq[1]";
 										mysqli_query($linkbd,$sqlr2);
 
-                                        mysqli_query($linkbd, "UPDATE avaluos SET pagado = 1 WHERE predio_id = " . $predio_nuevo[0] . " AND vigencia = '" . $rq[1] ."'");
+                                        mysqli_query($linkbd, "UPDATE avaluos SET pagado = 1 WHERE predio_id IN (" . $predio_nuevo[0] . ") AND vigencia = '" . $rq[1] ."'");
+                                        mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', true) FROM factura_predials WHERE id = " . $_POST['idrecaudo'] . ") WHERE id = " . $_POST['idrecaudo']);
 									}
 									
 									echo"
