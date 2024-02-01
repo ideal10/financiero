@@ -711,7 +711,7 @@
 										$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=".$_POST['idrecaudo'].") AND vigencia=$rq[1]";
 										mysqli_query($linkbd,$sqlr2);
 
-                                        mysqli_query($linkbd, "UPDATE avaluos SET pagado = 1 WHERE predio_id IN (" . $predio_nuevo[0] . ") AND vigencia = '" . $rq[1] ."'");
+                                        mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 1 WHERE predio_id IN (" . $predio_nuevo[0] . ") AND vigencia = '" . $rq[1] ."'");
                                         mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', true) FROM factura_predials WHERE id = " . $_POST['idrecaudo'] . ") WHERE id = " . $_POST['idrecaudo']);
 									}
 									
