@@ -124,6 +124,9 @@
 	}
 	$fechaComoEntero = strtotime($_POST['fecha']);    
 	$numDias = date("d", $fechaComoEntero);
+	$mes = (INT) date("m", $fechaComoEntero);
+	$nameMes = mesletras($mes);
+
 	$numAno=intval(date("Y"));
 	$txtDias=convertir($numDias);	
 	$txtAnos=convertir($numAno);
@@ -189,7 +192,7 @@
 	$y=$pdf->GetY();
 	$pdf->SetFont('helvetica', 'I', 8);
 	$pdf->RoundedRect(10, $y, 275,10, 1,'' );
-	$pdf->Cell(0, 5, "En constancia de lo anterior, se firma en el $razon, a los $txtDias ($numDias) dias del mes de ".obtenerMes(date("n"))." de $txtAnos ($numAno) ",0, 1, 'C', 0, '', 0, false, 'T', 'M');
+	$pdf->Cell(0, 5, "En constancia de lo anterior, se firma en el $razon, a los $txtDias ($numDias) dias del mes de $nameMes de $txtAnos ($numAno) ",0, 1, 'C', 0, '', 0, false, 'T', 'M');
 	
 	$pdf->ln(30);
 	$v=$pdf->gety();
