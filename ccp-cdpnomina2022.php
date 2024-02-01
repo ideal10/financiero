@@ -419,7 +419,7 @@
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[12] }}</td><!--Sec presu-->
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[6] }}</td><!--Medio Pago-->
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[13] }}</td><!--vig gasto-->
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }}</td><!--proyecto-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[10] }}</td><!--proyecto-->
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[9] }}</td><!--programati-->
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[1] }}</td><!--cuenta-->
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }}</td><!--fuente-->
