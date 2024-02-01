@@ -148,25 +148,54 @@ var app = new Vue({
 
             if (this.movimiento == "1") {
 
-                var formData = new FormData();
-                formData.append("fecha", fecha);
-                formData.append("factura", this.factura);
-                formData.append("codUsuario", this.codUsuario);
-                formData.append("clienteId", this.clienteId);
-                formData.append("documento", this.documento);
-                formData.append("nombre", this.tercero);
-                formData.append("valorFactura", this.valorFactura);
-                formData.append("porcentaje", this.porcentaje);
-                formData.append("valorPago", this.valorPago);
-                formData.append("medioPago", this.medioPago);
-                formData.append("banco", this.banco);
-                formData.append("concepto", this.concepto);
-
-                await axios.post(URL+'?action=guardar', formData)
-                .then((response) => {
-                    
-                    console.log(response.data);
-                });
+                Swal.fire({
+                    icon: 'question',
+                    title: 'Esta seguro que quiere guardar?',
+                    showDenyButton: true,
+                    confirmButtonText: 'Guardar!',
+                    denyButtonText: 'Cancelar',
+                }).then((result) => {
+    
+                    if (result.isConfirmed) {
+    
+                        var formData = new FormData();
+                        formData.append("fecha", fecha);
+                        formData.append("factura", this.factura);
+                        formData.append("codUsuario", this.codUsuario);
+                        formData.append("clienteId", this.clienteId);
+                        formData.append("documento", this.documento);
+                        formData.append("nombre", this.tercero);
+                        formData.append("valorFactura", this.valorFactura);
+                        formData.append("porcentaje", this.porcentaje);
+                        formData.append("valorPago", this.valorPago);
+                        formData.append("medioPago", this.medioPago);
+                        formData.append("banco", this.banco);
+                        formData.append("concepto", this.concepto);
+        
+                        axios.post(URL+'?action=guardar', formData)
+                        .then((response) => {
+                            
+                            if(response.data.insertaBien){
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Recaudo de factura guardado con exito ',
+                                    showConfirmButton: false,
+                                    timer: 3500
+                                }).finally(() => {
+                                    location.reload();
+                                });
+                            }
+                            else{
+                            
+                                Swal.fire(
+                                    'Error!',
+                                    'No se pudo guardar.',
+                                    'error'
+                                );
+                            }
+                        });
+                    } 
+                })  
             }
             else {
                 Swal.fire({
