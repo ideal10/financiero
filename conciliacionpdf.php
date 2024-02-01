@@ -101,56 +101,69 @@
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
+	$cuent = $_POST['cuenta'].' - '.strtolower($_POST['nbanco']);
+	
     $pdf->SetFillColor(245,245,245);
-    $pdf->SetFont('helvetica','B',8);
-    $pdf->Cell(24,5,'Fecha Inicial:',0,0,'L',1);
-    $pdf->Cell(45,6,''.$_POST['fecha'],0,0,'L',0);
-    $pdf->SetFont('helvetica','B',8);
-    $pdf->SetX(138);
-    $pdf->Cell(24,5,'Fecha Final:',0,0,'L',1);
-    $pdf->Cell(38,6,''.$_POST['fecha2'],0,1,'L',0);
-    $pdf->Cell(0.1);
-    $pdf->SetFont('helvetica','B',8);
+	$pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'Cuenta:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(166,6,''.$_POST['cuenta'].' - '.strtolower($_POST['nbanco']),0,1,'L',0);
+    $pdf->Cell(166,5,$cuent,0,1,'L',0);
+	$pdf->ln(1);
+	
     $pdf->Cell(0.1);
+	$pdf->SetFont('helvetica','B',8);
+    $pdf->Cell(24,5,'Fecha Inicial:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+    $pdf->Cell(45,5,''.$_POST['fecha'],0,0,'L',0);
+    $pdf->SetFont('helvetica','B',8);	
+    $pdf->Cell(24,5,'Fecha Final:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);	
+    $pdf->Cell(38,5,''.$_POST['fecha2'],0,0,'L',0);
+	$pdf->SetFont('helvetica','B',8);
+    $pdf->Cell(32,5,'Saldo Extracto Banco:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+    $pdf->Cell(27,5,'$ '.number_format($_POST['extractofis'],2),0,1,'L',0);
+	$pdf->ln(1);
+
+    $pdf->Cell(0.1);  
     $pdf->SetFont('helvetica','B',8);
-    $pdf->Cell(24,5,'Saldo Inicial:',0,0,'L',1);
+    $pdf->Cell(24,5,'Saldo I Libros:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(45,6,'$ '.number_format($_POST['saldoini'],2),0,0,'L',0);
+    $pdf->Cell(45,5,'$ '.number_format($_POST['saldoini'],2),0,0,'L',0);
+	$pdf->SetFont('helvetica','B',8);
+    $pdf->Cell(24,5,'Saldo F Libros:',0,0,'L',1);
+    $pdf->SetFont('helvetica','',7);
+    $pdf->Cell(0.1);
+    $pdf->Cell(38,6,'$ '.number_format($_POST['saldofin'],2),0,0,'L',0);
+	$pdf->SetFont('helvetica','B',8);
+    $pdf->Cell(32,5,'Saldo Extracto Calc:',0,0,'L',1);
+    $pdf->SetFont('helvetica','',7);
+    $pdf->Cell(27,6,'$ '.number_format($_POST['extracto'],2,".",","),0,1,'L',0);
+
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(-)Debitos C:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(35,6,'$ '.number_format($_POST['cdebitos'],2,".",","),0,0,'L',0);
+    $pdf->Cell(45,6,'$ '.number_format($_POST['cdebitos'],2,".",","),0,0,'L',0);
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(+)Creditos C:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);	
-    $pdf->Cell(35,6,'$ '.number_format($_POST['ccreditos'],2,".",","),0,1,'L',0);
-
-    $pdf->SetFont('helvetica','B',8);
-    $pdf->Cell(24,5,'Saldo Final:',0,0,'L',1);
-    $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(0.1);
-    $pdf->Cell(45,6,'$ '.number_format($_POST['saldofin'],2),0,0,'L',0);
+    $pdf->Cell(38,6,'$ '.number_format($_POST['ccreditos'],2,".",","),0,0,'L',0);
+	$pdf->SetFont('helvetica','B',8);
+    $pdf->Cell(32,5,'Diferencia:',0,0,'L',1);
+    $pdf->SetFont('helvetica','',7);	
+    $pdf->Cell(27,6,'$ '.number_format($_POST['difextracto'],2,".",","),0,1,'L',0);
+    
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(-)Debitos NC:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(35,6,'$ '.number_format($_POST['debnc'],2,".",","),0,0,'L',0);
+    $pdf->Cell(45,6,'$ '.number_format($_POST['debnc'],2,".",","),0,0,'L',0);
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(+)Creditos NC:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);	
     $pdf->Cell(35,6,'$ '.number_format($_POST['crednc'],2,".",","),0,1,'L',0);
 
-    $pdf->SetFont('helvetica','B',8);
-    $pdf->Cell(30,5,'Extracto digitado:',0,0,'L',1);
-    $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(0.1);
-    $pdf->Cell(39,6,'$ '.number_format($_POST['extractofis'],2),0,0,'L',0);
-    $pdf->SetFont('helvetica','B',8);
-    $pdf->Cell(32,5,'Extracto Calculado:',0,0,'L',1);
-    $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(35,6,'$ '.number_format($_POST['extracto'],2,".",","),0,0,'L',0);
+    
+    
 
     $pdf->ln(7);	
 	$y=$pdf->GetY();	
