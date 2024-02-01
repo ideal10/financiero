@@ -174,7 +174,7 @@ var app = new Vue({
         
                         axios.post(URL+'?action=guardar', formData)
                         .then((response) => {
-                            
+                            // console.log(response.data);
                             if(response.data.insertaBien){
                                 Swal.fire({
                                     icon: 'success',

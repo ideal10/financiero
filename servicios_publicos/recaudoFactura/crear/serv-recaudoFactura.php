@@ -171,7 +171,7 @@
 
         foreach ($facturas as $key => $factura) {
 
-            $sqlDet = "SELECT id_servicio, id_tipo_cobro, COALESCE(credito,0), COALESCE(debito,0), corte FROM srvdetalles_facturacion WHERE numero_facturacion = $factura ORDER BY id_tipo_cobro ASC, id_servicio ASC";
+            $sqlDet = "SELECT id_servicio, id_tipo_cobro, COALESCE(credito,0), COALESCE(debito,0), corte FROM srvdetalles_facturacion WHERE numero_facturacion = $factura AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC, id_servicio ASC";
             $resDet = mysqli_query($linkbd, $sqlDet);
             while ($rowDet = mysqli_fetch_row($resDet)) {
         
@@ -224,7 +224,7 @@
             $consumo[$i] = $consumo[$i] - $subConsumo[$i];
         }
 
-        $sqlRecaudoFactura = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado) VALUES ($consecutivo, $clienteId, '$codUsuario', '$nombre', '$documento', $numFactura, '$fecha', '$medioPago', '$cuentaDebito', '$concepto', $valorPago, '$usuario', 'ACTIVO')";
+        $sqlRecaudoFactura = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado, descuento_intereses) VALUES ($consecutivo, $clienteId, '$codUsuario', '$nombre', '$documento', $numFactura, '$fecha', '$medioPago', '$cuentaDebito', '$concepto', $valorPago, '$usuario', 'ACTIVO', '$porcentajeDescuento')";
         mysqli_query($linkbd, $sqlRecaudoFactura);
 
         $sqlUpdate = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numFactura";
@@ -378,7 +378,7 @@
 
             if ($saldoInicial[$i] > 0) {
 
-                $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $id ";
+                $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
                 $res = mysqli_query($linkbd,$sql);
                 $row = mysqli_fetch_row($res);
 
@@ -393,11 +393,11 @@
                 }
 
                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                    VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', $consumo[$i], 0, '1', '$vigencia')";
+                    VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', $saldoInicial[$i], 0, '1', '$vigencia')";
                 mysqli_query($linkbd,$sqlr);
         
                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                    VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', 0, $consumo[$i], '1', '$vigencia')";
+                    VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', 0, $saldoInicial[$i], '1', '$vigencia')";
                 mysqli_query($linkbd,$sqlr);
             }
 

@@ -151,7 +151,7 @@
 
                                 <td class="textonew01" style="width:10%;">.: Número de factura</td>
                                 <td>
-                                    <input type="number" v-model="factura" @change="buscaFactura" style="text-align:center;">
+                                    <input type="number" v-model="factura" @change="buscaFactura" v-on:keyup.enter="buscaFactura" style="text-align:center;">
                                 </td>
                             </tr>
 
