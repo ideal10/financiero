@@ -431,7 +431,6 @@
 						<input type="hidden" value="0" name="bc"/>
 						<input type="hidden" value="<?php echo $_POST['cb']?>" name="cb"> 
 						<input type="hidden" value="<?php echo $_POST['nbanco']?>" name="nbanco">
-						<input type="hidden" value="<?php echo $_POST['difextracto']?>" name="difextracto">
 
 					</td>
 					<td colspan="1" ><input type="button" style="width:100%" name="generar" value="Conciliar" onClick="buscarconciliar()" ><input type="hidden" value="0" name="bconc" id="bconc"></td>
