@@ -244,8 +244,7 @@
 	$pdf->ln(5);
 	$checkbox = ($_POST['cbox2'] == 'on') ? '1' : '0';
 	if ($checkbox == '1'){
-		if($ch!=0)
-		{
+		
 			$pdf->SetFont('helvetica','B',10);
 			$pdf->Cell(190,5,'CONCILIADOS:','T',0,'C',0);
 			$pdf->ln(7);	
@@ -277,9 +276,10 @@
 			$pdf->MultiCell(25,5,'Valor total',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 			$pdf->SetFont('helvetica','',6);
 			$pdf->ln(1);
-		}
+		
 		$con = 0;
-		for($yz=0;$yz<count($_POST['detalles']);$yz++)
+		$tam =count($_POST['detalles']);
+		for($yz=0;$yz<$tam;$yz++)
 		{
 			if($vv>=170)
 			{ 
@@ -310,12 +310,14 @@
 			}
 			$con++;
 		}
-		$pdf->ln(2);
-		$pdf->Cell(140,5,'Total','T',0,'R');
-		$pdf->SetX(150);
-		$pdf->Cell(25,5,'$'.number_format($totald,2,".",","),'T',0,'C');
-		$pdf->Cell(26,5,'$'.number_format($totalc,2,".",","),'T',0,'C');
-		$pdf->ln(5);
+		if ($checkbox == '1' && $tam !=0){
+			$pdf->ln(2);
+			$pdf->Cell(140,5,'Total','T',0,'R');
+			$pdf->SetX(150);
+			$pdf->Cell(25,5,'$'.number_format($totald,2,".",","),'T',0,'C');
+			$pdf->Cell(26,5,'$'.number_format($totalc,2,".",","),'T',0,'C');
+			$pdf->ln(5);
+		}
 	}
 	
     $pdf->Output();
