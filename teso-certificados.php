@@ -112,12 +112,13 @@ if (document.form2.tercero.value!="")
  }
 function pdf()
 {
-document.form2.action="pdfcertificados.php";
+document.form2.action="certificadospdf";
 document.form2.target="_BLANK";
 document.form2.submit(); 
 document.form2.action="";
 document.form2.target="";
 }
+
 </script>
 </head>
 <body>
@@ -132,7 +133,7 @@ document.form2.target="";
 			<a class="mgbt"><img src="imagenes/guardad.png" /></a>
 			<a class="mgbt" onClick="document.form2.submit();" href="#"><img src="imagenes/busca.png" title="Buscar" /></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+			<a href="#" class="mgbt" onClick="mypop=window.open('teso-principal','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 			<a href="#" class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir"></a>
 			<a href="<?php echo "archivos/".$_SESSION['usuario']."-reporteegresos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
 		</td>
