@@ -161,43 +161,48 @@
     $pdf->Cell(24,5,'(+)Creditos NC:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);	
     $pdf->Cell(35,6,'$ '.number_format($_POST['crednc'],2,".",","),0,1,'L',0);
-
+	$pdf->RoundedRect(10, 40, 190, 29, 1,'' );
     
     
 
-    $pdf->ln(7);	
-	$y=$pdf->GetY();	
-	$pdf->SetY($y);
-
-	$y=$pdf->GetY();	
-	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('helvetica','B',7);
-	//$pdf->SetY($y);
-    $pdf->Cell(0.1);
-    $pdf->Cell(16,5,'Id',0,0,'C',1); 
-	$pdf->SetY($y);
-	$pdf->Cell(17);
-	$pdf->Cell(25,5,'Fecha',0,0,'C',1);
-	$pdf->SetY($y);
-	$pdf->Cell(43);
-	$pdf->Cell(40,5,'Documento',0,0,'C',1);
-	$pdf->SetY($y);
-	$pdf->SetFont('helvetica','B',7);
-	$pdf->Cell(84);
-	$pdf->Cell(30,5,'Tercero',0,0,'C',1);
-	$pdf->SetY($y);
-	$pdf->Cell(115);
-	$pdf->MultiCell(24,5,'Cheque',0,'C',1,1,'','',true,'',false,true,0,'M',true);
-	$pdf->SetY($y);
-	$pdf->Cell(140);
-    $pdf->MultiCell(24,5,'Debitos',0,'C',1,1,'','',true,'',false,true,0,'M',true);
-	$pdf->SetY($y);
-	$pdf->Cell(165);
-    $pdf->MultiCell(25,5,'Valor total',0,'C',1,1,'','',true,'',false,true,0,'M',true);
-	$pdf->SetFont('helvetica','',6);
-	
-	$pdf->ln(1);
+   
     $con=0;
+	$ch=esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
+	if($ch!=1)
+	{
+		$pdf->SetFont('helvetica','B',10);
+		$pdf->Cell(190,5,'NO CONCILIADOS:',0,0,'C',0);
+		$pdf->ln(7);	
+		$yy=$pdf->GetY();	
+		$pdf->SetY($yy);
+		$yy=$pdf->GetY();	
+		$pdf->SetFillColor(222,222,222);
+		$pdf->SetFont('helvetica','B',7);
+		$pdf->Cell(0.1);
+		$pdf->Cell(16,5,'Id',0,0,'C',1); 
+		$pdf->SetY($yy);
+		$pdf->Cell(17);
+		$pdf->Cell(25,5,'Fecha',0,0,'C',1);
+		$pdf->SetY($yy);
+		$pdf->Cell(43);
+		$pdf->Cell(40,5,'Documento',0,0,'C',1);
+		$pdf->SetY($yy);
+		$pdf->SetFont('helvetica','B',7);
+		$pdf->Cell(84);
+		$pdf->Cell(30,5,'Tercero',0,0,'C',1);
+		$pdf->SetY($yy);
+		$pdf->Cell(115);
+		$pdf->MultiCell(24,5,'Cheque',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+		$pdf->SetY($yy);
+		$pdf->Cell(140);
+		$pdf->MultiCell(24,5,'Debitos',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+		$pdf->SetY($yy);
+		$pdf->Cell(165);
+		$pdf->MultiCell(25,5,'Valor total',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+		$pdf->SetFont('helvetica','',6);
+		$pdf->ln(1);
+
+	}
     for($y=0;$y<count($_POST['detalles']);$y++)
 	{
         if($vv>=170)
@@ -205,23 +210,27 @@
             $pdf->AddPage();
             $vv=$pdf->gety();
         }
-		
-        $doc =$_POST['compro2'][$con].' '.$_POST['ncompro'][$con];
-        $lineasnombres = $pdf ->getNumLines($doc, 41);
-        $lineasnombress = $pdf ->getNumLines($_POST['dterceros'][$con], 31);
-        $valorMaxs = max($lineasnombres, $lineasnombress);
-        $alturas = $valorMaxs * 3;
-        if ($con%2==0){$pdf->SetFillColor(255,255,255);}
-        else {$pdf->SetFillColor(245,245,245);}
-        $pdf->cell(0.2);
-        $pdf->MultiCell(16,$alturas,strtoupper(''.$_POST['detalles'][$con]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(26,$alturas,''.$_POST['dfechas'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(41,$alturas,$_POST['compro2'][$con].' '.$_POST['ncompro'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(31,$alturas,substr(''.$_POST['dterceros'][$con],0,20),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,$alturas,''.$_POST['dcheques'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,$alturas,''.number_format($_POST['debitos'][$con],2),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(26,$alturas,''.number_format($_POST['creditos'][$con],2),0,'C',true,1,'','',true,0,false,true,0,'M',true); 
-        $con++;
+		$ch=esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
+		if($ch!=1)
+		{
+
+			$doc =$_POST['compro2'][$con].' '.$_POST['ncompro'][$con];
+			$lineasnombres = $pdf ->getNumLines($doc, 41);
+			$lineasnombress = $pdf ->getNumLines($_POST['dterceros'][$con], 31);
+			$valorMaxs = max($lineasnombres, $lineasnombress);
+			$alturas = $valorMaxs * 3;
+			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
+			else {$pdf->SetFillColor(245,245,245);}
+			$pdf->cell(0.2);
+			$pdf->MultiCell(16,$alturas,strtoupper(''.$_POST['detalles'][$con]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(26,$alturas,''.$_POST['dfechas'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(41,$alturas,$_POST['compro2'][$con].' '.$_POST['ncompro'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(31,$alturas,substr(''.$_POST['dterceros'][$con],0,21),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$alturas,''.$_POST['dcheques'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$alturas,''.number_format($_POST['debitos'][$con],2),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(26,$alturas,''.number_format($_POST['creditos'][$con],2),0,'C',true,1,'','',true,0,false,true,0,'M',true); 
+		}
+		$con++;
 	}
     $pdf->ln(2);
     $pdf->Cell(140,5,'Total','T',0,'R');
