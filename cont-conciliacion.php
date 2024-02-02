@@ -138,7 +138,7 @@
 			}
 			function pdf()
 			{
-				document.form2.action = "conciliacionpdf.php";
+				document.form2.action = "conciliacionpdf";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
@@ -147,7 +147,7 @@
 			function validar()
 			{
 				document.form2.bconc.value = 1;
-				document.form2.action = "cont-conciliacion.php";
+				document.form2.action = "cont-conciliacion";
 				document.form2.submit();
 			}
 			function guardar()
@@ -206,7 +206,7 @@
 
 			function excell()
 			{
-				document.form2.action="cont-excelConciliacion.php";
+				document.form2.action="cont-excelConciliacion";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -238,10 +238,10 @@
 			</tr>
 			<tr>
 				<td colspan="3" class="cinta"> 
-					<a onClick="location.href='cont-conciliacion.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a> 
+					<a onClick="location.href='cont-conciliacion'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a> 
 					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a> 
 					<a class="mgbt"><img src="imagenes/buscad.png" title="Buscar" /></a> 
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+					<a onClick="mypop=window.open('plan-agenda','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="<?php echo paginasnuevas("cont");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>
@@ -351,25 +351,31 @@
 			?>
 			<table align="center" class="inicio">
 				<tr>
-					<td class="titulos" colspan="10">Conciliacion Bancaria NICSP</td>
+					<td class="titulos" colspan="11">Conciliacion Bancaria NICSP</td>
 					<td class="cerrar" style="width:7%;"><a onClick="location.href='cont-principal.php'">&nbsp;Cerrar</a></td>
 				</tr>
 				<tr>
-					<td class="saludo3">Saldo Extracto Banco:</td>
+					<td class="saludo3"style="width:8%">Saldo Extracto Banco:</td>
 					<td style="width:8%"><input id="extractofis" name="extractofis" type="text" style="width:100%" value="<?php echo $_POST['extractofis']?>" onBlur='marcar(0,0)'/></td>
-					<td class="saludo3">Fecha Inicial:</td>
+					<td class="saludo3" style="width:5%">Fecha Inicial:</td>
 					<td><input name="fecha" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" style="width:70%" onBlur="document.form2.submit();">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
-					<td class="saludo3">Fecha Final: </td>
+					<td class="saludo3" style="width:5%">Fecha Final: </td>
 					<td ><input name="fecha2" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971546');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
-					<td class="saludo3">Diferencia:</td>
+					<td class="saludo3"style="width:5%">Diferencia:</td>
 					<td style="width:8%"><input id="difextracto" name="difextracto" type="text" style="width:100%" value="<?php echo $_POST['difextracto']?>"/></td>
-					<td colspan="2" >
+					<td colspan="1" >
 						<input type="button" style="width:100%; background-color: darkcyan;" name="Auxiliar Contable" value="Auxiliar Contable" onClick="redireccionar()" >
 					</td>
+					<td class="saludo3" style="width:8%">Imprimir Conciliados:</td>
+					<td class="saludo3" style="width:8%">
+						<input type="checkbox" name="cbox2" id="cbox2" checked />
+					<label for="cbox2">SI/NO</label></td>
+				
+
 				</tr>
 				<tr>
 					<td class="saludo3" >Cuenta:</td>
-					<td valign="middle" colspan="6" > 
+					<td valign="middle" colspan="7" > 
 						<input type="hidden" name="oculto" id="oculto" value="1" />
 						<select id="cuenta" name="cuenta" onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%;">
 							<option value="-1">Seleccione....</option>
@@ -434,15 +440,15 @@
 				</tr>
 				<tr>
 					<td class="saludo3">No Conciliados</td>
-					<td style="width:10%">Debitos:</td>
-					<td style="width:10%"><input name="ncdebitos" id="ncdebitos" type="text" value="<?php echo $_POST['ncdebitos']?>" style="width:100%" readonly /></td>
+					<td style="width:5%">Debitos:</td>
+					<td colspan="2"><input name="ncdebitos" id="ncdebitos" type="text" value="<?php echo $_POST['ncdebitos']?>" style="width:100%" readonly /></td>
 					<td style="width:10%">Creditos:</td>
 					<td style="width:10%"><input name="nccreditos" id="nccreditos" type="text" style="width:100%" readonly value="<?php echo $_POST['nccreditos']?>"/></td>
 					<td class="saludo3" style="width:8%">Conciliados</td>
 					<td style="width:10%">Debitos:</td>
-					<td style="width:8%"><input id="cdebitos" name="cdebitos" type="text" readonly style="width:100%" value="<?php echo $_POST['cdebitos']?>"/></td>
-					<td style="width:10%">Creditos:</td>
-					<td style="width:8%"><input name="ccreditos" id="ccreditos" type="text" readonly style="width:100%" value="<?php echo $_POST['ccreditos']?>"/></td>
+					<td><input id="cdebitos" name="cdebitos" type="text" readonly style="width:100%" value="<?php echo $_POST['cdebitos']?>"/></td>
+					<td style="width:5%">Creditos:</td>
+					<td><input name="ccreditos" id="ccreditos" type="text" readonly style="width:100%" value="<?php echo $_POST['ccreditos']?>"/></td>
 				</tr>
 				<tr>
 					<td  class="saludo3">Saldo I Libros</td>
@@ -453,7 +459,7 @@
 					<td><input name="debnc" id="debnc" type="text" readonly value="<?php echo $_POST['debnc']?>" style="width:100%"></td>
 					<td class="saludo3">+ Creditos NC</td>
 					<td><input name="crednc" id="crednc" type="text"  readonly value="<?php echo round($_POST['crednc'],2)?>" style="width:100%"></td>
-					<td class="saludo3">Saldo Extracto Calc:</td>
+					<td class="saludo3" colspan="2">Saldo Extracto Calc:</td>
 					<td><input name="extracto" id="extracto" type="text" readonly value="<?php echo round($_POST['extracto'],2)?>" style="width:100%"><input name='ban' type="hidden" value='<?php echo $_POST['ban']?>'></td>
 				</tr>
 			</table>
