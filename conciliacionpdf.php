@@ -300,11 +300,11 @@
 				$pdf->cell(0.2);
 				$pdf->MultiCell(16,$alturas,strtoupper(''.$_POST['detalles'][$con]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->MultiCell(26,$alturas,''.$_POST['dfechas'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(41,$alturas,$_POST['compro2'][$con].' '.$_POST['ncompro'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(31,$alturas,substr(''.$_POST['dterceros'][$con],0,21),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(41,$alturas,$_POST['compro2'][$con].' '.$_POST['ncompro'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(31,$alturas,substr(''.$_POST['dterceros'][$con],0,21),0,'L',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->MultiCell(25,$alturas,''.$_POST['dcheques'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(25,$alturas,''.number_format($_POST['debitos'][$con],2),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(26,$alturas,''.number_format($_POST['creditos'][$con],2),0,'C',true,1,'','',true,0,false,true,0,'M',true); 
+				$pdf->MultiCell(25,$alturas,'$'.number_format($_POST['debitos'][$con],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(26,$alturas,'$'.number_format($_POST['creditos'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true); 
 				$totald =  $totald + $_POST['debitos'][$con];
 				$totalc =  $totalc + $_POST['creditos'][$con];
 			}
