@@ -381,8 +381,8 @@
 					</td>
 					<td class="saludo3" style="width:8%">Imprimir Conciliados:</td>
 					<td class="saludo3" style="width:8%">
-						<input type="checkbox" name="cbox2" id="cbox2" onclick="verificar()" checked />
-					<label  id="txt">SI</label></td>
+						<input type="checkbox" name="cbox2" id="cbox2" onclick="verificar()"  />
+					<label  id="txt">NO</label></td>
 				
 
 				</tr>

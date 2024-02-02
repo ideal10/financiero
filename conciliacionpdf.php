@@ -310,7 +310,7 @@
 			}
 			$con++;
 		}
-		if ($checkbox == '1' && $tam !=0){
+		if ($checkbox == '1'){
 			$pdf->ln(2);
 			$pdf->Cell(140,5,'Total','T',0,'R');
 			$pdf->SetX(150);
