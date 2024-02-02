@@ -226,6 +226,19 @@
 				window.open("cont-auxiliarcuenta.php?cod="+cuenta+"&fec="+f1+"&fec1="+f2);
 			}
 		</script>
+		
+		<script>
+			function verificar(){
+			var checkbox = document.getElementById('cbox2');
+			var text = document.getElementById('txt');
+
+			if(document.getElementById('cbox2').checked) {
+				$("#txt").text('SI');
+			} else {
+				$("#txt").text('NO');
+			}
+		}
+    </script>
 	</head>
 	<body>
 		<table>
@@ -368,8 +381,8 @@
 					</td>
 					<td class="saludo3" style="width:8%">Imprimir Conciliados:</td>
 					<td class="saludo3" style="width:8%">
-						<input type="checkbox" name="cbox2" id="cbox2" checked />
-					<label for="cbox2">SI/NO</label></td>
+						<input type="checkbox" name="cbox2" id="cbox2" onclick="verificar()" checked />
+					<label  id="txt">SI</label></td>
 				
 
 				</tr>
