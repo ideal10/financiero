@@ -1,7 +1,8 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");    
 	require('comun.inc');
-	session_start();
+	session_start();	
+	date_default_timezone_set("America/Bogota");
     class MYPDF extends TCPDF 
 	{
         public function Header() 

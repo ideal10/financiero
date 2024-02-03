@@ -14,20 +14,19 @@
 				$nit=$row[0];
 				$rs=$row[1];
 			}
-			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
-			$this->SetFont('helvetica','B',7);
+			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 199, 31, 2,'' );
-			$this->Cell(0.1);
-			$this->Cell(50,31,'','R',0,'L'); 
+            $this->RoundedRect(10, 10, 190, 29, 1,'' );
+			$this->Cell(30,29,'','R',0,'L'); 
 			$this->SetY(10);
-			$this->SetX(58);
+			$this->SetX(40);
 			$this->SetFont('helvetica','B',12);
-			$this->Cell(142,15,"$rs",0,0,'C'); 
+			$this->Cell(127,13,"$rs",0,0,'C'); 
 			$this->SetY(16);
-			$this->SetX(58);
+			$this->SetX(40);
 			$this->SetFont('helvetica','B',11);
-			$this->Cell(142,10,"$nit",0,0,'C');
+			$this->Cell(127,10,"$nit",0,0,'C');
 			//*****************************************************************************************************************************
 			$this->SetFont('helvetica','B',14);
 			$this->SetY(10);
@@ -37,57 +36,58 @@
 			$this->Cell(50.1);
 			//************************************
 			$this->SetFont('helvetica','B',10);
-			$this->SetY(27);
-			$this->Cell(161.1);
-			$this->Cell(37.8,14,'','TL',0,'L');
-			$this->SetY(27.5);
-			$this->Cell(162);
-			$this->Cell(35,5,'Número: '.$_POST['numpredial'],0,0,'C');
-			$this->SetY(31.5);
-			$this->Cell(162);
-			$this->Cell(35,5,'Fecha Expedición',0,0,'C');
-			$this->SetY(35.5);
-			$this->Cell(162);
-			$this->Cell(35,5,$_POST['fecha'],0,0,'C');
+			$this->SetY(10);
+			$this->Cell(157);
+			$this->Cell(33,15,'','LB',0,'L');
+			$this->SetY(10);
+			$this->Cell(157);
+			$this->Cell(33,5,'Número: '.$_POST['numpredial'],0,0,'C');
+			$this->SetY(15);
+			$this->Cell(157);
+			$this->Cell(33,5,'Fecha Expedición',0,0,'C');
+			$this->SetY(20);
+			$this->Cell(157);
+			$this->SetFont('helvetica','B',8);
+			$this->Cell(33,5,$_POST['fecha'],0,0,'C');
 			$ncc=buscacentro($_POST['cc']);
 			if($ncc=='')
 			$ncc='TODOS';
 			if($_POST['recibo'] =='' || $_POST['recibo'] == 0){
-				$this->SetY(27);
-				$this->Cell(50.2);
+				$this->SetY(25);
+				$this->SetX(40);
 				$this->SetFont('helvetica','B',12);
-				$this->Cell(111,7,'PAZ Y SALVO','T',0,'C'); 
-				$this->SetY(34);
-				$this->Cell(50.2);
+				$this->Cell(127,8,'PAZ Y SALVO','T',0,'C'); 
+				$this->SetY(33);
+				$this->SetX(40);
 				$this->SetFont('helvetica','B',10);
-				$this->multiCell(111,5,'Cod Catastral: '.$_POST['codcat'],0,'C');
+				$this->multiCell(127,6,'Cod Catastral: '.$_POST['codcat'],0,'C');
 			}else{
-				$this->SetY(27);
-				$this->Cell(50.2);
-				$this->Cell(111,5,'PAZ Y SALVO','T',0,'C'); 
-				$this->SetY(31.5);
-				$this->Cell(50.2);
-				$this->multiCell(111,5,'Cod Catastral: '.$_POST['codcat'],0,'C');
-				$this->SetY(35.5);
-				$this->Cell(50.2);
-				$this->multiCell(111,5,'Recibo de Caja No: '.$_POST['recibo'],0,'C');
+				$this->SetY(25);
+				$this->SetX(40);
+				$this->Cell(127,5,'PAZ Y SALVO','T',0,'C'); 
+				$this->SetY(30);
+				$this->SetX(40);
+				$this->multiCell(127,5,'Cod Catastral: '.$_POST['codcat'],0,'C');
+				$this->SetY(35);
+				$this->SetX(40);
+				$this->multiCell(127,4,'Recibo de Caja No: '.$_POST['recibo'],0,'C');
 			}
 		}
 		public function Footer() {
-			$linkbd=conectar_v7();
+			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="SELECT lema FROM interfaz01";
-			$resp=mysqli_query($linkbd,$sqlr);
-			$row=mysqli_fetch_row($resp);
-			$lema = $row[0];
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysqli_query($linkbd,$sqlr);
+			$resp=mysqli_query($linkbd, $sqlr);
+			$user = $_SESSION['nickusu'];	
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
+			$useri = $_POST['user'];
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc = strtoupper($row[0]);
-				$telefonos = $row[1];
-				$dirweb = strtoupper($row[3]);
-				$coemail = strtoupper($row[2]);
+				$direcc=strtoupper($row[0]);
+				$telefonos=$row[1];
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -97,16 +97,22 @@
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
-			$this->SetFont('helvetica', 'I', 8);
+			
 			$txt = <<<EOD
-$vardirec $vartelef
-$varemail $varpagiw
-EOD;
-			$this->SetFont('helvetica', 'I', 9);
-			$this->Cell(195,5,$lema,0,1,'C'); 
-			$this->SetFont('helvetica', 'I', 8);
-			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
-			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
+			$this->SetFont('helvetica', 'I', 5);
+			$this->Cell(190,7,'','T',0,'T');
+			$this->ln(1);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+			//$this->Cell(12, 7, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(15, 7, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(57, 7, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 7, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(25, 7, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+
 		}
 	}
 	
@@ -119,10 +125,15 @@ EOD;
 		$rs=$row[1];
 	}
 	$pdf = new MYPDF('P','mm','Letter', true, 'UTF-8', false);
-	$pdf->SetMargins(10, 101, 10);// set margins
-	$pdf->SetHeaderMargin(101);// set margins
-	$pdf->SetFooterMargin(20);// set margins
+	$pdf->SetMargins(10, 40, 10);// set margins
+    $pdf->SetHeaderMargin(40);// set margins
+    $pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	{
+		require_once(dirname(__FILE__).'/lang/spa.php');
+		$pdf->setLanguageArray($l);
+	}
 	$pdf->AddPage();
 
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas TB1, pptotipo_comprobante TB2 WHERE TB1.id_comprobante = TB2.id_tipo AND TB2.tipo = 'P01' AND TB1.vigencia = '".$_POST['vigencia']."'";
