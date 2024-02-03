@@ -204,7 +204,7 @@
 		$pdf->MultiCell(24,5,'Debitos',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 		$pdf->SetY($yy);
 		$pdf->Cell(165);
-		$pdf->MultiCell(25,5,'Valor total',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+		$pdf->MultiCell(25,5,'Creditos',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 		$pdf->SetFont('helvetica','',6);
 		$pdf->ln(1);
 	}
@@ -274,7 +274,7 @@
 			$pdf->MultiCell(24,5,'Debitos',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 			$pdf->SetY($yyy);
 			$pdf->Cell(165);
-			$pdf->MultiCell(25,5,'Valor total',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+			$pdf->MultiCell(25,5,'Creditos',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 			$pdf->SetFont('helvetica','',6);
 			$pdf->ln(1);
 		
