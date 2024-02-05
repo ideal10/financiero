@@ -225,12 +225,17 @@
 
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
                         $fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+                        $per1 = $fecha[2];
+
+                        $_POST['vigencias'] = $fecha[3];
 
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
                         $fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
                         $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+                        $_POST['periodo']='1'.$per1.''.$fecha[2]; 
                         
                         $fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
                         $f1=$fechafa2;	
@@ -244,6 +249,9 @@
 						$rown=mysqli_fetch_row($resn);
 						$nivmax=$rown[0];
 						$dignivmax=$rown[1];
+
+                        echo "<input type='hidden' name='vigencias' value=" . $_POST['vigencias'] . " id='vigencias' style='width:98%;' readonly>";
+                        echo "<input type='hidden' name='periodo' value=" . $_POST['periodo'] . " id='periodo' style='width:98%;' readonly>";
 						//continuar**** creacion balance de prueba
 						//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
 						//$Descriptor1 = fopen($namearch,"w+"); 
@@ -403,109 +411,109 @@
 						} */
 					for ($y=0;$y<$_POST['nivel'];$y++)
 					{ 
-   $lonc=count($pctasb);
-   //foreach($pctasb as $k => $valores )
-   $k=0;
-  // echo "lonc:".$lonc;
-//   while($k<$lonc)
-	foreach($pctasb as $k => $valores )
-    {
-	if (strlen($pctasb[$k][0])>=$niveles[$y-1])
-	 {		 
-	 $ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
-	 if($ncuenta!='')
-	  {
-	 $pctasb["$ncuenta"][0]=$ncuenta;
-	 $pctasb["$ncuenta"][1]+=$pctasb[$k][1];
-	 $pctasb["$ncuenta"][2]+=$pctasb[$k][2];
- 	 $pctasb["$ncuenta"][3]+=$pctasb[$k][3];
-	 //echo "<br>N:".$niveles[$y-1]." : cuenta:".$k." NC:".$ncuenta."  ".$pctasb["$ncuenta"][1]."  ".$pctasb["$ncuenta"][2]."  ".$pctasb["$ncuenta"][3];	
-	  }
-	 }
-	   $k++;
-	}
- }
- $sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicial double,debito double,credito double,saldofinal double)";
- mysqli_query($linkbd, $sqlr);
- $i=1;
-    foreach($pctasb as $k => $valores )
-    {	 
-	if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
- 	{
-	$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-	 $nomc=existecuentanicsp($pctasb[$k][0]);
-	 $nomCuenta = str_replace(",", "", $nomc);
-	 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomCuenta."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."')";
-	// $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$viva.",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.")";
-	 mysqli_query($linkbd, $sqlr);
-	 //echo "<br>".$sqlr;
-	 $i+=1;
-	}
-	 //echo "<br>cuenta:".$k."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
-	}
-	$sqlr="select *from usr_session order by cuenta";
-	$res=mysqli_query($linkbd, $sqlr);
-	$_POST['tsaldoant']=0;
-	$_POST['tdebito']=0;
-	$_POST['tcredito']=0;
-	$_POST['tsaldofinal']=0;
-	$cuentachipno=array();
-	$namearch="archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv";
-	$Descriptor1 = fopen($namearch,"w+"); 
-	/* fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n"); */
-	$co='saludo1a';
-	$co2='saludo2';
-	while($row=mysqli_fetch_row($res))
-	{	  
-		if(strlen($row[1])==6)
-		{
-			$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
-			$reschip=mysqli_query($linkbd, $sqlrchip);
-			$rowchip=mysqli_fetch_row($reschip);
-			if($rowchip[0]==0)
-			{
-				$cuentachipno[]=$row[1];
-				// $ncuentachipno[]=buscacuenta($row[1]);		 
-			}
-	  	}
-		$negrilla="style='font-weight:bold'";
-		if (strlen($row[1])==($dignivmax))
-		{
-			// $negrilla=" "; 
-			//$_POST[tsaldoant]+=$row[3];
-			//$_POST[tdebito]+=$row[4];
-			//$_POST[tcredito]+=$row[5];
-		}
-	 	if($niveles[$_POST['nivel']-1]==strlen($row[1]))
-		{
-			$negrilla=" ";  
-			$_POST['tsaldoant']+=$row[3];
-			$_POST['tdebito']+=$row[4];
-			$_POST['tcredito']+=$row[5];			  
-			$_POST['tsaldofinal']+=$row[6];			  	
-		}
-		echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-		onMouseOut=\"this.style.backgroundColor=anterior\" >
-			<td $negrilla>$row[1]</td>
-			<td $negrilla>$row[2]</td>
-			<td $negrilla align='right'>".number_format($row[3],2,".",",")."</td>
-			<td $negrilla align='right'>".number_format($row[4],2,".",",")."</td>
-			<td $negrilla align='right'>".number_format($row[5],2,".",",")."</td>
-			<td $negrilla align='right'>".number_format($row[6],2,".",",")."";
-		echo "<input type='hidden' name='dcuentas[]' value= '".$row[1]."'> 
-				<input type='hidden' name='dncuentas[]' value= '".$row[2]."'>
-				<input type='hidden' name='dsaldoant[]' value= '".round($row[3],2)."'> 
-				<input type='hidden' name='ddebitos[]' value= '".round($row[4],2)."'> 
-				<input type='hidden' name='dcreditos[]' value= '".round($row[5],2)."'>
-				<input type='hidden' name='dsaldo[]' value= '".round($row[6],2)."'>
-			</td>
-		</tr>" ;	 
-	  	fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","")."\r\n");
-		$aux=$co;
-        $co=$co2;
-        $co2=$aux;
-		$i=1+$i;
-  	}
+                        $lonc=count($pctasb);
+                        //foreach($pctasb as $k => $valores )
+                        $k=0;
+                        // echo "lonc:".$lonc;
+                        //   while($k<$lonc)
+                        foreach($pctasb as $k => $valores )
+                        {
+                            if (strlen($pctasb[$k][0])>=$niveles[$y-1])
+                            {		 
+                                $ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
+                                if($ncuenta!='')
+                                {
+                                    $pctasb["$ncuenta"][0]=$ncuenta;
+                                    $pctasb["$ncuenta"][1]+=$pctasb[$k][1];
+                                    $pctasb["$ncuenta"][2]+=$pctasb[$k][2];
+                                    $pctasb["$ncuenta"][3]+=$pctasb[$k][3];
+                                    //echo "<br>N:".$niveles[$y-1]." : cuenta:".$k." NC:".$ncuenta."  ".$pctasb["$ncuenta"][1]."  ".$pctasb["$ncuenta"][2]."  ".$pctasb["$ncuenta"][3];	
+                                }
+                            }
+	                        $k++;
+	                    }
+                    }
+                    $sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicial double,debito double,credito double,saldofinal double)";
+                    mysqli_query($linkbd, $sqlr);
+                    $i=1;
+                    foreach($pctasb as $k => $valores )
+                    {	 
+                        if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
+                        {
+                            $saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
+                            $nomc=existecuentanicsp($pctasb[$k][0]);
+                            $nomCuenta = str_replace(",", "", $nomc);
+                            $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomCuenta."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."')";
+                            // $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$viva.",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.")";
+                            mysqli_query($linkbd, $sqlr);
+                            //echo "<br>".$sqlr;
+                            $i+=1;
+                        }
+	                    //echo "<br>cuenta:".$k."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
+	                }
+                $sqlr="select *from usr_session order by cuenta";
+                $res=mysqli_query($linkbd, $sqlr);
+                $_POST['tsaldoant']=0;
+                $_POST['tdebito']=0;
+                $_POST['tcredito']=0;
+                $_POST['tsaldofinal']=0;
+                $cuentachipno=array();
+                $namearch="archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv";
+                $Descriptor1 = fopen($namearch,"w+"); 
+                /* fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n"); */
+                $co='saludo1a';
+                $co2='saludo2';
+                while($row=mysqli_fetch_row($res))
+                {	  
+                    if(strlen($row[1])==6)
+                    {
+                        $sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
+                        $reschip=mysqli_query($linkbd, $sqlrchip);
+                        $rowchip=mysqli_fetch_row($reschip);
+                        if($rowchip[0]==0)
+                        {
+                            $cuentachipno[]=$row[1];
+                            // $ncuentachipno[]=buscacuenta($row[1]);		 
+                        }
+                    }
+                    $negrilla="style='font-weight:bold'";
+                    if (strlen($row[1])==($dignivmax))
+                    {
+                        // $negrilla=" "; 
+                        //$_POST[tsaldoant]+=$row[3];
+                        //$_POST[tdebito]+=$row[4];
+                        //$_POST[tcredito]+=$row[5];
+                    }
+                    if($niveles[$_POST['nivel']-1]==strlen($row[1]))
+                    {
+                        $negrilla=" ";  
+                        $_POST['tsaldoant']+=$row[3];
+                        $_POST['tdebito']+=$row[4];
+                        $_POST['tcredito']+=$row[5];			  
+                        $_POST['tsaldofinal']+=$row[6];			  	
+                    }
+                    echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                    onMouseOut=\"this.style.backgroundColor=anterior\" >
+                        <td $negrilla>$row[1]</td>
+                        <td $negrilla>$row[2]</td>
+                        <td $negrilla align='right'>".number_format($row[3],2,".",",")."</td>
+                        <td $negrilla align='right'>".number_format($row[4],2,".",",")."</td>
+                        <td $negrilla align='right'>".number_format($row[5],2,".",",")."</td>
+                        <td $negrilla align='right'>".number_format($row[6],2,".",",")."";
+                    echo "<input type='hidden' name='dcuentas[]' value= '".$row[1]."'> 
+                            <input type='hidden' name='dncuentas[]' value= '".$row[2]."'>
+                            <input type='hidden' name='dsaldoant[]' value= '".round($row[3],2)."'> 
+                            <input type='hidden' name='ddebitos[]' value= '".round($row[4],2)."'> 
+                            <input type='hidden' name='dcreditos[]' value= '".round($row[5],2)."'>
+                            <input type='hidden' name='dsaldo[]' value= '".round($row[6],2)."'>
+                        </td>
+                    </tr>" ;	 
+                    fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","")."\r\n");
+                    $aux=$co;
+                    $co=$co2;
+                    $co2=$aux;
+                    $i=1+$i;
+                }
 	fclose($Descriptor1);
   	echo "<tr class='$co'>
 			<td colspan='2'>
