@@ -50,7 +50,7 @@
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href='plan-planAnualCompras'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href='contra-plancomprasbuscar'" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='plan-plancomprasbuscar'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
