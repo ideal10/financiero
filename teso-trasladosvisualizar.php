@@ -42,12 +42,13 @@
 				}
 			}
 			function pdf(){
-				document.form2.action = "teso-pdftraslados.php";
+				document.form2.action = "teso-trasladospdf";
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden"){
@@ -80,18 +81,18 @@
 				let codig = document.form2.idcomp.value;
 				let minim = document.form2.minimo.value;
 				codig = parseFloat(codig)-1;
-				if(codig >= minim){location.href = "teso-trasladosvisualizar.php?idr=" + codig + "&dc=" + codig; }
+				if(codig >= minim){location.href = "teso-trasladosvisualizar?idr=" + codig + "&dc=" + codig; }
 			}
 			function adelante(){
 				let codig = document.form2.idcomp.value;
 				let maxim = document.form2.maximo.value;
 				codig = parseFloat(codig)+1;
-				if(codig <= maxim){location.href = "teso-trasladosvisualizar.php?idr=" + codig + "&dc=" + codig;}
+				if(codig <= maxim){location.href = "teso-trasladosvisualizar?idr=" + codig + "&dc=" + codig;}
 			}
 			function iratras(){
 				let codig  = document.form2.idcomp.value;
 				let scrtop = document.form2.scrtop.value;
-				location.href = "teso-buscatraslados.php?idr=" + codig + "&scrtop=" + scrtop;
+				location.href = "teso-buscatraslados?idr=" + codig + "&scrtop=" + scrtop;
 			}
 		</script>
 		<?php titlepag();?>
@@ -104,10 +105,10 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr class="cinta">
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-traslados.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
-					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscatraslados.php'" class="mgbt">
-					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
-					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-traslados'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscatraslados'" class="mgbt">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal','','');mypop.focus();" class="mgbt">
 					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt">
 					<img src="imagenes/print.png"  title="Imprimir" onClick="pdf()" class="mgbt">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt">
