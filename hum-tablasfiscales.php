@@ -82,50 +82,6 @@
 					}
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-					switch(document.getElementById('valfocus').value)
-					{
-						case "0":	break;
-						case "1": 	document.getElementById('valfocus').value='0';
-									document.getElementById('nicbf').value='';
-									document.getElementById('icbf').focus();
-									document.getElementById('icbf').select();break;
-						case "2": 	document.getElementById('valfocus').value='0';
-									document.getElementById('nsena').value='';
-									document.getElementById('sena').focus();
-									document.getElementById('sena').select();break;
-						case "3": 	document.getElementById('valfocus').value='0';
-									document.getElementById('niti').value='';
-									document.getElementById('iti').focus();
-									document.getElementById('iti').select();break;
-						case "4": 	document.getElementById('valfocus').value='0';
-									document.getElementById('ncajas').value='';
-									document.getElementById('cajas').focus();
-									document.getElementById('cajas').select();break;
-						case "5": 	document.getElementById('valfocus').value='0';
-									document.getElementById('nivsal').value='';
-									document.getElementById('nesap').value='';
-									document.getElementById('esap').focus();
-									document.getElementById('esap').select();break;
-						case "6": 	document.getElementById('valfocus').value='0';									
-									document.getElementById('arp').focus();
-									document.getElementById('arp').select();break;			
-					}
-				}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
 			function busquedas(_nbus){
 				switch(_nbus){
 					case "1":	if (document.getElementById('icbf').value!=""){
@@ -270,7 +226,7 @@
 					<td style="width:12%"><input name="uvt" type="text" value="<?php echo $_POST['uvt']?>"  onKeyPress="javascript:return solonumeros(event)" style="width:100%"></td>
 					<td class="saludo1" style="width:3.5cm">:: Salario Minimo:</td>
 					<td style="width:12%"><input name="salario" type="text" value="<?php echo $_POST['salario']?>" onKeyPress="javascript:return solonumeros(event)" style="width:100%"></td>
-					<td class="saludo1" style="width:3.5cm">>:: Base F Solidaridad:</td>
+					<td class="saludo1" style="width:3.5cm">:: Base F Solidaridad:</td>
 					<td><input name="bfsol" type="text" value="<?php echo $_POST['bfsol']?>"  onKeyPress="javascript:return solonumeros(event)" style="width:100%"></td>
 				</tr>
 				<tr>
@@ -282,7 +238,8 @@
 					<td><input name="btransporte" type="text" value="<?php echo $_POST['btransporte']?>" onKeyPress="javascript:return solonumeros(event)" style="width:100%"></td>
 					<td class="saludo1">:: Base Aux Alimentacion:</td>
 					<td><input name="balimentacion" type="text" value="<?php echo $_POST['balimentacion']?>"  onKeyPress="javascript:return solonumeros(event)" style="width:100%"></td>
-				</tr>               
+				</tr>
+				<tr><td class="titulos" colspan="8">.: Empresas prestadoras de servicios</td></tr>
 				<tr>
 					<td class="saludo1">.: ARL:</td>
 					<td><input id="arp" name="arp" type="text" value="<?php echo $_POST['arp']?>" onKeyUp="return tabular(event,this)" style="width:100%" onChange="busquedas('6')" onDblClick="despliegamodal2('visible','6');" class="colordobleclik" autocomplete="off"/></td>
@@ -485,7 +442,7 @@
 									confirmButtonColor: '#01CC42',
 									timer: 3500
 								}).then((response) => {
-									location.href='hum-aprobarnominaver.php?idvig=".$rowv[0]."';
+									location.href='hum-editatablasfiscales.php?idvig=".$rowv[0]."';
 								});
 							</script>";
 						}

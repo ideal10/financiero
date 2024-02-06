@@ -100,10 +100,13 @@
 		if($_POST["servicio$numfac"][1]['8_101'] != ''){$saldoanterior = $_POST["servicio$numfac"][1]['8_101'];}
 		else {$saldoanterior = 0;}
 
-		$saldoafavor = $subsidios + $exoneraciones + $_POST["servicio$numfac"][1]['1_204'] + $_POST["servicio$numfac"][1]['2_204'];
+		$sqlAnticipo = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numfac AND tipo_movimiento = '204'";
+		$rowAnticipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAnticipo));
+
+		$saldoafavor = $rowAnticipo[0];
 		$otros = $otroscobros + $contribucion;
-		$total = $cargofijo + $consumo + $otros + $saldoafavor + $saldoanterior;
-		
+		$total = $cargofijo + $consumo + $otros - $saldoafavor + $saldoanterior;
+			
 		$pdf->SetFont('helvetica', '', 9);
 		
 		$pdf->SetY(76+$yy);
