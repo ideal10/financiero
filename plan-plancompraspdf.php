@@ -140,7 +140,10 @@
 			
 		}
 	}
-	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
+	ob_start();
+	set_time_limit(0);
+	ini_set("memory_limit", "256M");
+	$pdf = new MYPDF('L','mm','Letter', true, 'UTF-8', false);
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
@@ -205,7 +208,7 @@
 	$pdf->ln(1);
 	
 	$linkbd=conectar_v7();
-	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY length(codplan), codplan";
+	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id DESC";
 	$resp = mysqli_query($linkbd,$sqlr);
     while ($row =mysqli_fetch_row($resp)) 
 	{
@@ -238,24 +241,27 @@
         $lineasprog = $pdf->getNumLines($segmul, 51);
         $lineascc = $pdf->getNumLines($termul, 30);
         $lineasfuente = $pdf ->getNumLines($cuamul, 30);
+		
         /* echo $lineaspro."<br>";
         echo $lineasprog."<br>";
         echo $lineascc."<br>";
         echo $lineasfuente."<br>";
         echo "Cambia <br>"; */
         $valorMax = max($lineaspro,$lineasprog,$lineascc,$lineasfuente);
+		
         //echo $valorMax." valor max <br>";
         $altura = $valorMax * 3;
         /* if($tamArray === 1){
             $altura = $valorMax * 5;
         } */
-        
+        //var_dump($segmul);exit;
         //echo $altura."<br>";
+
         $pdf->cell(0.2);
         $pdf->MultiCell(12,$altura,$row[0],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(24,$altura,$primul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(24,$altura,$quinto,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(51,$altura,$segmul,0,'L',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(51,$altura,$segmul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(19,$altura,date('d-m-Y',strtotime($row[6])),0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(23,$altura,"$row[7] meses",0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(26,$altura,$termul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -263,7 +269,8 @@
         $pdf->MultiCell(26,$altura,'$'.number_format($row[10],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(29,$altura,'$'.number_format($row[11],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(17,$altura,$estados,0,'C',true,1,'','',true,0,false,true,0,'M',true);
-        $con=$con+1;
+        $con++;
+		
 	}
 	//$pdf->ln(4);
 	//echo $pdf->GetY();
@@ -330,6 +337,7 @@
 		$pdf->SetFont('helvetica','',7);
 	}
 	*/
+	ob_end_clean();
 	$pdf->Output();
 ?> 
 

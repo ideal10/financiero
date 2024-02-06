@@ -16,7 +16,9 @@
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();	
+	
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
+	var_dump('hola');exit;
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")
 	   ->setTitle("Lista Plan Anual de Adquisiciones")
@@ -93,8 +95,9 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('C�digo adquisici�n'),utf8_encode('C�digos UNSPSC'),utf8_encode('Descripci�n'),utf8_encode('Fecha estimada inicial'),utf8_encode('Duraci�n estimada del contrato'),utf8_encode('Modalidad Selecci�n'),'Fuente de los recursos','Valor total Estimado',"Valor Estimado \nVigencia Actual",utf8_encode('�Se requieren vigencias futuras?'),utf8_encode('Estado de solicitud vigencias futuras'),'Datos del contacto responsable'),NULL,'A3');
 	$cont=4;
-	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='$_POST[vigenciactual]' $crit1 $crit2 ORDER BY length(codplan),codplan ASC";
+	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2 ORDER BY length(codplan),codplan ASC";
 	$resp = mysqli_query($linkbd,$sqlr);
+	
 	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$comcodigo=str_replace("-"," ",$row[4]);
