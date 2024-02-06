@@ -78,28 +78,28 @@
                         <table class='inicio' align='center'>
                             <thead>
                                 <th class="titulosnew00" style='width:5%; text-wrap:nowrap;'>cod PAA</th>
-                                <th class="titulosnew00" style='width:6%; text-wrap:nowrap;'>Codigo UNSPSC</th>
-                                <th class="titulosnew00" style='width:6%; text-wrap:nowrap;'>Clasificadores</th> 
+                                <th class="titulosnew00" style='width:5%; text-wrap:nowrap;'>Codigo UNSPSC</th>
+                                <th class="titulosnew00" style='width:1%; text-wrap:nowrap;'>Clasificadores</th> 
                                 <th class="titulosnew00" >Descripción</th> 
                                 <th class="titulosnew00" style='width:7%; text-wrap:nowrap;'>Fecha Estimada Inicial</th>
-                                <th class="titulosnew00" style='width:5%; text-wrap:nowrap;'>Duracion Estimada</th>
+                                <th class="titulosnew00" style='width:7%; text-wrap:nowrap;'>Duracion Estimada</th>
                                 <th class="titulosnew00" style='width:12%; text-wrap:nowrap;'>Modalidad Seleccion</th>  
-                                <th class="titulosnew00" style='width:15%; text-wrap:nowrap;'>Fuente</th>
+                                <th class="titulosnew00" style='width:2%; text-wrap:nowrap;'>Fuente</th>
                                 <th class="titulosnew00" style='width:10%; text-wrap:nowrap;'>Vlr Estimado</th>
                                 <th class="titulosnew00" style='width:10%; text-wrap:nowrap;'>Vlr Estimado Vig Actual</th> 
                             </thead>
                             <tbody v-show="arrData != ''" ref="tableData">
-                                <tr  @dblclick="edit(data[10],'<?= $vigencia ?>')" v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                <tr  @dblclick="edit(data[10])" v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                     <td>{{ data[0]}}</td>
-                                    <td >{{ data[1]}}</td>
-                                    <td >{{ data[2]}}</td>
+                                    <td>{{ data[1]}}</td>
+                                    <td>{{ data[2]}}</td>
                                     <td>{{ data[3]}}</td>
-                                    <td >{{ data[4]}}</td>
-                                    <td >{{ data[5]}}</td>
-                                    <td >{{ data[6]}}</td>
-                                    <td >{{ data[7]}}</td>
-                                    <td >{{ formatoNumero(data[8])}}</td>
-                                    <td >{{ formatoNumero(data[9])}}</td>
+                                    <td>{{ data[4]}}</td>
+                                    <td>{{ data[5]}}</td>
+                                    <td>{{ data[6]}}</td>
+                                    <td>{{ data[7]}}</td>
+                                    <td>{{ formatoNumero(data[8])}}</td>
+                                    <td>{{ formatoNumero(data[9])}}</td>
                                 </tr>
                             </tbody>
                         </table>

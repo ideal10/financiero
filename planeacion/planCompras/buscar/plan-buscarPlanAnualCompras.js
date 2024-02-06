@@ -20,8 +20,8 @@ var app = new Vue({
             this.results = await this.arrData.length;
 
         },
-        edit: function(codPlan,vigencia){
-            window.location.href='contra-plancompraseditar.php?codid='+codPlan+'&vigen='+vigencia;
+        edit: function(id){
+            window.location.href='plan-planAnualComprasEditar.php?id='+id;
         },
         search: async function() {
             const data = this.arrDataCopy;

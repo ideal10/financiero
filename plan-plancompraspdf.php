@@ -208,15 +208,22 @@
 	$pdf->ln(1);
 	
 	$linkbd=conectar_v7();
-	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id DESC";
+	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id ASC";
 	$resp = mysqli_query($linkbd,$sqlr);
     while ($row =mysqli_fetch_row($resp)) 
 	{
-		$fuentes=str_replace("-"," ",$row[9]);
-        $comcodigo=str_replace("-"," ",$row[4]);
-		$clasificadores=str_replace("-"," ",$row[16]);
-		$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
-		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
+		$fuentes=str_replace("-","\n",$row[9]);
+        $comcodigo=str_replace("-","\n",$row[4]);
+		$clasificadores=str_replace("-","\n",$row[16]);
+		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT modalidad FROM contramodalidad WHERE id='$row[8]'"))[0];
+		$duracion = explode("/",$row[7]);
+        $duracion[0] = intval($duracion[0]);
+        $duracion[1] = intval($duracion[1]);
+		
+        if($duracion[0]>0)$duracion = $duracion[0]." dias";
+        if($duracion[1]>0)$duracion = $duracion[1]." meses";
+        if($duracion[1]>0 && $duracion[0]>0)$duracion = $duracion[0]." dias ".$duracion[1]." meses";
+		
 		$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
 		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
 		switch($row[14])
@@ -235,7 +242,7 @@
         $primul=$comcodigo;
         $quinto=$clasificadores;
         $segmul=strtoupper($row[5]);
-        $termul=strtoupper($row2[0]);
+        $termul=strtoupper($modalidad);
         $cuamul=strtoupper($fuentes);
         $lineaspro = $pdf-> getNumLines($primul, 23);
         $lineasprog = $pdf->getNumLines($segmul, 51);
@@ -262,15 +269,15 @@
         $pdf->MultiCell(24,$altura,$primul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(24,$altura,$quinto,0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(51,$altura,$segmul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(19,$altura,date('d-m-Y',strtotime($row[6])),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(23,$altura,"$row[7] meses",0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(19,$altura,date('d/m/Y',strtotime($row[6])),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(23,$altura,$duracion,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(26,$altura,$termul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(26,$altura,$cuamul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(26,$altura,'$'.number_format($row[10],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(29,$altura,'$'.number_format($row[11],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(17,$altura,$estados,0,'C',true,1,'','',true,0,false,true,0,'M',true);
         $con++;
-		
+		if($con == 87)break;
 	}
 	//$pdf->ln(4);
 	//echo $pdf->GetY();

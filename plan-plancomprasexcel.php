@@ -88,22 +88,30 @@
     ->setCellValue('I3', 'Valor estimado')
     ->setCellValue('J3', 'Valor estimado vigente actual');
 
-	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id DESC";
-	$resp = mysqli_query($linkbd,$sqlr);
+	$sql="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id ASC";
+	$request = mysqli_query($linkbd,$sql);
 	$cont = 0;
 	$rowExcel = 4;
 
-	while ($row = mysqli_fetch_row(($resp))) {
-		$objPHPExcel->setActiveSheetIndex(0)
+	while ($row = mysqli_fetch_row(($request))) {
+		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT modalidad FROM contramodalidad WHERE id='$row[8]'"))[0];
+		$duracion = explode("/",$row[7]);
+        $duracion[0] = intval($duracion[0]);
+        $duracion[1] = intval($duracion[1]);
+		
+        if($duracion[0]>0)$duracion = $duracion[0]." dias";
+        if($duracion[1]>0)$duracion = $duracion[1]." meses";
+        if($duracion[1]>0 && $duracion[0]>0)$duracion = $duracion[0]." dias ".$duracion[1]." meses";
 
+		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$rowExcel", $row[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$rowExcel", $row[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$rowExcel", $row[16], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$rowExcel", str_replace('-',"\n",$row[4]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$rowExcel", str_replace('-',"\n",$row[16]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$rowExcel", $row[5], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$rowExcel", $row[6], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$rowExcel", $row[7], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$rowExcel", $row[8], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$rowExcel", $row[9], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$rowExcel", $duracion, PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$rowExcel", $modalidad, PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$rowExcel", str_replace('-',"\n",$row[9]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("I$rowExcel", $row[10], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("J$rowExcel", $row[11], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		
