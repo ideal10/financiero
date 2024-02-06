@@ -277,7 +277,7 @@
         $pdf->MultiCell(29,$altura,'$'.number_format($row[11],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(17,$altura,$estados,0,'C',true,1,'','',true,0,false,true,0,'M',true);
         $con++;
-		if($con == 87)break;
+		//if($con == 87)break;
 	}
 	//$pdf->ln(4);
 	//echo $pdf->GetY();
