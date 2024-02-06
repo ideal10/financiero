@@ -75,50 +75,6 @@
 					}
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-					switch(document.getElementById('valfocus').value)
-					{
-						case "0":	break;
-						case "1": 	document.getElementById('valfocus').value='0';
-									document.getElementById('nicbf').value='';
-									document.getElementById('icbf').focus();
-									document.getElementById('icbf').select();break;
-						case "2": 	document.getElementById('valfocus').value='0';
-									document.getElementById('nsena').value='';
-									document.getElementById('sena').focus();
-									document.getElementById('sena').select();break;
-						case "3": 	document.getElementById('valfocus').value='0';
-									document.getElementById('niti').value='';
-									document.getElementById('iti').focus();
-									document.getElementById('iti').select();break;
-						case "4": 	document.getElementById('valfocus').value='0';
-									document.getElementById('ncajas').value='';
-									document.getElementById('cajas').focus();
-									document.getElementById('cajas').select();break;
-						case "5": 	document.getElementById('valfocus').value='0';
-									document.getElementById('nivsal').value='';
-									document.getElementById('nesap').value='';
-									document.getElementById('esap').focus();
-									document.getElementById('esap').select();break;
-						case "6": 	document.getElementById('valfocus').value='0';
-									document.getElementById('arp').focus();
-									document.getElementById('arp').select();break;
-					}
-				}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
 			function busquedas(_nbus){
 				switch(_nbus){
 					case "1":
@@ -172,23 +128,6 @@
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idcta = document.getElementById('id').value;
 				location.href = "hum-buscatablasfiscales.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
-			}
-			function cambiocheck(id){
-				switch(id){
-					case "1":
-						if(document.getElementById('idswauxali').value=='S'){
-							document.getElementById('idswauxali').value = 'N';
-						} else {
-							document.getElementById('idswauxali').value='S';
-						}reak;
-					case "2":	
-						if(document.getElementById('idswauxtra').value=='S'){
-							document.getElementById('idswauxtra').value='N';
-						} else {
-							document.getElementById('idswauxtra').value='S';
-						}break;
-				}
-				document.form2.submit();
 			}
 		</script>
 		<?php titlepag();?>
@@ -320,58 +259,174 @@
 			<input type="hidden" name="banbus" id="banbus" value=""/>
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<?php
-			if($_POST['banbus']!='')
-				{
-					switch ($_POST['banbus']) 
-					{ 
+				if($_POST['banbus']!=''){
+					switch ($_POST['banbus']){ 
 						case '1':	
-							$nresul=buscatercero($_POST['icbf']);
-							if($nresul!='')
-							{echo"<script>document.getElementById('nicbf').value='$nresul';</script>";}
-							else
-							{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento Incorrecto');</script>";}break;
+							$nresul = buscatercero($_POST['icbf']);
+							if($nresul != ''){
+								echo"
+								<script>
+									document.getElementById('nicbf').value='$nresul';
+								</script>";
+							} else {
+								echo"
+								<script>
+									document.getElementById('valfocus').value='1';
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Documento Incorrecto',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								</script>";
+							}break;
 						case '2':	
-							$nresul=buscatercero($_POST['sena']);
-							if($nresul!='')
-							{echo"<script>document.getElementById('nsena').value='$nresul';</script>";}
-							else
-							{echo"<script>document.getElementById('valfocus').value='2';despliegamodalm('visible','2','Documento Incorrecto');</script>";}break;
+							$nresul = buscatercero($_POST['sena']);
+							if($nresul!=''){
+								echo"
+								<script>
+									document.getElementById('nsena').value='$nresul';
+								</script>";
+							} else {
+								echo"
+								<script>
+									document.getElementById('valfocus').value='2';
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Documento Incorrecto',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								</script>";
+							}break;
 						case '3':	
-							$nresul=buscatercero($_POST['iti']);
-							if($nresul!='')
-							{echo"<script>document.getElementById('niti').value='$nresul';</script>";}
-							else
-							{echo"<script>document.getElementById('valfocus').value='3';despliegamodalm('visible','2','Documento Incorrecto');</script>";}break;
+							$nresul = buscatercero($_POST['iti']);
+							if($nresul!=''){
+								echo"
+								<script>
+									document.getElementById('niti').value='$nresul';
+								</script>";
+							} else {
+								echo"
+								<script>
+									document.getElementById('valfocus').value='3';
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Documento Incorrecto',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								</script>";
+							}break;
 						case '4':	
-							$nresul=buscatercero($_POST['cajas']);
-							if($nresul!='')
-							{echo"<script>document.getElementById('ncajas').value='$nresul';</script>";}
-							else
-							{echo"<script>document.getElementById('valfocus').value='4';despliegamodalm('visible','2','Documento Incorrecto');</script>";}break;
+							$nresul = buscatercero($_POST['cajas']);
+							if($nresul!=''){
+								echo"
+								<script>
+									document.getElementById('ncajas').value='$nresul';
+								</script>";
+							} else {
+								echo"
+								<script>
+									document.getElementById('valfocus').value='4';
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Documento Incorrecto',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								</script>";
+							}break;
 						case '5':	
-							$nresul=buscatercero($_POST['esap']);
-							if($nresul!='')
-							{echo"<script>document.getElementById('nesap').value='$nresul';</script>";}
-							else
-							{echo"<script>document.getElementById('valfocus').value='5';despliegamodalm('visible','2','Documento Incorrecto');</script>";}break;
+							$nresul = buscatercero($_POST['esap']);
+							if($nresul!=''){
+								echo"
+								<script>
+									document.getElementById('nesap').value='$nresul';
+								</script>";
+							} else {
+								echo"
+								<script>
+									document.getElementById('valfocus').value='5';
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Documento Incorrecto',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								</script>";
+							}break;
 						case '6':	
-							$nresul=buscatercero($_POST['arp']);
-							if($nresul!='')
-							{echo"<script>document.getElementById('narp').value='$nresul';document.getElementById('narp').focus();</script>";}
-							else
-							{echo"<script>document.getElementById('valfocus').value='6';despliegamodalm('visible','2','Documento Incorrecto');</script>";}break;
+							$nresul = buscatercero($_POST['arp']);
+							if($nresul!=''){
+								echo"
+								<script>
+									document.getElementById('narp').value='$nresul';
+									document.getElementById('narp').focus();
+								</script>";
+							} else {
+								echo"
+								<script>
+									document.getElementById('valfocus').value='6';
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Documento Incorrecto',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								</script>";
+							}break;
 					}
 				}
-				if($_POST['oculto']=="2")
-				{
-					if($_POST['swauxali']=="" || $_POST['swauxali']=="N"){$valswauxali='N';}
-					else{$valswauxali='S';}
-					if($_POST['swauxtra']=="" || $_POST['swauxtra']=="N"){$valswauxtra='N';}
-					else{$valswauxtra='S';}
-					$sqlr="UPDATE admfiscales SET uvt='".$_POST['uvt']."', salario='".$_POST['salario']."', transporte = '".$_POST['transporte']."', alimentacion='".$_POST['alimentacion']."', bfsol='".$_POST['bfsol']."', balimentacion='".$_POST['balimentacion']."',btransporte='".$_POST['btransporte']."', icbf='".$_POST['icbf']."', sena='".$_POST['sena']."', iti='".$_POST['iti']."', cajas='".$_POST['cajas']."', esap='".$_POST['esap']."', indiceinca='".$_POST['arp']."',anauxalim='$valswauxali', anauxtrans='$valswauxtra' WHERE vigencia='".$_POST['vigencia']."' ";
-					if (!mysqli_query($linkbd,$sqlr))
-					{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD admfiscales');</script>";}
-					else {echo"<script>despliegamodalm('visible','3','Se ha Actualizado La informacion a la Vigencia $_POST[vigencia]');</script>";}
+				if($_POST['oculto']=="2"){
+					if($_POST['swauxali']=="" || $_POST['swauxali']=="N"){
+						$valswauxali = 'N';
+					} else { 
+						$valswauxali = 'S'; 
+					}
+					if($_POST['swauxtra']=="" || $_POST['swauxtra']=="N"){
+						$valswauxtra = 'N';
+					} else {
+						$valswauxtra = 'S';
+					}
+					$sqlr = "UPDATE admfiscales SET uvt='".$_POST['uvt']."', salario='".$_POST['salario']."', transporte = '".$_POST['transporte']."', alimentacion='".$_POST['alimentacion']."', bfsol='".$_POST['bfsol']."', balimentacion='".$_POST['balimentacion']."',btransporte='".$_POST['btransporte']."', icbf='".$_POST['icbf']."', sena='".$_POST['sena']."', iti='".$_POST['iti']."', cajas='".$_POST['cajas']."', esap='".$_POST['esap']."', indiceinca='".$_POST['arp']."',anauxalim='$valswauxali', anauxtrans='$valswauxtra' WHERE vigencia='".$_POST['vigencia']."' ";
+					if (!mysqli_query($linkbd,$sqlr)){
+						echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Manejador de Errores de la Clase BD admfiscales',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>";
+					} else {
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'success',
+								title: 'Se ha Agregado La informacion a la Vigencia ".$_POST['vigencia']."',
+								showConfirmButton: true,
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#01CC42',
+								timer: 3500
+							});
+						</script>";
+					}
 					$_POST['oculto']="1";
 				}
 			?>
