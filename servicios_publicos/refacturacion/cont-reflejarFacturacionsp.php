@@ -269,7 +269,7 @@
                 }
             break;
 
-            case 10:
+            /* case 10:
                 $sqlServicio = "SELECT interes_moratorio, nombre FROM srvservicios WHERE id = '$servicioId' ";
                 $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
 
@@ -295,11 +295,11 @@
                         
                         $cuentaCredito = $cuentas[$i][0];
     
-                        $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
+                        $valuesCons umo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
                         mysqli_query($linkbd, $valuesConsumo);
                     }
                 }
-            break;
+            break; */
 
                 default:
                     # code...
