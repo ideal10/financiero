@@ -29,30 +29,30 @@
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar(){
-					Swal.fire({
-						icon: 'question',
-						title: '¿Esta Seguro de guardar?',
-						showDenyButton: true,
-						confirmButtonText: 'Guardar',
-						confirmButtonColor: '#01CC42',
-						denyButtonText: 'Cancelar',
-						denyButtonColor: '#FF121A',
-					}).then(
-						(result) => {
-							if (result.isConfirmed){
-								document.getElementById('oculto').value = "2";
-								document.form2.submit();
-							}else if (result.isDenied){
-								Swal.fire({
-									icon: 'info',
-									title: 'No se guardo',
-									confirmButtonText: 'Continuar',
-									confirmButtonColor: '#FF121A',
-									timer: 2500
-								});
-							}
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de guardar?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.getElementById('oculto').value = "2";
+							document.form2.submit();
+						}else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se guardo',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
 						}
-					)
+					}
+				)
 			}
 			function despliegamodal2(_valor,_nven){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;

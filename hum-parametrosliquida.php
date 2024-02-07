@@ -19,52 +19,50 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function guardar(){despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-			function despliegamodal2(_valor,_nven)
-			{
+			function guardar(){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de guardar?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.getElementById('oculto').value = "2";
+							document.form2.submit();
+						}else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se guardo',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
+			}
+			function despliegamodal2(_valor,_nven){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=aprueba&nobjeto=naprueba&nfoco=sueldo";}
-			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden")
-				{
-					document.getElementById('ventanam').src="";
-					if(document.getElementById('valfocus').value!="0")
-					{
-						document.getElementById('valfocus').value='0';
-						document.getElementById('naprueba').value='';
-						document.getElementById('aprueba').focus();
-						document.getElementById('aprueba').select();
-					}
-				}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src="";
+				} else {
+					document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=aprueba&nobjeto=naprueba&nfoco=sueldo";
 				}
 			}
-			function funcionmensaje(){document.location.href = "";}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":	document.getElementById('oculto').value="2";
-								document.form2.submit();break;
+			function busquedas(){
+				if (document.getElementById('aprueba').value!=""){
+					document.getElementById('banbus').value="1";
+					document.form2.submit();
 				}
-			}
-			function busquedas()
-			{
-				if (document.getElementById('aprueba').value!=""){document.getElementById('banbus').value="1";document.form2.submit();}
 			}
 		</script>
 		<?php titlepag();?>
@@ -77,12 +75,12 @@
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="hum-parametrosliquida.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-parametrosliquida.php'" class="mgbt"/>
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
+					<img src="imagenes/buscad.png" class="mgbt"/>
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/>
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt" />
 				</td>
 			</tr>		
 		</table>
@@ -95,49 +93,47 @@
 		<form name="form2" method="post" action="hum-parametrosliquida.php">
 			<input type="hidden" name="valfocus" id="valfocus" value="0"/>
 			<?php
-				if($_POST['oculto']=="")
-				{
-					$sqlr="select *from humparametrosliquida";	
+				if($_POST['oculto']==""){
+					$sqlr = "SELECT * FROM humparametrosliquida";	
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp)) 
-					{
-						$_POST['aprueba']=$row[1];
-						$_POST['naprueba']=buscatercero($row[1]);
-						$_POST['sueldo']=$row[2];
-						$_POST['primnav']=$row[3];
-						$_POST['primvac']=$row[4];
-						$_POST['indevac']=$row[5];
-						$_POST['bondir']=$row[6];				
-						$_POST['intcesa']=$row[7];
-						$_POST['subalim']=$row[8];
-						$_POST['auxtrans']=$row[9];
-						$_POST['auxcesa']=$row[10];
-						$_POST['recnoct']=$row[11];
-						$_POST['horextdiu']=$row[12];
-						$_POST['horextnoct']=$row[13];
-						$_POST['hororddom']=$row[14];
-						$_POST['horextdiudom']=$row[15];
-						$_POST['horextnoctdom']=$row[16];
-						$_POST['cajacomp']=$row[17];
-						$_POST['icbf']=$row[18];
-						$_POST['sena']=$row[19];
-						$_POST['iti']=$row[20];
-						$_POST['esap']=$row[21];
-						$_POST['arp']=$row[22];
-						$_POST['saludemr']=$row[23];
-						$_POST['saludemp']=$row[24];
-						$_POST['pensionemr']=$row[25];
-						$_POST['pensionemp']=$row[26];
-						$_POST['provcesa']=$row[27];
-						$_POST['intcesapara']=$row[28];
-						$_POST['incapacidades']=$row[29];
+					while ($row =mysqli_fetch_row($resp)){
+						$_POST['aprueba'] = $row[1];
+						$_POST['naprueba'] = buscatercero($row[1]);
+						$_POST['sueldo'] = $row[2];
+						$_POST['primnav'] = $row[3];
+						$_POST['primvac'] = $row[4];
+						$_POST['indevac'] = $row[5];
+						$_POST['bondir'] = $row[6];				
+						$_POST['intcesa'] = $row[7];
+						$_POST['subalim'] = $row[8];
+						$_POST['auxtrans'] = $row[9];
+						$_POST['auxcesa'] = $row[10];
+						$_POST['recnoct'] = $row[11];
+						$_POST['horextdiu'] = $row[12];
+						$_POST['horextnoct'] = $row[13];
+						$_POST['hororddom'] = $row[14];
+						$_POST['horextdiudom'] = $row[15];
+						$_POST['horextnoctdom'] = $row[16];
+						$_POST['cajacomp'] = $row[17];
+						$_POST['icbf'] = $row[18];
+						$_POST['sena'] = $row[19];
+						$_POST['iti'] = $row[20];
+						$_POST['esap'] = $row[21];
+						$_POST['arp'] = $row[22];
+						$_POST['saludemr'] = $row[23];
+						$_POST['saludemp'] = $row[24];
+						$_POST['pensionemr'] = $row[25];
+						$_POST['pensionemp'] = $row[26];
+						$_POST['provcesa'] = $row[27];
+						$_POST['intcesapara'] = $row[28];
+						$_POST['incapacidades'] = $row[29];
 					}
 				}
 			?>
-			<table  class="inicio" >
+			<table  class="inicio ancho" >
 				<tr>
 					<td class="titulos" colspan="4">:: Parametros de Nomina</td>
-					<td class="cerrar" style="width:7%;"><a href="hum-principal.php">&nbsp;Cerrar</a></td>
+					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:25%;">.: Aprueba Nomina:</td>
@@ -150,13 +146,14 @@
 						<select name="sueldo" id="sueldo" style="width:100%" >
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
-								//$sqlr="Select * from humvariables  where estado='S' order by codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['sueldo']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['sueldo']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -168,11 +165,13 @@
 							<?php
 								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['primnav']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-									}   
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['primnav']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}   
 							?>
 						</select>
 					</td>
@@ -183,12 +182,14 @@
 						<select name="primvac" id="primvac" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['primvac']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['primvac']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -198,12 +199,14 @@
 						<select name="indevac" id="indevac" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['indevac']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['indevac']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -215,12 +218,14 @@
 						<select name="bondir" id="bondir" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['bondir']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['bondir']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -230,12 +235,14 @@
 						<select name="intcesa" id="intcesa" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['intcesa']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['intcesa']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -247,12 +254,14 @@
 						<select name="subalim" id="subalim" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['subalim']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['subalim']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -262,12 +271,14 @@
 						<select name="auxtrans" id="auxtrans" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['auxtrans']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['auxtrans']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -279,12 +290,14 @@
 						<select name="auxcesa" id="auxcesa" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['auxcesa']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['auxcesa']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -294,12 +307,14 @@
 						<select name="recnoct" id="recnoct" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['recnoct']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['recnoct']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -311,12 +326,14 @@
 						<select name="horextdiu" id="horextdiu" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['horextdiu']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['horextdiu']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -326,12 +343,14 @@
 						<select name="horextnoct" id="horextnoct" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['horextnoct']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['horextnoct']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -343,12 +362,14 @@
 						<select name="hororddom" id="hororddom" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{			
-									if($row[0]==$_POST['hororddom']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){			
+									if($row[0]==$_POST['hororddom']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -358,12 +379,14 @@
 						<select name="horextdiudom" id="horextdiudom" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['horextdiudom']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['horextdiudom']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -375,12 +398,14 @@
 						<select name="horextnoctdom" id="horextnoctdom" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysql_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['horextnoctdom']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['horextnoctdom']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -390,12 +415,14 @@
 						<select name="incapacidades" id="incapacidades" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['incapacidades']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['incapacidades']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -408,12 +435,14 @@
 						<select name="cajacomp" id="cajacomp" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['cajacomp']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['cajacomp']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -423,12 +452,14 @@
 						<select name="icbf" id="icbf" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['icbf']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['icbf']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -440,13 +471,16 @@
 						<select name="sena" id="sena" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST['sena']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}  
-									}   
+									if($row[0]==$_POST['sena']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}  
+								}   
 							?>
 							</select>
 					</td>
@@ -455,12 +489,14 @@
 						<select name="iti" id="iti" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['iti']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}	  
+								while ($row =mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['iti']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}	  
 								}   
 							?>
 						</select>
@@ -475,10 +511,12 @@
 							<?php
 								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['esap']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['esap']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -488,12 +526,14 @@
 						<select name="arp" id="arp" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['arp']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row =mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['arp']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -505,12 +545,14 @@
 						<select name="saludemr" id="saludemr" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['saludemr']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['saludemr']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -520,12 +562,14 @@
 						<select name="saludemp" id="saludemp" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['saludemp']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['saludemp']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -537,12 +581,14 @@
 						<select name="pensionemr" id="pensionemr" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['pensionemr']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['pensionemr']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -552,12 +598,14 @@
 						<select name="pensionemp" id="pensionemp" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['pensionemp']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row =mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['pensionemp']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -569,12 +617,14 @@
 						<select name="provcesa" id="provcesa" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['provcesa']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row =mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['provcesa']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -584,12 +634,14 @@
 						<select name="intcesapara" id="intcesapara" style="width:100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
+								$sqlr = "SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0]==$_POST['intcesapara']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['intcesapara']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									} else {
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
 								}   
 							?>
 						</select>
@@ -599,23 +651,58 @@
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<input type="hidden" name="banbus" id="banbus" value=""/>
 			<?php
-				if($_POST['banbus']!='')
-				{
-					$nresul=buscatercero($_POST['aprueba']);
-					if($nresul!='')
-					{echo"<script>document.getElementById('naprueba').value='$nresul';document.getElementById('sueldo').focus();</script>";}
-					else
-					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento incorrecto');</script>";}
+				if($_POST['banbus']!=''){
+					$nresul = buscatercero($_POST['aprueba']);
+					if($nresul!=''){
+						echo"
+						<script>
+							document.getElementById('naprueba').value='$nresul';
+							document.getElementById('sueldo').focus();
+						</script>";
+					} else {
+						echo"
+						<script>
+							document.getElementById('valfocus').value='1';
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Documento Incorrecto',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>";
+					}
 				}
-				if($_POST['oculto']=="2")
-				{
-					$sqlr="delete from humparametrosliquida";
+				if($_POST['oculto']=="2"){
+					$sqlr = "DELETE FROM humparametrosliquida";
 					mysqli_query($linkbd,$sqlr);
-					$sqlr="insert into humparametrosliquida (`aprueba`, `sueldo`, `prima_navidad`, `prima_vacaciones`, `indemni_vacaciones`, `bonifica_direccion`, `int_cesantias`, `sub_alimentacion`, `aux_transporte`, `aux_cesantias`, `recar_nocturno`, `horaext_diurno`, `horaext_nocturno`, `horaord_dominical`, `horaext_diurnadom`, `horaext_noctdom`, `cajacompensacion`, `icbf`, `sena`, `iti`, `esap`, `arp`, `salud_empleador`, `salud_empleado`, `pension_empleador`, `pension_empleado`, `provi_cesantias`, `int_cesantiaspara`,`incapacidades`) values ('$_POST[aprueba]','$_POST[sueldo]','$_POST[primnav]','$_POST[primvac]','$_POST[indevac]','$_POST[bondir]','$_POST[intcesa]','$_POST[subalim]','$_POST[auxtrans]','$_POST[auxcesa]','$_POST[recnoct]','$_POST[horextdiu]','$_POST[horextnoct]','$_POST[hororddom]','$_POST[horextdiudom]','$_POST[horextnoctdom]','$_POST[cajacomp]','$_POST[icbf]','$_POST[sena]','$_POST[iti]','$_POST[esap]','$_POST[arp]','$_POST[saludemr]','$_POST[saludemp]','$_POST[pensionemr]','$_POST[pensionemp]','$_POST[provcesa]','$_POST[intcesapara]','$_POST[incapacidades]') ";
-					if (!mysqli_query($linkbd,$sqlr))
-					{echo "<script>despliegamodalm('visible','2','Manejador de errores de la clase BD humparametrosliquida');</script>";}
-					else
-					{echo "<script>despliegamodalm('visible','3','Se ha agregado la información a la parametrización de la nomina');</script>";}
+					$sqlr = "INSERT INTO humparametrosliquida (`aprueba`, `sueldo`, `prima_navidad`, `prima_vacaciones`, `indemni_vacaciones`, `bonifica_direccion`, `int_cesantias`, `sub_alimentacion`, `aux_transporte`, `aux_cesantias`, `recar_nocturno`, `horaext_diurno`, `horaext_nocturno`, `horaord_dominical`, `horaext_diurnadom`, `horaext_noctdom`, `cajacompensacion`, `icbf`, `sena`, `iti`, `esap`, `arp`, `salud_empleador`, `salud_empleado`, `pension_empleador`, `pension_empleado`, `provi_cesantias`, `int_cesantiaspara`,`incapacidades`) VALUES ('$_POST[aprueba]','$_POST[sueldo]','$_POST[primnav]','$_POST[primvac]','$_POST[indevac]','$_POST[bondir]','$_POST[intcesa]','$_POST[subalim]','$_POST[auxtrans]','$_POST[auxcesa]','$_POST[recnoct]','$_POST[horextdiu]','$_POST[horextnoct]','$_POST[hororddom]','$_POST[horextdiudom]','$_POST[horextnoctdom]','$_POST[cajacomp]','$_POST[icbf]','$_POST[sena]','$_POST[iti]','$_POST[esap]','$_POST[arp]','$_POST[saludemr]','$_POST[saludemp]','$_POST[pensionemr]','$_POST[pensionemp]','$_POST[provcesa]','$_POST[intcesapara]','$_POST[incapacidades]') ";
+					if (!mysqli_query($linkbd,$sqlr)){
+						echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Manejador de errores de la clase BD humparametrosliquida',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>";
+					} else {
+						echo "
+						<script>
+							Swal.fire({
+								icon: 'success',
+								title: 'Se ha agregado la información a la parametrización de la nomina',
+								showConfirmButton: true,
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#01CC42',
+								timer: 3500
+							});
+						</script>";
+					}
 				}
 			?>
 		</form>
