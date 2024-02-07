@@ -1634,6 +1634,7 @@ var app = new Vue({
             this.loading = true;
             await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
                  .then((response) => {
+                    console.log(response.data.saldoPorCuenta);
                     app.saldo = response.data.saldoPorCuenta;
                  }).finally(() => {
                     this.loading =  false;
@@ -1668,6 +1669,7 @@ var app = new Vue({
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
             await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
                  .then((response) => {
+                    console.log(response.data.saldoPorCuenta);
                     app.saldo = response.data.saldoPorCuenta;
                  });
             this.calcularSaldoConDetallesInv();
