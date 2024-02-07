@@ -29,7 +29,7 @@
 		<script>
 			function pdf(){
 				let id_nota = document.getElementById('idnota').value; 
-				document.form2.action="teso-notasbancariaspdf.php?idnota=" + id_nota;
+				document.form2.action="teso-notasbancariaspdf_new?idnota=" + id_nota;
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -50,11 +50,11 @@
 					<tr><?php menu_desplegable("teso");?></tr>
 					<tr>
 						<td colspan="3" class="cinta">
-							<img src="imagenes/add.png" onClick="location.href='teso-notasbancarias_new.php'" class="mgbt" title="Nuevo"/>
+							<img src="imagenes/add.png" onClick="location.href='teso-notasbancarias_new'" class="mgbt" title="Nuevo"/>
 							<img src="imagenes/guarda.png" title="Guardar" v-on:click="validarGuardar();" class="mgbt"/>
-							<img src="imagenes/busca.png" onClick="location.href='teso-buscanotasbancarias_new.php'" class="mgbt" title="Buscar"/>
-							<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('teso-principal.php','','');mypop.focus()" class="mgbt"/>
-							<img src="imagenes/nv.png" onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							<img src="imagenes/busca.png" onClick="location.href='teso-buscanotasbancarias_new'" class="mgbt" title="Buscar"/>
+							<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('teso-principal','','');mypop.focus()" class="mgbt"/>
+							<img src="imagenes/nv.png" onClick="mypop=window.open('teso-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" >
 							<img src="imagenes/iratras.png" title="Atr&aacute;s" v-on:Click="flechaVerde()" class="mgbt">
 						</td>
