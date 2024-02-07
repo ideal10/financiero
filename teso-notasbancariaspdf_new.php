@@ -126,9 +126,9 @@
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('IDEAL10');
-	$pdf->SetTitle('Comprobante');
-	$pdf->SetSubject('Comprobante');
-	$pdf->SetKeywords('Comprobante');
+	$pdf->SetTitle('NOTAS BANCARIAS');
+	$pdf->SetSubject('NOTAS BANCARIAS');
+	$pdf->SetKeywords('NOTAS BANCARIAS');
     $pdf->SetMargins(10, 45, 10);// set margins
     $pdf->SetHeaderMargin(45);// set margins
     $pdf->SetFooterMargin(17);// set margins
