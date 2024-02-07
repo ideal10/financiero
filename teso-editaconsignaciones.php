@@ -56,7 +56,7 @@
 			}
 			function pdf()
 			{
-				document.form2.action="teso-pdfconsignaciones.php";
+				document.form2.action="teso-consignacionespdf";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -81,7 +81,7 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "teso-consignaciones.php";}
+			function funcionmensaje(){document.location.href = "teso-consignaciones";}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -97,7 +97,7 @@
 		<script>
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idcta=document.getElementById('idcomp').value;
-				location.href="teso-buscaconsignaciones.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="teso-buscaconsignaciones?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
 	</head>
@@ -110,10 +110,10 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-				<a class="mgbt" href="teso-consignaciones.php"><img src="imagenes/add.png" title="Nuevo"/></a>
+				<a class="mgbt" href="teso-consignaciones"><img src="imagenes/add.png" title="Nuevo"/></a>
 				<a class="mgbt"href="#" onClick="guardar();"><img src="imagenes/guarda.png" title="Guardar" /></a>
-				<a class="mgbt" href="teso-buscaconsignaciones.php"><img src="imagenes/busca.png"  title="Buscar" /></a>
-				<a class="mgbt" href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+				<a class="mgbt" href="teso-buscaconsignaciones"><img src="imagenes/busca.png"  title="Buscar" /></a>
+				<a class="mgbt" href="#" onClick="mypop=window.open('teso-principal','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				<a class="mgbt" href="#" onClick="pdf()"><img src="imagenes/print.png"  title="Buscar" /></a>
 				<a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
 			</tr>		  
