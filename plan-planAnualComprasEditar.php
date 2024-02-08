@@ -19,7 +19,9 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <?php titlepag();?>
     </head>
@@ -57,7 +59,7 @@
                                     </tr>
                                     <tr>
                                         <td>
-                                            <input type="text" v-model="strBuscar" v-on:keyup.enter="search('producto')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            <input type="text" v-model="strBuscarProductoModal" v-on:keyup.enter="search('producto')" placeholder="Buscar por código o nombre" style="width: 100%;">
                                         </td>
                                         <td>
                                             <input type="button" class="btn btn-primary" @click="search('producto')" value="Buscar" >
@@ -80,9 +82,109 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                        <tr v-for="(producto,index) in arrModalProductos" v-bind:key="producto.codigo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                        <tr @click="selectItem(producto,'producto');isModalProductos = false" v-for="(producto,index) in arrModalProductos" v-bind:key="producto.codigo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                             <td style="width:20%; text-align:center;">{{producto.codigo}}</td>
                                             <td style="text-align:left;"> {{producto.nombre}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </transition>
+            </div> 
+            <div v-show="isModalBienes">
+                <transition name="modal">
+                    <div class="modal-mask">
+                        <div class="modal-wrapper">
+                            <div class="modal-container">
+                                <table class="inicio ancho">
+                                    <tr>
+                                        <td class="titulos" colspan="2" >
+                                            {{intCodeType >= 70 && intCodeType <= 94 ? 
+                                            ".: Clasificadores presupuestas de servicios del 5 - 9:" : ".: Clasificadores presupuestas bienes transportables del 0 - 4:"}}
+                                        </td>
+                                        <td class="cerrar" style="width:7%" @click="isModalBienes = false">Cerrar</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <input type="text" v-model="strBuscarBienModal" v-on:keyup.enter="search('clasificacion')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                        </td>
+                                        <td>
+                                            <input type="button" class="btn btn-primary" @click="search('clasificacion')" value="Buscar" >
+                                        </td>
+                                    </tr>
+                                </table>
+                                <table class='tablamv'>
+                                    <thead>
+                                        <tr style="text-align:center;">
+                                            <th class="titulosnew00" style="width: 20%;">Código</th>
+                                            <th class="titulosnew00">Nombre</th>
+                                            <th style="width: 1%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-show="arrModalBienes == 0 ">
+                                            <td colspan="7">
+                                                <div style="text-align: center; color:#222; font-size:large" class="h4 text-primary text-center">
+                                                    Utilice el filtro para buscar clasificadores.
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr @click="selectItem(bien,'bien');isModalBienes = false" v-for="(bien,index) in arrModalBienes" v-bind:key="bien.grupo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                            <td style="width:20%; text-align:center;">{{bien.grupo}}</td>
+                                            <td style="text-align:left;"> {{bien.titulo}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </transition>
+			</div>
+            <div v-show="isModalFuentes">
+                <transition name="modal">
+                    <div class="modal-mask">
+                        <div class="modal-wrapper">
+                            <div class="modal-container">
+                                <table class="inicio ancho">
+                                    <tr>
+                                        <td class="titulos" colspan="2" >Fuentes CCPET</td>
+                                        <td class="cerrar" style="width:7%" @click="isModalFuentes = false;">Cerrar</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <input type="text"  v-model="strBuscarFuenteModal" v-on:keyup.enter="search('fuente')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                        </td>
+                                        <td>
+                                            <input type="button" class="btn btn-primary" @click="search('fuente')" value="Buscar" >
+                                        </td>
+                                    </tr>
+                                </table>
+                                <table class='tablamv'>
+                                    <thead>
+                                        <tr style="text-align:center;">
+                                            <th class="titulosnew00" style="width: 20%;">Código</th>
+                                            <th class="titulosnew00">Nombre</th>
+                                            <th style="width: 1%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-show="arrModalFuentes == 0 ">
+                                            <td colspan="7">
+                                                <div style="text-align: center; color:#222; font-size:large" class="h4 text-primary text-center">
+                                                    Utilice el filtro para buscar fuentes.
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr 
+                                            @click="selectItem(fuente,'fuente');isModalFuentes = false" 
+                                            v-for="(fuente,index) in arrModalFuentes" 
+                                            v-bind:key="fuente.codigo" 
+                                            v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'"
+                                        >
+                                            <td style="width:20%; text-align:center;">{{fuente.codigo}}</td>
+                                            <td style="text-align:left;"> {{fuente.nombre}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -184,25 +286,31 @@
                         <tr>
                             <td class="textonew01" style="width:10%;">.: Producto:</td>
                             <td style="width: 11%;">
-                                <input type="text"  @dblclick="isModalProductos=true" class="colordobleclik" autocomplete="off">
+                                <input type="text"  v-model="strBuscarProductoCodigo" v-on:keyup.enter="search('cod_producto')" v-on:change="search('cod_producto')" @dblclick="isModalProductos=true" class="colordobleclik" autocomplete="off">
                             </td>
                             <td colspan="2">
-                                <textarea  style="width: 99%;" readonly></textarea>
+                                <textarea  style="width: 99%;"  v-model="objProducto.nombre" readonly></textarea>
                                 <!-- <input type="text" v-model="productName" style="width: 99%;" readonly> -->
                             </td>
 
                             <!-- Clasificador de bienes transportables -->
-                            <div>
-                                <td class="textonew01"  style="width:10%;">.: Clasificador bienes transportables:</td>
-                                <td style="width: 11%;">
-                                    <input type="text"   class="colordobleclik" autocomplete="off">
-                                </td>
-                                <td colspan="2">
-                                    <textarea  style="width: 99%;" readonly></textarea>
-                                </td>
-                            </div>
+                            <td v-show="isFieldBienes">
+                                <table >
+                                    <tr>
+                                        <td  class="textonew01"  style="width:10%;" >
+                                        {{intCodeType >= 70 && intCodeType <= 94 ? ".: Clasificadores de servicios" : ".: Clasificadores bienes transportables:"}}
+                                        </td>
+                                        <td style="width: 11%;" >
+                                            <input type="text" v-model="strBuscarBienCodigo" @dblclick="isModalBienes=true" v-on:keyup.enter="search('cod_bien')" v-on:change="search('cod_bien')"   class="colordobleclik" autocomplete="off">
+                                        </td>
+                                        <td colspan="2">
+                                            <textarea v-model="objBien.titulo" style="width: 99%;"  readonly></textarea>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
                             <td>
-                                <input type="button" class="btn btn-primary"  value="Agregar producto">
+                                <input type="button" @click="addProducto" class="btn btn-primary" value="Agregar producto">
                             </td>
                         </tr>
                     </table>
@@ -222,7 +330,7 @@
                                     <td>{{producto.nombre}}</td>
                                     <td style="text-align: center;">{{producto.cpc}}</td>
                                     <td>{{producto.cpc_titulo}}</td>
-                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px"></td>
+                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delProducto(producto)"></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -235,14 +343,18 @@
                         <tr>
                             <td class="textonew01" style="width:10%;">.: Fuente:</td>
                             <td style="width: 11%;">
-                                <input type="text"  class="colordobleclik" autocomplete="off">
+                                <input type="text" 
+                                v-model="strBuscarFuenteCodigo" 
+                                @dblclick="isModalFuentes=true;" 
+                                v-on:keyup.enter="search('cod_fuente')" 
+                                v-on:change="search('cod_fuente')" class="colordobleclik" autocomplete="off">
                             </td>
                             <td colspan="2">
-                                <textarea  style="width: 99%;" readonly></textarea>
+                                <textarea  v-model="objFuente.nombre" style="width: 99%;" readonly></textarea>
                             </td>
 
                             <td>
-                                <input type="button" class="btn btn-primary"  value="Agregar fuente">
+                                <input type="button" class="btn btn-primary"  @click="addFuente" value="Agregar fuente">
                             </td>
                         </tr>
                     </table>
@@ -258,7 +370,7 @@
                                 <tr v-for="(fuente,index) in arrFuentes" v-bind:key="fuente.codigo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                     <td style="text-align: center;">{{fuente.codigo}}</td>
                                     <td>{{fuente.nombre}}</td>
-                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" ></td>
+                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delFuente(fuente)"></td>
                                 </tr>
                             </thead>
                         </table>
