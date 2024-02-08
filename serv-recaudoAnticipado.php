@@ -226,20 +226,25 @@
 
 					$vigencia = '2022';
 
+					$sql = "SELECT MAX(version) FROM srvcargo_fijo";
+					$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+					
+					$versionTarifas = $row[0];
+
 					//consulta servicios asignados
 					$sqlServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$_POST[cliente]'";
 					$resServicios = mysqli_query($linkbd,$sqlServicios);
 					while($rowServicios = mysqli_fetch_row($resServicios))
 					{
 						//consulto cargo fijo
-						$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND vigencia = '$vigencia'";
+						$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND version = '$versionTarifas'";
 						$resCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 						$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
 						$cargoFijo = $rowCargoFijo[0];
 
 						//consulta consumo basico
-						$sqlConsumoBasico = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND vigencia = '$año'";	
+						$sqlConsumoBasico = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND version = '$versionTarifas'";	
 						$resConsumoBasico = mysqli_query($linkbd,$sqlConsumoBasico);
 						$rowConsumoBasico = mysqli_fetch_row($resConsumoBasico);
 

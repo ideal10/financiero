@@ -80,6 +80,7 @@
 											<li><a href='cont-salidadirecta-reflejar.php'>Salida directa de almacen </a></li>
 											<li><a href='cont-salidareserva-reflejar.php'>Salida por reserva de almacen </a></li>
 											<li><a href='cont-entradacompra-reflejar.php'>Entradas por compra</a></li>
+											<li><a href='cont-entradaDonacion-reflejar.php'>Entradas por donacion</a></li>
 											<li><a href='cont-abono-reflejar.php'>Abonos de predial </a></li>
 											<li><a href='cont-ordenactivacion-reflejar.php'>Orden de Activaci&oacute;n </a></li>
 											<li><a href='cont-recaudotransferenciasgr-reflejar.php'>Recaudo transferencia SGR </a></li>

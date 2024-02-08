@@ -218,7 +218,16 @@
 							$_POST['fecha'] = $row[5];
 							$_POST['encontro'] = 1;
 						}
-						$sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = '".$_POST['codcatastral']."' AND estado = 'S'";
+
+                        $sqlrIdPredio = "SELECT id FROM predios WHERE codigo_catastro = '$row[1]'";
+                        $resIdPredio = mysqli_query($linkbd,$sqlrIdPredio);
+                        $rowIdPredio = mysqli_fetch_row($resIdPredio);
+
+                        $sqlrNom = "SELECT nombre_propietario FROM predio_propietarios WHERE predio_id = '$rowIdPredio[0]'";
+                        $resNom = mysqli_query($linkbd,$sqlrNom);
+                        $rowNom = mysqli_fetch_row($resNom);
+                        $_POST['ntercero'] = $rowNom[0];
+						/* $sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = '".$_POST['codcatastral']."' AND estado = 'S'";
 						$resul = mysqli_query($linkbd,$sqlr1);
 						$row1 = mysqli_fetch_row($resul);
 						$_POST['ntercero'] = $row1[0];
@@ -227,7 +236,7 @@
 							$resc = mysqli_query($linkbd,$sqlr2);
 							$rowc = mysqli_fetch_row($resc);
 							$_POST['ntercero'] = $rowc[6];
-						}	
+						}	 */
 					}else{
 						$_POST['tipo'] = "2";
 						$sqlr="SELECT * FROM tesoliquidapredial, tesoreciboscaja WHERE tesoliquidapredial.idpredial = tesoreciboscaja.id_recaudo AND tesoreciboscaja.estado != ''  AND tesoreciboscaja.id_recibos = '".$_POST['idcomp']."'";
@@ -253,7 +262,18 @@
 							if($row[28]=='N'){
 								$_POST['estadoc']='ANULADO';
 							} 	
-							$sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = '".$_POST['codcatastral']."' AND estado = 'S'";
+
+                            $sqlrIdPredio = "SELECT id FROM predios WHERE codigo_catastro = '$row[1]'";
+                            $resIdPredio = mysqli_query($linkbd,$sqlrIdPredio);
+                            $rowIdPredio = mysqli_fetch_row($resIdPredio);
+
+                            $sqlrNom = "SELECT nombre_propietario FROM predio_propietarios WHERE predio_id = '$rowIdPredio[0]'";
+                            $resNom = mysqli_query($linkbd,$sqlrNom);
+                            $rowNom = mysqli_fetch_row($resNom);
+                            $_POST['ntercero'] = $rowNom[0];
+
+
+							/* $sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = '".$_POST['codcatastral']."' AND estado = 'S'";
 							$resul = mysqli_query($linkbd,$sqlr1);
 							$row1 = mysqli_fetch_row($resul);
 							$_POST['ntercero'] = $row1[0];
@@ -262,7 +282,7 @@
 								$resc = mysqli_query($linkbd,$sqlr2);
 								$rowc = mysqli_fetch_row($resc);
 								$_POST['ntercero'] = $rowc[6];
-							}			
+							} */			
 							$_POST['encontro'] = 1;
 						}
 					}

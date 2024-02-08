@@ -97,39 +97,6 @@
 					document.form2.fecha.select();
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-				}else{
-					switch(_tip){
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-			function respuestaconsulta(pregunta){
-				switch(pregunta){
-					case "1":	document.form2.oculto.value="2";
-								document.form2.submit();
-								document.form2.action="pdfcdp.php";
-								break;
-					case "2": 	document.form2.chacuerdo.value=2;
-								document.form2.oculto.value="3";
-								document.form2.submit();
-								break;
-				}
-			}
-			function funcionmensaje(){
-				var numdocar=document.getElementById('idcomp').value;
-				document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro=#";
-			}
 			function pdf(){
 				document.form2.action="teso-pdfindustria.php";
 				document.form2.target="_BLANK";
@@ -442,8 +409,11 @@
 										<?php
 											$sqlr = "SELECT * FROM danedpto ORDER BY nombredpto";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
-											{if($row[1]==$_POST['dpto']){echo "<option value=$row[1] SELECTED>$row[2]</option>";}}
+											while ($row = mysqli_fetch_row($resp)){
+												if($row[1]==$_POST['dpto']){
+													echo "<option value=$row[1] SELECTED>$row[2]</option>";
+												}
+											}
 										?>
 									</select>
 								</td>
@@ -453,8 +423,11 @@
 										<?php
 											$sqlr="SELECT * FROM danemnpio WHERE danemnpio.danedpto='".$_POST['dpto']."' ORDER BY nom_mnpio";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
-											{if($row[2]==$_POST['mnpio']){echo "<option value=$row[2] SELECTED>$row[3]</option>";}}
+											while ($row = mysqli_fetch_row($resp)){
+												if($row[2]==$_POST['mnpio']){
+													echo "<option value=$row[2] SELECTED>$row[3]</option>";
+												}
+											}
 										?>        
 									</select> 
 								</td>
@@ -478,8 +451,11 @@
 										<?php
 											$sqlr="Select * from regimen where estado='1' order by id_regimen";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
-											{ if("$row[0]"==$_POST['regimen']){echo "<option value='$row[0]' SELECTED>$row[1]</option>";}} 
+											while ($row = mysqli_fetch_row($resp)){ 
+												if("$row[0]"==$_POST['regimen']){
+													echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+												}
+											} 
 										?>
 									</select>
 								</td>
@@ -648,9 +624,9 @@
 										}
 									}
 									if($_POST['tpcalculo']=='1'){
-										$vareditar="readonly";
+										$vareditar = "readonly";
 									}else {
-										$vareditar2="readonly";
+										$vareditar2 = "readonly";
 									}
 								?>
 								<tr>
@@ -665,8 +641,8 @@
 							<tbody>
 								<?php
 									$totaldes=0;
-									$iter="zebra1";
-									$iter2="zebra2";
+									$iter = "zebra1";
+									$iter2 = "zebra2";
 									for ($x=0;$x<count($_POST['dciiu']);$x++){		 
 										echo"
 										<input type='hidden' name='dciiu[]' value='".$_POST['dciiu'][$x]."'/>
@@ -682,14 +658,18 @@
 											<td style='text-align:right;width:15%'>$ ".number_format($_POST['dvalores'][$x],0,',','.')."&nbsp;</td>		 
 											<td style='width:4%'><a href='#' onclick='eliminardact($x)'><img src='imagenes/del.png'></a></td>
 										</tr>";
-										$aux=$iter;
-										$iter=$iter2;
-										$iter2=$aux;
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;
 										$totaldes=$totaldes+($_POST['dvalores'][$x]);
 									}
-									if((($_POST['id08']-$_POST['id09'])-($_POST['id11']+$_POST['id12']+$_POST['id13']+$_POST['id14']+$_POST['id15'])) == array_sum($_POST['dingresoact']))
-									{$colort="style='background-color:#74FF7B;text-align:right;'";$tituro="";}
-									else{$colort="style='background-color:#ED0000;text-align:right;'";$tituro="title='Total Ingresos Gravables $ ".number_format($_POST['id16'],0,',','.')."'";}
+									if((($_POST['id08']-$_POST['id09'])-($_POST['id11']+$_POST['id12']+$_POST['id13']+$_POST['id14']+$_POST['id15'])) == array_sum($_POST['dingresoact'])){
+										$colort = "style='background-color:#74FF7B;text-align:right;'";
+										$tituro = "";
+									} else {
+										$colort = "style='background-color:#ED0000;text-align:right;'";
+										$tituro="title='Total Ingresos Gravables $ ".number_format($_POST['id16'],0,',','.')."'";
+									}
 									echo"
 										<tr class='titulos2'>
 											<td colspan='2' style='text-align:right;'>TOTAL INGRESO</td>
@@ -712,11 +692,11 @@
 						</table>
 						<?php
 							if($_POST['tpcalculo']=='1'){
-								$_POST['industria']=(round((ceil(($totaldes+ $_POST['id19'])))/1000,0)*1000);
-								$minima=0;
+								$_POST['industria'] = (round((ceil(($totaldes+ $_POST['id19'])))/1000,0)*1000);
+								$minima = 0;
 								//****cuando hay valor minimo
 								if(($_POST['industria'])<=($_POST['salariomin'])){
-									$_POST['industria']=$_POST['salariomin'];
+									$_POST['industria'] = $_POST['salariomin'];
 									$minima=1;
 								}
 							}
@@ -738,7 +718,7 @@
 									if ($_POST['sinavisos'] != 1){
 										$_POST['id21'] = $_POST['avisos'];
 										$valavisos = $_POST['avisos'];
-									}else{
+									} else {
 										$_POST['id21'] = "0";
 										$valavisos = 0;
 									}
@@ -747,13 +727,13 @@
 											$_POST['bomberil'] = round((ceil($row[5]*($_POST['industria']/100)))/1000,0)*1000;
 											$_POST['id23'] = round((ceil($row[5]*($_POST['industria']/100)))/1000,0)*1000;
 										}  
-									}else {
+									} else {
 										$_POST['id23'] = $_POST['bomberil'] = $_POST['id23'];
 									}
 								}
-							}else{
-								$_POST['id21']=$valavisos=$_POST['avisos']=$_POST['id21'];
-								$_POST['id23']=$_POST['bomberil']=$_POST['id23'];
+							} else {
+								$_POST['id21'] = $valavisos = $_POST['avisos'] = $_POST['id21'];
+								$_POST['id23'] = $_POST['bomberil'] = $_POST['id23'];
 							}
 						?>
 						<table class="inicio ancho" >
@@ -776,7 +756,13 @@
 								<td style="width:12%;"><input type="text" name="id22" id="id22" style="width:100%;" value="<?php echo $_POST['id22']?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
 								<td></td>
 							</tr>
-							<?php if($_POST['acbom']=='S' && $_POST['tpcalculo']=='1'){$actibombe="readonly";} else {$actibombe="";}?>
+							<?php 
+								if($_POST['acbom']=='S' && $_POST['tpcalculo']=='1'){
+									$actibombe = "readonly";
+								} else {
+									$actibombe = "";
+								}
+							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: SOBRETASA BOMBERIL Ac 018 de Dic/2016, articulo No. 75:</td>
 								<td style="width:12%;"><input type="text" name="id23" id="id23" style="width:100%;" value="<?php echo $_POST['id23']?>" onKeyUp="return tabular(event,this)" onChange="validar();" <?php echo $actibombe; ?>/></td>
@@ -792,7 +778,9 @@
 								<td style="width:12%;"><input type="text" name="id24" id="id24" style="width:100%;" value="<?php echo $_POST['id24']?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
 								<td></td>
 							</tr>
-							<?php $_POST['id25']=$_POST['industria']+$valavisos+$_POST['id23']+$_POST['id22']+$_POST['id24'];?>
+							<?php 
+								$_POST['id25'] = $_POST['industria'] + $valavisos + $_POST['id23'] + $_POST['id22'] + $_POST['id24'];
+							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: TOTAL IMPUESTO A CARGO:</td>
 								<td style="width:12%;"><input type="text" name="id25" id="id25" style="width:100%;" value="<?php echo $_POST['id25']?>" onKeyUp="return tabular(event,this)" onChange="validar();" readonly/></td>
@@ -804,9 +792,11 @@
 								<td></td>
 							</tr>
 							<?php
-								
-								if($_POST['id27']!=0){$_POST['retenciones']=$_POST['id27'];}
-								else{$_POST['retenciones']=$_POST['id27']=0;}
+								if($_POST['id27']!=0){
+									$_POST['retenciones'] = $_POST['id27'];
+								} else {
+									$_POST['retenciones'] = $_POST['id27'] = 0;
+								}
 							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: MENOS RETENCIONES que le practicaron a favor de este municipio o distrito en este periodo:</td>
@@ -819,8 +809,11 @@
 								<td></td>
 							</tr>
 							<?php
-								if($_POST['id29']!=0){$_POST['antivigant']=$_POST['id29'];}
-								else{$_POST['antivigant']=$_POST['id29']=0;}
+								if($_POST['id29']!=0){
+									$_POST['antivigant'] = $_POST['id29'];
+								} else {
+									$_POST['antivigant'] = $_POST['id29'] = 0;
+								}
 							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: MENOS ANTICIPO LIQUIDADO EN EL A&Ntilde;O ANTERIOR:</td>
@@ -836,9 +829,15 @@
 								<td style="width:12%;"><input type="text" name="id30" id="id30" style="width:100%;" value="<?php echo $_POST['id30']?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
 							</tr>
 							<?php 
-								if($_POST['tpcalculo']=='2'){$_POST['id31']=$_POST['sanciones']=$_POST['id31'];}
+								if($_POST['tpcalculo']=='2'){
+									$_POST['id31'] = $_POST['sanciones'] = $_POST['id31'];
+								}
 								
-								if($_POST['sambom']=='S'){$actisam="readonly";} else {$actisam="";}
+								if($_POST['sambom']=='S'){
+									$actisam = "readonly";
+								} else {
+									$actisam = "";
+								}
 							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: SANCIONES:</td>
@@ -858,11 +857,11 @@
 							<?php 
 								$sumtotal=$_POST['id25']-$_POST['id26']-$_POST['id27']-$_POST['id28']-$_POST['id29']+$_POST['id30']+$_POST['id31']-$_POST['id32'];
 								if($sumtotal>=0){
-									$_POST['id33']=$_POST['id35']=$_POST['valortotal']=$sumtotal;
-									$_POST['id34']=$_POST['saldofavor']=0;
+									$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = $sumtotal;
+									$_POST['id34'] = $_POST['saldofavor'] = 0;
 								}else{
-									$_POST['id34']=$_POST['saldofavor']=$sumtotal;
-									$_POST['id33']=$_POST['id35']=$_POST['valortotal']=0;
+									$_POST['id34'] = $_POST['saldofavor'] = $sumtotal;
+									$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = 0;
 								}
 							?>
 							<tr>
@@ -885,28 +884,44 @@
 									if($_POST['id36p']!=0){
 										$_POST['descuento']=$_POST['id36p'];								
 										switch($_POST['descunidos']){
-											case 'NNN':	$_POST['id36a']=$_POST['id36b']=$_POST['id36c']=0;break;
-											case 'SNN':	$_POST['id36a']=($_POST['id20']*$_POST['id36p'])/100;
-														$_POST['id36b']=$_POST['id36c']=0;break;
-											case 'SSN':	$_POST['id36a']=($_POST['id20']*$_POST['id36p'])/100;
-														$_POST['id36b']=($_POST['id21']*$_POST['id36p'])/100;
-														$_POST['id36c']=0;break;
-											case 'SNS':	$_POST['id36a']=($_POST['id20']*$_POST['id36p'])/100;
-														$_POST['id36b']=0;
-														$_POST['id36c']=($_POST['id23']*$_POST['id36p'])/100;break;
-											case 'SSS':	$_POST['id36a']=($_POST['id20']*$_POST['id36p'])/100;
-														$_POST['id36b']=($_POST['id21']*$_POST['id36p'])/100;
-														$_POST['id36c']=($_POST['id23']*$_POST['id36p'])/100;break;
-											case 'NSS':	$_POST['id36a']=0;
-														$_POST['id36b']=($_POST['id21']*$_POST['id36p'])/100;
-														$_POST['id36c']=($_POST['id23']*$_POST['id36p'])/100;break;
-											case 'NSN':	$_POST['id36a']=$_POST['id36c']=0;
-														$_POST['id36b']=($_POST['id21']*$_POST['id36p'])/100;break;
-											case 'NNS':	$_POST['id36a']=$_POST['id36b']=0;
-														$_POST['id36c']=($_POST['id23']*$_POST['id36p'])/100;break;
+											case 'NNN':	
+												$_POST['id36a'] = $_POST['id36b'] = $_POST['id36c'] = 0;
+												break;
+											case 'SNN':	
+												$_POST['id36a'] = ($_POST['id20']*$_POST['id36p'])/100;
+												$_POST['id36b'] = $_POST['id36c'] = 0;
+												break;
+											case 'SSN':	
+												$_POST['id36a'] = ($_POST['id20']*$_POST['id36p'])/100;
+												$_POST['id36b'] = ($_POST['id21']*$_POST['id36p'])/100;
+												$_POST['id36c'] = 0;
+												break;
+											case 'SNS':	
+												$_POST['id36a'] = ($_POST['id20']*$_POST['id36p'])/100;
+												$_POST['id36b'] = 0;
+												$_POST['id36c'] = ($_POST['id23']*$_POST['id36p'])/100;
+												break;
+											case 'SSS':	
+												$_POST['id36a'] = ($_POST['id20']*$_POST['id36p'])/100;
+												$_POST['id36b'] = ($_POST['id21']*$_POST['id36p'])/100;
+												$_POST['id36c'] = ($_POST['id23']*$_POST['id36p'])/100;
+												break;
+											case 'NSS':	
+												$_POST['id36a'] = 0;
+												$_POST['id36b'] = ($_POST['id21']*$_POST['id36p'])/100;
+												$_POST['id36c'] = ($_POST['id23']*$_POST['id36p'])/100;
+												break;
+											case 'NSN':	
+												$_POST['id36a'] = $_POST['id36c'] = 0;
+												$_POST['id36b'] = ($_POST['id21']*$_POST['id36p'])/100;
+												break;
+											case 'NNS':	
+												$_POST['id36a'] = $_POST['id36b'] = 0;
+												$_POST['id36c'] = ($_POST['id23']*$_POST['id36p'])/100;
+												break;
 										}
-									}else {
-										$_POST['descuento']=$_POST['id36a']=$_POST['id36b']=$_POST['id36c']=0;
+									} else {
+										$_POST['descuento'] = $_POST['id36a'] = $_POST['id36b'] = $_POST['id36c'] = 0;
 									}
 								}
 							?>
@@ -925,43 +940,60 @@
 								<td style="width:12%;"><input type="text" name="id36c" id="id36c" style="width:100%;" value="<?php echo $_POST['id36c']?>" <?php echo "$vareditar  onChange='validar();'";?>/></td>
 								<td></td>
 							</tr>
-							<?php $_POST['id36']=$_POST['id36a']+$_POST['id36b']+$_POST['id36c'];?>
+							<?php 
+								$_POST['id36'] = $_POST['id36a'] + $_POST['id36b'] + $_POST['id36c'];
+							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: DESCUENTO POR PRONTO PAGO (Si existe, liquídelo según el Acuerdo Municipal o distrital):</td>
 								<td style="width:12%;"><input type="text" name="id36" id="id36" style="width:100%;" value="<?php echo $_POST['id36']?>" onKeyUp="return tabular(event,this)" readonly/></td>
 								<td><input type="number" name="id36p" id="id36p" min="0" max="100" step="any" value="<?php echo $_POST['id36p']?>" onChange="validar();" style="width:1.5cm;" <?php echo $vareditar2;?>/>%</td>
 							</tr>
 							<?php
-								if($_POST['tpcalculo']=='1')
-								{
-									if($_POST['id37p']!=0)
-									{
-										switch($_POST['intecunidos'])
-										{
-											case 'NNN':	$_POST['id37a']=$_POST['id37b']=$_POST['id37c']=0;break;
-											case 'SNN':	$_POST['id37a']=($_POST['id20']*$_POST['id37p'])/100;
-														$_POST['id37b']=$_POST['id37c']=0;break;
-											case 'SSN':	$_POST['id37a']=($_POST['id20']*$_POST['id37p'])/100;
-														$_POST['id37b']=($_POST['id21']*$_POST['id37p'])/100;
-														$_POST['id37c']=0;break;
-											case 'SNS':	$_POST['id37a']=($_POST['id20']*$_POST['id37p'])/100;
-														$_POST['id37b']=0;
-														$_POST['id37c']=($_POST['id23']*$_POST['id37p'])/100;break;
-											case 'SSS':	$_POST['id37a']=($_POST['id20']*$_POST['id37p'])/100;
-														$_POST['id37b']=($_POST['id21']*$_POST['id37p'])/100;
-														$_POST['id37c']=($_POST['id23']*$_POST['id37p'])/100;break;
-											case 'NSS':	$_POST['id37a']=0;
-														$_POST['id37b']=($_POST['id21']*$_POST['id37p'])/100;
-														$_POST['id37c']=($_POST['id23']*$_POST['id37p'])/100;break;
-											case 'NSN':	$_POST['id37a']=$_POST['id37c']=0;
-														$_POST['id37b']=($_POST['id21']*$_POST['id37p'])/100;break;
-											case 'NNS':	$_POST['id37a']=$_POST['id36b']=0;
-														$_POST['id37c']=($_POST['id23']*$_POST['id37p'])/100;break;
+								if($_POST['tpcalculo']=='1'){
+									if($_POST['id37p']!=0){
+										switch($_POST['intecunidos']){
+											case 'NNN':	
+												$_POST['id37a'] = $_POST['id37b']=$_POST['id37c']=0;
+												break;
+											case 'SNN':	
+												$_POST['id37a'] = ($_POST['id20']*$_POST['id37p'])/100;
+												$_POST['id37b'] = $_POST['id37c'] = 0;
+												break;
+											case 'SSN':	
+												$_POST['id37a'] = ($_POST['id20']*$_POST['id37p'])/100;
+												$_POST['id37b'] = ($_POST['id21']*$_POST['id37p'])/100;
+												$_POST['id37c'] = 0;
+												break;
+											case 'SNS':	
+												$_POST['id37a'] = ($_POST['id20']*$_POST['id37p'])/100;
+												$_POST['id37b'] = 0;
+												$_POST['id37c'] = ($_POST['id23']*$_POST['id37p'])/100;
+												break;
+											case 'SSS':	
+												$_POST['id37a'] = ($_POST['id20']*$_POST['id37p'])/100;
+												$_POST['id37b'] = ($_POST['id21']*$_POST['id37p'])/100;
+												$_POST['id37c'] = ($_POST['id23']*$_POST['id37p'])/100;
+												break;
+											case 'NSS':	
+												$_POST['id37a'] = 0;
+												$_POST['id37b'] = ($_POST['id21']*$_POST['id37p'])/100;
+												$_POST['id37c'] = ($_POST['id23']*$_POST['id37p'])/100;
+												break;
+											case 'NSN':	
+												$_POST['id37a'] = $_POST['id37c']=0;
+												$_POST['id37b'] = ($_POST['id21']*$_POST['id37p'])/100;
+												break;
+											case 'NNS':	
+												$_POST['id37a'] = $_POST['id36b'] = 0;
+												$_POST['id37c'] = ($_POST['id23']*$_POST['id37p'])/100;
+												break;
 										}
 									}else {
-										$_POST['intereses']=$_POST['id37a']=$_POST['id37b']=$_POST['id37c']=0;}
+										$_POST['intereses'] = $_POST['id37a'] = $_POST['id37b'] = $_POST['id37c'] = 0;
+									}
+								} else {
+									$_POST['id37'] = $_POST['intereses'] = $_POST['id37a'] + $_POST['id37b'] + $_POST['id37c'];
 								}
-								else{$_POST['id37']=$_POST['intereses']=$_POST['id37a']+$_POST['id37b']+$_POST['id37c'];}
 							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: INTERESES INDUSTRIA Y COMERCIO:</td>
@@ -978,14 +1010,14 @@
 								<td style="width:12%;"><input type="text" name="id37c" id="id37c" style="width:100%;" value="<?php echo $_POST['id37c']?>" <?php echo "$vareditar  onChange='validar();'";?>/></td>
 								<td></td>
 							</tr>
-								
-								<?php
-								if($_POST['tpcalculo']=='1')
-								{
+							<?php
+								if($_POST['tpcalculo']=='1'){
 									if($_POST['id37p']!=0){
-										$_POST['intereses']=$_POST['id37']=$_POST['id37a']+$_POST['id37b']+$_POST['id37c'];$modinter="readonly";
+										$_POST['intereses'] = $_POST['id37'] = $_POST['id37a'] + $_POST['id37b'] + $_POST['id37c'];
+										$modinter = "readonly";
 									}else {
-										$_POST['intereses']=$_POST['id37']; $modinter="";
+										$_POST['intereses'] = $_POST['id37']; 
+										$modinter = "";
 									}
 								}
 							?>
@@ -994,7 +1026,9 @@
 								<td style="width:12%;"><input type="text" name="id37" id="id37" style="width:100%;" value="<?php echo $_POST['id37']?>" onKeyUp="return tabular(event,this)" onChange="validar();" <?php echo $modinter;?>/></td>
 								<td><input type="number" name="id37p" id="id37p" min="0" max="100" step="any" value="<?php echo $_POST['id37p']?>" onChange="validar();" style="width:1.5cm;" <?php echo $vareditar2;?>/>%</td>
 							</tr>
-							<?php $_POST['id38']=round($_POST['id35']-$_POST['id36']+$_POST['id37'],-3,PHP_ROUND_HALF_UP);;?>
+							<?php 
+								$_POST['id38'] = round($_POST['id35']-$_POST['id36']+$_POST['id37'],-3,PHP_ROUND_HALF_UP);
+							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: TOTAL A PAGAR:</td>
 								<td style="width:12%;"><input type="text" name="id38" id="id38" style="width:100%;" value="<?php echo $_POST['id38']?>" onKeyUp="return tabular(event,this)" readonly/></td>
@@ -1005,7 +1039,9 @@
 								<td style="width:12%;"><input type="text" name="id39" id="id39" style="width:100%;" value="<?php echo $_POST['id39']?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
 								<td></td>
 							</tr>
-							<?php $_POST['id40']=$_POST['saldopagar']=$_POST['id38']+$_POST['id39'];?>
+							<?php 
+								$_POST['id40'] = $_POST['saldopagar'] = $_POST['id38'] + $_POST['id39'];
+							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: TOTAL A PAGAR CON PAGO VOLUNTARIO :</td>
 								<td style="width:12%;"><input type="text" name="id40" id="id40" style="width:100%;" value="<?php echo $_POST['id40']?>" onKeyUp="return tabular(event,this)" readonly/></td>
@@ -1113,14 +1149,16 @@
 								</script>";
 								if($_POST['tpcalculo']=='1'){
 									if(array_sum($_POST['ddesvalores'])>0){
-										if($_POST['sambom']=='S'){$_POST['id31']=$_POST['sanciones']=array_sum($_POST['ddesvalores']);}
-										$sumtotal=$_POST['id25']-$_POST['id26']-$_POST['id27']-$_POST['id28']-$_POST['id29']+$_POST['id30']+$_POST['id31']-$_POST['id32'];
-										if($sumtotal>=0){
-											$_POST['id33']=$_POST['id35']=$sumtotal;
-											$_POST['id34']=$_POST['saldofavor']=0;
+										if($_POST['sambom']=='S'){
+											$_POST['id31'] = $_POST['sanciones'] = array_sum($_POST['ddesvalores']);
+										}
+										$sumtotal = $_POST['id25']-$_POST['id26']-$_POST['id27']-$_POST['id28']-$_POST['id29']+$_POST['id30']+$_POST['id31']-$_POST['id32'];
+										if($sumtotal >= 0){
+											$_POST['id33'] = $_POST['id35'] = $sumtotal;
+											$_POST['id34'] = $_POST['saldofavor'] = 0;
 										}else{
-											$_POST['id34']=$_POST['saldofavor']=$sumtotal;
-											$_POST['id33']=$_POST['id35']=0;
+											$_POST['id34'] = $_POST['saldofavor'] = $sumtotal;
+											$_POST['id33'] = $_POST['id35'] = 0;
 										}
 										$_POST['id38'] = round($_POST['id35']-$_POST['id36']+$_POST['id37'],-3,PHP_ROUND_HALF_UP);
 										$_POST['id40'] = $_POST['saldopagar'] = $_POST['id38']+$_POST['id39'];
@@ -1149,12 +1187,12 @@
 				<?php
 					//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
 					if($_POST['tpcalculo']=='1'){
-						$limite=$_POST['salariomin'];
-						if($_POST['sinavisos']==1 ){			   
-							if($minima==1){
-								$_POST['industria']=$_POST['industria']+$_POST['avisos']+$_POST['id19'];
+						$limite = $_POST['salariomin'];
+						if($_POST['sinavisos'] == 1 ){			   
+							if($minima == 1){
+								$_POST['industria'] = $_POST['industria'] + $_POST['avisos'] + $_POST['id19'];
 								$_POST['avisos'] = 0;
-							}else {
+							} else {
 								$_POST['avisos'] = 0;
 							}
 						}
@@ -1231,10 +1269,10 @@
 						$totalavisos = $_POST['avisos'];
 						$totaldesica = $_POST['id36'];
 					}
-					$sumtop = $_POST['industria']+$_POST['avisos']+$_POST['bomberil']-$_POST['id36']-$_POST['antivigant']-$_POST['retenciones'];
+					$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['id36'] - $_POST['antivigant'] - $_POST['retenciones'];
 					$desindustriant = $desavisosant = $desbomberilant = 0;
 					if ($_POST['antivigant'] > 0 && $sumtop >= 0){
-						$desindustriant = $_POST['industria']-$_POST['antivigant'];
+						$desindustriant = $_POST['industria'] - $_POST['antivigant'];
 						if ($desindustriant < 0){
 							$desindustriant = $_POST['industria'];
 							$desavisosant = $desindustriant+$_POST['avisos']-$_POST['antivigant'];

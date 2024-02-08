@@ -58,7 +58,8 @@ date_default_timezone_set('America/Bogota')
                         <li onClick="location.href='serv-reporte-suspensiones'" style="cursor:pointer;">Informe suspensiones</li>
                         <li onClick="location.href='serv-reporte_cartera'" style="cursor:pointer;">Informe cartera por usuario</li>
                         <li onClick="location.href='serv-reporteCarteraIntereses'" style="cursor:pointer;">Informe cartera por usuario capital e intereses</li>
-                        <li onClick="location.href='serv-menuSUI.php'" style="cursor:pointer;">Informes SUI</li>
+                        <li onClick="location.href='serv-menuSUI'" style="cursor:pointer;">Informes SUI</li>
+                        <li onClick="location.href='serv-historicoConsumos'" style="cursor:pointer;">Historico de lecturas</li>
                     </ol>
                 </td>
             </tr>
