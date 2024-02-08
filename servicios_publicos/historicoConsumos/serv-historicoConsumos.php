@@ -46,7 +46,7 @@
         $clienteId = $_GET['id'];
         $datos = [];
 
-        $sqlLecturas = "SELECT corte, id_servicio, lectura_medidor, consumo FROM srvlectura WHERE corte >= 1 AND id_cliente = $clienteId ORDER BY corte ASC";
+        $sqlLecturas = "SELECT corte, id_servicio, lectura_medidor, consumo FROM srvlectura WHERE corte >= 1 AND id_cliente = $clienteId ORDER BY corte ASC, id_servicio ASC";
         $resLecturas = mysqli_query($linkbd, $sqlLecturas);
         while ($rowLecturas = mysqli_fetch_row($resLecturas)) {
             $datosTemp = [];
@@ -69,11 +69,18 @@
             $consumo = $rowLecturas[3];
 
             //Novedad
-            $sqlNovedad = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE corte = $rowLecturas[0] AND id_cliente = $clienteId";
+            $sqlNovedad = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE corte = $rowLecturas[0] AND id_cliente = $clienteId AND estado = 'S'";
             $rowNovedad = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedad));
 
             $sqlBuscaNovedad = "SELECT descripcion FROM srv_tipo_observacion WHERE codigo_observacion = '$rowNovedad[0]'";
             $rowBuscaNovedad = mysqli_fetch_row(mysqli_query($linkbd, $sqlBuscaNovedad));
+
+            $sqlNovedadDet = "SELECT consumo, lectura_consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowNovedad[0]' AND id_servicio = $rowLecturas[1]";
+            $rowNovedadDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadDet));
+
+            if ($rowNovedadDet[0] == "N") {
+                $consumo = $rowNovedadDet[1];
+            }
 
             $novedad = $rowBuscaNovedad[0];
 
