@@ -216,13 +216,13 @@
         $comcodigo=str_replace("-","\n",$row[4]);
 		$clasificadores=str_replace("-","\n",$row[16]);
 		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT modalidad FROM contramodalidad WHERE id='$row[8]'"))[0];
-		$duracion = explode("/",$row[7]);
-        $duracion[0] = intval($duracion[0]);
-        $duracion[1] = intval($duracion[1]);
-		
-        if($duracion[0]>0)$duracion = $duracion[0]." dias";
-        if($duracion[1]>0)$duracion = $duracion[1]." meses";
-        if($duracion[1]>0 && $duracion[0]>0)$duracion = $duracion[0]." dias ".$duracion[1]." meses";
+		$arrDuracion = explode("/",$row[7]);
+        $arrDuracion[0] = intval($arrDuracion[0]);
+        $arrDuracion[1] = intval($arrDuracion[1]);
+        
+        if($arrDuracion[0]>0)$duracion = $arrDuracion[0]." dias";
+        if($arrDuracion[1]>0)$duracion = $arrDuracion[1]." meses";
+        if($arrDuracion[1]>0 && $arrDuracion[0]>0)$duracion = $arrDuracion[0]." dias ".$arrDuracion[1]." meses";
 		
 		$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
 		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
