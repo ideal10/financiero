@@ -2,8 +2,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
 
-    session_start();
-
+    //session_start();
     if($_POST){
         $objCompra = new Compras();
         if($_POST['action']=='get'){
@@ -13,16 +12,30 @@
         }else if($_POST['action'] =='type'){
             $objCompra->showByType($_POST['type'],null);
         }else if($_POST['action'] == 'save'){
-            $objCompra->setData(intval($_POST['id']));
+            $objCompra->setData(intval($_POST['id']),$_POST['data']);
         }
     }
 
     class Compras{
         private $linkbd;
+        private $strVigencia;
+        private $strDescripcion;
+        private $strContacto;
+        private $strDuracion;
+        private $chrVigencia;
+        private $isVigenciaFutura;
+        private $dateFechaInicio;
+        private $dateFechaRegistro;
+        private $strProductos;
+        private $strFuentes;
+        private $strClasificadores;
         private $intId;
 
         private $intType;
-        private $strVigencia;
+        private $intValorEstimado;
+        private $intValorEstimadoActual;
+        private $intModalidad;
+        
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset('UTF-8');
@@ -156,8 +169,66 @@
             }
             die();
         }
-        public function setData(int $id){
+        public function setData(int $id, string $json){
+            
             $this->intId = $id;
+            $request = mysqli_query($this->linkbd,"SELECT * FROM contraplancompras WHERE vigencia = '$this->strVigencia' AND id = $this->intId")->fetch_assoc();
+            if(!empty($request)){
+                $arrData = json_decode($json,true);
+                $arrProductos = $arrData['arr_productos'];
+                $arrFuentes = $arrData['arr_fuentes'];
+                $arrFechaInicio = explode("/",$arrData['date_fecha_inicio']);
+                $arrFechaRegistro = explode("/",$arrData['date_fecha_registro']);
+                
+                foreach($arrProductos as $producto){
+                    $arrProductos['codigos'][]=$producto['codigo'];
+                    $arrProductos['clasificadores'][] = $producto['cpc'];
+                }
+                foreach($arrFuentes as $fuente){
+                    $arrFuentes['fuentes'][]=$fuente['codigo'];
+                }
+                
+                $this->intValorEstimado = $arrData['int_valor_estimado'];
+                $this->intValorEstimadoActual = $arrData['int_valor_estimado_actual'];
+                $this->intModalidad = $arrData['int_modalidad'];
+                $this->strDescripcion = $arrData['str_descripcion'];
+                $this->strContacto = $arrData['str_contacto_responsable'];
+                $this->strDuracion = $arrData['str_duracion'];
+                $this->chrVigencia = $arrData['sel_requiere_vigencia'];
+                $this->isVigenciaFutura = $arrData['sel_vigencia_futura'];
+                $this->dateFechaInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
+                $this->dateFechaRegistro = date_format(date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0]),"Y-m-d");
+                $this->strProductos = implode("-",$arrProductos['codigos']);
+                $this->strFuentes = implode("-",$arrFuentes['fuentes']);
+                $this->strClasificadores = implode("-",$arrProductos['clasificadores']);
+                
+                $sql = "UPDATE contraplancompras SET 
+                    fecharegistro='$this->dateFechaRegistro',
+                    fechaestinicio='$this->dateFechaInicio',
+                    codigosunspsc = '$this->strProductos',
+                    descripcion='$this->strDescripcion',
+                    duracionest='$this->strDuracion',
+                    modalidad=$this->intModalidad,
+                    fuente='$this->strFuentes',
+                    valortotalest=$this->intValorEstimado,
+                    valorestvigactual=$this->intValorEstimadoActual,
+                    requierevigfut='$this->chrVigencia',
+                    estadovigfut=$this->isVigenciaFutura,
+                    contacto_respon='$this->strContacto',
+                    clasificador='$this->strClasificadores'
+                    WHERE id = $this->intId
+                ";
+                $request = mysqli_query($this->linkbd,$sql);
+                if($request > 0){
+                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"Error, los datos no se guardaron. Intentelo de nuevo.");
+                }
+            }else{
+                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            die();
         }
     }
 ?>

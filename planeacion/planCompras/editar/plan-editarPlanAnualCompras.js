@@ -83,12 +83,35 @@ var app = new Vue({
         },
         setData: async function(){
             this.id = new URLSearchParams(window.location.search).get('id');
-            if(this.id > 0){
+            if(this.id > 0){   
+                this.isLoading = true;
                 let formData = new FormData();
+                let data = {
+                    "int_valor_estimado":this.intValorEstimado,
+                    "int_valor_estimado_actual":this.intValorEstimadoActual,
+                    "int_modalidad":this.intModalidad,
+                    "str_duracion":this.intDias+"/"+this.intMeses,
+                    "str_descripcion":this.strDescripcion,
+                    "str_contacto_responsable":this.strContacto+"-"+this.strCargo,
+                    "sel_requiere_vigencia":this.selectReqVigenciaFutura,
+                    "sel_vigencia_futura":this.selectEstadoVigenciaFutura,
+                    "date_fecha_inicio":this.dateFechaInicio,
+                    "date_fecha_registro":this.dateFechaRegistro,
+                    "arr_productos":this.arrProductos,
+                    "arr_fuentes":this.arrFuentes
+                };
                 formData.append("id",this.id);
                 formData.append("action","save");
+                formData.append("data",JSON.stringify(data));
 
                 const response = await fetch(URL,{method:'POST',body:formData});
+                const objData = await response.json();
+
+                if(objData.status){
+                    Swal.fire("Actualizado",objData.msg,"success");
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
                 this.isLoading = false;
             }else{
                 Swal.fire("Error","Error de datos","error");
