@@ -185,6 +185,15 @@
 				document.form2.target="";
 			}
 
+			function pdf1()
+			{
+				document.form2.action="teso-pagoterceros-vigantpdf";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+
 			function buscater(e)
 			{
 				//  alert('rrrr');
