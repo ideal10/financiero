@@ -106,7 +106,7 @@ use Illuminate\Contracts\Auth\Guard;
 
         $articulos = array();
 
-        $sqlArticulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
+        $sqlArticulos = "SELECT cod_articulo, nom_articulo, cantidad, valor, marca, modelo, serial FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
         while ($rowArticulos = mysqli_fetch_row($resArticulos)) {
             
@@ -183,12 +183,15 @@ use Illuminate\Contracts\Auth\Guard;
             $nombre = $_POST['detalleArticulo'][$i][1];
             $cantidad = $_POST['detalleArticulo'][$i][2];
             $valor = $_POST['detalleArticulo'][$i][3];
+            $marca = $_POST['detalleArticulo'][$i][4];
+            $modelo = $_POST['detalleArticulo'][$i][5];
+            $serial = $_POST['detalleArticulo'][$i][6];
 
             if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
 
                 $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
 
-                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor, '$marca', '$modelo', '$serial')";
                 mysqli_query($linkbd, $sqlArticulos);
             }
         }
@@ -199,11 +202,14 @@ use Illuminate\Contracts\Auth\Guard;
             $nombre = $_POST['nombreArticulos'][$i];
             $cantidad = $_POST['cantidad'][$i];
             $valor = $_POST['valorArticulos'][$i];
+            $marca = $_POST['marca'][$i];
+            $modelo = $_POST['modelo'][$i];
+            $serial = $_POST['serial'][$i];
 
             if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
 
                 $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
-                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor, '$marca', '$modelo', '$serial')";
                 mysqli_query($linkbd, $sqlArticulos);
             }
         }

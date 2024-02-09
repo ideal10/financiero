@@ -414,12 +414,15 @@
                 $nombre = $_POST['detalleArticulo'][$i][1];
                 $cantidad = $_POST['detalleArticulo'][$i][2];
                 $valor = $_POST['detalleArticulo'][$i][3];
+                $marca = $_POST['detalleArticulo'][$i][4];
+                $modelo = $_POST['detalleArticulo'][$i][5];
+                $serial = $_POST['detalleArticulo'][$i][6];
 
                 if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
 
                     $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
 
-                    $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                    $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor, '$marca', '$modelo', '$serial')";
                     mysqli_query($linkbd, $sqlArticulos);
                 }
             }
@@ -430,11 +433,14 @@
                 $nombre = $_POST['nombreArticulos'][$i];
                 $cantidad = $_POST['cantidad'][$i];
                 $valor = $_POST['valorArticulos'][$i];
+                $marca = $_POST['marca'][$i];
+                $modelo = $_POST['modelo'][$i];
+                $serial = $_POST['serial'][$i];
 
                 if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
 
                     $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
-                    $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                    $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor, '$marca', '$modelo', '$serial')";
                     mysqli_query($linkbd, $sqlArticulos);
                 }
             }

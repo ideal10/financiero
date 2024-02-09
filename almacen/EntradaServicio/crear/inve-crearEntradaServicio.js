@@ -27,13 +27,16 @@ var app = new Vue({
         //articulos
         detalleArticulo: [],
         formato: [
-            {codigo: '', nombre: '', cantidad: '', valor: ''},
+            {codigo: '', nombre: '', cantidad: '', valor: '', marca: '', modelo: '', serial: ''},
         ],
         cantidadArticulos: 0,
         codigoArticulos: [],
         nombreArticulos: [],
         cantidad: [],
         valorArticulos: [],
+        marca: [],
+        modelo: [],
+        serial: [],
         detalleArticuloManual: [],
 
         articulos: [],
@@ -279,6 +282,9 @@ var app = new Vue({
                                 formData.append('nombreArticulos[]', this.nombreArticulos[i]);   
                                 formData.append('cantidad[]', this.cantidad[i]);   
                                 formData.append('valorArticulos[]', this.valorArticulos[i]);   
+                                formData.append('marca[]', this.marca[i]);   
+                                formData.append('modelo[]', this.modelo[i]);   
+                                formData.append('serial[]', this.serial[i]);   
                             }
 
                             formData.append("rp", this.rp);

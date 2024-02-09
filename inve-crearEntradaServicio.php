@@ -225,6 +225,9 @@
                                                 <th class="titulosnew00">Nombre Articulo</th>
                                                 <th class="titulosnew00" style="width:5%;">Cantidad</th>
                                                 <th class="titulosnew00" style="width:15%;">Valor</th>
+												<th class="titulosnew00" style="width:10%;">Marca</th>
+												<th class="titulosnew00" style="width:10%;">Modelo</th>
+												<th class="titulosnew00" style="width:10%;">Serial</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -243,6 +246,18 @@
 
 												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:right;">
 													{{ formatonumero(detalle[3]) }}
+												</td>
+
+												<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:right;">
+													{{ detalle[4] }}
+												</td>
+
+												<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:right;">
+													{{ detalle[5] }}
+												</td>
+
+												<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:right;">
+													{{ detalle[6] }}
 												</td>
                                             </tr>
                                         </tbody>
@@ -276,6 +291,9 @@
                                                 <th class="titulosnew00">Nombre Articulo</th>
                                                 <th class="titulosnew00" style="width:15%;">Cantidad</th>
                                                 <th class="titulosnew00" style="width:15%;">Valor</th>
+												<th class="titulosnew00" style="width:10%;">Marca</th>
+												<th class="titulosnew00" style="width:10%;">Modelo</th>
+												<th class="titulosnew00" style="width:10%;">Serial</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -294,6 +312,18 @@
 
 												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
 													<input type="number" v-model="valorArticulos[index]" v-on:change="validaValor(index)" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="text" v-model="marca[index]" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="text" v-model="modelo[index]" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="text" v-model="serial[index]" style="text-align: center; width: 95%;">
 												</td>
                                             </tr>
                                         </tbody>
