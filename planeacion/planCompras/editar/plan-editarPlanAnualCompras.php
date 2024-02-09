@@ -130,12 +130,12 @@
                 if($this->intType >= 70 && $this->intType <=94){
                     $sql = "SELECT grupo, titulo 
                     FROM ccpetservicios 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo LIKE '$search%' OR titulo LIKE '%$search%'
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
                     ORDER BY grupo ASC";
                 }else{
                     $sql = "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND grupo LIKE '$search%' OR titulo LIKE '%$search%' 
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
                     ORDER BY grupo ASC";
                     
                 }

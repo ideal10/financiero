@@ -161,6 +161,8 @@ var app = new Vue({
                 this.isFieldBienes = true;
                 this.arrModalProductos =[];
                 this.strBuscarProductoModal ="";
+                this.objBien.titulo = "";
+                this.strBuscarBienCodigo = "";
             }else if(type=="fuente"){
                 this.objFuente = item;
                 this.strBuscarFuenteCodigo = this.objFuente.codigo;
