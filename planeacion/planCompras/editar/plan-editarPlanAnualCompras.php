@@ -1,45 +1,8 @@
 <?php
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
-    /*
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
 
-    if($_POST){
-        $intId = intval($_POST['id']);
-        $strVigenciaActual = vigencia_usuarios($_SESSION['cedulausu']);
-        $sql = "SELECT *,DATE_FORMAT(fechaestinicio,'%d/%m/%Y') as fechaestinicio,DATE_FORMAT(fecharegistro,'%d/%m/%Y') as fecharegistro FROM contraplancompras WHERE vigencia = '$strVigenciaActual' AND id = $intId";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
-        if(!empty($request)){
-            $duracion = explode('/',$request['duracionest']);
-            $arrResponsable = explode('-',$request['contacto_respon']);
-            $arrProductos = explode('-',$request['codigosunspsc']);
-            $arrClasificadores = explode('-',$request['clasificador']);
-            $request['modalidades'] =mysqli_fetch_all(mysqli_query($linkbd,'SELECT * FROM contramodalidad'),MYSQLI_ASSOC);
-            $request['contacto_respon'] = array('nombre'=>$arrResponsable[0],"cargo"=>$arrResponsable[1]);
-            $request['duracionest'] = array('dias'=>$duracion[0],'meses'=>$duracion[1]);
 
-            foreach ($arrProductos as $i => $codigo) {
-                $producto = mysqli_query($linkbd, "SELECT codigo, nombre FROM productospaa WHERE codigo = $codigo")->fetch_assoc();
-                $clasificacion = mysqli_query($linkbd, "SELECT grupo, titulo FROM ccpetbienestransportables WHERE grupo = {$arrClasificadores[$i]}")->fetch_assoc();
-                
-                $request['productos'][$i] = array(
-                    "codigo" => $producto['codigo'],
-                    "nombre" => $producto['nombre'],
-                    "cpc" => $clasificacion['grupo'],
-                    "cpc_titulo" => $clasificacion['titulo']
-                );
-            }
-            
-            $arrResponse = array("status"=>true,"msg"=>"Datos traidos","data"=>$request);
-        }else{
-            $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-        }
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-    }
-    die();*/
-
-    
     if($_POST){
         $objCompra = new Compras();
         if($_POST['action']=='getCompra'){
@@ -47,7 +10,7 @@
         }else if($_POST['action'] == 'search'){
             $objCompra->search($_POST['option'],$_POST['search'],$_POST['type']);
         }else if($_POST['action'] =='type'){
-            $objCompra->showByType($_POST['type']);
+            $objCompra->showByType($_POST['type'],null);
         }
     }
 
@@ -76,7 +39,9 @@
                 $request['modalidades'] =mysqli_fetch_all(mysqli_query($this->linkbd,'SELECT * FROM contramodalidad'),MYSQLI_ASSOC);
                 $request['contacto_respon'] = array('nombre'=>$arrResponsable[0],"cargo"=>$arrResponsable[1]);
                 $request['duracionest'] = array('dias'=>$duracion[0],'meses'=>$duracion[1]);
-
+                $request['fuente_modal'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT codigo_fuente as codigo, nombre 
+                FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) 
+                FROM ccpet_fuentes_cuipo )"),MYSQLI_ASSOC);
                 foreach ($arrProductos as $i => $codigo) {
                     $producto = mysqli_query($this->linkbd, "SELECT codigo, nombre FROM productospaa WHERE codigo = $codigo")->fetch_assoc();
                     $clasificacion = mysqli_query($this->linkbd, 
@@ -109,24 +74,25 @@
             die();
         }
         public function search(string $option,string $search, $type ){
-            //var_dump("option:".$option." search:".$search);
+            //var_dump("option:".$option." search:".$search." type:".$type);
             if($search!=""){
                 if($option == "producto"){
                     $request = mysqli_fetch_all(mysqli_query($this->linkbd,
                         "SELECT codigo, nombre 
                         FROM productospaa 
-                        WHERE tipo = '5' AND estado = 'S' AND (nombre like '$search%' OR codigo like '$search%') ORDER BY codigo ASC"
+                        WHERE tipo = '5' AND estado = 'S' AND (nombre like '%$search%' OR codigo like '$search%') ORDER BY codigo ASC"
                     ),MYSQLI_ASSOC);
                 }else if($option == "fuente"){
                     $request = mysqli_fetch_all(mysqli_query($this->linkbd,
                         "SELECT codigo_fuente as codigo, nombre 
                         FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) 
-                        FROM ccpet_fuentes_cuipo ) AND (codigo_fuente like '$search%' OR nombre like '$search%')"
+                        FROM ccpet_fuentes_cuipo ) AND (codigo_fuente like '$search%' OR nombre like '%$search%')"
                     ),MYSQLI_ASSOC);
                 }else if($option == "clasificacion" && $type != null){
                     $request = $this->showByType($type,$search);
                 }else if($option=="cod_producto"){
-                    $request = mysqli_query($this->linkbd,"SELECT codigo,nombre FROM productospaa WHERE codigo = '$search'")->fetch_assoc();
+                    $request['producto'] = mysqli_query($this->linkbd,"SELECT codigo,nombre FROM productospaa WHERE codigo = '$search'")->fetch_assoc();
+                    $request['clasificacion'] = $this->showByType($type,null,false);
                 }else if($option=="cod_bien"){
                     $request = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
@@ -154,7 +120,7 @@
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
         }
-        public function showByType($type,$search=null){
+        public function showByType($type,$search,$bypass=true){
             $this->intType = intval($type);
             $sql="";
             $request ="";
@@ -162,12 +128,12 @@
                 if($this->intType >= 70 && $this->intType <=94){
                     $sql = "SELECT grupo, titulo 
                     FROM ccpetservicios 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo LIKE '$search%' OR titulo LIKE '$search%'
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo LIKE '$search%' OR titulo LIKE '%$search%'
                     ORDER BY grupo ASC";
                 }else{
                     $sql = "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND grupo LIKE '$search%' OR titulo LIKE '$search%' 
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND grupo LIKE '$search%' OR titulo LIKE '%$search%' 
                     ORDER BY grupo ASC";
                     
                 }
@@ -180,7 +146,11 @@
                     $sql="SELECT grupo,titulo FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC";
                 }
                 $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                if($bypass){
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }else{
+                    return $request;
+                }
             }
             die();
         }

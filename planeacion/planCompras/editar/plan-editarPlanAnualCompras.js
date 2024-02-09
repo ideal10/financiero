@@ -32,6 +32,7 @@ var app = new Vue({
             isModalFuentes:false,
             isFieldBienes: false,
             isFieldServicios:false,
+            isLoading:false,
             arrModalidades:[],
             arrProductos:[],
             arrFuentes:[],
@@ -50,6 +51,7 @@ var app = new Vue({
         getCompra: async function(){
             this.id = new URLSearchParams(window.location.search).get('id');
             if(this.id > 0){
+                this.isLoading = true;
                 const formData = new FormData();
                 formData.append("id",this.id);
                 formData.append("action","getCompra");
@@ -72,10 +74,9 @@ var app = new Vue({
                     this.arrModalidades = data.modalidades;
                     this.arrProductos = data.productos;
                     this.arrFuentes = data.fuentes;
-                    console.log(data);
-                }else{
-                    console.log(objData.msg);
+                    this.arrModalFuentes = data.fuente_modal;
                 }
+                this.isLoading = false;
             }else{
                 window.location.href="plan-plancomprasbuscar"
             }
@@ -83,14 +84,18 @@ var app = new Vue({
         search: async function(option){
             let search = "";
             
+            if(option == "cod_producto"){
+                search = this.strBuscarProductoCodigo;
+                this.intCodeType = parseInt(search.substring(0, 2));
+            }
             if(option=="cod_bien") search = this.strBuscarBienCodigo;
-            if(option=="cod_producto") search = this.strBuscarProductoCodigo;
             if(option=="cod_fuente")search=this.strBuscarFuenteCodigo;
             if(option=="producto") search = this.strBuscarProductoModal;
             if(option=="clasificacion") search = this.strBuscarBienModal;
             if(option=="fuente")search=this.strBuscarFuenteModal;
 
             if(search != ""){
+                this.isLoading = true;
                 let formData = new FormData()
                 formData.append("type",this.intCodeType);
                 formData.append("search",search);
@@ -101,7 +106,12 @@ var app = new Vue({
                 const objData = await response.json();
 
                 if(objData.status){
-                    if(option=="cod_producto") this.objProducto = objData.data;
+                    if(option=="cod_producto"){
+                        this.objProducto = objData.data.producto;
+                        this.arrModalBienes = objData.data.clasificacion;
+                        this.objBien.titulo="";
+                        this.strBuscarBienCodigo = "";
+                    }
                     if(option=="cod_bien") this.objBien = objData.data;
                     if(option=="cod_fuente") this.objFuente = objData.data;
                     if(option=="producto") this.arrModalProductos = objData.data;
@@ -112,14 +122,15 @@ var app = new Vue({
                         this.intCodeType = parseInt(this.objProducto.codigo.substring(0, 2));
                         this.isFieldBienes = true;
                     }
-                    console.log(objData.data);
                 }else{
-                    console.log(objData.msg);
+                    this.arrModalProductos = [];
+                    this.arrModalBienes = [];
+                    this.arrModalFuentes = [];
                 }
+                this.isLoading = false;
             }
         },
         selectItem: async function(item,type){
-            console.log(item);
             if(type=="producto"){
                 let formData = new FormData();
                 this.intCodeType = parseInt(item.codigo.substring(0, 2));
@@ -140,7 +151,6 @@ var app = new Vue({
             }else if(type=="fuente"){
                 this.objFuente = item;
                 this.strBuscarFuenteCodigo = this.objFuente.codigo;
-                this.arrModalFuentes = [];
                 this.strBuscarFuenteModal ="";
             }else{
                 this.objBien = item;

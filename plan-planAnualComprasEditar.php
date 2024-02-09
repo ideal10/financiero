@@ -27,6 +27,9 @@
     </head>
     <body>
         <div id="myapp">
+            <div id="cargando" v-if="isLoading" class="loading" style="z-index: 10000;">
+                <span>Cargando...</span>
+            </div>
             <!--HEADER -->
             <header>
                 <table>
@@ -297,7 +300,7 @@
                             <td v-show="isFieldBienes">
                                 <table >
                                     <tr>
-                                        <td  class="textonew01"  style="width:10%;" >
+                                        <td  class="textonew01"  style="width:20%;" >
                                         {{intCodeType >= 70 && intCodeType <= 94 ? ".: Clasificadores de servicios" : ".: Clasificadores bienes transportables:"}}
                                         </td>
                                         <td style="width: 11%;" >
