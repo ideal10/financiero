@@ -45,16 +45,16 @@ var app = new Vue({
         }
     },
     async mounted(){
-        await this.getCompra(); 
+        await this.getData(); 
     },
     methods:{
-        getCompra: async function(){
+        getData: async function(){
             this.id = new URLSearchParams(window.location.search).get('id');
             if(this.id > 0){
                 this.isLoading = true;
                 const formData = new FormData();
                 formData.append("id",this.id);
-                formData.append("action","getCompra");
+                formData.append("action","get");
                 const response = await fetch(URL,{method:'POST',body:formData});
                 const objData = await response.json();
                 if(objData.status){
@@ -79,6 +79,19 @@ var app = new Vue({
                 this.isLoading = false;
             }else{
                 window.location.href="plan-plancomprasbuscar"
+            }
+        },
+        setData: async function(){
+            this.id = new URLSearchParams(window.location.search).get('id');
+            if(this.id > 0){
+                let formData = new FormData();
+                formData.append("id",this.id);
+                formData.append("action","save");
+
+                const response = await fetch(URL,{method:'POST',body:formData});
+                this.isLoading = false;
+            }else{
+                Swal.fire("Error","Error de datos","error");
             }
         },
         search: async function(option){

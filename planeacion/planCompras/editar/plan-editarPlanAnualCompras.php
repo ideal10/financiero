@@ -5,12 +5,14 @@
 
     if($_POST){
         $objCompra = new Compras();
-        if($_POST['action']=='getCompra'){
-            $objCompra->getCompra($_POST['id']);
+        if($_POST['action']=='get'){
+            $objCompra->getData(intval($_POST['id']));
         }else if($_POST['action'] == 'search'){
             $objCompra->search($_POST['option'],$_POST['search'],$_POST['type']);
         }else if($_POST['action'] =='type'){
             $objCompra->showByType($_POST['type'],null);
+        }else if($_POST['action'] == 'save'){
+            $objCompra->setData(intval($_POST['id']));
         }
     }
 
@@ -23,11 +25,10 @@
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset('UTF-8');
-            $this->strVigencia = vigencia_usuarios($_SESSION['cedulausu']);
         }
-
-        public function getCompra(int $id){
-            $this->intId = intval($id);
+        public function getData(int $id){
+            $this->intId = $id;
+            $this->strVigencia = vigencia_usuarios($_SESSION['cedulausu']);
             $sql = "SELECT *,DATE_FORMAT(fechaestinicio,'%d/%m/%Y') as fechaestinicio,DATE_FORMAT(fecharegistro,'%d/%m/%Y') as fecharegistro FROM contraplancompras WHERE vigencia = '$this->strVigencia' AND id = $this->intId";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(!empty($request)){
@@ -153,6 +154,9 @@
                 }
             }
             die();
+        }
+        public function setData(int $id){
+            $this->intId = $id;
         }
     }
 ?>
