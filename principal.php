@@ -190,7 +190,7 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
-  				height: 100vh;
+				height: 100vh;
 			}
 			.float-button {
 				position: fixed;
@@ -201,14 +201,14 @@
 				cursor: pointer;
 			}
 			.float-button:hover {
-				right: 50px;
-				bottom: 40px;
+				right: 10px;
+				bottom: 10px;
 			}
 			.fab {
-			background: url('imagenes/infointeres01.jpeg') no-repeat center;
+			background: url('imagenes/infointeres03.jpeg') no-repeat center;
 			background-size: cover;
-			width: 70px;
-			height: 70px;
+			width: 150px;
+			height: 150px;
 			border-radius: 50%;
 			border: none;
 			outline: none;
@@ -226,7 +226,7 @@
 				transform: translateX(0);
 			}
 			.fab:hover {
-				transform: scale(2.1);
+				transform: scale(1.2);
 			}
 
 		</style>
