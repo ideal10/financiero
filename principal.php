@@ -187,11 +187,48 @@
 			animation: damascus-animation 10s linear infinite;
 			}
 			.contenedor {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh; /* Esto centra la tabla verticalmente en la mitad del viewport */
-}
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				height: 100vh;
+			}
+			.float-button {
+				position: fixed;
+				right: 10px; 
+				bottom: 10px; 
+				transition: all 0.2s ease-in 0s;
+				z-index: 9999;
+				cursor: pointer;
+			}
+			.float-button:hover {
+				right: 10px;
+				bottom: 10px;
+			}
+			.fab {
+			background: url('imagenes/infointeres03.jpeg') no-repeat center;
+			background-size: cover;
+			width: 150px;
+			height: 150px;
+			border-radius: 50%;
+			border: none;
+			outline: none;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+			transition: transform 0.3s ease-in-out;
+			}
+			.plus {
+			font-size: 36px;
+			color: white;
+			line-height: 70px;
+			margin-left: 22px;
+			}
+			.fab:hover {
+				opacity: 1;
+				transform: translateX(0);
+			}
+			.fab:hover {
+				transform: scale(1.2);
+			}
+
 		</style>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="funcioneshf.js"></script>
@@ -262,173 +299,168 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-		
+		<div class="float-button">
+			<button class="fab" title="Información de Interés"></button>
+		</div>
 		<div class="contenedor">
-		<table class="tablaprin" >
-			<tr>
-				<td><img src="imagenes/FONDO-1.png" style="width:100%; height:280px; opacity: 0.5;border-radius: 10px;"/></td>
-				<td style="width: 60%;">
-					<table style="width: 100%;">
-						<tr>
-							<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][1];?>'">Contabilidad</button></td>
-							<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][8];?>'">Contratación</button></td>
-							<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][2];?>'">Gestión Humana</button></td>
-						</tr>
-						<tr>
-							<td><button class="damascus-button2" onclick="window.location.href='<?php echo $_SESSION['linkmod'][9];?>'">Planeación Estratégica</button></td>
-							<td><button class="damascus-button" onClick="tipopresupuesto('visible');">Presupuesto</button></td>
-							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][7];?>'">Herramientas MIPG</button></td>
-						</tr>
-						<tr>
-							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][4];?>'">Tesorería</button></td>
-							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][6];?>'">Control de Activos</button></td>
-							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][5];?>'">Almacén</button></td>
-						</tr>
-						<tr>
-							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][10];?>'">Servicios Públicos</button></td>
-							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][0];?>'">Administración</button></td>
-							<td><button class="damascus-button" onclick="window.location.href='index2.php'">Salir</button></td>
-						</tr>
-					</table>
-				</td>
-			</tr>
-			<input type="hidden" name="npresupuesto" id="npresupuesto" value="<?php echo @ $_SESSION['linkmod'][3];?>"/>
-			<input type="hidden" name="npresupuestoccpet" id="npresupuestoccpet" value="<?php echo @ $_SESSION['linkmod'][11];?>"/>
-			<tr>
-				<td valign="top" colspan="2">
-				<div  class="inicio" style=" width:99.2%; height:10%;" ><img src="imagenes/Principalideal.png" alt="informacion digital estrategica administrativa en linea" style=" width:55%; height:100%;">
-						<?php
-						echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: ".vigencia_usuarios($_SESSION['cedulausu'])." <img src='imagenes\confirm.png'> ::::</label>";
-						?>
-						<li style="vertical-align:bottom; line-height: 25px; float:right" ><a href="#">Ir a: <input id="atajos" name="atajos" type="search" size="11" placeholder="Digite atajo..." onKeyPress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
-					</div>
-				</td>
-			</tr>
-			<?php //***Tareas***
-				$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
-				if($res=mysqli_query($linkbd,$sqlr))
-				{
-					while ($rowEmp = mysqli_fetch_row($res))
-					{
-						$fechamen=$rowEmp[0];
-						$rescod=$rowEmp[1]-1;
-						$idtarea=$rowEmp[1];
-						$idpag=$rowEmp[2];
-						$tipotarea=$rowEmp[4];
-						$desevento=$rowEmp[3];
+			<table class="tablaprin" >
+				<tr>
+					<td><img src="imagenes/FONDO-1.png" style="width:100%; height:280px; opacity: 0.5;border-radius: 10px;"/></td>
+					<td style="width: 60%;">
+						<table style="width: 100%;">
+							<tr>
+								<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][1];?>'">Contabilidad</button></td>
+								<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][8];?>'">Contratación</button></td>
+								<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][2];?>'">Gestión Humana</button></td>
+							</tr>
+							<tr>
+								<td><button class="damascus-button2" onclick="window.location.href='<?php echo $_SESSION['linkmod'][9];?>'">Planeación Estratégica</button></td>
+								<td><button class="damascus-button" onClick="tipopresupuesto('visible');">Presupuesto</button></td>
+								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][7];?>'">Herramientas MIPG</button></td>
+							</tr>
+							<tr>
+								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][4];?>'">Tesorería</button></td>
+								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][6];?>'">Control de Activos</button></td>
+								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][5];?>'">Almacén</button></td>
+							</tr>
+							<tr>
+								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][10];?>'">Servicios Públicos</button></td>
+								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][0];?>'">Administración</button></td>
+								<td><button class="damascus-button" onclick="window.location.href='index2.php'">Salir</button></td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<input type="hidden" name="npresupuesto" id="npresupuesto" value="<?php echo @ $_SESSION['linkmod'][3];?>"/>
+				<input type="hidden" name="npresupuestoccpet" id="npresupuestoccpet" value="<?php echo @ $_SESSION['linkmod'][11];?>"/>
+				<tr>
+					<td valign="top" colspan="2">
+					<div  class="inicio" style=" width:99.2%; height:10%;" ><img src="imagenes/Principalideal.png" alt="informacion digital estrategica administrativa en linea" style=" width:55%; height:100%;">
+							<?php
+							echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: ".vigencia_usuarios($_SESSION['cedulausu'])." <img src='imagenes\confirm.png'> ::::</label>";
+							?>
+							<li style="vertical-align:bottom; line-height: 25px; float:right" ><a href="#">Ir a: <input id="atajos" name="atajos" type="search" size="11" placeholder="Digite atajo..." onKeyPress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
+						</div>
+					</td>
+				</tr>
+				<?php //***Tareas***
+					$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
+					if($res=mysqli_query($linkbd,$sqlr)){
+						while ($rowEmp = mysqli_fetch_row($res)){
+							$fechamen = $rowEmp[0];
+							$rescod = $rowEmp[1]-1;
+							$idtarea = $rowEmp[1];
+							$idpag = $rowEmp[2];
+							$tipotarea = $rowEmp[4];
+							$desevento = $rowEmp[3];
+							echo"
+							<script>
+							{
+								infecha[contarmen] = '$fechamen';
+								indescripc[contarmen] ='$desevento';
+								idtarea[contarmen] = '$idtarea';
+								pagtarea[contarmen] = '$idpag';
+								tiptarea[contarmen] = '$tipotarea';
+								contarmen++;
+							}
+							</script>";
+						}
+					}
+					$sqlr = "SELECT * FROM agenda WHERE fechaevento>=CURDATE() AND usrecibe='".$_SESSION['cedulausu']."'";
+					$res = mysqli_query($linkbd,$sqlr);
+					while ($rowEmp = mysqli_fetch_assoc($res)){
+						$fechamen = $rowEmp['fechaevento'];
+						$fechven = $rowEmp['horainicial'];
+						$nomeven = $rowEmp['evento'];
+						$desevento = $rowEmp['descripcion'];
+						$prioeven = $rowEmp['prioridad'];
+						$sqlr3 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
+						$res3 = mysqli_query($linkbd,$sqlr3);
+						$temensa = mysqli_fetch_assoc($res3);
+						$texmensaje = $temensa['descripcion_valor'];
+						$sqlr2 = "SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'";
+						$res2 = mysqli_query($linkbd,$sqlr2);
+						$colmensa = mysqli_fetch_assoc($res2);
+						$colorevento = $colmensa['valor_final'];
 						echo"
 						<script>
 						{
-							infecha[contarmen]= '$fechamen';
-							indescripc[contarmen]='$desevento';
-							idtarea[contarmen]='$idtarea';
-							pagtarea[contarmen]='$idpag';
-							tiptarea[contarmen]='$tipotarea';
-							contarmen++;
+							ainfecha[acontarmen]= '$fechamen';
+							ainhorain[acontarmen]= '$fechven';
+							ainevento[acontarmen]= '$texmensaje';
+							aindescripc[acontarmen]='$desevento';
+							ainprioridad[acontarmen]= '$prioeven';
+							acolorprio[acontarmen]='$colorevento';
+							acontarmen++;
 						}
 						</script>";
 					}
-				}
-				$sqlr="SELECT * FROM agenda WHERE fechaevento>=CURDATE() AND usrecibe='".$_SESSION['cedulausu']."'";
-				$res=mysqli_query($linkbd,$sqlr);
-				while ($rowEmp = mysqli_fetch_assoc($res))
-				{
-					$fechamen=$rowEmp['fechaevento'];
-					$fechven=$rowEmp['horainicial'];
-					$nomeven=$rowEmp['evento'];
-					$desevento=$rowEmp['descripcion'];
-					$prioeven=$rowEmp['prioridad'];
-					$sqlr3 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
-					$res3 = mysqli_query($linkbd,$sqlr3);
-					$temensa = mysqli_fetch_assoc($res3);
-					$texmensaje = $temensa['descripcion_valor'];
-					$sqlr2 = "SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'";
-					$res2 = mysqli_query($linkbd,$sqlr2);
-					$colmensa= mysqli_fetch_assoc($res2);
-					$colorevento=$colmensa['valor_final'];
-					echo"
-					<script>
-					{
-						ainfecha[acontarmen]= '$fechamen';
-						ainhorain[acontarmen]= '$fechven';
-						ainevento[acontarmen]= '$texmensaje';
-						aindescripc[acontarmen]='$desevento';
-						ainprioridad[acontarmen]= '$prioeven';
-						acolorprio[acontarmen]='$colorevento';
-						acontarmen++;
+					$fec = date("Y-m-d");
+					$sqlr = "SELECT * FROM infor_interes WHERE '$fec' BETWEEN fecha_inicio AND fecha_fin AND estado='S'";
+					$res = mysqli_query($linkbd,$sqlr);
+					while ($rowEmp = mysqli_fetch_assoc($res)){
+						$infoid = $rowEmp['indices'];
+						$infotitulos = $rowEmp['titulos'];
+						echo"
+						<script>
+						{
+							infid[infcontarmen]= '$infoid';
+							inftitulos[infcontarmen]= '$infotitulos';
+							infcontarmen++;
+						}
+						</script>";
 					}
-					</script>";
-				}
-				$fec=date("Y-m-d");
-				$sqlr="SELECT * FROM infor_interes WHERE '$fec' BETWEEN fecha_inicio AND fecha_fin AND estado='S'";
-				$res=mysqli_query($linkbd,$sqlr);
-				while ($rowEmp = mysqli_fetch_assoc($res))
-				{
-					$infoid=$rowEmp['indices'];
-					$infotitulos=$rowEmp['titulos'];
-					echo"
-					<script>
-					{
-						infid[infcontarmen]= '$infoid';
-						inftitulos[infcontarmen]= '$infotitulos';
-						infcontarmen++;
-					}
-					</script>";
-				}
-			?>
-			<tr>
-				<td colspan="2">
-					<table class="inicio" style=" width:99%;">
-						<tr>
-							<td>
-								<div class="cmarquesina" >
-									<img src="imagenes\tareas.png">
-									<a href="plan-actareasbusca" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: TAREAS IDEAL 10::: </a>
-									<label class="etiq1">(<script>document.write(contarmen);</script>)</label><br>
-									<marquee  id="cmarquesina"  direction="up" scrollamount="2" scrolldelay="100" height="60">
-										<script>
-											for(var xx=0;xx<contarmen;xx++)
-											{
-												document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-actareasresponder.php?idradicado='+pagtarea[xx]+'&idresponsable='+idtarea[xx]+'&tipoe=AN&tiporad='+tiptarea[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina\').stop()" onMouseOut="document.getElementById(\'cmarquesina\').start()"><label>:&middot </label>'+infecha[xx]+'<label> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+indescripc[xx].substring(0,100)+'...(ver mas)</label></a></div><br>');
-											}
-										</script>
-									</marquee>
-								</div>
-							</td>
-							<td>
-								<div class="cmarquesina">
-									<img src="imagenes\agenda.png">
-									<a href="plan-agenda?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
-									<label class="etiq1">(<script>document.write(acontarmen);</script>)</label>
-									<marquee  id="cmarquesina2"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
-										<script>
-											for(var xx=0;xx<acontarmen;xx++)
-											{
-												document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-agenda.php?pagini=principal.php&fechamen='+ainfecha[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina2\').stop()" onMouseOut="document.getElementById(\'cmarquesina2\').start()"><label style="color:'+acolorprio[xx]+'">:&middot </label>'+ainfecha[xx]+' - '+ainevento[xx]+'<label style="color:'+acolorprio[xx]+'"> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+aindescripc[xx].substring(0,20)+'...(ver mas)</label></a></div><br>');
-											}
-										</script>
-									</marquee>
-								</div>
-							</td>
-							<td>
-								<div class="cmarquesina"><img src="imagenes\infoma.png">
-									<a href="#" style="font-size:13px; font-weight:normal; background-color: #F90; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: PUBLICACIONES IDEAL 10 :::</a>
-									<label class="etiq1">(<script>document.write(infcontarmen);</script>)</label><br>
-									<marquee  id="cmarquesina3"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
-										<script>
-											for(var xx=0;xx<infcontarmen;xx++)
-											{
-												document.write('<div class="mmensajes"><a class="letmar"  href="#" id="letmar"  onClick="document.nuevomen.idoculto.value='+infid[xx]+'; cargarpagina(); despliegamodal(\'visible\');"  onMouseOver="document.getElementById(\'cmarquesina3\').stop()" onMouseOut="document.getElementById(\'cmarquesina3\').start()"><label>:&middot </label>'+inftitulos[xx]+'<label> &middot:</label><br></a></div><br>');
-											}
-										</script>
-									</marquee>
-								</div>
-							</td>
-						</tr>
-					</table>
-				</td>
-			</tr>
-		</table>
+				?>
+				<tr>
+					<td colspan="2">
+						<table class="inicio" style=" width:99%;">
+							<tr>
+								<td>
+									<div class="cmarquesina" >
+										<img src="imagenes\tareas.png">
+										<a href="plan-actareasbusca" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: TAREAS IDEAL 10::: </a>
+										<label class="etiq1">(<script>document.write(contarmen);</script>)</label><br>
+										<marquee  id="cmarquesina"  direction="up" scrollamount="2" scrolldelay="100" height="60">
+											<script>
+												for(var xx=0;xx<contarmen;xx++){
+													document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-actareasresponder.php?idradicado='+pagtarea[xx]+'&idresponsable='+idtarea[xx]+'&tipoe=AN&tiporad='+tiptarea[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina\').stop()" onMouseOut="document.getElementById(\'cmarquesina\').start()"><label>:&middot </label>'+infecha[xx]+'<label> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+indescripc[xx].substring(0,100)+'...(ver mas)</label></a></div><br>');
+												}
+											</script>
+										</marquee>
+									</div>
+								</td>
+								<td>
+									<div class="cmarquesina">
+										<img src="imagenes\agenda.png">
+										<a href="plan-agenda?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
+										<label class="etiq1">(<script>document.write(acontarmen);</script>)</label>
+										<marquee  id="cmarquesina2"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
+											<script>
+												for(var xx=0;xx<acontarmen;xx++){
+													document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-agenda.php?pagini=principal.php&fechamen='+ainfecha[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina2\').stop()" onMouseOut="document.getElementById(\'cmarquesina2\').start()"><label style="color:'+acolorprio[xx]+'">:&middot </label>'+ainfecha[xx]+' - '+ainevento[xx]+'<label style="color:'+acolorprio[xx]+'"> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+aindescripc[xx].substring(0,20)+'...(ver mas)</label></a></div><br>');
+												}
+											</script>
+										</marquee>
+									</div>
+								</td>
+								<td>
+									<div class="cmarquesina"><img src="imagenes\infoma.png">
+										<a href="#" style="font-size:13px; font-weight:normal; background-color: #F90; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: PUBLICACIONES IDEAL 10 :::</a>
+										<label class="etiq1">(<script>document.write(infcontarmen);</script>)</label><br>
+										<marquee  id="cmarquesina3"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
+											<script>
+												for(var xx=0;xx<infcontarmen;xx++){
+													document.write('<div class="mmensajes"><a class="letmar"  href="#" id="letmar"  onClick="document.nuevomen.idoculto.value='+infid[xx]+'; cargarpagina(); despliegamodal(\'visible\');"  onMouseOver="document.getElementById(\'cmarquesina3\').stop()" onMouseOut="document.getElementById(\'cmarquesina3\').start()"><label>:&middot </label>'+inftitulos[xx]+'<label> &middot:</label><br></a></div><br>');
+												}
+											</script>
+										</marquee>
+									</div>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
 		</div>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
@@ -439,11 +471,10 @@
 		<div id="bgventanamodal">
 			<div id="ventanamodal">
 				<a href="javascript:despliegamodal('hidden');" style="position: absolute; left: 810px; top: 8px; z-index: 100;"><img src="imagenes/exit.png" alt="cerrar" width=27 height=27>Cerrar</a>
- 				<input id="idoculto" name="idoculto" type="hidden" value="<?php echo @$_POST['idoculto']?>"/>
+				<input id="idoculto" name="idoculto" type="hidden" value="<?php echo @$_POST['idoculto']?>"/>
 				<div id="formdesplegable">
 					<script>
-						function cargarpagina()
-						{
+						function cargarpagina(){
 							document.getElementById('formdesplegable').innerHTML=('<IFRAME src="plan-mostrainformacion.php?idinfo='+document.nuevomen.idoculto.value+'" name="otras" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana1" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>');
 						}
 					</script>
@@ -456,7 +487,6 @@
 				</IFRAME>
 			</div>
 		</div>
-		
 		<script>
 			document.getElementById("atajos").focus();
 		</script>
