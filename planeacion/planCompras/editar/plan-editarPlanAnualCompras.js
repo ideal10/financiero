@@ -83,7 +83,7 @@ var app = new Vue({
         },
         setData: async function(){
             this.id = new URLSearchParams(window.location.search).get('id');
-            if(this.id > 0){   
+            if(this.id > 0){  
                 this.isLoading = true;
                 let formData = new FormData();
                 let data = {
