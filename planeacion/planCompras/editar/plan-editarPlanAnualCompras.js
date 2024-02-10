@@ -130,41 +130,39 @@ var app = new Vue({
             if(option=="clasificacion") search = this.strBuscarBienModal;
             if(option=="fuente")search=this.strBuscarFuenteModal;
 
-            if(search != ""){
-                this.isLoading = true;
-                let formData = new FormData()
-                formData.append("type",this.intCodeType);
-                formData.append("search",search);
-                formData.append("action","search");
-                formData.append("option",option);
-                
-                const response = await fetch(URL,{method:'POST',body:formData});
-                const objData = await response.json();
+            this.isLoading = true;
+            let formData = new FormData()
+            formData.append("type",this.intCodeType);
+            formData.append("search",search);
+            formData.append("action","search");
+            formData.append("option",option);
+            
+            const response = await fetch(URL,{method:'POST',body:formData});
+            const objData = await response.json();
 
-                if(objData.status){
-                    if(option=="cod_producto"){
-                        this.objProducto = objData.data.producto;
-                        this.arrModalBienes = objData.data.clasificacion;
-                        this.objBien.titulo="";
-                        this.strBuscarBienCodigo = "";
-                    }
-                    if(option=="cod_bien") this.objBien = objData.data;
-                    if(option=="cod_fuente") this.objFuente = objData.data;
-                    if(option=="producto") this.arrModalProductos = objData.data;
-                    if(option=="clasificacion") this.arrModalBienes = objData.data;
-                    if(option=="fuente")this.arrModalFuentes = objData.data;
-
-                    if(this.objProducto.nombre!=""){
-                        this.intCodeType = parseInt(this.objProducto.codigo.substring(0, 2));
-                        this.isFieldBienes = true;
-                    }
-                }else{
-                    this.arrModalProductos = [];
-                    this.arrModalBienes = [];
-                    this.arrModalFuentes = [];
+            if(objData.status){
+                if(option=="cod_producto"){
+                    this.objProducto = objData.data.producto;
+                    this.arrModalBienes = objData.data.clasificacion;
+                    this.objBien.titulo="";
+                    this.strBuscarBienCodigo = "";
                 }
-                this.isLoading = false;
+                if(option=="cod_bien") this.objBien = objData.data;
+                if(option=="cod_fuente") this.objFuente = objData.data;
+                if(option=="producto") this.arrModalProductos = objData.data;
+                if(option=="clasificacion") this.arrModalBienes = objData.data;
+                if(option=="fuente")this.arrModalFuentes = objData.data;
+
+                if(this.objProducto.nombre!=""){
+                    this.intCodeType = parseInt(this.objProducto.codigo.substring(0, 2));
+                    this.isFieldBienes = true;
+                }
+            }else{
+                this.arrModalProductos = [];
+                this.arrModalBienes = [];
+                this.arrModalFuentes = [];
             }
+            this.isLoading = false;
         },
         selectItem: async function(item,type){
             if(type=="producto"){
