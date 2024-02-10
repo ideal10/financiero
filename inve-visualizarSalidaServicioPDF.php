@@ -247,14 +247,20 @@ EOD;
 	$pdf->ln(15);
 	$pdf->SetX(50);
 	$pdf->SetFont('helvetica','B',8);
-	$pdf->Cell(80,5,"Nombre ",'T',0,'C',0,'',0);
+	$pdf->Cell(80,0,"Firma________________________________________",'',0,'C',0,'',0);
+	$pdf->ln(3);
 	$pdf->SetX(160);
 	$pdf->Cell(80,5,$fulanito3,'T',2,'C',0,'',0);
-	$pdf->SetFont('helvetica','',8);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->SetX(50);
-	$pdf->Cell(80,5,"Cc",0,0,'C',0,'',0);
+	$pdf->Cell(80,5,"Nombre_______________________________________",0,0,'C',0,'',0);
 	$pdf->SetX(160);
 	$pdf->Cell(80,5,$cargof3,0,1,'C',0,'',0);
+	$pdf->ln(2);
+	$pdf->SetFont('helvetica','B',8);
+	$pdf->SetX(50);
+	$pdf->Cell(80,5,"Cc___________________________________________",0,0,'C',0,'',0);
+	$pdf->SetX(160);
 	
 	
 	$fulanito3 = $row[0];
