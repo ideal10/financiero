@@ -224,54 +224,65 @@ EOD;
 	if($v >= 251){ 
 		$pdf->AddPage();
 	}
-    if($contador>2){
-        $pdf->AddPage();
-    }
 	$pdf->SetFont('helvetica','',12);
-
-	$pdf->SetX(15);
-    
-	$html = '
-		<table style="padding:0 0.5cm">
-			<tr><td>Lo anterior se firma</td></tr>
-			<tr><td></td></tr>
-		</table>
-	';
-	$pdf->writeHTML($html, true, false, true, false,'');
-	if($totalarticulos > 0){
-		
-		$pdf->SetX(40);
-		$html = '
-			<table style="padding:0 0.5cm;font-size:10px;">
-				<tr >
-					<td><b>ENTREGA</b></td>
-					<td><b>RECIBE</b></td>
-				</tr>
-				<tr><td></td></tr>
-				<tr><td></td></tr>
-				<tr>
-					<td>
-						<p style="text-align:center;margin:0;"><b>'.$fulanito3.'</b><br><span style="font-size:8px;">'.$cargof3.'</span></p>
-					</td>
-					<td>
-						<p><b>FIRMA _________________________________</b></p>
-						<p><b>NOMBRE _______________________________</b></p>
-						<p><b>CC _____________________________________</b></p>
-					</td>
-				</tr>
-				<tr>
-					<td><b>SUPERVISA</b></td>
-				</tr>
-				<tr><td></td></tr>
-				<tr><td></td></tr>
-				<tr>
-					<td>_____________________________________</td>
-				</tr>
-			</table>
-		';
-		$pdf->writeHTML($html, true, false, true, false,'');
+	$pdf->SetX(19);
+	if($dia1 == '01' || $dia1 == '1'){
+		$rete = "el primer día";
+	}else{
+		$rete = "a los ".$dia1." días";
 	}
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+	$res=mysqli_query($linkbd,$sqlr);
+	$row=mysqli_fetch_row($res);
 
+
+	
+	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
+	$pdf->ln(10);
+	$pdf->SetX(50);
+	$pdf->SetFont('helvetica','',8);
+	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
+	$pdf->SetX(160);
+	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
+	$pdf->ln(15);
+	$pdf->SetX(50);
+	$pdf->SetFont('helvetica','B',8);
+	$pdf->Cell(80,5,"Nombre ",'T',0,'C',0,'',0);
+	$pdf->SetX(160);
+	$pdf->Cell(80,5,$fulanito3,'T',2,'C',0,'',0);
+	$pdf->SetFont('helvetica','',8);
+	$pdf->SetX(50);
+	$pdf->Cell(80,5,"Cc",0,0,'C',0,'',0);
+	$pdf->SetX(160);
+	$pdf->Cell(80,5,$cargof3,0,1,'C',0,'',0);
+	
+	
+	$fulanito3 = $row[0];
+	$cargof3 = $row[1];
+	$pdf->ln(16);
+	if($contador>2){
+		$pdf->ln(20);
+	}
+	
+	$v = $pdf->gety();
+	if($v>=251){ 
+		$pdf->AddPage();
+		$pdf->ln(20);
+		$v=$pdf->gety();
+	}
+	
+	$pdf->SetFont('helvetica','',8);
+	$pdf->SetX(50);
+	$pdf->Cell(190,5,"QUIEN SUPERVISA",0,0,'C',0,'',0);
+	$pdf->ln(15);
+	$v = $pdf->gety();
+	$pdf->Line(80,$v,200,$v);
+	$pdf->SetFont('helvetica','B',8);
+	$pdf->SetX(50);
+	$pdf->Cell(190,4,$fulanito1,0,1,'C',false,0,0,false,'T','C');
+	$pdf->SetFont('helvetica','',8);
+	$pdf->SetX(50);
+	$pdf->Cell(190,4,$cargof1,0,0,'C',false,0,0,false,'T','C');
 
 	$pdf->Output('Acta de Recibo.pdf', 'I');
 ?>
