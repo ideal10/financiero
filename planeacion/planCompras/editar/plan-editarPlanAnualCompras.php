@@ -2,7 +2,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
 
-    //session_start();
+    session_start();
     if($_POST){
         $objCompra = new Compras();
         if($_POST['action']=='get'){
