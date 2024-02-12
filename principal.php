@@ -214,6 +214,7 @@
 			outline: none;
 			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 			transition: transform 0.3s ease-in-out;
+			cursor: pointer;
 			}
 			.plus {
 			font-size: 36px;
@@ -293,14 +294,17 @@
 					location.href=document.getElementById('npresupuestoccpet').value;
 				}
 			}
+			function irpagina(){
+				window.open('https://ideal-10.com/web/index.php/enlaces-de-interes', '_blank');
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-		<div class="float-button">
-			<button class="fab" title="Información de Interés"></button>
+		<div class="float-button" onclick="irpagina();">
+			<button class="fab" title="Información de Interés" ></button>
 		</div>
 		<div class="contenedor">
 			<table class="tablaprin" >
