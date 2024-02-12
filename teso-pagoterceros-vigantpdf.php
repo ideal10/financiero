@@ -43,7 +43,7 @@
 			$this->SetFont('helvetica','B',6);
 			$this->SetY(10);
 			$this->SetX(257);
-			$this->Cell(30,5," NUMERO: ".$_POST['egreso'],"L",0,'L');
+			$this->Cell(30,5," NUMERO: ".$_POST['idcomp'],"L",0,'L');
 			$this->SetY(13.5);
 			$this->SetX(257);
 			$this->Cell(35,6," FECHA: ".$_POST['fecha'],"L",0,'L');
@@ -93,11 +93,11 @@
 			$this->Cell(277,8,'','T',0,'T');
 			$this->ln(2);
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
-			$this->Cell(25, 8, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(100, 8, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 8, 'Impreso por: '.$user, 0, false, 'L', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 8, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(102, 8, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(5, 8, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(117, 8, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 8, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(58, 8, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
 			
 			
 			
@@ -147,7 +147,7 @@
 	$concepto = ucfirst(strtolower($_POST['concepto']));
 	$lineass = $pdf->getNumLines($concepto, 254);
 	$alturadt=(4*$lineass);
-	$pdf->MultiCell(23,$alturadt,'Concepto: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
+	$pdf->MultiCell(23,$alturadt,'Detalle: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
 	$pdf->SetFont('helvetica','',8);
 	$pdf->MultiCell(254,$alturadt,$concepto,'RB','L',false,1,'','',true,0,false,true,$alturadt,'T',false);
 
@@ -222,18 +222,17 @@
 	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
-	$pdf->SetY($y);
 	$pdf->Cell(0.1);
-	$pdf->Cell(45,4,'Codigo ',0,0,'C',1); 
+	$y=$pdf->GetY();
 	$pdf->SetY($y);
-	$pdf->Cell(46);
-	$pdf->Cell(140,4,'Retencion',0,0,'C',1);
+	$pdf->Cell(277,4,'DETALLE',0,0,'C',1);
+	$pdf->ln(5); 
+	$y=$pdf->GetY();
+	$pdf->SetY($y);
+	$pdf->Cell(186,4,'Retencion',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(187);
-	$pdf->Cell(45,4,'Porcentaje',0,0,'C',1);
-	$pdf->SetY($y);
-	$pdf->Cell(233);
-	$pdf->Cell(44,4,'Valor',0,0,'C',1);
+	$pdf->Cell(90,4,'Valor',0,0,'C',1);
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
 	$pdf->ln(5);
@@ -241,10 +240,8 @@
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
-		$pdf->Cell(46,4,''.$_POST['ddescuentos'][$x],'',0,'C',1);
-		$pdf->Cell(141,4,''.$_POST['dndescuentos'][$x],'',0,'L',1);
-		$pdf->Cell(46,4,''.$_POST['dporcentajes'][$x].'%','',0,'R',1);
-		$pdf->Cell(44,4,'$'.number_format($_POST['ddesvalores'][$x],2),'',1,'R',1);
+		$pdf->Cell(187,4,''.$_POST['dndescuentos'][$x],'',0,'L',1);
+		$pdf->Cell(90,4,'$'.$_POST['dfvalores'][$x],'0',1,'R',1);
 		$con=$con+1;
 	}
 	if(count($_POST['dcuenta'])>0)

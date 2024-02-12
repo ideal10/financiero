@@ -36,6 +36,15 @@
 				document.form2.action = "";
 				document.form2.target = "";
 			}
+            function pdf2()
+			{
+                ncod = document.form2.consecutivo.value;
+				document.form2.action = "inve-visualizarSalidaServicioPDF.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit(); 
+				document.form2.action = "";
+				document.form2.target = "";
+			}
         </script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
@@ -85,7 +94,8 @@
 								<img src="imagenes/guarda.png" title="Guardar" v-on:click="guardar" class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
+                                <img src="imagenes/print.png" title="Imprimir entrada" onClick="pdf()" class="mgbt">
+                                <img src="imagenes/print.png" title="Imprimir salida" onClick="pdf2()" class="mgbt">
 
 							</td>
 						</tr>
