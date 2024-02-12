@@ -58,15 +58,18 @@ var app = new Vue({
         printPDF:function(){
             
         },
-        printExcel:function(){
+        printExcel: async function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
             let fechaFinal = document.querySelector("#fechaFinal").value;
             const formData = new FormData();
-            formData.append("action","search");
+            formData.append("action","excel");
             formData.append("intCodigoUsuario",this.intCodigoUsuario);
             formData.append("intNumeroFactura",this.intNumeroFactura);
             formData.append("dateInicio",fechaInicial);
             formData.append("dateFinal",fechaFinal);
+            
+            const response = await fetch(URL,{method:'post',body:formData});
+
         },
         //Desglosar array
         toFormData: function(obj){

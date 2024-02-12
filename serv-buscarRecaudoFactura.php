@@ -199,7 +199,7 @@
                                         <td style="text-align:center; text-transform:uppercase">{{data.realiza}}</td>
                                         <td style="text-align:center;">
                                             <span v-if="data.estado == 'ACTIVO'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{data.estado}}</span>
-                                            <span v-else style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{data.estado}}</span>
+                                            <span v-else style="padding:4px; border-radius:5px; background:#ff0000;color:#fff;font-weight:bold">{{data.estado}}</span>
                                         </td>
                                     </tr>
                                 </tbody>
