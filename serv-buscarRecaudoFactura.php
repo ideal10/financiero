@@ -98,15 +98,20 @@
 
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
+                <div id="cargando" v-if="isLoading" class="loading" style="z-index: 10000;">
+                    <span>Cargando...</span>
+                </div>
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("serv");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href='serv-recaudoFactura'" class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
+								<img src="imagenes/guardad.png"   class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href='serv-buscarRecaudoFactura'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a @click="printPDF" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
+                                <a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 							</td>
 						</tr>
 					</table>
@@ -114,6 +119,7 @@
 
 				<article>
                     <div>
+                        
                         <table class="inicio">
                             <tr>
                                 <td class="titulos" colspan="9">.: Detalle de recaudo</td>
@@ -121,35 +127,45 @@
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Código de usuario:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" style="width:100%;">
+                                    <input type="text" v-model="intCodigoUsuario" style="width:100%;">
                                 </td>
 
                                 <td class="textonew01" style="width:10%;">.: Número de factura:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" style="width:100%;">
+                                    <input type="text" v-model="intNumeroFactura" style="width:100%;">
                                 </td>
 
                                 <td class="textonew01" style="width:10%;">.: Fecha inicial:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" name="fechaInicial"  value="<?php echo $_POST['fechaInicial']?>" onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                    <input type="text" name="fechaInicial"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                 </td>
 
                                 <td class="textonew01" style="width:10%;">.: Fecha final:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" name="fechaFinal"  value="<?php echo $_POST['fechaFinal']?>" onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                    <input type="text" name="fechaFinal"  onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                 </td>
 
                                 <td>
-                                    <input type="button" name="bboton"  value="Buscar" />
+                                    <input type="button" value="Buscar" @click="search()" />
                                 </td>
                             <tr>
                         </table>
 
                         <div class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                            <table class='inicio' align='center'>
+                                <tbody>
+                                    <tr>
+                                        <td colspan='12' class='titulos'>.: Resultados Busqueda:</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan='12'>Total: {{ intResults }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                             <table class='inicio'>        
                                 <thead>
                                     <tr>
-                                        <th class="titulosnew00" style="width: 10%;">Consectivo de recaudo</th>
+                                        <th class="titulosnew00" style="width: 10%;">Consecutivo de recaudo</th>
                                         <th class="titulosnew00" style="width: 10%;">Código de usuario</th>
                                         <th class="titulosnew00">Nombre</th>
                                         <th class="titulosnew00" style="width: 10%;">Número de factura</th>    
@@ -161,19 +177,41 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
+                                    <tr v-if="arrData == ''">
                                         <td colspan="9">
                                             <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
                                                 Utilice los filtros para buscar información.
                                             </div>
                                         </td>
                                     </tr>
-
-                                    <tr>
+                                    
+                                    <tr v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                         
+                                        <td>{{data.consecutivo}}</td>
+                                        <td>{{data.cod_usuario}}</td>
+                                        <td>{{data.nombre}}</td>
+                                        <td>{{data.numero_factura}}</td>
+                                        <td>{{data.descuento}}</td>
+                                        <td>{{data.medio_pago}}</td>
+                                        <td>{{formatNumero(data.valor_pago)}}</td>
+                                        <td>{{data.realiza}}</td>
+                                        <td>
+                                            <span v-if="data.estado == 'ACTIVO'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{data.estado}}</span>
+                                            <span v-else style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{data.estado}}</span>
+                                        </td>
                                     </tr>
                                 </tbody>
+                                
                             </table>
+                        </div>
+                        <div v-if="arrData !=''" class="inicio">
+                            <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
+                            <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
+                                <li @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><<</li>
+                                <li @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
+                                <li @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
+                                <li @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                            </ul>
                         </div>
                     </div>
 				</article>
@@ -184,7 +222,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="servicios_publicos/recaudoFactura/crear/serv-recaudoFactura.js"></script>
+		<script type="module" src="servicios_publicos/recaudoFactura/buscar/serv-buscarRecaudoFactura.js?<?= date('d_m_Y_h_i_s');?>"></script>
         
 	</body>
 </html>
