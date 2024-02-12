@@ -1,4 +1,5 @@
 const URL = 'servicios_publicos/recaudoFactura/buscar/serv-buscarRecaudoFactura.php';
+const URLExcel = 'servicios_publicos/recaudoFactura/buscar/serv-buscarRecaudoFacturaExcel.php';
 import { filtroEnArrayDeObjetos } from './../../../funciones.js';
 
 var app = new Vue({
@@ -58,7 +59,14 @@ var app = new Vue({
             
         },
         printExcel:function(){
-
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value;
+            const formData = new FormData();
+            formData.append("action","search");
+            formData.append("intCodigoUsuario",this.intCodigoUsuario);
+            formData.append("intNumeroFactura",this.intNumeroFactura);
+            formData.append("dateInicio",fechaInicial);
+            formData.append("dateFinal",fechaFinal);
         },
         //Desglosar array
         toFormData: function(obj){

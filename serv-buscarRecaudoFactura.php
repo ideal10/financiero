@@ -168,7 +168,8 @@
                                         <th class="titulosnew00" style="width: 10%;">Consecutivo de recaudo</th>
                                         <th class="titulosnew00" style="width: 10%;">Código de usuario</th>
                                         <th class="titulosnew00">Nombre</th>
-                                        <th class="titulosnew00" style="width: 10%;">Número de factura</th>    
+                                        <th class="titulosnew00" style="width: 10%;">Número de factura</th>  
+                                        <th class="titulosnew00" style="width: 10%;">Fecha de Recaudo</th>      
                                         <th class="titulosnew00" style="width: 10%;">Descuento</th>    
                                         <th class="titulosnew00" style="width: 10%;">Medio de pago</th>    
                                         <th class="titulosnew00" style="width: 10%;">Valor pago</th>    
@@ -187,15 +188,16 @@
                                     
                                     <tr v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                         
-                                        <td>{{data.consecutivo}}</td>
-                                        <td>{{data.cod_usuario}}</td>
-                                        <td>{{data.nombre}}</td>
-                                        <td>{{data.numero_factura}}</td>
-                                        <td>{{data.descuento}}</td>
-                                        <td>{{data.medio_pago}}</td>
-                                        <td>{{formatNumero(data.valor_pago)}}</td>
-                                        <td>{{data.realiza}}</td>
-                                        <td>
+                                        <td style="text-align:center">{{data.consecutivo}}</td>
+                                        <td style="text-align:center">{{data.cod_usuario}}</td>
+                                        <td style="text-transform:uppercase">{{data.nombre}}</td>
+                                        <td style="text-align:center">{{data.numero_factura}}</td>
+                                        <td style="text-align:center">{{data.fecha_recaudo}}</td>
+                                        <td style="text-align:center">{{data.descuento}}%</td>
+                                        <td style="text-align:center">{{data.medio_pago}}</td>
+                                        <td style="text-align:right">{{formatNumero(data.valor_pago)}}</td>
+                                        <td style="text-align:center; text-transform:uppercase">{{data.realiza}}</td>
+                                        <td style="text-align:center;">
                                             <span v-if="data.estado == 'ACTIVO'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{data.estado}}</span>
                                             <span v-else style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{data.estado}}</span>
                                         </td>

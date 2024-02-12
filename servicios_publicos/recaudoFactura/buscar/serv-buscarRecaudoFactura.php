@@ -56,6 +56,7 @@
                 }
                 $sql = "SELECT 
                         codigo_recaudo as consecutivo,
+                        DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo,
                         cod_usuario, 
                         suscriptor as nombre,
                         numero_factura,
