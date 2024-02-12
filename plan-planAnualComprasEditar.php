@@ -62,7 +62,7 @@
                                     </tr>
                                     <tr>
                                         <td>
-                                            <input type="text" v-model="strBuscarProductoModal" v-on:keyup.enter="search('producto')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            <input type="text" v-model="strBuscarProductoModal" v-on:keyup="search('producto')" placeholder="Buscar por código o nombre" style="width: 100%;">
                                         </td>
                                         <td>
                                             <input type="button" class="btn btn-primary" @click="search('producto')" value="Buscar" >
@@ -111,7 +111,7 @@
                                     </tr>
                                     <tr>
                                         <td>
-                                            <input type="text" v-model="strBuscarBienModal" v-on:keyup.enter="search('clasificacion')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            <input type="text" v-model="strBuscarBienModal" v-on:keyup="search('clasificacion')" placeholder="Buscar por código o nombre" style="width: 100%;">
                                         </td>
                                         <td>
                                             <input type="button" class="btn btn-primary" @click="search('clasificacion')" value="Buscar" >
@@ -157,7 +157,7 @@
                                     </tr>
                                     <tr>
                                         <td>
-                                            <input type="text"  v-model="strBuscarFuenteModal" v-on:keyup.enter="search('fuente')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            <input type="text"  v-model="strBuscarFuenteModal" v-on:keyup="search('fuente')" placeholder="Buscar por código o nombre" style="width: 100%;">
                                         </td>
                                         <td>
                                             <input type="button" class="btn btn-primary" @click="search('fuente')" value="Buscar" >
@@ -207,12 +207,12 @@
                         <tr>
                             <td class="textonew01" style="width:10%;">.: Fecha registro:</td>
                             <td style="width: 11%;">
-                                <input type="text" name="fechaReg"  v-model="dateFechaRegistro" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                <input type="text" v-model="dateFechaRegistro" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                             </td>
     
                             <td class="textonew01" style="width:10%;">.: Fecha estimada inicio:</td>
                             <td style="width: 11%;">
-                                <input type="text" name="fechaIni"  v-model="dateFechaInicio" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                <input type="text" v-model="dateFechaInicio" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                             </td>
     
                             <td class="textonew01" style="width:10%;">.: Duración contrato  (días / meses):</td>

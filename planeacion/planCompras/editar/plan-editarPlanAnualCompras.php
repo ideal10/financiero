@@ -169,12 +169,12 @@
             die();
         }
         public function setData(int $id, string $json){
-            
+            //print_r($arrData = json_decode($json,true));
             $this->intId = $id;
             $request = mysqli_query($this->linkbd,"SELECT * FROM contraplancompras WHERE vigencia = '$this->strVigencia' AND id = $this->intId")->fetch_assoc();
             if(!empty($request)){
                 $arrData = json_decode($json,true);
-                if(empty($arrData['arr_productos']) || empty($arrData['arr_fuentes'])
+                if(empty($arrData['arr_productos']) 
                 || empty($arrData['date_fecha_inicio']) || empty($arrData['date_fecha_registro'])
                 || empty($arrData['int_valor_estimado']) || empty($arrData['int_valor_estimado_actual'])
                 || empty($arrData['str_contacto_responsable'] || empty($arrData['str_descripcion']))
@@ -190,10 +190,15 @@
                         $arrProductos['codigos'][]=$producto['codigo'];
                         $arrProductos['clasificadores'][] = $producto['cpc'];
                     }
-                    foreach($arrFuentes as $fuente){
-                        $arrFuentes['fuentes'][]=$fuente['codigo'];
+                    if(!empty($arrFuentes)){
+                        foreach($arrFuentes as $fuente){
+                            $arrFuentes['fuentes'][]=$fuente['codigo'];
+                        }
+                        $this->strFuentes = implode("-",$arrFuentes['fuentes']);
+                    }else{
+                        $this->strFuentes="";
                     }
-                    
+
                     $this->intValorEstimado = $arrData['int_valor_estimado'];
                     $this->intValorEstimadoActual = $arrData['int_valor_estimado_actual'];
                     $this->intModalidad = $arrData['int_modalidad'];
@@ -205,7 +210,6 @@
                     $this->dateFechaInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
                     $this->dateFechaRegistro = date_format(date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0]),"Y-m-d");
                     $this->strProductos = implode("-",$arrProductos['codigos']);
-                    $this->strFuentes = implode("-",$arrFuentes['fuentes']);
                     $this->strClasificadores = implode("-",$arrProductos['clasificadores']);
                     
                     $sql = "UPDATE contraplancompras SET 
