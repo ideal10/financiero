@@ -33,7 +33,7 @@
 			}
 			
 			function pdf() {
-				document.form2.action = "teso-pdfsinrecaja.php";
+				document.form2.action = "teso-pdfIngresoBienesServicios.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
@@ -55,7 +55,7 @@
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
 					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt"/>
 					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"/>
-					<img src="imagenes/print.png" title="inprimir" class="mgbt" <?php if($_POST['oculto']==2) { ?>onClick="pdf()" <?php } ?>/>
+					<img src="imagenes/print.png" title="inprimir" class="mgbt" onClick="pdf()"/>
 				</td>
 			</tr>		  
 		</table>
@@ -89,13 +89,18 @@
                     $_POST['total_retencion'] = number_format($rowCab[8],2,".",",");
                     $_POST['total_iva'] = number_format($rowCab[9],2,".",",");
                     $_POST['total_ingreso'] = number_format($rowCab[10],2,".",",");
+					$resultado = convertir($rowCab[10]);
+					$_POST['letras']=$resultado." PESOS M/CTE";
 
                     if ($rowCab[3] != "") {
                         $_POST['modorec'] = "banco";
                         $_POST['cb'] = $rowCab[3];
-                        $sqlBanco = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$rowCab[3]'";
+                        $sqlBanco = "SELECT ncuentaban, tercero, tipo FROM tesobancosctas WHERE cuenta = '$rowCab[3]'";
                         $rowBanco = mysqli_fetch_row(mysqli_query($linkbd, $sqlBanco));
                         $_POST['nbanco'] = $rowBanco[0];
+
+						$nombreCuenta = buscatercero($rowBanco[1]);
+						$_POST['nombreCuenta'] = $nombreCuenta . " " . $rowBanco[2] . " " . $rowBanco[0];
                     }
                     else {
                         $_POST['modorec'] = "caja";
@@ -146,7 +151,9 @@
 			<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST['vcobrorecibo']?>"/>
 			<input type="hidden" name="tcobrorecibo" value="<?php echo $_POST['tcobrorecibo']?>"/> 
 			<input type="hidden" name="codcatastral" value="<?php echo $_POST['codcatastral']?>"/>
-			
+			<input type="hidden" name="nombreCuenta" value="<?php echo $_POST['nombreCuenta']?>"/>
+			<input type="hidden" name="letras" value="<?php echo $_POST['letras']?>"/>
+
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="2">Ingresos Bienes y Servicios</td>

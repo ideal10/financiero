@@ -142,12 +142,19 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">Numero recibo:</td>
 					<td colspan="4"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;"/></td>
+
 					<td class="tamano01" style="width:2.2cm;">Concepto:</td>
 					<td colspan="4"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></td>
+
+					<td class="tamano01" style="width:2.2cm;">Documento:</td>
+					<td colspan="4"><input type="search" name="documento" id="documento" value="<?php echo $_POST['documento'];?>" style="width:100%;"/></td>
+
 					<td class="tamano01" style="width:2.2cm;">Fecha inicial: </td>
 					<td style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" onchange="" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()" title="Calendario"></td>
+
 					<td class="tamano01" style="width:2.2cm;">Fecha final: </td>
 					<td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechafin'];?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%"  onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()" title="Calendario"/></td>  
+
 					<td style="padding-bottom:1px"><em class="botonflechaverde" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>  
 			
@@ -170,7 +177,12 @@
 						}else{
 							$crit2="";
 						}
-						$sqlr="SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY T1.id_recibos DESC ";
+						if ($_POST['documento'] != ""){
+							$crit3 = "AND T1.tercero LIKE {$_POST['documento']}";
+						}else{
+							$crit3="";
+						}
+						$sqlr="SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 $crit3 ORDER BY T1.id_recibos DESC ";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$con = 1;
 						$ntr = mysqli_num_rows($resp);
