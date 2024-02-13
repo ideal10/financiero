@@ -44,12 +44,13 @@
 			}
 			function pdf()
 			{
-				document.form2.action="pdfacuerdo.php";
+				document.form2.action="acuerdopdf";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
 			}
+
 			function buscar()
  			{
  				document.form2.buscav.value='1';
@@ -124,7 +125,7 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "teso-acuerdopredial.php";}
+			function funcionmensaje(){document.location.href = "teso-acuerdopredial";}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -139,7 +140,7 @@
 				
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="catastral-ventana01.php";}
+				else {document.getElementById('ventana2').src="catastral-ventana01";}
 				
 			}
 		
@@ -152,7 +153,14 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a class="mgbt" onClick="location.href='teso-acuerdopredial.php'"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" ><img src="imagenes/guardad.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaacuerdopredial.php'" ><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  title="Imprimir" style="width:29px;height:25px;"/></a><a href="teso-buscaacuerdopredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+  				<td colspan="3" class="cinta">
+					<a class="mgbt" onClick="location.href='teso-acuerdopredial'"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a class="mgbt" ><img src="imagenes/guardad.png" title="Guardar" /></a>
+					<a class="mgbt" onClick="location.href='teso-buscaacuerdopredial'" ><img src="imagenes/busca.png" title="Buscar" /></a>
+					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  title="Imprimir" style="width:29px;height:25px;"/></a>
+					<a href="teso-buscaacuerdopredial" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
 			</tr>		  
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
