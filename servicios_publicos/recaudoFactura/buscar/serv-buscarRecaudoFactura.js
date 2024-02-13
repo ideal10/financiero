@@ -1,5 +1,5 @@
 const URL = 'servicios_publicos/recaudoFactura/buscar/serv-buscarRecaudoFactura.php';
-const URLExcel = 'servicios_publicos/recaudoFactura/buscar/serv-buscarRecaudoFacturaExcel.php';
+const URLExcel = 'serv-buscarRecaudoFacturaExcel.php';
 import { filtroEnArrayDeObjetos } from './../../../funciones.js';
 
 var app = new Vue({
@@ -56,20 +56,19 @@ var app = new Vue({
             this.isLoading = false;
         },
         printPDF:function(){
-            
-        },
-        printExcel: async function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
-            let fechaFinal = document.querySelector("#fechaFinal").value;
-            const formData = new FormData();
-            formData.append("action","excel");
-            formData.append("intCodigoUsuario",this.intCodigoUsuario);
-            formData.append("intNumeroFactura",this.intNumeroFactura);
-            formData.append("dateInicio",fechaInicial);
-            formData.append("dateFinal",fechaFinal);
-            
-            const response = await fetch(URL,{method:'post',body:formData});
-
+            let fechaFinal = document.querySelector("#fechaFinal").value; 
+            window.open('serv-buscarRecaudoFacturaPdf.php?codigo='+
+            this.intCodigoUsuario+'&factura='+
+            this.intNumeroFactura+'&dateInicio='+
+            fechaInicial+'&dateFinal='+fechaFinal,'_blank');
+        },
+        printExcel: function(){
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value; 
+            window.open('serv-buscarRecaudoFacturaExcel.php?codigo='+
+            this.intCodigoUsuario+'&factura='+this.intNumeroFactura+
+            '&dateInicio='+fechaInicial+'&dateFinal='+fechaFinal,'_blank');
         },
         //Desglosar array
         toFormData: function(obj){
