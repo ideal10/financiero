@@ -186,7 +186,7 @@
                                         </td>
                                     </tr>
                                     
-                                    <tr v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                    <tr style="height:50px;" v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                         
                                         <td style="text-align:center">{{data.consecutivo}}</td>
                                         <td style="text-align:center">{{data.cod_usuario}}</td>
@@ -209,10 +209,10 @@
                         <div v-if="arrData !=''" class="inicio">
                             <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
                             <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
-                                <li @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><<</li>
-                                <li @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
-                                <li @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
-                                <li @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                                <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><< </li>
+                                <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
+                                <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
+                                <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
                             </ul>
                         </div>
                     </div>
