@@ -1,5 +1,4 @@
 const URL = 'servicios_publicos/recaudoFactura/buscar/serv-buscarRecaudoFactura.php';
-const URLExcel = 'serv-buscarRecaudoFacturaExcel.php';
 import { filtroEnArrayDeObjetos } from './../../../funciones.js';
 
 var app = new Vue({
@@ -69,6 +68,9 @@ var app = new Vue({
             window.open('serv-buscarRecaudoFacturaExcel.php?codigo='+
             this.intCodigoUsuario+'&factura='+this.intNumeroFactura+
             '&dateInicio='+fechaInicial+'&dateFinal='+fechaFinal,'_blank');
+        },
+        view:function(id){
+            window.location.href='serv-recaudoFacturaVisualizar.php?id='+id;
         },
         //Desglosar array
         toFormData: function(obj){

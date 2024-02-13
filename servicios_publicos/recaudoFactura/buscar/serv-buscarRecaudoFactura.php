@@ -56,6 +56,7 @@
                     $dateRange = " AND fecha_recaudo >= '$this->dateInicio' AND fecha_recaudo <= '$this->dateFinal'";
                 }
                 $sql = "SELECT 
+                        id,
                         codigo_recaudo as consecutivo,
                         DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo,
                         cod_usuario, 

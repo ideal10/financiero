@@ -186,7 +186,7 @@
                                         </td>
                                     </tr>
                                     
-                                    <tr style="height:50px;" v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                    <tr style="height:50px;" v-for="(data,index) in arrData" @dblclick="view(data.id)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                         
                                         <td style="text-align:center">{{data.consecutivo}}</td>
                                         <td style="text-align:center">{{data.cod_usuario}}</td>
