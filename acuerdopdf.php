@@ -140,13 +140,13 @@
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->Cell(0.1);
-	$pdf->Cell(35,5,'Cuota',0,0,'C',1); 
+	$pdf->Cell(35,5,'Consecutivo',0,0,'C',1); 
 	$pdf->SetY($yy);
 	$pdf->Cell(36);
-	$pdf->Cell(50,5,'Fecha de pago',0,0,'C',1);
+	$pdf->Cell(62,5,'Fecha de pago',0,0,'C',1);
 	$pdf->SetY($yy);
-	$pdf->Cell(87);
-	$pdf->Cell(60,5,'Porcentaje del pago',0,0,'C',1);
+	$pdf->Cell(99);
+	$pdf->Cell(48,5,'Cuota',0,0,'C',1);
 	$pdf->SetY($yy);
 	$pdf->Cell(148);
 	$pdf->MultiCell(42,5,'Valor',0,'C',1,1,'','',true,'',false,true,0,'M',true);
@@ -165,8 +165,8 @@
 			$pdf->SetFillColor(255,255,255);
 		}	
 		$pdf->MultiCell(36,4,$rowps[1],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(51,4,$rowps[3],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(61,4,$rowps[5].'%',0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(62,4,$rowps[3],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(49,4,$rowps[1],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(42,4,'$'.number_format($rowps[4],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con++;
 	}
