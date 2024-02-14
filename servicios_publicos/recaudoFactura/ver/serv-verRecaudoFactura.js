@@ -49,6 +49,9 @@ var app = new Vue({
                 console.log(objData);
             }
         },
+        printPDF: function(){
+            window.open("serv-recaudoFacturaPdf.php?id="+this.intId+"&codigo_recaudo="+this.strCodRecaudo+"&fecha="+this.strFechaRecaudo);
+        },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },

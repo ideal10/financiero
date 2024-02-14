@@ -239,7 +239,7 @@
     // ---------------------------------------------------------
     
     // close and output PDF document
-    $pdf->Output('example_011.pdf', 'I');
+    $pdf->Output('reporte_recaudo.pdf', 'I');
     
     //============================================================+
     // END OF FILE

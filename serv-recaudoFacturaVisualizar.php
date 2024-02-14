@@ -106,6 +106,7 @@
 								<img src="imagenes/add.png" v-on:click="location.href='serv-recaudoFactura'" class="mgbt" title="Nuevo">
 								<img src="imagenes/busca.png" v-on:click="location.href='serv-buscarRecaudoFactura'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a @click="printPDF()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
 							</td>
 						</tr>
 					</table>
