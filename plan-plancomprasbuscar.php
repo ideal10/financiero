@@ -89,7 +89,7 @@
                                 <th class="titulosnew00" style='width:10%; text-wrap:nowrap;'>Vlr Estimado Vig Actual</th> 
                             </thead>
                             <tbody v-show="arrData != ''" ref="tableData">
-                                <tr  @dblclick="edit(data[10])" v-for="(data,index) in arrData" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                <tr  @dblclick="edit(data[10])" v-for="(data,index) in arrData" :data-r="data" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                     <td>{{ data[0]}}</td>
                                     <td>{{ data[1]}}</td>
                                     <td>{{ data[2]}}</td>

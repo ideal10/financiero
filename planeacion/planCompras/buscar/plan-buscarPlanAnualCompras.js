@@ -7,7 +7,8 @@ var app = new Vue({
         arrData:[],
         arrDataCopy:[],
         results:0,
-        searchValue: ''
+        searchValue: '',
+        tableData: ''
     }, 
     async mounted() {
         await this.show();
@@ -22,15 +23,32 @@ var app = new Vue({
         },
         edit: function(id){
             window.location.href='plan-planAnualComprasEditar.php?id='+id;
-        },
+        },/*
         search: async function() {
             const data = this.arrDataCopy;
+            
             let text = this.searchValue;
             let resultado = [];
             resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+            
             this.arrData = resultado;
             this.results = this.arrData.length
 
+        }*/
+        search: function(){
+            let text = this.searchValue.toLowerCase();
+            const rows = this.$refs.tableData.children;
+			let total = 0;
+            for (let j = 0; j < rows.length; j++) {
+				let string = rows[j].getAttribute("data-r").toLowerCase();
+				if(string.includes(text)){
+					total++;
+					rows[j].style.display="";
+				}else{
+					rows[j].style.display="none";
+				}
+			}  
+            this.results = total;
         },
         printPDF: function(){
             window.open('plan-plancompraspdf.php','_blank')
