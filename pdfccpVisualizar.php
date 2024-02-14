@@ -351,9 +351,9 @@
 	$pdf->Cell(250,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
 	$pdf->Cell(30,6,"$ ".number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
-	$pdf->ln(8);
+	$pdf->ln(2);
 	$v=$pdf->gety();
-	if($v>=180){ 
+	if($v>=180){
 		$pdf->AddPage();
 		$v=$pdf->gety();
 	}

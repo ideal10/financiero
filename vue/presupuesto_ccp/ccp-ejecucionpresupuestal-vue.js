@@ -195,8 +195,9 @@ var app = new Vue({
 
         },
 
-        generarEjecucion: function(){
+        generarEjecucion: async function(){
             
+            await this.fuentesOpciones();
             this.cargaPresuInicial();
             
         },
@@ -386,7 +387,12 @@ var app = new Vue({
 
         async fuentesOpciones(){
             let formDataDet = new FormData();
-            formDataDet.append("vigencia", this.vigencia)
+            let fechaIni = document.getElementById('fc_1198971545').value;
+            
+            let fechaPartes = fechaIni.split("/");
+            let vigFuentes = !fechaIni ? this.vigencia : fechaPartes[2];
+            
+            formDataDet.append("vigencia", vigFuentes)
             await axios.post('vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.php?action=fuentes', formDataDet)
                 .then(
                     (response) => {
