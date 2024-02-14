@@ -1923,7 +1923,7 @@
 								$caltotal4 = $rowver[15];
 								$caltotal5 = $rowver[16];
 								unset ($aplicadexyz, $tiponormaxyz, $numeronormaxyz, $fechanormaxyz, $detsectorialxyz, $porcentajexyz1,$porcentajexyz2, $porcentajexyz3, $porcentajexyz4, $porcentajexyz5, $fuentesxyz);
-								$sqlxy = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, porcentaje, fuentes FROM ccpecuentastiponormas WHERE cuenta = '$rowver[1]' AND fuente = '$rowver[9]'";
+								$sqlxy = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, porcentaje, fuentes FROM ccpecuentastiponormas WHERE cuenta = '$rowver[1]' AND fuenteid = '$rowver[9]'";
 								$resxy = mysqli_query($linkbd,$sqlxy);
 								$contnormas = mysqli_num_rows($resxy);
 								while ($rowxt = mysqli_fetch_row($resxy)){
