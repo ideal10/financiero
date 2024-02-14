@@ -22,7 +22,7 @@ $objPHPExcel->getProperties()
         ->setCategory("reportes");
 
 //----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
+$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
 $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A1', 'Registros Presupuestales');
 
@@ -62,10 +62,11 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('B2', 'No RP')
 			->setCellValue('C2', 'No CDP')
             ->setCellValue('D2', 'Objeto')
-            ->setCellValue('E2', 'Valor')
-            ->setCellValue('F2', 'Fecha')
-            ->setCellValue('G2', 'Estado')
-            ->setCellValue('H2', 'Saldo');
+            ->setCellValue('E2', 'Tercero')
+            ->setCellValue('F2', 'Valor')
+            ->setCellValue('G2', 'Fecha')
+            ->setCellValue('H2', 'Estado')
+            ->setCellValue('I2', 'Saldo');
 $crit1=" ";
 $crit2=" ";
 $crit3=" ";
@@ -99,11 +100,12 @@ while ($row =mysqli_fetch_row($resp))
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[11]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,(float)$row[6]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,date('d-m-Y',strtotime($row[4])));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$estado);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$saldo);
-	$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[5]." - ".buscatercero($row[5]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,(float)$row[6]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,date('d-m-Y',strtotime($row[4])));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$estado);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$saldo);
+	$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
     $i=$i+1;
 }
 
@@ -117,6 +119,7 @@ $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
+$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->setTitle('RP');
 $objPHPExcel->setActiveSheetIndex(0);
 
