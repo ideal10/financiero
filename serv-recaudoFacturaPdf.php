@@ -35,11 +35,11 @@
             $this->SetY(8);
             $this->SetX(80);
             $this->SetFont('helvetica','B',9);
-            $this->Cell(40,15,strtoupper("$rs"),0,0,'C'); 
+            $this->Cell(75,15,strtoupper("$rs"),0,0,'C'); 
             $this->SetFont('helvetica','B',7);
             $this->SetY(12);
             $this->SetX(80);
-            $this->Cell(40,15,'NIT: '.$nit,0,0,'C');
+            $this->Cell(75,15,'NIT: '.$nit,0,0,'C');
             //*****************************************************************************************************************************
             $this->SetFont('helvetica','B',9);		
             $this->SetY(23);
@@ -47,26 +47,9 @@
             $this->Cell(164,12,"",'T',0,'C');  
             $this->SetY(23);
             $this->SetX(36);
-            $this->Cell(130,12,"RECIBO DE RECAUDO",'',0,'C'); 
+            $this->Cell(160,12,"RECIBO DE RECAUDO",'',0,'C'); 
             $this->SetY(10);
             $this->SetX(135);
-            $this->Cell(26,25,'','R',0,'L'); 
-            $this->SetY(9);
-            $this->SetX(120);
-            $this->SetFont('helvetica','B',8);
-            $this->Cell(122,12,"Consecutivo de recaudo",'',0,'C'); 
-            $this->SetY(13);
-            $this->SetX(120);
-            $this->SetFont('helvetica','',8);
-            $this->Cell(122,12,$strCodigo,'',0,'C'); 
-            $this->SetY(21);
-            $this->SetX(120);
-            $this->SetFont('helvetica','B',8);
-            $this->Cell(122,12,"Fecha de recaudo",'',0,'C'); 
-            $this->SetY(25);
-            $this->SetX(120);
-            $this->SetFont('helvetica','',8);
-            $this->Cell(122,12,$strFecha,'',0,'C'); 
             $mov='';
             if(isset($_POST['movimiento']))
             {
@@ -199,6 +182,7 @@
         if($intId > 0){
             $request = mysqli_query($linkbd,"SELECT *, DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo FROM srv_recaudo_factura WHERE id = $intId")->fetch_assoc();
             if(!empty($request)){ 
+                $request['valor_factura'] = ceil (consultaValorFactura($request['numero_factura']) / 100) * 100;
                 $pdf = new MYPDF('P','mm','Letter', true, 'UTF-8', false);
     
                 // set document information
@@ -222,15 +206,108 @@
                 }
                 
                 // ---------------------------------------------------------
-                
-                // set font
-                $pdf->SetFont('helvetica', '', 12);
-                
                 // add a page
                 $pdf->AddPage();
                 $pdf->setX(10);
                 $pdf->setY(50);
-                $pdf->Cell(50, 6, "DESCRIPCIÓN", 'LTRB', 0, 'C', 0);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->Cell(55, 6, "Consecutivo de recaudo:", '', 0, 'C', 0);
+                $pdf->setY(50);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(125, 6, $request['codigo_recaudo'], '', 0, 'C', 0);
+                $pdf->setY(55);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->Cell(42, 6, "Fecha de recaudo:", '', 0, 'C', 0);
+                $pdf->setY(55);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(110, 6, $request['fecha_recaudo'], '', 0, 'C', 0);
+                $pdf->setY(70);
+                $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
+                $pdf->setY(75);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->Cell(36, 6, "RECIBIDO DE:", '', 0, 'C', 0);
+                $pdf->setY(85);
+                $pdf->setX(13);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(25, 6, "Código de usuario:", '', 0, 'L', 0);
+                $pdf->setY(85);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->setX(50);
+                $pdf->Cell(180, 6, $request['cod_usuario'], '', 0, 'L', 0);
+                $pdf->setY(95);
+                $pdf->setX(13);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(25, 6, "Número de factura:", '', 0, 'L', 0);
+                $pdf->setY(95);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->setX(55);
+                $pdf->Cell(180, 6, $request['numero_factura'], '', 0, 'L', 0);
+                $pdf->setY(105);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(25, 6, "Nombre:", '', 0, 'C', 0);
+                $pdf->setY(105);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->setX(33);
+                $pdf->Cell(180, 6, $request['suscriptor'], '', 0, 'L', 0);
+                $pdf->setY(115);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(25, 6, "CC/NIT:", '', 0, 'C', 0);
+                $pdf->setY(115);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->setX(33);
+                $pdf->Cell(180, 6, $request['documento'], '', 0, 'L', 0);
+                $pdf->setY(125);
+                $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
+                $pdf->setY(135);
+                $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
+                $pdf->setY(145);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->Cell(36, 6, "CONCEPTO:", '', 0, 'C', 0);
+                $pdf->setY(155);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->setX(15);
+                $pdf->Cell(36, 6, $request['concepto'], '', 0, 'L', 0);
+                $pdf->setY(165);
+                $pdf->setX(15);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->Cell(36, 6, "Descuento de intereses:", '', 0, 'L', 0);
+                $pdf->setY(165);
+                $pdf->setX(70);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(36, 6, $request['descuento_intereses'].'%', '', 0, 'L', 0);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->setY(175);
+                $pdf->setX(15);
+                $pdf->Cell(36, 6, "Medio de pago:", '', 0, 'L', 0);
+                $pdf->setY(175);
+                $pdf->setX(50);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(36, 6, $request['medio_pago'], '', 0, 'L', 0);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->setY(185);
+                $pdf->setX(15);
+                $pdf->Cell(36, 6, "Valor de factura:", '', 0, 'L', 0);
+                $pdf->setY(185);
+                $pdf->setX(50);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(36, 6, '$'.number_format($request['valor_factura']), '', 0, 'L', 0);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->setY(195);
+                $pdf->setX(15);
+                $pdf->Cell(36, 6, "Valor de pago:", '', 0, 'L', 0);
+                $pdf->setY(195);
+                $pdf->setX(50);
+                $pdf->SetFont('helvetica', '', 12);
+                $pdf->Cell(36, 6, '$'.number_format($request['valor_pago']), '', 0, 'L', 0);
+                $pdf->setY(215);
+                $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
+                $pdf->SetFont('helvetica', 'B', 12);
+                $pdf->setY(250);
+                $pdf->setX(50);
+                $pdf->Cell(120, 6, "RECIBIDO Y SELLO", 'T', 0, 'C', 0);
+                if($request['estado']=="REVERSADO"){
+                    $pdf->Image('imagenes/reversado02.png',60,120,100,30);
+                }
                 // column titles
                 $header = array('Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)');
                 $pdf->Output('recibo_recaudo.pdf', 'I');
