@@ -197,7 +197,7 @@ var app = new Vue({
 
         generarEjecucion: async function(){
             
-            await fuentesOpciones();
+            await this.fuentesOpciones();
             this.cargaPresuInicial();
             
         },
