@@ -61,7 +61,7 @@
 		$saldo=$_GET['saldo'];
 		$saldo1=round($saldo,2);
         $vigenciaNota = $_GET['vigencia'];
-		$vigencia= $vigenciaNota == '' ? $vigenciaNota : vigencia_usuarios($_SESSION['cedulausu']);
+		$vigencia= $vigenciaNota == '' ? vigencia_usuarios($_SESSION['cedulausu']) : $vigenciaNota;
 		$sql="SELECT notas FROM conta_notas WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";
 		$resp=mysqli_query($linkbd_v7, $sql);
 		$row=mysqli_fetch_row($resp);
