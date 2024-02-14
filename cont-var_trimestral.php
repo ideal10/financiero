@@ -42,7 +42,8 @@
 					if(v==1){
 						document.getElementById('ventana2').src="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
 					}else{
-						document.getElementById('ventana2').src="notascontabilidad.php?periodo1="+num_periodo+"&cuenta="+cuenta+"&saldo="+saldo;
+                        let vigenciaNota = document.getElementById("vigencias").value;
+						document.getElementById('ventana2').src="notascontabilidad.php?periodo1="+num_periodo+"&cuenta="+cuenta+"&saldo="+saldo+"&vigencia="+vigenciaNota;
 					}
 				}
 				
