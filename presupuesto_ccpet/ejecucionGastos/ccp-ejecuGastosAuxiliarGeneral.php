@@ -345,7 +345,7 @@
 
         $totalCxp = 0;
 
-        $sqlCxp = "SELECT CAB.id_orden, CAB.fecha, DET.valor, CAB.estado FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '%$cuenta%' AND DET.seccion_presupuestal LIKE '$secPresupuestal' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND DET.fuente LIKE '$fuente' AND AND DET.bpim LIKE '%$bpim%' AND DET.indicador_producto LIKE '%$programatico%' AND CAB.estado != 'R'";
+        $sqlCxp = "SELECT CAB.id_orden, CAB.fecha, DET.valor, CAB.estado FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '%$cuenta%' AND DET.seccion_presupuestal LIKE '$secPresupuestal' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND DET.fuente LIKE '$fuente' AND DET.bpim LIKE '%$bpim%' AND DET.indicador_producto LIKE '%$programatico%' AND CAB.estado != 'R'";echo "sqlrCxp: ".$sqlCxp;
         $resCxp = mysqli_query($linkbd, $sqlCxp);
         while ($rowCxp = mysqli_fetch_row($resCxp)) {
 
