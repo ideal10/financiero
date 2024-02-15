@@ -272,7 +272,7 @@
 
 									// Anular Pago Financiero AMS
 									if ($predio_id != null) {
-										mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id IN (" . $predio_nuevo[0] . ") AND vigencia = '" . $rq[1] ."'");
+										mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'");
 										mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]);
 									}
 								}
