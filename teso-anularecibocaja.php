@@ -251,10 +251,10 @@
 							if($val>0){
 								$valrem=",$_POST[var1]";
 								$sql="UPDATE tesoacuerdopredial SET cuota_pagada=cuota_pagada-1, abono=abono-(valor_pago/cuotas) WHERE idacuerdo = '$compro' ";
-								mysqli_query($linkbd,$sql);
+								//mysqli_query($linkbd,$sql);
 							}else{
-								$sqlr="update tesoliquidapredial set estado='S' where idpredial=$row[4]";
-								mysqli_query($linkbd,$sqlr);
+								//$sqlr="update tesoliquidapredial set estado='S' where idpredial=$row[4]";
+								//mysqli_query($linkbd,$sqlr);
 								//**** AVALUOS ****
 								$sqlr="select * from tesoliquidapredial  where idpredial=$row[4]";
 								$res=mysqli_query($linkbd,$sqlr);
@@ -262,22 +262,31 @@
 								$codcat=$rf[1];
 								$sqlr="select * from tesoliquidapredial_det  where idpredial=$row[4]";
 								$res=mysqli_query($linkbd,$sqlr);
+
+								$predio_id = mysqli_fetch_column(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat));
+
 								while($rf=mysqli_fetch_row($res))
 								{
-									$sqlr="update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
-									mysqli_query($linkbd,$sqlr);
+									//$sqlr="update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
+									//mysqli_query($linkbd,$sqlr);
+
+									// Anular Pago Financiero AMS
+									if ($predio_id != null) {
+										mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id IN (" . $predio_nuevo[0] . ") AND vigencia = '" . $rq[1] ."'");
+										mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]);
+									}
 								}
 							}
 						}
 
 						if($row[10]=='2'){ 
 							$sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
-							mysqli_query($linkbd,$sqlr);		 
+							//mysqli_query($linkbd,$sqlr);		 
 						}
 
 						if($row[10]=='3'){
 							$sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-							mysqli_query($linkbd,$sqlr);
+							//mysqli_query($linkbd,$sqlr);
 						} 
 
 						//******** RECIBO DE CAJA ANULAR 'N'	 
