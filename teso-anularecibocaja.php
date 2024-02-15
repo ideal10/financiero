@@ -263,7 +263,7 @@
 								$sqlr="select * from tesoliquidapredial_det  where idpredial=$row[4]";
 								$res=mysqli_query($linkbd,$sqlr);
 
-								$predio_id = mysqli_fetch_column(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat));
+								$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
 
 								while($rf=mysqli_fetch_row($res))
 								{

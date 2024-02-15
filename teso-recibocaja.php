@@ -719,7 +719,7 @@
 									$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
 									mysqli_query($linkbd,$sqlr);
 
-                                    $predio_id = mysqli_fetch_column(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = '" . $_POST['codcatastral'] . "'"));
+                                    $predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = '" . $_POST['codcatastral'] . "'"))[0];
 
                                     $sqlr="Select * from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo'];
 									$resq=mysqli_query($linkbd,$sqlr);
