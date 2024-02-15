@@ -536,30 +536,13 @@
         return $valor;
     }
 
-    function dep($array) {
-        print "<pre>";
-        print_r($array);
-        print"</pre>";
-    }
+
     function consultaValorFactura($numeroFactura) {
 
         $linkbd = conectar_v7();
         $valorFactura = 0;
 
         $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101'";
-        $res = mysqli_query($linkbd,$sql);
-        $row = mysqli_fetch_row($res);
-
-        $valorFactura = $row[0] - $row[1];
-
-        return $valorFactura;
-    }
-    function consultaValorFacturaSinDeuda($numeroFactura) {
-
-        $linkbd = conectar_v7();
-        $valorFactura = 0;
-
-        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_tipo_cobro != 8 AND id_tipo_cobro != 7 AND tipo_movimiento = '101'";
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
 
