@@ -1,9 +1,10 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -20,10 +21,10 @@
     </head>
     <body>
     <?php
-    $linkbd=conectar_bd();
     	$query="SELECT conta_pago FROM tesoparametros";
-		$resultado=mysql_query($query,$linkbd);
-		$arreglo=mysql_fetch_row($resultado);
+        
+		$resultado = mysqli_query($linkbd, $query);
+		$arreglo=mysqli_fetch_row($resultado);
 		$opcion=$arreglo[0];
     ?>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
