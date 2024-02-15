@@ -35,22 +35,41 @@
 
         $auxiliar = array();
 
-            $inicial = 0;
+            if($cuenta != ''){
 
-            $sqlPresupuestoInicial = "SELECT COALESCE(valor,0), vigencia FROM ccpetinicialgastosfun WHERE cuenta LIKE '$cuenta' AND seccion_presupuestal LIKE '$secPresupuestal' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND fuente LIKE '$fuente' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
-            $rowPresupuestoInicial = mysqli_fetch_row(mysqli_query($linkbd, $sqlPresupuestoInicial));
-               
-            $datos = array();
-    
-            array_push($datos, "T");
-            array_push($datos, "Presupuesto inicial");
-            array_push($datos, "");
-            array_push($datos, $rowPresupuestoInicial[1]);
-            array_push($datos, '');
-            array_push($datos, $rowPresupuestoInicial[0]);
-            $inicial = $rowPresupuestoInicial[0];
-            array_push($auxiliar, $datos);
             
+
+                $inicial = 0;
+
+                $sqlPresupuestoInicial = "SELECT COALESCE(valor,0), vigencia FROM ccpetinicialgastosfun WHERE cuenta LIKE '$cuenta' AND seccion_presupuestal LIKE '$secPresupuestal' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND fuente LIKE '$fuente' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
+                $rowPresupuestoInicial = mysqli_fetch_row(mysqli_query($linkbd, $sqlPresupuestoInicial));
+                
+                $datos = array();
+        
+                array_push($datos, "D");
+                array_push($datos, "Presupuesto inicial");
+                array_push($datos, "");
+                array_push($datos, $rowPresupuestoInicial[1]);
+                array_push($datos, '');
+                array_push($datos, $rowPresupuestoInicial[0]);
+                $inicial = $rowPresupuestoInicial[0];
+                array_push($auxiliar, $datos);
+            }else{
+
+                $sqlrPresupuestoInicialInv = "SELECT COALESCE(TB2.valorcsf + TB2.valorssf, 0), TB1.vigencia FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.id = TB2.codproyecto AND TB1.codigo = '$bpim' AND TB1.vigencia = '$vigenciaIni' AND TB1.vigencia = '$vigenciaFin' AND TB2.id_fuente = '$fuente' AND TB2.medio_pago = '$medioPago' AND TB2.indicador_producto = '$programatico' AND TB2.vigencia_gasto = '$vigGasto'";
+                $rowPresupuestoInicialInv = mysqli_fetch_row(mysqli_query($linkbd, $sqlrPresupuestoInicialInv));
+
+                $datos = array();
+        
+                array_push($datos, "D");
+                array_push($datos, "Presupuesto inicial");
+                array_push($datos, "");
+                array_push($datos, $rowPresupuestoInicialInv[1]);
+                array_push($datos, '');
+                array_push($datos, $rowPresupuestoInicialInv[0]);
+                $inicial = $rowPresupuestoInicialInv[0];
+                array_push($auxiliar, $datos);
+            }
             
             $totalAdicion = 0;
     
@@ -260,7 +279,7 @@
 
                 $datos = array();
 
-                $estado = $rowCdp[4] != 'R' ? 'Activo' : 'Reversado';
+                $estado = $rowCdp[4] != 'N' ? 'Activo' : 'ANULADO';
 
                 array_push($datos, "D");
                 array_push($datos, "Disponibilidad");
@@ -300,7 +319,7 @@
 
                 $datos = array();
 
-                $estado = $rowRp[4] != 'R' ? 'Activo' : 'Reversado';
+                $estado = $rowRp[4] != 'N' ? 'Activo' : 'ANULADO';
 
                 array_push($datos, "D");
                 array_push($datos, "Compromisos");
