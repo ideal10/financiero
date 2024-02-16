@@ -8,6 +8,7 @@ var app = new Vue({
             strNombre:"",
             strBarrio:"",
             strEstrato:"",
+            strDireccion:"",
             isLoading:false,
             arrMovimientos:[]
         }
@@ -32,6 +33,7 @@ var app = new Vue({
                     this.strNombre = data.usuario.nombre;
                     this.strBarrio = data.usuario.barrio;
                     this.strEstrato = data.usuario.estrato;
+                    this.strDireccion = data.usuario.direccion;
                 }else{
                     Swal.fire("Error",objData.msg,"error");
                 }

@@ -29,14 +29,17 @@
         ->mergeCells("B3:F3")
         ->mergeCells("B4:F4")
         ->mergeCells("B5:F5")
+        ->mergeCells("B6:F6")
         ->setCellValue('A1', 'ESTADO DE CARTERA')
         ->setCellValue('A2', 'REPORTE DE MOVIMIENTOS')
         ->setCellValue("A3","Nombre/Razón social:")
         ->setCellValue("A4","Barrio:")
         ->setCellValue("A5","Estrato:")
+        ->setCellValue("A6","Dirección:")
         ->setCellValue("B3",$arrUsuario['nombre'])
         ->setCellValue("B4",$arrUsuario['barrio'])
-        ->setCellValue("B5",$arrUsuario['estrato']);
+        ->setCellValue("B5",$arrUsuario['estrato'])
+        ->setCellValue("B6",$arrUsuario['direccion']);
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -66,7 +69,7 @@
         -> getStartColor ()
         -> setRGB ('A6E5F3');
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A6:f6")
+        -> getStyle ("A7:f7")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -83,16 +86,17 @@
         $objPHPExcel->getActiveSheet()->getStyle('A2:f2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A4:f4')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A5:f5')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A6:f6')->applyFromArray($borders);
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
 
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A6', 'Tipo de movimiento')
-        ->setCellValue('B6', 'Consecutivo')
-        ->setCellValue('C6', 'Fecha')
-        ->setCellValue('D6', 'Cobro')
-        ->setCellValue('E6', 'Pago')
-        ->setCellValue('F6', 'Saldo');
+        ->setCellValue('A7', 'Tipo de movimiento')
+        ->setCellValue('B7', 'Consecutivo')
+        ->setCellValue('C7', 'Fecha')
+        ->setCellValue('D7', 'Cobro')
+        ->setCellValue('E7', 'Pago')
+        ->setCellValue('F7', 'Saldo');
 
         $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
         $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
@@ -101,7 +105,7 @@
         $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
         $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 
-        $rowExcel = 7;
+        $rowExcel = 8;
         foreach ($arrMovimientos as $data) {
             $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValueExplicit ("A$rowExcel", $data['tipo'], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -153,22 +157,24 @@
 
                     $request['usuario']['estrato']= mysqli_query($this->linkbd,
                     "SELECT descripcion FROM srvestratos WHERE id = $this->intIdEstrato")->fetch_assoc()['descripcion'];
+
+                    $request['usuario']['direccion']= mysqli_query($this->linkbd,
+                    "SELECT direccion FROM srvdireccion_cliente  WHERE id = $this->intIdCliente")->fetch_assoc()['direccion'];
                     //DATOS FACTURAS
                     $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
                     "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
                     $rows = count($arrFacturas);
                     for ($i=0; $i < $rows; $i++) { 
                         $idCorte = $arrFacturas[$i]['id_corte'];
-
                         $arrFacturas[$i]['fecha'] = mysqli_query($this->linkbd,
                         "SELECT fecha_impresion as fecha FROM srvcortes WHERE numero_corte = $idCorte")->fetch_assoc()['fecha'];
-
                         if($idCorte == 1){
-                            $valor_factura =  ceil (consultaValorFactura($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
+                            $valorFactura =  consultaValorFactura($arrFacturas[$i]['numero_facturacion']);
                         }else{
-                            $valor_factura =  ceil (consultaValorFacturaSinDeuda($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
+                            $valorFactura = consultaValorFacturaSinDeuda($arrFacturas[$i]['numero_facturacion']);
                         }
-                        $arrFacturas[$i]['valor_factura'] = $valor_factura;
+                        $arrFacturas[$i]['intereses'] = consultaValorIntereses($arrFacturas[$i]['numero_facturacion']);
+                        $arrFacturas[$i]['valor_factura'] = $valorFactura;
                     }
                     $request['movimientos']['facturas'] = $arrFacturas;
                     $request['movimientos']['pagos'] = mysqli_fetch_all(mysqli_query($this->linkbd,
@@ -186,7 +192,6 @@
         }
 
         public function calcMovimientos(array $data){
-
             $facturas = $data['facturas'];
             $pagos = $data['pagos'];
             $acuerdosPago = $data['acuerdos_pago'];
@@ -195,23 +200,29 @@
             usort($arrMovimientos,function($a,$b){
                 $fechaA = new DateTime($a['fecha']);
                 $fechaB = new DateTime($b['fecha']);
-
                 if($fechaA == $fechaB){
                     return 0;
                 }
                 return ($fechaA < $fechaB) ? -1 : 1;
             });
-
             $arrLength = count($arrMovimientos);
             for ($i=0; $i < $arrLength; $i++) { 
                 $arrDate = explode("-",$arrMovimientos[$i]['fecha']);
                 $arrMovimientos[$i]['fecha'] = $arrDate[2]."/".$arrDate[1]."/".$arrDate[0];
                 $arrMovimientos[$i]['cobro'] = 0;
                 $arrMovimientos[$i]['pago'] = 0;
+                
                 if(isset($arrMovimientos[$i]['numero_facturacion'])){
                     $arrMovimientos[$i]['tipo'] = "FACTURACION";
                     $arrMovimientos[$i]['consecutivo'] = $arrMovimientos[$i]['numero_facturacion'];
-                    $arrMovimientos[$i]['cobro'] =$arrMovimientos[$i]['valor_factura'];
+                    $valorAnterior = $arrMovimientos[$i-1]['valor_factura'];
+                    $valorActual = $arrMovimientos[$i]['valor_factura'];
+                    $interes = $arrMovimientos[$i]['intereses'];
+                    $interesReal = abs($arrMovimientos[$i-1]['intereses']-$interes);
+                    $valorActualTotal = $valorActual+$interesReal;
+                    $arrMovimientos[$i]['valor_factura']=$valorActualTotal+$valorAnterior;
+                    $arrMovimientos[$i]['cobro'] =$valorActualTotal;
+                    $arrMovimientos[$i]['saldo'] =$arrMovimientos[$i]['valor_factura'];
                 }elseif(isset($arrMovimientos[$i]['codigo_recaudo'])){
                     $arrMovimientos[$i]['tipo'] = "PAGO DE FACTURA";
                     $arrMovimientos[$i]['consecutivo'] = $arrMovimientos[$i]['codigo_recaudo'];
@@ -221,19 +232,14 @@
                     $arrMovimientos[$i]['consecutivo'] = $arrMovimientos[$i]['codigo_acuerdo'];
                     $arrMovimientos[$i]['pago'] =$arrMovimientos[$i]['valor_abonado'];
                 }
-                
+                $saldo = $arrMovimientos[$i]['saldo'];
                 $pago = $arrMovimientos[$i]['pago'];
-                $cobro = $arrMovimientos[$i]['cobro'];
-                if($i == 0 && $arrMovimientos[$i]['cobro']>0){
-                    $saldo += $cobro;
-                }else{
-                    if($cobro>0){
-                        $saldo += $cobro;
-                    }else{
-                        $saldo -= $pago;
-                    }
+                if($arrMovimientos['tipo'] == "pago"){  
+                    $saldo-=$pago;
                 }
-                $arrMovimientos[$i]['saldo'] = abs($saldo);
+                $arrMovimientos[$i]['pago'] = ceil($arrMovimientos[$i]['pago']/100)*100;
+                $arrMovimientos[$i]['cobro'] = ceil($arrMovimientos[$i]['cobro']/100)*100;
+                $arrMovimientos[$i]['saldo'] = ceil($saldo/100)*100;
             }
             return $arrMovimientos;
         }

@@ -32,13 +32,16 @@
             $this->RoundedRect(10, 10, 190, 25, 1,'');
             $this->Cell(0.1);
             $this->Cell(26,25,'','R',0,'L'); 
-            $this->SetY(8);
-            $this->SetX(80);
-            $this->SetFont('helvetica','B',9);
-            $this->Cell(40,15,strtoupper("$rs"),0,0,'C'); 
-            $this->SetFont('helvetica','B',7);
-            $this->SetY(12);
-            $this->SetX(80);
+            $this->SetY(11);
+            $this->SetX(60);
+            $this->SetFont('helvetica','B',8);
+            
+            //$this->MultiCell(100, 5, "ADMINISTRACIóN PúBLICA COOPERATIVA DE ACUEDUCTO", '', 'C', 0, 0, '', '', true);
+            $this->MultiCell(100, 5, strtoupper("$rs"), '', 'C', 0, 0, '', '', true);
+            //$this->Cell(40,15,strtoupper("$rs"),0,0,'C'); 
+            $this->SetFont('helvetica','B',6.5);
+            $this->SetY(12.5);
+            $this->SetX(85);
             $this->Cell(40,15,'NIT: '.$nit,0,0,'C');
             //*****************************************************************************************************************************
             $this->SetFont('helvetica','B',9);		
@@ -149,9 +152,9 @@
                 $this->Cell($w[0], 6, $row['tipo'], '', 0, 'C', $fill);
                 $this->Cell($w[1], 6, $row['consecutivo'], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row['fecha'], '', 0, 'C', $fill);
-                $this->Cell($w[3], 6, number_format($row['cobro']), '', 0, 'C', $fill);
-                $this->Cell($w[4], 6, number_format($row['pago']), '', 0, 'C', $fill);
-                $this->Cell($w[5], 6, number_format($row['saldo']), '', 0, 'C', $fill);
+                $this->Cell($w[3], 6, '$'.number_format($row['cobro'],2), '', 0, 'C', $fill);
+                $this->Cell($w[4], 6, '$'.number_format($row['pago'],2), '', 0, 'C', $fill);
+                $this->Cell($w[5], 6, '$'.number_format($row['saldo'],2), '', 0, 'C', $fill);
                 $this->Ln();
                 $fill=!$fill;
             }
@@ -193,22 +196,24 @@
 
                     $request['usuario']['estrato']= mysqli_query($this->linkbd,
                     "SELECT descripcion FROM srvestratos WHERE id = $this->intIdEstrato")->fetch_assoc()['descripcion'];
+
+                    $request['usuario']['direccion']= mysqli_query($this->linkbd,
+                    "SELECT direccion FROM srvdireccion_cliente  WHERE id = $this->intIdCliente")->fetch_assoc()['direccion'];
                     //DATOS FACTURAS
                     $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
                     "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
                     $rows = count($arrFacturas);
                     for ($i=0; $i < $rows; $i++) { 
                         $idCorte = $arrFacturas[$i]['id_corte'];
-
                         $arrFacturas[$i]['fecha'] = mysqli_query($this->linkbd,
                         "SELECT fecha_impresion as fecha FROM srvcortes WHERE numero_corte = $idCorte")->fetch_assoc()['fecha'];
-
                         if($idCorte == 1){
-                            $valor_factura =  ceil (consultaValorFactura($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
+                            $valorFactura =  consultaValorFactura($arrFacturas[$i]['numero_facturacion']);
                         }else{
-                            $valor_factura =  ceil (consultaValorFacturaSinDeuda($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
+                            $valorFactura = consultaValorFacturaSinDeuda($arrFacturas[$i]['numero_facturacion']);
                         }
-                        $arrFacturas[$i]['valor_factura'] = $valor_factura;
+                        $arrFacturas[$i]['intereses'] = consultaValorIntereses($arrFacturas[$i]['numero_facturacion']);
+                        $arrFacturas[$i]['valor_factura'] = $valorFactura;
                     }
                     $request['movimientos']['facturas'] = $arrFacturas;
                     $request['movimientos']['pagos'] = mysqli_fetch_all(mysqli_query($this->linkbd,
@@ -226,7 +231,6 @@
         }
 
         public function calcMovimientos(array $data){
-
             $facturas = $data['facturas'];
             $pagos = $data['pagos'];
             $acuerdosPago = $data['acuerdos_pago'];
@@ -235,23 +239,29 @@
             usort($arrMovimientos,function($a,$b){
                 $fechaA = new DateTime($a['fecha']);
                 $fechaB = new DateTime($b['fecha']);
-
                 if($fechaA == $fechaB){
                     return 0;
                 }
                 return ($fechaA < $fechaB) ? -1 : 1;
             });
-
             $arrLength = count($arrMovimientos);
             for ($i=0; $i < $arrLength; $i++) { 
                 $arrDate = explode("-",$arrMovimientos[$i]['fecha']);
                 $arrMovimientos[$i]['fecha'] = $arrDate[2]."/".$arrDate[1]."/".$arrDate[0];
                 $arrMovimientos[$i]['cobro'] = 0;
                 $arrMovimientos[$i]['pago'] = 0;
+                
                 if(isset($arrMovimientos[$i]['numero_facturacion'])){
                     $arrMovimientos[$i]['tipo'] = "FACTURACION";
                     $arrMovimientos[$i]['consecutivo'] = $arrMovimientos[$i]['numero_facturacion'];
-                    $arrMovimientos[$i]['cobro'] =$arrMovimientos[$i]['valor_factura'];
+                    $valorAnterior = $arrMovimientos[$i-1]['valor_factura'];
+                    $valorActual = $arrMovimientos[$i]['valor_factura'];
+                    $interes = $arrMovimientos[$i]['intereses'];
+                    $interesReal = abs($arrMovimientos[$i-1]['intereses']-$interes);
+                    $valorActualTotal = $valorActual+$interesReal;
+                    $arrMovimientos[$i]['valor_factura']=$valorActualTotal+$valorAnterior;
+                    $arrMovimientos[$i]['cobro'] =$valorActualTotal;
+                    $arrMovimientos[$i]['saldo'] =$arrMovimientos[$i]['valor_factura'];
                 }elseif(isset($arrMovimientos[$i]['codigo_recaudo'])){
                     $arrMovimientos[$i]['tipo'] = "PAGO DE FACTURA";
                     $arrMovimientos[$i]['consecutivo'] = $arrMovimientos[$i]['codigo_recaudo'];
@@ -261,19 +271,14 @@
                     $arrMovimientos[$i]['consecutivo'] = $arrMovimientos[$i]['codigo_acuerdo'];
                     $arrMovimientos[$i]['pago'] =$arrMovimientos[$i]['valor_abonado'];
                 }
-                
+                $saldo = $arrMovimientos[$i]['saldo'];
                 $pago = $arrMovimientos[$i]['pago'];
-                $cobro = $arrMovimientos[$i]['cobro'];
-                if($i == 0 && $arrMovimientos[$i]['cobro']>0){
-                    $saldo += $cobro;
-                }else{
-                    if($cobro>0){
-                        $saldo += $cobro;
-                    }else{
-                        $saldo -= $pago;
-                    }
+                if($arrMovimientos['tipo'] == "pago"){  
+                    $saldo-=$pago;
                 }
-                $arrMovimientos[$i]['saldo'] = abs($saldo);
+                $arrMovimientos[$i]['pago'] = ceil($arrMovimientos[$i]['pago']/100)*100;
+                $arrMovimientos[$i]['cobro'] = ceil($arrMovimientos[$i]['cobro']/100)*100;
+                $arrMovimientos[$i]['saldo'] = ceil($saldo/100)*100;
             }
             return $arrMovimientos;
         }
@@ -322,6 +327,10 @@
                     <tr>
                         <td style="width:20%;background-color:rgb(222,222,222);text-align:left;">Estrato:</td>
                         <td>'.$arrUsuario['estrato'].'</td>
+                    </tr>
+                    <tr>
+                        <td style="width:20%;background-color:rgb(222,222,222);text-align:left;">Dirección:</td>
+                        <td>'.$arrUsuario['direccion'].'</td>
                     </tr>
                 </tbody>
             </table>';

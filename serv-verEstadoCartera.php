@@ -133,17 +133,21 @@
                                 </td>
                                 <td class="textonew01" v-show="strNombre!=''">
                                     <div style="width:100%;display:flex;justify-items:start;align-items:center;">
-                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; gap: 10px;">
-                                            <p>.: Nombre/Razón social:</p>
-                                            <textarea type="text" v-model="strNombre" style="width:60%;"></textarea>
+                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
+                                            <p style="margin:0;">.: Nombre/Razón social:</p>
+                                            <textarea type="text" v-model="strNombre" style="width:60%;" readonly></textarea>
                                         </div>
-                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; gap: 10px;">
-                                            <p>.: Barrio:</p>
-                                            <textarea type="text"  v-model="strBarrio" style="width:60%;"></textarea>
+                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
+                                            <p style="margin:0;">.: Barrio:</p>
+                                            <textarea type="text"  v-model="strBarrio" style="width:60%;" readonly></textarea>
                                         </div>
-                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; gap: 10px;">
-                                            <p>.: Estrato:</p>
-                                            <textarea type="text"  v-model="strEstrato" style="width:60%;"></textarea>
+                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
+                                            <p style="margin:0;">.: Estrato:</p>
+                                            <textarea type="text"  v-model="strEstrato" style="width:60%;" readonly></textarea>
+                                        </div>
+                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
+                                            <p style="margin:0;">.: Direccion:</p>
+                                            <textarea type="text"  v-model="strDireccion" style="width:60%;" readonly></textarea>
                                         </div>
                                     </div>
                                 </td>
