@@ -946,7 +946,8 @@
 												$_POST['mdndescuentos'][]=buscaingreso($row[0]);
 												$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));	
 												$_POST['mctanbancos'][]= buscabancocn2($row[2],buscabanco($row[2]));
-												$totalpagar+=$row[1]*($vpor/100);		   
+												$totalpagar+=$row[1]*($vpor/100);	
+                                                break;	   
 												//$nv=buscaingreso($row[0]);
 												//echo "ing:$nv";
 											}
