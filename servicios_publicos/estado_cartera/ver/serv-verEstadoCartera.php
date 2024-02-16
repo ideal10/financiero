@@ -51,23 +51,17 @@
                         $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
                         "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
                         $rows = count($arrFacturas);
-                        $valorFacturaAnterior = 0;
                         for ($i=0; $i < $rows; $i++) { 
                             $idCorte = $arrFacturas[$i]['id_corte'];
                             $arrFacturas[$i]['fecha'] = mysqli_query($this->linkbd,
                             "SELECT fecha_impresion as fecha FROM srvcortes WHERE numero_corte = $idCorte")->fetch_assoc()['fecha'];
-                            $valorIntereses = ceil(consultaValorIntereses($arrFacturas[$i]['numero_facturacion'])/100)*100;
-                            //dep($valorIntereses);exit;
                             if($idCorte == 1){
                                 $valorFactura =  ceil (consultaValorFactura($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
                             }else{
                                 $valorFactura =  ceil (consultaValorFacturaSinDeuda($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
-                                if($valorIntereses>0){
-                                    $valorFactura = $valorFacturaAnterior - $valorIntereses;
-                                }
                             }
+                            $arrFacturas[$i]['intereses'] = round(consultaValorIntereses($arrFacturas[$i]['numero_facturacion'])/100)*100;
                             $arrFacturas[$i]['valor_factura'] = $valorFactura;
-                            $valorFacturaAnterior = $valorFactura;
                         }
                         $request['movimientos']['facturas'] = $arrFacturas;
                         $request['movimientos']['pagos'] = mysqli_fetch_all(mysqli_query($this->linkbd,
@@ -115,9 +109,17 @@
                 $arrMovimientos[$i]['fecha'] = $arrDate[2]."/".$arrDate[1]."/".$arrDate[0];
                 $arrMovimientos[$i]['cobro'] = 0;
                 $arrMovimientos[$i]['pago'] = 0;
+                
                 if(isset($arrMovimientos[$i]['numero_facturacion'])){
                     $arrMovimientos[$i]['tipo'] = "FACTURACION";
                     $arrMovimientos[$i]['consecutivo'] = $arrMovimientos[$i]['numero_facturacion'];
+                    
+                    $valorAnterior = $arrMovimientos[$i-1]['valor_factura'];
+                    $valorActual = $arrMovimientos[$i]['valor_factura'];
+                    $interes = $arrMovimientos[$i]['intereses'];
+                    $interesReal = abs($arrMovimientos[$i-1]['intereses']-$interes);
+                    $valorActualTotal = $valorActual+$interesReal;
+                    $arrMovimientos[$i]['valor_factura']=$valorActualTotal+$valorAnterior;
                     $arrMovimientos[$i]['cobro'] =$arrMovimientos[$i]['valor_factura'];
                 }elseif(isset($arrMovimientos[$i]['codigo_recaudo'])){
                     $arrMovimientos[$i]['tipo'] = "PAGO DE FACTURA";
@@ -131,16 +133,18 @@
                 
                 $pago = $arrMovimientos[$i]['pago'];
                 $cobro = $arrMovimientos[$i]['cobro'];
+
                 if($i == 0 && $arrMovimientos[$i]['cobro']>0){
                     $saldo += $cobro;
                 }else{
                     if($cobro>0){
-                        $saldo += $cobro;
+                        $saldo = $cobro;
                     }else{
                         $saldo -= $pago;
                     }
                 }
                 $arrMovimientos[$i]['saldo'] = abs($saldo);
+                $valorFacturaAnterior = $arrMovimientos[$i]['valor_factura'];
             }
             return $arrMovimientos;
         }
