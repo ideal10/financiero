@@ -51,17 +51,23 @@
                         $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
                         "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
                         $rows = count($arrFacturas);
+                        $valorFacturaAnterior = 0;
                         for ($i=0; $i < $rows; $i++) { 
                             $idCorte = $arrFacturas[$i]['id_corte'];
-
                             $arrFacturas[$i]['fecha'] = mysqli_query($this->linkbd,
                             "SELECT fecha_impresion as fecha FROM srvcortes WHERE numero_corte = $idCorte")->fetch_assoc()['fecha'];
+                            $valorIntereses = ceil(consultaValorIntereses($arrFacturas[$i]['numero_facturacion'])/100)*100;
+                            //dep($valorIntereses);exit;
                             if($idCorte == 1){
-                                $valor_factura =  ceil (consultaValorFactura($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
+                                $valorFactura =  ceil (consultaValorFactura($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
                             }else{
-                                $valor_factura =  ceil (consultaValorFacturaSinDeuda($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
+                                $valorFactura =  ceil (consultaValorFacturaSinDeuda($arrFacturas[$i]['numero_facturacion']) / 100) * 100;
+                                if($valorIntereses>0){
+                                    $valorFactura = $valorFacturaAnterior - $valorIntereses;
+                                }
                             }
-                            $arrFacturas[$i]['valor_factura'] = $valor_factura;
+                            $arrFacturas[$i]['valor_factura'] = $valorFactura;
+                            $valorFacturaAnterior = $valorFactura;
                         }
                         $request['movimientos']['facturas'] = $arrFacturas;
                         $request['movimientos']['pagos'] = mysqli_fetch_all(mysqli_query($this->linkbd,
