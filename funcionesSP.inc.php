@@ -536,7 +536,7 @@
         return $valor;
     }
 
-    function depurar($array) {
+    function dep($array) {
         print "<pre>";
         print_r($array);
         print"</pre>";
