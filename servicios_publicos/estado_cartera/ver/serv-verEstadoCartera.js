@@ -41,12 +41,15 @@ var app = new Vue({
             }
         },
         printPDF:function(){
-
+            if(this.strCodUsuario !=""){
+                window.open('serv-verEstadoCarteraPdf.php?codigo='+this.strCodUsuario,'_blank');
+            }else{
+                Swal.fire("Atención","Debe realizar una búsqueda antes de imprimir en PDF, inténtelo de nuevo.","warning");
+            }
         },
         printExcel: function(){
             if(this.strCodUsuario !=""){
                 window.open('serv-verEstadoCarteraExcel.php?codigo='+this.strCodUsuario,'_blank');
-            
             }else{
                 Swal.fire("Atención","Debe realizar una búsqueda antes de exportar a Excel, inténtelo de nuevo.","warning");
             }
