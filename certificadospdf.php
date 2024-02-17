@@ -19,7 +19,7 @@
 			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false); 
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
-            $this->RoundedRect(10, 10, 190, 29, 1,'' );
+            $this->RoundedRect(10, 10, 190, 29, 1,'1111' );
 			$this->Cell(0.1);
 			$this->Cell(30,29,'','R',0,'L'); 
 			$this->SetY(8);
@@ -54,7 +54,7 @@
 			$this->SetY(25);
 			$this->Cell(30.1);
 			$this->SetFont('helvetica','B',12);
-			$this->Cell(120,14,'CERTIFICADO DE RETENCION','1',0,'C'); 
+			$this->Cell(120,14,'CERTIFICADO DE RETENCION','T',0,'C'); 
 
         }
         public function Footer() 

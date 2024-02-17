@@ -26,7 +26,7 @@
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 277, 25, 1,'');
+			$this->RoundedRect(10, 10, 277, 25, 1,'1111');
 			$this->Cell(0.1);
 			$this->Cell(26,25,'','R',0,'L'); 
 			$this->SetY(8);
@@ -51,16 +51,8 @@
 				}
 			}
 
-			$this->SetFont('helvetica','B',6);
-			$this->SetY(10);
-			$this->SetX(257);
-			$this->Cell(30,5," NUMERO: ".$_POST['idcomp'],"L",0,'L');
-			$this->SetY(13.5);
-			$this->SetX(257);
-			$this->Cell(35,6," FECHA: ".$_POST['fecha'],"L",0,'L');
-			$this->SetY(18);
-			$this->SetX(257);
-			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],"L",0,'L');
+			
+			
 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(25);
