@@ -69,7 +69,7 @@
             $this->Cell(35,6.8," FECHA: ".date("d/m/Y"),"L",0,'L');
             $this->SetY(17);
             $this->SetX(170);
-            $this->Cell(35,6," VIGENCIA: ".vigencia_usuarios($_SESSION['cedulausu']),"L",0,'L');
+            $this->Cell(35,6," VIGENCIA: ".date("Y"),"L",0,'L');
             //**********************************************************
             $this->SetFont('times','B',10);
             $this->ln(12);
@@ -177,7 +177,7 @@
 
         public function getMovimientos(string $codigo){ 
             $this->strCodigoUsuario = $codigo;
-            $sql="SELECT id,id_tercero,id_barrio,id_estrato,estado FROM srvclientes WHERE cod_usuario=$this->strCodigoUsuario";
+            $sql="SELECT id,id_tercero,id_barrio,id_estrato,estado,cod_usuario FROM srvclientes WHERE cod_usuario=$this->strCodigoUsuario";
             $requestUser = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(!empty($requestUser)){
                 if($requestUser['estado']=="S"){
@@ -187,6 +187,8 @@
                     $this->intIdCliente = $requestUser['id'];
 
                     //DATOS USUARIO
+                    $request['usuario']['codigo'] = $requestUser['cod_usuario'];
+
                     $request['usuario']['nombre'] = mysqli_query($this->linkbd,"SELECT CASE WHEN razonsocial IS NULL OR razonsocial = '' 
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2) 
                     ELSE razonsocial END AS nombre FROM terceros WHERE id_tercero = $this->intIdTercero")->fetch_assoc()['nombre'];
@@ -316,6 +318,10 @@
             $html='
             <table style="font-size:8pt">
                 <tbody>
+                    <tr>
+                        <td style="width:20%;background-color:rgb(222,222,222);text-align:left;">Código de usuario:</td>
+                        <td>'.$arrUsuario['codigo'].'</td>
+                    </tr>
                     <tr>
                         <td style="width:20%;background-color:rgb(222,222,222);text-align:left;">Nombre:</td>
                         <td>'.$arrUsuario['nombre'].'</td>

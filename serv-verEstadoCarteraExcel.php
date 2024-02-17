@@ -30,16 +30,19 @@
         ->mergeCells("B4:F4")
         ->mergeCells("B5:F5")
         ->mergeCells("B6:F6")
+        ->mergeCells("B7:F7")
         ->setCellValue('A1', 'ESTADO DE CARTERA')
         ->setCellValue('A2', 'REPORTE DE MOVIMIENTOS')
-        ->setCellValue("A3","Nombre/Razón social:")
-        ->setCellValue("A4","Barrio:")
-        ->setCellValue("A5","Estrato:")
-        ->setCellValue("A6","Dirección:")
-        ->setCellValue("B3",$arrUsuario['nombre'])
-        ->setCellValue("B4",$arrUsuario['barrio'])
-        ->setCellValue("B5",$arrUsuario['estrato'])
-        ->setCellValue("B6",$arrUsuario['direccion']);
+        ->setCellValue("A3","Código de usuario:")
+        ->setCellValue("A4","Nombre/Razón social:")
+        ->setCellValue("A5","Barrio:")
+        ->setCellValue("A6","Estrato:")
+        ->setCellValue("A7","Dirección:")
+        ->setCellValue("B3",$arrUsuario['codigo'])
+        ->setCellValue("B4",$arrUsuario['nombre'])
+        ->setCellValue("B5",$arrUsuario['barrio'])
+        ->setCellValue("B6",$arrUsuario['estrato'])
+        ->setCellValue("B7",$arrUsuario['direccion']);
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -69,7 +72,7 @@
         -> getStartColor ()
         -> setRGB ('A6E5F3');
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A7:f7")
+        -> getStyle ("A8:f8")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -84,19 +87,21 @@
         );
         $objPHPExcel->getActiveSheet()->getStyle('A1:f1')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A2:f2')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A3:f3')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A4:f4')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A5:f5')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A6:f6')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A7:f7')->applyFromArray($borders);
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
 
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A7', 'Tipo de movimiento')
-        ->setCellValue('B7', 'Consecutivo')
-        ->setCellValue('C7', 'Fecha')
-        ->setCellValue('D7', 'Cobro')
-        ->setCellValue('E7', 'Pago')
-        ->setCellValue('F7', 'Saldo');
+        ->setCellValue('A8', 'Tipo de movimiento')
+        ->setCellValue('B8', 'Consecutivo')
+        ->setCellValue('C8', 'Fecha')
+        ->setCellValue('D8', 'Cobro')
+        ->setCellValue('E8', 'Pago')
+        ->setCellValue('F8', 'Saldo');
 
         $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
         $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
@@ -105,7 +110,7 @@
         $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
         $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 
-        $rowExcel = 8;
+        $rowExcel = 9;
         foreach ($arrMovimientos as $data) {
             $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValueExplicit ("A$rowExcel", $data['tipo'], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -138,7 +143,7 @@
 
         public function getMovimientos(string $codigo){ 
             $this->strCodigoUsuario = $codigo;
-            $sql="SELECT id,id_tercero,id_barrio,id_estrato,estado FROM srvclientes WHERE cod_usuario=$this->strCodigoUsuario";
+            $sql="SELECT id,id_tercero,id_barrio,id_estrato,estado,cod_usuario FROM srvclientes WHERE cod_usuario=$this->strCodigoUsuario";
             $requestUser = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(!empty($requestUser)){
                 if($requestUser['estado']=="S"){
@@ -148,6 +153,8 @@
                     $this->intIdCliente = $requestUser['id'];
 
                     //DATOS USUARIO
+                    $request['usuario']['codigo'] = $requestUser['cod_usuario'];
+
                     $request['usuario']['nombre'] = mysqli_query($this->linkbd,"SELECT CASE WHEN razonsocial IS NULL OR razonsocial = '' 
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2) 
                     ELSE razonsocial END AS nombre FROM terceros WHERE id_tercero = $this->intIdTercero")->fetch_assoc()['nombre'];
