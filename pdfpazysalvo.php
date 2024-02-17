@@ -17,7 +17,7 @@
 			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-            $this->RoundedRect(10, 10, 190, 29, 1,'' );
+            $this->RoundedRect(10, 10, 190, 29, 1,'1111' );
 			$this->Cell(30,29,'','R',0,'L'); 
 			$this->SetY(10);
 			$this->SetX(40);

@@ -21,7 +21,7 @@
 			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-            $this->RoundedRect(10, 10, 190, 29, 1,'' );
+            $this->RoundedRect(10, 10, 190, 29, 1,'1111' );
 			$this->Cell(30,29,'','R',0,'L'); 
 			$this->SetY(10);
 			$this->SetFont('helvetica','B',12);
@@ -169,7 +169,7 @@
 		$conci = 'CONCILIADO';
 	}
     $pdf->Cell(59,5,$conci,0,1,'C',1);
-	$pdf->RoundedRect(10, 40, 190, 29, 1,'' ); 
+	$pdf->RoundedRect(10, 40, 190, 29, 1,'1111' ); 
 
     $con=0;
 	$ch=esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
