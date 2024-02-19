@@ -1677,7 +1677,7 @@
 											FROM tesosuperavit AS tsa
 											INNER JOIN tesosuperavit_det AS tsad
 											ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
-											WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//14
+											WHERE tsa.estado = 'S' AND tsad.vigencia_gasto = '1' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//14
 											$resavit = mysqli_query($linkmulti, $sqlavit);
 											$totalcx = mysqli_num_rows($resavit);
 											while ($rowavit = mysqli_fetch_row($resavit)){
@@ -1733,7 +1733,7 @@
 										}
 										//RESERVAS TESO
 										{
-											$cx = 0;
+											/* $cx = 0;
 											$sqlReservas = "
 											SELECT tsad.valor,tsad.fuente, tsa.id
 											FROM tesoreservas AS tsa
@@ -1782,12 +1782,12 @@
 												flush();
 												ob_flush();
 												usleep(1);
-											}
-											echo "
+											} */
+											/* echo "
 											<script>
 												document.getElementById('progreso2').style.display='none';
 												document.getElementById('titulosubproceso').innerHTML='';
-											</script>";
+											</script>"; */
 										}
 										//RECAUDOSP
 										{
