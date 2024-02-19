@@ -1495,7 +1495,7 @@
 										}
 										//RESERVAS PPTO
 										{
-											$cx = 0;
+											/* $cx = 0;
 											$sqlreservas="
 											SELECT psd.valor, psd.consvigencia
 											FROM pptoreservas ps
@@ -1541,7 +1541,7 @@
 											<script>
 												document.getElementById('progreso2').style.display='none';
 												document.getElementById('titulosubproceso').innerHTML='';
-											</script>";
+											</script>"; */
 										}
 										//SIN RECIBO DE CAJA SP
 										{
