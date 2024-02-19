@@ -1733,7 +1733,7 @@
 										}
 										//RESERVAS TESO
 										{
-											$cx = 0;
+											/* $cx = 0;
 											$sqlReservas = "
 											SELECT tsad.valor,tsad.fuente, tsa.id
 											FROM tesoreservas AS tsa
@@ -1781,7 +1781,7 @@
 												</script>";
 												flush();
 												ob_flush();
-												usleep(1);
+												usleep(1); */
 											}
 											echo "
 											<script>
