@@ -200,7 +200,7 @@
                                         <div style="width:100%;display:flex;justify-items:start;align-items:center;">
                                             <p style="margin:0; margin-right:5px; white-space: nowrap; width:150px">.: Código CPC:</p>
                                             <input class="colordobleclik" style="width:200px;margin-right:5px;" type="text" readonly v-model="strBuscarBienCodigo" @dblclick="isModalBienes=true" v-on:keyup.enter="search('cod_bien')" v-on:change="search('cod_bien')" >
-                                            <input type="text" style="width:195px;" v-model="objBien.titulo" style="width:150px;text-transform:uppercase" readonly>
+                                            <input type="text" style="width:360px;" v-model="objBien.titulo" style="width:150px;text-transform:uppercase" readonly>
                                         </div>
                                     </div>
                                 </td>
