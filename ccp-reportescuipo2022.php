@@ -1781,13 +1781,13 @@
 												</script>";
 												flush();
 												ob_flush();
-												usleep(1); */
-											}
-											echo "
+												usleep(1);
+											} */
+											/* echo "
 											<script>
 												document.getElementById('progreso2').style.display='none';
 												document.getElementById('titulosubproceso').innerHTML='';
-											</script>";
+											</script>"; */
 										}
 										//RECAUDOSP
 										{
