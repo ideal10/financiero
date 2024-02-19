@@ -103,9 +103,9 @@
 						<tr><?php menu_desplegable("serv");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png" @click="window.location.href='serv-corteFacturacion.php'"  class="mgbt" title="Nuevo">
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.href='serv-verCortesFacturacion.php'"  class="mgbt" title="Buscar">
+								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a @click="printPDF" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
 							</td>
