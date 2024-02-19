@@ -170,37 +170,37 @@
                             </tr>
                             <tr>
                                 <td class="textonew01">
-                                    <div style=" margin-bottom:10px;width:100%;display:flex;justify-items:start;align-items:center;">
+                                    <div style=" margin-bottom:10px;width:820px;display:flex;justify-items:start;align-items:center; gap:10px;">
                                         <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
-                                            <p style="margin:0; margin-right:5px; white-space: nowrap;">.: Grupo inventario:</p>
-                                            <select  style="width:100%;text-transform:uppercase" v-model="intSelectGrupo" @change="getCodigo">
+                                            <p style="margin:0; margin-right:5px; white-space: nowrap; width:150px;">.: Grupo inventario:</p>
+                                            <select  style="width:400px;text-transform:uppercase" v-model="intSelectGrupo" @change="getCodigo">
                                                 <option value="0" selected>Seleccione</option>
                                                 <option v-for="data in arrGrupos" :key="data.codigo" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
                                             </select>
                                         </div>
                                         <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
-                                            <p style="margin:0; margin-right:5px; white-space: nowrap;">.: Código:</p>
-                                            <input type="text" v-model="strCodigo" readonly style="width:100%;text-transform:uppercase">
+                                            <p style="margin:0; margin-right:5px; white-space: nowrap;width:150px;">.: Código:</p>
+                                            <input type="text" v-model="strCodigo" readonly style="width:400px;text-transform:uppercase">
                                         </div>
                                     </div>
-                                    <div style="margin-bottom:10px; width:100%;display:flex;justify-items:start;align-items:center;">
+                                    <div style="margin-bottom:10px; width:820px;display:flex;justify-items:start;align-items:center;gap:10px;">
                                         <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
-                                            <p style="margin:0; margin-right:5px; white-space: nowrap;">.: Nombre de artículo:</p>
-                                            <input type="text" v-model="strNombre" style="width:100%;text-transform:uppercase">
+                                            <p style="margin:0; margin-right:5px; white-space: nowrap;width:150px;">.: Nombre de artículo:</p>
+                                            <input type="text" v-model="strNombre" style="width:400px;text-transform:uppercase">
                                         </div>
                                         <div style="width:100%;display:flex;justify-items:start;align-items:center; ">
-                                            <p style="margin:0; margin-right:5px; white-space: nowrap;">.: Unidad de medida:</p>
-                                            <select  style="width:100%;text-transform:uppercase" v-model="strUnidad">
+                                            <p style="margin:0; margin-right:5px; white-space: nowrap;width:150px;">.: Unidad de medida:</p>
+                                            <select  style="width:400px;text-transform:uppercase" v-model="strUnidad">
                                                 <option value="0" selected>Seleccione</option>
                                                 <option v-for="data in arrUnidades" :key="data.descripcion_valor" value="data.descripcion_valor">{{data.descripcion_valor}}</option>
                                             </select>
                                         </div>
                                     </div>
-                                    <div style="margin-bottom:10px; width:100%;display:flex;justify-items:start;align-items:center;">
-                                        <div style="width:100%;display:flex;justify-items:start;align-items:center; gap: 10px; ">
-                                            <p style="margin:0; margin-right:5px; white-space: nowrap;">.: Código CPC:</p>
-                                            <input class="colordobleclik" type="text" v-model="strBuscarBienCodigo" @dblclick="isModalBienes=true" v-on:keyup.enter="search('cod_bien')" v-on:change="search('cod_bien')" style="width:30%;text-transform:uppercase">
-                                            <input type="text" v-model="objBien.titulo" style="width:70%;text-transform:uppercase" readonly>
+                                    <div style="margin-bottom:10px; width:100%;display:flex;justify-items:start;align-items:center; gap:10px;">
+                                        <div style="width:100%;display:flex;justify-items:start;align-items:center;">
+                                            <p style="margin:0; margin-right:5px; white-space: nowrap; width:150px">.: Código CPC:</p>
+                                            <input class="colordobleclik" style="width:200px;margin-right:5px;" type="text" readonly v-model="strBuscarBienCodigo" @dblclick="isModalBienes=true" v-on:keyup.enter="search('cod_bien')" v-on:change="search('cod_bien')" >
+                                            <input type="text" style="width:195px;" v-model="objBien.titulo" style="width:150px;text-transform:uppercase" readonly>
                                         </div>
                                     </div>
                                 </td>

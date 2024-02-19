@@ -66,8 +66,6 @@ var app = new Vue({
             this.objBien = item;
             this.strBuscarBienCodigo = this.objBien.grupo;
             this.strBienTitulo = this.objBien.titulo;
-            this.arrModalBienes =[];
-            this.strBuscarBienModal ="";
         },
         save: async function(){
             if(this.intSelectGrupo < 0 || this.strBuscarBienCodigo =="" || this.strCodigo ==""
