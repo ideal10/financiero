@@ -106,9 +106,9 @@
 						<tr><?php menu_desplegable("inve");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png"  class="mgbt" title="Nuevo">
+                                <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png"  @click="save" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.href='inve-buscaarticulos.php'"  class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" @click="window.location.href='inve-buscarArticulos.php'"  class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
