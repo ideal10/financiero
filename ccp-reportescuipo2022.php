@@ -486,7 +486,7 @@
 											}
 										}
 
-										$sqladiciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY seccion_presupuestal";
+										$sqladiciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY seccion_presupuestal";
 										$resadiciones = mysqli_query($linkmulti,$sqladiciones);
 										while($rowadiciones = mysqli_fetch_row($resadiciones)){
 											if(esta_en_array($consecpre,$rowadiciones[1]) == false){
@@ -499,7 +499,7 @@
 											}
 										}
 
-										$sqlreduciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY seccion_presupuestal"; 
+										$sqlreduciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY seccion_presupuestal"; 
 										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
 										while($rowreduciones = mysqli_fetch_row($resreduciones)){
 											if(esta_en_array($consecpre,$rowreduciones[1]) == false){
@@ -536,7 +536,7 @@
 											}
 										}
 
-										$sqladiciones = "SELECT SUM(valor), medio_pago FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY medio_pago";
+										$sqladiciones = "SELECT SUM(valor), medio_pago FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY medio_pago";
 										$resadiciones = mysqli_query($linkmulti,$sqladiciones);
 										while($rowadiciones = mysqli_fetch_row($resadiciones)){
 											if(esta_en_array($consecpre,$rowadiciones[1]) == false){
@@ -549,7 +549,7 @@
 											}
 										}
 
-										$sqlreduciones = "SELECT SUM(valor), medio_pago FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY medio_pago"; 
+										$sqlreduciones = "SELECT SUM(valor), medio_pago FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY medio_pago"; 
 										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
 										while($rowreduciones = mysqli_fetch_row($resreduciones)){
 											if(esta_en_array($consecpre,$rowreduciones[1]) == false){
@@ -576,13 +576,13 @@
 										if($rowinicialing[0] != ''){$valinicialing= round($rowinicialing[0]);}
 										else {$valinicialing = 0;}
 										
-										$sqladiciones = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
+										$sqladiciones = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1'";
 										$resadiciones = mysqli_query($linkmulti,$sqladiciones);
 										$rowadiciones = mysqli_fetch_row($resadiciones);
 										if($rowadiciones[0] != ''){$valadiciones = round($rowadiciones[0]);}
 										else {$valadiciones = 0;}
 
-										$sqlreduciones = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'"; 
+										$sqlreduciones = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1'"; 
 										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
 										$rowreduciones = mysqli_fetch_row($resreduciones);
 										if($rowreduciones[0] != ''){$valreduccion  = round($rowreduciones[0]);}
