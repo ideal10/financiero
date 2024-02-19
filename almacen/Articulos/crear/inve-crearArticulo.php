@@ -36,24 +36,29 @@
             $this->linkbd->set_charset("utf8");
         }
         public function save(string $codigo,string $nombre, string $codunspsc,string $grupoinven,string $estado,string $medida){
-            $this->strCodigoArticulo = $codigo;
-            $this->strNombre = $nombre;
-            $this->strCodigoBien = $codunspsc;
-            $this->strGrupoCodigo = $grupoinven;
-            $this->chrEstado = $estado;
-            $this->strUnidadMedida = $medida;
-            $sql="INSERT INTO almarticulos (codigo,nombre,codunspsc,grupoinven,estado)
-            VALUES ('$this->strCodigoArticulo','$this->strNombre','$this->strCodigoBien','$this->strGrupoCodigo','$this->chrEstado')";
-            $request = mysqli_query($this->linkbd,$sql);
-            if($request > 0){
-                $strCodigo = $this->strGrupoCodigo.$this->strCodigoArticulo;;
-				$strConsecutivo=selconsecutivo('almarticulos_det','id_det');
-				$sql="INSERT INTO almarticulos_det (id_det,articulo,unidad) 
-                VALUES ('$strConsecutivo','$strCodigo','$this->strUnidadMedida', 1, 1)";
-                $request = mysqli_query($this->linkbd,$sql);
-                $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+            if(empty($codigo) || empty($nombre) || empty($codunspsc) || empty($grupoinven) || empty($estado) || empty($estado)){
+                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo");
+
+                $this->strCodigoArticulo = $codigo;
+                $this->strNombre = $nombre;
+                $this->strCodigoBien = $codunspsc;
+                $this->strGrupoCodigo = $grupoinven;
+                $this->chrEstado = $estado;
+                $this->strUnidadMedida = $medida;
+                $sql="INSERT INTO almarticulos (codigo,nombre,codunspsc,grupoinven,estado)
+                VALUES ('$this->strCodigoArticulo','$this->strNombre','$this->strCodigoBien','$this->strGrupoCodigo','$this->chrEstado')";
+                $request = mysqli_query($this->linkbd,$sql);
+                if($request > 0){
+                    $strCodigo = $this->strGrupoCodigo.$this->strCodigoArticulo;;
+                    $strConsecutivo=selconsecutivo('almarticulos_det','id_det');
+                    $sql="INSERT INTO almarticulos_det (id_det,articulo,unidad) 
+                    VALUES ('$strConsecutivo','$strCodigo','$this->strUnidadMedida', 1, 1)";
+                    $request = mysqli_query($this->linkbd,$sql);
+                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo");
+                }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
