@@ -1,39 +1,40 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesoreria</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 		<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
         <script>
-			function despliegamodal2(_valor,_num)
-			{
+			function despliegamodal2(_valor,_num){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
-				{
-					switch(_num)
-					{
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src="";
+				} else {
+					switch(_num) {
 						case '0':	document.getElementById('ventana2').src="cargosadministrativos-ventana01.php";break;
 						case '1':	document.getElementById('ventana2').src="tercerosgral-ventana04.php?objeto=tercero&nobjeto=ntercero&nfoco=tercero&valsub=SI"; break;
 						case '2':	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=eps&nobjeto=neps&nfoco=arp";break;
@@ -44,14 +45,12 @@
 					}
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				} else {
+					switch(_tip) {
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
@@ -59,15 +58,12 @@
 					}
 				}
 			}
-			function funcionmensaje()
-			{
+			function funcionmensaje(){
 				var _cons=document.getElementById('id').value;
 				document.location.href = "teso-editarbaseindustria.php?idegre="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
 					case "1":
 						document.form2.oculto.value="2";
 						document.form2.submit();
@@ -83,20 +79,15 @@
 				}
 			}
 			function validar(){document.form2.submit();}
-			function buscar(_num)
-			{
-				switch(_num)
-				{
+			function buscar(_num){
+				switch(_num){
 					case "1":	
-						var validacion01=document.getElementById('tercero').value;
-						if (validacion01.trim()!='')
-						{
+						var validacion01 = document.getElementById('tercero').value;
+						if (validacion01.trim()!=''){
 							document.getElementById('vbuscar').value="1";
 							document.form2.submit();
 							break;
-						}
-						else
-						{
+						} else {
 							document.getElementById('ntercero').value=""
 							document.getElementById('direccion').value="";
 							document.getElementById('telefono').value="";
@@ -106,23 +97,17 @@
 						}
 				}
 			}
-			function guardar()
-			{
-				if ((document.form2.fechain.value!='' && existeFecha(document.form2.fechain.value)) && document.form2.tercero.value!='' && document.form2.ntercero.value!='')
+			function guardar(){
+				if ((document.form2.fechain.value != '' && existeFecha(document.form2.fechain.value)) && document.form2.tercero.value != '' && document.form2.ntercero.value != '')
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-  				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
+				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
-			function agregadet()
-			{
-				if(document.form2.fechaMatricula.value!="")
-				{
-					if(document.form2.razonSocial.value!="")
-					{
-						if(document.form2.direccionEstablecimiento.value!="")
-						{
-							if(document.form2.valorActivo.value!="")
-							{
-								document.form2.oculto.value="4";
+			function agregadet(){
+				if(document.form2.fechaMatricula.value != ""){
+					if(document.form2.razonSocial.value != ""){
+						if(document.form2.direccionEstablecimiento.value != ""){
+							if(document.form2.valorActivo.value != ""){
+								document.form2.oculto.value = "4";
 								document.form2.submit();
 							}
 							else{despliegamodalm('visible','2','Falta digitar el valor de los activos');}
@@ -130,18 +115,17 @@
 					}else{despliegamodalm('visible','2','Falta digitar la razon social del establecimiento');}
 				}else{despliegamodalm('visible','2','Falta digitar la fecha de matricula del establecimiento');}
 			}
-			function agregadetciiu()
-			{
-				if(document.form2.nuMatriculaCiiu.value!="")
-				{
-					if(document.form2.ciiu.value!="")
-					{
+			function agregadetciiu(){
+				if(document.form2.nuMatriculaCiiu.value!=""){
+					if(document.form2.ciiu.value!=""){
 						document.form2.oculto.value="5";
 						document.form2.submit();
+					}else{
+						despliegamodalm('visible','2','Falta seleccionar el codigo CIIU');
 					}
-					else{despliegamodalm('visible','2','Falta seleccionar el codigo CIIU');}
+				} else {
+					despliegamodalm('visible','2','Falta Seleccioar el numero de matricula del establecimiento');
 				}
-				else{despliegamodalm('visible','2','Falta Seleccioar el numero de matricula del establecimiento');}
 			}
 			function eliminar(variable)
 			{
@@ -156,7 +140,7 @@
 			}
 		</script>
 	</head>
-	<body>
+	<body >
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
@@ -168,7 +152,7 @@
      	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;" > 
                 </IFRAME>
             </div>
         </div>
@@ -302,7 +286,7 @@
 								</td>
 								<td class="saludo1" style="width:10%;">.: Valor Activos:</td>
 								<td>
-									<input type="text" name="valorActivo" id="valorActivo" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos3('valor','valorActivo','".$_SESSION["spdecimal"]."');return tabular(event,this);" value="<?php echo $_POST['valorActivo']; ?>" style='width:11%;text-align:right;' />
+									<input type="text" name="valorActivo" id="valorActivo" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos3('valor','valorActivo','<?php echo $_SESSION["spdecimal"]?>');return tabular(event,this);" value="<?php echo $_POST['valorActivo']; ?>" style='width:11%;text-align:right;' />
 								</td>
 							</tr>
 							<tr>
@@ -310,7 +294,7 @@
 								<td colspan="2">
 									<input type="Texto" name="local" id="local" value="<?php echo $_POST['local'] ?>" style="width:100%;">
 								</td>
-								<td style=" padding-bottom:5px"><em class="botonflecha" onclick="agregadet();">Agregar</em></td>
+								<td style="padding-bottom:5px"><em class="botonflecha" onClick="agregadet();">Agregar</em></td>
 							</tr>
 						</table>
 					</div>
