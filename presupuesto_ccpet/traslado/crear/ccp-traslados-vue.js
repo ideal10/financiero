@@ -503,16 +503,16 @@ var app = new Vue({
               
         },
 
-        quitarValor: function(item){
+        quitarValor: async function(item){
             if(item[0] == 'C'){
-                var totCred = this.quitarPesosYComas(this.totalCredito);
+                var totCred = await this.quitarPesosYComas(this.totalCredito);
                 
                 var totalCreditoNuevo = 0;
                 totalCreditoNuevo = parseFloat(totCred) - parseFloat(item[15]);
                 this.totalCredito = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCreditoNuevo);
 
             }else{
-                var totContraCredito = this.quitarPesosYComas(this.totalContraCredito);
+                var totContraCredito =  await this.quitarPesosYComas(this.totalContraCredito);
                
                 var totalCreditoNuevo = 0;
 
