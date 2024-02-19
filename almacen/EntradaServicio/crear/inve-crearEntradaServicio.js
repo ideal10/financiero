@@ -297,34 +297,23 @@ var app = new Vue({
                                 // console.log(response.data);
                                 this.loading = false;
                     
-                                if (response.data.bloqueo) {
-                                    if(response.data.insertaBien){
-                                        Swal.fire({
-                                            icon: 'success',
-                                            title: 'Se ha guardado con exito',
-                                            showConfirmButton: false,
-                                            timer: 1500
-                                            }).then((response) => {
-                                                app.redireccionar();
-                                            });
-                                    }
-                                    else {
-                                        Swal.fire(
-                                            'Error!',
-                                            'No se pudo guardar.',
-                                            'error'
-                                        );
-                                    }
+                                if(response.data.insertaBien){
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Se ha guardado con exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                        }).then((response) => {
+                                            app.redireccionar();
+                                        });
                                 }
                                 else {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'Fecha bloqueada',
-                                        text: 'Tu usuario no tiene permiso para guardar el documento en esta fecha'
-                                      })
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
                                 }
-                                   
-                                
                             });
                             
                         }
