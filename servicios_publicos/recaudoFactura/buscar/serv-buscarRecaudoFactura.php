@@ -12,6 +12,7 @@
         if($_POST['action'] == 'search'){
             $currentPage = intval($_POST['page']); 
             $obj->show(
+                $_POST['intConsecutivo'],
                 $_POST['intCodigoUsuario'],
                 $_POST['intNumeroFactura'],
                 $_POST['dateInicio'],
@@ -24,6 +25,7 @@
     class RecaudoFactura{
         private $linkbd;
         private $strCodigo;
+        private $strConsecutivo;
         private $strFactura;
         private $dateInicio;
         private $dateFinal;
@@ -32,7 +34,7 @@
             $this->linkbd->set_charset("utf8");
         }
 
-        public function show(string $codigo,string $factura, string $fechaInicio, string $fechaFinal,int $currentPage){
+        public function show(string $consecutivo,string $codigo,string $factura, string $fechaInicio, string $fechaFinal,int $currentPage){
 
             if($fechaInicio !="" && $fechaFinal ==""){
                 $arrResponse = array("status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
@@ -41,7 +43,7 @@
             }else{
                 $this->strCodigo = $codigo;
                 $this->strFactura = $factura;
-
+                $this->strConsecutivo = $consecutivo;
                 $dateRange ="";
                 $perPage = 200;
                 $startRows = ($currentPage-1) * $perPage;
@@ -68,14 +70,17 @@
                         usuario as realiza,
                         estado 
                         FROM srv_recaudo_factura
-                        WHERE cod_usuario LIKE '$this->strCodigo%' AND numero_factura LIKE '$this->strFactura%' $dateRange ORDER BY id DESC LIMIT $startRows, $perPage
+                        WHERE cod_usuario LIKE '$this->strCodigo%' AND codigo_recaudo LIKE '$this->strConsecutivo%'
+                        AND numero_factura LIKE '$this->strFactura%' $dateRange 
+                        ORDER BY id DESC LIMIT $startRows, $perPage
                         
                 ";
                 $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
                 $totalRows = intval(mysqli_query($this->linkbd,
                 "SELECT count(*) as total 
                 FROM srv_recaudo_factura
-                WHERE cod_usuario LIKE '$this->strCodigo%' AND numero_factura LIKE '$this->strFactura%' $dateRange")->fetch_assoc()['total']);
+                WHERE cod_usuario LIKE '$this->strCodigo%' 
+                AND numero_factura LIKE '$this->strFactura%' AND codigo_recaudo LIKE '$this->strConsecutivo%' $dateRange")->fetch_assoc()['total']);
                 $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
                 $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
             }

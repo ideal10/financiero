@@ -8,6 +8,7 @@ var app = new Vue({
             arrData:[],
             intCodigoUsuario:"",
             intNumeroFactura:"",
+            intConsecutivo:"",
             intResults:0,
             intTotalPages:1,
             intPage:1,
@@ -39,6 +40,7 @@ var app = new Vue({
             formData.append("action","search");
             formData.append("intCodigoUsuario",this.intCodigoUsuario);
             formData.append("intNumeroFactura",this.intNumeroFactura);
+            formData.append("intConsecutivo",this.intConsecutivo);
             formData.append("dateInicio",fechaInicial);
             formData.append("dateFinal",fechaFinal);
             formData.append("page",page);
@@ -58,16 +60,17 @@ var app = new Vue({
             let fechaInicial = document.querySelector("#fechaInicial").value;
             let fechaFinal = document.querySelector("#fechaFinal").value; 
             window.open('serv-buscarRecaudoFacturaPdf.php?codigo='+
-            this.intCodigoUsuario+'&factura='+
-            this.intNumeroFactura+'&dateInicio='+
+            this.intCodigoUsuario+'&factura='+this.intNumeroFactura+'&consecutivo='+
+            this.intConsecutivo+'&dateInicio='+
             fechaInicial+'&dateFinal='+fechaFinal,'_blank');
         },
         printExcel: function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
             let fechaFinal = document.querySelector("#fechaFinal").value; 
             window.open('serv-buscarRecaudoFacturaExcel.php?codigo='+
-            this.intCodigoUsuario+'&factura='+this.intNumeroFactura+
-            '&dateInicio='+fechaInicial+'&dateFinal='+fechaFinal,'_blank');
+            this.intCodigoUsuario+'&factura='+this.intNumeroFactura+'&consecutivo='+
+            this.intConsecutivo+'&dateInicio='+
+            fechaInicial+'&dateFinal='+fechaFinal,'_blank');
         },
         view:function(id){
             window.location.href='serv-recaudoFacturaVisualizar.php?id='+id;
