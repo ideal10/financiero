@@ -154,7 +154,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr @dblclick="window.location.href='inve-editarArticulo.php?id='+data.codigo" style="height:50px;" v-for="(data,index) in arrData"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                    <tr @dblclick="window.location.href='inve-editarArticulo.php?id='+data.codigo_articulo" style="height:50px;" v-for="(data,index) in arrData"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                         <td style="text-align:center">{{ data.codigo_articulo}}</td>
                                         <td style="text-align:center">{{ data.grupoinven}}</td>
                                         <td style="text-transform:uppercase;text-align:center">{{ data.codunspsc}}</td>
