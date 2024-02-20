@@ -50,6 +50,16 @@
 					if($_POST['movimiento']=='401'){$mov="DOCUMENTO DE REVERSION";}
 				}
 			}
+			$this->SetFont('helvetica','B',6);
+			$this->SetY(10);
+			$this->SetX(257);
+			$this->Cell(30,4," NÚMERO: ".$_POST['idcomp'],"L",0,'L');
+			$this->SetY(14);
+			$this->SetX(257);
+			$this->Cell(35,5," FECHA: ".$_POST['fecha'],"L",0,'L');
+			$this->SetY(19);
+			$this->SetX(257);
+			$this->Cell(35,4," VIGENCIA: ".$_POST['vigencia'],"L",0,'L');
 
 			
 			
