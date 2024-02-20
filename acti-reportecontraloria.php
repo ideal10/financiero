@@ -57,7 +57,7 @@
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a href="acti-reportecontraloria.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                     <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"/></a>
                     <a onClick="csv();" class="mgbt"><img src="imagenes/csv.png" title="Cvs"/></a>
 				</td>
