@@ -18,13 +18,13 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script> 
-			function ponprefijo(pref,opc,tarifa)
-			{ 
-				parent.document.form2.ciiu.value =pref  ;	
-				parent.document.form2.nciiu.value =opc ;
-				parent.document.form2.tciiu.value =tarifa ;	
-				parent.document.form2.bci.value='1';
+			function ponprefijo(pref,opc,tarifa){ 
+				parent.document.form2.ciiu.value = pref  ;	
+				parent.document.form2.nciiu.value = opc ;
+				parent.document.form2.tciiu.value = tarifa ;	
+				parent.document.form2.bci.value = '1';
 				parent.document.form2.submit();
 				parent.despliegamodal2("hidden");
 			} 
@@ -33,7 +33,7 @@
 	</head>
 	<body>
 		<form method="post" name="form1">
-			<table class="inicio" style="width:99.4%;">
+			<table class="inicio ancho" style="width:99.4%;">
 				<tr>
 					<td class="titulos" colspan="4">:: Buscar Actividad Economica</td>
 					<td class="cerrar" style="width:7%"><a onClick="parent.despliegamodal2('hidden');" >&nbsp;Cerrar</a></td>
@@ -51,41 +51,46 @@
 			<input name="oculto" type="hidden" value="1">
 			<div class="subpantalla" style="height:83.5%; width:99%; overflow-x:hidden;">
 				<?php
-					$oculto=$_POST['oculto'];
-					$crit1=" ";
-					$crit2=" ";
-					if ($_POST['nombre']!=""){$crit1="and (codigosciiu.nombre like '%$_POST[nombre]%')";}
-					if ($_POST['documento']!=""){$crit2="and codigosciiu.codigo like '%$_POST[documento]%'";}
-					$sqlr="select *from codigosciiu where codigosciiu.porcentaje<>'' $crit1 $crit2 order by codigosciiu.codigo";
+					$oculto = $_POST['oculto'];
+					$crit1 = " ";
+					$crit2 = " ";
+					if ($_POST['nombre'] != ""){
+						$crit1 = "AND (nombre LIKE '%".$_POST['nombre']."%')";
+					}
+					if ($_POST['documento'] != ""){
+						$crit2 = "AND codigo LIKE '%".$_POST['documento']."%'";
+					}
+					$sqlr = "SELECT * FROM codigosciiu WHERE porcentaje<>'' $crit1 $crit2 ORDER BY codigo";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$ntr = mysqli_num_rows($resp);
-					$con=1;
+					$con = 1;
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr>
 						<tr><td colspan='8'>Centro Costo Encontrados: $ntr</td></tr>
 						<tr>
 							<td class='titulos2' width='2%'>Item</td>
-							<td class='titulos2' width='10%'>Codigo</td>
+							<td class='titulos2' width='10%'>Código</td>
 							<td class='titulos2' width='80%'>Nombre</td>
 							<td class='titulos2' width='10%'>Estado</td>
-						</tr>";	
-					$iter='saludo1';
-					$iter2='saludo2';
-					while ($row =mysqli_fetch_row($resp)) 
-					{
-						$ncc=$row[1];
-						echo"
-						<tr onClick=\"javascript:ponprefijo('$row[0]','$ncc','$row[2]')\">
-							<td class='$iter'>$con</td>
-							<td class='$iter'>".strtoupper($row[0])."</td>
-							<td class='$iter'>".strtoupper($row[1])."</td>
-							<td class='$iter'>$row[2]</td>
 						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
+					$iter = 'saludo1';
+					$iter2 = 'saludo2';
+					while ($row = mysqli_fetch_row($resp)){
+						if($row[0] != ''){
+							$ncc = $row[1];
+							echo"
+							<tr onClick=\"javascript:ponprefijo('$row[0]','$ncc','$row[2]')\">
+								<td class='$iter'>$con</td>
+								<td class='$iter'>".strtoupper($row[0])."</td>
+								<td class='$iter'>".strtoupper($row[1])."</td>
+								<td class='$iter'>$row[2]</td>
+							</tr>";
+							$con+=1;
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+						}
 					}
 					echo"</table>";
 				?>

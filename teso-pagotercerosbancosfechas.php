@@ -370,7 +370,7 @@
 								$reten[]= 'R-'.$row[0]; 
 								$nreten[]= 'R - '.$row[1]." - ".$row[2];
 							}
-							$sqlr="select *from tesoingresos where estado='S' and terceros='1' order by codigo";
+							$sqlr="select *from tesoingresos where estado='S' order by codigo";
 							$res=mysqli_query($linkbd,$sqlr);
 							while ($row =mysqli_fetch_row($res)) 
 							{
@@ -890,7 +890,8 @@
 								// echo "<br> - ".$sqlr;
 								while ($row =mysqli_fetch_row($res)) 
 								{
-									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$vigusu'";
+									/* $sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$vigusu'"; */
+                                    $sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 									$res2=mysqli_query($linkbd,$sqlr);	
 									//echo "$row[0] - ".$sqlr;
 									while($row2 =mysqli_fetch_row($res2))
@@ -924,7 +925,7 @@
 								//echo "<br> - ".$sqlr;
 								while ($row =mysqli_fetch_row($res))
 								{
-									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$vigusu'";
+									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 									$res2=mysqli_query($linkbd,$sqlr);	
 									//echo "$row[0] - ".$sqlr;
 									while($row2 =mysqli_fetch_row($res2))
@@ -934,7 +935,7 @@
 										// echo "$row2[1] - ".$sqlr;
 										while($row3 =mysqli_fetch_row($res3))
 										{
-											if(substr($row3[4],0,1)=='2')
+											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 											{
 												$vpor=$row2[5];
 												$_POST['mtdescuentos'][]='I';
@@ -945,7 +946,8 @@
 												$_POST['mdndescuentos'][]=buscaingreso($row[0]);
 												$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));	
 												$_POST['mctanbancos'][]= buscabancocn2($row[2],buscabanco($row[2]));
-												$totalpagar+=$row[1]*($vpor/100);		   
+												$totalpagar+=$row[1]*($vpor/100);	
+                                                break;	   
 												//$nv=buscaingreso($row[0]);
 												//echo "ing:$nv";
 											}
@@ -958,7 +960,7 @@
 								// echo "<br> - ".$sqlr; 
 								while ($row =mysqli_fetch_row($res)) 
 								{
-									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$vigusu'";
+									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 									$res2=mysqli_query($linkbd,$sqlr);	
 									//echo "$row[0] - ".$sqlr;
 									while($row2 =mysqli_fetch_row($res2))

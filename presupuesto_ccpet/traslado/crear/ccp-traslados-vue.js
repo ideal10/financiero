@@ -514,7 +514,7 @@ var app = new Vue({
             }else{
                 var totContraCredito = this.quitarPesosYComas(this.totalContraCredito);
                
-                var totalCreditoNuevo = 0;
+                var totalContraCreditoNuevo = 0;
 
                 totalContraCreditoNuevo = parseFloat(totContraCredito) - parseFloat(item[16]);
 

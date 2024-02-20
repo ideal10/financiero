@@ -224,6 +224,15 @@
 				let anno = document.getElementById('fc_1198971545').value.split("/");
 				document.getElementById('vigencia').value = anno[2];
 			}
+			function printPDF(){
+				console.log();
+				document.form2.action="teso-liquidabienesserviciosverPdf.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+				//teso-liquidabienesserviciosverPdf.php?idrecaudo=
+			}
 		</script>
 	</head>
 	<body>
@@ -240,6 +249,7 @@
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
 					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"/>
 					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"/>
+					<a onClick="printPDF()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
 					<!--<a onClick="history.go(-1); return false;" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>-->
 				</td>
 			</tr>		  
@@ -468,11 +478,11 @@
 										</script>";
 									}
 									$_POST['totalc'] = 0;
+									$_POST['detalle'] = [];
 									$iter='saludo1a';
 									$iter2='saludo2';
 
 									$sqlrdet = "SELECT * FROM tesobienesservicios_det WHERE id_recaudo = '$idrecaudo'";
-									
 									$resdet =mysqli_query($linkbd, $sqlrdet);
 									while ($rowdet = mysqli_fetch_array($resdet)) {
 										$idrec = $rowdet[2];
@@ -486,30 +496,33 @@
 											$sqlr="SELECT * FROM centrocosto WHERE estado='S' and id_cc = '$rowdet[5]'";
 											$res = mysqli_query($linkbd,$sqlr); 
 											$row = mysqli_fetch_row($res);
-											echo "
-												<tr class='$iter'>
-												<td>".$idrec."</td>
-												<td>".$ni."</td>
-												<td>".$cc."</td>
-												<td>".$fuente."</td>
-												<td style='text-align:right;'>$".number_format($valor,2,".",",")."</td>
-												
-											</tr>";
-											
+
+											echo '
+											<input type="hidden" name="detalle['.$x.'][codigo]" value="'.$idrec.'">
+											<input type="hidden" name="detalle['.$x.'][ingreso]" value="'.$ni.'">
+											<input type="hidden" name="detalle['.$x.'][centro_costo]" value="'.$cc.'">
+											<input type="hidden" name="detalle['.$x.'][fuente]" value="'.$fuente.'">
+											<input type="hidden" name="detalle['.$x.'][valor]" value="'.$valor.'">
+											<tr class='.$iter.'>
+												<td>'.$idrec.'</td>
+												<td>'.$ni.'</td>
+												<td>'.$cc.'</td>
+												<td>'.$fuente.'</td>
+												<td style="text-align:right;">$'.number_format($valor,2,".",",").'</td>
+											</tr>';
+
 											$aux = $iter;
 											$iter = $iter2;
 											$iter2 = $aux;	 
 										}
-
 									}
-
-									
 									$resultado = convertir($total);
 									$totalf = number_format($total,2,".",",");
 									$letras = $resultado." Pesos";
 									echo "
 										<input type='hidden' name='totalcf' value='$total' readonly >
 										<input type='hidden' name='totalc' value='$_POST[totalc]'>
+										
 										<tr>
 											<td></td>
 											<td class='saludo2' colspan='2'>Total</td>

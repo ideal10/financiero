@@ -59,7 +59,7 @@
 
 			function pdf()
 			{
-				document.form2.action="pdfbalance.php";
+				document.form2.action="balancepdf";
 				document.form2.target="_BLANK";
 				document.form2.submit();  
 				document.form2.action="";
@@ -110,12 +110,12 @@
 					<a href="cont-var_trimestral_local.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('plan-agenda','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+					<a onClick="mypop=window.open('cont-principal','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/".$_SESSION['usuario']."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a><a href="descargartxt.php?id=VARIACIONES_TRIMESTRALES.txt&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
-					<a href="cont-estadosfinancieros.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a href="cont-estadosfinancieros" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/>
 					<a><img class="icorot" src="imagenes/reload.png" title="Refrescar" onClick="generar()"/></a>
 				</td>

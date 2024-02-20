@@ -207,7 +207,7 @@
             <td colspan="3" class="cinta">
                 <a onClick="location.href='teso-predial.php'" class="mgbt"><img src="imagenes/add.png"
                         title="Nuevo" /></a>
-                <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+                <a onClick="" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
                 <a onClick="location.href='teso-buscapredial.php'" class="mgbt"><img src="imagenes/busca.png"
                         title="Buscar" /></a>
                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
