@@ -43,7 +43,7 @@
 			$this->SetFont('helvetica','B',6);
 			$this->SetY(10);
 			$this->SetX(257);
-			$this->Cell(30,5," NUMERO: ".$_POST['idcomp'],"L",0,'L');
+			$this->Cell(30,5," NÚMERO: ".$_POST['idcomp'],"L",0,'L');
 			$this->SetY(13.5);
 			$this->SetX(257);
 			$this->Cell(35,6," FECHA: ".$_POST['fecha'],"L",0,'L');
