@@ -110,6 +110,7 @@
 								<img src="imagenes/guarda.png"  @click="save" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='inve-buscarArticulos.php'"  class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a href="#" @click="window.location.href='inve-buscarArticulos.php'" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
 					</table>
