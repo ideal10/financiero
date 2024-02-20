@@ -317,7 +317,7 @@
 	$tamFirmas = count($_POST['ppto']);
 	for($x=0;$x<$tamFirmas;$x++)
 	{
-		$pdf->setFont('times','B',7);
+		$pdf->setFont('helvetica','B',7);
 		if (($x%2)==0) {
 			$v = $pdf->gety();
 			if($v>=180)

@@ -62,7 +62,7 @@
 				document.form2.valorretencion.value=descuentos;
 			}
 			function pdf(){
-				document.form2.action="pdfegresonomina.php";
+				document.form2.action="teso-pagonominapdf";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -73,7 +73,7 @@
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 					document.form2.egreso.value=parseFloat(document.form2.egreso.value)+1;
-					document.form2.action="teso-pagonominaver.php";
+					document.form2.action="teso-pagonominaver";
 					document.form2.submit();
 				}
 			}
@@ -82,13 +82,13 @@
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=document.form2.ncomp.value-1;
 					document.form2.egreso.value=document.form2.egreso.value-1;
-					document.form2.action="teso-pagonominaver.php";
+					document.form2.action="teso-pagonominaver";
 					document.form2.submit();
 				}
 			}
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idcta = document.getElementById('ncomp').value;
-				location.href = "teso-buscapagonomina.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href = "teso-buscapagonomina?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
 		<?php titlepag();?>
@@ -102,10 +102,10 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina.php'" class="mgbt">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina'" class="mgbt">
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a onClick="location.href='teso-buscapagonomina.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="location.href='teso-buscapagonomina'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a onClick="mypop=window.open('plan-agenda','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onClick="pdf()" class="mgbt" style="width:29px;height:25px;"><img src="imagenes/print.png"  title="Imprimir"/></a>
