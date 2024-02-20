@@ -110,6 +110,8 @@
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a @click="printPDF" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
+                                <a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 							</td>
 						</tr>
 					</table>
@@ -124,7 +126,7 @@
                                 </tr>
                                 <tr>
                                     <td>
-                                        <input type="search"  placeholder="buscar por código o nombre" v-model="strSearch" style="width:55%">&nbsp;
+                                        <input type="search"  placeholder="buscar por código artículo o nombre" @keyup="search()" v-model="strSearch" style="width:55%">&nbsp;
                                         <input type="button" @click="search()"  value="Buscar"  />
                                     </td>
                                 </tr>                       
@@ -137,7 +139,7 @@
                                         <td colspan='12' class='titulos'>.: Resultados Busqueda:</td>
                                     </tr>
                                     <tr>
-                                        <td colspan='12'>Total: </td>
+                                        <td colspan='12'>Total: {{intResults}}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -161,6 +163,15 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <div v-if="arrData !=''" class="inicio">
+                            <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
+                            <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
+                                <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><< </li>
+                                <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
+                                <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
+                                <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                            </ul>
                         </div>
                     </div>
 				</article>
