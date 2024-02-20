@@ -251,10 +251,10 @@
 							if($val>0){
 								$valrem=",$_POST[var1]";
 								$sql="UPDATE tesoacuerdopredial SET cuota_pagada=cuota_pagada-1, abono=abono-(valor_pago/cuotas) WHERE idacuerdo = '$compro' ";
-								//mysqli_query($linkbd,$sql);
+								mysqli_query($linkbd,$sql);
 							}else{
-								//$sqlr="update tesoliquidapredial set estado='S' where idpredial=$row[4]";
-								//mysqli_query($linkbd,$sqlr);
+								$sqlr="update tesoliquidapredial set estado='S' where idpredial=$row[4]";
+								mysqli_query($linkbd,$sqlr);
 								//**** AVALUOS ****
 								$sqlr="select * from tesoliquidapredial  where idpredial=$row[4]";
 								$res=mysqli_query($linkbd,$sqlr);
@@ -267,8 +267,8 @@
 
 								while($rf=mysqli_fetch_row($res))
 								{
-									//$sqlr="update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
-									//mysqli_query($linkbd,$sqlr);
+									$sqlr="update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
+									mysqli_query($linkbd,$sqlr);
 
 									// Anular Pago Financiero AMS
 									if ($predio_id != null) {
@@ -281,12 +281,12 @@
 
 						if($row[10]=='2'){ 
 							$sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
-							//mysqli_query($linkbd,$sqlr);		 
+							mysqli_query($linkbd,$sqlr);		 
 						}
 
 						if($row[10]=='3'){
 							$sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-							//mysqli_query($linkbd,$sqlr);
+							mysqli_query($linkbd,$sqlr);
 						} 
 
 						//******** RECIBO DE CAJA ANULAR 'N'	 

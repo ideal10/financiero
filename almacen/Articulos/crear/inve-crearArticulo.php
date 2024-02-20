@@ -52,7 +52,7 @@
                 if($request > 0){
                     $strCodigo = $this->strGrupoCodigo.$this->strCodigoArticulo;;
                     $strConsecutivo=selconsecutivo('almarticulos_det','id_det');
-                    $sql="INSERT INTO almarticulos_det (id_det,articulo,unidad) 
+                    $sql="INSERT INTO almarticulos_det (id_det,articulo,unidad,factor,principal)  
                     VALUES ('$strConsecutivo','$strCodigo','$this->strUnidadMedida', 1, 1)";
                     $request = mysqli_query($this->linkbd,$sql);
                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
