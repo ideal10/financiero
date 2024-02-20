@@ -86,22 +86,32 @@
 	->setCellValue('D3', 'Nombre')
 	->setCellValue('E3', 'Unidad de medida');
 
-	$sql = "SELECT codigo,nombre,codunspsc,grupoinven,estado
+	$sql = "SELECT codigo,nombre,codunspsc,grupoinven,estado, CONCAT(grupoinven,codigo) as codigo_articulo
             FROM almarticulos 
-            WHERE nombre like '$search%' OR codigo like '$search%' 
+            WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
             ORDER BY length(codigo),codigo ASC";
 	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
     $total = count($request);   
     for ($i=0; $i < $total ; $i++) { 
-        $strCodigoArticulo = $request[$i]['grupoinven'].$request[$i]['codigo'];
-        $sql = "SELECT unidad FROM almarticulos_det WHERE articulo = '$strCodigoArticulo'";
-        $request[$i]['unidad'] = mysqli_query($linkbd,$sql)->fetch_assoc()['unidad'];
+        $strCodigoGrupo = $request[$i]['grupoinven'];
+		$strCodigoArticulo = $strCodigoGrupo.$request[$i]['codigo'];
+		$strCodigoBien = $request[$i]['codunspsc'];
+		$sql = "SELECT unidad FROM almarticulos_det WHERE articulo = '$strCodigoArticulo'";
+		$request[$i]['unidad'] = mysqli_query($linkbd,$sql)->fetch_assoc()['unidad'];
+		$request[$i]['grupoinven'] = $strCodigoGrupo." - ".mysqli_query(
+			$linkbd,"SELECT nombre FROM almgrupoinv WHERE codigo ='$strCodigoGrupo'"
+		)->fetch_assoc()['nombre'];
+		$request[$i]['codunspsc'] = $strCodigoBien." - ".mysqli_query(
+			$linkbd,
+			"SELECT titulo FROM ccpetbienestransportables 
+			WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND grupo ='$strCodigoBien'"
+		)->fetch_assoc()['titulo'];
     }
 	$rowExcel = 4;
 	
 	foreach ($request as $data) {
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$rowExcel", $data['codigo'], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("A$rowExcel", $data['codigo_articulo'], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$rowExcel", $data['grupoinven'], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$rowExcel", $data['codunspsc'], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$rowExcel", strtoupper($data['nombre']), PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -114,8 +124,8 @@
 	$objPHPExcel->getActiveSheet()->getStyle("A$rowExcel:H$rowExcel")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
 	$objPHPExcel->getActiveSheet()->getStyle("H4:H$rowExcel")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(20);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(20);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->setTitle('Reporte articulos');

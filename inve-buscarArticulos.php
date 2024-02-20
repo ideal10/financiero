@@ -147,15 +147,15 @@
                                 <thead>
                                     <tr>
                                         <th class="titulosnew00" style="width: 10%;">Código de artículo</th>
-                                        <th class="titulosnew00" style="width: 10%;">Grupo de inventario</th>
-                                        <th class="titulosnew00" style="width: 10%;">Código CPC</th>
-                                        <th class="titulosnew00" style="width: 50%;">Nombre</th>
-                                        <th class="titulosnew00" style="width: 20%;">Unidad de medida</th>  
+                                        <th class="titulosnew00" style="width: 20%;">Grupo de inventario</th>
+                                        <th class="titulosnew00" style="width: 30%;">Código CPC</th>
+                                        <th class="titulosnew00" style="width: 30%;">Nombre</th>
+                                        <th class="titulosnew00" style="width: 10%;">Unidad de medida</th>  
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr style="height:50px;" v-for="(data,index) in arrData"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                        <td style="text-align:center">{{ data.codigo}}</td>
+                                    <tr @dblclick="window.location.href='inve-editarArticulo.php?id='+data.codigo" style="height:50px;" v-for="(data,index) in arrData"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                        <td style="text-align:center">{{ data.codigo_articulo}}</td>
                                         <td style="text-align:center">{{ data.grupoinven}}</td>
                                         <td style="text-transform:uppercase;text-align:center">{{ data.codunspsc}}</td>
                                         <td style="text-align:center">{{ data.nombre}}</td>

@@ -119,7 +119,7 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','',6);
             // Header
-            $w = array(40, 40, 40,117,40);
+            $w = array(20, 90, 80,67,20);
             $header =array(
                 "Código de artículo",
                 "Grupo de inventario",
@@ -139,7 +139,7 @@
             // Data
             $fill = 0;
             foreach($data as $row) {
-                $this->Cell($w[0], 6, $row['codigo'], '', 0, 'C', $fill);
+                $this->Cell($w[0], 6, $row['codigo_articulo'], '', 0, 'C', $fill);
                 $this->Cell($w[1], 6, $row['grupoinven'], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row['codunspsc'], '', 0, 'C', $fill);
                 $this->Cell($w[3], 6, strtoupper($row['nombre']), '', 0, 'C', $fill);
@@ -189,16 +189,26 @@
     $linkbd=conectar_v7();
     $search = $_GET['search'];
 
-    $sql = "SELECT codigo,nombre,codunspsc,grupoinven,estado
+    $sql = "SELECT codigo,nombre,codunspsc,grupoinven,estado, CONCAT(grupoinven,codigo) as codigo_articulo
             FROM almarticulos 
-            WHERE nombre like '$search%' OR codigo like '$search%' 
+            WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
             ORDER BY length(codigo),codigo ASC";
 	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
     $total = count($request);   
     for ($i=0; $i < $total ; $i++) { 
-        $strCodigoArticulo = $request[$i]['grupoinven'].$request[$i]['codigo'];
-        $sql = "SELECT unidad FROM almarticulos_det WHERE articulo = '$strCodigoArticulo'";
-        $request[$i]['unidad'] = mysqli_query($linkbd,$sql)->fetch_assoc()['unidad'];
+        $strCodigoGrupo = $request[$i]['grupoinven'];
+		$strCodigoArticulo = $strCodigoGrupo.$request[$i]['codigo'];
+		$strCodigoBien = $request[$i]['codunspsc'];
+		$sql = "SELECT unidad FROM almarticulos_det WHERE articulo = '$strCodigoArticulo'";
+		$request[$i]['unidad'] = mysqli_query($linkbd,$sql)->fetch_assoc()['unidad'];
+		$request[$i]['grupoinven'] = $strCodigoGrupo." - ".mysqli_query(
+			$linkbd,"SELECT nombre FROM almgrupoinv WHERE codigo ='$strCodigoGrupo'"
+		)->fetch_assoc()['nombre'];
+		$request[$i]['codunspsc'] = $strCodigoBien." - ".mysqli_query(
+			$linkbd,
+			"SELECT titulo FROM ccpetbienestransportables 
+			WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND grupo ='$strCodigoBien'"
+		)->fetch_assoc()['titulo'];
     }
     // print colored table
     $pdf->ColoredTable($request);
