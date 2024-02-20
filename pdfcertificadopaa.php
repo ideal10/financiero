@@ -135,10 +135,12 @@
 	$fila=mysqli_fetch_row($res);
 	$nombrePerson=$fila[1];
 	$cargoPerson=$fila[0];
-	if($_POST['tipo']=='1')
-		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[codadquisicion]' ";
-	else
-		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[codadquisicion]' ";
+	if($_POST['tipo']=='1'){
+		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE codigo = '$_POST[codigosol]' ";
+	}
+	else {
+		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE codigo = '$_POST[codigosol]'";
+	}
 	$res=mysqli_query($linkbd,$sql);
 	$row=mysqli_fetch_row($res);
 	$arregloplanes=explode("-",$row[1]);
