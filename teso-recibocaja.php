@@ -839,16 +839,16 @@
 													//Impuesto Predial Vigente
 													case '21': case '20': 
 
-														$valorcred=$row[4];
+														$valorcred=$row[4]+$descpredial;
 														$valordeb=$row[4];
 														$descpredial = $row[10];
 														
 														if($valorcred>0)
 														{
 															if($_POST['cobro_ambiental'] == 'S'){
-																$vi=$valorcred-$descpredial-$row[8];
+																$vi=$valorcred-$row[8];
 															}else{
-																$vi=$valorcred-$descpredial;
+																$vi=$valorcred;
 															}
 
 															$sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
@@ -866,7 +866,7 @@
 														while($rowc=mysqli_fetch_row($resc))
 														{
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
-															$valordeb=0;
+															//$valordeb=0;
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{
@@ -874,9 +874,9 @@
 																{
 																	if($valorcred>0)
 																	{
-																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Vigente $vig','','0','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																		mysqli_query($linkbd,$sqlr);
-																		$valordeb=round($valorcred-$descpredial,2);
+																		//$valordeb=round($valorcred-$descpredial,2);
 																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
 																		mysqli_query($linkbd,$sqlr);
 																		//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
