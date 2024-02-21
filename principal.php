@@ -205,7 +205,7 @@
 				bottom: 10px;
 			}
 			.fab {
-			background: url('imagenes/infointeres07.jpg') no-repeat center;
+			background: url('imagenes/infointeres08.jpg') no-repeat center;
 			background-size: cover;
 			width: 150px;
 			height: 150px;
