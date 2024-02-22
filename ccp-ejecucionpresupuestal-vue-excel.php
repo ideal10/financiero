@@ -168,7 +168,7 @@
 
     for($ii=0;$ii<$tamTotal;$ii++)
 	{
-        $saldosPorComprometer = round(($_POST['disponibilidadTot'][$ii]-$_POST['compromisoTot'][$ii]), 2);
+        $saldosPorComprometer = round(($_POST['definitivoTot'][$ii]-$_POST['compromisoTot'][$ii]), 2);
         $compromisosEnEjecucion = round(($_POST['compromisoTot'][$ii]-$_POST['obligacionTot'][$ii]), 2);
         $cuentasPorPagar = round(($_POST['obligacionTot'][$ii]-$_POST['egresoTot'][$ii]), 2);
 		$objPHPExcel->setActiveSheetIndex(0)
@@ -222,7 +222,7 @@
 
     for($ii=0;$ii<$tamTotalFun;$ii++)
 	{
-        $saldosPorComprometer = round(($_POST['disponibilidadFun'][$ii]-$_POST['compromisoFun'][$ii]), 2);
+        $saldosPorComprometer = round(($_POST['definitivoFun'][$ii]-$_POST['compromisoFun'][$ii]), 2);
         $compromisosEnEjecucion = round(($_POST['compromisoFun'][$ii]-$_POST['obligacionFun'][$ii]), 2);
         $cuentasPorPagar = round(($_POST['obligacionFun'][$ii]-$_POST['egresoFun'][$ii]), 2);
 		$objPHPExcel->setActiveSheetIndex(0)
@@ -276,7 +276,7 @@
 
     for($ii=0;$ii<$tamTotalInv;$ii++)
 	{
-        $saldosPorComprometer = round(($_POST['disponibilidadInv'][$ii]-$_POST['compromisoInv'][$ii]), 2);
+        $saldosPorComprometer = round(($_POST['definitivoInv'][$ii]-$_POST['compromisoInv'][$ii]), 2);
         $compromisosEnEjecucion = round(($_POST['compromisoInv'][$ii]-$_POST['obligacionInv'][$ii]), 2);
         $cuentasPorPagar = round(($_POST['obligacionInv'][$ii]-$_POST['egresoInv'][$ii]), 2);
 		$objPHPExcel->setActiveSheetIndex(0)
@@ -320,7 +320,7 @@
     
 	for($ii=0;$ii<count ($_POST['rubro']);$ii++)
 	{
-        $saldosPorComprometer = round(($_POST['disponibilidad'][$ii]-$_POST['compromiso'][$ii]), 2);
+        $saldosPorComprometer = round(($_POST['definitivo'][$ii]-$_POST['compromiso'][$ii]), 2);
         $compromisosEnEjecucion = round(($_POST['compromiso'][$ii]-$_POST['obligacion'][$ii]), 2);
         $cuentasPorPagar = round(($_POST['obligacion'][$ii]-$_POST['egreso'][$ii]), 2);
 		$objPHPExcel->setActiveSheetIndex(0)
