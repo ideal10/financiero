@@ -443,7 +443,7 @@
         $res = mysqli_query($linkbd,$sqlr);
         $row = mysqli_fetch_row($res);
 
-        if ($row[0] >= "1") {
+        if ($row[0] > 0) {
 
             $out['bloqueo'] = true;
 
