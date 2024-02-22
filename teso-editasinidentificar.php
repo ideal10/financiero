@@ -105,11 +105,11 @@
 			function funcionmensaje()
 			{
 				var codig=document.form2.idcomp.value;
-				document.location.href = "teso-editasinidentificar.php?idrecaudo="+codig;
+				document.location.href = "teso-editasinidentificar?idrecaudo="+codig;
 			}
 			function pdf()
 			{
-				document.form2.action="teso-pdfsinidentificar.php";
+				document.form2.action="teso-sinidentificarpdf";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -138,7 +138,7 @@
 					document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
 					var idcta=document.form2.idcomp.value;
 					document.form2.action="";
-					location.href="teso-editasinidentificar.php?idrecaudo="+idcta+"#";
+					location.href="teso-editasinidentificar?idrecaudo="+idcta+"#";
 				}
 			}
 			function atrasc()
@@ -147,13 +147,13 @@
 				{
 					document.form2.idcomp.value=document.form2.idcomp.value-1;
 					var idcta=document.form2.idcomp.value;
-					location.href="teso-editasinidentificar.php?idrecaudo="+idcta+"#";
+					location.href="teso-editasinidentificar?idrecaudo="+idcta+"#";
 				}
 			}
 			function iratras()
 			{
 				var idcta=document.getElementById('idcomp').value;
-				location.href="teso-buscasinidentificar.php?idcta="+idcta;
+				location.href="teso-buscasinidentificar?idcta="+idcta;
 			}
 			function despliegamodal2(_valor,_num)
 			{
@@ -163,9 +163,9 @@
 				{
 					switch(_num)
 					{
-						case '1':	document.getElementById('ventana2').src="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+						case '1':	document.getElementById('ventana2').src="cuentasbancarias-ventana02?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
 									break;
-						case '2':	document.getElementById('ventana2').src="reversar-ingreso.php";
+						case '2':	document.getElementById('ventana2').src="reversar-ingreso";
 									break;
 					}
 				}
@@ -182,11 +182,11 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="teso-sinidentificar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+					<a href="teso-sinidentificar" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
 					<a class="mgbt" "><img src="imagenes/guardad.png" title="Guardar"/></a>
-					<a href="teso-buscasinidentificar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a> 
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
+					<a href="teso-buscasinidentificar" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a> 
+					<a onClick="mypop=window.open('plan-agenda','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+					<a onClick="mypop=window.open('teso-principal','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
 					<a onClick="pdf()" class="mgbt" ><img src="imagenes/print.png" title="Imprimir"/></a>
 					<a onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>

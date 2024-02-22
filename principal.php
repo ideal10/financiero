@@ -205,7 +205,7 @@
 				bottom: 10px;
 			}
 			.fab {
-			background: url('imagenes/infointeres05.jpeg') no-repeat center;
+			background: url('imagenes/infointeres08.jpg') no-repeat center;
 			background-size: cover;
 			width: 150px;
 			height: 150px;
@@ -304,7 +304,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<div class="float-button" onclick="irpagina();">
-			<button class="fab" title="Información de Interés" ></button>
+			<button class="fab" ></button>
 		</div>
 		<div class="contenedor">
 			<table class="tablaprin" >
