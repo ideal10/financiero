@@ -152,7 +152,7 @@
         ->setCellValue('T4', 'Compromisos en ejecucion')
         ->setCellValue('U4', 'Pagos')
         ->setCellValue('V4', 'Cuentas por pagar')
-        ->setCellValue('W4', 'Saldos');
+        ->setCellValue('W4', 'Saldos por disponer');
 
 	$i=5;
 
