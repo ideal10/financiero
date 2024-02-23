@@ -145,26 +145,36 @@
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Registro presupuestal:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td><input type="text" class="colordobleclik" @dblclick="isModalRegistro = true;" style="width:60%"></td>
                                     <td style="width:10%;">.: Descripción registro:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td><input type="text" style="width:100%" readonly disabled></td>
                                     <td style="width:10%;">.: Valor:</td>
                                     <td><input type="text" style="width:60%"></td>
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Centro de costos:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td>
+                                        <select style="width:60%" >
+                                            <option disabled selected>Seleccione</option>
+                                            <option v-for="centro in arrCentros" :key="centro.id_cc" value="centro.id_cc">{{ centro.id_cc }} - {{centro.nombre}}</option>
+                                        </select>
+                                    </td>
                                     <td style="width:10%;">.: Bodega:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td>
+                                        <select style="width:60%" >
+                                            <option disabled selected>Seleccione</option>
+                                            <option v-for="bodega in arrBodegas" :key="bodega.id_cc" value="bodega.id_cc">{{ bodega.id_cc }} - {{bodega.nombre}}</option>
+                                        </select>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Detalle artículos</td>
                                 </tr>
                                 <tr>
-                                    <td style="width:10%;">.: Código artículo:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td style="width:10%;" >.: Código artículo:</td>
+                                    <td><input type="text" class="colordobleclik" v-model="strBuscarCodArticulo"  @change="search(1,'cod_articulo')" @keyup.enter="search(1,'cod_articulo')" @dblclick="isModalArticulos = true" style="width:60%"></td>
                                     <td style="width:10%;">.: Nombre artículo:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td><input type="text" v-model="objArticulo.nombre" style="width:100%" disabled readonly></td>
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Cantidad:</td>
@@ -237,6 +247,103 @@
                         </table>
                     </div>
 				</article>
+                <!--MODALES-->
+                <div v-show="isModalArticulos">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-container">
+                                    <table class="inicio ancho">
+                                        <tr>
+                                            <td class="titulos" colspan="2" >.: Artículos</td>
+                                            <td class="cerrar" style="width:7%" @click="isModalArticulos = false">Cerrar</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="search" v-model="strSearch" @keyup="search(1,'articulo')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="titulos" colspan="3" >.: Resultados de búsqueda</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total: {{intResults}}</td>
+                                        </tr>
+                                    </table>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <th style="width:20%"class="titulosnew00" >Código</th>
+                                            <th align="start" class="titulosnew00">Nombre</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrArticulos" @click="selectItem(data,'articulo');isModalArticulos = false"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                                <td align="center" style="width:20%">{{ data.codigo_articulo}}</td>
+                                                <td >{{ data.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <div  v-if="arrArticulos !=''" class="inicio">
+                                        <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
+                                        <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
+                                            <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><< </li>
+                                            <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
+                                            <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
+                                            <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div> 
+                <div v-show="isModalRegistro">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-container">
+                                    <table class="inicio ancho">
+                                        <tr>
+                                            <td class="titulos" colspan="2" >.: Documentos</td>
+                                            <td class="cerrar" style="width:7%" @click="isModalRegistro = false">Cerrar</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="search"  placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="titulos" colspan="3" >.: Resultados de búsqueda</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total: </td>
+                                        </tr>
+                                    </table>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <th style="width:20%"class="titulosnew00" >Código</th>
+                                            <th align="start" class="titulosnew00">Nombre</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td align="center" style="width:20%"></td>
+                                                <td ></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <div   class="inicio">
+                                        <p style="text-align:center">Página 1 de 1</p>
+                                        <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
+                                            <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><< </li>
+                                            <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
+                                            <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
+                                            <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div> 
 			</section>
 		</form>
 
