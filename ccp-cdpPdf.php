@@ -222,6 +222,7 @@
 			$pdf->SetFillColor(245,245,245);
 		}
 		$rubro = '';
+		$partsFuente = explode('-', $_POST['dfuente'][$con]);
 		if($_POST['dbpim'][$con] != ''){
 			$rubro = $_POST['dprogramatico'][$con]."-".$_POST['dbpim'][$con]."-".$partsFuente[0];
 		}else{
@@ -242,11 +243,11 @@
 		$pdf->MultiCell(31,$altura,strtolower($_POST['dsecPresupuestal'][$con]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(21,$altura,$_POST['dmedioPago'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(26,$altura,$_POST['dvigGasto'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(41,$altura,$_POST['dbpim'][$con].' - '.strtolower($_POST['nombreProyecto'][$con]),0,'L',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(26,$altura,$_POST['dprogramatico'][$con].' - '.$_POST['indpro'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(31,$altura,$_POST['dcuenta'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(31,$altura,$_POST['dfuente'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(26,$altura,$_POST['dproductoservicio'][$con]. ' - '. $_POST['nomCpc'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(41,$altura,$_POST['dbpim'][$con].' - '.strtolower($_POST['nombreProyecto'][$con]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(26,$altura,$_POST['dprogramatico'][$con].' - '.$_POST['indpro'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(31,$altura,$_POST['dcuenta'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(31,$altura,$_POST['dfuente'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(26,$altura,$_POST['dproductoservicio'][$con]. ' - '. $_POST['nomCpc'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(24,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 		
