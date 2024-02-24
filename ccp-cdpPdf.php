@@ -163,16 +163,16 @@
 	$pdf->SetFont('helvetica','B',8);
     $y = $pdf->GetY();
     $pdf->SetFillColor(245,245,245);
-	$pdf->Cell(30,7,"SOLICITANTE:",'RB',0,'L', true);
+	$pdf->Cell(25,7,"SOLICITANTE:",'RB',0,'L', true);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->Cell(247,7,$_POST['solicita'],0,1,'L',false,0,0,false,'T','C');
+	$pdf->Cell(252,7,$_POST['solicita'],0,1,'L',false,0,0,false,'','C');
 	$pdf->SetFont('helvetica','B',8);
     $contobj = $pdf->getNumLines($_POST['objeto'],147);
     $altobj = $contobj * 2;
     $pdf->SetFillColor(245,245,245);
-	$pdf->Cell(30,$altobj,"OBJETO:",'R',0,'L',true);
+	$pdf->Cell(25,$altobj,"OBJETO:",'R',0,'L',true);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->MultiCell(247,$altobj,$_POST['objeto'],'T','L',false,1,40,'',true,0,false,true,19,'T',false);
+	$pdf->MultiCell(252,$altobj,$_POST['objeto'],'T','L',false,1,'','',true,0,false,true,'','T',false);
     
 	$pdf->RoundedRect(10, $y, 277, $altobj+7, 1,'1111');
 	$pdf -> ln(2);
