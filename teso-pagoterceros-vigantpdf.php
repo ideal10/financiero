@@ -240,7 +240,7 @@
 			$pdf->Cell(20,4,'Código',0,0,'C',1);
 			$pdf->SetY($y);
 			$pdf->Cell(21);
-			$pdf->Cell(165,4,'Retenciones',0,0,'C',1);
+			$pdf->Cell(165,4,'Retención',0,0,'C',1);
 			$pdf->SetY($y);
 			$pdf->Cell(187);
 			$pdf->Cell(90,4,'Valor',0,1,'C',1);
