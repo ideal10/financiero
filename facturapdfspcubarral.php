@@ -537,7 +537,12 @@
 			if($consumo6!=0){$promedio+=$consumo6; $divprom++;}
 			if($consumo7!=0){$promedio+=$consumo7; $divprom++;}
 
-			$resultadoPromedio = number_format($promedio / $divprom,2,".",",");
+			if ($promedio != 0) {
+				$resultadoPromedio = number_format($promedio / $divprom,2,".",",");
+			}
+			else {
+				$resultadoPromedio = $promedio;
+			}
 
 			$observacion = '';
 			$sqlobservacion = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$idcliente' AND corte = '$numcorte' AND estado = 'S' ";
@@ -595,7 +600,7 @@
 			$pdf->SetFont('helvetica', '', 8);
 			$pdf->Cell(208,0,'KRA 9 No. 8-12 BARRIO CENTRO',0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6.5);
-			$pdf->Cell(208,0,'Email: SECHACIENDA@CUBARRAL-META.GOV.CO Teléfono: 3103026889',0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(208,0,'Email: serviciospublicos@cubarral-meta.gov.co Teléfono: ',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(208,0,'FACTURA DE SERVICIOS PUBLICOS DE ACUEDUCTO. ALCANTARILLADO Y ASEO',0,1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 2 
@@ -846,7 +851,7 @@
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(140,0,'APRECIADO USUARIO: RECUERDE CANCELAR EL VALOR DE SU FACTURA ÚNICAMENTE POR MEDIO BANCARIO, RECUERDE QUE EL INCUMPLIMIENTO DE PAGO DE SU FACTURA LE PODRÁ GENERAR COBRO POR SUSPENSIÓN Y RECONEXIÓN. SEÑOR USUARIO RECUERDE TENER SUS DATOS ACTUALIZADOS, ACERCASE A LA ENTIDAD PARA SU ACTUALIZACIÓN DE INFORMACIÓN.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(140,0,'Para la Alcaldía Municipal de Cubarral, Meta, es fundamental que los usuarios de los servicios públicos de ACUEDUCTO, ALCANTARILLADO Y ASEO se encuentren al día con sus obligaciones para prestar un mejor servicio y ampliar la cobertura a más Cubarraleños.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
@@ -879,7 +884,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(206,0,'Banco','RLB',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'Banco Bancolombia','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,260,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);
@@ -1061,12 +1066,12 @@
 			$pdf->SetY(171 +$yy);
 			$pdf->SetX(150+$xx);
 			$pdf->SetFont('helvetica', '', 6);
-			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
-			//$pdf->Image('imagenes/firma.png',150,174,40,18);
-			$pdf->SetY(188 +$yy);
+			$pdf->MultiCell(45,0,'La presente factura presta mérito ejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			$pdf->Image('imagenes/firma.png',157,180,50,28);
+			$pdf->SetY(194 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(40,0,'Brayhann Camilo Velasquez Suarez Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			// $pdf->MultiCell(55,0,'Brayhann Camilo Velasquez Suarez Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 
 
 			$concepto_otros[0] = '';
