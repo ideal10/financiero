@@ -43,7 +43,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$numcorte = $_POST['idCorte'];
-	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa,fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
+	$sqlcorte = "SELECT fecha_impresion, fecha_inicial, fecha_final, fecha_corte, version_tarifa, fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
 	$rescorte = mysqli_query($linkbd,$sqlcorte);
 	$rowcorte = mysqli_fetch_row($rescorte);
 	
@@ -560,7 +560,7 @@
 		//Codigo de barras
 		{
 			$cod00 = 415;//primer separador
-			$cod01 = '0000000000000';//codigo GS1 Asignado
+			$cod01 = '7709998328310';//codigo GS1 Asignado
 			$cod02 = str_pad($numfac,18,"0", STR_PAD_LEFT);//numero factura
 			$cod03 = str_pad($total_factura,10,"0", STR_PAD_LEFT);//valor total factura
 			$cod04 = $fechap[0].$fechap[1].$fechap[2];//fecha limite
