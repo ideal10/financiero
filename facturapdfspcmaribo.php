@@ -1066,7 +1066,7 @@
 			$pdf->SetY(188 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(40,0,'Juan Carlos Cordero Rojas Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(40,0,'Armel Caracas Viveros Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 
 
 			$concepto_otros[0] = '';
