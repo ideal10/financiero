@@ -60,6 +60,7 @@
                 $sql = "SELECT 
                         id,
                         codigo_recaudo as consecutivo,
+                        DATE(fecha_recaudo) as fecha,
                         DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo,
                         cod_usuario, 
                         suscriptor as nombre,
@@ -72,7 +73,7 @@
                         FROM srv_recaudo_factura
                         WHERE cod_usuario LIKE '$this->strCodigo%' AND codigo_recaudo LIKE '$this->strConsecutivo%'
                         AND numero_factura LIKE '$this->strFactura%' $dateRange 
-                        ORDER BY id DESC LIMIT $startRows, $perPage
+                        ORDER BY fecha DESC LIMIT $startRows, $perPage
                         
                 ";
                 $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
