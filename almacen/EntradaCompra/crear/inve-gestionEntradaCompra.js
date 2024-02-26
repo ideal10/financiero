@@ -12,10 +12,14 @@ var app = new Vue({
             intResults:0,
             intPage:1,
             intTotalPages:1,
+            intConsecutivo:0,
             arrArticulos:[],
             arrCentros:[],
             arrBodegas:[],
-            objArticulo:{"codigo":"","nombre":""}
+            arrArticulos:[],
+            objArticulo:{"codigo":"","nombre":""},
+            selectMovimiento:1,
+            selectEntrada:"01",
         }
     },
     mounted() {
@@ -33,6 +37,7 @@ var app = new Vue({
             this.arrArticulos = objData.articulos;
             this.intResults = objData.articulos_resultados;
             this.intTotalPages = objData.articulos_paginas;
+            this.intConsecutivo = objData.consecutivo;
             console.log(objData);
         },
         search: async function(page=1,option=""){

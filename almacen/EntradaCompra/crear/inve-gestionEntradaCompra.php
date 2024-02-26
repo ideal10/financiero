@@ -64,6 +64,11 @@
             "SELECT * FROM centrocosto WHERE estado='S' ORDER BY id_cc"),MYSQLI_ASSOC);
             $request['bodegas'] = mysqli_fetch_all(mysqli_query($this->linkbd,
             "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc"),MYSQLI_ASSOC);
+            $request['consecutivo'] = mysqli_query($this->linkbd,
+            "SELECT consec FROM almginventario 
+            WHERE tipomov='1' 
+            AND tiporeg='01' 
+            ORDER BY consec DESC",MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
             die();
         }

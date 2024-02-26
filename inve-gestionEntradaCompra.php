@@ -122,7 +122,7 @@
                                 <tr>
                                     <td style="width:10%;">.: Tipo de movimiento:</td>
                                     <td>
-                                        <select style="width:60%" >
+                                        <select style="width:60%" v-model="selectMovimiento" >
                                             <option disabled selected>Seleccione</option>
                                             <option value="1">1 - Entrada</option>
                                             <option value="3">2 - Reversión de Entrada</option>
@@ -134,9 +134,9 @@
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Consecutivo:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td><input type="text" v-model="intConsecutivo" style="width:60%"></td>
                                     <td style="width:10%;">.: Fecha:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td><input style="width:60%;" type="text" name="fechaInicial" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
                                     <td style="width:10%;">.: Descripción:</td>
                                     <td><input type="text" style="width:60%"></td>
                                 </tr>
@@ -149,7 +149,7 @@
                                     <td style="width:10%;">.: Descripción registro:</td>
                                     <td><input type="text" style="width:100%" readonly disabled></td>
                                     <td style="width:10%;">.: Valor:</td>
-                                    <td><input type="text" style="width:60%"></td>
+                                    <td><input type="text" style="width:60%" readonly disabled></td>
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Centro de costos:</td>
