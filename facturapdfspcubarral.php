@@ -564,11 +564,12 @@
 			$val_tfn = 0;
 		}
 		//Codigo de barras
-		{echo $total_factura;
+		{
+			$total_factura2 = ceil ($total_factura / 100) * 100;
 			$cod00 = 415;//primer separador
 			$cod01 = '7709998328310';//codigo GS1 Asignado
 			$cod02 = str_pad($numfac,18,"0", STR_PAD_LEFT);//numero factura
-			$cod03 = str_pad($total_factura,10,"0", STR_PAD_LEFT);//valor total factura
+			$cod03 = str_pad($total_factura2,10,"0", STR_PAD_LEFT);//valor total factura
 			$cod04 = $fecha_limite2;//fecha limite
 			$codtotn = "($cod00)$cod01(8020)$cod02(3900)$cod03(96)$cod04";//codigo mostrar
 			$codtot =chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04;//codigo para banco
