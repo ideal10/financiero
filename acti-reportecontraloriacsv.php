@@ -16,16 +16,15 @@
 		
 		while($row=mysqli_fetch_row($res)){
 			$rest = substr($row[1],0,-4);
-			$sql1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo=$rest";
-			$res1=mysqli_query($linkbd,$sql1);
-			$row1=mysqli_fetch_row($res1);
+			$sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$rest' AND disposicion_activos = '$row[30]' AND centro_costos LIKE '$row[14]'";
+			$rowDebito = mysqli_fetch_row(mysqli_query($linkbd, $sqlDebito));
 			
 			$detalle = $row[2];
 			$detalle = trim($detalle, ",;\t\n\r\x0B\0");
 			$caracteres = array(",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n");
 			$detalle = str_replace($caracteres, "", $detalle);
 
-			$lineData = array($row[8], "ADQUISICION", $row1[0], $detalle , $row[15]);
+			$lineData = array($row[8], "ADQUISICION", $rowDebito[0], $detalle , $row[15]);
 			fputcsv($f, $lineData, $delimiter,"\t\n\r");
 		}
 		
