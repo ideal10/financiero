@@ -137,7 +137,7 @@
         <!-- <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME> -->
         <header>
 			<table>
-				<tr><script>barra_imagenes("conta");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
         <section id="myapp" v-cloak >
