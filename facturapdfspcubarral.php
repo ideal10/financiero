@@ -564,7 +564,7 @@
 			$val_tfn = 0;
 		}
 		//Codigo de barras
-		{
+		{echo $total_factura;
 			$cod00 = 415;//primer separador
 			$cod01 = '7709998328310';//codigo GS1 Asignado
 			$cod02 = str_pad($numfac,18,"0", STR_PAD_LEFT);//numero factura
