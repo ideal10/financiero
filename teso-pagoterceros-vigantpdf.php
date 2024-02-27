@@ -2,9 +2,13 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
+	require('conversor.php');
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -53,10 +57,16 @@
 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(25);
-			
+			$sqlsumret = "SELECT * FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '".$_POST['idcomp']."'";
+			$ressumret = mysqli_query($linkbd,$sqlsumret);
+			$valorret = 0;
+			while($rowsumret = mysqli_fetch_row($ressumret)){
+				$valorret = $valorret + $rowsumret[3];
+			}
+			$valorneto = $_POST['valorpagar'] - $valorret;
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format($valorneto,2),0,0,'R');
 			}
 		public function Footer() 
 		{
@@ -123,6 +133,12 @@
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
+	$sqlsumret = "SELECT * FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '".$_POST['idcomp']."'";
+	$ressumret = mysqli_query($linkbd,$sqlsumret);
+	$valorret = 0;
+	while($rowsumret = mysqli_fetch_row($ressumret)){
+		$valorret = $valorret + $rowsumret[3];
+	}
 	$pdf->SetFillColor(245,245,245);
 	$pdf->cell(0.2);
 	$pdf->SetFont('helvetica','B',7);
@@ -179,7 +195,7 @@
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(48,4,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
+	$pdf->cell(48,4,'$'.number_format($valorret,2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(16,4,'Iva: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
@@ -189,13 +205,15 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$valorneto = $_POST['valorpagar'] - $valorret;
+	$pdf->cell(254,4,'$'.number_format($valorneto,2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Son: ','LB',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,''.strtoupper($_POST['letras']),'BR',0,'L',1);
+	$resultado = convertir($valorneto);
+	$pdf->cell(254,4,''.strtoupper($resultado)." PESOS M/CTE",'BR',0,'L',1);
 	$pdf->ln(6);
 	$y=$pdf->GetY();
 	$pdf->SetY($y);
