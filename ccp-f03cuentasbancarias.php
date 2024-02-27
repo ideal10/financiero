@@ -151,7 +151,7 @@
 							<img src="imagenes/buscad.png" class="mgbt" title="Buscar">
 							<img src="imagenes/nv.png" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                             <img src="imagenes/excel.png" title="Excel" @click="downloadExl" class="mgbt">
-                            <img src="imagenes/csv.png" title="Csv" @click="downloadCsv" class="mgbt">
+                            <img src="imagenes/contraloriadpto.jpg" title="Csv" @click="downloadCsv" class="mgbt">
                             <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-contraloriadpto.php'" class="mgbt">
 						</td>
 					</tr>
