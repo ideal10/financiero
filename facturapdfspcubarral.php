@@ -584,7 +584,7 @@
 			'vpadding' => 'auto',
 			'fgcolor' => array(0,0,0),
 			'bgcolor' => false,
-			'text' => true,
+			'text' => false,
 			'font' => 'helvetica',
 			'fontsize' => 8,
 			'stretchtext' => 1);
@@ -886,7 +886,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Bancolombia','RLB',1,'C',false,0,0,false,'T','C');
-			$pdf->write1DBarcode($codtotn, 'C128',50,260,160, 18, 0.25, $style, 'N');
+			$pdf->write1DBarcode($codtot, 'C128',50,260,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
