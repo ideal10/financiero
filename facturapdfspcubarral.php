@@ -855,6 +855,7 @@
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
+			$pdf->Cell(140,0,'Señor usuario recuerde que el agua no es apta para el consumo humano.',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(140,0,'Vigilada por la Superintendencia de Servicios Publicos Domiciliarios S.S.P.D.',0,1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 6
