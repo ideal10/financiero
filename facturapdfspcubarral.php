@@ -53,6 +53,7 @@
 	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
 	$periodofac = $fechainicial.' al '.$fechafinal;
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
+	$fecha_limite2 = date('Y/m/d',strtotime($rowcorte[5]));
 
 	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
 		$pdf->AddPage();
@@ -568,7 +569,7 @@
 			$cod01 = '7709998328310';//codigo GS1 Asignado
 			$cod02 = str_pad($numfac,18,"0", STR_PAD_LEFT);//numero factura
 			$cod03 = str_pad($total_factura,10,"0", STR_PAD_LEFT);//valor total factura
-			$cod04 = $fechap[0].$fechap[1].$fechap[2];//fecha limite
+			$cod04 = $fecha_limite2;//fecha limite
 			$codtotn = "($cod00)$cod01(8020)$cod02(3900)$cod03(96)$cod04";//codigo mostrar
 			$codtot =chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04;//codigo para banco
 			
