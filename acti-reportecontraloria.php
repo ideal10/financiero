@@ -113,7 +113,7 @@
 						while($row=mysqli_fetch_row($res)){
 							$rest = substr($row[1],0,-4);
 
-							$sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$row[27]' AND disposicion_activos = '$row[30]' AND centro_costos LIKE '$row[14]'";
+							$sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$rest' AND disposicion_activos = '$row[30]' AND centro_costos LIKE '$row[14]'";
 							$rowDebito = mysqli_fetch_row(mysqli_query($linkbd, $sqlDebito));
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td class='centrartext'>$con</td>
