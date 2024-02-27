@@ -137,22 +137,22 @@
         <!-- <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME> -->
         <header>
 			<table>
-				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
         <section id="myapp" v-cloak >
             <nav>
 				<table>
-					<tr><?php menu_desplegable("ccpet");?></tr>
+					<tr><?php menu_desplegable("cont");?></tr>
 					<tr>
 						<td colspan="3" class="cinta">
-							<img src="imagenes/add.png" onClick="location.href='ccp-saldoscuentasejecucion.php'" class="mgbt" title="Nuevo">
+							<img src="imagenes/add.png" onClick="location.href='ccp-f03cuentasbancarias.php'" class="mgbt" title="Nuevo">
 							<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 							<img src="imagenes/buscad.png" class="mgbt" title="Buscar">
-							<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							<img src="imagenes/nv.png" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                             <img src="imagenes/excel.png" title="Excel" @click="downloadExl" class="mgbt">
-                            <img src="imagenes/csv.png" title="Csv" @click="downloadCsv" class="mgbt">
-                            <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-reportessiacontraloria.php'" class="mgbt">
+                            <img src="imagenes/contraloriadpto.jpg" title="Csv" @click="downloadCsv" class="mgbt">
+                            <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-contraloriadpto.php'" class="mgbt">
 						</td>
 					</tr>
 				</table>
