@@ -145,7 +145,7 @@
 				<table>
 					<tr><?php menu_desplegable("cont");?></tr>
 					<tr>
-						<td colspan="3" class="cont">
+						<td colspan="3" class="cinta">
 							<img src="imagenes/add.png" onClick="location.href='ccp-f03cuentasbancarias.php'" class="mgbt" title="Nuevo">
 							<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 							<img src="imagenes/buscad.png" class="mgbt" title="Buscar">
