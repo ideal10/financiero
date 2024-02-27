@@ -53,7 +53,7 @@
 	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
 	$periodofac = $fechainicial.' al '.$fechafinal;
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
-	$fecha_limite2 = date('Y/m/d',strtotime($rowcorte[5]));
+	$fecha_limite2 = (string) $rowcorte[5];
 
 	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
 		$pdf->AddPage();
