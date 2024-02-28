@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html class="bg-blue-1000" lang="en" data-theme="ideal">
 <head>
-    <meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <link rel="stylesheet" href="./assets/plugins/daisyUI/daisyui.css">
@@ -308,6 +308,172 @@
                         </div>
                     </div>
                 </form>
+                <div class="mt-5 mb-5 card w-full bg-base-100 shadow-xl">
+                  <div class="card-body">
+                    <h2 class="card-title">Modales</h2>
+                    <div>
+                      <button class="btn bg-cyan-1000 hover:bg-cyan-1050 text-white" onclick="my_modal_1.showModal()">Modal base</button>
+                      <button class="btn bg-cyan-1000 hover:bg-cyan-1050 text-white" onclick="my_modal_2.showModal()">Modal ancho</button>
+                      <button class="btn bg-cyan-1000 hover:bg-cyan-1050 text-white" onclick="my_modal_3.showModal()">Modal tabla</button>
+                    </div>
+                    <dialog id="my_modal_1" class="modal w-full">
+                      <div class="modal-box">
+                        <form method="dialog" >
+                          <button class="group btn btn-sm btn-circle btn-ghost absolute right-2 top-2 hover:bg-cyan-1050">
+                            <svg class="group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
+                          </button>
+                        </form>
+                        <h3 class="font-bold text-lg">Titulo</h3>
+                        <p class="py-4">Press ESC key or click on X button to close</p>
+                      </div>
+                      <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                      </form>
+                    </dialog>
+                    <dialog id="my_modal_2" class="modal w-full">
+                      <div class="modal-box max-w-full">
+                        <form method="dialog" >
+                          <button class="group btn btn-sm btn-circle btn-ghost absolute right-2 top-2 hover:bg-cyan-1050">
+                            <svg class="group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
+                          </button>
+                        </form>
+                        <h3 class="font-bold text-lg">Titulo</h3>
+                        <p class="py-4">Press ESC key or click on X button to close</p>
+                      </div>
+                      <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                      </form>
+                    </dialog>
+                    <dialog id="my_modal_3" class="modal w-full">
+                      <div class="modal-box max-w-full">
+                        <form method="dialog" >
+                          <button class="group btn btn-sm btn-circle btn-ghost absolute right-2 top-2 hover:bg-cyan-1050">
+                            <svg class="group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
+                          </button>
+                        </form>
+                        <label class="form-control w-full">
+                            <div class="label">
+                              <span class="label-text font-bold text-lg">Buscar:</span>
+                            </div>
+                            <input type="search" placeholder="Nombre, codigo, etc..." class="input input-bordered w-full" />
+                        </label>
+                        <div class="overflow-auto h-[50vh]">
+                          <table class="table text-center">
+                            <!-- head -->
+                            <thead>
+                              <tr>
+                                <th>Código</th>
+                                <th>Datos</th>
+                                <th>Estado</th>
+                                <th>Opciones</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th>1</th>
+                                <td>Dato</td>
+                                <td><div class="badge bg-green-500 text-white">Activo</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr class="bg-base-200">
+                                <th>2</th>
+                                <td>Hart Hagerty</td>
+                                <td><div class="badge bg-red-500 text-white">Reversado</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr>
+                                <th>1</th>
+                                <td>Dato</td>
+                                <td><div class="badge bg-green-500 text-white">Activo</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr class="bg-base-200">
+                                <th>2</th>
+                                <td>Hart Hagerty</td>
+                                <td><div class="badge bg-red-500 text-white">Reversado</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr>
+                                <th>1</th>
+                                <td>Dato</td>
+                                <td><div class="badge bg-green-500 text-white">Activo</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr class="bg-base-200">
+                                <th>2</th>
+                                <td>Hart Hagerty</td>
+                                <td><div class="badge bg-red-500 text-white">Reversado</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr>
+                                <th>1</th>
+                                <td>Dato</td>
+                                <td><div class="badge bg-green-500 text-white">Activo</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr class="bg-base-200">
+                                <th>2</th>
+                                <td>Hart Hagerty</td>
+                                <td><div class="badge bg-red-500 text-white">Reversado</div></td>
+                                <td>
+                                  <button type="button" title="eliminar" class="group shadow-md btn bg-red-500 border-transparent text-white hover:bg-red-500">
+                                    <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                  </button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <div class="flex justify-center join">
+                          <button class="join-item btn bg-cyan-1000 text-white hover:bg-cyan-1050">
+                            <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-240 200-480l240-240 56 56-183 184 183 184-56 56Zm264 0L464-480l240-240 56 56-183 184 183 184-56 56Z"/></svg>
+                          </button>
+                          <button class="join-item btn bg-cyan-1000 text-white hover:bg-cyan-1050">
+                            <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg>
+                          </button>
+                          <button class="join-item btn bg-cyan-1000 text-white hover:bg-cyan-1050">Pagina 1 de 22</button>
+                          <button class="join-item btn bg-cyan-1000 text-white hover:bg-cyan-1050">
+                            <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg>
+                          </button>
+                          <button class="join-item btn bg-cyan-1000 text-white hover:bg-cyan-1050">
+                            <svg class="fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M383-480 200-664l56-56 240 240-240 240-56-56 183-184Zm264 0L464-664l56-56 240 240-240 240-56-56 183-184Z"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                      <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                      </form>
+                    </dialog>
+                  </div>
+                </div>
                 <div class="mt-5 mb-5 card w-full bg-base-100 shadow-xl">
                   <div class="card-body">
                     <h2 class="card-title">Tablas</h2>
