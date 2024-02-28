@@ -136,9 +136,9 @@
                                     <td style="width:10%;">.: Consecutivo:</td>
                                     <td><input type="text" v-model="intConsecutivo" style="width:60%" disabled readonly></td>
                                     <td style="width:10%;">.: Fecha:</td>
-                                    <td><input style="width:60%;" type="text" name="fechaInicial" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
+                                    <td><input style="width:60%;" type="text" id="fechaInicial" name="fechaInicial" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
                                     <td style="width:10%;">.: Descripción:</td>
-                                    <td><textarea type="text" style="width:60%"></textarea></td>
+                                    <td><textarea type="text" v-model="strDescripcion" style="width:60%"></textarea></td>
                                 </tr>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Información registro</td>
@@ -166,6 +166,8 @@
                                             <option v-for="bodega in arrBodegas" :key="bodega.id_cc" :value="{id:bodega.id_cc, text:bodega.nombre}">{{ bodega.id_cc }} - {{bodega.nombre}}</option>
                                         </select>
                                     </td>
+                                    <td style="width:10%;">.: Saldo:</td>
+                                    <td><input type="text" v-model="objRegistro.saldo" style="width:60%" readonly disabled></td>
                                 </tr>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Detalle artículos</td>
@@ -244,9 +246,13 @@
                                     <td style="text-align:center">{{formatNumero(producto.valor)}}</td>
                                     <td style="text-align:center">{{producto.cantidad}}</td>
                                     <td style="text-align:center">{{ formatNumero(producto.total)}}</td>
-                                    <td style="text-align:center">1</td>
-                                    <td style="text-align:center">1</td>
+                                    <td style="text-align:center">{{producto.credito}}</td>
+                                    <td style="text-align:center">{{producto.debito}}</td>
                                     <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delProducto(producto)"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="10" align="right">Total:</td>
+                                    <td align="center">{{formatNumero(showTotal)}}</td>
                                 </tr>
                             </tbody>
                         </table>

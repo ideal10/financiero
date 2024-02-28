@@ -7,6 +7,7 @@ var app = new Vue({
             isLoading:false,
             isModalArticulos:false,
             isModalRegistro:false,
+            strDescripcion:"",
             strSearch:"",
             strBuscarCodArticulo:"",
             strMedida:"",
@@ -26,8 +27,8 @@ var app = new Vue({
             arrArticulos:[],
             arrProductos:[],
             arrRegistros:[],
-            objArticulo:{"codigo":"","nombre":"","unidad":""},
-            objRegistro:{"consvigencia":"","detalle":"","valor":""},
+            objArticulo:{"codigo":"","nombre":"","unidad":"","codunspsc":""},
+            objRegistro:{"consvigencia":"","detalle":"","valor":"","credito":"","debito":""},
             selectMovimiento:1,
             selectEntrada:"01",
             selectCostos:"",
@@ -88,9 +89,11 @@ var app = new Vue({
                 this.strMedida = this.objArticulo.unidad;
             }else{
                 this.objRegistro = item;
+                this.intTotalValor=0;
+                this.arrProductos = [];
             }
         },
-        addProducto: function(){
+        addProducto: async function(){
             if(this.objRegistro.consvigencia ==""){
                 Swal.fire("Error","Por favor, seleccione un registro presupuestal.","error");
                 return false;
@@ -109,9 +112,10 @@ var app = new Vue({
                 Swal.fire("Error","La cantidad y el valor del artículo son obligatorios.","error");
                 return false;
             }
-            
+
             let objProduct = {
                 "codigo":this.objArticulo.codigo_articulo,
+                "codunspsc":this.objArticulo.codunspsc,
                 "nombre":this.objArticulo.nombre,
                 "unidad":this.objArticulo.unidad,
                 "cantidad":this.intCantidad,
@@ -121,18 +125,21 @@ var app = new Vue({
                 "marca":this.strMarca,
                 "serie":this.strSerie,
                 "bodega":this.selectBodegas,
-                "centro":this.selectCostos
+                "centro":this.selectCostos,
+                "credito":this.objRegistro.credito
             }
 
             let total = 0;
+            let flag = false;
+            
+
             if(this.arrProductos.length > 0){
                 this.arrProductos.forEach(element => {
                     total +=element.total;
                 });
                 total = total+objProduct.total;
-                console.log(total);
-                if(total > this.objRegistro.valor){
-                    Swal.fire("Error","La suma del valor total de los artículos no debe superar el valor presupuestal.","error");
+                if(total > this.objRegistro.saldo){
+                    Swal.fire("Error","El valor total no debe superar el saldo presupuestal.","error");
                     return false;
                 }
                 let index = this.arrProductos.map(el=>el.codigo).indexOf(objProduct.codigo);
@@ -140,29 +147,54 @@ var app = new Vue({
                     Swal.fire("Error","Este artículo ya se agregó, intente con otro.","error");
                     return false;
                 }
-                this.intTotalValor = total;
-                this.arrProductos.push(objProduct);
+                
+                flag = true;
             }else{
-                if(objProduct['total'] > this.objRegistro.valor){
-                    Swal.fire("Error","El valor total no debe superar el valor presupuestal","error");
+                if(objProduct['total'] > this.objRegistro.saldo){
+                    Swal.fire("Error","El valor total no debe superar el saldo presupuestal.","error");
                     return false;
                 }
-                this.arrProductos.push(objProduct);
+                flag = true;
+                total = objProduct.total
             }
-            this.strBuscarCodArticulo = "";
-            this.objArticulo.nombre = "";
-            this.strMedida = "";
-            this.intCantidad = "";
-            this.intValor = "";
-            this.strModelo = "";
-            this.strSerie = "";
-            this.strMarca = "";
+
+            if(flag){
+                this.isLoading = true;
+
+                const formData = new FormData();
+                formData.append("id",objProduct.codigo);
+                formData.append("centro",objProduct.centro.id);
+                formData.append("action","getDebt");
+                const response = await fetch(URL,{method:"POST",body:formData});
+                objProduct['debito'] = await response.json();
+
+                this.arrProductos.push(objProduct);
+                this.strBuscarCodArticulo = "";
+                this.objArticulo.nombre = "";
+                this.strMedida = "";
+                this.intCantidad = "";
+                this.intValor = "";
+                this.strModelo = "";
+                this.strSerie = "";
+                this.strMarca = "";
+                this.intTotalValor = total;
+                this.isLoading = false;
+            }
         },
         delProducto: function(item){
+            let total = 0;
             let index = this.arrProductos.map(el=>el.codigo_articulo).indexOf(item.codigo_articulo);
             this.arrProductos.splice(index,1);
+            this.arrProductos.forEach(element => {
+                total +=element.total;
+            });
+            this.intTotalValor = total;
         },
         save:async function(){
+            if(this.intConsecutivo == "" || this.strDescripcion == "" || document.querySelector("#fechaInicial").value==""){
+                Swal.fire("Error","Todos los campos de la cabecera documento son obligatorios.","error");
+                return false;
+            }
             if(this.objRegistro.consvigencia ==""){
                 Swal.fire("Error","Por favor, seleccione un registro presupuestal.","error");
                 return false;
@@ -171,9 +203,42 @@ var app = new Vue({
                 Swal.fire("Error","Debe agregar al menos un artículo.","error");
                 return false;
             }
+            const formData = new FormData();
+            formData.append("entrada",JSON.stringify({
+                "movimiento":1,
+                "cabecera":{
+                    "consecutivo":this.intConsecutivo,
+                    "fecha":document.querySelector("#fechaInicial").value,
+                    "descripcion":this.strDescripcion,
+                    "registro":{
+                        "idrp":this.objRegistro.consvigencia,
+                        "centro":this.selectCostos.id,
+                        "bodega":this.selectBodegas.id,
+                        "total":this.intTotalValor
+                    }
+                },
+                "detalle":this.arrProductos
+            }));
+            formData.append("action","save");
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if(objData.status){
+                this.arrProductos = [];
+                this.strMedida = "";
+                this.strArticuloNombre ="";
+                Swal.fire("Guardado",objData.msg,"success");
+            }else{
+                Swal.fire("Error",objData.msg,"error");
+            }
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
     },
+    computed:{
+        showTotal: function(){
+            return this.intTotalValor;
+        },
+    }
 })
