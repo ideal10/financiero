@@ -862,7 +862,7 @@
 		}
 		//cuadro 2 
 		{
-			$pdf->SetY(10+$yy);
+			$pdf->SetY(8+$yy);
 			$pdf->Cell(55,0,'','RTL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 9);
 			$pdf->Cell(25,0,'FACTURA No.','L',0,'L',false,0,0,false,'T','C');
@@ -1136,7 +1136,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Agrario Cuenta Corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,225,160, 18, 0.25, $style, 'N');
-			$pdf->SetY(199+$yy);
+			$pdf->SetY(202+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'Factura No','LTR',1,'C',false,0,0,false,'T','C');
