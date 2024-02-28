@@ -230,10 +230,12 @@
                                                 break;
                                     case 'P':	$imgsem='<span style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">PAGO REALIZADO</span>';
                                                 break;
-                                    case 'V':	$imgsem='<span style="padding:4px; border-radius:5px; background:#0000ff;color:#fff;font-weight:bold">ACUERDO DE PAGO</span>';
+                                    case 'V':	$imgsem='<span style="padding:4px; border-radius:5px; background:#FF0000;color:#fff;font-weight:bold">VENCIDO</span>';
                                                 break;
-                                    case 'A':	$imgsem='<span style="padding:4px; border-radius:5px; background:#FF0000;color:#fff;font-weight:bold">REVERSADO</span>'
+                                    case 'A':	$imgsem='<span style="padding:4px; border-radius:5px; background:#0000ff;color:#fff;font-weight:bold">ACUERDO DE PAGO</span>'
                                                 ;break;
+									case 'R': $imgsem='<span style="padding:4px; border-radius:5px; background:#808080;color:#fff;font-weight:bold">REVERSADO</span>';
+												break;
                                     default:	$imgsem="";
                                 }
                                     $iter='saludo1a';
