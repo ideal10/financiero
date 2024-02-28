@@ -6,7 +6,6 @@
 	session_start();
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-    
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."' ORDER BY id_cargo DESC";
 	$res = mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_assoc($res))
@@ -29,7 +28,7 @@
 	{
 		public function Header() 
 		{
-			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',75,41.5,50,15);}
+			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',220, 25, 40,10);}
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";

@@ -29,7 +29,7 @@
         <script>
             function pdf()
 			{
-				document.form2.action = "ccp-pdfReduccion.php";
+				document.form2.action = "ccp-reduccionpdf";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
@@ -84,10 +84,10 @@
 						<tr><?php menu_desplegable("ccpet");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" v-on:click="location.href='ccp-reduccion-vue.php'" class="mgbt" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='ccp-reduccion-vue'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" title="Guardar" v-on:click="" class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href='ccp-buscarReduccion-vue.php'" class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/busca.png" v-on:click="location.href='ccp-buscarReduccion-vue'" class="mgbt" title="Buscar">
+								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
 								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
 							</td>
