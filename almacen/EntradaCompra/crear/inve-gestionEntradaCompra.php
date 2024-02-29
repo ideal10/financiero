@@ -2,7 +2,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-
+    session_start();
     if($_POST){
         $obj = new Articulo();
         if($_POST['action']=="search"){
@@ -27,7 +27,6 @@
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
             $this->strVigencia = vigencia_usuarios($_SESSION['cedulausu']);
-            //$this->strVigencia = "2023";
         }
         public function search(string $search,int $currentPage,string $type){
             $perPage = 200;
@@ -141,80 +140,179 @@
         }
 
         public function save($data){
-            $arrData = json_decode($data,true);
-            //dep($arrData);exit;
-            if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-            }else{
-                $arrCabecera = $arrData['cabecera'];
-                $arrDetalle = $arrData['detalle'];
-                $arrRegistro = $arrCabecera['registro'];
-                if(empty($arrRegistro['idrp']) || empty($arrRegistro['centro']) 
-                || empty($arrRegistro['bodega']) || empty($arrRegistro['total'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de información registro.");
-                }else if(empty($arrCabecera['consecutivo']) || empty($arrCabecera['fecha'])
-                || empty($arrCabecera['descripcion'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de cabecera.");
-                }else if(empty($arrDetalle)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de artículos.");
+            if(!empty($_SESSION)){
+                $arrData = json_decode($data,true);
+                if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    /**********CABECERA***********/
-                    $arrDate = explode("/",$arrCabecera['fecha']);
-                    $strFecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
-                    $strVigencia = $arrDate[2];
-                    $strDescripcion = $arrCabecera['descripcion'];
-                    $intConsecutivo = $arrCabecera['consecutivo'];
-                    $intIdrp = $arrRegistro['idrp'];
-                    $strCentro = $arrRegistro['centro'];
-                    $strBodega = $arrRegistro['bodega'];
-                    $strTipoRegistro = "01";
-                    $intTotalUsado = $arrRegistro['total'];
-                    $intMov = $arrData['movimiento'];
-                    $strUsuario = $_SESSION['cedulausu'];
-
-                    $sql = "INSERT INTO almginventario (fecha,tipomov,tiporeg,codmov,valortotal,usuario,nombre,consec,bodega1,bodega2,vigenciadoc,cc,estado) 
-                    VALUES('$strFecha','$intMov','$strTipoRegistro','$intIdrp','$intTotalUsado','$strUsuario','$strDescripcion','$intConsecutivo','$strBodega','$strBodega','$strVigencia','$strCentro','S')";
-                    
-                    $request = mysqli_query($this->linkbd,$sql);
-                    if($request > 0){
-                        $totalArticulos = count($arrDetalle);
-                        for ($i=0; $i < $totalArticulos ; $i++) { 
-                            $codigo = $intConsecutivo;
-                            $unspsc = $arrDetalle[$i]['codunspsc'];
-                            $codart = $arrDetalle[$i]['codigo'];
-                            $solicitud = $intIdrp;
-                            $cantidad_entrada = $arrDetalle[$i]['cantidad'];
-                            $cantidad_salida = 0;
-                            $valorunit = $arrDetalle[$i]['valor'];
-                            $valortotal = $arrDetalle[$i]['total'];
-                            $unidad = $arrDetalle[$i]['unidad'];
-                            $tipomov = $intMov;
-                            $tiporeg = $strTipoRegistro;
-                            $bodega = $arrDetalle[$i]['bodega']['id'];
-                            $codcuentacre = $arrDetalle[$i]['credito'];
-                            $cc = $arrDetalle[$i]['centro']['id'];
-                            $concepto = $arrDetalle[$i]['debito'];
-                            $marca = $arrDetalle[$i]['marca'];
-                            $modelo = $arrDetalle[$i]['modelo'];
-                            $serie = $arrDetalle[$i]['serie'];
-
-                            $sqlar = "INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,cantidad_salida,
-                            valorunit,valortotal,unidad,tipomov,tiporeg,bodega,codcuentacre,
-                            cc,concepto,marca,modelo,serie)
-                            VALUES ('$codigo','$unspsc','$codart','$solicitud','$cantidad_entrada','$cantidad_salida',
-                            '$valorunit','$valortotal','$unidad','$tipomov','$tiporeg','$bodega','$codcuentacre',
-                            '$cc','$concepto','$marca','$modelo','$serie')";
-                            
-                            $request = mysqli_query($this->linkbd,$sqlar);
-                        }
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente");
+                    $arrCabecera = $arrData['cabecera'];
+                    $arrDetalle = $arrData['detalle'];
+                    $arrRegistro = $arrCabecera['registro'];
+                    if(empty($arrRegistro['idrp']) || empty($arrRegistro['centro']) 
+                    || empty($arrRegistro['bodega']) || empty($arrRegistro['total'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de información registro.");
+                    }else if(empty($arrCabecera['consecutivo']) || empty($arrCabecera['fecha'])
+                    || empty($arrCabecera['descripcion'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de cabecera.");
+                    }else if(empty($arrDetalle)){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de artículos.");
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo.");
+                        /**********CABECERA***********/
+                        $arrDate = explode("/",$arrCabecera['fecha']);
+                        $strFecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                        $strVigencia = $arrDate[2];
+                        $strDescripcion = $arrCabecera['descripcion'];
+                        $intConsecutivo = $arrCabecera['consecutivo'];
+                        $intIdrp = $arrRegistro['idrp'];
+                        $strCentro = $arrRegistro['centro'];
+                        $strBodega = $arrRegistro['bodega'];
+                        $strTipoRegistro = "01";
+                        $intTotalUsado = $arrRegistro['total'];
+                        $intMov = $arrData['movimiento'];
+                        $strUsuario = $_SESSION['cedulausu'];
+                        $intTipoComprobante = 50;
+                        $intEstado = 1;
+                        $strTercero = $this->selectTercero();
+                        $totalArticulos = count($arrDetalle);
+                        
+                        $validarBloqueo = $this->validBloqueo($strFecha,$strTercero);
+                        if($validarBloqueo >= 1){
+                            $request = $this->insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
+                            $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro);
+                            if($request > 0){ 
+                                for ($i=0; $i < $totalArticulos ; $i++) { 
+                                    $codigo = $intConsecutivo;
+                                    $unspsc = $arrDetalle[$i]['codunspsc'];
+                                    $codart = $arrDetalle[$i]['codigo'];
+                                    $solicitud = $intIdrp;
+                                    $cantidad_entrada = $arrDetalle[$i]['cantidad'];
+                                    $cantidad_salida = 0;
+                                    $valorunit = $arrDetalle[$i]['valor'];
+                                    $valortotal = $arrDetalle[$i]['total'];
+                                    $unidad = $arrDetalle[$i]['unidad'];
+                                    $tipomov = $intMov;
+                                    $tiporeg = $strTipoRegistro;
+                                    $bodega = $arrDetalle[$i]['bodega']['id'];
+                                    $codcuentacre = $arrDetalle[$i]['credito'];
+                                    $cc = $arrDetalle[$i]['centro']['id'];
+                                    $concepto = $arrDetalle[$i]['debito'];
+                                    $marca = $arrDetalle[$i]['marca'];
+                                    $modelo = $arrDetalle[$i]['modelo'];
+                                    $serie = $arrDetalle[$i]['serie'];
+        
+                                    $request = $this->insertArticuloAlmacen($codigo,$unspsc,$codart,$solicitud,$cantidad_entrada,$cantidad_salida,
+                                    $valorunit,$valortotal,$unidad,$tipomov,$tiporeg,$bodega,$codcuentacre,
+                                    $cc,$concepto,$marca,$modelo,$serie);
+                                }
+                                $request_comp = $this->insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado);
+                                if($request_comp>0){
+                                    $strIdComprobante = $intTipoComprobante." ".$intConsecutivo;
+                                    $intEstadoDetalle = 1;
+                                    $intNumeroTipo = 1;
+        
+                                    for ($i=0; $i < $totalArticulos ; $i++) { 
+                                        $strDetalle = "Entrad por compra del articulo ".$arrDetalle[$i]['codigo']."-".$arrDetalle[$i]['nombre'];
+                                        $this->insertCompDetalleDeb(
+                                            $strIdComprobante,
+                                            $arrDetalle[$i]['debito'],
+                                            $strTercero,
+                                            $arrDetalle[$i]['centro']['id'],
+                                            $strDetalle,
+                                            $arrDetalle[$i]['valor'],
+                                            0,
+                                            $intEstadoDetalle,
+                                            $strVigencia,
+                                            $intTipoComprobante,
+                                            $intNumeroTipo,
+                                            $arrDetalle[$i]['codigo'],
+                                            $arrDetalle[$i]['cantidad'],
+                                            $arrDetalle[$i]['bodega']['id'],
+                                        );
+                                        $this->insertCompDetalleCred(
+                                            $strIdComprobante,
+                                            $arrDetalle[$i]['credito'],
+                                            $strTercero,
+                                            $arrDetalle[$i]['centro']['id'],
+                                            $strDetalle,
+                                            0,
+                                            $arrDetalle[$i]['valor'],
+                                            $intEstadoDetalle,
+                                            $strVigencia,
+                                            $intTipoComprobante,
+                                            $intNumeroTipo,
+                                            $arrDetalle[$i]['codigo'],
+                                            $arrDetalle[$i]['cantidad'],
+                                            $arrDetalle[$i]['bodega']['id'],
+                                        );
+                                    }
+                                    $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente");
+                                }else{
+                                    $arrResponse = array("status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad.");
+                                }
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo.");
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Fecha bloqueada.");
+                        }
                     }
                 }
+            }else{
+                $arrResponse = false;
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
+        }
+        public function validBloqueo($strFecha,$strUsuario){
+            $sql = "SELECT count(*) as valor FROM dominios dom  WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$strFecha'  AND dom.valor_inicial =  '$strUsuario'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['valor'];
+            return $request;
+        }
+        public function selectTercero(){
+            $sql = "SELECT nit FROM configbasica WHERE estado = 'S'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nit'];
+            return $request;
+        }
+        public function insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
+            $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro){
+            $sql = "INSERT INTO almginventario (fecha,tipomov,tiporeg,codmov,valortotal,usuario,nombre,consec,bodega1,bodega2,vigenciadoc,cc,estado) 
+                    VALUES('$strFecha','$intMov','$strTipoRegistro','$intIdrp','$intTotalUsado','$strUsuario','$strDescripcion','$intConsecutivo','$strBodega','$strBodega','$strVigencia','$strCentro','S')";
+            $request = mysqli_query($this->linkbd,$sql);
+            return $request;
+        }
+        public function insertArticuloAlmacen($codigo,$unspsc,$codart,$solicitud,$cantidad_entrada,$cantidad_salida,
+        $valorunit,$valortotal,$unidad,$tipomov,$tiporeg,$bodega,$codcuentacre,
+        $cc,$concepto,$marca,$modelo,$serie){
+            $sql = "INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,cantidad_salida,
+                    valorunit,valortotal,unidad,tipomov,tiporeg,bodega,codcuentacre,
+                    cc,concepto,marca,modelo,serie)
+                    VALUES ('$codigo','$unspsc','$codart','$solicitud','$cantidad_entrada','$cantidad_salida',
+                    '$valorunit','$valortotal','$unidad','$tipomov','$tiporeg','$bodega','$codcuentacre',
+                    '$cc','$concepto','$marca','$modelo','$serie')";
+            $request = mysqli_query($this->linkbd,$sql);
+            return $request;
+        }
+        public function insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado){
+            $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado) 
+            VALUES($intConsecutivo,$intTipoComprobante,'$strFecha','$strDescripcion',$intTotalUsado,$intTotalUsado,$intTotalUsado,$intEstado)";
+            $request = mysqli_query($this->linkbd,$sql);
+            return $request;
+        }
+        public function insertCompDetalleDeb($idComprobante,$cuenta,$tercero,$centro,$detalle,
+        $valorDeb,$valorCre,$estado,$vigencia,$tipoComp,$numeroTipo,$codigo,$cantidad,$bodega){
+            $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
+            vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion)
+            VALUES('$idComprobante','$cuenta','$tercero','$centro','$detalle',$valorDeb,$valorCre,$estado,'$vigencia',$tipoComp,$numeroTipo,'$codigo',$cantidad,'$bodega')";
+            $request = mysqli_query($this->linkbd,$sql);
+            return $request;
+        }
+        public function insertCompDetalleCred($idComprobante,$cuenta,$tercero,$centro,$detalle,
+        $valorDeb,$valorCre,$estado,$vigencia,$tipoComp,$numeroTipo,$codigo,$cantidad,$bodega){
+            $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
+            vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion)
+            VALUES('$idComprobante','$cuenta','$tercero','$centro','$detalle',$valorDeb,$valorCre,$estado,'$vigencia',$tipoComp,$numeroTipo,'$codigo',$cantidad,'$bodega')";
+            $request = mysqli_query($this->linkbd,$sql);
+            return $request;
         }
     }
 ?>

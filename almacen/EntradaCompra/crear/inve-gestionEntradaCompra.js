@@ -222,13 +222,30 @@ var app = new Vue({
             formData.append("action","save");
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-
-            if(objData.status){
+            if(!objData)window.location.reload();
+            if(objData.status && objData.status_comp){
                 this.arrProductos = [];
                 this.strMedida = "";
                 this.strArticuloNombre ="";
+                this.strDescripcion = "";
+                this.selectCostos = "";
+                this.selectBodegas = "";
+                this.intTotalValor="";
+                this.objArticulo={"codigo":"","nombre":"","unidad":"","codunspsc":""},
+                this.objRegistro={"consvigencia":"","detalle":"","valor":"","credito":"","debito":""}
+                this.getData();
                 Swal.fire("Guardado",objData.msg,"success");
-            }else{
+            }else if(objData.status){
+                this.arrProductos = [];
+                this.strMedida = "";
+                this.strArticuloNombre ="";
+                this.strDescripcion = "";
+                this.selectCostos = "";
+                this.selectBodegas = "";
+                this.intTotalValor="";
+                this.objArticulo={"codigo":"","nombre":"","unidad":"","codunspsc":""},
+                this.objRegistro={"consvigencia":"","detalle":"","valor":"","credito":"","debito":""}
+                this.getData();
                 Swal.fire("Error",objData.msg,"error");
             }
         },
