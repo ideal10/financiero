@@ -79,54 +79,12 @@
                 $request['articulos'] = $articulos;
                 $request['articulos_resultados'] = $totalRows;
                 $request['articulos_paginas'] =$totalPages;
-                $request['centros'] = mysqli_fetch_all(mysqli_query($this->linkbd,
-                "SELECT * FROM centrocosto WHERE estado='S' ORDER BY id_cc"),MYSQLI_ASSOC);
-                $request['bodegas'] = mysqli_fetch_all(mysqli_query($this->linkbd,
-                "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc"),MYSQLI_ASSOC);
-                $request['consecutivo'] = mysqli_query($this->linkbd,
-                "SELECT consec FROM almginventario 
-                WHERE tipomov='1' 
-                AND tiporeg='01' 
-                ORDER BY consec DESC",MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
-    
-                $requestRD = mysqli_fetch_all(mysqli_query(
-                    $this->linkbd,
-                    "SELECT idrp, SUM(valor) as total, vigencia,cuenta_debito as credito, LEFT(productoservicio, 1) as tipo_producto
-                    FROM ccpetdc_detalle 
-                    WHERE vigencia='$this->strVigencia' AND LEFT(productoservicio, 1) <= 4 AND destino_compra='01' GROUP BY idrp"),MYSQLI_ASSOC
-                );
-                $totalResult = count($requestRD);
-                
-                for ($i=0; $i < $totalResult ; $i++) { 
-                    $idRp = $requestRD[$i]['idrp'];
-                    $strVigencia = $requestRD[$i]['vigencia'];
-                    $totalRp = 0;
-                    $requestInve = mysqli_fetch_all(mysqli_query($this->linkbd,
-                    "SELECT consec, tiporeg FROM almginventario 
-                    WHERE codmov = '".$idRp."' AND fecha LIKE '%".$strVigencia."%' AND tipomov = '1'")
-                    ,MYSQLI_ASSOC);
-                    $totalInve = count($requestInve);
-                    for ($j=0; $j < $totalInve ; $j++) { 
-                        $intConsecutivo = $requestInve[$j]['consec'];
-                        $intTipoRegistro = $requestInve[$j]['tiporeg'];
-                        $totalRp+= mysqli_query($this->linkbd,
-                            "SELECT SUM(valortotal) as total 
-                            FROM almginventario_det 
-                            WHERE codigo = '$intConsecutivo' AND tipomov = '1' AND tiporeg = '$intTipoRegistro' GROUP BY codigo, tiporeg"
-                        )->fetch_assoc()['total'];
-                    }
-                    if($totalRp < $requestRD[$i]['total']){
-                        $request['registros'][$i] = mysqli_query($this->linkbd,
-                        "SELECT DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,detalle,valor,consvigencia 
-                        FROM ccpetrp 
-                        WHERE consvigencia='$idRp' and vigencia='$this->strVigencia'")->fetch_assoc();
-                        $request['registros'][$i]['credito'] = $requestRD[$i]['credito'];
-                        $request['registros'][$i]['saldo'] =$request['registros'][$i]['valor'] - mysqli_query(
-                            $this->linkbd,
-                            "SELECT sum(valortotal) as total FROM `almginventario` WHERE codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01'"
-                        )->fetch_assoc()['total'];
-                    }
-                }
+                $request['centros'] = $this->selectCentros();
+                $request['bodegas'] = $this->selectBodegas();
+                $request['consecutivo'] = $this->selectConsecutivo();
+                $request['rev_consecutivo'] = $this->selectRevConsecutivo();
+                $request['documentos_entradas'] = $this->selectDocumentos();
+                $request['registros'] = $this->selectRegistros();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -276,9 +234,82 @@
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['valor'];
             return $request;
         }
+        public function selectRegistros(){
+            $arrRegistros = [];
+            $requestRD = mysqli_fetch_all(mysqli_query(
+                $this->linkbd,
+                "SELECT idrp, SUM(valor) as total, vigencia,cuenta_debito as credito, LEFT(productoservicio, 1) as tipo_producto
+                FROM ccpetdc_detalle 
+                WHERE vigencia='$this->strVigencia' AND LEFT(productoservicio, 1) <= 4 AND destino_compra='01' GROUP BY idrp"),MYSQLI_ASSOC
+            );
+            $totalResult = count($requestRD);
+            
+            for ($i=0; $i < $totalResult ; $i++) { 
+                $idRp = $requestRD[$i]['idrp'];
+                $strVigencia = $requestRD[$i]['vigencia'];
+                $totalRp = 0;
+                $requestInve = mysqli_fetch_all(mysqli_query($this->linkbd,
+                "SELECT consec, tiporeg FROM almginventario 
+                WHERE codmov = '".$idRp."' AND fecha LIKE '%".$strVigencia."%' AND tipomov = '1'")
+                ,MYSQLI_ASSOC);
+                $totalInve = count($requestInve);
+                for ($j=0; $j < $totalInve ; $j++) { 
+                    $intConsecutivo = $requestInve[$j]['consec'];
+                    $intTipoRegistro = $requestInve[$j]['tiporeg'];
+                    $totalRp+= mysqli_query($this->linkbd,
+                        "SELECT SUM(valortotal) as total 
+                        FROM almginventario_det 
+                        WHERE codigo = '$intConsecutivo' AND tipomov = '1' AND tiporeg = '$intTipoRegistro' GROUP BY codigo, tiporeg"
+                    )->fetch_assoc()['total'];
+                }
+                if($totalRp < $requestRD[$i]['total']){
+                    $registro = mysqli_query($this->linkbd,
+                    "SELECT DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,detalle,valor,consvigencia 
+                    FROM ccpetrp 
+                    WHERE consvigencia='$idRp' and vigencia='$this->strVigencia'")->fetch_assoc();
+                    $registro['credito'] = $requestRD[$i]['credito'];
+                    $registro['saldo'] =$registro['valor'] - mysqli_query(
+                        $this->linkbd,
+                        "SELECT sum(valortotal) as total FROM `almginventario` WHERE codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01'"
+                    )->fetch_assoc()['total'];
+                    array_push($arrRegistros,$registro);
+                }
+            }
+            return $arrRegistros;
+        }
+        public function selectDocumentos(){
+            $sql = "SELECT * FROM `almginventario` WHERE tipomov = 1 AND tiporeg ='01'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            return $request;
+        }
+        public function selectBodegas(){
+            $sql = "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql ),MYSQLI_ASSOC);
+            return $request;
+        }
+        public function selectCentros(){
+            $sql = "SELECT * FROM centrocosto WHERE estado='S' ORDER BY id_cc";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
         public function selectTercero(){
             $sql = "SELECT nit FROM configbasica WHERE estado = 'S'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nit'];
+            return $request;
+        }
+        public function selectRevConsecutivo(){
+            $sql = "SELECT consec FROM almginventario WHERE tipomov='3' AND tiporeg='01' 
+            ORDER BY consec DESC";
+            $request = mysqli_query($this->linkbd,$sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
+            return $request;
+        }
+        public function selectConsecutivo(){
+            $sql = "SELECT consec FROM almginventario 
+            WHERE tipomov='1' 
+            AND tiporeg='01' 
+            ORDER BY consec DESC";
+            $request = mysqli_query($this->linkbd,
+                $sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
             return $request;
         }
         public function insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,

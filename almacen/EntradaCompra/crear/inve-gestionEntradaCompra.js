@@ -7,6 +7,7 @@ var app = new Vue({
             isLoading:false,
             isModalArticulos:false,
             isModalRegistro:false,
+            isModalDocumento:false,
             strDescripcion:"",
             strSearch:"",
             strBuscarCodArticulo:"",
@@ -32,7 +33,10 @@ var app = new Vue({
             selectMovimiento:1,
             selectEntrada:"01",
             selectCostos:"",
-            selectBodegas:""
+            selectBodegas:"",
+            intRevConsecutivo:0,
+            intRevDocumento:"",
+            strRevDescripcion:""
         }
     },
     mounted() {
@@ -51,6 +55,9 @@ var app = new Vue({
             this.intTotalPages = objData.articulos_paginas;
             this.intConsecutivo = objData.consecutivo;
             this.arrRegistros = objData.registros;
+
+            //Datos reversar
+            this.intRevConsecutivo = objData.rev_consecutivo;
         },
         search: async function(page=1,option=""){
             let search =""

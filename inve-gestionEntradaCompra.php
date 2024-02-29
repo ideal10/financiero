@@ -120,22 +120,22 @@
 					</table>
 				</nav>
 				<article>
-                    <div>
+                    <table class="inicio">
+                        <tbody>
+                            <tr>
+                                <td style="width:10%;">.: Tipo de movimiento:</td>
+                                <td>
+                                    <select style="width:17%" v-model="selectMovimiento" >
+                                        <option disabled selected>Seleccione</option>
+                                        <option value="1">1 - Entrada</option>
+                                        <option value="3">2 - Reversión de Entrada</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div v-show="selectMovimiento == 1">
                         <table class="inicio">
-                            <tbody>
-                                <tr>
-                                    <td style="width:10%;">.: Tipo de movimiento:</td>
-                                    <td>
-                                        <select style="width:17%" v-model="selectMovimiento" >
-                                            <option disabled selected>Seleccione</option>
-                                            <option value="1">1 - Entrada</option>
-                                            <option value="3">2 - Reversión de Entrada</option>
-                                        </select>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <table v-show="selectMovimiento == 1" class="inicio">
                             <tbody>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Cabecera Documento</td>
@@ -210,59 +210,85 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <div   class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                            <table class='inicio' align='center'>
+                                <tbody>
+                                    <tr>
+                                        <td colspan='13' class='titulos'>.: Detalles:</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class='inicio'>        
+                                <thead>
+                                    <tr>
+                                        <th class="titulosnew00" style="width: 7.69%;">Código</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Nombre</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Bodega</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Centro</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Unidad</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Modelo</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Marca</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Serie</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Cantidad</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor total</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Crédito</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Débito</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;"></th> 
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-if="arrProductos < 1">
+                                        <td colspan="13" align="center">No hay articulos, por favor agrega al menos uno</td>
+                                    </tr>
+                                    <tr v-else  style="height:50px;" v-for="(producto,index) in arrProductos" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                        <td style="text-align:center">{{ producto.codigo }}</td>
+                                        <td style="text-align:center">{{ producto.nombre }}</td>
+                                        <td style="text-align:center">{{ producto.bodega.id}} - {{producto.bodega.text}}</td>
+                                        <td style="text-align:center">{{ producto.centro.id}} - {{producto.centro.text}}</td>
+                                        <td style="text-align:center">{{ producto.unidad}}</td>
+                                        <td style="text-align:center">{{ producto.modelo}}</td>
+                                        <td style="text-align:center">{{ producto.marca}}</td>
+                                        <td style="text-align:center">{{ producto.serie}}</td>
+                                        <td style="text-align:center">{{formatNumero(producto.valor)}}</td>
+                                        <td style="text-align:center">{{producto.cantidad}}</td>
+                                        <td style="text-align:center">{{ formatNumero(producto.total)}}</td>
+                                        <td style="text-align:center">{{producto.credito}}</td>
+                                        <td style="text-align:center">{{producto.debito}}</td>
+                                        <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delProducto(producto)"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="10" align="right">Total:</td>
+                                        <td align="center">{{formatNumero(total)}}</td>
+                                        <td align="right">Saldo:</td>
+                                        <td align="center">{{formatNumero(saldo)}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div  v-show="selectMovimiento == 1" class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
-                        <table class='inicio' align='center'>
+                    <div v-show="selectMovimiento == 3">
+                        <table class="inicio">
                             <tbody>
                                 <tr>
-                                    <td colspan='13' class='titulos'>.: Detalles:</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <table class='inicio'>        
-                            <thead>
-                                <tr>
-                                    <th class="titulosnew00" style="width: 7.69%;">Código</th>
-                                    <th class="titulosnew00" style="width: 7.69%;">Nombre</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Bodega</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Centro</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Unidad</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Modelo</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Marca</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Serie</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Valor</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Cantidad</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Valor total</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Crédito</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;">Débito</th> 
-                                    <th class="titulosnew00" style="width: 7.69%;"></th> 
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-if="arrProductos < 1">
-                                    <td colspan="13" align="center">No hay articulos, por favor agrega al menos uno</td>
-                                </tr>
-                                <tr v-else  style="height:50px;" v-for="(producto,index) in arrProductos" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                    <td style="text-align:center">{{ producto.codigo }}</td>
-                                    <td style="text-align:center">{{ producto.nombre }}</td>
-                                    <td style="text-align:center">{{ producto.bodega.id}} - {{producto.bodega.text}}</td>
-                                    <td style="text-align:center">{{ producto.centro.id}} - {{producto.centro.text}}</td>
-                                    <td style="text-align:center">{{ producto.unidad}}</td>
-                                    <td style="text-align:center">{{ producto.modelo}}</td>
-                                    <td style="text-align:center">{{ producto.marca}}</td>
-                                    <td style="text-align:center">{{ producto.serie}}</td>
-                                    <td style="text-align:center">{{formatNumero(producto.valor)}}</td>
-                                    <td style="text-align:center">{{producto.cantidad}}</td>
-                                    <td style="text-align:center">{{ formatNumero(producto.total)}}</td>
-                                    <td style="text-align:center">{{producto.credito}}</td>
-                                    <td style="text-align:center">{{producto.debito}}</td>
-                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delProducto(producto)"></td>
+                                    <td class="titulos" colspan="9">.: Cabecera Documento</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="10" align="right">Total:</td>
-                                    <td align="center">{{formatNumero(total)}}</td>
-                                    <td align="right">Saldo:</td>
-                                    <td align="center">{{formatNumero(saldo)}}</td>
+                                    <td style="width:10%;">.: Consecutivo:</td>
+                                    <td><input type="text" v-model="intRevConsecutivo" style="width:60%" disabled readonly></td>
+                                    <td style="width:10%;">.: Fecha:</td>
+                                    <td><input style="width:60%;" type="text" name="fechaR" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaR" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaR');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
+                                    <td style="width:10%;">.: Descripción:</td>
+                                    <td><textarea type="text" v-model="strRevDescripcion" style="width:60%"></textarea></td>
+                                </tr>
+                                <tr>
+                                    <td class="titulos" colspan="9">.: Información compra</td>
+                                </tr>
+                                <tr>
+                                    <td style="width:10%;">.: Nro Documento:</td>
+                                    <td><input type="text" v-model="intRevDocumento" style="width:60%" disabled readonly></td>
+                                    <td style="width:10%;">.: Descripción:</td>
+                                    <td><textarea type="text" v-model="strRevDescripcion" style="width:100%"></textarea></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -317,6 +343,7 @@
                         </div>
                     </transition>
                 </div> 
+
                 <div v-show="isModalRegistro">
                     <transition name="modal">
                         <div class="modal-mask">
