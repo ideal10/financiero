@@ -28,7 +28,7 @@ var app = new Vue({
             arrProductos:[],
             arrRegistros:[],
             objArticulo:{"codigo":"","nombre":"","unidad":"","codunspsc":""},
-            objRegistro:{"consvigencia":"","detalle":"","valor":"","credito":"","debito":""},
+            objRegistro:{"consvigencia":"","detalle":"","valor":"","saldo":0,"credito":"","debito":""},
             selectMovimiento:1,
             selectEntrada:"01",
             selectCostos:"",
@@ -112,15 +112,21 @@ var app = new Vue({
                 Swal.fire("Error","La cantidad y el valor del artículo son obligatorios.","error");
                 return false;
             }
-
+            if(this.intCantidad < 1 || this.intValor < 1){
+                Swal.fire("Error","La cantidad o el valor del artículo es incorrecto.","error");
+                return false;
+            }
+            let cantidadArt = Math.round(this.intCantidad);
+            let valorArt = Math.round(this.intValor);
+            let totalArt = cantidadArt * valorArt;
             let objProduct = {
                 "codigo":this.objArticulo.codigo_articulo,
                 "codunspsc":this.objArticulo.codunspsc,
                 "nombre":this.objArticulo.nombre,
                 "unidad":this.objArticulo.unidad,
-                "cantidad":this.intCantidad,
-                "valor":this.intValor,
-                "total":this.intValor*this.intCantidad,
+                "cantidad":cantidadArt,
+                "valor":valorArt,
+                "total":totalArt,
                 "modelo":this.strModelo,
                 "marca":this.strMarca,
                 "serie":this.strSerie,
@@ -183,7 +189,8 @@ var app = new Vue({
         },
         delProducto: function(item){
             let total = 0;
-            let index = this.arrProductos.map(el=>el.codigo_articulo).indexOf(item.codigo_articulo);
+            
+            let index = this.arrProductos.map(el=>el.codigo).indexOf(item.codigo);
             this.arrProductos.splice(index,1);
             this.arrProductos.forEach(element => {
                 total +=element.total;
@@ -232,10 +239,10 @@ var app = new Vue({
                 this.selectBodegas = "";
                 this.intTotalValor="";
                 this.objArticulo={"codigo":"","nombre":"","unidad":"","codunspsc":""},
-                this.objRegistro={"consvigencia":"","detalle":"","valor":"","credito":"","debito":""}
+                this.objRegistro={"consvigencia":"","detalle":"","valor":"","saldo":0,"credito":"","debito":""}
                 this.getData();
                 Swal.fire("Guardado",objData.msg,"success");
-            }else if(objData.status){
+            }else if(!objData.status_comp){
                 this.arrProductos = [];
                 this.strMedida = "";
                 this.strArticuloNombre ="";
@@ -244,8 +251,10 @@ var app = new Vue({
                 this.selectBodegas = "";
                 this.intTotalValor="";
                 this.objArticulo={"codigo":"","nombre":"","unidad":"","codunspsc":""},
-                this.objRegistro={"consvigencia":"","detalle":"","valor":"","credito":"","debito":""}
+                this.objRegistro={"consvigencia":"","detalle":"","valor":"","saldo":0,"credito":"","debito":""}
                 this.getData();
+                Swal.fire("Error",objData.msg,"error");
+            }else if(!objData.status){
                 Swal.fire("Error",objData.msg,"error");
             }
         },
@@ -254,8 +263,11 @@ var app = new Vue({
         },
     },
     computed:{
-        showTotal: function(){
+        total: function(){
             return this.intTotalValor;
         },
+        saldo:function(){
+            return this.objRegistro.saldo-this.intTotalValor;
+        }
     }
 })

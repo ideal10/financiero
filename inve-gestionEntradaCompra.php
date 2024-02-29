@@ -126,13 +126,17 @@
                                 <tr>
                                     <td style="width:10%;">.: Tipo de movimiento:</td>
                                     <td>
-                                        <select style="width:60%" v-model="selectMovimiento" >
+                                        <select style="width:17%" v-model="selectMovimiento" >
                                             <option disabled selected>Seleccione</option>
                                             <option value="1">1 - Entrada</option>
                                             <option value="3">2 - Reversión de Entrada</option>
                                         </select>
                                     </td>
                                 </tr>
+                            </tbody>
+                        </table>
+                        <table v-show="selectMovimiento == 1" class="inicio">
+                            <tbody>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Cabecera Documento</td>
                                 </tr>
@@ -171,7 +175,7 @@
                                         </select>
                                     </td>
                                     <td style="width:10%;">.: Saldo:</td>
-                                    <td><input type="text" v-model="objRegistro.saldo" style="width:60%" readonly disabled></td>
+                                    <td><input type="text" v-model="saldo" style="width:60%" readonly disabled></td>
                                 </tr>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Detalle artículos</td>
@@ -207,7 +211,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                    <div  v-show="selectMovimiento == 1" class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
                         <table class='inicio' align='center'>
                             <tbody>
                                 <tr>
@@ -256,7 +260,9 @@
                                 </tr>
                                 <tr>
                                     <td colspan="10" align="right">Total:</td>
-                                    <td align="center">{{formatNumero(showTotal)}}</td>
+                                    <td align="center">{{formatNumero(total)}}</td>
+                                    <td align="right">Saldo:</td>
+                                    <td align="center">{{formatNumero(saldo)}}</td>
                                 </tr>
                             </tbody>
                         </table>
