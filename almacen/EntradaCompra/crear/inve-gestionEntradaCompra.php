@@ -108,6 +108,7 @@
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
+                //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
@@ -151,21 +152,21 @@
                                     $unspsc = $arrDetalle[$i]['codunspsc'];
                                     $codart = $arrDetalle[$i]['codigo'];
                                     $solicitud = $intIdrp;
-                                    $cantidad_entrada = $arrDetalle[$i]['cantidad'];
-                                    $cantidad_salida = 0;
+                                    $cantidad_entrada = $intMov == 1 ? $arrDetalle[$i]['cantidad'] : 0;
+                                    $cantidad_salida = $intMov == 3 ? $arrDetalle[$i]['cantidad'] : 0;
                                     $valorunit = $arrDetalle[$i]['valor'];
                                     $valortotal = $arrDetalle[$i]['total'];
                                     $unidad = $arrDetalle[$i]['unidad'];
                                     $tipomov = $intMov;
                                     $tiporeg = $strTipoRegistro;
-                                    $bodega = $arrDetalle[$i]['bodega']['id'];
-                                    $codcuentacre = $arrDetalle[$i]['credito'];
-                                    $cc = $arrDetalle[$i]['centro']['id'];
-                                    $concepto = $arrDetalle[$i]['debito'];
+                                    $bodega = $arrDetalle[$i]['bodega'];
+                                    $codcuentacre = $intMov == 1 ? $arrDetalle[$i]['credito'] : $arrDetalle[$i]['debito'];
+                                    $cc = $arrDetalle[$i]['centro'];
+                                    $concepto = $intMov == 1 ? $arrDetalle[$i]['debito'] : $arrDetalle[$i]['credito'];
                                     $marca = $arrDetalle[$i]['marca'];
                                     $modelo = $arrDetalle[$i]['modelo'];
                                     $serie = $arrDetalle[$i]['serie'];
-        
+                                    
                                     $request = $this->insertArticuloAlmacen($codigo,$unspsc,$codart,$solicitud,$cantidad_entrada,$cantidad_salida,
                                     $valorunit,$valortotal,$unidad,$tipomov,$tiporeg,$bodega,$codcuentacre,
                                     $cc,$concepto,$marca,$modelo,$serie);
@@ -177,15 +178,15 @@
                                     $intNumeroTipo = 1;
         
                                     for ($i=0; $i < $totalArticulos ; $i++) { 
-                                        $strDetalle = "Entrad por compra del articulo ".$arrDetalle[$i]['codigo']."-".$arrDetalle[$i]['nombre'];
+                                        $strDetalle = "Entrada por compra del articulo ".$arrDetalle[$i]['codigo']."-".$arrDetalle[$i]['nombre'];
                                         $this->insertCompDetalleDeb(
                                             $strIdComprobante,
                                             $arrDetalle[$i]['debito'],
                                             $strTercero,
                                             $arrDetalle[$i]['centro']['id'],
                                             $strDetalle,
-                                            $arrDetalle[$i]['valor'],
-                                            0,
+                                            $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
+                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
                                             $intEstadoDetalle,
                                             $strVigencia,
                                             $intTipoComprobante,
@@ -200,8 +201,8 @@
                                             $strTercero,
                                             $arrDetalle[$i]['centro']['id'],
                                             $strDetalle,
-                                            0,
-                                            $arrDetalle[$i]['valor'],
+                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
+                                            $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
                                             $intEstadoDetalle,
                                             $strVigencia,
                                             $intTipoComprobante,
@@ -278,8 +279,33 @@
             return $arrRegistros;
         }
         public function selectDocumentos(){
-            $sql = "SELECT * FROM `almginventario` WHERE tipomov = 1 AND tiporeg ='01'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='01' ORDER BY consec DESC";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            if(count($request)){
+                $totalDocs = count($request);
+                for ($i=0; $i < $totalDocs ; $i++) { 
+                    $idCodigo = $request[$i]['consec'];
+                    $idSolicitud = $request[$i]['codmov'];
+                    $sqlAr = "SELECT *,unspsc as codunspsc,
+                    codart as codigo,valorunit as valor,
+                    valortotal as total, codcuentacre as credito,
+                    cc as centro, concepto as debito, cantidad_entrada as cantidad
+                    FROM almginventario_det WHERE tipomov = 1 AND tiporeg='01' AND codigo = $idCodigo ORDER BY id_det DESC";
+                    $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
+                    $arrArticulos = [];
+                    $totalArt = count($articulos);
+                    for ($j=0; $j < $totalArt ; $j++) { 
+                        $idBodega = $articulos[$j]['bodega'];
+                        $idCentro = $articulos[$j]['centro'];
+                        $idArticulo = $articulos[$j]['codart'];
+                        $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['isSelected'] = true;
+                    }
+                    $request[$i]['articulos'] = $articulos;
+                }
+            }
             return $request;
         }
         public function selectBodegas(){

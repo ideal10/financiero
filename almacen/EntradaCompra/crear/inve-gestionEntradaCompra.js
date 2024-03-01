@@ -8,6 +8,7 @@ var app = new Vue({
             isModalArticulos:false,
             isModalRegistro:false,
             isModalDocumento:false,
+            isSelectAll:true,
             strDescripcion:"",
             strSearch:"",
             strBuscarCodArticulo:"",
@@ -22,14 +23,18 @@ var app = new Vue({
             intTotalPages:1,
             intConsecutivo:0,
             intTotalValor:0,
+            intTotalReversion:0,
             arrArticulos:[],
             arrCentros:[],
             arrBodegas:[],
             arrArticulos:[],
             arrProductos:[],
             arrRegistros:[],
+            arrDocumentos:[],
+            arrRevProductos:[],
             objArticulo:{"codigo":"","nombre":"","unidad":"","codunspsc":""},
             objRegistro:{"consvigencia":"","detalle":"","valor":"","saldo":0,"credito":"","debito":""},
+            objDocumento:{"consec":"","nombre":"","valortotal":0},
             selectMovimiento:1,
             selectEntrada:"01",
             selectCostos:"",
@@ -55,9 +60,11 @@ var app = new Vue({
             this.intTotalPages = objData.articulos_paginas;
             this.intConsecutivo = objData.consecutivo;
             this.arrRegistros = objData.registros;
-
+            
             //Datos reversar
             this.intRevConsecutivo = objData.rev_consecutivo;
+            this.arrDocumentos = objData.documentos_entradas;
+            console.log(objData);
         },
         search: async function(page=1,option=""){
             let search =""
@@ -94,11 +101,40 @@ var app = new Vue({
                 this.strBuscarCodArticulo = this.objArticulo.codigo_articulo;
                 this.strArticuloNombre = this.objArticulo.nombre;
                 this.strMedida = this.objArticulo.unidad;
+            }else if(type=="documento"){
+                this.objDocumento = item;
+                this.arrRevProductos = this.objDocumento.articulos;
+                this.intTotalReversion = this.objDocumento.valortotal;
+                this.isSelectAll = true;
             }else{
                 this.objRegistro = item;
                 this.intTotalValor=0;
                 this.arrProductos = [];
             }
+        },
+        selectAll: function(){
+            let articulos = this.arrRevProductos;
+            articulos.forEach(element => {
+                element.isSelected = !this.isSelectAll ? true : false;
+            });
+            this.intTotalReversion = this.objDocumento.valortotal;
+            this.arrRevProductos = articulos;
+        },
+        updateCheckAll:function(item){
+            let articulos = this.arrRevProductos;
+            let total = 0;
+            articulos.forEach(element => {
+                if(item.codart == element.codart){
+                    element.isSelected = !item.isSelected;
+                    this.isSelectAll = false;
+                }
+                if(element.isSelected){
+                    total+= parseInt(element.valortotal);
+                }
+            });
+            this.intTotalReversion = total;
+            this.isSelectAll = articulos.every(el => el.isSelected === true);
+            this.arrRevProductos = articulos;
         },
         addProducto: async function(){
             if(this.objRegistro.consvigencia ==""){
@@ -137,8 +173,10 @@ var app = new Vue({
                 "modelo":this.strModelo,
                 "marca":this.strMarca,
                 "serie":this.strSerie,
-                "bodega":this.selectBodegas,
-                "centro":this.selectCostos,
+                "obj_bodega":this.selectBodegas,
+                "obj_centro":this.selectCostos,
+                "bodega":this.selectBodegas.id,
+                "centro":this.selectCostos.id,
                 "credito":this.objRegistro.credito
             }
 
@@ -205,34 +243,69 @@ var app = new Vue({
             this.intTotalValor = total;
         },
         save:async function(){
-            if(this.intConsecutivo == "" || this.strDescripcion == "" || document.querySelector("#fechaInicial").value==""){
-                Swal.fire("Error","Todos los campos de la cabecera documento son obligatorios.","error");
-                return false;
-            }
-            if(this.objRegistro.consvigencia ==""){
-                Swal.fire("Error","Por favor, seleccione un registro presupuestal.","error");
-                return false;
-            }
-            if(this.arrProductos.length <= 0){
-                Swal.fire("Error","Debe agregar al menos un artículo.","error");
-                return false;
-            }
             const formData = new FormData();
-            formData.append("entrada",JSON.stringify({
-                "movimiento":1,
-                "cabecera":{
-                    "consecutivo":this.intConsecutivo,
-                    "fecha":document.querySelector("#fechaInicial").value,
-                    "descripcion":this.strDescripcion,
-                    "registro":{
-                        "idrp":this.objRegistro.consvigencia,
-                        "centro":this.selectCostos.id,
-                        "bodega":this.selectBodegas.id,
-                        "total":this.intTotalValor
-                    }
-                },
-                "detalle":this.arrProductos
-            }));
+            let obj;
+            if(this.selectMovimiento == 1){
+                if(this.intConsecutivo == "" || this.strDescripcion == "" || document.querySelector("#fechaInicial").value==""){
+                    Swal.fire("Error","Todos los campos de la cabecera documento son obligatorios.","error");
+                    return false;
+                }
+                if(this.objRegistro.consvigencia ==""){
+                    Swal.fire("Error","Por favor, seleccione un registro presupuestal.","error");
+                    return false;
+                }
+                if(this.arrProductos.length <= 0){
+                    Swal.fire("Error","Debe agregar al menos un artículo.","error");
+                    return false;
+                }
+                obj = {
+                    "movimiento":1,
+                    "cabecera":{
+                        "consecutivo":this.intConsecutivo,
+                        "fecha":document.querySelector("#fechaInicial").value,
+                        "descripcion":this.strDescripcion,
+                        "registro":{
+                            "idrp":this.objRegistro.consvigencia,
+                            "centro":this.selectCostos.id,
+                            "bodega":this.selectBodegas.id,
+                            "total":this.intTotalValor
+                        }
+                    },
+                    "detalle":this.arrProductos
+                }
+            }else{
+                let arrRevArt = this.arrRevProductos.filter(el=>el.isSelected ===true)
+                let totalRev = arrRevArt.length
+
+                if(this.strRevDescripcion == ""){
+                    Swal.fire("Error","Por favor, escribe el motivo o razón de reversión","error");
+                    return false;
+                }
+                if(this.objDocumento.consec == ""){
+                    Swal.fire("Error","Por favor, elige el documento a reversar","error");
+                    return false;
+                }
+                if( totalRev <= 0){
+                    Swal.fire("Error","Por favor, debe seleccionar al menos un articulo.","error");
+                    return false;
+                }
+                obj = {
+                    "movimiento":3,
+                    "cabecera":{
+                        "consecutivo":this.intRevConsecutivo,
+                        "fecha":document.querySelector("#fechaR").value,
+                        "descripcion":this.strRevDescripcion,
+                        "registro":{
+                            "idrp":this.objDocumento.codmov,
+                            "centro":this.objDocumento.cc,
+                            "bodega":this.objDocumento.bodega1,
+                            "total":this.intTotalReversion
+                        }
+                    },
+                    "detalle":arrRevArt
+                }
+            }
+            formData.append("entrada",JSON.stringify(obj));
             formData.append("action","save");
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -275,6 +348,12 @@ var app = new Vue({
         },
         saldo:function(){
             return this.objRegistro.saldo-this.intTotalValor;
+        },
+        articulos:function(){
+            return this.arrRevProductos;
+        },
+        totalReversion:function(){
+            return this.intTotalReversion;
         }
     }
 })

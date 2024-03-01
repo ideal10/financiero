@@ -244,8 +244,8 @@
                                     <tr v-else  style="height:50px;" v-for="(producto,index) in arrProductos" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                         <td style="text-align:center">{{ producto.codigo }}</td>
                                         <td style="text-align:center">{{ producto.nombre }}</td>
-                                        <td style="text-align:center">{{ producto.bodega.id}} - {{producto.bodega.text}}</td>
-                                        <td style="text-align:center">{{ producto.centro.id}} - {{producto.centro.text}}</td>
+                                        <td style="text-align:center">{{ producto.obj_bodega.id}} - {{producto.obj_bodega.text}}</td>
+                                        <td style="text-align:center">{{ producto.obj_centro.id}} - {{producto.obj_centro.text}}</td>
                                         <td style="text-align:center">{{ producto.unidad}}</td>
                                         <td style="text-align:center">{{ producto.modelo}}</td>
                                         <td style="text-align:center">{{ producto.marca}}</td>
@@ -278,20 +278,72 @@
                                     <td><input type="text" v-model="intRevConsecutivo" style="width:60%" disabled readonly></td>
                                     <td style="width:10%;">.: Fecha:</td>
                                     <td><input style="width:60%;" type="text" name="fechaR" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaR" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaR');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
-                                    <td style="width:10%;">.: Descripción:</td>
-                                    <td><textarea type="text" v-model="strRevDescripcion" style="width:60%"></textarea></td>
+                                    <td style="width:10%;">.: Motivo de reversión:</td>
+                                    <td><textarea type="text" v-model="strRevDescripcion" style="width:100%"></textarea></td>
                                 </tr>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Información compra</td>
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Nro Documento:</td>
-                                    <td><input type="text" v-model="intRevDocumento" style="width:60%" disabled readonly></td>
-                                    <td style="width:10%;">.: Descripción:</td>
-                                    <td><textarea type="text" v-model="strRevDescripcion" style="width:100%"></textarea></td>
+                                    <td><input type="text" v-model="objDocumento.consec" style="width:60%" class="colordobleclik" @dblclick="isModalDocumento = true;" readonly></td>
+                                    <td colspan="7"><textarea type="text" readonly disabled v-model="objDocumento.nombre" style="width:100%"></textarea></td>
                                 </tr>
                             </tbody>
                         </table>
+                        <div   class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                            <table class='inicio' align='center'>
+                                <tbody>
+                                    <tr>
+                                        <td colspan='13' class='titulos'>.: Detalles:</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table v-show="this.objDocumento.consec > 0" class='inicio'>        
+                                <thead>
+                                    <tr>
+                                        <th class="titulosnew00" style="width: 4%;"><input type="checkbox" v-model="isSelectAll" @click="selectAll"></th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Código</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Nombre</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Bodega</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Centro</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Unidad</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Modelo</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Marca</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Serie</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Cantidad</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor total</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Crédito</th> 
+                                        <th class="titulosnew00" style="width: 11.69%;">Débito</th> 
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="height:50px;" v-for="(producto,index) in arrRevProductos" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                        <td align="center"><input type="checkbox" :checked="producto.isSelected" @change="updateCheckAll(producto)"></td>
+                                        <td style="text-align:center">{{ producto.codigo }}</td>
+                                        <td style="text-align:center">{{ producto.nombre }}</td>
+                                        <td style="text-align:center">{{ producto.bodega}} - {{producto.bodega_nombre}}</td>
+                                        <td style="text-align:center">{{ producto.centro}} - {{producto.cc_nombre}}</td>
+                                        <td style="text-align:center">{{ producto.unidad}}</td>
+                                        <td style="text-align:center">{{ producto.modelo}}</td>
+                                        <td style="text-align:center">{{ producto.marca}}</td>
+                                        <td style="text-align:center">{{ producto.serie}}</td>
+                                        <td style="text-align:center">{{formatNumero(producto.valor)}}</td>
+                                        <td style="text-align:center">{{producto.cantidad}}</td>
+                                        <td style="text-align:center">{{ formatNumero(producto.total)}}</td>
+                                        <td style="text-align:center">{{producto.credito}}</td>
+                                        <td style="text-align:center">{{producto.debito}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="11" align="right">Total:</td>
+                                        <td align="center">{{formatNumero(objDocumento.valortotal)}}</td>
+                                        <td align="right">Reversión:</td>
+                                        <td align="center">{{formatNumero(intTotalReversion)}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 				</article>
                 <!--MODALES-->
@@ -370,6 +422,38 @@
                                                 <td align="center" style="width:10%">{{data.fecha}}</td>
                                                 <td style="width:60%">{{data.detalle}}</td>
                                                 <td align="right" style="width:20%">{{formatNumero(data.valor)}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div> 
+                <div v-show="isModalDocumento">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-container">
+                                    <table class="inicio ancho">
+                                        <tr>
+                                            <td class="titulos" colspan="2" >.: Documentos</td>
+                                            <td class="cerrar" style="width:7%" @click="isModalDocumento = false">Cerrar</td>
+                                        </tr>
+                                    </table>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <tr>
+                                                <th style="width:20%" class="titulosnew00" >Código</th>
+                                                <th style="width:60%" class="titulosnew00" >Nombre</th>
+                                                <th style="width:20%" class="titulosnew00" >Fecha registro</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrDocumentos" @click="selectItem(data,'documento');isModalDocumento = false"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                                <td align="center" style="width:20%">{{data.consec}}</td>
+                                                <td align="left" style="width:60%">{{data.nombre}}</td>
+                                                <td align="center" style="width:20%">{{data.fecha}}</td>
                                             </tr>
                                         </tbody>
                                     </table>
