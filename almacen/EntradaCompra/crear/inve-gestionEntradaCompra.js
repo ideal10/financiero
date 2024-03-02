@@ -214,11 +214,10 @@ var app = new Vue({
 
                 const formData = new FormData();
                 formData.append("id",objProduct.codigo);
-                formData.append("centro",objProduct.centro.id);
+                formData.append("centro",objProduct.centro);
                 formData.append("action","getDebt");
                 const response = await fetch(URL,{method:"POST",body:formData});
                 objProduct['debito'] = await response.json();
-
                 this.arrProductos.push(objProduct);
                 this.strBuscarCodArticulo = "";
                 this.objArticulo.nombre = "";
@@ -305,6 +304,7 @@ var app = new Vue({
                     "detalle":arrRevArt
                 }
             }
+            this.isLoading = true;
             formData.append("entrada",JSON.stringify(obj));
             formData.append("action","save");
             const response = await fetch(URL,{method:"POST",body:formData});
@@ -337,6 +337,7 @@ var app = new Vue({
             }else if(!objData.status){
                 Swal.fire("Error",objData.msg,"error");
             }
+            this.isLoading = false;
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

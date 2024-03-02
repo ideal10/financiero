@@ -108,7 +108,6 @@
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
-                //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
@@ -286,24 +285,42 @@
                 for ($i=0; $i < $totalDocs ; $i++) { 
                     $idCodigo = $request[$i]['consec'];
                     $idSolicitud = $request[$i]['codmov'];
-                    $sqlAr = "SELECT *,unspsc as codunspsc,
+                    $sqlAr = "SELECT *,unspsc as codunspsc,codigo as idrp,
                     codart as codigo,valorunit as valor,
                     valortotal as total, codcuentacre as credito,
                     cc as centro, concepto as debito, cantidad_entrada as cantidad
-                    FROM almginventario_det WHERE tipomov = 1 AND tiporeg='01' AND codigo = $idCodigo ORDER BY id_det DESC";
+                    FROM almginventario_det WHERE solicitud = $idSolicitud AND tiporeg='01' ORDER BY id_det DESC";
                     $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
                     $arrArticulos = [];
                     $totalArt = count($articulos);
+                    $art = "";
                     for ($j=0; $j < $totalArt ; $j++) { 
-                        $idBodega = $articulos[$j]['bodega'];
-                        $idCentro = $articulos[$j]['centro'];
-                        $idArticulo = $articulos[$j]['codart'];
-                        $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['isSelected'] = true;
+                        if($articulos[$j]['tipomov'] == 3){
+                            $art = $articulos[$j]['codigo'];
+                        }
+                        if($art == $articulos[$j]['codigo'] && $articulos[$j]['tipomov'] == 1){
+                            unset($articulos[$j]);
+                        }
+                        
                     }
-                    $request[$i]['articulos'] = $articulos;
+                    sort($articulos);
+                    $totalArt = count($articulos);
+                    $totalDoc = 0;
+                    for ($j=0; $j < $totalArt; $j++) { 
+                        if($articulos[$j]['idrp'] == $idCodigo){
+                            $totalDoc += $articulos[$j]['total'];
+                            $idBodega = $articulos[$j]['bodega'];
+                            $idCentro = $articulos[$j]['centro'];
+                            $idArticulo = $articulos[$j]['codart'];
+                            $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
+                            $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
+                            $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
+                            $articulos[$j]['isSelected'] = true;
+                            array_push($arrArticulos,$articulos[$j]);
+                        }
+                    }
+                    $request[$i]['valortotal'] = $totalDoc;
+                    $request[$i]['articulos'] = $arrArticulos;
                 }
             }
             return $request;
