@@ -61,7 +61,7 @@
 		</script>
 		<?php 
 			titlepag(); 
-			function buscar_nomtercerosp($codigo){
+			function buscar_nomtercerospvi($codigo){
 				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sqlr = "SELECT nombretercero FROM servclientes WHERE codigo = '$codigo'";
@@ -71,7 +71,7 @@
 				}
 				return $valor;
 			}
-			function buscaservicio_cc($servicio){
+			function buscaservicio_ccvi($servicio){
 				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sqlr = "SELECT cc FROM servservicios WHERE codigo = '$servicio' ";
@@ -81,18 +81,18 @@
 				}
 				return $valor;
 			}
-			function buscaconcepto_sp($servicio,$tipo){
+			function buscaconcepto_spvi($servicio,$tipo){
 				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				switch ($tipo){
 					case 'TR':  //tarifas
-						$sqlr="SELECT concecont FROM servtarifas WHERE codservicio = '$servicio' AND estado='S' ";break;
+						$sqlr = "SELECT concecont FROM servtarifas WHERE codservicio = '$servicio' AND estado='S' ";break;
 					case 'SB':  //subsidios
-						$sqlr="SELECT concecont FROM servsubsidios WHERE codservicio = '$servicio' AND estado='S' ";break;
+						$sqlr = "SELECT concecont FROM servsubsidios WHERE codservicio = '$servicio' AND estado='S' ";break;
 					case 'CT':  //contribucion
-						$sqlr="SELECT concecont FROM servcontribuciones WHERE codservicio = '$servicio' AND estado='S' ";break;
+						$sqlr = "SELECT concecont FROM servcontribuciones WHERE codservicio = '$servicio' AND estado='S' ";break;
 					case 'DS': //descuentos
-						$sqlr="SELECT concecont FROM servdescuentos WHERE codservicio = '$servicio' AND estado='S' ";break;
+						$sqlr = "SELECT concecont FROM servdescuentos WHERE codservicio = '$servicio' AND estado='S' ";break;
 				}
 				$res = mysqli_query($linkbd,$sqlr);
 				while($r = mysqli_fetch_row($res)){
@@ -152,7 +152,7 @@
 						$sql1 = "SELECT fecha, codusuario, vigencia FROM servliquidaciones WHERE id_liquidacion = '$xx' AND (estado <> 'N' AND estado <> 'R' ) ORDER BY id_liquidacion";
 						$res1 = mysqli_query($linkbd,$sql1);
 						$row1 = mysqli_fetch_row($res1);
-						$nomter = buscar_nomtercerosp($row1[1]);
+						$nomter = buscar_nomtercerospvi($row1[1]);
 						$fecha_recibo = strtotime($row1[0]);
 						if($fecha_limite > $fecha_recibo){
 							$fechag = "2022-04-01";
@@ -166,9 +166,9 @@
 						while ($row3 = mysqli_fetch_row($res3)){
 							//tarifas
 							$valortarcf = $row3[1] + $row3[3];
-							$centrocosto = buscaservicio_cc($row3[0]);
+							$centrocosto = buscaservicio_ccvi($row3[0]);
 							if($valortarcf > 0){
-								$concepto = buscaconcepto_sp($row3[0],'TR');
+								$concepto = buscaconcepto_spvi($row3[0],'TR');
 								$cuentascon = concepto_cuentasn2($concepto,'SP','10',$centrocosto,$fechag);
 								$tm = count($cuentascon);
 								for($x = 0; $x < $tm; $x++){
@@ -188,7 +188,7 @@
 							//subsidios
 							if($row3[4] > 0)
 							{
-								$concepto = buscaconcepto_sp($row3[0],'SB');
+								$concepto = buscaconcepto_spvi($row3[0],'SB');
 								$cuentascon = concepto_cuentasn2($concepto,'SP','10',$centrocosto,$fechag);
 								$tm = count($cuentascon);
 								for($x = 0; $x < $tm; $x++)
