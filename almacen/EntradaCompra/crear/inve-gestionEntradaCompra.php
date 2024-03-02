@@ -108,6 +108,7 @@
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
+                //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
@@ -136,15 +137,18 @@
                         $intTotalUsado = $arrRegistro['total'];
                         $intMov = $arrData['movimiento'];
                         $strUsuario = $_SESSION['cedulausu'];
-                        $intTipoComprobante = 50;
+                        $intTipoComprobante = $intMov == 1 ? 50:2050;
                         $intEstado = 1;
                         $strTercero = $this->selectTercero();
                         $totalArticulos = count($arrDetalle);
-                        
+                        $intConsecEntrada = 0;
+                        if(isset($arrRegistro['entrada_consec'])){
+                            $intConsecEntrada = $arrRegistro['entrada_consec'];
+                        }
                         $validarBloqueo = $this->validBloqueo($strFecha,$strTercero);
                         if($validarBloqueo >= 1){
                             $request = $this->insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
-                            $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro);
+                            $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada);
                             if($request > 0){ 
                                 for ($i=0; $i < $totalArticulos ; $i++) { 
                                     $codigo = $intConsecutivo;
@@ -182,7 +186,7 @@
                                             $strIdComprobante,
                                             $arrDetalle[$i]['debito'],
                                             $strTercero,
-                                            $arrDetalle[$i]['centro']['id'],
+                                            $arrDetalle[$i]['centro'],
                                             $strDetalle,
                                             $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
                                             $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
@@ -192,13 +196,13 @@
                                             $intNumeroTipo,
                                             $arrDetalle[$i]['codigo'],
                                             $arrDetalle[$i]['cantidad'],
-                                            $arrDetalle[$i]['bodega']['id'],
+                                            $arrDetalle[$i]['bodega'],
                                         );
                                         $this->insertCompDetalleCred(
                                             $strIdComprobante,
                                             $arrDetalle[$i]['credito'],
                                             $strTercero,
-                                            $arrDetalle[$i]['centro']['id'],
+                                            $arrDetalle[$i]['centro'],
                                             $strDetalle,
                                             $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
                                             $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
@@ -208,10 +212,14 @@
                                             $intNumeroTipo,
                                             $arrDetalle[$i]['codigo'],
                                             $arrDetalle[$i]['cantidad'],
-                                            $arrDetalle[$i]['bodega']['id'],
+                                            $arrDetalle[$i]['bodega'],
                                         );
                                     }
-                                    $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente");
+                                    if($intMov == 1){
+                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente");
+                                    }else{
+                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente");
+                                    }
                                 }else{
                                     $arrResponse = array("status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad.");
                                 }
@@ -270,7 +278,7 @@
                     $registro['credito'] = $requestRD[$i]['credito'];
                     $registro['saldo'] =$registro['valor'] - mysqli_query(
                         $this->linkbd,
-                        "SELECT sum(valortotal) as total FROM `almginventario` WHERE codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01'"
+                        "SELECT sum(valortotal) as total FROM `almginventario` WHERE estado = 'S' AND codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01'"
                     )->fetch_assoc()['total'];
                     array_push($arrRegistros,$registro);
                 }
@@ -278,49 +286,29 @@
             return $arrRegistros;
         }
         public function selectDocumentos(){
-            $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='01' ORDER BY consec DESC";
+            $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='01' AND estado='S' ORDER BY consec DESC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(count($request)){
                 $totalDocs = count($request);
                 for ($i=0; $i < $totalDocs ; $i++) { 
                     $idCodigo = $request[$i]['consec'];
-                    $idSolicitud = $request[$i]['codmov'];
-                    $sqlAr = "SELECT *,unspsc as codunspsc,codigo as idrp,
+                    $sqlAr = "SELECT *,unspsc as codunspsc,
                     codart as codigo,valorunit as valor,
                     valortotal as total, codcuentacre as credito,
                     cc as centro, concepto as debito, cantidad_entrada as cantidad
-                    FROM almginventario_det WHERE solicitud = $idSolicitud AND tiporeg='01' ORDER BY id_det DESC";
+                    FROM almginventario_det WHERE tipomov = 1 AND tiporeg='01' AND codigo = $idCodigo ORDER BY id_det DESC";
                     $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
-                    $arrArticulos = [];
                     $totalArt = count($articulos);
-                    $art = "";
                     for ($j=0; $j < $totalArt ; $j++) { 
-                        if($articulos[$j]['tipomov'] == 3){
-                            $art = $articulos[$j]['codigo'];
-                        }
-                        if($art == $articulos[$j]['codigo'] && $articulos[$j]['tipomov'] == 1){
-                            unset($articulos[$j]);
-                        }
-                        
+                        $idBodega = $articulos[$j]['bodega'];
+                        $idCentro = $articulos[$j]['centro'];
+                        $idArticulo = $articulos[$j]['codart'];
+                        $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['isSelected'] = true;
                     }
-                    sort($articulos);
-                    $totalArt = count($articulos);
-                    $totalDoc = 0;
-                    for ($j=0; $j < $totalArt; $j++) { 
-                        if($articulos[$j]['idrp'] == $idCodigo){
-                            $totalDoc += $articulos[$j]['total'];
-                            $idBodega = $articulos[$j]['bodega'];
-                            $idCentro = $articulos[$j]['centro'];
-                            $idArticulo = $articulos[$j]['codart'];
-                            $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
-                            $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
-                            $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
-                            $articulos[$j]['isSelected'] = true;
-                            array_push($arrArticulos,$articulos[$j]);
-                        }
-                    }
-                    $request[$i]['valortotal'] = $totalDoc;
-                    $request[$i]['articulos'] = $arrArticulos;
+                    $request[$i]['articulos'] = $articulos;
                 }
             }
             return $request;
@@ -356,9 +344,13 @@
             return $request;
         }
         public function insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
-            $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro){
+            $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada){
+            if($intConsecEntrada > 0){
+                mysqli_query($this->linkbd,"UPDATE almginventario SET estado = 'R' WHERE consec = $intConsecEntrada");
+            }
+            $chrEstado = "S";
             $sql = "INSERT INTO almginventario (fecha,tipomov,tiporeg,codmov,valortotal,usuario,nombre,consec,bodega1,bodega2,vigenciadoc,cc,estado) 
-                    VALUES('$strFecha','$intMov','$strTipoRegistro','$intIdrp','$intTotalUsado','$strUsuario','$strDescripcion','$intConsecutivo','$strBodega','$strBodega','$strVigencia','$strCentro','S')";
+                    VALUES('$strFecha','$intMov','$strTipoRegistro','$intIdrp','$intTotalUsado','$strUsuario','$strDescripcion','$intConsecutivo','$strBodega','$strBodega','$strVigencia','$strCentro','$chrEstado')";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
