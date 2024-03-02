@@ -3,7 +3,6 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	require 'funcionessp.inc';
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -11,10 +10,11 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: SPID - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -59,7 +59,48 @@
 				if (vValor==100){document.getElementById("titulog2").style.display='block';}
 			}
 		</script>
-		<?php titlepag(); ?>
+		<?php 
+			titlepag(); 
+			function buscar_nomtercerospvi($codigo){
+				$linkbd = conectar_v7();
+				$linkbd -> set_charset("utf8");
+				$sqlr = "SELECT nombretercero FROM servclientes WHERE codigo = '$codigo'";
+				$res = mysqli_query($linkbd,$sqlr);
+				while($r = mysqli_fetch_row($res)){
+					$valor = $r[0];
+				}
+				return $valor;
+			}
+			function buscaservicio_ccvi($servicio){
+				$linkbd = conectar_v7();
+				$linkbd -> set_charset("utf8");
+				$sqlr = "SELECT cc FROM servservicios WHERE codigo = '$servicio' ";
+				$res = mysqli_query($linkbd,$sqlr);
+				while($r = mysqli_fetch_row($res)){
+					$valor = $r[0];
+				}
+				return $valor;
+			}
+			function buscaconcepto_spvi($servicio,$tipo){
+				$linkbd = conectar_v7();
+				$linkbd -> set_charset("utf8");
+				switch ($tipo){
+					case 'TR':  //tarifas
+						$sqlr = "SELECT concecont FROM servtarifas WHERE codservicio = '$servicio' AND estado='S' ";break;
+					case 'SB':  //subsidios
+						$sqlr = "SELECT concecont FROM servsubsidios WHERE codservicio = '$servicio' AND estado='S' ";break;
+					case 'CT':  //contribucion
+						$sqlr = "SELECT concecont FROM servcontribuciones WHERE codservicio = '$servicio' AND estado='S' ";break;
+					case 'DS': //descuentos
+						$sqlr = "SELECT concecont FROM servdescuentos WHERE codservicio = '$servicio' AND estado='S' ";break;
+				}
+				$res = mysqli_query($linkbd,$sqlr);
+				while($r = mysqli_fetch_row($res)){
+					$valor = $r[0];
+				}
+				return $valor;
+			}
+		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -100,42 +141,46 @@
 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>"/>
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-				if($_POST['oculto'] == 3)
-				{
+				if($_POST['oculto'] == 3){
 					$facini = $_POST['recaudo'];
 					$fecha_limite = strtotime("01-04-2022 21:00:00");
 					$sql = "SELECT MAX(id_liquidacion) FROM servliquidaciones";
 					$res = mysqli_query($linkbd,$sql);
 					$row = mysqli_fetch_row($res);
 					$facfin = $row[0];
-					for($xx = $facini; $xx <= $facfin; $xx++)
-					{
+					for($xx = $facini; $xx <= $facfin; $xx++){
 						$sql1 = "SELECT fecha, codusuario, vigencia FROM servliquidaciones WHERE id_liquidacion = '$xx' AND (estado <> 'N' AND estado <> 'R' ) ORDER BY id_liquidacion";
 						$res1 = mysqli_query($linkbd,$sql1);
 						$row1 = mysqli_fetch_row($res1);
-						$nomter = buscar_nomtercerosp($row1[1]);
+						$nomter = buscar_nomtercerospvi($row1[1]);
 						$fecha_recibo = strtotime($row1[0]);
-						if($fecha_limite > $fecha_recibo){$fechag = "2022-04-01";}
-						else {$fechag = $row1[0];}
+						if($fecha_limite > $fecha_recibo){
+							$fechag = "2022-04-01";
+						} else {
+							$fechag = $row1[0];
+						}
 						$sql2 = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$xx', '40', '$fechag', 'LIQUIDACION SERVICIOS PUBLICOS USUARIO $row1[1] $nomter', 0, 0, 0, 0, '1')";
 						mysqli_query($linkbd,$sql2);
 						$sql3 = "SELECT servicio, cargofijo, tercero, tarifa, subsidio FROM servliquidaciones_det WHERE id_liquidacion = '$xx' ORDER BY servicio";
 						$res3 = mysqli_query($linkbd,$sql3);
-						while ($row3 = mysqli_fetch_row($res3))
-						{
+						while ($row3 = mysqli_fetch_row($res3)){
 							//tarifas
 							$valortarcf = $row3[1] + $row3[3];
-							$centrocosto = buscaservicio_cc($row3[0]);
-							if($valortarcf > 0)
-							{
-								$concepto = buscaconcepto_sp($row3[0],'TR');
-								$cuentascon = concepto_cuentas($concepto,'SP','10',$centrocosto,$fechag);
+							$centrocosto = buscaservicio_ccvi($row3[0]);
+							if($valortarcf > 0){
+								$concepto = buscaconcepto_spvi($row3[0],'TR');
+								$cuentascon = concepto_cuentasn2($concepto,'SP','10',$centrocosto,$fechag);
 								$tm = count($cuentascon);
-								for($x = 0; $x < $tm; $x++)
-								{
+								for($x = 0; $x < $tm; $x++){
 									$debito = $credito = 0;
-									if($cuentascon[$x][1] == 'N' && $cuentascon[$x][2] == 'S'){$debito = $valortarcf; $credito = 0;}
-									if($cuentascon[$x][1] == 'N' && $cuentascon[$x][2] == 'N'){$debito = 0; $credito = $valortarcf;}
+									if($cuentascon[$x][1] == 'N' && $cuentascon[$x][2] == 'S'){
+										$debito = $valortarcf;
+										$credito = 0;
+									}
+									if($cuentascon[$x][1] == 'N' && $cuentascon[$x][2] == 'N'){
+										$debito = 0;
+										$credito = $valortarcf;
+									}
 									$sql4 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('40 $xx', '".$cuentascon[$x][0]."', '$row3[2]', '$centrocosto', 'TARIFA SERVICIO: $row3[0]', '', '$debito', '$credito', '1' ,'$row1[2]', '40', '$xx')";
 									mysqli_query($linkbd,$sql4);
 								}
@@ -143,8 +188,8 @@
 							//subsidios
 							if($row3[4] > 0)
 							{
-								$concepto = buscaconcepto_sp($row3[0],'SB');
-								$cuentascon = concepto_cuentas($concepto,'SP','10',$centrocosto,$fechag);
+								$concepto = buscaconcepto_spvi($row3[0],'SB');
+								$cuentascon = concepto_cuentasn2($concepto,'SP','10',$centrocosto,$fechag);
 								$tm = count($cuentascon);
 								for($x = 0; $x < $tm; $x++)
 								{
