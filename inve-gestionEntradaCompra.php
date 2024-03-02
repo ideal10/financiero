@@ -162,14 +162,14 @@
                                 <tr>
                                     <td style="width:10%;">.: Centro de costos:</td>
                                     <td>
-                                        <select style="width:60%" v-model="selectCostos" >
+                                        <select style="width:60%" id="selectCosto" v-model="selectCostos" >
                                             <option disabled selected>Seleccione</option>
                                             <option v-for="centro in arrCentros" :key="centro.id_cc" :value="{id:centro.id_cc, text:centro.nombre}">{{ centro.id_cc }} - {{centro.nombre}}</option>
                                         </select>
                                     </td>
                                     <td style="width:10%;">.: Bodega:</td>
                                     <td>
-                                        <select style="width:60%" v-model="selectBodegas">
+                                        <select style="width:60%" id="selectBodega" v-model="selectBodegas">
                                             <option disabled selected>Seleccione</option>
                                             <option v-for="bodega in arrBodegas" :key="bodega.id_cc" :value="{id:bodega.id_cc, text:bodega.nombre}">{{ bodega.id_cc }} - {{bodega.nombre}}</option>
                                         </select>
@@ -302,7 +302,6 @@
                             <table v-show="this.objDocumento.consec > 0" class='inicio'>        
                                 <thead>
                                     <tr>
-                                        <th class="titulosnew00" style="width: 4%;"><input type="checkbox" v-model="isSelectAll" @click="selectAll"></th>
                                         <th class="titulosnew00" style="width: 7.69%;">Código</th>
                                         <th class="titulosnew00" style="width: 7.69%;">Nombre</th> 
                                         <th class="titulosnew00" style="width: 7.69%;">Bodega</th> 
@@ -320,7 +319,6 @@
                                 </thead>
                                 <tbody>
                                     <tr style="height:50px;" v-for="(producto,index) in arrRevProductos" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                        <td align="center"><input type="checkbox" :checked="producto.isSelected" @change="updateCheckAll(producto)"></td>
                                         <td style="text-align:center">{{ producto.codigo }}</td>
                                         <td style="text-align:center">{{ producto.nombre }}</td>
                                         <td style="text-align:center">{{ producto.bodega}} - {{producto.bodega_nombre}}</td>
@@ -336,10 +334,8 @@
                                         <td style="text-align:center">{{producto.debito}}</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="11" align="right">Total:</td>
+                                        <td colspan="10" align="right">Total:</td>
                                         <td align="center">{{formatNumero(objDocumento.valortotal)}}</td>
-                                        <td align="right">Reversión:</td>
-                                        <td align="center">{{formatNumero(intTotalReversion)}}</td>
                                     </tr>
                                 </tbody>
                             </table>
