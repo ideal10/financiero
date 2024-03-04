@@ -47,7 +47,7 @@
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" v-on:click="" title="Guardar"  class="mgbt">
+								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="acti-gestiondelosactivos"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
@@ -66,10 +66,10 @@
 
 							<tr>
 								<td class="textonew01" style="width:3.5cm;">.: Fecha de pago:</td>
-								<td><input type="text" v-model="fechaRecaudo" readonly></td>
+								<td><input type="text" v-model="fechaRecaudo" style="text-align: center;" readonly></td>
 
 								<td class="textonew01" style="width:3.5cm;">.: Fecha de archivo:</td>
-								<td><input type="text" v-model="fechaArchivo" readonly></td>
+								<td><input type="text" v-model="fechaArchivo" style="text-align: center;" readonly></td>
 
 								<td class="textonew01" style="width:3.5cm;">.: Cuenta de banco:</td>
 								<td><input type="text" v-model="numeroBanco" readonly></td>
