@@ -87,6 +87,7 @@ var app = new Vue({
             if(option=="cod_articulo"){
                 this.objArticulo = objData.data;
                 this.strArticuloNombre = this.objArticulo.nombre;
+                this.strMedida = this.objArticulo.unidad;
             }else{
                 this.arrArticulos = objData.data;
                 this.intResults = objData.total;
@@ -134,9 +135,9 @@ var app = new Vue({
                 Swal.fire("Error","La cantidad o el valor del artículo es incorrecto.","error");
                 return false;
             }
-            let cantidadArt = Math.round(this.intCantidad);
-            let valorArt = Math.round(this.intValor);
-            let totalArt = cantidadArt * valorArt;
+            let cantidadArt = this.intCantidad;
+            let valorArt = this.intValor;
+            let totalArt = Math.floor(cantidadArt * valorArt);
             let objProduct = {
                 "codigo":this.objArticulo.codigo_articulo,
                 "codunspsc":this.objArticulo.codunspsc,
@@ -168,7 +169,7 @@ var app = new Vue({
                     return false;
                 }
                 let index = this.arrProductos.map(el=>el.codigo).indexOf(objProduct.codigo);
-                if(index > -1 && this.arrProductos[index]['codigo_articulo'] == objProduct.codigo){
+                if(index > -1 && this.arrProductos[index]['codigo'] == objProduct.codigo){
                     Swal.fire("Error","Este artículo ya se agregó, intente con otro.","error");
                     return false;
                 }
@@ -325,6 +326,12 @@ var app = new Vue({
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+        validInteger:function(valor){
+            valor = parseInt(valor);
+            if(isNaN(valor)){
+                Swal.fire("Error","La cantidad debe ser un número entero.","error");
+            }
+        }
     },
     computed:{
         total: function(){

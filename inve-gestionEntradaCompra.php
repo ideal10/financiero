@@ -112,7 +112,7 @@
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
 								<img @click="save" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png"   class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" @click="window.location.href='inve-buscarGestionEntradaCompra.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="#"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
@@ -142,11 +142,11 @@
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Consecutivo:</td>
-                                    <td><input type="text" v-model="intConsecutivo" style="width:60%" disabled readonly></td>
+                                    <td><input type="text" v-model="intConsecutivo" style="width:60%;text-align:center" disabled readonly></td>
                                     <td style="width:10%;">.: Fecha:</td>
                                     <td><input style="width:60%;" type="text" id="fechaInicial" name="fechaInicial" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
                                     <td style="width:10%;">.: Descripción:</td>
-                                    <td><textarea type="text" v-model="strDescripcion" style="width:60%"></textarea></td>
+                                    <td><textarea type="text" v-model="strDescripcion" style="width:100%"></textarea></td>
                                 </tr>
                                 <tr>
                                     <td class="titulos" colspan="9">.: Información registro</td>
@@ -188,7 +188,7 @@
                                 </tr>
                                 <tr>
                                     <td style="width:10%;">.: Cantidad:</td>
-                                    <td><input type="number" v-model="intCantidad"style="width:60%"></td>
+                                    <td><input type="number" @change="validInteger(intCantidad)" v-model="intCantidad"style="width:60%"></td>
                                     <td style="width:10%;">.: Valor unitario:</td>
                                     <td><input type="number" v-model="intValor" style="width:60%"></td>
                                     <td style="width:10%;">.: Unidad de medida:</td>

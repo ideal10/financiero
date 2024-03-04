@@ -37,6 +37,12 @@
                     $sql = "SELECT nombre, CONCAT(grupoinven,codigo) as codigo_articulo
                     FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$search'";
                     $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $strArticuloCod = $request['codigo_articulo'];
+                    
+                    $request['unidad'] = mysqli_query(
+                        $this->linkbd,
+                        "SELECT unidad FROM almarticulos_det WHERE articulo = '$strArticuloCod'"
+                    )->fetch_assoc()['unidad'];
                     $arrResponse = array("status"=>true,"data"=>$request);
                 }else{
                     $sql = "SELECT nombre, CONCAT(grupoinven,codigo) as codigo_articulo
@@ -44,6 +50,14 @@
                     WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
                     ORDER BY length(codigo),codigo DESC LIMIT $startRows, $perPage";
                     $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                    $totalArticulos = count($request);
+                    for ($i=0; $i < $totalArticulos; $i++) { 
+                        $strArticuloCod = $request[$i]['codigo_articulo'];
+                        $request[$i]['unidad'] = mysqli_query(
+                            $this->linkbd,
+                            "SELECT unidad FROM almarticulos_det WHERE articulo = '$strArticuloCod'"
+                        )->fetch_assoc()['unidad'];
+                    }
                     $totalRows = intval(mysqli_query($this->linkbd,
                         "SELECT count(*) as total 
                         FROM almarticulos 
