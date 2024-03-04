@@ -18,7 +18,7 @@ var app = new Vue({
         cantPagos: 0,
         valorTotalPagos: 0,
         datos: [],
-
+        vigencia: '',
     },
 
     mounted: function(){
@@ -74,6 +74,8 @@ var app = new Vue({
         },
 
         mostrar() {
+            this.datos = [];
+            this.pagos = [];
             
             const archivo = this.content.split(/\r\n|\r|\n/);
             
@@ -83,8 +85,16 @@ var app = new Vue({
 
                 switch (tipo) {
                     case "01":
-                        this.fechaRecaudo = archivo[i].substring(12, 20);
-                        this.fechaArchivo = archivo[i].substring(40, 48);
+                        var vig, mes, dia = "";
+                        vig = archivo[i].substring(12, 16);
+                        mes = archivo[i].substring(16, 18);
+                        dia = archivo[i].substring(18, 20);
+                        this.fechaRecaudo = vig+"-"+mes+"-"+dia;
+                        this.vigencia = vig;
+                        vig = archivo[i].substring(40, 44);
+                        mes = archivo[i].substring(44, 46);
+                        dia = archivo[i].substring(46, 48);
+                        this.fechaArchivo = vig+"-"+mes+"-"+dia;
                         this.numeroBanco = archivo[i].substring(29, 40);
                     break;
                 
@@ -131,9 +141,8 @@ var app = new Vue({
 
                 axios.post(URL+'?action=buscaDatos', formData)
                 .then((response) => {
-                    // console.log(response.data);
                     this.datos = response.data.datos;
-                });
+                });            
             }
             else {
                 Swal.fire({
@@ -149,6 +158,47 @@ var app = new Vue({
                 this.pagos = [];
                 this.cantPagos = 0;
                 this.valorTotalPagos = 0;
+            }
+        },
+
+        guardar() {
+
+            if (this.datos.length > 0) {
+                Swal.fire({
+                    icon: 'question',
+                    title: 'Esta seguro que quiere guardar?',
+                    showDenyButton: true,
+                    confirmButtonText: 'Guardar!',
+                    denyButtonText: 'Cancelar',
+                }).then((result) => {
+    
+                    if (result.isConfirmed) {
+    
+                        var formData = new FormData();
+    
+                        formData.append("fechaPago", this.fechaRecaudo);
+                        formData.append("fechaArchivo", this.fechaArchivo);
+                        formData.append("vigencia", this.vigencia);
+                        formData.append("numeroBanco", this.numeroBanco);
+                        formData.append("codigoBarras", this.codigoBarras);
+                        formData.append("cantPagos", this.cantPagos);
+                        formData.append("valorTotalPagos", this.valorTotalPagos);
+    
+                        for(let i=0; i <= this.datos.length-1; i++) {
+    
+                            const val = Object.values(this.datos[i]).length-1;
+    
+                            for(let x = 0; x <= val; x++) {
+                                formData.append("datos["+i+"][]", Object.values(this.datos[i])[x]);
+                            }
+                        }
+    
+                        axios.post(URL + '?action=guardar', formData)
+                        .then((response) => {
+                            console.log(response.data); 
+                        });
+                    } 
+                })
             }
         }
     }
