@@ -72,27 +72,10 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $perPage = 200;
-                $totalRows = intval(mysqli_query($this->linkbd,
-                    "SELECT count(*) as total 
-                    FROM almarticulos")->fetch_assoc()['total']);
-                $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-    
-                $sql = "SELECT nombre, codunspsc, CONCAT(grupoinven,codigo) as codigo_articulo
-                FROM almarticulos WHERE nombre !='' ORDER BY length(codigo),codigo DESC LIMIT 0, $perPage";
-                $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-                $totalArticulos = count($articulos);
-                for ($i=0; $i < $totalArticulos; $i++) { 
-                    $strArticuloCod = $articulos[$i]['codigo_articulo'];
-                    $articulos[$i]['unidad'] = mysqli_query(
-                        $this->linkbd,
-                        "SELECT unidad FROM almarticulos_det WHERE articulo = '$strArticuloCod'"
-                    )->fetch_assoc()['unidad'];
-                }
-    
-                $request['articulos'] = $articulos;
-                $request['articulos_resultados'] = $totalRows;
-                $request['articulos_paginas'] =$totalPages;
+                $arrArticulos = $this->selectArticulos();
+                $request['articulos'] = $arrArticulos['articulos'];
+                $request['articulos_resultados'] = $arrArticulos['resultados'];
+                $request['articulos_paginas'] =$arrArticulos['paginas'];
                 $request['centros'] = $this->selectCentros();
                 $request['bodegas'] = $this->selectBodegas();
                 $request['consecutivo'] = $this->selectConsecutivo();
@@ -255,6 +238,27 @@
             $sql = "SELECT count(*) as valor FROM dominios dom  WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$strFecha'  AND dom.valor_inicial =  '$strUsuario'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['valor'];
             return $request;
+        }
+        public function selectArticulos(){
+            $perPage = 200;
+            $totalRows = intval(mysqli_query($this->linkbd,
+                "SELECT count(*) as total 
+                FROM almarticulos")->fetch_assoc()['total']);
+            $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
+
+            $sql = "SELECT nombre, codunspsc, CONCAT(grupoinven,codigo) as codigo_articulo
+            FROM almarticulos WHERE nombre !='' ORDER BY length(codigo),codigo DESC LIMIT 0, $perPage";
+            $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $totalArticulos = count($articulos);
+            for ($i=0; $i < $totalArticulos; $i++) { 
+                $strArticuloCod = $articulos[$i]['codigo_articulo'];
+                $articulos[$i]['unidad'] = mysqli_query(
+                    $this->linkbd,
+                    "SELECT unidad FROM almarticulos_det WHERE articulo = '$strArticuloCod'"
+                )->fetch_assoc()['unidad'];
+            }
+            $arrData = array("articulos"=>$articulos,"resultados"=>$totalRows,"paginas"=>$totalPages);
+            return $arrData;
         }
         public function selectRegistros(){
             $arrRegistros = [];
