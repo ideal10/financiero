@@ -103,7 +103,7 @@
 		$sqlAnticipo = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numfac AND tipo_movimiento = '204'";
 		$rowAnticipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAnticipo));
 
-		$saldoafavor = $rowAnticipo[0];
+		$saldoafavor = $rowAnticipo[0] + $exoneraciones;
 		$otros = $otroscobros + $contribucion;
 		$total = $cargofijo + $consumo + $otros - $saldoafavor + $saldoanterior;
 			
