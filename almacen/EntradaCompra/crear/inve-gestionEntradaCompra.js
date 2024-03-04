@@ -327,8 +327,8 @@ var app = new Vue({
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
         validInteger:function(valor){
-            valor = parseInt(valor);
-            if(isNaN(valor)){
+            valor = new String(valor);
+            if(valor.includes(".") || valor.includes(",")){
                 Swal.fire("Error","La cantidad debe ser un número entero.","error");
             }
         }
