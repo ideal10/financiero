@@ -60,10 +60,11 @@
       			</tr>
 					<td width="70%" style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='cont-formatof01-agr.php'" style="cursor:pointer;">FORMATO_ANIO_MES_F01_AGR</li>
-							<li onClick="location.href='cont-formatof01-agr-acumulado.php'" style="cursor:pointer;">FORMATO_ANIO_MES_F01_AGR ACUMULADO</li>
+							<!-- <li onClick="location.href='cont-formatof01-agr.php'" style="cursor:pointer;">FORMATO_ANIO_MES_F01_AGR</li> -->
+							<!-- <li onClick="location.href='cont-formatof01-agr-acumulado.php'" style="cursor:pointer;">FORMATO_ANIO_MES_F01_AGR ACUMULADO</li> -->
 							<li onClick="location.href='cont-formatof01-agr-reg.php'" style="cursor:pointer;">FORMATO_ANIO_MES_F01_AGR ADMINISTRACION CENTRAL Y REGALIAS</li>
 							<li onClick="location.href='cont-formatof01_balanceprueba.php'" style="cursor:pointer;">FORMATO_ANIO_MES_F01_AGR_ANEXO6_BALANCEPRUEBA</li>
+							<li onClick="location.href='ccp-f03cuentasbancarias.php'" style="cursor:pointer;">F03_AGR - CUENTAS BANCARIAS</li>
                         </ol>
 					</td>
 					<td width="33%" align="center"  >

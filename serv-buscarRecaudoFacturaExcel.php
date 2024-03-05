@@ -6,6 +6,7 @@
     session_start();
 	$intCodigoUsuario = $_GET['codigo'];
 	$intNumeroFactura = $_GET['factura'];
+	$intConsecutivo = $_GET['consecutivo'];
 	$dateInicio = $_GET['dateInicio'];
 	$dateFinal = $_GET['dateFinal'];
 	$dateRange ="";
@@ -115,7 +116,8 @@
 			usuario as realiza,
 			estado 
 			FROM srv_recaudo_factura
-			WHERE estado='ACTIVO' AND cod_usuario LIKE '$intCodigoUsuario%' AND numero_factura LIKE '$intNumeroFactura%' $dateRange ORDER BY id ASC
+			WHERE estado='ACTIVO' AND cod_usuario LIKE '$intCodigoUsuario%' AND numero_factura LIKE '$intNumeroFactura%'
+			AND codigo_recaudo LIKE '$intConsecutivo%' $dateRange ORDER BY id ASC
 	";
 	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
 	$rowExcel = 4;

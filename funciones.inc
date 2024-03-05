@@ -506,7 +506,7 @@
 			while($row=mysqli_fetch_array($result)){
 				if($row[5] == '201'){
 					$totalCxPEnt+= $row[3];
-				}else if($row[5] == '401'){
+				} else if($row[5] == '401'){
 					$totalCxPEnt-= $row[3];
 				}
 			}
@@ -523,8 +523,7 @@
 		}
 		$queryEgresoCAjaMenor = "SELECT EC.id, SUM(ECD.valor) FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id = ECD.id_egreso AND EC.vigencia=$vigencia AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' 	AND EC.estado='S' GROUP BY EC.id";
 		$result = mysqli_query($linkbd,$queryEgresoCAjaMenor);
-		if(mysqli_num_rows($result) != 0)
-		{
+		if(mysqli_num_rows($result) != 0){
 			$salida = 0.0;
 			while($row = mysqli_fetch_array($result)){
 				$totalCxPEnt+= $row[1];
@@ -534,11 +533,11 @@
 		for ($i=0; $i <sizeof($arregloRP); $i++){
 			$queryTraslados = "SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
 			$result = mysqli_query($linkbd,$queryTraslados);
-			if(mysqli_num_rows($result) == 0){echo "";}
-			else
+			if(mysqli_num_rows($result) == 0)
 			{
-				while($row = mysqli_fetch_array($result))
-				{
+				echo "";
+			} else {
+				while($row = mysqli_fetch_array($result)){
 					$queryegreso = "SELECT SUM(TEND.valordevengado) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$row[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap='$numCuenta' ";
 					$resultegre = mysqli_query($linkbd,$queryegreso);
 					$rowegre = mysqli_fetch_array($resultegre);
@@ -553,7 +552,7 @@
 			if(mysqli_num_rows($result) == 0){echo "";}
 			else{
 				while($row = mysqli_fetch_array($result)){
-					$arregloEgresosNom[]=@Array("id" => "$row[2]",
+					$arregloEgresosNom[]=Array("id" => "$row[2]",
 					"concepto" => "Egreso de nomina",
 					"valor" => "$row[4]",
 					"fecha" => "$row[3]");
@@ -1440,7 +1439,7 @@
 		while($r = mysqli_fetch_row($res)){
 			$valor = $r[0];
 		}
-		return @$valor;
+		return $valor;
 	}
 	//****** cuentas contables ***
 	function buscacuentacont($cuenta){
@@ -2789,53 +2788,54 @@
 	function menu_desplegable($modulo){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$datin=datosiniciales();
-		$sqlr="SELECT valor_inicial FROM dominios WHERE nombre_dominio='FECHA_BACKUP' ";
-		$rowbk=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
-		if($rowbk[0]!=NULL)
-		{$fechabackup=$rowbk[0];}
-		else {$fechabackup='Sin Fecha';}
-		@$nombre_archivo = @$_SERVER['REQUEST_URI'];
-		if ( strpos(@$nombre_archivo, '/') !== FALSE )
-		{@$nombre_archivo = array_pop(explode('/', @$nombre_archivo));}
+		$datin = datosiniciales();
+		$sqlr = "SELECT valor_inicial FROM dominios WHERE nombre_dominio='FECHA_BACKUP' ";
+		$rowbk = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		if($rowbk[0]!=NULL){
+			$fechabackup = $rowbk[0];
+		} else {
+			$fechabackup = 'Sin Fecha';
+		}
+		$nombre_archivo = $_SERVER['REQUEST_URI'];
+		if ( strpos($nombre_archivo, '/') !== FALSE ){
+			$nombre_archivo = array_pop(explode('/', $nombre_archivo));
+		}
 		echo '<td colspan="3"> <div class="divmenu">';
-		switch ($modulo)
-		{
-			case "plan":
-			{
+		switch ($modulo){
+			case "plan":{
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a>
 						</li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpl'][1],'pl',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpl'][1]);
+							$estilos = ajustar_menu($_SESSION['linksetpl'][1],'pl',1);
+							$filas = str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpl'][2],'pl',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpl'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetpl'][2],'pl',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpl'][3],'pl',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpl'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetpl'][3],'pl',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpl'][4],'pl',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpl'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetpl'][4],'pl',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
 						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px;  float:right" ><a>Ir a:<input name="atajos" type="search" style="height:20px" size="11" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
 						</ul>');
@@ -2846,34 +2846,34 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Sistema</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetad'][0],'ad',0);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetad'][0]);
+							$estilos=ajustar_menu($_SESSION['linksetad'][0],'ad',0);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][0]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Parametros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetad'][1],'ad',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetad'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetad'][1],'ad',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetad'][2],'ad',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetad'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetad'][2],'ad',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetad'][3],'ad',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetad'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetad'][3],'ad',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
 						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
@@ -2883,34 +2883,34 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetac'][1],'ac',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetac'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetac'][1],'ac',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetac'][2],'ac',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetac'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetac'][2],'ac',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetac'][3],'ac',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetac'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetac'][3],'ac',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetac'][4],'ac',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetac'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetac'][4],'ac',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
 						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
 						</ul>');
@@ -2921,29 +2921,29 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetco'][1],'co',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetco'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetco'][1],'co',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetco'][2],'co',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetco'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetco'][2],'co',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetco'][3],'co',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetco'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetco'][3],'co',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetco'][4],'co',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetco'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetco'][4],'co',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
@@ -2952,7 +2952,7 @@
 							<a href="ayuda.php" target="_blank">Ayuda</a>
 						</li>
 						<li style="text-align:right; float:right">
-							<a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a>
+							<a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a>
 						</li>');
 						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="text-align:right; float:right">
@@ -2970,49 +2970,49 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;" accesskey="i">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksette'][1],'te',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][1]);
+							$estilos=ajustar_menu($_SESSION['linksette'][1],'te',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Ingresos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksette'][2],'te',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][2]);
+							$estilos=ajustar_menu($_SESSION['linksette'][2],'te',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Pago</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksette'][3],'te',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][3]);
+							$estilos=ajustar_menu($_SESSION['linksette'][3],'te',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Traslados</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksette'][4],'te',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][4]);
+							$estilos=ajustar_menu($_SESSION['linksette'][4],'te',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksette'][5],'te',5);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][5]);
+							$estilos=ajustar_menu($_SESSION['linksette'][5],'te',5);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][5]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksette'][6],'te',6);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][6]);
+							$estilos=ajustar_menu($_SESSION['linksette'][6],'te',6);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][6]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
-						if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
+						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
 			case "contra":
@@ -3021,35 +3021,35 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetct'][1],'ct',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetct'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetct'][1],'ct',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetct'][2],'ct',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetct'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetct'][2],'ct',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetct'][3],'ct',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetct'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetct'][3],'ct',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetct'][4],'ct',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetct'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetct'][4],'ct',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
-						if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
+						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
 			case "presu":
@@ -3058,41 +3058,41 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpr'][1],'pr',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpr'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetpr'][1],'pr',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Proceso Ingreso </a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpr'][2],'pr',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpr'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetpr'][2],'pr',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Proceso Gastos </a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpr'][3],'pr',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpr'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetpr'][3],'pr',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Reportes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpr'][4],'pr',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpr'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetpr'][4],'pr',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetpr'][5],'pr',5);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetpr'][5]);
+							$estilos=ajustar_menu($_SESSION['linksetpr'][5],'pr',5);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][5]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
 						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
@@ -3102,35 +3102,35 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetser'][1],'ser',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetser'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetser'][1],'ser',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetser'][2],'ser',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetser'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetser'][2],'ser',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetser'][3],'ser',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetser'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetser'][3],'ser',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetser'][4],'ser',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetser'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetser'][4],'ser',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li> <li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
-						if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li> <li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
+						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
 			case "hum":
@@ -3139,36 +3139,36 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksethu'][1],'hu',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksethu'][1]);
+							$estilos=ajustar_menu($_SESSION['linksethu'][1],'hu',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksethu'][2],'hu',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksethu'][2]);
+							$estilos=ajustar_menu($_SESSION['linksethu'][2],'hu',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksethu'][3],'hu',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksethu'][3]);
+							$estilos=ajustar_menu($_SESSION['linksethu'][3],'hu',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksethu'][4],'hu',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksethu'][4]);
+							$estilos=ajustar_menu($_SESSION['linksethu'][4],'hu',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li>
-						<li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
-						if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+						<li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
+						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
 			case "meci":
@@ -3177,35 +3177,35 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linkset'][1],'',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linkset'][1]);
+							$estilos=ajustar_menu($_SESSION['linkset'][1],'',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linkset'][2],'',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linkset'][2]);
+							$estilos=ajustar_menu($_SESSION['linkset'][2],'',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linkset'][3],'',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linkset'][3]);
+							$estilos=ajustar_menu($_SESSION['linkset'][3],'',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linkset'][4],'',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linkset'][4]);
+							$estilos=ajustar_menu($_SESSION['linkset'][4],'',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
-						if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
+						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
 			case "inve":
@@ -3214,35 +3214,35 @@
 						<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetin'][1],'in',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetin'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetin'][1],'in',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Procesos</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetin'][2],'in',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetin'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetin'][2],'in',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetin'][3],'in',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetin'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetin'][3],'in',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Informes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetin'][4],'in',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetin'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetin'][4],'in',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
-						if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
+						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			}break;
 			case "ccpet":
@@ -3251,36 +3251,36 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a style="cursor:pointer;">Archivos Maestros</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetccp'][1],'cc',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][1]);
+							$estilos=ajustar_menu($_SESSION['linksetccp'][1],'cc',1);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Proceso Ingreso </a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetccp'][2],'cc',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][2]);
+							$estilos=ajustar_menu($_SESSION['linksetccp'][2],'cc',2);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Proceso Gastos </a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetccp'][3],'cc',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][3]);
+							$estilos=ajustar_menu($_SESSION['linksetccp'][3],'cc',3);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Reportes</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetccp'][4],'cc',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][4]);
+							$estilos=ajustar_menu($_SESSION['linksetccp'][4],'cc',4);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
 						<li><a style="cursor:pointer;">Herramientas</a>');
-							$estilos=ajustar_menu(@$_SESSION['linksetccp'][5],'cc',5);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][5]);
+							$estilos=ajustar_menu($_SESSION['linksetccp'][5],'cc',5);
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][5]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
@@ -3289,7 +3289,7 @@
 							<a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a>
 						</li>
 						<li style="text-align:right; float:right">
-							<a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a>
+							<a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a>
 						</li>');
 						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ></li></ul>');
@@ -3301,8 +3301,8 @@
 							<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 							<li><a onClick="location.href=\' \'" style="cursor:pointer;">Manuales</a></li>
 							<li><a onClick="location.href=\' \'" style="cursor:pointer;">Procesos</a></li>
-							<li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
-						if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+							<li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
+						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
 						</ul>
 					');
@@ -3348,13 +3348,13 @@
 			$ttcolor2=$row[2];
 			$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='$row[3]'";
 			$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
-			@$ttletra1= $row1[0];
+			$ttletra1= $row1[0];
 			$ttflle01=$row[4];
 			$ttle01="$row[5]%";
 			$ttcolorl1=$row[6];
 			$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='$row[7]'";
 			$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
-			@$ttletra2= $row1[0];
+			$ttletra2= $row1[0];
 			$ttflle02=$row[8];
 			$ttle02="$row[9]%";
 			$ttcolorl2=$row[10];
@@ -3376,10 +3376,10 @@
 			<table class="inicio" style="width:100%;margin-left:0px;padding-left:0px">
 				<tr>
 					<td class="saludot"  style="width:1.5cm;" >Usuario: </td>
-					<td>'.substr(ucwords((strtolower(@$_SESSION['usuario']))),0,14).'</td>
+					<td>'.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).'</td>
 					<td class="saludot" style="width:1.5cm;">Perfil: </td>
-					<td>'.substr(ucwords((strtolower(@$_SESSION["perfil"]))),0,14).'</td>
-					<td rowspan="2"><img class="marco01" id="imagencmS" src="'.@$_SESSION["fotousuario"].'" style="height:57px; width:50px;" /></td>
+					<td>'.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'</td>
+					<td rowspan="2"><img class="marco01" id="imagencmS" src="'.$_SESSION["fotousuario"].'" style="height:57px; width:50px;" /></td>
 				</tr>
 				<tr>
 					<td class="saludot" style="width:1.5cm;">Fecha ingreso:</td>
@@ -3751,7 +3751,7 @@
 	function full_copy( $source, $target ){
 		if ( is_dir( $source ) )
 		{
-			@mkdir( $target );
+			mkdir( $target );
 			$d = dir( $source );
 			while ( FALSE !== ( $entry = $d->read() ) )
 			{
@@ -3792,7 +3792,7 @@
 	//**mirar icono del archivo
 	function traeico($archivo){
 		$ext=explode(".",$archivo);
-		switch (strtoupper(@$ext[1]))
+		switch (strtoupper($ext[1]))
 		{
 			case "":
 				$icono='<img style="width:17px; height:17px" src="imagenes/tipodoc/sinarch.png" title="Sin Archivo">';
@@ -4269,43 +4269,29 @@
 		//if($fechakill < $fechahoy){kill_SiiP();}
 	}
 	function validar_li($datos){
-		$cont = count(explode('style',@$datos[1]));
+		$cont = count(explode('style',$datos[1]));
 		$res = ($cont<4) ? true : false ;
 		return array($res, count($datos));
 	}
 	function ajustar_menu($menu,$nomb = '',$id = 1){
-		$ancho=$estilo=0;
-		$arrmenu=explode('<li>',$menu);
+		$ancho = $estilo = 0;
+		$arrmenu = explode('<li>',$menu);
 		$valid = validar_li(explode('<li',$menu));
-		if ($valid[0])
-		{
-			$filas=count($arrmenu);
-			$cols=round($filas/10);
+		if ($valid[0]){
+			$filas = count($arrmenu);
+			$cols = round($filas/10);
 
-			if($cols<=1)
-			{
-				$ancho='240px';
-				$estilo='style="margin-left:-30px;
-				padding-left:0px;"';
-			}
-			else
-			{
-				$valor=$cols*275;
-				$ancho=$valor.'px';
+			if($cols<=1){
+				$ancho = '240px';
+				$estilo = 'style="margin-left:-30px; padding-left:0px;"';
+			} else {
+				$valor = $cols*275;
+				$ancho = $valor.'px';
 				$top = 517;
-				$estilo='style="margin-left:-40px;
-				border-left:#ccc 1px solid;
-				padding-left:10px;
-				padding-right:50px;"';
-				$style='style="float: right;
-				width: 0%;
-				margin-left: -40px;
-				margin-top: -333px;
-				border-left:#ccc 1px solid;
-				padding-right: 287px;"';
+				$estilo = 'style="margin-left:-40px; border-left:#ccc 1px solid; padding-left:10px; padding-right:50px;"';
+				$style='style="float: right; width: 0%; margin-left: -40px; margin-top: -333px; border-left:#ccc 1px solid; padding-right: 287px;"';
 				$j = 0;
-				for ($i=0; $i < $filas; $i++)
-				{
+				for ($i=0; $i < $filas; $i++){
 					if (($i>13)&&($j<1)) {$j++;}
 					$menus[$j][] = $arrmenu[$i];
 				}
@@ -4323,22 +4309,16 @@
 				$_SESSION['linkset'.$nomb][$id] = $menus[0].'<li'.$menus[1];
 				$estilo = '';
 			}
-		}
-		else
-		{
-			$cols=round($valid[1]/10);
+		} else {
+			$cols = round($valid[1]/10);
 			
 			if($cols<=1){
-				$ancho='240px';
-				$estilo='style="margin-left:-30px;
-				padding-left:0px;"';
+				$ancho = '240px';
+				$estilo = 'style="margin-left:-30px; padding-left:0px;"';
+			} else {
+				$valor = $cols*275;
+				$ancho = $valor.'px';
 			}
-			else
-			{
-				$valor=$cols*275;
-				$ancho=$valor.'px';
-			}
-			
 		}
 		return array($ancho, $estilo);
 	}

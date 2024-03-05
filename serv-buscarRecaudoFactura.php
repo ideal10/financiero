@@ -122,26 +122,30 @@
                         
                         <table class="inicio">
                             <tr>
-                                <td class="titulos" colspan="9">.: Detalle de recaudo</td>
+                                <td class="titulos" colspan="11">.: Detalle de recaudo</td>
                             </tr>
                             <tr>
-                                <td class="textonew01" style="width:10%;">.: Código de usuario:</td>
-                                <td style="width: 11%;">
-                                    <input type="text" v-model="intCodigoUsuario" style="width:100%;">
+                                <td class="textonew01" >.: Consecutivo recaudo:</td>
+                                <td >
+                                    <input type="text" v-model="intConsecutivo" @keyup.enter="search()" style="width:100%;">
+                                </td>
+                                <td class="textonew01" >.: Código de usuario:</td>
+                                <td >
+                                    <input type="text" v-model="intCodigoUsuario" @keyup.enter="search()" style="width:100%;">
                                 </td>
 
-                                <td class="textonew01" style="width:10%;">.: Número de factura:</td>
-                                <td style="width: 11%;">
-                                    <input type="text" v-model="intNumeroFactura" style="width:100%;">
+                                <td class="textonew01" >.: Número de factura:</td>
+                                <td >
+                                    <input type="text" v-model="intNumeroFactura" @keyup.enter="search()" style="width:100%;">
                                 </td>
 
-                                <td class="textonew01" style="width:10%;">.: Fecha inicial:</td>
-                                <td style="width: 11%;">
+                                <td class="textonew01" >.: Fecha inicial:</td>
+                                <td >
                                     <input type="text" name="fechaInicial"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                 </td>
 
-                                <td class="textonew01" style="width:10%;">.: Fecha final:</td>
-                                <td style="width: 11%;">
+                                <td class="textonew01" >.: Fecha final:</td>
+                                <td >
                                     <input type="text" name="fechaFinal"  onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                 </td>
 

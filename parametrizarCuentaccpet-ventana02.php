@@ -79,6 +79,8 @@
 					$resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
 					$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
 
+                    $countCuentasSectores = mysqli_num_rows($resCuentaSector);
+
                     $sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '".$_POST['cuenta']."' AND estado = 'S'";
                     $resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
                     $rowconceptoContable = mysqli_fetch_row($resconceptoContable);
@@ -194,23 +196,49 @@
                         $iter2='saludo2'; 
                         while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
                         {
-                            if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
-                            {
-                                $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
+                            if($countCuentasSectores > 0){
+                                $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
+                                $resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
+                                while($rowCuentaSector = mysqli_fetch_row($resCuentaSector)){
+                                    if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
+                                    {
+                                        $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
-                                $con2=$con+ $_POST['numpos'];
-                                echo"
-                                <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
-                                    <td>$con2</td>
-                                    <td>$rowCuentaContable[0]</td>
-                                    <td>$nombreCuentaContable</td>
-                                    <td>$rowCuentaContable[2]</td>
-                                </tr>";
-                                $con+=1;
-                                $aux=$iter;
-                                $iter=$iter2;
-                                $iter2=$aux;
+                                        $con2=$con+ $_POST['numpos'];
+                                        echo"
+                                        <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                            <td>$con2</td>
+                                            <td>$rowCuentaContable[0]</td>
+                                            <td>$nombreCuentaContable</td>
+                                            <td>$rowCuentaContable[2]</td>
+                                        </tr>";
+                                        $con+=1;
+                                        $aux=$iter;
+                                        $iter=$iter2;
+                                        $iter2=$aux;
+                                    }
+                                }
+                                
+                            }else{
+                                if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
+                                {
+                                    $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
+
+                                    $con2=$con+ $_POST['numpos'];
+                                    echo"
+                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                        <td>$con2</td>
+                                        <td>$rowCuentaContable[0]</td>
+                                        <td>$nombreCuentaContable</td>
+                                        <td>$rowCuentaContable[2]</td>
+                                    </tr>";
+                                    $con+=1;
+                                    $aux=$iter;
+                                    $iter=$iter2;
+                                    $iter2=$aux;
+                                }
                             }
+                            
                         } 
                         echo"</table>";
                     }

@@ -424,13 +424,13 @@
 							$resi = mysqli_query($linkbd,$sqlri);
 							$rowi = mysqli_fetch_row($resi);
 
-							$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo=".$rowi[0]." AND modulo='4' and tipo='C' AND fechainicial<'$fechaf' AND cc='".$_POST['cc']."' AND cuenta!='' order by fechainicial asc";
+							$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='".$rowi[0]."' AND modulo='4' and tipo='C' AND fechainicial<'$fechaf' AND cc='".$_POST['cc']."' AND cuenta!='' order by fechainicial asc";
 							$re = mysqli_query($linkbd,$sq);
 							while($ro = mysqli_fetch_assoc($re))
 							{
 								$_POST['fechacausa']=$ro["fechainicial"];
 							}
-							$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo=".$rowi[0]." AND tipo='C' AND cc='".$_POST['cc']."' AND fechainicial='".$_POST['fechacausa']."'";
+							$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='".$rowi[0]."' AND tipo='C' AND cc='".$_POST['cc']."' AND fechainicial='".$_POST['fechacausa']."'";
 							$resc = mysqli_query($linkbd,$sqlrc);
 							$rowc = mysqli_fetch_row($resc);
 

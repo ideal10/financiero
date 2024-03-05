@@ -85,7 +85,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/FORMATO_".$_POST['vigencias'].$_POS['mesReporte']."_F01_AGR.csv"; ?>" download="<?php echo "archivos/FORMATO_".$_POST['vigencias'].$_POS['mesReporte']."_F01_AGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
+					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/FORMATO_".$_POST['vigencias'].$_POS['mesReporte']."_F01_AGR.csv"; ?>" download="<?php echo "archivos/FORMATO_".$_POST['vigencias'].$_POS['mesReporte']."_F01_AGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/contraloriadpto.jpg" title="csv"></a><?php } ?>
 					<a href="cont-contraloriadpto.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>

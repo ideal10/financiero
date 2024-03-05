@@ -226,21 +226,23 @@
     
                                 switch ($row[4]) 
                                 {
-                                    case 'S': 	$imgsem="<img src='imagenes/pendientePago.png' title='Pago Pendiente' style='width:40px;'/>";
+                                    case 'S': 	$imgsem='<span style="padding:4px; border-radius:5px; background:#FFFF00;color:#000;font-weight:bold">PAGO PENDIENTE</span>';
                                                 break;
-                                    case 'P':	$imgsem="<img src='imagenes/pagoRealizado.png' title='Pago Realizado' style='width:40px;'/>";
+                                    case 'P':	$imgsem='<span style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">PAGO REALIZADO</span>';
                                                 break;
-                                    case 'V':	$imgsem="<img src='imagenes/pagoVencido.png' title='Pago Vencido' style='width:40px;'/>";
+                                    case 'V':	$imgsem='<span style="padding:4px; border-radius:5px; background:#FF0000;color:#fff;font-weight:bold">VENCIDO</span>';
                                                 break;
-                                    case 'A':	$imgsem="<img src='imagenes/acuerdoPago.png' title='Acuerdo de Pago' style='width:40px;'/>"
+                                    case 'A':	$imgsem='<span style="padding:4px; border-radius:5px; background:#0000ff;color:#fff;font-weight:bold">ACUERDO DE PAGO</span>'
                                                 ;break;
+									case 'R': $imgsem='<span style="padding:4px; border-radius:5px; background:#808080;color:#fff;font-weight:bold">REVERSADO</span>';
+												break;
                                     default:	$imgsem="";
                                 }
                                     $iter='saludo1a';
                                     $iter2='saludo1a';
                                 ?>
                                 <tbody>
-                                    <tr class="<?php echo $iter?>" ondblclick="verUltimaPos(<?php echo $row[0]?>, <?php echo $row[3] ?>)">
+                                    <tr style="height:50px;" class="<?php echo $iter?>" ondblclick="verUltimaPos(<?php echo $row[0]?>, <?php echo $row[3] ?>)">
                                         <td style="width:5%; text-align:center; "><?php echo $row[2] ?></td>
                                         <td style="width:15%; text-align:center; "><?php echo $periodo ?></td>
                                         <td style="width:10%; text-align:center; "><?php echo $row[3] ?></td>
@@ -248,7 +250,7 @@
                                         <td style="text-align:left; "><?php echo $nombre ?></td>
                                         <td style="width:20%; text-align:center; "><?php echo $rowDireccion[0] ?></td>
                                         <td style="width:8%; text-align:center; "><?php echo "$ ".number_format($totalFactura,$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"]) ?></td>
-                                        <td style="width:5%; text-align:center; "><?php echo "<a href='serv-visualizarFacturaNew.php?cliente=$row[0]&factura=$row[3]'>  $imgsem </a>" ?></td>
+                                        <td style="width:10%; text-align:center; "><?php echo "<a href='serv-visualizarFacturaNew.php?cliente=$row[0]&factura=$row[3]'>  $imgsem </a>" ?></td>
                                     </tr>
                                 </tbody>
     

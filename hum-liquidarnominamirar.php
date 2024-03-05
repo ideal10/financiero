@@ -62,7 +62,7 @@
 				</td>
 			</tr>
 		</table>
- 		<form name="form2" method="post" action="">
+		<form name="form2" method="post" action="">
 			<?php
 				$_POST['idcomp'] = $_GET['idnomi'];
 				$listaempleados = array();
@@ -240,7 +240,7 @@
 							//$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' ORDER BY idfuncionario, tipopago";
 							$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' ORDER BY cedulanit, tipopago";
 							$respt = mysqli_query($linkbd,$sqlrt);
-	 						while ($rowt = mysqli_fetch_row($respt)) 
+							while ($rowt = mysqli_fetch_row($respt)) 
 							{
 								if($numtervar==""){$numtervar=$rowt[1];}
 								if($numtervar!=$rowt[1])
@@ -630,9 +630,9 @@
 								$iter2="zebra2";
 								while($row2 =mysqli_fetch_row($resp2))
 								{
-									$sqlrtipo="SELECT tipo, nombre FROM humparafiscales WHERE codigo='$row2[0]'";
+									$sqlrtipo = "SELECT tipo, nombre FROM humparafiscalesccpet WHERE codigo = '$row2[0]'";
 									$resptipo = mysqli_query($linkbd,$sqlrtipo);
-									$rowtipo=mysqli_fetch_row($resptipo);
+									$rowtipo = mysqli_fetch_row($resptipo);
 									
 									echo "
 									<tr class='$iter'>
@@ -677,23 +677,24 @@
 								<td class="titulos">Cuenta Presupuestal</td>
 								<td class="titulos">Nombre Cuenta Presupuestal</td>
 								<td class="titulos">Fuente</td>
-								<td class="titulos">Proyecto</td>
+								<td class="titulos">Programatico</td>
+								<td class="titulos">Bpin</td>
 								<td class="titulos">Valor</td>
 							</tr>
 							<?php
-								$sqlr="SELECT cuenta,valor,fuente,proyecto FROM humnom_presupuestal WHERE id_nom='".$_POST['idcomp']."'";
+								$sqlr = "SELECT cuenta, valor, fuente, indicador, bpin FROM humnom_presupuestal WHERE id_nom = '".$_POST['idcomp']."'";
 								$resp2 = mysqli_query($linkbd,$sqlr);
 								$co = 0;
 								$totalrubro = 0;
-								while($row2 = mysqli_fetch_row($resp2))
-								{
+								while($row2 = mysqli_fetch_row($resp2)){
 								$valrubros = $row2[1];
-									if($valrubros>0)
-									{
-										$ncta=nombrecuentapresu($row2[0]);
+									if($valrubros>0){
+										$ncta = nombrecuentapresu($row2[0]);
 										echo "
 										<input type='hidden' name='rubrosp[]' value='$row2[0]'>
 										<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'>
+										<input type='hidden' name='nprogramatico[]' value='$row2[3]'/>
+										<input type='hidden' name='npin[]' value='$row2[4]'/>
 										<input type='hidden' name='fuente[]' value='$row2[2]'/>
 										<input type='hidden' name='nproyecto[]' value='$datoscuenta[1]'/>
 										<input type='hidden' name='vrubrosp[]' value='$valrubros'>
@@ -702,11 +703,12 @@
 											<td>".strtoupper($ncta)."</td>
 											<td>$row2[2]</td>
 											<td>$row2[3]</td>
+											<td>$row2[4]</td>
 											<td align='right'>".number_format($valrubros,2)."</td>
 										</tr>";
 										$totalrubro+=$valrubros;
 									}
- 								}
+								}
 							?>
 							<tr class='saludo3'>
 								<td></td>

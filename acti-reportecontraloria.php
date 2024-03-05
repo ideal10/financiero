@@ -112,14 +112,14 @@
 						$co2='zebra2';
 						while($row=mysqli_fetch_row($res)){
 							$rest = substr($row[1],0,-4);
-							$sql1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo=$rest";
-							$res1=mysqli_query($linkbd,$sql1);
-							$row1=mysqli_fetch_row($res1);
+
+							$sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$rest' AND disposicion_activos = '$row[30]' AND centro_costos LIKE '$row[14]'";
+							$rowDebito = mysqli_fetch_row(mysqli_query($linkbd, $sqlDebito));
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td class='centrartext'>$con</td>
 							<td class='centrartext'>".$row[8]."</td>
 							<td class='centrartext'>ADQUISICION</td>
-							<td class='centrartext'>".$row1[0]."</td>
+							<td class='centrartext'>".$rowDebito[0]."</td>
 							<td>".$row[2]."</td>
 							<td style='text-align:right;'>".number_format($row[15],2,',','.')."</td>
 							</tr>";	

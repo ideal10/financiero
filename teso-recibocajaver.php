@@ -219,6 +219,8 @@
 							$_POST['encontro'] = 1;
 						}
 
+                        
+
                         $sqlrIdPredio = "SELECT id FROM predios WHERE codigo_catastro = '$row[1]'";
                         $resIdPredio = mysqli_query($linkbd,$sqlrIdPredio);
                         $rowIdPredio = mysqli_fetch_row($resIdPredio);
@@ -261,16 +263,28 @@
 							} 				  
 							if($row[28]=='N'){
 								$_POST['estadoc']='ANULADO';
-							} 	
+							}
 
-                            $sqlrIdPredio = "SELECT id FROM predios WHERE codigo_catastro = '$row[1]'";
-                            $resIdPredio = mysqli_query($linkbd,$sqlrIdPredio);
-                            $rowIdPredio = mysqli_fetch_row($resIdPredio);
+                            $nombreTercero = buscatercero($row[4]);
 
-                            $sqlrNom = "SELECT nombre_propietario FROM predio_propietarios WHERE predio_id = '$rowIdPredio[0]'";
-                            $resNom = mysqli_query($linkbd,$sqlrNom);
-                            $rowNom = mysqli_fetch_row($resNom);
-                            $_POST['ntercero'] = $rowNom[0];
+                            if($nombreTercero != '') {
+
+                                $_POST['ntercero'] = $nombreTercero;
+
+                            }else{
+
+                                $sqlrIdPredio = "SELECT id FROM predios WHERE codigo_catastro = '$row[1]'";
+                                $resIdPredio = mysqli_query($linkbd,$sqlrIdPredio);
+                                $rowIdPredio = mysqli_fetch_row($resIdPredio);
+
+                                $sqlrNom = "SELECT nombre_propietario FROM predio_propietarios WHERE predio_id = '$rowIdPredio[0]'";
+                                $resNom = mysqli_query($linkbd,$sqlrNom);
+                                $rowNom = mysqli_fetch_row($resNom);
+                                $_POST['ntercero'] = $rowNom[0];
+                                
+                            }
+
+                            
 
 
 							/* $sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = '".$_POST['codcatastral']."' AND estado = 'S'";

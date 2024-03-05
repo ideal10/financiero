@@ -1,25 +1,30 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesoreria</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+		<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+		<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro){
 				var scrtop=$('#divdet').scrollTop();
@@ -29,7 +34,7 @@
 				if((numpag<=0)||(numpag=="")){numpag=0;}
 				if((limreg==0)||(limreg=="")){limreg=10;}
 				numpag++;
-				location.href="teso-editarbaseindustria.php?idegre="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href = "teso-editarbaseindustria.php?idegre="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 			function eliminar(idr){
 				if (confirm("Esta Seguro de Anular El Egreso No "+idr)){
@@ -39,27 +44,27 @@
 				}
 			}
 			function pdf(){
-				document.form2.action="teso-pdfconsignaciones.php";
-				document.form2.target="_BLANK";
+				document.form2.action = "teso-pdfconsignaciones.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function excell(){
-				document.form2.action="teso-buscabaseindustriaexcel.php";
-				document.form2.target="_BLANK";
+				document.form2.action = "teso-buscabaseindustriaexcel.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 		</script>
 		<?php 
 			$scrtop=$_GET['scrtop'];
 			if($scrtop=="") {$scrtop=0;}
 			echo"<script> window.onload=function(){ $('#divdet').scrollTop(".$scrtop.") }</script>";
-			$gidcta=$_GET['idcta'];
+			$gidcta = $_GET['idcta'];
 			if(isset($_GET['filtro']))
-			$_POST['nombre']=$_GET['filtro'];
+			$_POST['nombre'] = $_GET['filtro'];
 		?>
 	</head>
 	<body>
@@ -75,16 +80,16 @@
         <?php
 			if($_GET['numpag']!=""){
 				$oculto=$_POST['oculto'];
-				if($oculto!=2){
-					$_POST['numres']=$_GET['limreg'];
-					$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-					$_POST['nummul']=$_GET['numpag']-1;
+				if($oculto != 2){
+					$_POST['numres'] = $_GET['limreg'];
+					$_POST['numpos'] = $_GET['limreg']*($_GET['numpag']-1);
+					$_POST['nummul'] = $_GET['numpag']-1;
 				}
 			} else {
 				if($_POST['nummul']==""){
-					$_POST['numres']=10;
-					$_POST['numpos']=0;
-					$_POST['nummul']=0;
+					$_POST['numres'] = 10;
+					$_POST['numpos'] = 0;
+					$_POST['nummul'] = 0;
 				}
 			}
 		?>
@@ -104,9 +109,9 @@
                 </tr>
                 <tr>
 					<td class="saludo1" style="width:2cm;">Consecutivo: </td>
-                    <td style="width:15%;"><input type="search" name="consecutivo" id="consecutivo"  value="<?php echo $_POST['consecutivo'];?>" style="width:98%;"/></td>
+                    <td style="width:15%;"><input type="search" name="consecutivo" id="consecutivo" value="<?php echo $_POST['consecutivo'];?>" style="width:98%;"/></td>
                     <td class="saludo1" style="width:2cm;">N&uacute;mero de documento:</td>
-                    <td style="width:15%;"><input type="search" name="cedulanit" id="cedulanit"  value="<?php echo $_POST['cedulanit'];?>" style="width:98%;"/></td>
+                    <td style="width:15%;"><input type="search" name="cedulanit" id="cedulanit" value="<?php echo $_POST['cedulanit'];?>" style="width:98%;"/></td>
 					<td class="saludo1" style="width:2.5cm;">Tipo Recaudo:</td>
 					<td >
 						<select name="tiporec" id="tiporec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:95%;height:30px;">

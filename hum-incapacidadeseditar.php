@@ -571,7 +571,21 @@
 											$_POST['tipinca'][] = $_POST['tipoinca'];
 										}break;
 									}break;
-								case "180":
+								case "180":{
+									$saldia = $_POST['salbas'] / 30;
+									$totaldias = $_POST['diasperiodo'];
+									$saldia2 = ($saldia * 50) / 100;
+									$saldo2 = $saldia2 * ($totaldias);
+									//50%
+									$_POST['idinca'][] = "";
+									$_POST['viginca'][] = $_POST['vigenciat'];
+									$_POST['mesinca'][] = $_POST['periodo'];
+									$_POST['diasinca'][] = $totaldias;
+									$_POST['valordiainca'][] = $saldia2;
+									$_POST['valorinca'][] = round($saldo2);
+									$_POST['porvinca'][] = 50;
+									$_POST['tipinca'][] = $_POST['tipoinca'];
+								}break;
 								case "LNR":{
 									$_POST['idinca'][] = "";
 									$_POST['viginca'][] = $_POST['vigenciat'];

@@ -2,9 +2,13 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
+	require('conversor.php');
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -53,10 +57,16 @@
 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(25);
-			
+			$sqlsumret = "SELECT * FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '".$_POST['idcomp']."'";
+			$ressumret = mysqli_query($linkbd,$sqlsumret);
+			$valorret = 0;
+			while($rowsumret = mysqli_fetch_row($ressumret)){
+				$valorret = $valorret + $rowsumret[3];
+			}
+			$valorneto = $_POST['valorpagar'] - $valorret;
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format($valorneto,2),0,0,'R');
 			}
 		public function Footer() 
 		{
@@ -123,8 +133,12 @@
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-
-
+	$sqlsumret = "SELECT * FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '".$_POST['idcomp']."'";
+	$ressumret = mysqli_query($linkbd,$sqlsumret);
+	$valorret = 0;
+	while($rowsumret = mysqli_fetch_row($ressumret)){
+		$valorret = $valorret + $rowsumret[3];
+	}
 	$pdf->SetFillColor(245,245,245);
 	$pdf->cell(0.2);
 	$pdf->SetFont('helvetica','B',7);
@@ -132,28 +146,19 @@
 	$pdf->SetFont('helvetica','',7);
 	$ntercero = $_POST['ntercero'];
 	$pdf->cell(90,4,''.substr(ucwords($ntercero),0,100),'T',0,'L',1);
-	 
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'C.C o NIT: ','T',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(141,4,''.$_POST['tercero'],'TR',1,'L',1);
-	
 	$pdf->SetFont('helvetica','B',7);
-	
-
-
 	$pdf->cell(0.2);
-
 	$concepto = ucfirst(strtolower($_POST['concepto']));
 	$lineass = $pdf->getNumLines($concepto, 254);
 	$alturadt=(4*$lineass);
 	$pdf->MultiCell(23,$alturadt,'Detalle: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
 	$pdf->SetFont('helvetica','',8);
 	$pdf->MultiCell(254,$alturadt,$concepto,'RB','L',false,1,'','',true,0,false,true,$alturadt,'T',false);
-
 	//	$pdf->Cell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($_POST['concepto'])),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
-
-	
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -190,7 +195,7 @@
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(48,4,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
+	$pdf->cell(48,4,'$'.number_format($valorret,2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(16,4,'Iva: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
@@ -200,18 +205,16 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$valorneto = $_POST['valorpagar'] - $valorret;
+	$pdf->cell(254,4,'$'.number_format($valorneto,2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Son: ','LB',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,''.strtoupper($_POST['letras']),'BR',0,'L',1);
-
-
+	$resultado = convertir($valorneto);
+	$pdf->cell(254,4,''.strtoupper($resultado)." PESOS M/CTE",'BR',0,'L',1);
 	$pdf->ln(6);
-
-
 	$y=$pdf->GetY();
 	$pdf->SetY($y);
 	/* $pdf->SetFillColor(222,222,222);
@@ -222,20 +225,14 @@
 	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
-	$pdf->Cell(0.1);
 	$y=$pdf->GetY();
 	$pdf->SetY($y);
-	$pdf->Cell(277,4,'DETALLE',0,0,'C',1);
-	$pdf->ln(5); 
-	$y=$pdf->GetY();
-	$pdf->SetY($y);
-	$pdf->Cell(186,4,'Retencion',0,0,'C',1);
+	$pdf->Cell(186,4,'Retenciones e Ingresos',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(187);
-	$pdf->Cell(90,4,'Valor',0,0,'C',1);
+	$pdf->Cell(90,4,'Valor',0,1,'C',1);
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
-	$pdf->ln(5);
 	for($x=0;$x<count($_POST['ddescuentos']);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
@@ -244,56 +241,42 @@
 		$pdf->Cell(90,4,'$'.$_POST['dfvalores'][$x],'0',1,'R',1);
 		$con=$con+1;
 	}
-	if(count($_POST['dcuenta'])>0)
-	{
-		$pdf->ln(2);
-		$pdf->SetFillColor(222,222,222);
-		$pdf->SetFont('helvetica','B',7);
-		$pdf->Cell(0.1);
-		$pdf->Cell(277,4,'AFECTACIÓN PRESUPUESTAL',0,0,'C',1); 
-		$pdf->ln(5); 
-	
-		/* $pdf->Cell(60,4,'Cuenta ',0,0,'C',true,'',0,false,'T','C');
-		$pdf->Cell(1);
-		$pdf->Cell(160,4,'Descripción',0,0,'C',true,'',1,false,'T','C');
-		$pdf->Cell(1);
-		$pdf->Cell(55,4,'Valor ',0,1,'C',true,'',1,false,'T','C');
-		$pdf->ln(1);*/
-		$pdf->SetFont('helvetica','',7); 
-		$con=0;
-		$ltrb = '';
-		for($i=0;$i<count($_POST['dcuenta']);$i++)
-		{
-			$gdcuenta[$_POST['dcuenta'][$i]][0]=$_POST['dcuenta'][$i];
-			$gdcuenta[$_POST['dcuenta'][$i]][1]=$_POST['ncuenta'][$i];
-			$gdcuenta[$_POST['dcuenta'][$i]][2]=$gdcuenta[$_POST['dcuenta'][$i]][2]+str_replace(',','',$_POST['rvalor'][$i]);
-		}
-		foreach($gdcuenta as $val)
-		{
-			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
-			else{$pdf->SetFillColor(245,245,245);}
-			$niy=$pdf->Gety();
-			if($niy >= 269.5) $ltrb = 'B';
-			if($niy >= 275.5) $ltrb = 'T';
-			$pdf->Cell(60,4,''.$val[0],''.$ltrb,0,'C',true,'',1,false,'T','C');
-			$pdf->Cell(1);
-			$pdf->Cell(160,4,''.$val[1],''.$ltrb,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(1);
-			$pdf->Cell(55,4,'$'.number_format($val[2],2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
-			$ltrb = '';
-			$con=$con+1;
-		}
-		/* $pdf->SetFillColor(245,245,245);
-		$pdf->ln(1);
-		$pdf->Cell(199);
-		$pdf->SetFont('helvetica','B',7);
-		$pdf->Cell(22,4,'Total: ','',0,'C',true,'',1,false,'T','C');
-		$pdf->SetFont('helvetica','',7);
-		$pdf->Cell(1);
-		$pdf->Cell(55,4,'$'.$_POST['varto'],'',1,'R',true,'',0,false,'T','C'); */
-	}
+	$pdf-> ln(1);
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
+	$sqlret = "SELECT * FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '".$_POST['idcomp']."'";
+	$resret = mysqli_query($linkbd,$sqlret);
+	$cont = 0;
+	$cont1 = 0;
+	while($rowret = mysqli_fetch_row($resret)){
+		if ($cont1 == 0){
+			$y=$pdf->GetY();
+			$pdf->SetFillColor(222,222,222);
+			$pdf->SetFont('helvetica','B',7);
+			$y=$pdf->GetY();
+			$pdf->SetY($y);
+			$pdf->Cell(20,4,'Código',0,0,'C',1);
+			$pdf->SetY($y);
+			$pdf->Cell(21);
+			$pdf->Cell(165,4,'Retención',0,0,'C',1);
+			$pdf->SetY($y);
+			$pdf->Cell(187);
+			$pdf->Cell(90,4,'Valor',0,1,'C',1);
+			$pdf->SetFont('helvetica','',7);
+		}
+		
+		if ($cont%2==0){$pdf->SetFillColor(255,255,255);}
+		else {$pdf->SetFillColor(245,245,245);}
+		$sqlnomret ="SELECT * FROM tesoretenciones WHERE id = $rowret[1]";
+		$resnomret = mysqli_query($linkbd,$sqlnomret);
+		$rownomdet =  mysqli_fetch_row($resnomret);
+		
+		$pdf->Cell(21,4,$rownomdet[1],'',0,'C',1);
+		$pdf->Cell(166,4,$rownomdet[2] ,'',0,'L',1);
+		$pdf->Cell(90,4,'$'.number_format($rowret[3],2),'0',1,'R',1);
+		$cont++;
+		$cont1++;
+	}
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_assoc($res))
@@ -317,7 +300,7 @@
 	$tamFirmas = count($_POST['ppto']);
 	for($x=0;$x<$tamFirmas;$x++)
 	{
-		$pdf->setFont('times','B',7);
+		$pdf->setFont('helvetica','B',7);
 		if (($x%2)==0) {
 			$v = $pdf->gety();
 			if($v>=180)

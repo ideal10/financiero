@@ -586,7 +586,7 @@
 		}
 		//cuadro 1 
 		{
-			$pdf->Image('imagenes/eng.jpg',158,9,40,20);
+			$pdf->Image('imagenes/logoEntidad.png',158,9,40,20);
 			$pdf->SetY(10+$yy);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'MUNICIPIO DE CUMARIBO',0,1,'C',false,0,0,false,'T','C');
@@ -879,7 +879,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 48505300213','RLB',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 485053002130','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,260,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);
@@ -1066,7 +1066,7 @@
 			$pdf->SetY(188 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(40,0,'Juan Carlos Cordero Rojas Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(40,0,'Armel Caracas Viveros Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 
 
 			$concepto_otros[0] = '';

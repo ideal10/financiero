@@ -124,6 +124,23 @@
 				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['8_101'];
 				$zyx++;
 			}
+
+			if($_POST["servicio$numfac"][1]['10_101'] != 0) {
+
+				$concepto_otros[$zyx] = "INTERES AC: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['10_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['10_101'];
+				$zyx++;
+			}
+
+			if($_POST["servicio$numfac"][1]['9_101'] != 0) {
+
+				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
+				$concepto_otros[$zyx] = "OTROS COBROS AC: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['9_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['9_101'];
+				$zyx++;
+			}
 			
 			if($_POST["servicio$numfac"][2]['8_101'] != 0) {
 
@@ -134,45 +151,11 @@
 				$zyx++;
 			}
 
-			if($_POST["servicio$numfac"][3]['8_101'] != 0) {
-
-				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "SALDO ASEO: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['8_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['8_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][1]['10_101'] != 0) {
-
-				$concepto_otros[$zyx] = "INTERES AC: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['10_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['10_101'];
-				$zyx++;
-			}
-
 			if($_POST["servicio$numfac"][2]['10_101'] != 0) {
 				
 				$concepto_otros[$zyx] = "INTERES ALC: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['10_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['10_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][3]['10_101'] != 0) {
-
-				$concepto_otros[$zyx] = "INTERES ASEO: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['10_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['10_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][1]['9_101'] != 0) {
-
-				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "OTROS COBROS AC: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['9_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['9_101'];
 				$zyx++;
 			}
 
@@ -185,12 +168,20 @@
 				$zyx++;
 			}
 
-			if($_POST["servicio$numfac"][1]['19_101'] != 0) {
+			if($_POST["servicio$numfac"][3]['8_101'] != 0) {
 
 				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['19_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['19_101'];
+				$concepto_otros[$zyx] = "SALDO ASEO: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['8_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['8_101'];
+				$zyx++;
+			}
+
+			if($_POST["servicio$numfac"][3]['10_101'] != 0) {
+
+				$concepto_otros[$zyx] = "INTERES ASEO: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['10_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['10_101'];
 				$zyx++;
 			}
 			
@@ -786,6 +777,14 @@
 
 			$total_servicios = $acu_total + $alc_total + $ase_total;
 			$total_factura = $total_servicios + $saldosOtrosPagos + $valor_ap;
+			$valorAproximado = ceil ($total_factura / 100) * 100;
+			$ajustePeso = $valorAproximado - $total_factura;
+
+			$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
+			$valor_otros[$zyx] = $ajustePeso;
+			$saldosOtrosPagos += $ajustePeso;
+			$zyx++;
+
 			$fechap = explode('-', $_POST['fechalimite']);
 			$fecha_limite = "$fechap[2]/$fechap[1]/$fechap[0]";
 			//codigo barras
@@ -863,7 +862,7 @@
 		}
 		//cuadro 2 
 		{
-			$pdf->SetY(10+$yy);
+			$pdf->SetY(8+$yy);
 			$pdf->Cell(55,0,'','RTL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 9);
 			$pdf->Cell(25,0,'FACTURA No.','L',0,'L',false,0,0,false,'T','C');
@@ -1137,7 +1136,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Agrario Cuenta Corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,225,160, 18, 0.25, $style, 'N');
-			$pdf->SetY(199+$yy);
+			$pdf->SetY(202+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'Factura No','LTR',1,'C',false,0,0,false,'T','C');

@@ -130,14 +130,14 @@
 					</thead>
 					<tbody style='height:60vh;'>";
 					if($fecha != '' && $ffecha != '' && $_POST['oculto'] == '2'){
-						$sqlr="SELECT T1.id_nom, T1.cuenta, T1.valor, T1.fuente, T1.indicador, T1.bpin FROM humnom_presupuestal AS T1 INNER JOIN humnomina AS T2 ON T1.id_nom = T2.id_nom WHERE T1.estado = 'P' AND T2.fecha BETWEEN '$fechaini' AND '$fechafin' ORDER BY T1.id_nom";
+						$sqlr="SELECT T1.id_nom, T1.cuenta, T1.valor, T1.fuente, T1.indicador, T1.bpin, T1.seccion_presupuestal FROM humnom_presupuestal AS T1 INNER JOIN humnomina AS T2 ON T1.id_nom = T2.id_nom WHERE T1.estado = 'P' AND T2.fecha BETWEEN '$fechaini' AND '$fechafin' ORDER BY T1.id_nom";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$cont = 1;
 						while ($row = mysqli_fetch_row($resp)){
 							$restric = " AND NOT(T2.estado = 'N' OR T2.estado = 'R') AND NOT(T1.tipo = 'SE' OR T1.tipo = 'PE' OR T1.tipo = 'DS' OR T1.tipo = 'RE' OR T1.tipo = 'FS') AND T2.fecha BETWEEN '$fechaini' AND '$fechafin'";
-							$sqlr1 = "SELECT SUM(T1.valordevengado) FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_orden = '$row[0]' AND T1.cuentap = '$row[1]' AND T1.fuente = '$row[3]' AND T1.indicador_producto = '$row[4]' AND T1.bpin = '$row[5]' $restric";
+							$sqlr1 = "SELECT SUM(T1.valordevengado) FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_orden = '$row[0]' AND T1.cuentap = '$row[1]' AND T1.fuente = '$row[3]' AND T1.indicador_producto = '$row[4]' AND T1.bpin = '$row[5]' AND T1.seccion_presupuestal = '$row[6]' $restric";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
 							$dif = $row[2] - $row1[0];
