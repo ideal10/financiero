@@ -59,19 +59,23 @@
 				100% {transform: translateX(-100%);}
 			}
 		</style>
-		<script>$(document).ready(function(){$('body').ripples({resolution: 512,dropRadius: 10,perturbance: 0.04});});</script>
 		<script>
+			$(document).ready(() => {
+				$('body').ripples({ resolution: 512, dropRadius: 10, perturbance: 0.04 });
+			});
+
 			function despliegamodalm(_valor,mensa){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-				}else{
-					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;
+				document.getElementById("bgventanamodalm").style.visibility = _valor;
+
+				if (_valor == "hidden") {
+					document.getElementById('ventanam').src = "";
+				} else {
+					document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
 				}
 			}
 
 			$(document).keydown(e => {
-				if (e.code == 'Enter') {
+				if (e.key == 'Enter') {
 					document.form1.submit();
 				}
 			});
