@@ -25,9 +25,9 @@
             $startRows = ($currentPage-1) * $perPage;
             $totalRows = 0;
 
-            $sql = "SELECT codigo,tipomov,nombre,consec,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
+            $sql = "SELECT codigo,tipomov,nombre,consec,DATE(fecha) as fechaorden, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
             FROM almginventario 
-            WHERE (nombre LIKE '$search%' OR consec LIKE '$search%') AND tiporeg = '01' AND estado ='S' ORDER BY codigo DESC LIMIT $startRows, $perPage";
+            WHERE (nombre LIKE '$search%' OR consec LIKE '$search%') AND tiporeg = '01' AND estado ='S' ORDER BY fechaorden DESC LIMIT $startRows, $perPage";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalRows = intval(mysqli_query($this->linkbd,
                 "SELECT count(*) as total 
