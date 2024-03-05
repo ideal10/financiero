@@ -978,69 +978,68 @@
 								while ($row =mysqli_fetch_row($res))
 								{
 									$crit ='';
-									if($_POST['dntipoRet'][$x] == 'C')
-									{
-										$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
-									}
-
-                                    $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[2]."' AND valor > 0";
-                                    $resOrdenSum = mysqli_query($linkbd, $sqlrOrdenSum);
-                                    $rowOrdenSum = mysqli_fetch_row($resOrdenSum);
-                                    $valorTotal = 0;
-                                    if($rowOrdenSum[0] > 0)
+                                    if($_POST['dntipoRet'][$x] == 'C')
                                     {
-                                        $valorTotal = $rowOrdenSum[0];
-                                    }else{
-                                        continue;
+                                        $crit = "AND tesoretenciones_det.destino='".$_POST['dntipoRetencion'][$x]."'";
                                     }
+                                    $sqlr="select *from tesoretenciones, tesoretenciones_det  where tesoretenciones_det.codigo='$row[0]' AND tesoretenciones.id=tesoretenciones_det.codigo $crit ORDER BY porcentaje DESC";
+                                    $rowRete = view($sqlr);
+                                    $valorProcentaje = 0;
+                                    $idRetencion = '';
 
-									$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
-									$rowRete = view($sqlr);
-									//var_dump(count($rowRete));
 									for($xx = 0; $xx<count($rowRete); $xx++)
 									{
-										$sqlrOrden = "SELECT valor, cc FROM tesoordenpago_det WHERE id_orden='".$row[2]."' AND valor > 0";
-										$resOrden = mysqli_query($linkbd,$sqlrOrden);
-										while($rowOrden = mysqli_fetch_row($resOrden)){
+										if($idRetencion == $rowRete[$xx]['codigo']){
+                                            $valorProcentaje = $val2 + $rowRete[$xx]['porcentaje'];
+                                        }else{
+                                            $valorProcentaje = $rowRete[$xx]['porcentaje'];
+                                            $idRetencion = $rowRete[$xx]['codigo'];
+                                        }
 
-											$rest = substr($rowRete[$xx]['tipoconce'],-2);
-											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
-											$re=mysqli_query($linkbd,$sq);
-											while($ro=mysqli_fetch_assoc($re))
-											{
-												$_POST['fechacausa']=$ro["fechainicial"];
-											}
-											$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";
-											$rst=mysqli_query($linkbd,$sqlr);
-											$row1=mysqli_fetch_assoc($rst);
+                                        $val2 = 0;
+                                        $val2 = $rowRete[$xx]['porcentaje'];
 
-											$retPocentaje = $rowOrden[0]/$valorTotal;
+                                        if($rowRete[$xx]['tipo'] == 'C' && $rowRete[$xx]['destino'] != $_POST['dntipoRetencion'][$x])
+                                        {
+                                            continue;
+                                        }
 
-											if($_POST['dntipoRet'][$x] == 'C')
-											{
-												$_POST['mtdescuentos'][]='R';
-												$_POST['mddesvalores'][]=($row[1]*($rowRete[$xx]['porcentaje']/100));
-												$_POST['mddesvalores2'][]=($row[1]*($rowRete[$xx]['porcentaje']/100));
-												$_POST['mddescuentos'][]=$row[0];
-												$_POST['mdctas'][]=$row1['cuenta'];
-												$_POST['consecutivo'][]=$row[2];
-												$_POST['centroCosto'][]=$rowOrden[1];
-												$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-												$totalpagar+=($row[1]*($rowRete[$xx]['porcentaje']/100));
-											}
-											else
-											{
-												$_POST['mtdescuentos'][]='R';
-												$_POST['mddesvalores'][]=$row[1];
-												$_POST['mddesvalores2'][]=$row[1];
-												$_POST['mddescuentos'][]=$row[0];
-												$_POST['mdctas'][]=$row1['cuenta'];
-												$_POST['consecutivo'][]=$row[2];
-												$_POST['centroCosto'][]=$rowOrden[1];
-												$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-												$totalpagar+=$row[1];
-											}
-										}
+                                        $rest = substr($rowRete[$xx]['tipoconce'],-2);
+                                        $sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
+                                        $re=mysqli_query($linkbd,$sq);
+                                        while($ro=mysqli_fetch_assoc($re))
+                                        {
+                                            $_POST['fechacausa']=$ro["fechainicial"];
+                                        }
+                                        $sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";
+                                        $rst=mysqli_query($linkbd,$sqlr);
+                                        $row1=mysqli_fetch_assoc($rst);
+
+                                        $retPocentaje = $rowOrden[0]/$valorTotal;
+
+                                        switch ($_POST['dntipoRet'][$x]) {
+                                            case 'C':
+                                                $_POST['mtdescuentos'][] = 'R';
+                                                $_POST['mddesvalores'][] = ($row[1]*($rowRete[$xx]['porcentaje']/100));
+                                                $_POST['mddesvalores2'][] = ($row[1]*($rowRete[$xx]['porcentaje']/100));
+                                                $_POST['mddescuentos'][] = $row[0];
+                                                $_POST['mdctas'][] = $row1['cuenta'];
+                                                $_POST['consecutivo'][] = $row[2];
+                                                $_POST['centroCosto'][] = '01';
+                                                $_POST['mdndescuentos'][] = buscaretencion($row[0]);
+                                                $totalpagar += ($row[1]*($rowRete[$xx]['porcentaje']/100));
+                                                break;
+                                            default:
+                                                $_POST['mtdescuentos'][] = 'R';
+                                                $_POST['mddesvalores'][] = $row[1];
+                                                $_POST['mddesvalores2'][] = $row[1];
+                                                $_POST['mddescuentos'][] = $row[0];
+                                                $_POST['mdctas'][] = $row1['cuenta'];
+                                                $_POST['consecutivo'][] = $row[2];
+                                                $_POST['centroCosto'][] = '01';
+                                                $_POST['mdndescuentos'][] = buscaretencion($row[0]);
+                                                $totalpagar += $row[1];
+                                        }
 									}
 								}
 
