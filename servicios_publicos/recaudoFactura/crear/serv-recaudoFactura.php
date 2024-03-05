@@ -118,8 +118,9 @@
             $fec = explode("/", $_POST['fecha']);
             $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
             $usuario = $_SESSION['usuario'];
+            $cedula = $_SESSION['cedulausu'];
             $sql = "SELECT count(*) as valor FROM dominios dom  
-            WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$usuario'";
+            WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$cedula'";
             $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
             if($request >= 1){
                 $tipoComprobante = "30";
