@@ -69,25 +69,11 @@
 					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;
 				}
 			}
-			var ctrlPressed = false;
-			var tecla01 = 18, tecla02 = 192;
-			$(document).keydown(function(e){
-			if (e.keyCode == tecla01){ctrlPressed = true;}
-			if (ctrlPressed && (e.keyCode == tecla02)){
-				if(document.form1.vistab.value=="hidden"){
-					document.form1.vistab.value="visible";
-					document.form1.oculto.value="2";
-					document.form1.submit();
-				}else{
-					document.form1.vistab.value="hidden";
-					document.form1.oculto.value="2"
+
+			$(document).keydown(e => {
+				if (e.code == 'Enter') {
 					document.form1.submit();
 				}
-			}
-			if (e.keyCode == '13'){document.form1.submit();}
-			});
-			$(document).keyup(function(e){
-			if (e.keyCode ==tecla01){ctrlPressed = false;}
 			});
 		</script>
 		<?php titlepag();?>
@@ -272,26 +258,6 @@
 					</tr>
 				</table>
 				<input type="hidden" name="vistab" id="vistab" value="<?php echo $_POST['vistab'];?>"/>
-				<table class="inicio"  style="visibility:<?php echo @$_POST['vistab'];?>;">
-					<tr>
-						<td>
-							<select name="basesfun" id="basesfun">
-								<?php
-									$sqlr="show databases";
-									$resp = mysqli_query($linkbd,$sqlr);
-									while ($row = mysqli_fetch_row($resp)){
-										if("$row[0]"==@$_POST['basesfun']){
-											echo "<option value='$row[0]' SELECTED>$row[0]</option>";
-										}else{
-											echo "<option value='$row[0]'>$row[0]</option>";
-										}
-									}
-								?>
-							</select>
-							<input type="button" name="bcambio" id="bcambio" value="Cambio de Base" onClick="document.form1.oculto.value='4'; document.form1.submit();"/>
-						</td>
-					</tr>
-				</table>
 			</div>
 			<div class="inicio" style="position: fixed;bottom: 0;left: 0px;margin: 0px; width:100%; height: 3%; text-align: right"><h3 class='marquee1'>Este Software es de Propiedad de IDEAL 10 SAS, su uso debe ser autorizado</h3></div>
 			<div style="margin-top:7%;">
