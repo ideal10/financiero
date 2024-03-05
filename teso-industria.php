@@ -1382,7 +1382,7 @@
 						$cuentabomberil = '';
 						$cuentaavisos = '';
 						$cuentaindustria = '';
-						$sqlr = "SELECT concepto FROM tesoingresos_ica_det WHERE codigo='".$_POST['tipo_impuesto']."' OR codigo='04' AND vigencia='$vigusu' ORDER BY concepto";
+						$sqlr = "SELECT concepto FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04') ORDER BY concepto ASC";
 						$res = mysqli_query($linkbd,$sqlr);
 						while($row = mysqli_fetch_row($res)){
 							switch($row[0]){
@@ -1421,31 +1421,11 @@
 											$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$row2[4]','$_POST[tercero]', '$row2[5]','Industria y Comercio $_POST[ageliquida]','','$valordeb', '$valorcred','1','$_POST[vigencia]')";
 											mysqli_query($linkbd,$sqlr);	
 											if($row2[6]=='S'){
-												//descuento Industria
-												if($totaldesica>0){
-													$sqlry = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Descuento Industria y Comercio $_POST[ageliquida]','','0','$totaldesica','1','$_POST[vigencia]')";
-													mysqli_query($linkbd,$sqlry);
-												}
 												//anticipo vigencia actual
 												if($_POST['antivigact']>0){
 													$sqlry = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Anticipo vigencia Actual','','0', '$_POST[antivigact]','1','$_POST[vigencia]')";
 												mysqli_query($linkbd,$sqlry);
-												}/*
-												if($_POST[antivigant]>0)//anticipo vigencia Anterior
-												{
-													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Anticipo vigencia Anterior','','0', '$desindustriant','1','$_POST[vigencia]')";
-													mysqli_query($sqlr,$linkbd);	 
 												}
-												if($_POST[retenciones]>0)//retenciones
-												{
-													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Retenciones Industria y Comercio','','0', '$_POST[retenciones]','1', '$_POST[vigencia]')";
-													mysqli_query($sqlr,$linkbd);	 
-												}
-												if($sumtop<0)
-												{
-													$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Cruce ICA con el saldo del contribuyente', '','0','$totalica','1','$_POST[vigencia]')";
-													mysqli_query($sqlry,$linkbd);
-												}*/
 											}
 										}
 									}//
@@ -1466,23 +1446,7 @@
 													$valordeb = 0;
 												}					 
 												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$row2[4]','".$_POST['tercero']."','$row2[5]','Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);	 
-												if($row2[6]=='S'){
-													if ($_POST['id36b']>0){
-														$sqlry = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','".$_POST['tercero']."','$row2[5]','Descuento Avisos y Tableros ".$_POST['ageliquida']."','', '0','".$_POST['id36b']."','1','".$_POST['vigencia']."')";
-														mysqli_query($linkbd,$sqlry);
-													}/*
-													if($desavisosant>0)
-													{
-														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito, estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]', '$row2[5]','Anticipo vigencia Anterior','','0', '$desavisosant','1', '$_POST[vigencia]')";
-														mysqli_query($sqlr,$linkbd);	 
-													}
-													if($sumtop<0)
-													{
-														$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Cruce Avisos con el saldo del contribuyente', '','0','$totalavisos','1','$_POST[vigencia]')";
-														mysqli_query($sqlry,$linkbd);
-													}*/
-												}
+												mysqli_query($linkbd,$sqlr);
 											}						
 										}
 									}
@@ -1503,23 +1467,7 @@
 													$valordeb = 0;
 												}
 												$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque,valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Bomberil ".$_POST['ageliquida']."', '', '$valordeb', '$valorcred', '1','".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);	 
-												if($row2[6]=='S'){
-													if ($_POST['id36c']>0){
-														$sqlry = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Descuentos Bomberil ".$_POST['ageliquida']."', '','0', '".$_POST['id36c']."','1','".$_POST['vigencia']."')";
-														mysqli_query($linkbd,$sqlry);
-													}/*
-													if($desbomberilant>0)
-													{
-														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito, estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]', '$row2[5]','Anticipo vigencia Anterior','','0', '$desbomberilant','1', '$_POST[vigencia]')";
-														mysqli_query($sqlr,$linkbd);	 
-													}
-													if($sumtop<0)
-													{
-														$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','$_POST[tercero]','$row2[5]','Cruce Bomberil con el saldo del contribuyente', '','0','$totalbombe','1','$_POST[vigencia]')";
-														mysqli_query($sqlry,$linkbd);
-													}*/
-												}
+												mysqli_query($linkbd,$sqlr);
 											}						
 										}
 									}
@@ -1551,16 +1499,16 @@
 										$res2 = mysqli_query($linkbd,$sqlr2);
 										while($row2 = mysqli_fetch_row($res2)){
 											if($row2[3]=='N'){
-												if($row2[6]=='N'){
+												if($row2[6]=='S'){
 													//Debito
 													$valordeb = $_POST['id36c'];
 													$valorcred = 0;
-													$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','".$_POST['tercero']."','$row2[5]','Descuentos Bomberil','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','".$_POST['tercero']."','$row2[5]','Descuentos Bomberil $_POST[ageliquida]','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
 													mysqli_query($linkbd,$sqlr);
 													//Credito
 													$valordeb = 0;
 													$valorcred = $_POST['id36c'];
-													$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado,vigencia) VALUES ('3 $idliquidacion','$cuentabomberil','".$_POST['tercero']."','$row2[5]','Descuentos Bomberil','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado,vigencia) VALUES ('3 $idliquidacion','$cuentabomberil','".$_POST['tercero']."','$row2[5]','Descuentos Bomberil $_POST[ageliquida]','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
 													mysqli_query($linkbd,$sqlr);	
 												}
 											}
@@ -1661,12 +1609,12 @@
 													//Debito
 													$valordeb = $totaldesica;
 													$valorcred = 0;
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque,valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Descuento Industria y Comercio', '', '$valordeb', '$valorcred', '1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque,valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Descuento Industria y Comercio $_POST[ageliquida]', '', '$valordeb', '$valorcred', '1', '".$_POST['vigencia']."')";
 													mysqli_query($linkbd,$sqlr);
 													//Credito
 													$valordeb = 0;
 													$valorcred = $totaldesica;
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque,valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$cuentaindustria', '".$_POST['tercero']."', '$row2[5]', 'Descuento Industria y Comercio', '', '$valordeb', '$valorcred', '1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque,valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$cuentaindustria', '".$_POST['tercero']."', '$row2[5]', 'Descuento Industria y Comercio $_POST[ageliquida]', '', '$valordeb', '$valorcred', '1', '".$_POST['vigencia']."')";
 													mysqli_query($linkbd,$sqlr);
 												}
 											}
@@ -1684,12 +1632,12 @@
 													//Debito
 													$valordeb = $_POST['id36b'];
 													$valorcred = 0;
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Descuento Avisos y Tableros', '', '$valordeb', '$valorcred', '1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 $idliquidacion', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Descuento Avisos y Tableros $_POST[ageliquida]', '', '$valordeb', '$valorcred', '1', '".$_POST['vigencia']."')";
 													mysqli_query($linkbd,$sqlr);
 													//Credito
 													$valordeb = 0;
 													$valorcred = $_POST['id36b'];
-													$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$cuentaavisos','".$_POST['tercero']."','$row2[5]','Descuento Avisos y Tableros','','$valordeb', '$valorcred','1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$cuentaavisos','".$_POST['tercero']."','$row2[5]','Descuento Avisos y Tableros $_POST[ageliquida]','','$valordeb', '$valorcred','1', '".$_POST['vigencia']."')";
 													mysqli_query($linkbd,$sqlr);
 												}
 											}
@@ -1747,7 +1695,6 @@
 								confirmButtonColor: '#FF121A',
 								timer: 3000
 							}).then((response) => {
-								
 								location.href = \"teso-industriaver.php?idrecaudo=".$_POST['idcomp']."&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro=#\";
 							});
 						</script>";
