@@ -123,6 +123,9 @@
                     <table class="inicio">
                         <tbody>
                             <tr>
+                                <td class="titulos" colspan="9">.: Entrada por compra</td>
+                            </tr>
+                            <tr>
                                 <td style="width:10%;">.: Tipo de movimiento:</td>
                                 <td>
                                     <select style="width:17%" v-model="selectMovimiento" >
