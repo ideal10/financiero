@@ -196,9 +196,42 @@ var app = new Vue({
                         axios.post(URL + '?action=guardar', formData)
                         .then((response) => {
                             console.log(response.data); 
+                            if (response.data.fecha == true) {
+                                Swal.fire(
+                                    'Error!',
+                                    'Fecha de recaudo bloqueado',
+                                    'error'
+                                );
+                            }
+                            else {
+                                if (response.data.insertaBien == true) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Recaudo de factura guardado con exito ',
+                                        showConfirmButton: false,
+                                        timer: 3500
+                                    }).finally(() => {
+                                        location.reload();
+                                    });
+                                }
+                                else {
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar3.',
+                                        'error'
+                                    );
+                                }
+                            }
                         });
                     } 
                 })
+            }
+            else {
+                Swal.fire(
+                    'Error!',
+                    'Ingrese un archivo plano',
+                    'error'
+                );
             }
         }
     }

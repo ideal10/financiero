@@ -26,7 +26,7 @@
         mysqli_query($linkbd, $sqlRecaudoFactura);
 
         $sqlUpdate = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numFactura";
-        // mysqli_query($linkbd, $sqlUpdate);
+        mysqli_query($linkbd, $sqlUpdate);
     }
 
     function insertCont($numFactura, $clienteId, $cuentaDebito, $fecha, $documento, $vigencia, $valorPago, $consecutivo) {
@@ -397,12 +397,23 @@
         $cuentaDebito = $rowBanco[0];
         $usuario = $_SESSION['usuario'];
 
-        foreach ($datosPagos as $i => $pago) {
-            if ($pago[7] == "S") {
-                $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
-                insertServ($consecutivo, $pago[2], $pago[4], $pago[5], $pago[3], $pago[1], $fechaPago, $cuentaDebito, $pago[6], $usuario);
-                insertCont($pago[1], $pago[2], $cuentaDebito, $fechaPago, $pago[3], $vigencia, $pago[6], $consecutivo);
+        $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechaPago'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
+        $res = mysqli_query($linkbd,$sqlr);
+        $row = mysqli_fetch_row($res);
+
+        if ($row[0] > 0) {
+            foreach ($datosPagos as $i => $pago) {
+                if ($pago[7] == "S") {
+                    $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
+                    insertServ($consecutivo, $pago[2], $pago[4], $pago[5], $pago[3], $pago[1], $fechaPago, $cuentaDebito, $pago[6], $usuario);
+                    insertCont($pago[1], $pago[2], $cuentaDebito, $fechaPago, $pago[3], $vigencia, $pago[6], $consecutivo);
+                }
             }
+
+            $out['insertaBien'] = true;
+        }
+        else {
+            $out["fecha"] = true;
         }
     }
 
