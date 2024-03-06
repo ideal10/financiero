@@ -426,7 +426,12 @@
 				location.href = "teso-buscabaseindustria.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 			function pdfcertificado(){
-				document.form2.action = "pdfcertificacionica.php";
+				$npdf = document.form2.tnombrecom.value;
+				if($npdf != ''){
+					document.form2.action = "pdfcertificacionica2.php";
+				} else {
+					document.form2.action = "pdfcertificacionica.php";
+				}
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
