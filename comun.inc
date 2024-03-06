@@ -18,6 +18,24 @@ function conectar_v7(){
 	if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
 	return $conexion;
 }
+
+function db_v8() {
+    $connection_params = datosiniciales();
+    $mysqli = new mysqli(
+		$connection_params[1],
+		$connection_params[2],
+		$connection_params[3],
+		$connection_params[0]
+	);
+
+	if ($mysqli->connect_error) {
+        die('Error de Conexión (' . $mysqli->connect_errno . ') '
+            . $mysqli->connect_error);
+    }
+
+    return $mysqli;
+}
+
 function conectar_Multi($base,$usuario){
 	$datin = datosiniciales();
 	if($usuario != ''){
