@@ -50,7 +50,6 @@
 								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="acti-gestiondelosactivos"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>
@@ -60,9 +59,15 @@
                     <div>
                         <table class="inicio">
                             <tr>
-                                <td class="titulos" colspan="8">.: Retirar activo</td>
+                                <td class="titulos" colspan="8">.: Recaudo por archivo plano</td>
                                 <td class="cerrar" style="width:4%" onClick="location.href='acti-principal.php'">Cerrar</td>
                             </tr>
+
+							<tr>
+								<td class="textonew01" style="width:3.5cm;">.: Archivo plano:</td>
+								<td><input type="file" ref="doc" accept=".txt" @change="readFile()" /></td>
+								<td><input type="button" @click="mostrar" value="Cargar informacion"></td>
+							</tr>
 
 							<tr>
 								<td class="textonew01" style="width:3.5cm;">.: Fecha de pago:</td>
@@ -73,12 +78,6 @@
 
 								<td class="textonew01" style="width:3.5cm;">.: Cuenta de banco:</td>
 								<td><input type="text" v-model="numeroBanco" readonly></td>
-							</tr>
-
-							<tr>
-								<td class="textonew01" style="width:3.5cm;">.: Archivo plano:</td>
-								<td><input type="file" ref="doc" accept=".txt" @change="readFile()" /></td>
-								<td><input type="button" @click="mostrar" value="Cargar informacion"></td>
 							</tr>
                         </table>
 
