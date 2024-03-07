@@ -132,7 +132,7 @@
 	}
 	$pdf->AddPage();
     //inicia tabla
-	$pdf ->ln(1);
+	$pdf ->ln(15);
 	$yy=$pdf->GetY();	
 	$pdf->SetY($yy);
 	$yy=$pdf->GetY();	
