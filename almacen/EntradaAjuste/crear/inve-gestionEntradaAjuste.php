@@ -198,7 +198,7 @@
         public function selectRegistros(){
             $request = mysqli_fetch_all(mysqli_query(
                 $this->linkbd,
-                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almactoajusteent WHERE valorsaldo > 0 ORDER BY id DESC"),MYSQLI_ASSOC
+                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almactoajusteent WHERE valorsaldo > 0 AND tipo_mov='104' ORDER BY id DESC"),MYSQLI_ASSOC
             );
             if(count($request)>0){
                 $totalRows = count($request);

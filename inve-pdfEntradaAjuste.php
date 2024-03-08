@@ -207,7 +207,7 @@
 			$this->ln(2);
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
-            $sqlru="SELECT * FROM almginventario WHERE tipomov = '1' AND tiporeg = '01' AND consec = '".CABECERA['consec']."'";
+            $sqlru="SELECT * FROM almginventario WHERE tipomov = '1' AND tiporeg = '04' AND consec = '".CABECERA['consec']."'";
             $respo=mysqli_query($linkbd, $sqlru);
             $rowu=mysqli_fetch_row($respo);
             //echo $rowu[6];
