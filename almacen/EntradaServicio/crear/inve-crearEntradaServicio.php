@@ -25,7 +25,7 @@
     if ($action == 'listadoRP') {
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
-		$vigencia = $fecha[3];
+		$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
         $datosCabecera = array();
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' GROUP BY idrp";
@@ -147,7 +147,7 @@
 
         $keywordRP = $_POST['keywordRP'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
-		$vigencia = $fecha[3];
+		$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
         $datosCabecera = array();
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
@@ -212,7 +212,7 @@
 
         $rp = $_GET['rp'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
-		$vigencia = $fecha[3];
+		$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
         $detalleRP = array();
         $maxVersion = ultimaVersionGastosCCPET();
 
