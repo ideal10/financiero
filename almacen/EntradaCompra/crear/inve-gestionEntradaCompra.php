@@ -96,7 +96,7 @@
                 INNER JOIN almgrupoinv t1
                 ON t1.concepent = t2.codigo
                 WHERE t1.codigo ='$this->strCodigoGrupo' AND t2.cc = '$this->strCodigoCentro'
-                AND t2.debito = 'S' AND t2.modulo = '5'"
+                AND t2.debito = 'S' AND t2.modulo = '5' AND t2.tipo='AE'"
             )->fetch_assoc()['cuenta'];
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
             die();
@@ -171,7 +171,7 @@
                                     $valorunit,$valortotal,$unidad,$tipomov,$tiporeg,$bodega,$codcuentacre,
                                     $cc,$concepto,$marca,$modelo,$serie);
                                 }
-                                $request_comp = $this->insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado);
+                                $request_comp = $this->insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado,$intConsecEntrada);
                                 if($request_comp>0){
                                     $strIdComprobante = $intTipoComprobante." ".$intConsecutivo;
                                     $intEstadoDetalle = 1;
@@ -384,7 +384,10 @@
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
-        public function insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado){
+        public function insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado,$intConsecEntrada){
+            if($intConsecEntrada > 0){
+                mysqli_query($this->linkbd,"UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp=50 AND numerotipo = $intConsecEntrada");
+            }
             $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado) 
             VALUES($intConsecutivo,$intTipoComprobante,'$strFecha','$strDescripcion',$intTotalUsado,$intTotalUsado,$intTotalUsado,$intEstado)";
             $request = mysqli_query($this->linkbd,$sql);

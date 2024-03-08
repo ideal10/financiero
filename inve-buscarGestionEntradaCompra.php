@@ -119,7 +119,7 @@
                         <table  class="inicio" align="center" >
                             <tbody>
                                 <tr>
-                                    <td class="titulos" colspan="4">:: Buscar</td>
+                                    <td class="titulos" colspan="4">:: Buscar por compra</td>
                                     <td class="cerrar" style="width:7%;"><a onClick="location.href='contra-principal.php'">Cerrar</a></td>
                                 </tr>
                                 <tr>
