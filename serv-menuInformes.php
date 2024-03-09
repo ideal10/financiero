@@ -60,6 +60,7 @@ date_default_timezone_set('America/Bogota')
                         <li onClick="location.href='serv-reporteCarteraIntereses'" style="cursor:pointer;">Informe cartera por usuario capital e intereses</li>
                         <li onClick="location.href='serv-menuSUI'" style="cursor:pointer;">Informes SUI</li>
                         <li onClick="location.href='serv-historicoConsumos'" style="cursor:pointer;">Historico de lecturas</li>
+                        <li onClick="location.href='serv-verEstadoCartera'" style="cursor:pointer;">Estado de cartera</li>
                     </ol>
                 </td>
             </tr>
