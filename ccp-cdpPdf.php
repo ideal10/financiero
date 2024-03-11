@@ -166,7 +166,7 @@
 	$pdf->SetFont('helvetica','',7);
 	$pdf->Cell(252,7,$_POST['solicita'],0,1,'L',false,0,0,false,'','C');
 	$pdf->SetFont('helvetica','B',8);
-    $contobj = $pdf->getNumLines($_POST['objeto'],147);
+    $contobj = $pdf->getNumLines($_POST['objeto'],148);
     $altobj = $contobj * 2;
     $pdf->SetFillColor(245,245,245);
 	$pdf->Cell(25,$altobj,"OBJETO:",'R',0,'L',true);
