@@ -839,9 +839,10 @@
 													//Impuesto Predial Vigente
 													case '21': case '20': 
 
+                                                        $descpredial = $row[10];
 														$valorcred=$row[4]+$descpredial;
 														$valordeb=$row[4];
-														$descpredial = $row[10];
+														
 														
 														if($valorcred>0)
 														{
@@ -866,7 +867,7 @@
 														while($rowc=mysqli_fetch_row($resc))
 														{
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
-															//$valordeb=0;
+															$valordeb=0;
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{
@@ -877,6 +878,7 @@
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Vigente $vig','','0','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																		mysqli_query($linkbd,$sqlr);
 																		//$valordeb=round($valorcred-$descpredial,2);
+                                                                        $valordeb=round($row[4],0);
 																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
 																		mysqli_query($linkbd,$sqlr);
 																		//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
