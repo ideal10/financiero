@@ -25,24 +25,35 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function validar(){document.form2.submit();}
 			function guardar(){
 				var vg="<?php
-					$sqlr="SELECT * FROM tesoreciboscaja WHERE id_recibos='$_POST[idcomp]'";
-					$res=mysqli_query($linkbd,$sqlr);
-					$r=mysqli_fetch_row($res);
-					if($r[0]==""){echo "S";}
-					else{echo "N";}
-					?>";
+					$sqlr = "SELECT * FROM tesoreciboscaja WHERE id_recibos='".$_POST['idcomp']."'";
+					$res = mysqli_query($linkbd,$sqlr);
+					$r = mysqli_fetch_row($res);
+					if($r[0]==""){
+						echo "S";
+					} else {
+						echo "N";
+					}
+				?>";
 				if(vg=="S"){
-					if(!document.form2.modorec){var banco = '';}
-					else {var banco = document.form2.modorec.value;}
+					if(!document.form2.modorec){
+						var banco = '';
+					} else {
+						var banco = document.form2.modorec.value;
+					}
 					
-					if(!document.form2.cuentaPuente){var CPuente = '';}
-					else {var CPuente = document.form2.cuentaPuente.value;}
+					if(!document.form2.cuentaPuente){
+						var CPuente = '';
+					} else {
+						var CPuente = document.form2.cuentaPuente.value;
+					}
 					if(banco == 'banco'){
 						var cuentaBancoCaja = document.form2.cb.value;
 					}else if(banco == 'caja'){
@@ -50,30 +61,60 @@
 					}else{
 						var cuentaBancoCaja = 'cuentaPuente';
 					}
-					if (document.form2.fecha.value!='' && (banco!='' || CPuente!='') && cuentaBancoCaja !='' && document.form2.tiporec.value!='' )
-					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-					else{
-						despliegamodalm('visible','2','Faltan datos para completar el registro');
+					if (document.form2.fecha.value!='' && (banco!='' || CPuente!='') && cuentaBancoCaja !='' && document.form2.tiporec.value!='' ){
+						Swal.fire({
+							icon: 'question',
+							title: '¿Esta Seguro de Guardar?',
+							showDenyButton: true,
+							confirmButtonText: 'Guardar',
+							confirmButtonColor: '#01CC42',
+							denyButtonText: 'Cancelar',
+							denyButtonColor: '#FF121A',
+						}).then(
+							(result) => {
+								if (result.isConfirmed) {
+									document.form2.oculto.value = 2;
+									document.form2.submit();
+								} else if (result.isDenied) {
+									Swal.fire({
+										icon: 'info',
+										title: 'No se guardo el ecibo de caja',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								}
+							}
+						)
+					} else {
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'Faltan datos para completar el registro',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
 						document.form2.fecha.focus();
 						document.form2.fecha.select();
 					}
 				}else{
 					var id="<?php 
-						$sqlr="select id_recibos from tesoreciboscaja order by id_recibos desc";
-						$res=mysqli_query($linkbd,$sqlr);
-						$r=mysqli_fetch_row($res); 
-						$_POST['idcomp']=$r[0]+1;
+						$sqlr = "SELECT id_recibos FROM tesoreciboscajaORDER BY id_recibos DESC";
+						$res = mysqli_query($linkbd,$sqlr);
+						$r = mysqli_fetch_row($res); 
+						$_POST['idcomp'] = $r[0]+1;
 						echo $r[0];
 						?>"
 					document.form2.idcomp.value=id;
 				}
 			}
 			function pdf(){
-				document.form2.action="teso-pdfrecaja.php";
-				document.form2.target="_BLANK";
+				document.form2.action = "teso-pdfrecaja.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -135,10 +176,34 @@
 				}
 			}
 			function verificarfecha(){
-				despliegamodalm('visible','4','La fecha asignada tiene una vigencia diferente a la del sistema, desea trabajar con esta vigencia?','2');
+				Swal.fire({
+					icon: 'question',
+					title: '¿La fecha asignada tiene una vigencia diferente a la del sistema, desea trabajar con esta vigencia?',
+					showDenyButton: true,
+					confirmButtonText: 'Aceptar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed) {
+							var fechast = document.form2.fecha.value.split('/');
+							document.form2.vigencia.value = document.form2.vigesistem.value = fechast[2];
+						} else if (result.isDenied) {
+							var fechast = document.form2.fecha.value.split('/');
+							document.form2.vigesistem.value = fechast[2];
+							Swal.fire({
+								icon: 'info',
+								title: 'No se guardo el ecibo de caja',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
 			}
 		</script>
-		
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -148,13 +213,13 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a onClick="location.href='teso-recibocaja.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a class="mgbt" onClick="location.href='teso-buscarecibocaja.php'"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a class="mgbt1"><img src="imagenes/printd.png" style="width:29px;height:25px;"  /></a>
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-recibocaja.php'" class="mgbt"/>
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
+					<img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='teso-buscarecibocaja.php'"/>
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
+					<img src="imagenes/nv.png" title="Nueva ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"/>
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
+					<img src="imagenes/printd.png" style="width:29px;height:25px;" class="mgbt1"  />
 				</td>
 			</tr>
 		</table>
@@ -166,70 +231,69 @@
 		</div>
 		<?php
 			function obtenerTipoPredio($catastral){
-				$tipo="";
-				$digitos=substr($catastral,5,2);
-				if($digitos=="00"){$tipo="rural";}
-				else{$tipo="urbano";}
+				$tipo = "";
+				$digitos = substr($catastral,5,2);
+				if($digitos=="00"){
+					$tipo="rural";
+				} else {
+					$tipo="urbano";
+				}
 				return $tipo;
 			} 
-			$sqlr="select cuentacaja, cobro_ambiental from tesoparametros";
-			$res=mysqli_query($linkbd,$sqlr);
-			while ($row = mysqli_fetch_row($res))
-			{ 
-				$_POST['cuentacaja']=$row[0];
+			$sqlr = "SELECT cuentacaja, cobro_ambiental FROM tesoparametros";
+			$res = mysqli_query($linkbd,$sqlr);
+			while ($row = mysqli_fetch_row($res)){ 
+				$_POST['cuentacaja'] = $row[0];
 				$_POST['cobro_ambiental'] = $row[1];
 			}
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-			if(!$_POST['oculto'])
-			{
-				$check1="checked";
-				$fec=date("d/m/Y");
-				$_POST['fecha']=$fec; 
-				$_POST['vigesistem']=$_POST['vigencia']=date("Y");
-				$sqlr="select cuentacaja from tesoparametros";
-				$res=mysqli_query($linkbd,$sqlr);
-				while ($row =mysqli_fetch_row($res)) {$_POST['cuentacaja']=$row[0];}
-				$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor= '".$_POST['vigencia']."' AND  tipo='S'";
-				$res=mysqli_query($linkbd,$sqlr);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$_POST['cobrorecibo']=$row[0];
-					$_POST['vcobrorecibo']=$row[1];
-					$_POST['tcobrorecibo']=$row[2];
+			if(!$_POST['oculto']){
+				$check1 = "checked";
+				$fec = date("d/m/Y");
+				$_POST['fecha'] = $fec; 
+				$_POST['vigesistem'] = $_POST['vigencia'] = date("Y");
+				$sqlr = "SELECT cuentacaja FROM tesoparametros";
+				$res = mysqli_query($linkbd,$sqlr);
+				while ($row = mysqli_fetch_row($res)) {
+					$_POST['cuentacaja'] = $row[0];
 				}
-				$consec=selconsecutivo("tesoreciboscaja","id_recibos");
-				$_POST['idcomp']=$consec;	
-				$_POST['valor']=0;
-				$sqlr="SELECT tmindustria,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil FROM tesoparametros";
-				$res=mysqli_query($linkbd,$sqlr);
-				while ($row =mysqli_fetch_row($res))
+				$sqlr = "SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor= '".$_POST['vigencia']."' AND  tipo='S'";
+				$res = mysqli_query($linkbd,$sqlr);
+				while ($row = mysqli_fetch_row($res)) 
 				{
-					$_POST['salariomin']=$row[0];
-					$_POST['descunidos']="$row[1]$row[2]$row[3]";
-					$_POST['intecunidos']="$row[4]$row[5]$row[6]";
+					$_POST['cobrorecibo'] = $row[0];
+					$_POST['vcobrorecibo'] = $row[1];
+					$_POST['tcobrorecibo'] = $row[2];
+				}
+				$consec = selconsecutivo("tesoreciboscaja","id_recibos");
+				$_POST['idcomp'] = $consec;	
+				$_POST['valor']=0;
+				$sqlr = "SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil FROM tesoparametros";
+				$res = mysqli_query($linkbd,$sqlr);
+				while ($row =mysqli_fetch_row($res)){
+					$_POST['salariomin'] = $row[0];
+					$_POST['descunidos'] = "$row[1]$row[2]$row[3]";
+					$_POST['intecunidos'] = "$row[4]$row[5]$row[6]";
 				}		 
 			}
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$vigensistem);
-			if($vigensistem[3]!=$_POST['vigesistem'])
-			{
+			if($vigensistem[3]!=$_POST['vigesistem']){
 				echo "<script>verificarfecha();</script>";
 			}
-			$vigencia=$vigusu=$_POST['vigencia'];
+			$vigencia = $vigusu = $_POST['vigencia'];
 		?>
 		<form name="form2" method="post" action="">
 			<input type="hidden" name="vguardar" id="vguardar" value="">
-			<input name="encontro" type="hidden" value="<?php echo @ $_POST['encontro']?>" >
-			<input name="cobrorecibo" type="hidden" value="<?php echo @ $_POST['cobrorecibo']?>" >
-			<input name="vcobrorecibo" type="hidden" value="<?php echo @ $_POST['vcobrorecibo']?>" >
-			<input name="tcobrorecibo" type="hidden" value="<?php echo @ $_POST['tcobrorecibo']?>" > 
-			<input name="codcatastral" type="hidden" value="<?php echo @ $_POST['codcatastral']?>" >
+			<input name="encontro" type="hidden" value="<?php echo  $_POST['encontro']?>" >
+			<input name="cobrorecibo" type="hidden" value="<?php echo  $_POST['cobrorecibo']?>" >
+			<input name="vcobrorecibo" type="hidden" value="<?php echo  $_POST['vcobrorecibo']?>" >
+			<input name="tcobrorecibo" type="hidden" value="<?php echo  $_POST['tcobrorecibo']?>" > 
+			<input name="codcatastral" type="hidden" value="<?php echo  $_POST['codcatastral']?>" >
 
-			<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
+			<input name="cobro_ambiental" type="hidden" value="<?php echo  $_POST['cobro_ambiental']?>" >
 			<?php 
-				if(@ $_POST['oculto'])
-				{
-					switch(@ $_POST['tiporec'])
-					{
+				if( $_POST['oculto']){
+					switch( $_POST['tiporec']){
 						case 1:	//RECAUDO PREDIAL
 						{
 							if($_POST['tipo']=='1')
@@ -355,14 +419,14 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2cm;" >No Recibo:</td>
-					<td style="width:20%;" colspan="<?php if(@ $_POST['tiporec'] == '1'){echo '3'; }else{echo '1';}?>" >
-						<input type="hidden" name="cuentacaja"  value="<?php echo @ $_POST['cuentacaja']?>"/>
-						<input type="text" name="idcomp" id="idcomp" value="<?php echo @ $_POST['idcomp']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/>
+					<td style="width:20%;" colspan="<?php if( $_POST['tiporec'] == '1'){echo '3'; }else{echo '1';}?>" >
+						<input type="hidden" name="cuentacaja"  value="<?php echo  $_POST['cuentacaja']?>"/>
+						<input type="text" name="idcomp" id="idcomp" value="<?php echo  $_POST['idcomp']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/>
 					</td>
 					<td class="saludo1" style="width:2.3cm;">Fecha: </td>
-					<td style="width:18%;"><input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;" onChange="verificarfecha();"/>&nbsp;<img src="imagenes/calendario04.png"  class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"/></td>
+					<td style="width:18%;"><input type="text" name="fecha" value="<?php echo  $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;" onChange="verificarfecha();"/>&nbsp;<img src="imagenes/calendario04.png"  class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"/></td>
 					<td class="saludo1" style="width:2.5cm;">Vigencia:</td>
-					<td style="width:12%;"><input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vigencia']?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" style="width:100%;" readonly></td>
+					<td style="width:12%;"><input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo  $_POST['vigencia']?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" style="width:100%;" readonly></td>
 					<input type="hidden" name="vigesistem" id="vigesistem" value="<?php echo $_POST['vigesistem']?>"/>
 					<td rowspan="6" colspan="2" style="background:url(imagenes/LOGOIDEAL10c.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;"></td>
 				</tr>
@@ -394,7 +458,7 @@
 						}
 					?>
 					<td class="saludo1"><?php if($_POST['tipo']=='1') {echo 'No. Acuerdo:'; }else{echo 'No Liquidaci&oacute;n:'; } ?></td>
-					<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo @ $_POST['idrecaudo']?>"  onKeyUp="return tabular(event,this)" onChange="validar()" style="width:80%;"></td>
+					<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo  $_POST['idrecaudo']?>"  onKeyUp="return tabular(event,this)" onChange="validar()" style="width:80%;"></td>
 					<?php
 						if($_POST['tipo']=='2')
 						{
@@ -457,7 +521,7 @@
 						<input type="hidden" name="notaf" id="notaf" value="<?php echo $_POST['notaf']?>" >&nbsp;<img src="imagenes/notaf.png" class="icobut" onClick="despliegamodal2('visible',2);" title="Notas"/>
 					</td>
 					<?php
-						if((@ $_POST['tiporec']==2) || (@ $_POST['tiporec']==1))
+						if(( $_POST['tiporec']==2) || ( $_POST['tiporec']==1))
 						{
 							echo" 
 							<td class='saludo1'>No Cuota:</td>
@@ -493,7 +557,7 @@
 							$_POST['dcoding']= array();
 							$_POST['dncoding']= array();
 							$_POST['dvalores']= array();
-							if(@ $_POST['tcobrorecibo']=='S')
+							if( $_POST['tcobrorecibo']=='S')
 							{	 
 								$_POST['dcoding'][]=$_POST['cobrorecibo'];
 								$_POST['dncoding'][]=buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
@@ -579,7 +643,7 @@
 							$_POST['dcoding']= array();
 							$_POST['dncoding']= array();
 							$_POST['dvalores']= array();
-							if(@ $_POST['tcobrorecibo']=='S')
+							if( $_POST['tcobrorecibo']=='S')
 							{
 								$_POST['dcoding'][]=$_POST['cobrorecibo'];
 								$_POST['dncoding'][]=buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
@@ -678,19 +742,19 @@
 								while($r=mysqli_fetch_row($res)){$numerorecaudos=$r[0];}
 								if($numerorecaudos==0)
 								{
-									if(@ $_POST['modorec']=='caja')
+									if( $_POST['modorec']=='caja')
 									{
 										$cuentacb=$_POST['cuentacaja'];
 										$cajas=$_POST['cuentacaja'];
 										$cbancos="";
 									}
-									if(@ $_POST['modorec']=='banco')
+									if( $_POST['modorec']=='banco')
 									{
 										$cuentacb=$_POST['banco'];
 										$cajas="";
 										$cbancos=$_POST['banco'];
 									}
-									if(@ $_POST['cuentaPuente']!='')
+									if( $_POST['cuentaPuente']!='')
 									{
 										$cuentacb=$_POST['cuentaPuente'];
 										$cajas="";
@@ -780,13 +844,13 @@
 															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]', '".$_POST['tercero']."','$rowc[5]','Ingreso ".strtoupper($_POST['dncoding'][$x])."','','".round($valordeb,0)."','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
 															mysqli_query($linkbd,$sqlr);
 															//***cuenta caja o banco
-															if(@ $_POST['modorec']=='caja')
+															if( $_POST['modorec']=='caja')
 															{
 																$cuentacb=$_POST['cuentacaja'];
 																$cajas=$_POST['cuentacaja'];
 																$cbancos="";
 															}
-															if(@ $_POST['modorec']=='banco')
+															if( $_POST['modorec']=='banco')
 															{
 																$cuentacb=$_POST['banco'];
 																$cajas="";
