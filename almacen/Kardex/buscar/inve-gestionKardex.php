@@ -7,33 +7,95 @@
         $obj = new Articulo();
         if($_POST['action']=="get"){
             $obj->getData();
+        }else if($_POST['action']=="search"){
+            $currentPage = intval($_POST['page']); 
+            $obj->search($_POST['search'],$currentPage,$_POST['option']);
+        }else if($_POST['action'] == "search_mov"){
+            $obj->searchMov($_POST['articulo'],$_POST['bodega'],$_POST['fecha_inicial'],$_POST['fecha_final']);
         }
     }
 
     class Articulo{
         private $linkbd;
         private $strCodigoArticulo;
-        private $strCodigoGrupo;
-        private $strCodigoCentro;
-        private $strVigencia;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
-            $this->strVigencia = vigencia_usuarios($_SESSION['cedulausu']);
+        }
+        public function search(string $search,int $currentPage,string $type){
+            if(!empty($_SESSION)){
+                $perPage = 200;
+                $startRows = ($currentPage-1) * $perPage;
+                $totalRows = 0;
+                if($type == "cod_articulo"){
+                    $sql = "SELECT 
+                    a.nombre, 
+                    CONCAT(a.grupoinven,a.codigo) as codigo_articulo,
+                    d.unidad
+                    FROM almarticulos a 
+                    INNER JOIN almarticulos_det d
+                    ON d.articulo = CONCAT(a.grupoinven,a.codigo)
+                    WHERE CONCAT(a.grupoinven,a.codigo) = '$search'";
+                    $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrResponse = array("status"=>true,"data"=>$request);
+                }else{
+                    $sql = "SELECT a.nombre, CONCAT(a.grupoinven,a.codigo) as codigo_articulo
+                    FROM almarticulos a
+                    INNER JOIN almarticulos_det d
+                    ON d.articulo = CONCAT(a.grupoinven,a.codigo)
+                    WHERE a.nombre like '$search%' OR CONCAT(a.grupoinven,a.codigo) like '$search%' 
+                    ORDER BY length(a.codigo),a.codigo DESC LIMIT $startRows, $perPage";
+                    $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                    $totalRows = intval(mysqli_query($this->linkbd,
+                        "SELECT count(*) as total 
+                        FROM almarticulos 
+                        WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' ")->fetch_assoc()['total']);
+        
+                    $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
+                    $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function searchMov($codigo,$bodega,$fechaInicial,$fechaFinal){
+            if($fechaInicial !="" && $fechaFinal ==""){
+                $arrResponse = array("status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+            }elseif($fechaInicial =="" && $fechaFinal !=""){
+                $arrResponse = array("status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+            }else{
+                $request = $this->selectMovimientos($codigo,$bodega,$fechaInicial,$fechaFinal);
+                $arrResponse = array("status"=>true,"data"=>$request);
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $request = $this->selectArticulos();
+                $arrArticulos = $this->selectArticulos();
+                $request['articulos'] = $arrArticulos['articulos'];
+                $request['articulos_resultados'] = $arrArticulos['resultados'];
+                $request['articulos_paginas'] =$arrArticulos['paginas'];
+                $request['movimientos'] = $this->selectMovimientos("","01","","");
+                $request['bodegas'] = $this->selectBodegas();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         
-        public function selectArticulos(){
+        public function selectMovimientos($codigo,$bodega,$fechaInicial,$fechaFinal){
+            $dateRange ="";
+            if($fechaInicial !="" && $fechaFinal !=""){
+                $arrFechaInicio = explode("/",$fechaInicial);
+                $arrFechaFinal = explode("/",$fechaFinal);
+
+                $dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
+                $dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+                $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
+            }
             $arrData = [];
             $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,
                 "SELECT CONCAT(grupoinven,codigo) as codigo,
-                nombre FROM almarticulos"),MYSQLI_ASSOC);
+                nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"),MYSQLI_ASSOC);
             if(count($articulos)>0){
                 $total = count($articulos);
                 for ($i=0; $i < $total ; $i++) { 
@@ -59,7 +121,7 @@
                         INNER JOIN almginventario i ON i.consec = d.codigo AND i.estado = 'S' AND CONCAT(d.tipomov,d.tiporeg) = CONCAT(i.tipomov,i.tiporeg)
                         INNER JOIN centrocosto c ON c.id_cc = d.cc 
                         INNER JOIN almtipomov t ON CONCAT(d.tipomov,d.tiporeg) = CONCAT(t.tipom,t.codigo)
-                        WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.codart = $idArt 
+                        WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
                         ORDER BY fechaorden ASC;"),MYSQLI_ASSOC
                     );
                     $totalMov = count($movimientos);
@@ -81,6 +143,31 @@
                    
                 }
             }
+            return $arrData;
+        }
+        public function selectBodegas(){
+            $sql = "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql ),MYSQLI_ASSOC);
+            return $request;
+        }
+        public function selectArticulos(){
+            $perPage = 200;
+            $totalRows = intval(mysqli_query($this->linkbd,
+                "SELECT count(*) as total 
+                FROM almarticulos")->fetch_assoc()['total']);
+            $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
+
+            $sql = "SELECT a.nombre, 
+                    a.codunspsc, 
+                    CONCAT(a.grupoinven,a.codigo) as codigo_articulo,
+                    d.unidad
+                    FROM almarticulos a
+                    INNER JOIN almarticulos_det d
+                    ON CONCAT(a.grupoinven,a.codigo) = d.articulo
+                    WHERE a.nombre !='' 
+                    ORDER BY length(a.codigo),a.codigo DESC LIMIT 0, $perPage";
+            $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = array("articulos"=>$articulos,"resultados"=>$totalRows,"paginas"=>$totalPages);
             return $arrData;
         }
     }
