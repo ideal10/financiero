@@ -236,6 +236,8 @@
                                                 ;break;
 									case 'R': $imgsem='<span style="padding:4px; border-radius:5px; background:#808080;color:#fff;font-weight:bold">REVERSADO</span>';
 												break;
+									case 'PC': $imgsem='<span style="padding:4px; border-radius:5px; background:#808080;color:#fff;font-weight:bold">PRESCRIPCIÓN</span>';
+												break;
                                     default:	$imgsem="";
                                 }
                                     $iter='saludo1a';
