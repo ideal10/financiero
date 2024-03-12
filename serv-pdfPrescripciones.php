@@ -22,6 +22,7 @@
                 $sql = "SELECT *, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM srv_prescripciones WHERE id = $this->intId";
                 $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                 $intCodigo = $request['cod_usuario'];
+                $intFactura = $request['num_factura'];
                 $arrCliente = mysqli_query($this->linkbd,"SELECT id, id_tercero,id_barrio, cod_catastral, id_estrato FROM srvclientes WHERE cod_usuario =$intCodigo")->fetch_assoc();
                 $request['barrio'] = buscaNombreBarrio($arrCliente['id_barrio']);
                 $request['direccion'] = encuentraDireccionConIdCliente($arrCliente['id']);
@@ -29,6 +30,18 @@
                 $request['nombre'] = buscaNombreTerceroConId($arrCliente['id_tercero']);
                 $request['documento'] = buscaDocumentoTerceroConId($arrCliente['id_tercero']);
                 $request['catastro'] = $arrCliente['cod_catastral'];
+                $servicios = mysqli_fetch_all(mysqli_query($this->linkbd,
+                "SELECT f.num_factura,f.id_servicio,s.nombre FROM srvfacturas f INNER JOIN srvservicios s ON f.id_servicio = s.id WHERE f.num_factura = $intFactura;"),MYSQLI_ASSOC);
+                $totalServicios = count($servicios);
+                for ($i=0; $i < $totalServicios; $i++) {
+                    $idServicio = $servicios[$i]['id_servicio'];
+                    $sql="SELECT SUM(cargo_f+consumo_b+consumo_c+consumo_s+
+                    contribucion_cf+contribucion_cb+contribucion_cc+contribucion_cs
+                    +deuda_anterior+abonos+acuerdo_pago+venta_medidor+interes_mora+alumbrado) as total
+                    FROM srvfacturas WHERE num_factura = '$intFactura' AND id_servicio = $idServicio";
+                    $servicios[$i]['total'] = floor(mysqli_query($this->linkbd,$sql)->fetch_assoc()['total']);
+                }
+                $request['servicios'] = $servicios;
             }
             return $request;
         }
@@ -92,21 +105,10 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','B',7);
             // Header
-            $w = array(20, 40, 20,20,20,20,20,20,20,20,20,17.5,20);
+            $w = array(207.5, 70);
             $header =array(
-                "Código",
                 "Nombre",
-                "Bodega",
-                "Centro",
-                "Modelo",
-                "Marca",
-                "Serie",
-                "Crédito",
-                "Débito",
-                "Unidad",
-                "Valor",
-                "Cantidad",
-                "Valor total"
+                "Valor"
             );
             $num_headers = count($header);
             for ($i=0; $i < $num_headers; $i++) {
@@ -117,16 +119,26 @@
             // Color and font restoration
             $this->SetFillColor(245,245,245);
             $this->SetTextColor(0);
-            $this->SetFont('');
+            $this->SetFont('helvetica','',7.5);
             // Data
             $fill = 0;
             $total = 0;
             foreach($data as $row) {
+
+                $this->Cell($w[0], 7, $row['nombre'], 0, 0, 'C', $fill);
+                $this->Cell($w[1], 7, '$'.number_format($row['total'],2), 0, 0, 'C', $fill);
                 $this->Ln();
                 $fill=!$fill;
+                $total+=$row['total'];
             }
             $this->Cell(array_sum($w), 0, '', '');
             $this->Ln();
+            $this->SetFillColor(222, 222, 222);
+            $this->SetTextColor(000);
+            $this->SetLineWidth(0.3);
+            $this->SetFont('helvetica','B',7.5);
+            $this->Cell(207.5, 6, 'TOTAL:', '', 0, 'R',1);
+            $this->Cell(70, 6, '$'.number_format($total), '', 0, 'C',1);
         }
 		public function Footer(){
 			$linkbd=conectar_v7();
@@ -183,7 +195,7 @@
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
         $pdf->SetAuthor('G&CSAS');
-        $pdf->SetTitle('Certificados');
+        $pdf->SetTitle('Comprobante prescripción');
         $pdf->SetSubject('Certificado de Disponibilidad');
         $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
         $pdf->SetMargins(10, 38, 10);// set margins
@@ -231,7 +243,7 @@
         $pdf->cell(0.2);
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','B',7);
-        $pdf->cell(0.2);
+        $pdf->cell(0.01);
         $pdf->cell(23,4,'Valor factura:','L',0,'L',1);
         $pdf->SetFont('helvetica','',7);
         $pdf->cell(90,4,'$'.number_format($request['valor_deuda'],2),0,0,'L',1);
@@ -252,6 +264,7 @@
         $pdf->SetFont('helvetica','',7);
         $pdf->cell(254,4,'$'.number_format($request['valor_pagar'],2),'BR',0,'L',1);
         $pdf->ln(6);
-        $pdf->Output();
+        $pdf->ColoredTable(DATA['servicios']);
+        $pdf->Output('comprobante_prescripcion');
     }
 ?>
