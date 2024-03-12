@@ -970,12 +970,12 @@
 
                                                                 if($valorcred>0){
 
-                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '".round($valorcred,0)."', '1','".$_POST['vigencia']."')";
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '0', '".round($valorcred,0)."', '1','".$_POST['vigencia']."')";
                                                                     mysqli_query($linkbd, $sqlr);
 
                                                                     $valordeb = $valorcred;
 
-                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentaBanco', '".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '0', '1', '".$_POST['vigencia']."')";
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb', '".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '0', '1', '".$_POST['vigencia']."')";
                                                                     mysqli_query($linkbd, $sqlr);
                                                                     
                                                                 }
@@ -1012,7 +1012,7 @@
                                                                     $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '".round($valorcred,0)."', '1','".$_POST['vigencia']."')";
                                                                     mysqli_query($linkbd,$sqlr);
                                                                     $valordeb = $valorcred;
-                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentaBanco', '".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '0', '1', '".$_POST['vigencia']."')";
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb', '".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '0', '1', '".$_POST['vigencia']."')";
                                                                     mysqli_query($linkbd,$sqlr);
                                                                             
                                                                 }
@@ -1161,7 +1161,7 @@
 
                                                                 if($valorcred>0){
 
-                                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','0','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
                                                                     mysqli_query($linkbd,$sqlr);
 
                                                                     $valordeb=$valorcred;
@@ -1402,7 +1402,7 @@
 
                                                                 if($valorcred>0){
     
-                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '0','".round($valorcred,0)."','1','$_POST[vigencia]')";
                                                                     mysqli_query($linkbd, $sqlr);
     
                                                                     $valordeb=$valorcred;
@@ -1604,7 +1604,7 @@
 
                                                                 if($valorcred>0){
 
-                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','', '0','".round($valorcred,0)."','1','$_POST[vigencia]')";
                                                                     mysqli_query($linkbd, $sqlr);
 
                                                                     $valordeb=$valorcred;
