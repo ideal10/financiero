@@ -36,6 +36,34 @@
             .yellow{
                 background-color: #FFFF00;
             }
+            .red{
+                color:#fff;
+                background-color: #ff0000;
+            }
+            .purple{
+                color:#fff;
+                background-color: #7D2181;
+            }
+            .label-purple{
+                padding:4px; 
+                border-radius:5px;
+                color:#fff;
+                background-color: #7D2181;
+                font-weight:bold;
+            }
+            .label-red{
+                padding:4px; 
+                border-radius:5px;
+                color:#fff;
+                background-color: #ff0000;
+                font-weight:bold;
+            }
+            .label-yellow{
+                padding:4px; 
+                border-radius:5px;
+                background-color: #FFFF00;
+                font-weight:bold;
+            }
             .checkbox-wrapper-31:hover .check {
                 stroke-dashoffset: 0;
             }
@@ -128,9 +156,9 @@
                                 <td class="titulos" colspan="9">.: Kardex almacén</td>
                             </tr>
                             <tr>
-                                <td style="width:5%;">.: Fecha inicial:</td>
+                                <td style="width:8%;">.: Fecha inicial:</td>
                                 <td><input style="width:100%;" type="text" id="fechaInicial" name="fechaInicial" onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
-                                <td style="width:5%;">.: Fecha final:</td>
+                                <td style="width:8%;">.: Fecha final:</td>
                                 <td><input style="width:100%;" type="text" id="fechaFinal" name="fechaFinal"  onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
                                 <td style="width:5%;">.: Artículo:</td>
                                 <td><input type="text" class="colordobleclik" v-model="strBuscarCodArticulo"  @change="search(1,'cod_articulo')" @keyup.enter="search(1,'cod_articulo')" @dblclick="isModalArticulos = true" style="width:100%"></td>
@@ -145,6 +173,13 @@
                                     </select>
                                 </td>
                                 <td ><input type="button" style="width:100%" class="btn btn-primary" @click="searchMovs" value="Buscar"></td>
+                                <td ></td>
+                                <td style="width:8%;">.: Convenciones:</td>
+                                <td colspan="3">
+                                    <span class="label-yellow">Cantidad negativa</span>
+                                    <span class="label-purple">Cantidad no coincide en contabilidad</span>
+                                    <span class="label-red">No existe en contabilidad</span>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -177,13 +212,10 @@
                                     <td class="titulosnew00" align='center'>Valor</td>
                                     <td class="titulosnew00" align='center'>Total</td>
                                 </tr>
-                                <tr style="height:50px;" v-for="(mov,j) in data.movimientos" :key="j" v-bind:class="j % 2 ? 'saludo1a' : 'saludo2'">
+                                <tr style="height:50px;" v-for="(mov,j) in data.movimientos" :key="j" :class="[j % 2 ? 'saludo1a' : 'saludo2',(mov.estado_contable == 2 ? 'purple' : ''),(mov.estado_contable == 3 ? 'red' : '')]">
                                     <td align='center'>{{mov.fecha}}</td>
                                     <td align='center'>{{mov.documento}}</td>
-                                    <td style="text-align:center;">
-                                        <span v-if="mov.tipomov == '1'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{mov.movimiento}} - {{mov.mov_nom}}</span>
-                                        <span v-else style="padding:4px; border-radius:5px; background:#ff0000;color:#fff;font-weight:bold">{{mov.movimiento}} - {{mov.mov_nom}}</span>
-                                    </td>
+                                    <td align='center'>{{mov.movimiento}} - {{mov.mov_nom}}</td>
                                     <td align='center'>{{mov.centro}}</td>
                                     <td align='center'>{{mov.unidad}}</td>
                                     <td align='center'>{{mov.entrada}}</td>

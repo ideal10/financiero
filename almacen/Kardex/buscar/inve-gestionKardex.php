@@ -126,12 +126,18 @@
                     );
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
+                        $arrComprobantes = array("101"=>50,"104"=>53,"107"=>51,"203"=>62,"206"=>65);
                         for ($j=0; $j < $totalMov ; $j++) { 
                             $cantidad += $movimientos[$j]['entrada'];
                             if($movimientos[$j]['salida'] > 0)$cantidad-=$movimientos[$j]['salida'];
                             $valorTotal = $cantidad * $movimientos[$j]['valor'];
+                            $tipoComprobante = $arrComprobantes[$movimientos[$j]['movimiento']];
+                            $validCant = $movimientos[$j]['entrada'] > 0 ? $movimientos[$j]['entrada'] : $movimientos[$j]['salida'];
                             $movimientos[$j]['cantidad_saldo'] = $cantidad;
                             $movimientos[$j]['total_saldo'] = $valorTotal;
+                            $movimientos[$j]['tipo'] = $tipoComprobante;
+                            //dep($this->validContabilidad($movimientos[$j]['codart'],$tipoComprobante,$validCant));exit;
+                            $movimientos[$j]['estado_contable'] = $this->validContabilidad($movimientos[$j]['codart'],$tipoComprobante,$validCant,$movimientos[$j]['documento']);
                         }
                         $data['movimientos'] = $movimientos;
                         $data['nombre'] = $articulos[$i]['codigo']." - ".$articulos[$i]['nombre'];
@@ -144,6 +150,18 @@
                 }
             }
             return $arrData;
+        }
+        public function validContabilidad($codigo,$comprobante,$cantidad,$documento){
+            $sql="SELECT cantarticulo FROM comprobante_det 
+            WHERE numacti = '$codigo' AND tipo_comp = '$comprobante' AND numerotipo = '$documento'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['cantarticulo'];
+            $result = 0;
+            if($request > 0){
+                $result = $request == $cantidad ? 1 : 2;
+            }else{
+                $result = 3;
+            }
+            return $result;
         }
         public function selectBodegas(){
             $sql = "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc";
