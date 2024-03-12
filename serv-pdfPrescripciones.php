@@ -37,7 +37,7 @@
                     $idServicio = $servicios[$i]['id_servicio'];
                     $sql="SELECT SUM(cargo_f+consumo_b+consumo_c+consumo_s+
                     contribucion_cf+contribucion_cb+contribucion_cc+contribucion_cs
-                    +deuda_anterior+abonos+acuerdo_pago+venta_medidor+interes_mora+alumbrado) as total
+                    +deuda_anterior+abonos+acuerdo_pago+venta_medidor+interes_mora+alumbrado-subsidio_cf-subsidio_cb-subsidio_cc-subsidio_cs) as total
                     FROM srvfacturas WHERE num_factura = '$intFactura' AND id_servicio = $idServicio";
                     $servicios[$i]['total'] = floor(mysqli_query($this->linkbd,$sql)->fetch_assoc()['total']);
                 }
@@ -131,6 +131,7 @@
                 $fill=!$fill;
                 $total+=$row['total'];
             }
+            $total = ceil($total/100)*100;
             $this->Cell(array_sum($w), 0, '', '');
             $this->Ln();
             $this->SetFillColor(222, 222, 222);
