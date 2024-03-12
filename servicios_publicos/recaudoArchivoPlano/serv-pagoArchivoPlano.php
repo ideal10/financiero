@@ -406,7 +406,7 @@
                 if ($pago[7] == "S") {
                     $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
                     insertServ($consecutivo, $pago[2], $pago[4], $pago[5], $pago[3], $pago[1], $fechaPago, $cuentaDebito, $pago[6], $usuario);
-                    insertCont($pago[1], $pago[2], $cuentaDebito, $fechaPago, $pago[3], $vigencia, $pago[6], $consecutivo);
+                    // insertCont($pago[1], $pago[2], $cuentaDebito, $fechaPago, $pago[3], $vigencia, $pago[6], $consecutivo);
                 }
             }
 
