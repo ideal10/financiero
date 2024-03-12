@@ -44,7 +44,7 @@
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='serv-buscarPrescripcion'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
@@ -105,7 +105,7 @@
                                 <td class="textonew01" style="width:10%;">.: Descuento:</td>
                                 <td><input type="text" v-model="formatonumero(descuento)" style="text-align:center;" readonly></td>
 
-                                
+
                                 <td class="textonew01" style="width:10%;">.: Total a pagar:</td>
                                 <td><input type="text" v-model="formatonumero(totalPagar)" style="text-align:center;" readonly></td>
                             </tr>
@@ -156,6 +156,6 @@
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="servicios_publicos/prescripcion/crear/serv-crearPrescripcion.js"></script>
-        
+
 	</body>
 </html>
