@@ -182,7 +182,7 @@
                                         <td style="text-align:center">{{data.cod_usuario}}</td>
                                         <td style="text-align:center">{{data.num_factura}}</td>
                                         <td style="text-align:right">{{formatNumero(data.valor_deuda)}}</td>
-                                        <td style="text-align:center">{{data.descuento}}%</td>
+                                        <td style="text-align:right">{{formatNumero(data.descuento)}}</td>
                                         <td style="text-align:right">{{formatNumero(data.valor_pagar)}}</td>
                                         <td style="text-align:center;">
                                             <span v-if="data.estado == 'S'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">ACTIVO</span>

@@ -35,7 +35,7 @@ var app = new Vue({
                 if(objData.status){
                     const data = objData.data;
                     this.intConsecutivo = data.consecutivo;
-                    this.strDescuento = data.descuento+"%";
+                    this.strDescuento = this.formatNum(data.descuento);
                     this.strFecha = data.fecha;
                     this.strResolucion = data.resolucion;
                     this.strFactura = data.num_factura;
@@ -48,11 +48,10 @@ var app = new Vue({
                     this.strNombre = data.nombre;
                     this.strEstrato = data.estrato;
                 }
-                console.log(objData.data);
             }
         },
         printPDF: function(){
-            //window.open("serv-recaudoFacturaPdf.php?id="+this.intId+"&codigo_recaudo="+this.strCodRecaudo+"&fecha="+this.strFechaRecaudo);
+            window.open("serv-pdfPrescripciones.php?id="+this.intId);
         },
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
