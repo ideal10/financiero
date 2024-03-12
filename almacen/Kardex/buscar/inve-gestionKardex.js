@@ -105,5 +105,15 @@ var app = new Vue({
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+        printPDF:function(){
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value;
+
+            window.open('inve-pdfGestionKardex.php?bodega='
+            +this.selectBodega
+            +'&articulo='+this.objArticulo.codigo_articulo
+            +'&fecha_inicial='+fechaInicial
+            +'&fecha_final='+fechaFinal,"_blank");
+        }
     },
 })
