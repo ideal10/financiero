@@ -124,7 +124,7 @@
                     <table class="inicio">
                         <tbody>
                             <tr>
-                                <td class="titulos" colspan="9">.: Cabecera Documento</td>
+                                <td class="titulos" colspan="9">.: Entrada por compra</td>
                             </tr>
                             <tr>
                                 <td style="width:10%;">.: Consecutivo:</td>

@@ -297,6 +297,7 @@ var app = new Vue({
                 this.strDescripcion = "";
                 this.selectCostos = "";
                 this.selectBodegas = "";
+                this.strRevDescripcion= "";
                 this.intTotalValor="";
                 this.objArticulo={"codigo":"","nombre":"","unidad":"","codunspsc":""},
                 this.objRegistro={"consvigencia":"","detalle":"","valor":"","saldo":0,"credito":"","debito":""}

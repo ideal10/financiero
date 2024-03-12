@@ -112,6 +112,7 @@
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a @click="printPDF" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
                                 <a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+                                <a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>

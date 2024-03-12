@@ -157,22 +157,18 @@ EOD;
 	$pdf->ln(6);
 
 	$texto='';
-	if(count($_POST['numMatriculaDet'])>1)
-	{
+	if(count($_POST['numMatriculaDet'])>1){
 		$pdf->SetFont('times','I',14);
 		$pdf->MultiCell(0,4,$texto1,0,'L');
 		$pdf->SetFont('times','',12);
 		$pdf->ln(6);
-	}
-	elseif(count($_POST['numMatriculaDet'])==1)
-	{
+	} elseif(count($_POST['numMatriculaDet'])==1){
 		$pdf->SetFont('times','I',14);
 		$pdf->MultiCell(0,4,$texto2,0,'L');
 		$pdf->SetFont('times','',12);
 		$pdf->ln(6);
 	}
-	for ($x=0;$x<count($_POST['numMatriculaDet']);$x++)
-	{
+	for ($x=0;$x<count($_POST['numMatriculaDet']);$x++) {
 		$texto = " - ".$_POST['razonSocialDet'][$x]." Dirección: ".$_POST['direccionEstablecimientoDet'][$x]." Valor Activos: ".$_POST['valorActivoDet'][$x];
 		$pdf->SetFont('times','I',9);
 		$pdf->MultiCell(0,4,$texto,0,'L');
@@ -184,28 +180,26 @@ EOD;
 	$texto = "La presente certificación se expide expide, a los ".substr(date("Y-m-d"),8,2)." días del Mes de ".$meses[$mm]." de ".substr(date("Y-m-d"),0,4);
 	$pdf->MultiCell(0,4,$texto,0,'L');
 	$pdf->ln(10);
-
 	$sqlr = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='5' AND estado ='S' ORDER BY orden";
 	$res = mysqli_query($linkbd,$sqlr);
-    $row = mysqli_fetch_row($res); 
 	while($row = mysqli_fetch_row($res)){
 		$_POST['ppto'][] = $row[0];
 		$_POST['nomcargo'][] = $row[1];
 	}
 	for($x=0;$x<count($_POST['ppto']);$x++){
 		$pdf->ln(14);
-		$v=$pdf->gety();
+		$v = $pdf->gety();
 		if($v>=251){
 			$pdf->AddPage();
 			$pdf->ln(20);
-			$v=$pdf->gety();
+			$v = $pdf->gety();
 		}
 		$pdf->setFont('times','B',9);
 		if (($x%2)==0){
 			if(isset($_POST['ppto'][$x+1])){
 				$pdf->Line(17,$v,107,$v);
 				$pdf->Line(112,$v,202,$v);
-				$v2=$pdf->gety();
+				$v2 = $pdf->gety();
 				$pdf->Cell(104,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(104,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
