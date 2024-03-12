@@ -70,7 +70,7 @@
                                 <td><input type="text" style="text-align:center;"></td>
 
                                 <td class="textonew01" style="width:10%;">.: Codigo de usuario:</td>
-                                <td><input type="text" style="text-align:center; width: 80%;"></td>
+                                <td><input type="text" @dblclick="showModalUsu" style="text-align:center; width: 80%;" class="colordobleclik" readonly></td>
                             </tr>
 
                             <tr>
@@ -110,6 +110,42 @@
                                 <td><input type="text" style="text-align:center;"></td>
                             </tr>
 						</table>
+					</div>
+
+					<div v-show="showUsuarios">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Usuarios activos</td>
+												<td class="cerrar" style="width:7%" @click="showUsuarios = false">Cerrar</td>
+											</tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width: 15%;">Codigo usuario</th>
+													<th class="titulosnew00" style="width: 15%;">Documento</th>
+													<th class="titulosnew00">Nombre</th>
+                                                    <th class="titulosnew00" style="width: 20%;">Cod catastral</th>
+                                                    <th style="width: 1%;"></th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(usu,index) in dataUsu" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="selecUsu(usu[0])">
+													<td style="width:15%; text-align:center;"> {{ usu[0] }} </td>
+													<td style="width:15%; text-align:center;"> {{ usu[1] }} </td>
+                                                    <td> {{ usu[2] }} </td>
+													<td style="width:20%; text-align:center;"> {{ usu[3] }} </td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
 					</div>
 				</article>
 			</section>

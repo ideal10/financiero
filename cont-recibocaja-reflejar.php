@@ -959,40 +959,66 @@
 													$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 													$porce=$rowi[5];
                                                     $valorcred=$row[8];
-                                                    if($rowc[7]=='S'){
-                                                        if($rowc[3]=='N'){
-                                                            if($valorcred>0){
-                                                                
-                                                                $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Reconocimiento Sobretasa Ambiental $vig', '', '0', '".round($row[8],0)."', '1','".$_POST['vigencia']."')";
-														        mysqli_query($linkbd,$sqlr);
+
+                                                    $inicioCuenta = substr($rowc[4], 0, 1);
+
+                                                    if($inicioCuenta == '2'){
+
+                                                        if($rowc[7] == 'S'){
+
+                                                            if($rowc[3]=='N'){
+
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '".round($valorcred,0)."', '1','".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                    $valordeb = $valorcred;
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentaBanco', '".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '0', '1', '".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd, $sqlr);
+                                                                    
+                                                                }
+                                                            }
+
+                                                        }
+
+                                                    }else{
+
+                                                        if($rowc[7]=='S'){
+                                                            if($rowc[3]=='N'){
+                                                                if($valorcred>0){
+                                                                    
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Reconocimiento Sobretasa Ambiental $vig', '', '0', '".round($row[8],0)."', '1','".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd,$sqlr);
+                                                                }
+                                                            }
+                                                        }
+                                                        if($rowc[6]=='S'){
+                                                            
+                                                            $valordeb=0;
+                                                            if($rowc[3]=='N'){
+                                                                if($valorcred>0){
+                                                                    $cuentaBanco = '';
+                                                                    if($_POST['cobro_ambiental'] == 'S'){
+                                                                        $cuentaBanco = $cuentaAmb;
+                                                                    }else{
+                                                                        $cuentaBanco = $cuentacb;
+                                                                    }
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Reconocimiento Sobretasa Ambiental $vig', '', '".round($row[8],0)."', '0', '1','".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd,$sqlr);
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '".round($valorcred,0)."', '1','".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd,$sqlr);
+                                                                    $valordeb = $valorcred;
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentaBanco', '".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '0', '1', '".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd,$sqlr);
+                                                                            
+                                                                }
                                                             }
                                                         }
                                                     }
-													if($rowc[6]=='S'){
-														
-														$valordeb=0;
-														if($rowc[3]=='N'){
-															if($valorcred>0){
-																$cuentaBanco = '';
-																if($_POST['cobro_ambiental'] == 'S'){
-																	$cuentaBanco = $cuentaAmb;
-																}else{
-																	$cuentaBanco = $cuentacb;
-																}
-
-                                                                $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Reconocimiento Sobretasa Ambiental $vig', '', '".round($row[8],0)."', '0', '1','".$_POST['vigencia']."')";
-														        mysqli_query($linkbd,$sqlr);
-
-																$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '".round($valorcred,0)."', '1','".$_POST['vigencia']."')";
-																mysqli_query($linkbd,$sqlr);
-																$valordeb = $valorcred;
-																$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentaBanco', '".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '".round($valordeb,0)."', '0', '1', '".$_POST['vigencia']."')";
-																mysqli_query($linkbd,$sqlr);
-																		
-															}
-														}
-													}
-                                                    
 												}
 											}break;  
 											//Ingreso Sobretasa Bomberil
@@ -1125,35 +1151,61 @@
 
                                                     $valorcred=$row[9];
 
-                                                    switch ($rowc[7]) {
-                                                        case 'S':
+                                                    $inicioCuenta = substr($rowc[4], 0, 1);
 
-                                                            if ($valorcred > 0) {
+                                                    if($inicioCuenta == '2'){
 
-                                                                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','','0','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
-                                                                mysqli_query($linkbd, $sqlr);
+                                                        if($rowc[7] == 'S'){
 
-                                                            }
+                                                            if($rowc[3]=='N'){
 
-                                                            break;
-                                                        default:
-                                                            
-                                                            $valordeb = 0;
-                                                            if ($rowc[3] == 'N') {
-                                                                if ($valorcred > 0) {
-
-                                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','','".round($valorcred,0)."','0','1','".$_POST['vigencia']."')";
-                                                                    mysqli_query($linkbd, $sqlr);
+                                                                if($valorcred>0){
 
                                                                     $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
-																    mysqli_query($linkbd,$sqlr);
-																    $valordeb=$valorcred;
-																    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','0','1','".$_POST['vigencia']."')";
-																    mysqli_query($linkbd,$sqlr);
+                                                                    mysqli_query($linkbd,$sqlr);
+
+                                                                    $valordeb=$valorcred;
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','0','1','".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd,$sqlr);
                                                                     
                                                                 }
                                                             }
-                                                            break;
+
+                                                        }
+
+                                                    }else{
+
+                                                        switch ($rowc[7]) {
+                                                            case 'S':
+
+                                                                if ($valorcred > 0) {
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','','0','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                }
+
+                                                                break;
+                                                            default:
+                                                                
+                                                                $valordeb = 0;
+                                                                if ($rowc[3] == 'N') {
+                                                                    if ($valorcred > 0) {
+
+                                                                        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','','".round($valorcred,0)."','0','1','".$_POST['vigencia']."')";
+                                                                        mysqli_query($linkbd, $sqlr);
+
+                                                                        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
+                                                                        mysqli_query($linkbd,$sqlr);
+                                                                        $valordeb=$valorcred;
+                                                                        $sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','0','1','".$_POST['vigencia']."')";
+                                                                        mysqli_query($linkbd,$sqlr);
+                                                                        
+                                                                    }
+                                                                }
+                                                                break;
+                                                        }
                                                     }
 													
 												}
@@ -1340,39 +1392,64 @@
                                                     $valordeb = 0;
                                                     $valorcred=$row[8];
 
-                                                    switch ($rowc[7]){
-                                                        case 'S':
+                                                    $inicioCuenta = substr($rowc[4], 0, 1);
 
-                                                            if($valorcred>0){
+                                                    if($inicioCuenta == '2'){
 
-                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Ambiental $vig','', '0','".round($valorcred,0)."','1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
+                                                        if($rowc[7] == 'S'){
 
+                                                            if($rowc[3]=='N'){
+
+                                                                if($valorcred>0){
+    
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+    
+                                                                    $valordeb=$valorcred;
+    
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+                                                                    
+                                                                }
                                                             }
+
+                                                        }
+                                                        
+
+                                                    }else{
+
+                                                        switch ($rowc[7]){
+                                                            case 'S':
+
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Ambiental $vig','', '0','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                }
+
+                                                                break;
+
+                                                            default:
+
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Ambiental $vig','', '".round($valorcred,0)."','0','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                    $valordeb=$valorcred;
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+                                                                    
+                                                                }
 
                                                             break;
-
-                                                        default:
-
-                                                            if($valorcred>0){
-
-                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Ambiental $vig','', '".round($valorcred,0)."','0','1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-
-                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-
-																$valordeb=$valorcred;
-
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-                                                                
-                                                            }
-
-                                                        break;
+                                                        }
                                                     }
-
-													
 												}
 											}break; 
 											//Ingreso Sobretasa Bomberil 
@@ -1517,36 +1594,62 @@
                                                     $valorcred=$row[9];
 													$valordeb=0;
 
-                                                    switch ($rowc[7]){
+                                                    $inicioCuenta = substr($rowc[4], 0, 1);
 
-                                                        case 'S':
+                                                    if($inicioCuenta == '2'){
 
-                                                            if($valorcred>0){
+                                                        if($rowc[7] == 'S'){
 
-                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','', '0','".round($valorcred,0)."','1','$_POST[vigencia]')";
-															    mysqli_query($linkbd,$sqlr);
+                                                            if($rowc[3]=='N'){
 
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                    $valordeb=$valorcred;
+                                                                    
+                                                                    $sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+                                                                    
+                                                                }
                                                             }
-                                                            
+
+                                                        }
+
+                                                    }else{
+
+                                                        switch ($rowc[7]){
+
+                                                            case 'S':
+
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','', '0','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd,$sqlr);
+
+                                                                }
+                                                                
+
+                                                                break;
+
+                                                            default:
+
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','', '".round($valorcred,0)."','0','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+                                                                    
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+                                                                    $valordeb=$valorcred;
+                                                                    $sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                }
 
                                                             break;
-
-                                                        default:
-
-                                                            if($valorcred>0){
-
-                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','', '".round($valorcred,0)."','0','1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-                                                                
-                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-
-                                                            }
-
-                                                        break;
+                                                        }
                                                     }
 				 								}
 											}break;

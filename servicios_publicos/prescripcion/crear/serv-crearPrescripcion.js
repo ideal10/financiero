@@ -7,6 +7,8 @@ var app = new Vue({
 
         error: '',
         loading: false,
+        showUsuarios: false,
+        dataUsu: [],
     },
 
     mounted: function(){
@@ -28,5 +30,26 @@ var app = new Vue({
         formatonumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+
+        showModalUsu: function() {
+
+            this.showUsuarios = true;
+        },
+
+        datosIniciales: async function() {
+            
+            await axios.post(URL+'?action=datosIni')
+            .then((response) => {
+                this.dataUsu = response.data.datosUsu;
+            });
+        },
+
+        selecUsu: async function(cod) {
+
+            await axios.post(URL+'?action=searchUsu&cod='+cod)
+            .then((response) => {
+                console.log(response.data);
+            });
+        }
     },
 });
