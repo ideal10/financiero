@@ -36,6 +36,34 @@
             .yellow{
                 background-color: #FFFF00;
             }
+            .red{
+                color:#fff;
+                background-color: #ff0000;
+            }
+            .purple{
+                color:#fff;
+                background-color: #7D2181;
+            }
+            .label-purple{
+                padding:4px; 
+                border-radius:5px;
+                color:#fff;
+                background-color: #7D2181;
+                font-weight:bold;
+            }
+            .label-red{
+                padding:4px; 
+                border-radius:5px;
+                color:#fff;
+                background-color: #ff0000;
+                font-weight:bold;
+            }
+            .label-yellow{
+                padding:4px; 
+                border-radius:5px;
+                background-color: #FFFF00;
+                font-weight:bold;
+            }
             .checkbox-wrapper-31:hover .check {
                 stroke-dashoffset: 0;
             }
@@ -128,27 +156,35 @@
                                 <td class="titulos" colspan="9">.: Kardex almacén</td>
                             </tr>
                             <tr>
-                                <td style="width:5%;">.: Fecha inicial:</td>
-                                <td><input style="width:100%;" type="text" id="fechaInicial" name="fechaInicial" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
-                                <td style="width:5%;">.: Fecha final:</td>
-                                <td><input style="width:100%;" type="text" id="fechaFinal" name="fechaFinal" value="<?=date("d/m/Y")?>"  onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
+                                <td style="width:8%;">.: Fecha inicial:</td>
+                                <td><input style="width:100%;" type="text" id="fechaInicial" name="fechaInicial" onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
+                                <td style="width:8%;">.: Fecha final:</td>
+                                <td><input style="width:100%;" type="text" id="fechaFinal" name="fechaFinal"  onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
                                 <td style="width:5%;">.: Artículo:</td>
-                                <td><input type="text" class="colordobleclik" readonly style="width:100%"></td>
-                                <td><input type="text" disabled style="width:100%"></td>
+                                <td><input type="text" class="colordobleclik" v-model="strBuscarCodArticulo"  @change="search(1,'cod_articulo')" @keyup.enter="search(1,'cod_articulo')" @dblclick="isModalArticulos = true" style="width:100%"></td>
+                                <td><input type="text" v-model="objArticulo.nombre" disabled style="width:100%"></td>
                             </tr>
                             <tr>
                                 <td style="width:5%;">.: Bodega:</td>
                                 <td>
-                                    <select style="width:100%" id="selectBodega" >
+                                    <select style="width:100%" v-model="selectBodega" >
                                         <option disabled selected>Seleccione</option>
+                                        <option v-for="b in arrBodegas" :key="b.id_cc" :value="b.id_cc">{{b.id_cc}} - {{b.nombre}}</option>
                                     </select>
                                 </td>
-                                <td ><input type="button" style="width:100%" class="btn btn-primary" value="Buscar"></td>
+                                <td ><input type="button" style="width:100%" class="btn btn-primary" @click="searchMovs" value="Buscar"></td>
+                                <td ></td>
+                                <td style="width:8%;">.: Convenciones:</td>
+                                <td colspan="3">
+                                    <span class="label-yellow">Cantidad negativa</span>
+                                    <span class="label-purple">Cantidad no coincide en contabilidad</span>
+                                    <span class="label-red">No existe en contabilidad</span>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
                     <div   class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
-                        <table v-for="(data,i) in arrData" :key="i" class='inicio' >
+                        <table v-for="(data,i) in arrMovimientos" :key="i" class='inicio' >
                             <thead>
                                 <tr>
                                     <th colspan="4" align='left' style="width:40%"class='titulos' style='text-align:left;'>.: Artículo: {{ data.nombre}}</th>
@@ -176,13 +212,10 @@
                                     <td class="titulosnew00" align='center'>Valor</td>
                                     <td class="titulosnew00" align='center'>Total</td>
                                 </tr>
-                                <tr style="height:50px;" v-for="(mov,j) in data.movimientos" :key="j" v-bind:class="j % 2 ? 'saludo1a' : 'saludo2'">
+                                <tr style="height:50px;" v-for="(mov,j) in data.movimientos" :key="j" :class="[j % 2 ? 'saludo1a' : 'saludo2',(mov.estado_contable == 2 ? 'purple' : ''),(mov.estado_contable == 3 ? 'red' : '')]">
                                     <td align='center'>{{mov.fecha}}</td>
                                     <td align='center'>{{mov.documento}}</td>
-                                    <td style="text-align:center;">
-                                        <span v-if="mov.tipomov == '1'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">{{mov.movimiento}} - {{mov.mov_nom}}</span>
-                                        <span v-else style="padding:4px; border-radius:5px; background:#ff0000;color:#fff;font-weight:bold">{{mov.movimiento}} - {{mov.mov_nom}}</span>
-                                    </td>
+                                    <td align='center'>{{mov.movimiento}} - {{mov.mov_nom}}</td>
                                     <td align='center'>{{mov.centro}}</td>
                                     <td align='center'>{{mov.unidad}}</td>
                                     <td align='center'>{{mov.entrada}}</td>
@@ -207,6 +240,55 @@
                         </table>
                     </div>
 				</article>
+                <!--MODALES-->
+                <div v-show="isModalArticulos">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-container">
+                                    <table class="inicio ancho">
+                                        <tr>
+                                            <td class="titulos" colspan="2" >.: Artículos</td>
+                                            <td class="cerrar" style="width:7%" @click="isModalArticulos = false">Cerrar</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="search" v-model="strSearch" @keyup="search(1,'articulo')" placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="titulos" colspan="3" >.: Resultados de búsqueda</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total: {{intResults}}</td>
+                                        </tr>
+                                    </table>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <th style="width:20%"class="titulosnew00" >Código</th>
+                                            <th align="start" class="titulosnew00">Nombre</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrArticulos" @click="selectItem(data,'articulo');isModalArticulos = false"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                                <td align="center" style="width:20%">{{ data.codigo_articulo}}</td>
+                                                <td >{{ data.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <div  v-if="arrArticulos !=''" class="inicio">
+                                        <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
+                                        <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
+                                            <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><< </li>
+                                            <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
+                                            <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
+                                            <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div> 
 			</section>
 		</form>
 
