@@ -146,6 +146,7 @@
 								<img src="imagenes/busca.png" @click="window.location.href='inve-gestionKardex.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" @click="printPDF()" class="mgbt">
+                                <a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 							</td>
 						</tr>
 					</table>
@@ -178,8 +179,8 @@
                                 <td style="width:8%;">.: Convenciones:</td>
                                 <td colspan="3">
                                     <span class="label-yellow">Cantidad negativa</span>
-                                    <span class="label-purple">Cantidad no coincide en contabilidad</span>
-                                    <span class="label-red">No existe en contabilidad</span>
+                                    <span class="label-purple">Cantidad no coincide contabilidad</span>
+                                    <span class="label-red">No existe contabilidad</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -201,12 +202,12 @@
                                     <td class="titulosnew00" align='center'>Movimiento</td>
                                     <td class="titulosnew00" align='center'>Centro costo</td>
                                     <td class="titulosnew00" align='center'>Unidad</td>
-                                    <td class="titulosnew00" align='center'>Cantidad</td>
                                     <td class="titulosnew00" align='center'>Valor</td>
+                                    <td class="titulosnew00" align='center'>Cantidad</td>
                                     <td class="titulosnew00" align='center'>Total</td>
                                     <td class="titulosnew00" align='center'>Unidad</td>
-                                    <td class="titulosnew00" align='center'>Cantidad</td>
                                     <td class="titulosnew00" align='center'>Valor</td>
+                                    <td class="titulosnew00" align='center'>Cantidad</td>
                                     <td class="titulosnew00" align='center'>Total</td>
                                     <td class="titulosnew00" align='center'>Unidad</td>
                                     <td class="titulosnew00" align='center'>Cantidad</td>
@@ -219,12 +220,12 @@
                                     <td align='center'>{{mov.movimiento}} - {{mov.mov_nom}}</td>
                                     <td align='center'>{{mov.centro}}</td>
                                     <td align='center'>{{mov.unidad}}</td>
-                                    <td align='center'>{{mov.entrada}}</td>
                                     <td align='right'>{{formatNumero(mov.valor)}}</td>
+                                    <td align='center'>{{mov.entrada}}</td>
                                     <td align='right'>{{formatNumero(mov.total_entrada)}}</td>
                                     <td align='center'>{{mov.unidad}}</td>
-                                    <td align='center'>{{mov.salida}}</td>
                                     <td align='right'>{{formatNumero(mov.valor)}}</td>
+                                    <td align='center'>{{mov.salida}}</td>
                                     <td align='right'>{{formatNumero(mov.total_salida)}}</td>
                                     <td align='center'>{{mov.unidad}}</td>
                                     <td align='center'>{{mov.cantidad_saldo}}</td>

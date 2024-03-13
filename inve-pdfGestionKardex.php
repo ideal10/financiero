@@ -96,8 +96,8 @@
     }
 	class MYPDF extends TCPDF
 	{
-		public function Header()
-		{
+		public function Header(){
+
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";
@@ -236,6 +236,8 @@
                     $this->SetFillColor(255,255,0);
                 }else{
                     $this->SetFillColor(245,245,245);
+                    $this->SetTextColor(000);
+                    $this->SetFont('helvetica','',7);
                 }
                 $this->Cell(257.5, $alturas, "En bodega: ".$data[$i]['cantidad_total'], 'LBT', 0, 'R', 1);
                 $this->Cell(19.8, $alturas, "Total: "."$".number_format($data[$i]['valor_total']), 'BRT', 0, 'R', 1);
@@ -288,12 +290,9 @@
 			$this->ln(2);
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
-            $sqlru="SELECT * FROM almginventario WHERE tipomov = '1' AND tiporeg = '04' AND consec = '".CABECERA['consec']."'";
-            $respo=mysqli_query($linkbd, $sqlru);
-            $rowu=mysqli_fetch_row($respo);
             //echo $rowu[6];
 
-            $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$rowu[6]'";
+            $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$_SESSION[cedulausu]'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
             $rowcc=mysqli_fetch_row($respcc);
             //echo $rowcc[1];

@@ -26,10 +26,10 @@ var app = new Vue({
             this.isLoading = true;
             let formData = new FormData();
             formData.append("action","get");
-            
+
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            
+
             this.arrMovimientos = objData.movimientos;
             this.arrBodegas = objData.bodegas;
             this.arrArticulos = objData.articulos;
@@ -110,6 +110,16 @@ var app = new Vue({
             let fechaFinal = document.querySelector("#fechaFinal").value;
 
             window.open('inve-pdfGestionKardex.php?bodega='
+            +this.selectBodega
+            +'&articulo='+this.objArticulo.codigo_articulo
+            +'&fecha_inicial='+fechaInicial
+            +'&fecha_final='+fechaFinal,"_blank");
+        },
+        printExcel:function(){
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value;
+
+            window.open('inve-excelGestionKardex.php?bodega='
             +this.selectBodega
             +'&articulo='+this.objArticulo.codigo_articulo
             +'&fecha_inicial='+fechaInicial
