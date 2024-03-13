@@ -1,5 +1,5 @@
 <?php
-	
+
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
@@ -45,21 +45,21 @@
                 background-color: #7D2181;
             }
             .label-purple{
-                padding:4px; 
+                padding:4px;
                 border-radius:5px;
                 color:#fff;
                 background-color: #7D2181;
                 font-weight:bold;
             }
             .label-red{
-                padding:4px; 
+                padding:4px;
                 border-radius:5px;
                 color:#fff;
                 background-color: #ff0000;
                 font-weight:bold;
             }
             .label-yellow{
-                padding:4px; 
+                padding:4px;
                 border-radius:5px;
                 background-color: #FFFF00;
                 font-weight:bold;
@@ -67,7 +67,7 @@
             .checkbox-wrapper-31:hover .check {
                 stroke-dashoffset: 0;
             }
-        
+
             .checkbox-wrapper-31 {
                 position: relative;
                 display: inline-block;
@@ -221,19 +221,19 @@
                                     <td align='center'>{{mov.unidad}}</td>
                                     <td align='center'>{{mov.entrada}}</td>
                                     <td align='right'>{{formatNumero(mov.valor)}}</td>
-                                    <td align='right'>{{formatNumero(mov.total)}}</td>
+                                    <td align='right'>{{formatNumero(mov.total_entrada)}}</td>
                                     <td align='center'>{{mov.unidad}}</td>
                                     <td align='center'>{{mov.salida}}</td>
                                     <td align='right'>{{formatNumero(mov.valor)}}</td>
-                                    <td align='right'>{{formatNumero(mov.total)}}</td>
+                                    <td align='right'>{{formatNumero(mov.total_salida)}}</td>
                                     <td align='center'>{{mov.unidad}}</td>
                                     <td align='center'>{{mov.cantidad_saldo}}</td>
                                     <td align='right'>{{formatNumero(mov.valor)}}</td>
                                     <td align='right'>{{formatNumero(mov.total_saldo)}}</td>
                                 </tr>
-                                <tr>
-                                    <td :class="data.cantidad_total < 0 ? 'yellow' : ''" colspan="13" align="right">En bodega:  </td>
-                                    <td :class="data.cantidad_total < 0 ? 'yellow' : ''" align="center">{{ data.cantidad_total}}</td>
+                                <tr :class="data.cantidad_total < 0 ? 'yellow' : ''">
+                                    <td colspan="13" align="right">En bodega:  </td>
+                                    <td align="center">{{ data.cantidad_total}}</td>
                                     <td align="right">Valor total: </td>
                                     <td align="right">{{ formatNumero(data.valor_total)}}</td>
                                 </tr>
@@ -289,7 +289,7 @@
                             </div>
                         </div>
                     </transition>
-                </div> 
+                </div>
 			</section>
 		</form>
 
@@ -298,6 +298,6 @@
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="almacen/Kardex/buscar/inve-gestionKardex.js?<?= date('d_m_Y_h_i_s');?>"></script>
-        
+
 	</body>
 </html>

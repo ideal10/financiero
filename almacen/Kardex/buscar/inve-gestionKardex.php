@@ -8,7 +8,7 @@
         if($_POST['action']=="get"){
             $obj->getData();
         }else if($_POST['action']=="search"){
-            $currentPage = intval($_POST['page']); 
+            $currentPage = intval($_POST['page']);
             $obj->search($_POST['search'],$currentPage,$_POST['option']);
         }else if($_POST['action'] == "search_mov"){
             $obj->searchMov($_POST['articulo'],$_POST['bodega'],$_POST['fecha_inicial'],$_POST['fecha_final']);
@@ -28,11 +28,11 @@
                 $startRows = ($currentPage-1) * $perPage;
                 $totalRows = 0;
                 if($type == "cod_articulo"){
-                    $sql = "SELECT 
-                    a.nombre, 
+                    $sql = "SELECT
+                    a.nombre,
                     CONCAT(a.grupoinven,a.codigo) as codigo_articulo,
                     d.unidad
-                    FROM almarticulos a 
+                    FROM almarticulos a
                     INNER JOIN almarticulos_det d
                     ON d.articulo = CONCAT(a.grupoinven,a.codigo)
                     WHERE CONCAT(a.grupoinven,a.codigo) = '$search'";
@@ -43,14 +43,14 @@
                     FROM almarticulos a
                     INNER JOIN almarticulos_det d
                     ON d.articulo = CONCAT(a.grupoinven,a.codigo)
-                    WHERE a.nombre like '$search%' OR CONCAT(a.grupoinven,a.codigo) like '$search%' 
+                    WHERE a.nombre like '$search%' OR CONCAT(a.grupoinven,a.codigo) like '$search%'
                     ORDER BY length(a.codigo),a.codigo DESC LIMIT $startRows, $perPage";
                     $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
                     $totalRows = intval(mysqli_query($this->linkbd,
-                        "SELECT count(*) as total 
-                        FROM almarticulos 
+                        "SELECT count(*) as total
+                        FROM almarticulos
                         WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' ")->fetch_assoc()['total']);
-        
+
                     $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
                     $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
                 }
@@ -81,7 +81,7 @@
             }
             die();
         }
-        
+
         public function selectMovimientos($codigo,$bodega,$fechaInicial,$fechaFinal){
             $dateRange ="";
             if($fechaInicial !="" && $fechaFinal !=""){
@@ -98,28 +98,28 @@
                 nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"),MYSQLI_ASSOC);
             if(count($articulos)>0){
                 $total = count($articulos);
-                for ($i=0; $i < $total ; $i++) { 
+                for ($i=0; $i < $total ; $i++) {
                     $cantidad = 0;
                     $valorTotal = 0;
                     $idArt = $articulos[$i]['codigo'];
                     $movimientos = mysqli_fetch_all(mysqli_query(
                         $this->linkbd,
-                        "SELECT DATE_FORMAT(i.fecha,'%d/%m/%Y') as fecha, 
-                        DATE(i.fecha) as fechaorden , 
-                        d.codart, 
-                        d.codigo as documento, 
-                        d.valortotal as total, 
-                        d.valorunit as valor, 
-                        d.cantidad_entrada as entrada, 
-                        d.cantidad_salida as salida, 
-                        d.unidad, 
-                        CONCAT(d.tipomov,d.tiporeg) as movimiento, 
+                        "SELECT DATE_FORMAT(i.fecha,'%d/%m/%Y') as fecha,
+                        DATE(i.fecha) as fechaorden ,
+                        d.codart,
+                        d.codigo as documento,
+                        d.valortotal as total,
+                        d.valorunit as valor,
+                        d.cantidad_entrada as entrada,
+                        d.cantidad_salida as salida,
+                        d.unidad,
+                        CONCAT(d.tipomov,d.tiporeg) as movimiento,
                         d.tipomov,
                         c.nombre as centro,
                         t.nombre as mov_nom
-                        FROM almginventario_det d 
+                        FROM almginventario_det d
                         INNER JOIN almginventario i ON i.consec = d.codigo AND i.estado = 'S' AND CONCAT(d.tipomov,d.tiporeg) = CONCAT(i.tipomov,i.tiporeg)
-                        INNER JOIN centrocosto c ON c.id_cc = d.cc 
+                        INNER JOIN centrocosto c ON c.id_cc = d.cc
                         INNER JOIN almtipomov t ON CONCAT(d.tipomov,d.tiporeg) = CONCAT(t.tipom,t.codigo)
                         WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
                         ORDER BY fechaorden ASC;"),MYSQLI_ASSOC
@@ -127,7 +127,7 @@
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
                         $arrComprobantes = array("101"=>50,"104"=>53,"107"=>51,"203"=>62,"206"=>65);
-                        for ($j=0; $j < $totalMov ; $j++) { 
+                        for ($j=0; $j < $totalMov ; $j++) {
                             $cantidad += $movimientos[$j]['entrada'];
                             if($movimientos[$j]['salida'] > 0)$cantidad-=$movimientos[$j]['salida'];
                             $valorTotal = $cantidad * $movimientos[$j]['valor'];
@@ -136,7 +136,8 @@
                             $movimientos[$j]['cantidad_saldo'] = $cantidad;
                             $movimientos[$j]['total_saldo'] = $valorTotal;
                             $movimientos[$j]['tipo'] = $tipoComprobante;
-                            //dep($this->validContabilidad($movimientos[$j]['codart'],$tipoComprobante,$validCant));exit;
+                            $movimientos[$j]['total_entrada'] = $movimientos[$j]['valor'] * $movimientos[$j]['entrada'];
+                            $movimientos[$j]['total_salida'] = $movimientos[$j]['valor'] * $movimientos[$j]['salida'];
                             $movimientos[$j]['estado_contable'] = $this->validContabilidad($movimientos[$j]['codart'],$tipoComprobante,$validCant,$movimientos[$j]['documento']);
                         }
                         $data['movimientos'] = $movimientos;
@@ -145,14 +146,14 @@
                         $data['cantidad_total'] = $cantidad;
                         array_push($arrData,$data);
                     }
-                    
-                   
+
+
                 }
             }
             return $arrData;
         }
         public function validContabilidad($codigo,$comprobante,$cantidad,$documento){
-            $sql="SELECT cantarticulo FROM comprobante_det 
+            $sql="SELECT cantarticulo FROM comprobante_det
             WHERE numacti = '$codigo' AND tipo_comp = '$comprobante' AND numerotipo = '$documento'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['cantarticulo'];
             $result = 0;
@@ -171,18 +172,18 @@
         public function selectArticulos(){
             $perPage = 200;
             $totalRows = intval(mysqli_query($this->linkbd,
-                "SELECT count(*) as total 
+                "SELECT count(*) as total
                 FROM almarticulos")->fetch_assoc()['total']);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
 
-            $sql = "SELECT a.nombre, 
-                    a.codunspsc, 
+            $sql = "SELECT a.nombre,
+                    a.codunspsc,
                     CONCAT(a.grupoinven,a.codigo) as codigo_articulo,
                     d.unidad
                     FROM almarticulos a
                     INNER JOIN almarticulos_det d
                     ON CONCAT(a.grupoinven,a.codigo) = d.articulo
-                    WHERE a.nombre !='' 
+                    WHERE a.nombre !=''
                     ORDER BY length(a.codigo),a.codigo DESC LIMIT 0, $perPage";
             $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrData = array("articulos"=>$articulos,"resultados"=>$totalRows,"paginas"=>$totalPages);

@@ -67,6 +67,8 @@
                             $movimientos[$j]['total_saldo'] = $valorTotal;
                             $movimientos[$j]['tipo'] = $tipoComprobante;
                             $movimientos[$j]['estado_contable'] = $this->validContabilidad($movimientos[$j]['codart'],$tipoComprobante,$validCant,$movimientos[$j]['documento']);
+                            $movimientos[$j]['total_entrada'] = $movimientos[$j]['valor'] * $movimientos[$j]['entrada'];
+                            $movimientos[$j]['total_salida'] = $movimientos[$j]['valor'] * $movimientos[$j]['salida'];
                         }
                         $data['movimientos'] = $movimientos;
                         $data['nombre'] = $articulos[$i]['codigo']." - ".$articulos[$i]['nombre'];
@@ -144,16 +146,17 @@
 		}
         public function ColoredTable($data) {
             // Colors, line width and bold font
-            $this->SetFillColor(222, 222, 222);
-            $this->SetTextColor(000);
-            //$this->SetDrawColor(128, 0, 0);
-            $this->SetLineWidth(0.3);
-            $this->SetFont('helvetica','B',7);
+
             // Header
-            $w = array(80, 70, 67.5,60);
-            $wh = array(20);
+            $w = array(80, 70, 67.5,59.8);
+            $wh = array(20,17.5,16.8,15);
             $totalData = count($data);
             for ($i=0; $i < $totalData; $i++) {
+                $this->SetFillColor(222, 222, 222);
+                $this->SetTextColor(000);
+                //$this->SetDrawColor(128, 0, 0);
+                $this->SetLineWidth(0.3);
+                $this->SetFont('helvetica','B',7);
                 $max = $this->getNumLines("Articulo - ".$data[$i]['nombre'], 30);
                 $alturas = $max * 3;
                 //Main header
@@ -162,47 +165,85 @@
                 $this->MultiCell($w[2],$alturas,"Salidas","LRTB",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[3],$alturas,"Saldo","LRTB",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $this->Ln();
-                $this->setX(9.8);
-                $this->Cell($wh[0], 7, "Fecha", 0, 0, 'C', 1);
-                $this->Cell($wh[0], 7, "Documento", 0, 0, 'C', 1);
-                $this->Cell($wh[0], 7, "Movimiento", 0, 0, 'C', 1);
-                $this->Cell($wh[0], 7, "Centro costo", 0, 0, 'C', 1);
+                $this->setX(10);
+                $this->Cell($wh[0], 7, "Fecha", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[0], 7, "Documento", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[0], 7, "Movimiento", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[0], 7, "Centro costo", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[1], 7, "Unidad", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[1], 7, "Valor", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[1], 7, "Cantidad", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[1], 7, "Total", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[2], 7, "Unidad", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[2], 7, "Valor", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[2], 7, "Cantidad", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[2], 7, "Total", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[3], 7, "Unidad", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[3], 7, "Valor", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[3], 7, "Cantidad", 'LRTB', 0, 'C', 1);
+                $this->Cell($wh[3], 7, "Total", 'LRTB', 0, 'C', 1);
                 $this->Ln();
-            }
-            $this->SetFont('helvetica','',6);
-            $this->Ln();
-            // Color and font restoration
-            $this->SetFillColor(245,245,245);
-            $this->SetTextColor(0);
-            $this->SetFont('');
-            // Data
-            $fill = 0;
-            $total = 0;
-            foreach($data as $row) {
+                $arrMov = $data[$i]['movimientos'];
+                $totalArt = count($arrMov);
+                $this->SetFont('helvetica','',6);
+                // Color and font restoration
+                $this->SetFillColor(245,245,245);
+                $this->SetTextColor(0);
+                $this->SetFont('');
+                // Data
+                $fill = 1;
+                $total = 0;
+                for ($j=0; $j < $totalArt ; $j++) {
 
-                /*$bodega = $row['bodega'].'-'.$row['bodega_nombre'];
-                $centro = $row['cc'].'-'.$row['cc_nombre'];
-                $lnNombre = $this->getNumLines($row['nombre'], 30);
-                $lnBodega = $this->getNumLines($bodega, 30);
-                $lnCentro = $this->getNumLines($centro, 30);
-                $max = max($lnNombre,$lnBodega,$lnCentro);
-                $alturas = $max * 3;
-                $this->MultiCell($w[0],$alturas,$row['codigo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[1],$alturas,$row['nombre'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[2],$alturas,$bodega,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[3],$alturas,$centro,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[4],$alturas,$row['modelo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[5],$alturas,$row['marca'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[6],$alturas,$row['serie'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[7],$alturas,$row['credito'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[8],$alturas,$row['debito'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[9],$alturas,$row['unidad'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[10],$alturas,'$'.number_format($row['valor'],0,",","."),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[11],$alturas,$row['cantidad'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[12],$alturas,'$'.number_format($row['total'],0,",","."),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $total+=$row['total'];*/
+                    $centro = $this->getNumLines($arrMov[$j]['centro'], 30);
+                    $unidad = $this->getNumLines($arrMov[$j]['unidad'], 30);
+                    $max = max($centro,$unidad);
+                    $alturas = $max * 3;
+                    if($arrMov[$j]['estado_contable'] == 2){
+                        $this->SetFillColor(75,0,130);
+                        $this->SetTextColor(255);
+                        $this->SetFont('helvetica','B',7);
+                    }else if( $arrMov[$j]['estado_contable'] == 3){
+                        $this->SetFillColor(255,0,0);
+                        $this->SetTextColor(255,255,255);
+                        $this->SetFont('helvetica','B',7);
+                    }else{
+                        $this->SetFillColor(245,245,245);
+                        $this->SetTextColor(000);
+                        $this->SetFont('helvetica','',7);
+                    }
+                    $this->Cell($wh[0], $alturas, $arrMov[$j]['fecha'], 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[0], $alturas, $arrMov[$j]['documento'], 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[0], $alturas, $arrMov[$j]['movimiento'], 'LRTB', 0, 'C', $fill);
+                    $this->MultiCell($wh[0],$alturas,$arrMov[$j]['centro'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $this->MultiCell($wh[1],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $this->Cell($wh[1], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[1], $alturas, $arrMov[$j]['entrada'], 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[1], $alturas, "$".number_format($arrMov[$j]['total_entrada']), 'LRTB', 0, 'C', $fill);
+                    $this->MultiCell($wh[2],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $this->Cell($wh[2], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[2], $alturas, $arrMov[$j]['salida'], 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[2], $alturas, "$".number_format($arrMov[$j]['total_salida']), 'LRTB', 0, 'C', $fill);
+                    $this->MultiCell($wh[3],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $this->Cell($wh[3], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[3], $alturas, $arrMov[$j]['cantidad_saldo'], 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[3], $alturas, "$".number_format($arrMov[$j]['total_saldo']), 'LRTB', 0, 'C', $fill);
+
+                    $this->Ln();
+                    //$fill=!$fill;
+                }
+                if($data[$i]['cantidad_total'] < 0){
+                    $this->SetFillColor(255,255,0);
+                }else{
+                    $this->SetFillColor(245,245,245);
+                }
+                $this->Cell(257.5, $alturas, "En bodega: ".$data[$i]['cantidad_total'], 'LBT', 0, 'R', 1);
+                $this->Cell(19.8, $alturas, "Total: "."$".number_format($data[$i]['valor_total']), 'BRT', 0, 'R', 1);
                 $this->Ln();
-                $fill=!$fill;
+                if($this->GetY()>177){
+                    $this->AddPage();
+                }
+
             }
             $this->Cell(array_sum($w), 0, '', '');
             $this->Ln();
@@ -290,25 +331,18 @@
         }
         $pdf->AddPage();
 
-
-        $pdf->SetFillColor(245,245,245);
-        $nombre = "";
-        $lineas = $pdf->getNumLines($nombre, 211);
-        $alturadt=(3*$lineas);
-        $pdf->SetFillColor(255,255,255);
+        $pdf->SetFillColor(255,255,0);
         $pdf->SetFont('helvetica','B',7);
-        $pdf->cell(17,$alturadt,'Consecutivo:','LTB',0,'L',0);
-        $pdf->SetFont('helvetica','',7);
-        $pdf->cell(9,$alturadt,''.CABECERA['consec'],'TB',0,'C',0);
-
-        $pdf->cell(0.2);
+        $pdf->Cell(40, 7, "Cantidad negativa", 'LRTB', 0, 'C', 1);
+        $pdf->SetFillColor(75,0,130);
+        $pdf->SetTextColor(255);
         $pdf->SetFont('helvetica','B',7);
-        $pdf->MultiCell(25,$alturadt,'Descripción: ', 'LBT', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'M');
-        $pdf->SetFont('helvetica','',7);
-        $pdf->MultiCell(226,$alturadt,$nombre,'RBT','L',false,1,'','',true,0,false,true,$alturadt,'M',true);
-
-        $pdf->ln(2);
-
+        $pdf->Cell(50, 7, "Cantidad no coincide contabilidad", 'LRTB', 0, 'C', 1);
+        $pdf->SetFillColor(255,0,0);
+        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFont('helvetica','B',7);
+        $pdf->Cell(40, 7, "No existe contabilidad", 'LRTB', 0, 'C', 1);
+        $pdf->ln(10);
         $pdf->ColoredTable($request);
         $pdf->ln(5);
 
