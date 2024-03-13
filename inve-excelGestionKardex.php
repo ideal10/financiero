@@ -55,7 +55,18 @@
                     );
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
-                        $arrComprobantes = array("101"=>50,"104"=>53,"106"=>54,"107"=>51,"203"=>62,"206"=>65);
+                        $arrComprobantes = array(
+                            "101"=>50,
+                            "104"=>53,
+                            "106"=>54,
+                            "107"=>51,
+                            "201"=>60,
+                            "202"=>61,
+                            "203"=>62,
+                            "204"=>63,
+                            "205"=>64,
+                            "206"=>65
+                        );
                         for ($j=0; $j < $totalMov ; $j++) {
                             $cantidad += $movimientos[$j]['entrada'];
                             if($movimientos[$j]['salida'] > 0)$cantidad-=$movimientos[$j]['salida'];
