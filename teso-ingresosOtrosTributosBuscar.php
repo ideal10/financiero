@@ -138,7 +138,7 @@
 						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png" @click="window.location.href='inve-gestionEntradaCompra.php'" class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png" @click="window.location.href='teso-ingresosOtrosTributosCrear'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
                                 <a href="" @click="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
