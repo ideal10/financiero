@@ -1,4 +1,4 @@
-<?php 
+<?php
 	require_once("tcpdf2/tcpdf_include.php");
 	include ('jpgraph-4.3.5/src/jpgraph.php');
 	require_once ('jpgraph-4.3.5/src/jpgraph_bar.php');//barras
@@ -32,7 +32,7 @@
 	$pdf->SetHeaderMargin(0);
 	$pdf->SetFooterMargin(0);
 	$pdf->SetAutoPageBreak(TRUE, 0);
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
@@ -46,7 +46,7 @@
 	$sqlcorte = "SELECT fecha_impresion, fecha_inicial, fecha_final, fecha_corte, version_tarifa, fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
 	$rescorte = mysqli_query($linkbd,$sqlcorte);
 	$rowcorte = mysqli_fetch_row($rescorte);
-	
+
 	$fechaimpresion = date('d/m/Y',strtotime($rowcorte[0]));
 	$fechainicial = date('d/m/Y',strtotime($rowcorte[1]));
 	$fechafinal = date('d/m/Y',strtotime($rowcorte[2]));
@@ -126,7 +126,7 @@
 
 			$sqlAcuerdoPago = "SELECT SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac'";
 			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
-			
+
 			$valor_ap = $rowAcuerdoPago[0];
 
 
@@ -135,21 +135,23 @@
 
 			$saldo_ap = $rowAcuerdoSaldo[0];
 
-			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '8'";
+			$sqlotrostipo = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '8'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 
+            $ventaDescuento = $rowotrostipo[0] + $rowotrostipo[1];
+
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "SALDO AC: ";
-				$valor_otros[$zyx] = $rowotrostipo[0];
-				$saldosOtrosPagos += $rowotrostipo[0];
+				$valor_otros[$zyx] = $ventaDescuento[0];
+				$saldosOtrosPagos += $ventaDescuento[0];
 				$zyx++;
 			}
 
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '10'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
+
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "INTERES AC: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
@@ -160,7 +162,7 @@
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '9'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
+
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "OTROS COBROS AC: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
@@ -182,7 +184,7 @@
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='2' AND id_tipo_cobro = '10'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
+
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "INTERES ALC: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
@@ -193,7 +195,7 @@
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='2' AND id_tipo_cobro = '9'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
+
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "OTROS COBROS ALC: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
@@ -204,7 +206,7 @@
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '8'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
+
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "SALDO ASEO: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
@@ -215,7 +217,7 @@
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '10'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
+
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "INTERES ASEO: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
@@ -240,7 +242,7 @@
 				$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '1'";
 				$reslecturas2 = mysqli_query($linkbd,$sqllecturas2);
 				$rowlecturas2 = mysqli_fetch_row($reslecturas2);
-		
+
 				$lectura2 = $rowlecturas2[0];
 
 				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '1'";
@@ -360,7 +362,7 @@
 				$sqllecturas2b = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '2'";
 				$reslecturas2b = mysqli_query($linkbd,$sqllecturas2b);
 				$rowlecturas2b = mysqli_fetch_row($reslecturas2b);
-		
+
 				$lectura2b = $rowlecturas2b[0];
 
 				$sqllecturas1b = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '2'";
@@ -423,7 +425,7 @@
 					}
 				}
 
-				
+
 				$sqlservicio2 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
 				$resservicio2 = mysqli_query($linkbd,$sqlservicio2);
 				$rowservicio2 = mysqli_fetch_row($resservicio2);
@@ -436,7 +438,7 @@
 				$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
 				$alc_cf_cant = 1;
 				$alc_cf_valor = $alc_cf_precio  * $alc_cf_cant;
-				
+
 				//Consumo Básico
 				$alc_cb_tarifa = $tarifa_cb2;
 				$alc_cb_subcont = $subsidio_cb2 + $contribu_cb2;
@@ -445,7 +447,7 @@
 				$alc_cb_cant = $cantidad_cb2;
 				$alc_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub + $acu_cb_vlrcontr;
 				$alc_cb_valor = $rowservicio2[3] - $rowservicio2[4] + $rowservicio2[5];
-				
+
 				//Consumo Complementario
 				$alc_cc_tarifa = $tarifa_cc2;
 				$alc_cc_subcont = $subsidio_cc2 + $contribu_cc2;
@@ -502,7 +504,7 @@
 			$total_factura = $total_servicios + $saldosOtrosPagos + $valor_ap;
 			$valorAproximado = ceil ($total_factura / 100) * 100;
 			$ajustePeso = $valorAproximado - $total_factura;
-			
+
 			$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
 			$valor_otros[$zyx] = $ajustePeso;
 			$saldosOtrosPagos += $ajustePeso;
@@ -574,7 +576,7 @@
 			$cod04 = $f[0].$f[1].$f[2];//fecha limite
 			$codtotn = "($cod00)$cod01(8020)$cod02(3900)$cod03(96)$cod04";//codigo mostrar
 			$codtot =chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04;//codigo para banco
-			
+
 			//estilo del codigo de barras
 			$style = array(
 			'position' => 'C',
@@ -592,7 +594,7 @@
 			'fontsize' => 8,
 			'stretchtext' => 1);
 		}
-		//cuadro 1 
+		//cuadro 1
 		{
 			$pdf->Image('imagenes/eng.jpg',158,9,40,20);
 			$pdf->SetY(10+$yy);
@@ -606,7 +608,7 @@
 			$pdf->Cell(208,0,'Email: serviciospublicos@cubarral-meta.gov.co Teléfono: ',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(208,0,'FACTURA DE SERVICIOS PUBLICOS DE ACUEDUCTO. ALCANTARILLADO Y ASEO',0,1,'C',false,0,0,false,'T','C');
 		}
-		//cuadro 2 
+		//cuadro 2
 		{
 			$pdf->SetY(10+$yy);
 			$pdf->Cell(55,0,'','RTL',1,'C',false,0,0,false,'T','C');
@@ -624,7 +626,7 @@
 			$pdf->Cell(30,0,$fechasuspension,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(55,0,'','RBL',1,'C',false,0,0,false,'T','C');
 		}
-		//cuadro 3 
+		//cuadro 3
 		{
 			$pdf->Cell(55,0,'','LR',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
@@ -725,7 +727,7 @@
 				$pdf->Cell(15,0,number_format($acu_cc_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cc_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cc_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(31,0,'Consumo Suntuario','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cs_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(19,0,number_format($acu_cs_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
@@ -734,7 +736,7 @@
 				$pdf->Cell(15,0,number_format($acu_cs_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cs_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cs_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(31,0,'Tasa de Uso de Agua','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,$acu_tu_tarifa,'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(19,0,$acu_tu_subcont,'',0,'R',false,0,0,false,'T','C');
@@ -743,7 +745,7 @@
 				$pdf->Cell(15,0,$acu_tu_precio,'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,$acu_tu_cant,'',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,$acu_tu_valor,'R',1,'R',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(110,0,'Total Acueducto:','L',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(30,0,number_format($acu_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
 			}
@@ -760,7 +762,7 @@
 				$pdf->Cell(15,0,'Precio','',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,'Cant.','',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,'Valor','R',1,'C',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(31,0,'Cargo Fijo','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_cf_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(19,0,number_format($alc_cf_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
@@ -787,7 +789,7 @@
 				$pdf->Cell(15,0,number_format($alc_cc_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_cc_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_cc_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(31,0,'Consumo Suntuario','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_cs_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(19,0,number_format($alc_cs_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
@@ -796,7 +798,7 @@
 				$pdf->Cell(15,0,number_format($alc_cs_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_cs_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_cs_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(31,0,'Tasa Retributiva','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_tr_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(19,0,number_format($alc_tr_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
@@ -805,7 +807,7 @@
 				$pdf->Cell(15,0,number_format($alc_tr_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_tr_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($alc_tr_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(110,0,'Total Alcantarillado:','L',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(30,0,number_format($alc_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
 			}
@@ -822,7 +824,7 @@
 				$pdf->Cell(15,0,'Precio','',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,'Cant.','',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,'Valor','R',1,'C',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(31,0,'Cargo Fijo','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($ase_cf_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(19,0,number_format($ase_cf_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
@@ -840,7 +842,7 @@
 				$pdf->Cell(15,0,number_format($ase_cv_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($ase_cv_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($ase_cv_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
-				
+
 				$pdf->Cell(110,0,'Total Aseo:','L',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(30,0,number_format($ase_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
 			}
@@ -930,23 +932,23 @@
 			<table cellpadding="1" cellspacing="1" border="0" style="text-align:center;width:70%;">
 			<tr><td style="text-align:center;"><img src="'.$ruta_relativa.$grafica.'" border="0" height="120" width="350" align="middle" /></td></tr>
 			</table>';
-			
+
 			$pdf->SetY(30.3+$yy);
 			$pdf->SetX(55+$xx);
 			$pdf->SetFont('helvetica', 'B', 7);
 			$pdf->Cell(151,0,'DATOS CONSUMOS','RT',1,'C',false,0,0,false,'T','C');
-			
+
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(151,0,'ACUEDUCTO','R',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
-			
+
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(40,0,'Novedad de Lectura','',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(37,0,'Lectura Anterior','',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(37,0,'Lectura Actual','',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(37,0,'Consumo (m3)','R',1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 7);
-			
+
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(40,0,$observacion,'',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
@@ -954,7 +956,7 @@
 			$pdf->Cell(37,0,$lectura1,'',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(37,0,$consumo1,'R',1,'C',false,0,0,false,'T','C');
 			$pdf->Line(206, 43, 206, 97, '');
-			
+
 			$pdf->SetY(50+$yy);
 			$pdf->SetX(170+$xx);
 			$pdf->SetFont('helvetica', '', 7);
@@ -977,7 +979,7 @@
 			$pdf->Cell(13,0,'TFA:','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(15,0,number_format($val_tfa,2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(24,0,'','',1,'L',false,0,0,false,'T','C');
-			
+
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(33,0,'Frecuencia Barrido:','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(10,0,$frecuencu_bar,'',0,'C',false,0,0,false,'T','C');
@@ -986,7 +988,7 @@
 			$pdf->Cell(13,0,'TRA:','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(15,0,number_format($val_tra,2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(52,0,'','',1,'L',false,0,0,false,'T','C');
-			
+
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(43,0,'','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'CVA:','',0,'L',false,0,0,false,'T','C');
@@ -994,7 +996,7 @@
 			$pdf->Cell(13,0,'TFN:','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(15,0,number_format($val_tfn,2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(52,0,'','',1,'L',false,0,0,false,'T','C');
-			
+
 			$pdf->SetY(43.3+$yy);
 			$pdf->SetX(55+$xx);
 			$pdf->writeHTML($html, 1, 0, 1, 0, '');
@@ -1015,7 +1017,7 @@
 			$pdf->Cell(46,0,number_format($saldo_ap,2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(66,0,'','RB',1,'C',false,0,0,false,'T','C');
-			
+
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 7);
 			$pdf->Cell(66,0,'OTROS COBROS','R',1,'C',false,0,0,false,'T','C');
