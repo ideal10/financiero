@@ -12,7 +12,7 @@
 		->setDescription("Nomina")
 		->setKeywords("Nomina")
 		->setCategory("Gestion Humana");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:X1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:Y1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'REPORTE');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -24,7 +24,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:X2")
+		-> getStyle ("A2:Y2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -43,7 +43,7 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:X2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:Y2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValue('A2', 'UNIDAD EJECUTORA')
 		->setCellValue('B2', 'CARGO')
@@ -54,24 +54,25 @@
 		->setCellValue('G2', 'PRIMA TÉCNICA ANUAL')
 		->setCellValue('H2', 'PRIMA DE GESTIÓN ANUAL')
 		->setCellValue('I2', 'PRIMA DE LOCALIZACIÓN ANUAL')
-        ->setCellValue('I2', 'PRIMA DE COORDINACIÓN ANUAL')
-		->setCellValue('J2', 'PRIMA DE RIESGO ANUAL')
-        ->setCellValue('K2', 'PRIMA EXTRAORDINARIA ANUAL')
-        ->setCellValue('L2', 'PRIMA O SUBSID ALIMENTAC ANUAL')
-        ->setCellValue('M2', 'AUXILIO DE TRANSPORTE ANUAL')
-        ->setCellValue('N2', 'PRIMA DE ANTIGÜEDAD ANUAL')
-        ->setCellValue('O2', 'BONIFICACIÓN DIRECCIÓN ANUAL')
-        ->setCellValue('P2', 'PRIMA DE SERVICIOS ANUAL')
-        ->setCellValue('Q2', 'PRIMA DE NAVIDAD ANUAL')
-        ->setCellValue('R2', 'BONIFIC POR SERVICIOS ANUAL')
-        ->setCellValue('S2', 'BONIFIC DE RECREACIÓN ANUAL')
-        ->setCellValue('T2', 'BONIFIC GESTIÓN TERRITORIA ANUAL')
-        ->setCellValue('U2', 'PRIMA DE VACACIONES ANUAL')
-        ->setCellValue('V2', 'OTRAS PRIMAS ANUAL')
-        ->setCellValue('W2', 'CESANTÍAS ANUAL')
-        ->setCellValue('X2', 'INTERESES SOBRE CESANTÍAS ANUAL');
+        ->setCellValue('J2', 'PRIMA DE COORDINACIÓN ANUAL')
+		->setCellValue('K2', 'PRIMA DE RIESGO ANUAL')
+        ->setCellValue('L2', 'PRIMA EXTRAORDINARIA ANUAL')
+        ->setCellValue('M2', 'PRIMA O SUBSID ALIMENTAC ANUAL')
+        ->setCellValue('N2', 'AUXILIO DE TRANSPORTE ANUAL')
+        ->setCellValue('O2', 'PRIMA DE ANTIGÜEDAD ANUAL')
+        ->setCellValue('P2', 'BONIFICACIÓN DIRECCIÓN ANUAL')
+        ->setCellValue('Q2', 'PRIMA DE SERVICIOS ANUAL')
+        ->setCellValue('R2', 'PRIMA DE NAVIDAD ANUAL')
+        ->setCellValue('S2', 'BONIFIC POR SERVICIOS ANUAL')
+        ->setCellValue('T2', 'BONIFIC DE RECREACIÓN ANUAL')
+        ->setCellValue('U2', 'BONIFIC GESTIÓN TERRITORIA ANUAL')
+        ->setCellValue('V2', 'PRIMA DE VACACIONES ANUAL')
+        ->setCellValue('W2', 'OTRAS PRIMAS ANUAL')
+        ->setCellValue('X2', 'CESANTÍAS ANUAL')
+        ->setCellValue('Y2', 'INTERESES SOBRE CESANTÍAS ANUAL');
     
     $totallista = count($_POST['nom01']);
+    $i=3;
     for($x=0; $x < $totallista;$x++){
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['nom01'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -96,9 +97,10 @@
 		->setCellValueExplicit ("T$i", $_POST['nom12'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("U$i", $_POST['nom13'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("V$i", $_POST['nom14'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("W$i", $row[6], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("X$i", $varestado, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:x$i")->applyFromArray($borders);
+		->setCellValueExplicit ("W$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("X$i", $_POST['nom15'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("Y$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:Y$i")->applyFromArray($borders);
 		$i++;
 	}
 	//----Propiedades de la hoja 1
@@ -126,6 +128,7 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('V')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('W')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('X')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('Y')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('REPORTE');
 	$objPHPExcel->setActiveSheetIndex(0);
 

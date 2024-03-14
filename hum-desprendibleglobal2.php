@@ -79,7 +79,7 @@
 			}
 			function excell()
 			{
-				document.form2.action="hum-buscadescuentosnomexcel.php";
+				document.form2.action="hum-desprendible2excel.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
