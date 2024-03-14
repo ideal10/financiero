@@ -157,16 +157,14 @@
 				$zyx++;
 			}
 
-			$sqlotrostipo = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '9'";
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '9'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 
-            $valorAc = $rowotrostipo[0] + $rowotrostipo[1];
-
-			if($valorAc[0]!= 0){
-				$concepto_otros[$zyx] = "Otros conceptos Acueducto: ";
-				$valor_otros[$zyx] = $valorAc[0];
-				$saldosOtrosPagos += $valorAc[0];
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "OTROS CONCEPTOS ACUEDUCTO: ";
+				$valor_otros[$zyx] = $rowotrostipo[0];
+				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
 			}
 
