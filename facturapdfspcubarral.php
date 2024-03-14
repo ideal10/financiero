@@ -140,7 +140,7 @@
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 
 			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "SALDO AC: ";
+				$concepto_otros[$zyx] = "SALDO ACUEDUCTO: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
@@ -173,7 +173,7 @@
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 
 			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "SALDO ALC: ";
+				$concepto_otros[$zyx] = "SALDO ALCANTARILLADO: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
@@ -195,7 +195,7 @@
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 
 			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "OTROS COBROS ALC: ";
+				$concepto_otros[$zyx] = "OTROS CONCEPTOS ALCANTARILLADO: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
@@ -218,6 +218,17 @@
 
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "INTERES ASEO: ";
+				$valor_otros[$zyx] = $rowotrostipo[0];
+				$saldosOtrosPagos += $rowotrostipo[0];
+				$zyx++;
+			}
+
+            $sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '9'";
+			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
+			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "OTROS CONCEPTOS ASEO: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
