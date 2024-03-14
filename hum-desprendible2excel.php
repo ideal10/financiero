@@ -54,6 +54,7 @@
 		->setCellValue('G2', 'PRIMA TÉCNICA ANUAL')
 		->setCellValue('H2', 'PRIMA DE GESTIÓN ANUAL')
 		->setCellValue('I2', 'PRIMA DE LOCALIZACIÓN ANUAL')
+        ->setCellValue('I2', 'PRIMA DE COORDINACIÓN ANUAL')
 		->setCellValue('J2', 'PRIMA DE RIESGO ANUAL')
         ->setCellValue('K2', 'PRIMA EXTRAORDINARIA ANUAL')
         ->setCellValue('L2', 'PRIMA O SUBSID ALIMENTAC ANUAL')
@@ -69,21 +70,35 @@
         ->setCellValue('V2', 'OTRAS PRIMAS ANUAL')
         ->setCellValue('W2', 'CESANTÍAS ANUAL')
         ->setCellValue('X2', 'INTERESES SOBRE CESANTÍAS ANUAL');
-	
-	
-	while ($row =mysqli_fetch_row($resp)){
+    
+    $totallista = count($_POST['nom01']);
+    for($x=0; $x < $totallista;$x++){
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $row[0], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $nomdesc, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $row[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $nemp, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $fechar, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $row[5], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", $row[8], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", $cuotaf, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", $row[6], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", $varestado, PHPExcel_Cell_DataType :: TYPE_STRING);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
+		->setCellValueExplicit ("A$i", $_POST['nom01'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $_POST['nom02'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['nom03'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['nom04'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['nom05'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("F$i", $_POST['nom06'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("K$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", $_POST['nom07'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", $_POST['nom08'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", $_POST['nom09'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R$i", $_POST['nom10'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("S$i", $_POST['nom11'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("T$i", $_POST['nom12'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("U$i", $_POST['nom13'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("V$i", $_POST['nom14'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("W$i", $row[6], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("X$i", $varestado, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:x$i")->applyFromArray($borders);
 		$i++;
 	}
 	//----Propiedades de la hoja 1
