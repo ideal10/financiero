@@ -195,7 +195,7 @@
 							$sum03[$row[0]] = $row03[0];
 
 							//SUBSIDIO DE ALIMENTACION
-							$sqlr04 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND (ht.tipopago = '04' OR ht.tipopago = '47') ORDER BY hm.id_nom DESC";
+							$sqlr04 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '04' ORDER BY hm.id_nom DESC";
 							$resp04 = mysqli_query($linkbd,$sqlr04);
 							$row04 = mysqli_fetch_row($resp04);
 							$sum04[$row[0]] = $row04[0];
@@ -231,7 +231,7 @@
 							$sum16[$row[0]] = $row16[0];
 							
 							//APORTES DE CESANTIAS
-							$sqlr27 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '27' ORDER BY hm.id_nom DESC";
+							$sqlr27 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND (ht.tipopago = '27' OR ht.tipopago = '47') ORDER BY hm.id_nom DESC";
 							$resp27 = mysqli_query($linkbd,$sqlr27);
 							$row27 = mysqli_fetch_row($resp27);
 							$sum27[$row[0]] = $row27[0];
