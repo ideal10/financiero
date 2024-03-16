@@ -2138,7 +2138,6 @@
 									}
 								}
 								//**************Ajuste de redondeo******************
-								echo$_POST['valorecaudo']." - $valorcuentabanco;";
 								$diferenciatotal = $_POST['valorecaudo'] - $valorcuentabanco;
 								if($diferenciatotal!=0){
 									$sqlr = "SELECT valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
