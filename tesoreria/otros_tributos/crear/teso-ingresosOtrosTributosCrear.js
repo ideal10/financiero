@@ -18,6 +18,7 @@ var app = new Vue({
             intResultsServicios:0,
             intResultsBienes:0,
             intResultsCuin:0,
+            intPorcentaje:0,
             strSearch:"",
             arrConceptos:[],
             arrModalCuentas:[],
@@ -43,7 +44,6 @@ var app = new Vue({
             const objData = await response.json();
             this.intIdConsecutivo = objData.consecutivo;
             this.arrConceptos = objData.conceptos;
-            this.selectConcepto = this.arrConceptos[0]['codigo'];
             this.arrModalCuentas = objData.modal_cuentas.data;
             this.arrModalServicios = objData.modal_servicios.data;
             this.arrModalBienes = objData.modal_bienes.data;
@@ -52,7 +52,6 @@ var app = new Vue({
             this.intResultsServicios = objData.modal_servicios.results;
             this.intResultsBienes = objData.modal_bienes.results;
             this.intResultsCuin = objData.modal_cuin.results;
-            console.log(objData);
         },
         search: async function(option=""){
             let search = "";
@@ -104,11 +103,48 @@ var app = new Vue({
                 this.objCuin.nombre = item.nombre;
             }
         },
-        addProducto: async function(){
-
+        add: function(){
+            let clasificador = "";
+            let cuentaCodigo = this.objCuenta.codigo;
+            let cuentaNombre = this.objCuenta.nombre;
+            let concepto = this.selectConcepto;
+            let tipoNombre = "";
+            if(this.intType == 1){
+                clasificador = this.objCuin.codigo;
+                tipoNombre = "CUIN";
+            }else if(this.intType == 2){
+                clasificador = this.objBienes.codigo;
+                tipoNombre = "Bienes transportables";
+            }else if(this.intType == 3){
+                clasificador = this.objServicio.codigo;
+                tipoNombre = "Servicio";
+            }
+            console.log(clasificador+" "+this.intType);
+            if(this.intType !=null && clasificador ==""){
+                Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
+                return false;
+            }
+            if(concepto == ""){
+                Swal.fire("Error","Debe elegir un concepto contable","error");
+                return false;
+            }
+            if(this.selectTerceros == 2){
+                if(cuentaCodigo == ""){
+                    Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
+                    return false;
+                }
+            }
+            this.arrDetalleIngreso.push({
+                    "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
+                    "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
+                    "concepto":this.selectConcepto,
+                    "cuenta_clasificadora":clasificador,
+                    "porcentaje":this.intPorcentaje,
+                }
+            )
         },
-        delProducto: function(item){
-
+        del: function(index){
+            this.arrDetalleIngreso.splice(index,1);
         },
         save:async function(){
 

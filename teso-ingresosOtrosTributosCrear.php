@@ -218,7 +218,7 @@
                                             <td colspan="2">
                                                 <select style="width:100%" v-model="selectConcepto">
                                                     <option disabled selected>Seleccione</option>
-                                                    <option v-for="data in arrConceptos" :key="data.codigo" :value="data.codigo">{{ data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
+                                                    <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.tipo+'-'+data.nombre">{{ data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
                                                 </select>
                                             </td>
                                             <td v-show="selectTerceros == 2" style="width:5%;">.: Cuenta presupuestal:</td>
@@ -240,12 +240,12 @@
 
                                             <td style="width:10%;">.: Porcentaje:</td>
 
-                                            <td><input type="number" style="width:100%"></td>
-                                            <td v-show="selectSimple == 'C'"><input @click="addProducto" type="button" style="width:100%" class="btn btn-primary" value="Agregar"></td>
+                                            <td><input type="number" v-model="intPorcentaje" style="width:100%"></td>
+                                            <td v-show="selectSimple == 'C'"><input @click="add" type="button" style="width:100%" class="btn btn-primary" value="Agregar"></td>
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div v-show="selectSimple == 'C'"  class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                                <div v-show="selectSimple == 'C'"  class='subpantalla' style='height:30vh; width:100%; margin-top:0px;  overflow-x:hidden'>
                                     <table class='inicio' align='center'>
                                         <tbody>
                                             <tr>
@@ -253,20 +253,25 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class='inicio'>
+                                    <table class='inicio' align='center'>
                                         <thead>
-                                            <tr>
-                                                <th class="titulosnew00" style="width: 7.69%;">Cuenta</th>
-                                                <th class="titulosnew00" style="width: 7.69%;">Nombre cuenta</th>
-                                                <th class="titulosnew00" style="width: 7.69%;">Concepto</th>
-                                                <th class="titulosnew00" style="width: 7.69%;">Cuenta clasificadora</th>
-                                                <th class="titulosnew00" style="width: 7.69%;">Porcentaje</th>
-                                                <th class="titulosnew00" style="width: 7.69%;"></th>
+                                            <tr >
+                                                <th class="titulosnew00" style="width: 16.6%;">Cuenta</th>
+                                                <th class="titulosnew00" style="width: 27.6%;">Nombre cuenta</th>
+                                                <th class="titulosnew00" style="width: 27.6%;">Concepto</th>
+                                                <th class="titulosnew00" style="width: 16.6%;">Cuenta clasificadora</th>
+                                                <th class="titulosnew00" style="width: 5.6%;">Porcentaje</th>
+                                                <th class="titulosnew00" style="width: 5.6%;"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr >
-                                                <td colspan="13" align="center">No hay articulos, por favor agrega al menos uno</td>
+                                            <tr align='center' style="height:50px;" v-for="(data,index) in arrDetalleIngreso" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                                <td>{{ data.cuenta }}</td>
+                                                <td>{{ data.nombre_cuenta }}</td>
+                                                <td>{{ data.concepto }}</td>
+                                                <td>{{ data.cuenta_clasificadora }}</td>
+                                                <td>{{ data.porcentaje }}</td>
+                                                <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="del(index)"></td>
                                             </tr>
                                         </tbody>
                                     </table>
