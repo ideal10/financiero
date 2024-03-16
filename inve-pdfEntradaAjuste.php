@@ -6,9 +6,9 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 
-    
-   
-    
+
+
+
 
     class Articulo{
         private $linkbd;
@@ -32,6 +32,12 @@
             $this->intIdCodigo = $id;
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE codigo = $this->intIdCodigo";
             $request['cabecera'] = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $tipoMov = $request['cabecera']['tipomov'].$request['cabecera']['tiporeg'];
+            $codMov = $request['cabecera']['codmov'];
+            $request['cabecera']['entrega'] = mysqli_query(
+                $this->linkbd,
+                "SELECT doctercero as documento,nomtercero as nombre
+                FROM almactoajusteent WHERE tipo_mov = '$tipoMov' AND consecutivo = $codMov")->fetch_assoc();
             $idConsec = $request['cabecera']['consec'];
             $sqlAr = "SELECT *,unspsc as codunspsc,
                     codart as codigo,valorunit as valor,
@@ -40,7 +46,7 @@
                     FROM almginventario_det WHERE tipomov = 1 AND tiporeg='04' AND codigo = $idConsec ORDER BY id_det DESC";
             $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
             $totalArt = count($articulos);
-            for ($j=0; $j < $totalArt ; $j++) { 
+            for ($j=0; $j < $totalArt ; $j++) {
                 $idBodega = $articulos[$j]['bodega'];
                 $idCentro = $articulos[$j]['centro'];
                 $idArticulo = $articulos[$j]['codart'];
@@ -52,9 +58,9 @@
             return $request;
         }
     }
-	class MYPDF extends TCPDF 
+	class MYPDF extends TCPDF
 	{
-		public function Header() 
+		public function Header()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -65,7 +71,7 @@
 			{
 				$nit=$row[0];
 				$rs=$row[1];
-				
+
 			}
 			//Parte Izquierda
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
@@ -73,21 +79,21 @@
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 277, 25, 1,'');
 			$this->Cell(0.1);
-			$this->Cell(26,25,'','R',0,'L'); 
+			$this->Cell(26,25,'','R',0,'L');
 			$this->SetY(8);
 			$this->SetX(80);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(160,15,strtoupper("$rs"),0,0,'C'); 
+			$this->Cell(160,15,strtoupper("$rs"),0,0,'C');
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(12);
 			$this->SetX(80);
 			$this->Cell(160,15,'NIT: '.$nit,0,0,'C');
 			//*****************************************************************************************************************************
-			$this->SetFont('helvetica','B',9);			 
+			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
             $this->Cell(251,12,"Entrada por ajuste - Gestión de Inventarios",'T',0,'C');
-            
+
 
             $this->SetFont('helvetica','B',6);
 			$this->SetY(10);
@@ -127,7 +133,7 @@
                 "Valor total"
             );
             $num_headers = count($header);
-            for ($i=0; $i < $num_headers; $i++) { 
+            for ($i=0; $i < $num_headers; $i++) {
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
             }
             $this->SetFont('helvetica','',6);
@@ -172,13 +178,13 @@
             $this->Cell($w[count($w)-2], 6, 'TOTAL:', '', 0, 'R');
             $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
         }
-		public function Footer() 
+		public function Footer()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			$user = $_SESSION['nickusu'];	
+			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
@@ -228,12 +234,13 @@
 	if($_GET['id']){
         $obj = new Articulo();
         $request = $obj->getData($_GET['id']);
+        //dep($request);exit;
 
         define("CABECERA", $request['cabecera']);
         define("ARTICULOS", $request['articulos']);
 
         $pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
-        $pdf->SetDocInfoUnicode (true); 
+        $pdf->SetDocInfoUnicode (true);
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
         $pdf->SetAuthor('IDEALSAS');
@@ -245,14 +252,14 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
         {
             require_once(dirname(__FILE__).'/lang/spa.php');
             $pdf->setLanguageArray($l);
-        }	
+        }
         $pdf->AddPage();
 
-        
+
         $pdf->SetFillColor(245,245,245);
         $nombre = CABECERA['nombre'];
         $lineas = $pdf->getNumLines($nombre, 211);
@@ -261,16 +268,16 @@
         $pdf->SetFont('helvetica','B',7);
         $pdf->cell(17,$alturadt,'Consecutivo:','LTB',0,'L',0);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(9,$alturadt,''.CABECERA['consec'],'TB',0,'C',0);	
-        
+        $pdf->cell(9,$alturadt,''.CABECERA['consec'],'TB',0,'C',0);
+
         $pdf->cell(0.2);
         $pdf->SetFont('helvetica','B',7);
         $pdf->MultiCell(25,$alturadt,'Descripción: ', 'LBT', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'M');
         $pdf->SetFont('helvetica','',7);
         $pdf->MultiCell(226,$alturadt,$nombre,'RBT','L',false,1,'','',true,0,false,true,$alturadt,'M',true);
-        
-        $pdf->ln(2);	
-        
+
+        $pdf->ln(2);
+
         $pdf->ColoredTable(ARTICULOS);
         $pdf->ln(5);
         $linkbd = conectar_v7();
@@ -279,10 +286,10 @@
         $res=mysqli_query($linkbd,$sqlr);
         $rowCargo=mysqli_fetch_row($res);
         $pdf->SetX(25);
-        
+
         $v=$pdf->gety();
 		if($v>=155)
-		{ 
+		{
 			$pdf->AddPage();
 			$pdf->ln(15);
 			$v=$pdf->gety();
@@ -294,48 +301,54 @@
         $alturadef=8;
         $anchodef=15;
         $anchodef2=60;
-        
-        $pdf->SetX($X1);       
+
+        $pdf->SetX($X1);
         $pdf->SetFont('helvetica','B',8);
         $pdf->Cell($anchodef,$alturadef,'ENTREGA: ',0,1,'L');
         $pdf->SetFont('helvetica','B',6.2);
-        $pdf->SetX($X1);   
+        $pdf->SetX($X1);
         $pdf->Cell($anchodef,$alturadef,'Firma: ','',0,'L');
-        $pdf->SetX($X2); 
+        $pdf->SetX($X2);
         $pdf->Cell($anchodef2,$alturadef,'','B',1,'L');
         $pdf->SetX($X1);
-        $pdf->Cell($anchodef,$alturadef,'Nombre: ',0,0,'L');
-        $pdf->SetX($X2); 
+        $pdf->Cell($anchodef,$alturadef,'Nombre: ','',0,'L');
+        $pdf->SetX($X2);
+        $pdf->Cell($anchodef2,$alturadef,!empty(CABECERA['entrega']) ? CABECERA['entrega']['nombre'] : "",0,1,'L');
+        $pdf->SetX($X1);
+        $pdf->Cell($anchodef,$alturadef,'CC: ','',0,'L');
+        $pdf->SetX($X2);
+        $pdf->Cell($anchodef2,$alturadef,!empty(CABECERA['entrega']) ? CABECERA['entrega']['documento'] : "",0,1,'L');
+
+        /*$pdf->Cell($anchodef,$alturadef,'Nombre: ',0,0,'L');
+        $pdf->SetX($X2);
         $pdf->Cell($anchodef2,$alturadef,'','B',1,'L');
         $pdf->SetX($X1);
         $pdf->Cell($anchodef,$alturadef,'C.C: ',0,0,'L');
-        $pdf->SetX($X2); 
-        $pdf->Cell($anchodef2,$alturadef,'','B',1,'L');
- 
-        
+        $pdf->SetX($X2);
+        $pdf->Cell($anchodef2,$alturadef,'','B',1,'L');*/
         //recibe
         $X3=150;
         $X4=165;
         $pdf->SetY($v);
         $pdf->RoundedRect($X3,$v,'80','37','1','1111');
-        $pdf->SetX($X3);       
+        $pdf->SetX($X3);
         $pdf->SetFont('helvetica','B',8);
         $pdf->Cell($anchodef,$alturadef,'RECIBIO: ',0,1,'L');
         $pdf->SetFont('helvetica','B',7);
-        $pdf->SetX($X3);   
+        $pdf->SetX($X3);
         $pdf->Cell($anchodef,$alturadef,'Firma: ','',0,'L');
-        $pdf->SetX($X4); 
+        $pdf->SetX($X4);
         $pdf->Cell($anchodef2,$alturadef,'','B',1,'L');
-        $pdf->SetX($X3);    
+        $pdf->SetX($X3);
         $pdf->Cell($anchodef,$alturadef,'Nombre: ','',0,'L');
-        $pdf->SetX($X4); 
+        $pdf->SetX($X4);
         $pdf->Cell($anchodef2,$alturadef,$rowCargo[0],0,1,'L');
-        $pdf->SetX($X3);   
+        $pdf->SetX($X3);
         $pdf->Cell($anchodef,$alturadef,'Cargo: ','',0,'L');
-        $pdf->SetX($X4); 
+        $pdf->SetX($X4);
         $pdf->Cell($anchodef2,$alturadef,$rowCargo[1],0,1,'L');
         $pdf->Output();
     }
-?> 
+?>
 
 
