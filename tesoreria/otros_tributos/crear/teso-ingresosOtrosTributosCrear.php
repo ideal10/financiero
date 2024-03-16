@@ -9,10 +9,8 @@
             $obj->search($_POST['search']);
         }else if($_POST['action']=="get"){
             $obj->getData();
-        }else if($_POST['action'] =="getDebt"){
-            $obj->getDebt($_POST['id'],$_POST['centro']);
-        }else if($_POST['action'] == "save"){
-            $obj->save($_POST['entrada']);
+        }else if($_POST['action'] =="clasificador"){
+            $obj->selectClasificador($_POST['cuenta']);
         }
     }
 
@@ -30,6 +28,9 @@
         public function search(string $search){
             if(!empty($_SESSION)){
                 $request['modal_cuentas'] = $this->selectCuentas($search);
+                $request['modal_servicios'] = $this->selectServicios($search);
+                $request['modal_bienes'] = $this->selectBienes($search);
+                $request['modal_cuin'] = $this->selectCuin($search);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -39,6 +40,9 @@
                 $request['consecutivo'] = $this->selectConsecutivo();
                 $request['conceptos'] = $this->selectConceptos();
                 $request['modal_cuentas'] = $this->selectCuentas($_POST['search']);
+                $request['modal_servicios'] = $this->selectServicios($_POST['search']);
+                $request['modal_bienes'] = $this->selectBienes($_POST['search']);
+                $request['modal_cuin'] = $this->selectCuin($_POST['search']);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -176,99 +180,70 @@
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
         }
-        public function selectArticulos(){
-            $perPage = 200;
-            $totalRows = intval(mysqli_query($this->linkbd,
-                "SELECT count(*) as total
-                FROM almarticulos")->fetch_assoc()['total']);
-            $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-
-            $sql = "SELECT nombre, codunspsc, CONCAT(grupoinven,codigo) as codigo_articulo
-            FROM almarticulos WHERE nombre !='' ORDER BY length(codigo),codigo DESC LIMIT 0, $perPage";
-            $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $totalArticulos = count($articulos);
-            for ($i=0; $i < $totalArticulos; $i++) {
-                $strArticuloCod = $articulos[$i]['codigo_articulo'];
-                $articulos[$i]['unidad'] = mysqli_query(
-                    $this->linkbd,
-                    "SELECT unidad FROM almarticulos_det WHERE articulo = '$strArticuloCod'"
-                )->fetch_assoc()['unidad'];
-            }
-            $arrData = array("articulos"=>$articulos,"resultados"=>$totalRows,"paginas"=>$totalPages);
-            return $arrData;
-        }
-        public function selectRegistros(){
-            $arrRegistros = [];
-            $requestRD = mysqli_fetch_all(mysqli_query(
+        public function selectServicios($search){
+            $sql = "SELECT grupo as codigo, titulo as nombre
+                    FROM ccpetservicios
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+                    ORDER BY grupo ASC"
+            ;
+            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query(
                 $this->linkbd,
-                "SELECT idrp, SUM(valor) as total, vigencia,cuenta_debito as credito, LEFT(productoservicio, 1) as tipo_producto
-                FROM ccpetdc_detalle
-                WHERE vigencia='$this->strVigencia' AND LEFT(productoservicio, 1) <= 4 AND destino_compra='01' GROUP BY idrp"),MYSQLI_ASSOC
-            );
-            $totalResult = count($requestRD);
+                "SELECT count(*) as total
+                FROM ccpetservicios
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')"
+                )->fetch_assoc()['total'];
+            return $request;
 
-            for ($i=0; $i < $totalResult ; $i++) {
-                $idRp = $requestRD[$i]['idrp'];
-                $strVigencia = $requestRD[$i]['vigencia'];
-                $totalRp = 0;
-                $requestInve = mysqli_fetch_all(mysqli_query($this->linkbd,
-                "SELECT consec, tiporeg FROM almginventario
-                WHERE codmov = '".$idRp."' AND fecha LIKE '%".$strVigencia."%' AND tipomov = '1'")
-                ,MYSQLI_ASSOC);
-                $totalInve = count($requestInve);
-                for ($j=0; $j < $totalInve ; $j++) {
-                    $intConsecutivo = $requestInve[$j]['consec'];
-                    $intTipoRegistro = $requestInve[$j]['tiporeg'];
-                    $totalRp+= mysqli_query($this->linkbd,
-                        "SELECT SUM(valortotal) as total
-                        FROM almginventario_det
-                        WHERE codigo = '$intConsecutivo' AND tipomov = '1' AND tiporeg = '$intTipoRegistro' GROUP BY codigo, tiporeg"
-                    )->fetch_assoc()['total'];
-                }
-                if($totalRp < $requestRD[$i]['total']){
-                    $registro = mysqli_query($this->linkbd,
-                    "SELECT DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,detalle,valor,consvigencia
-                    FROM ccpetrp
-                    WHERE consvigencia='$idRp' and vigencia='$this->strVigencia'")->fetch_assoc();
-                    $registro['credito'] = $requestRD[$i]['credito'];
-                    $registro['saldo'] =$registro['valor'] - mysqli_query(
-                        $this->linkbd,
-                        "SELECT sum(valortotal) as total FROM `almginventario` WHERE estado = 'S' AND codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01'"
-                    )->fetch_assoc()['total'];
-                    array_push($arrRegistros,$registro);
-                }
-            }
-            return $arrRegistros;
         }
-        public function selectDocumentos(){
-            $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='01' AND estado='S' ORDER BY consec DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            if(count($request)){
-                $totalDocs = count($request);
-                for ($i=0; $i < $totalDocs ; $i++) {
-                    $idCodigo = $request[$i]['consec'];
-                    $sqlAr = "SELECT *,unspsc as codunspsc,
-                    codart as codigo,valorunit as valor,
-                    valortotal as total, codcuentacre as credito,
-                    cc as centro, concepto as debito, cantidad_entrada as cantidad
-                    FROM almginventario_det WHERE tipomov = 1 AND tiporeg='01' AND codigo = $idCodigo ORDER BY id_det DESC";
-                    $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
-                    $totalArt = count($articulos);
-                    for ($j=0; $j < $totalArt ; $j++) {
-                        $idBodega = $articulos[$j]['bodega'];
-                        $idCentro = $articulos[$j]['centro'];
-                        $idArticulo = $articulos[$j]['codart'];
-                        $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['isSelected'] = true;
-                    }
-                    $request[$i]['articulos'] = $articulos;
-                }
-            }
+        public function selectBienes($search){
+            $sql = "SELECT grupo as codigo, titulo as nombre
+                    FROM ccpetbienestransportables
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+                    ORDER BY grupo ASC"
+            ;
+            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query(
+                $this->linkbd,
+                "SELECT count(*) as total
+                FROM ccpetbienestransportables
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')"
+                )->fetch_assoc()['total'];
+            return $request;
+
+        }
+        public function selectCuin($search){
+            $sql = "SELECT id_entidad,
+            nit,
+            nombre,
+            sector,
+            subsector,
+            tipo,
+            supra_regional,
+            nivel_territorial,
+            depto,municipio,
+            consecutivo,
+            codigo_cuin as codigo
+            FROM ccpet_cuin
+            WHERE version=(SELECT MAX(version) FROM ccpet_cuin) AND
+            (nit LIKE '%$search%' OR codigo_cuin LIKE '$search%' OR nombre LIKE '%$search%') ORDER BY id"
+            ;
+            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query(
+                $this->linkbd,
+                "SELECT count(*) as total
+                FROM ccpet_cuin
+                WHERE version=(SELECT MAX(version) FROM ccpet_cuin) AND
+                (nit LIKE '%$search%' OR codigo_cuin LIKE '$search%' OR nombre LIKE '%$search%')"
+                )->fetch_assoc()['total'];
             return $request;
         }
-
+        public function selectClasificador($cuenta){
+            $sql = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['clasificadores'];
+            echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            die();
+        }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(CAST(codigo AS INT)) as codigo FROM tesoingresos WHERE codigo NOT REGEXP '^[a-z]' ORDER BY codigo DESC";
             $request = mysqli_query($this->linkbd,$sql,MYSQLI_ASSOC)->fetch_assoc()['codigo']+1;
