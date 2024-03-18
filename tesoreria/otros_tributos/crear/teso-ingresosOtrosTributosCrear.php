@@ -2,7 +2,11 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
     session_start();
+    //dep($_POST);exit;
     if($_POST){
         $obj = new Articulo();
         if($_POST['action']=="search"){
@@ -11,6 +15,8 @@
             $obj->getData();
         }else if($_POST['action'] =="clasificador"){
             $obj->selectClasificador($_POST['cuenta']);
+        }else if($_POST['action'] == "save"){
+            $obj->save($_POST['data']);
         }
     }
 
@@ -31,6 +37,7 @@
                 $request['modal_servicios'] = $this->selectServicios($search);
                 $request['modal_bienes'] = $this->selectBienes($search);
                 $request['modal_cuin'] = $this->selectCuin($search);
+                $request['modal_fuente'] = $this->selectFuentes($search);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -43,6 +50,7 @@
                 $request['modal_servicios'] = $this->selectServicios($_POST['search']);
                 $request['modal_bienes'] = $this->selectBienes($_POST['search']);
                 $request['modal_cuin'] = $this->selectCuin($_POST['search']);
+                $request['modal_fuente'] = $this->selectFuentes($_POST['search']);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -57,128 +65,85 @@
                 }else{
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
-                    $arrRegistro = $arrCabecera['registro'];
-                    if(empty($arrRegistro['idrp']) || empty($arrRegistro['centro'])
-                    || empty($arrRegistro['bodega']) || empty($arrRegistro['total'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de información registro.");
-                    }else if(empty($arrCabecera['consecutivo']) || empty($arrCabecera['fecha'])
-                    || empty($arrCabecera['descripcion'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de cabecera.");
-                    }else if(empty($arrDetalle)){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de artículos.");
-                    }else{
-                        /**********CABECERA***********/
-                        $arrDate = explode("/",$arrCabecera['fecha']);
-                        $strFecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
-                        $strVigencia = $arrDate[2];
-                        $strDescripcion = $arrCabecera['descripcion'];
-                        $intConsecutivo = $arrCabecera['consecutivo'];
-                        $intIdrp = $arrRegistro['idrp'];
-                        $strCentro = $arrRegistro['centro'];
-                        $strBodega = $arrRegistro['bodega'];
-                        $strTipoRegistro = "01";
-                        $intTotalUsado = $arrRegistro['total'];
-                        $intMov = $arrData['movimiento'];
-                        $strUsuario = $_SESSION['cedulausu'];
-                        $intTipoComprobante = $intMov == 1 ? 50:2050;
-                        $intEstado = 1;
-                        $strTercero = $this->selectTercero();
-                        $totalArticulos = count($arrDetalle);
-                        $intConsecEntrada = 0;
-                        if(isset($arrRegistro['entrada_consec'])){
-                            $intConsecEntrada = $arrRegistro['entrada_consec'];
-                        }
-                        $validarBloqueo = $this->validBloqueo($strFecha,$strTercero);
-                        if($validarBloqueo >= 1){
-                            $request = $this->insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
-                            $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada);
-                            if($request > 0){
-                                for ($i=0; $i < $totalArticulos ; $i++) {
-                                    $codigo = $intConsecutivo;
-                                    $unspsc = $arrDetalle[$i]['codunspsc'];
-                                    $codart = $arrDetalle[$i]['codigo'];
-                                    $solicitud = $intIdrp;
-                                    $cantidad_entrada = $intMov == 1 ? $arrDetalle[$i]['cantidad'] : 0;
-                                    $cantidad_salida = $intMov == 3 ? $arrDetalle[$i]['cantidad'] : 0;
-                                    $valorunit = $arrDetalle[$i]['valor'];
-                                    $valortotal = $arrDetalle[$i]['total'];
-                                    $unidad = $arrDetalle[$i]['unidad'];
-                                    $tipomov = $intMov;
-                                    $tiporeg = $strTipoRegistro;
-                                    $bodega = $arrDetalle[$i]['bodega'];
-                                    $codcuentacre = $intMov == 1 ? $arrDetalle[$i]['credito'] : $arrDetalle[$i]['debito'];
-                                    $cc = $arrDetalle[$i]['centro'];
-                                    $concepto = $intMov == 1 ? $arrDetalle[$i]['debito'] : $arrDetalle[$i]['credito'];
-                                    $marca = $arrDetalle[$i]['marca'];
-                                    $modelo = $arrDetalle[$i]['modelo'];
-                                    $serie = $arrDetalle[$i]['serie'];
-
-                                    $request = $this->insertArticuloAlmacen($codigo,$unspsc,$codart,$solicitud,$cantidad_entrada,$cantidad_salida,
-                                    $valorunit,$valortotal,$unidad,$tipomov,$tiporeg,$bodega,$codcuentacre,
-                                    $cc,$concepto,$marca,$modelo,$serie);
-                                }
-                                $request_comp = $this->insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado,$intConsecEntrada);
-                                if($request_comp>0){
-                                    $strIdComprobante = $intTipoComprobante." ".$intConsecutivo;
-                                    $intEstadoDetalle = 1;
-                                    $intNumeroTipo = 1;
-
-                                    for ($i=0; $i < $totalArticulos ; $i++) {
-                                        $strDetalle = "Entrada por compra del articulo ".$arrDetalle[$i]['codigo']."-".$arrDetalle[$i]['nombre'];
-                                        $this->insertCompDetalleDeb(
-                                            $strIdComprobante,
-                                            $arrDetalle[$i]['debito'],
-                                            $strTercero,
-                                            $arrDetalle[$i]['centro'],
-                                            $strDetalle,
-                                            $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
-                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
-                                            $intEstadoDetalle,
-                                            $strVigencia,
-                                            $intTipoComprobante,
-                                            $intNumeroTipo,
-                                            $arrDetalle[$i]['codigo'],
-                                            $arrDetalle[$i]['cantidad'],
-                                            $arrDetalle[$i]['bodega'],
-                                        );
-                                        $this->insertCompDetalleCred(
-                                            $strIdComprobante,
-                                            $arrDetalle[$i]['credito'],
-                                            $strTercero,
-                                            $arrDetalle[$i]['centro'],
-                                            $strDetalle,
-                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
-                                            $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
-                                            $intEstadoDetalle,
-                                            $strVigencia,
-                                            $intTipoComprobante,
-                                            $intNumeroTipo,
-                                            $arrDetalle[$i]['codigo'],
-                                            $arrDetalle[$i]['cantidad'],
-                                            $arrDetalle[$i]['bodega'],
-                                        );
-                                    }
-                                    if($intMov == 1){
-                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente");
-                                    }else{
-                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente");
-                                    }
+                    $request = $this->insertTesoIngreso($arrCabecera);
+                    if(is_numeric($request) && $request > 0){
+                        $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
+                        $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
+                        if(is_numeric($request) && $request > 0){
+                            if($arrCabecera['terceros'] == 2){
+                                $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
+                                if(is_numeric($request) && $request > 0){
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
                                 }else{
-                                    $arrResponse = array("status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad.");
+                                    $arrResponse = array("status"=>false,"msg"=>"Error en fuentes");
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo.");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Fecha bloqueada.");
+                            $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
                         }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Error en ingreso cabecera");
                     }
                 }
-            }else{
-                $arrResponse = false;
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
+        }
+        public function insertTesoFuentes($cabecera,$detalle){
+            $fuentes = $detalle['fuentes'];
+            $totalFuentes = count($fuentes);
+            $sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$cabecera[codigo]'";
+			$request = mysqli_query($this->linkbd, $sql);
+            for ($i=0; $i < $totalFuentes; $i++) {
+                $codigo_fuente = $fuentes[$i]['codigo'];
+                $sqlr = "INSERT INTO tesoingresos_fuentes (codigo, fuente, estado) VALUES ('$cabecera[codigo]', '$codigo_fuente', 'S')";
+                $request = mysqli_query($this->linkbd, $sqlr);
+            }
+            return intval($request);
+        }
+        public function insertTesoPrecio($codigo,$precio){
+            $fecha=date('Y-m-d h:i:s');
+			//Desactiva cualquier precio antiguo con este mismo código
+            $sqlr="UPDATE tesoingresos_precios SET estado='N' WHERE ingreso='$codigo'";
+            $request = mysqli_query($this->linkbd, $sqlr);
+
+            //Ingresa valores del nuevo precio con este código
+            $sqlr="INSERT INTO tesoingresos_precios (ingreso,precio,fecha,estado) VALUES ('$codigo',$precio,'$fecha','S')";
+            $request = mysqli_query($this->linkbd, $sqlr);
+            return $request;
+        }
+        public function insertTesoIngresoDet($cabecera,$detalle){
+            $clasificador ="";
+            $cuenta = "";
+            if($cabecera['terceros'] == 2){
+                $cuenta= $detalle['cuenta'];
+                $clasificador = $detalle['clasificador'];
+            }
+            $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)
+            VALUES ('$cabecera[codigo]','$detalle[concepto]','4', '$detalle[tipo_concepto]', '$detalle[porcentaje]','$cuenta','$clasificador','S')";
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            return $request;
+        }
+        public function insertTesoIngreso($arrCabecera){
+            $tercero ="";
+            if($arrCabecera['terceros'] == 2){
+
+            }else{
+                $tercero =  $arrCabecera['destino'];
+            }
+            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)
+                VALUES('$arrCabecera[codigo]',
+                    '$arrCabecera[nombre]',
+                    '$arrCabecera[tipo]',
+                    'S',
+                    '$tercero',
+                    '$arrCabecera[tipo_ingreso]',
+                    '$arrCabecera[contabilizar]')
+            ";
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            return $request;
         }
         public function selectServicios($search){
             $sql = "SELECT grupo as codigo, titulo as nombre
@@ -211,6 +176,22 @@
                 )->fetch_assoc()['total'];
             return $request;
 
+        }
+        public function selectFuentes($search){
+            $sql="SELECT codigo_fuente as codigo, nombre
+            FROM ccpet_fuentes_cuipo
+            WHERE version = '1' AND
+            (codigo_fuente LIKE '$search%' OR nombre LIKE '%$search%')
+            ORDER BY codigo_fuente DESC";
+            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query(
+                $this->linkbd,
+                "SELECT count(*) as total
+                FROM ccpet_fuentes_cuipo
+                WHERE version = '1' AND
+                (codigo_fuente LIKE '$search%' OR nombre LIKE '%$search%')"
+                )->fetch_assoc()['total'];
+            return $request;
         }
         public function selectCuin($search){
             $sql = "SELECT id_entidad,

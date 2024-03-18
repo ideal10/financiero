@@ -9,27 +9,37 @@ var app = new Vue({
             isModalServicios:false,
             isModalBienes:false,
             isModalCuin:false,
-            intType:0,
+            isModalFuente:false,
             selectTerceros:2,
             selectSimple:"S",
             selectConcepto:"",
+            selectDestino:"D",
+            selectTipoIngreso:"normal",
+            selectContabilizar:"S",
+            intType:0,
             intIdConsecutivo:0,
             intResults:0,
             intResultsServicios:0,
             intResultsBienes:0,
             intResultsCuin:0,
-            intPorcentaje:0,
+            intPorcentaje:100,
+            intResultsFuente:0,
+            intPrecio:0,
             strSearch:"",
+            strNombre:"",
             arrConceptos:[],
             arrModalCuentas:[],
             arrModalServicios:[],
             arrModalBienes:[],
             arrModalCuin:[],
+            arrModalFuente:[],
             arrDetalleIngreso:[],
+            arrDetalleFuentes:[],
             objCuenta:{"codigo":"","nombre":""},
             objServicio:{"codigo":"","nombre":""},
             objBienes:{"codigo":"","nombre":""},
-            objCuin:{"codigo":"","nombre":""}
+            objCuin:{"codigo":"","nombre":""},
+            objFuente:{"codigo":"","nombre":""}
         }
     },
     mounted() {
@@ -40,6 +50,7 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","get");
             formData.append("search",this.strSearch);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.intIdConsecutivo = objData.consecutivo;
@@ -48,10 +59,14 @@ var app = new Vue({
             this.arrModalServicios = objData.modal_servicios.data;
             this.arrModalBienes = objData.modal_bienes.data;
             this.arrModalCuin = objData.modal_cuin.data;
+            this.arrModalFuente = objData.modal_fuente.data;
             this.intResults = objData.modal_cuentas.results;
             this.intResultsServicios = objData.modal_servicios.results;
             this.intResultsBienes = objData.modal_bienes.results;
             this.intResultsCuin = objData.modal_cuin.results;
+            this.intResultsFuente = objData.modal_fuente.results;
+            this.isLoading = false;
+
         },
         search: async function(option=""){
             let search = "";
@@ -59,12 +74,16 @@ var app = new Vue({
             if(option=="modal_servicio")search = this.strSearch;
             if(option=="modal_bienes")search = this.strSearch;
             if(option=="modal_cuin")search = this.strSearch;
+            if(option=="modal_fuente")search = this.strSearch;
+
             let formData = new FormData();
             formData.append("action","search");
             formData.append("search",this.strSearch);
+
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+
             if(option=="modal_cuenta"){
                 this.arrModalCuentas = objData.modal_cuentas.data;
                 this.intResults = objData.modal_cuentas.results;
@@ -77,7 +96,11 @@ var app = new Vue({
             }else if(option=="modal_cuin"){
                 this.arrModalCuin = objData.modal_cuin.data;
                 this.intResultsCuin = objData.modal_cuin.results;
+            }else if(option=="modal_fuente"){
+                this.arrModalFuente = objData.modal_fuente.data;
+                this.intResultsFuente = objData.modal_fuente.results;
             }
+
             this.isLoading = false;
         },
         selectItem: async function(item,type){
@@ -101,7 +124,36 @@ var app = new Vue({
             }else if(type =="cuin"){
                 this.objCuin.codigo = item.codigo;
                 this.objCuin.nombre = item.nombre;
+            }else if(type =="fuente"){
+                this.objFuente.codigo = item.codigo;
+                this.objFuente.nombre = item.nombre;
             }
+        },
+        addFuente: function(){
+            if(this.objFuente.codigo == ""){
+                Swal.fire("Error","Debe elegir una fuente.","error");
+                return false;
+            }
+            const fuente = this.objFuente;
+            const arrFuentes = this.arrDetalleFuentes;
+            const totalFuente = arrFuentes.length;
+            if(totalFuente > 0){
+                let flag = true;
+                arrFuentes.forEach(element => {
+                    if(element.codigo == this.objFuente.codigo){
+                        flag = false;
+                    }
+                });
+                if(!flag){
+                    Swal.fire("Error","Esta fuente ya ha sido agregada, intente con otra.","error");
+                    return false;
+                }
+            }
+            this.arrDetalleFuentes.push(fuente);
+            this.objFuente = {"codigo":"","nombre":""}
+        },
+        delFuente: function(index){
+            this.arrDetalleFuentes.splice(index,1);
         },
         add: function(){
             let clasificador = "";
@@ -109,6 +161,12 @@ var app = new Vue({
             let cuentaNombre = this.objCuenta.nombre;
             let concepto = this.selectConcepto;
             let tipoNombre = "";
+            let arrDetalleCuentas = this.arrDetalleIngreso;
+            let porcentaje = parseFloat(this.intPorcentaje);
+            if(cuentaCodigo ==""){
+                Swal.fire("Error","Debe seleccionar una cuenta presupuestal","error");
+                return false;
+            }
             if(this.intType == 1){
                 clasificador = this.objCuin.codigo;
                 tipoNombre = "CUIN";
@@ -119,7 +177,6 @@ var app = new Vue({
                 clasificador = this.objServicio.codigo;
                 tipoNombre = "Servicio";
             }
-            console.log(clasificador+" "+this.intType);
             if(this.intType !=null && clasificador ==""){
                 Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
                 return false;
@@ -134,20 +191,120 @@ var app = new Vue({
                     return false;
                 }
             }
-            this.arrDetalleIngreso.push({
+            let totalPorcentaje = porcentaje;
+            if(arrDetalleCuentas.length > 0){
+                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=el.porcentaje});
+                if(totalPorcentaje > 100){
+                    Swal.fire("Error","La suma de porcentajes no debe ser mayor a 100","error");
+                    return false;
+                }
+            }
+            console.log(totalPorcentaje);
+
+            arrDetalleCuentas.push({
                     "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
                     "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
                     "concepto":this.selectConcepto,
                     "cuenta_clasificadora":clasificador,
-                    "porcentaje":this.intPorcentaje,
+                    "porcentaje":porcentaje,
                 }
-            )
+            );
+            this.arrDetalleIngreso = arrDetalleCuentas;
         },
         del: function(index){
             this.arrDetalleIngreso.splice(index,1);
         },
         save:async function(){
 
+            if(this.strNombre =="" || this.intPrecio <=0){
+                Swal.fire("Error","El campo nombre y precio no pueden estar vacios","error");
+                return false;
+            }
+            if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
+                Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
+                return false;
+            }
+            if(this.selectConcepto ==""){
+                Swal.fire("Error","Debe elegir el concepto contable","error");
+                return false;
+            }
+            let idConcepto = this.selectConcepto.substring(0,2);
+            let tipoConcepto = this.selectConcepto.substring(4,3);
+            let cuenta ="";
+            let fuentes = [];
+            let clasificador = "";
+            if(this.selectTerceros == 2){
+
+                if(this.objCuenta.nombre == ""){
+                    Swal.fire("Error","Debe elegir la cuenta presupuestal","error");
+                    return false;
+                }
+
+                let tipoNombre = "";
+                if(this.intType == 1){
+                    clasificador = this.objCuin.codigo;
+                    tipoNombre = "CUIN";
+                }else if(this.intType == 2){
+                    clasificador = this.objBienes.codigo;
+                    tipoNombre = "Bienes transportables";
+                }else if(this.intType == 3){
+                    clasificador = this.objServicio.codigo;
+                    tipoNombre = "Servicio";
+                }
+                if(this.intType !=null && clasificador ==""){
+                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
+                    return false;
+                }
+                fuentes = this.arrDetalleFuentes;
+                cuenta = this.objCuenta.codigo;
+                if(fuentes.length <= 0){
+                    Swal.fire("Error","Debe agregar al menos una fuente.","error");
+                    return false;
+                }
+            }
+            let objHead = {
+                "cabecera":{
+                    "codigo":this.intIdConsecutivo,
+                    "nombre":this.strNombre,
+                    "precio":this.intPrecio,
+                    "destino":this.selectTerceros == 1 ? this.selectDestino : "",
+                    "tipo":this.selectSimple,
+                    "contabilizar":this.selectContabilizar,
+                    "tipo_ingreso":this.selectTipoIngreso,
+                    "modulo":4,
+                    "terceros":this.selectTerceros,
+                },
+                "detalle":{
+                    "concepto":idConcepto,
+                    "tipo_concepto":tipoConcepto,
+                    "porcentaje":this.intPorcentaje,
+                    "cuenta":cuenta,
+                    "clasificador":clasificador,
+                    "fuentes":fuentes
+                }
+            };
+            let formData = new FormData();
+            formData.append("action","save");
+            formData.append("data",JSON.stringify(objHead));
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            if(objData.status){
+                this.intPrecio = 0;
+                this.intPorcentaje = 100;
+                this.strNombre = "";
+                this.arrDetalleFuentes = [];
+                this.objCuenta={"codigo":"","nombre":""};
+                this.objServicio={"codigo":"","nombre":""};
+                this.objBienes={"codigo":"","nombre":""};
+                this.objCuin={"codigo":"","nombre":""};
+                this.objFuente={"codigo":"","nombre":""};
+                this.intType = "";
+                this.getData();
+                Swal.fire("Guardado",objData.msg,"success");
+            }else{
+                Swal.fire("Error",objData.msg,"error");
+            }
+            console.log(objData);
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

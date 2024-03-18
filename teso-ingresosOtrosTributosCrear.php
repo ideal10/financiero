@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Almacén</title>
+		<title>:: IDEAL 10 - Tesorería</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -135,7 +135,7 @@
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
-								<img @click="" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
+								<img @click="save()" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='teso-ingresosOtrosTributosBuscar.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="teso-ingresosOtrosTributosBuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
@@ -162,9 +162,9 @@
                                             <td style="width:5%">.: Código:</td>
                                             <td style="width:10%"><input type="text"  style="width:100%;text-align:center" v-model="intIdConsecutivo" disabled readonly></td>
                                             <td style="width:10%">.: Nombre ingreso:</td>
-                                            <td style="width:20%"><input style="width:100%;" type="text"></td>
+                                            <td style="width:20%"><input style="width:100%;" type="text" v-model="strNombre"></td>
                                             <td style="width:10%">.: Precio Venta:</td>
-                                            <td style="width:10%"><input style="width:100%;" type="text"></td>
+                                            <td style="width:10%"><input style="width:100%;" type="number" v-model="intPrecio"></td>
                                             <td style="width:10%">.: Terceros:</td>
                                             <td style="width:15%">
                                                 <select style="width:100%" v-model="selectTerceros">
@@ -184,18 +184,16 @@
                                             </td>
                                             <td style="width:10%;" v-show="selectTerceros == 1">.: Destino:</td>
                                             <td v-show="selectTerceros == 1">
-                                                <select style="width:100%">
-                                                    <option disabled selected >Seleccione</option>
-                                                    <option value="D" >Departamental</option>
+                                                <select style="width:100%" v-model="selectDestino">
+                                                    <option value="D" selected>Departamental</option>
                                                     <option value="N">Nacional</option>
                                                     <option value="M">Municipal</option>
                                                 </select>
                                             </td>
                                             <td style="width:10%;">.: Tipo ingreso:</td>
                                             <td>
-                                                <select style="width:100%">
-                                                    <option disabled selected>Seleccione</option>
-                                                    <option value="normal">Normal</option>
+                                                <select style="width:100%" v-model="selectTipoIngreso">
+                                                    <option value="normal" selected>Normal</option>
                                                     <option value="sgr">SGR</option>
                                                     <option value="sgp">SGP</option>
                                                     <option value="salud">Salud ssf</option>
@@ -204,7 +202,7 @@
                                             </td>
                                             <td style="width:10%;">.: Contabilizar liquidación:</td>
                                             <td>
-                                                <select style="width:100%">
+                                                <select style="width:100%" v-model="selectContabilizar">
                                                     <option value="S" selected>Si</option>
                                                     <option value="N">No</option>
                                                 </select>
@@ -218,25 +216,27 @@
                                             <td colspan="2">
                                                 <select style="width:100%" v-model="selectConcepto">
                                                     <option disabled selected>Seleccione</option>
-                                                    <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.tipo+'-'+data.nombre">{{ data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
+                                                    <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.tipo+'-'+data.nombre">
+                                                        {{ data.codigo+"-"+data.tipo+"-"+data.nombre}}
+                                                    </option>
                                                 </select>
                                             </td>
                                             <td v-show="selectTerceros == 2" style="width:5%;">.: Cuenta presupuestal:</td>
                                             <td v-show="selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objCuenta.codigo" @dblclick="isModal=true" readonly  style="width:100%"></td>
-                                            <td v-show="selectTerceros == 2" colspan="4" ><input style="width:100%;" v-model="objCuenta.nombre" type="text"></td>
+                                            <td v-show="selectTerceros == 2" colspan="4" ><input disabled readonly style="width:100%;" v-model="objCuenta.nombre" type="text"></td>
                                         </tr>
                                         <tr>
-                                            <td v-show="intType == 1" style="width:10%;">.: CUIN:</td>
-                                            <td v-show="intType == 1"><input type="text" class="colordobleclik" v-model="objCuin.codigo" @dblclick="isModalCuin=true" readonly  style="width:100%"></td>
-                                            <td v-show="intType == 1" colspan="2" ><input style="width:100%;" v-model="objCuin.nombre" type="text"></td>
+                                            <td v-show="intType == 1 && selectTerceros == 2" style="width:10%;">.: CUIN:</td>
+                                            <td v-show="intType == 1 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objCuin.codigo" @dblclick="isModalCuin=true" readonly  style="width:100%"></td>
+                                            <td v-show="intType == 1 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objCuin.nombre" type="text"></td>
 
-                                            <td v-show="intType == 2" style="width:10%;">.: Bienes transportables:</td>
-                                            <td v-show="intType == 2"><input type="text" class="colordobleclik" v-model="objBienes.codigo" @dblclick="isModalBienes=true" readonly  style="width:100%"></td>
-                                            <td v-show="intType == 2" colspan="2" ><input style="width:100%;" v-model="objBienes.nombre" type="text"></td>
+                                            <td v-show="intType == 2 && selectTerceros == 2" style="width:10%;">.: Bienes transportables:</td>
+                                            <td v-show="intType == 2 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objBienes.codigo" @dblclick="isModalBienes=true" readonly  style="width:100%"></td>
+                                            <td v-show="intType == 2 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objBienes.nombre" type="text"></td>
 
-                                            <td v-show="intType == 3" style="width:10%;">.: Servicios:</td>
-                                            <td v-show="intType == 3"><input type="text" class="colordobleclik" v-model="objServicio.codigo" @dblclick="isModalServicios=true" readonly  style="width:100%"></td>
-                                            <td v-show="intType == 3" colspan="2" ><input style="width:100%;" v-model="objServicio.nombre" type="text"></td>
+                                            <td v-show="intType == 3 && selectTerceros == 2" style="width:10%;">.: Servicios:</td>
+                                            <td v-show="intType == 3 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objServicio.codigo" @dblclick="isModalServicios=true" readonly  style="width:100%"></td>
+                                            <td v-show="intType == 3 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objServicio.nombre" type="text"></td>
 
                                             <td style="width:10%;">.: Porcentaje:</td>
 
@@ -270,7 +270,7 @@
                                                 <td>{{ data.nombre_cuenta }}</td>
                                                 <td>{{ data.concepto }}</td>
                                                 <td>{{ data.cuenta_clasificadora }}</td>
-                                                <td>{{ data.porcentaje }}</td>
+                                                <td>{{ data.porcentaje }}%</td>
                                                 <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="del(index)"></td>
                                             </tr>
                                         </tbody>
@@ -285,8 +285,39 @@
                                         <tr>
                                             <td class="titulos" colspan="9">.: Agregar fuente</td>
                                         </tr>
+                                        <tr>
+                                            <td style="width:10%;">.: Fuente:</td>
+                                            <td style="width:15%;"><input type="text" class="colordobleclik" v-model="objFuente.codigo" @dblclick="isModalFuente=true" readonly  style="width:100%"></td>
+                                            <td style="width:40%;"><input style="width:100%;" v-model="objFuente.nombre" type="text" disabled readonly></td>
+                                            <td><input @click="addFuente" type="button" style="width:30%" class="btn btn-primary" value="Agregar fuente"></td>
+                                        </tr>
                                     </tbody>
                                 </table>
+                                <div  class='subpantalla' style='height:30vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                                    <table class='inicio' align='center'>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan='13' class='titulos'>.: Detalles:</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <table class='inicio' align='center'>
+                                        <thead>
+                                            <tr >
+                                                <th class="titulosnew00" style="width: 30%;">Código</th>
+                                                <th class="titulosnew00" style="width: 60%;">Nombre</th>
+                                                <th class="titulosnew00" style="width: 10%;"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrDetalleFuentes" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                                <td>{{ data.codigo}}</td>
+                                                <td>{{ data.nombre}}</td>
+                                                <td align="center" style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delFuente(index)"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -458,7 +489,47 @@
                         </div>
                     </transition>
                 </div>
-
+                <div v-show="isModalFuente">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-container">
+                                    <table class="inicio ancho">
+                                        <tr>
+                                            <td class="titulos" colspan="2" >.: Buscar fuente</td>
+                                            <td class="cerrar" style="width:7%" @click="isModalFuente = false">Cerrar</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="search" v-model="strSearch" @keyup="search('modal_fuente')"placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="titulos" colspan="3" >.: Resultados de búsqueda</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total: {{ intResultsFuente}}</td>
+                                        </tr>
+                                    </table>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <tr>
+                                                <th style="width:25%" class="titulosnew00" >Código</th>
+                                                <th style="width:65%" class="titulosnew00" >Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrModalFuente" @click="selectItem(data,'fuente');isModalFuente=false;"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                                <td style="width:25%">{{ data.codigo}}</td>
+                                                <td style="width:65%">{{ data.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
 			</section>
 		</form>
 
