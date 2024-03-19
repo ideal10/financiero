@@ -24,14 +24,14 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
 			$(window).load(function () { $('#cargando').hide();});
 			function pdf()
 			{
 				document.form2.action="pdfvalidarchip.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -39,7 +39,7 @@
 			{
 				document.form2.action="xlsvalidarchip.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 			}
 			function validar(){document.form2.submit(); }
 			function validarchip(){document.form2.vchip.value=1;document.form2.submit();}
@@ -55,22 +55,22 @@
 			function checktodos()
 			{
 				cali=document.getElementsByName('ctes[]');
-				for (var i=0;i < cali.length;i++) 
-				{ 
+				for (var i=0;i < cali.length;i++)
+				{
 					if (document.getElementById("todoscte").checked == true)
 					{cali.item(i).checked = true;document.getElementById("todoscte").value=1;}
 					else{cali.item(i).checked = false;document.getElementById("todoscte").value=0;}
-				}	
+				}
 			}
 			function checktodosn()
 			{
 				cali=document.getElementsByName('nctes[]');
-				for (var i=0;i < cali.length;i++) 
-				{ 
-					if (document.getElementById("todoscten").checked == true) 
+				for (var i=0;i < cali.length;i++)
+				{
+					if (document.getElementById("todoscten").checked == true)
 					{cali.item(i).checked = true;document.getElementById("todoscten").value=1;	 }
 					else{cali.item(i).checked = false;document.getElementById("todoscten").value=0;}
-				}	
+				}
 			}
 		</script>
 	</head>
@@ -78,7 +78,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -113,8 +113,8 @@
 			?>
 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
 			<input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST['pasos'];?>">
-			<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'];?>"> 
-			<table class="inicio" align="center"> 
+			<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'];?>">
+			<table class="inicio" align="center">
 				<tr>
 					<td class="titulos" colspan="10">Consolidacion CHIP</td>
 					<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
@@ -144,12 +144,12 @@
 					</td>
 					<td class="saludo3" style="width:6%;">Periodo:</td>
 					<td style="width:14%;">
-						<?php 
+						<?php
 							if($_POST['pasos']>1)
 							{
 								$sqlr="Select * from chip_periodos  where id='".$_POST['periodos']."'";
 								$resp = mysqli_query($linkbd_v7, $sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row =mysqli_fetch_row($resp))
 								{
 									$_POST['nperiodo']=$row[0];
 									$_POST['periodo']=$row[1];
@@ -164,14 +164,14 @@
 									<option value=''>Sel..</option>";
 								$sqlr="Select * from chip_periodos  where estado='S' order by id";
 								$resp = mysqli_query($linkbd_v7, $sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row =mysqli_fetch_row($resp))
 								{
 									if($row[0]==$_POST['periodos'])
 									{
 										echo "<option value=$row[0] SELECTED>$row[2]</option>";
-										$_POST['nperiodo']=$row[0]; 
-										$_POST['periodo']=$row[1]; 
-										$_POST['cperiodo']=$row[2]; 	
+										$_POST['nperiodo']=$row[0];
+										$_POST['periodo']=$row[1];
+										$_POST['cperiodo']=$row[2];
 									}
 									else {echo "<option value=$row[0]>$row[2]</option>";}
 								}
@@ -196,20 +196,23 @@
 					<td class="saludo3">Entidad:</td>
 					<td colspan="3">
 						<input type="text" name="entidad" value="<?php echo $_POST['entidad'];?>" style="width:100%;" readonly/></td>
-					<td colspan="2"> 
+					<td colspan="2">
 						<input type="button" name="genera" value=" Generar " onClick="generar()"/>
 					</td>
-				</tr> 
+				</tr>
 			</table>
-			<div class="subpantallap" style="height:62.2%; width:99.6%; overflow-x:hidden;"> 	
+			<div class="subpantallap" style="height:62.2%; width:99.6%; overflow-x:hidden;">
 				<?php
 					$oculto=$_POST['oculto'];
+                    $critconscierre = '';
 				if($_POST['oculto']==2)
 				{
 					$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 					$rescc = mysqli_query($linkbd_v7, $sqlrcc);
 					while($rowcc = mysqli_fetch_row($rescc))
 					{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
+
+                    $critconscierre=" and comprobante_det.tipo_comp <> 13 ";
 
 					$_POST['cuenta1']='1';
 					$_POST['cuenta2']='9999999999999';
@@ -269,7 +272,7 @@
 						<input type='hidden' name='nomperi' id='nomperi' value='".$arrper[$trimchip]."'/>
 						<input type='hidden' name='vigeperi' id='vigeperi' value='".$vigchip."'/>
 						";
-					
+
 					//$linkbd=conectar_bd();
 					$bases = [];
 					$usuariosBase = [];
@@ -286,7 +289,7 @@
 					$i=0;
 					$pctas=array();
 					$pctasb[]=array();
-					while ($row =mysqli_fetch_row($rescta)) 
+					while ($row =mysqli_fetch_row($rescta))
 					{
 						$pctas[]=$row[0];
 						$pctasb["$row[0]"][0]=$row[0];
@@ -313,6 +316,7 @@
 					AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
 					AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 AND comprobante_det.tipo_comp <> 19
 					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
+                    $critconscierre
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
@@ -328,8 +332,8 @@
 						}
 					}
 					//$res=mysql_query($sqlr3,$linkbd);
-					// echo $sqlr3; 
-					/*while ($row =mysql_fetch_row($res)) 
+					// echo $sqlr3;
+					/*while ($row =mysql_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]=$row[1];
@@ -339,7 +343,7 @@
 
 					//centrtal
 					/* $res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]=$row[1];
@@ -349,7 +353,7 @@
 
 					//concejo
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
@@ -359,7 +363,7 @@
 
 					//personeria
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
@@ -369,7 +373,7 @@
 
 					//servicios publicos
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
@@ -379,7 +383,7 @@
 
 					//Regalias
 					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
@@ -400,7 +404,7 @@
 					AND (   comprobante_det.valdebito > 0
 					OR comprobante_det.valcredito > 0)
 					AND comprobante_det.tipo_comp = 102 ".$critcons2."
-					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]' 
+					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
@@ -415,9 +419,9 @@
 							$pctasb["$row[0]"][1]+=$row[1];
 						}
 					}
-					
+
 					/*$res=mysql_query($sqlr3,$linkbd);
-					while ($row =mysql_fetch_row($res)) 
+					while ($row =mysql_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]=$row[1];
@@ -426,7 +430,7 @@
 
 					//centrtal
 					/* $res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]=$row[1];
@@ -434,7 +438,7 @@
 					}
 					//concejo
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
@@ -442,7 +446,7 @@
 					}
 					//personeria
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
@@ -450,7 +454,7 @@
 					}
 					//servicios publicos
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
@@ -458,7 +462,7 @@
 					}
 					//servicios publicos
 					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
+					while ($row =mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
@@ -489,7 +493,7 @@
 						AND comprobante_det.tipo_comp <> 19
 						AND comprobante_det.tipo_comp <> 7  ".$critcons."  ".$critcons2."
 						AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
-						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 						AND comprobante_det.centrocosto like '%$_POST[cc]%'
 						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 						ORDER BY comprobante_det.cuenta";
@@ -507,16 +511,16 @@
 						//echo $sqlr3;
 						/*$res=mysql_query($sqlr3,$linkbd);
 						//  sort($pctasb[]);
-						while ($row =mysql_fetch_row($res)) 
+						while ($row =mysql_fetch_row($res))
 						{
 							$pctasb["$row[0]"][0]=$row[0];
-							$pctasb["$row[0]"][1]+=$row[1]; 
+							$pctasb["$row[0]"][1]+=$row[1];
 							$pctasb["$row[0]"][4]=$row[2];
 						} */
 
 						//centrtal
 						/* $res = mysqli_query($linkbd_v7, $sqlr3);
-						while ($row =mysqli_fetch_row($res)) 
+						while ($row =mysqli_fetch_row($res))
 						{
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
@@ -525,7 +529,7 @@
 
 						//concejo
 						$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
-						while ($row =mysqli_fetch_row($res)) 
+						while ($row =mysqli_fetch_row($res))
 						{
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
@@ -533,7 +537,7 @@
 						}
 						//personeria
 						$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-						while ($row =mysqli_fetch_row($res)) 
+						while ($row =mysqli_fetch_row($res))
 						{
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
@@ -541,7 +545,7 @@
 						}
 						//servicios publicos
 						$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-						while ($row =mysqli_fetch_row($res)) 
+						while ($row =mysqli_fetch_row($res))
 						{
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
@@ -550,21 +554,21 @@
 
 						//Regalias
 						$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-						while ($row =mysqli_fetch_row($res)) 
+						while ($row =mysqli_fetch_row($res))
 						{
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
 							$pctasb["$row[0]"][4]=$row[2];
 						} */
-					} 
+					}
 					for ($y=0;$y<$_POST['nivel'];$y++)
-					{ 
+					{
 						$lonc=count($pctasb);
 						$k=0;
 						foreach($pctasb as $k => $valores )
 						{
 							if (strlen($pctasb[$k][0])>=$niveles[$y-1])
-							{		 
+							{
 								$ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
 								if($ncuenta!='')
 								{
@@ -582,16 +586,16 @@
 					mysqli_query($linkbd_v7, $sqlr);
 					$i=1;
 					foreach($pctasb as $k => $valores )
-					{	
+					{
 							$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-							//$nomc=existecuenta($pctasb[$k][0]);	 
+							//$nomc=existecuenta($pctasb[$k][0]);
 							//if($nomc=="")
 							//echo $pctasb[$k][0]."<br>";
-							$nomc=existecuentanicsp($pctasb[$k][0]);	
+							$nomc=existecuentanicsp($pctasb[$k][0]);
 							$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal, fecha) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."','".$pctasb[$k][4]."')";
 							mysqli_query($linkbd_v7, $sqlr);
 							$i+=1;
-						//echo "<br>cuenta:".$pctasb[$k][0]."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
+						//echo "<br>cuenta:".$pctasb[$k][0]."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];
 					}
 					$sqlr="select id,cuenta, nombrecuenta, sum(saldoinicial), sum(debito), sum(credito), sum(saldofinal), fecha from usr_session group by cuenta order by cuenta";
 					$res=mysqli_query($linkbd_v7, $sqlr);
@@ -604,7 +608,7 @@
 					$co2='saludo2';
 					while($row=mysqli_fetch_row($res))
 					{
-						
+
 						if(strlen($row[1])==6 || strlen($row[1])==7)
 						{
 							$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
@@ -619,14 +623,14 @@
 						//echo $row[1]."<br>";
 						if($niveles[$_POST['nivel']-1]==strlen($row[1]) || strlen($row[1]) == 7)
 						{
-							$negrilla=" ";  
+							$negrilla=" ";
 							$_POST['tsaldoant']+=$row[3];
 							$_POST['tdebito']+=$row[4];
 							$_POST['tcredito']+=$row[5];
 							$_POST['tsaldofinal']+=$row[6];
 						}
 						$sqlc="select * from cuentasaldos where cuenta='$row[1]' and trimestre='$trimchip' and vigencia='$vigchip'";
-						
+
 						$resc=mysqli_query($linkbd_v7, $sqlc);
 						$rowc=mysqli_fetch_array($resc);
 						//$miles=$row[3]/1000;
@@ -655,15 +659,15 @@
 						else{
 							$estilo="";
 							$dif=0;
-						}	
+						}
 						$signo=cuenta_colocar_signo($row[1]);
 
-						//$miles=abs($miles); 
-						//$miles=$miles*$signo;				
-						$rowc[2]=abs($rowc[2]); 
+						//$miles=abs($miles);
+						//$miles=$miles*$signo;
+						$rowc[2]=abs($rowc[2]);
 						$rowc[2]=$rowc[2]*$signo;
 						$dif=$dif*$signo;
-						
+
 						echo "<tr class='$co' style='text-transform:uppercase; $estilo'  >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
@@ -677,7 +681,7 @@
 								<input type='hidden' name='dsaldochip[]' value= '".$rowc[2]."'>
 								<input type='hidden' name='dsaldif[]' value= '".$dif."'>
 							</td>
-						</tr>" ;	 
+						</tr>" ;
 						$aux=$co;
 						$co=$co2;
 						$co2=$aux;
@@ -697,7 +701,7 @@
 						while($wd=mysqli_fetch_array($resd)){
 							echo "<tr class='$co'>
 								<td class='$co' align='right'>".$wd[0]."</td>
-							</tr>";  
+							</tr>";
 						}
 						echo"</table>";
 					}
@@ -713,21 +717,21 @@
 							</td>
 							<td style='background-color:#33FFC4;'></td>
 				</tr>";
-	  $horafin=date('h:i:s');	
+	  $horafin=date('h:i:s');
 	  echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 
 
 				}
 			echo"<script> sumarconc();</script> <script>document.getElementById('divcarga').style.display='none';</script>";
-        ?> 
+        ?>
 		</div>
-     
-  
+
+
 <!--	<div class='inicio'>Formato CHIP da Click <a href="<?php //echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>-->
-	 
+
 
 </form></td></tr>
-<tr><td></td></tr>      
+<tr><td></td></tr>
 </table>
 </body>
 </html>
