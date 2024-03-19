@@ -163,32 +163,32 @@ var app = new Vue({
             let tipoNombre = "";
             let arrDetalleCuentas = this.arrDetalleIngreso;
             let porcentaje = parseFloat(this.intPorcentaje);
-            if(cuentaCodigo ==""){
-                Swal.fire("Error","Debe seleccionar una cuenta presupuestal","error");
-                return false;
-            }
-            if(this.intType == 1){
-                clasificador = this.objCuin.codigo;
-                tipoNombre = "CUIN";
-            }else if(this.intType == 2){
-                clasificador = this.objBienes.codigo;
-                tipoNombre = "Bienes transportables";
-            }else if(this.intType == 3){
-                clasificador = this.objServicio.codigo;
-                tipoNombre = "Servicio";
-            }
-            if(this.intType !=null && clasificador ==""){
-                Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                return false;
-            }
+
             if(concepto == ""){
                 Swal.fire("Error","Debe elegir un concepto contable","error");
                 return false;
             }
             if(this.selectTerceros == 2){
-                if(cuentaCodigo == ""){
-                    Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
+                if(this.intType == 1){
+                    clasificador = this.objCuin.codigo;
+                    tipoNombre = "CUIN";
+                }else if(this.intType == 2){
+                    clasificador = this.objBienes.codigo;
+                    tipoNombre = "Bienes transportables";
+                }else if(this.intType == 3){
+                    clasificador = this.objServicio.codigo;
+                    tipoNombre = "Servicio";
+                }
+                if(this.intType !=null && clasificador ==""){
+                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
                     return false;
+                }
+
+                if(this.selectTerceros == 2){
+                    if(cuentaCodigo == ""){
+                        Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
+                        return false;
+                    }
                 }
             }
             let totalPorcentaje = porcentaje;
@@ -199,14 +199,16 @@ var app = new Vue({
                     return false;
                 }
             }
-            console.log(totalPorcentaje);
-
+            let idConcepto = this.selectConcepto.substring(0,2);
+            let tipoConcepto = this.selectConcepto.substring(4,3);
             arrDetalleCuentas.push({
                     "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
                     "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
                     "concepto":this.selectConcepto,
                     "cuenta_clasificadora":clasificador,
                     "porcentaje":porcentaje,
+                    "id_concepto":idConcepto,
+                    "tipo_concepto":tipoConcepto
                 }
             );
             this.arrDetalleIngreso = arrDetalleCuentas;
@@ -233,8 +235,8 @@ var app = new Vue({
             let cuenta ="";
             let fuentes = [];
             let clasificador = "";
+            let cuentas = [];
             if(this.selectTerceros == 2){
-
                 if(this.objCuenta.nombre == ""){
                     Swal.fire("Error","Debe elegir la cuenta presupuestal","error");
                     return false;
@@ -262,6 +264,14 @@ var app = new Vue({
                     return false;
                 }
             }
+            if(this.selectSimple == "C"){
+                let totalCuentas = this.arrDetalleIngreso.length
+                if(totalCuentas <=0 ){
+                    Swal.fire("Error","Debe agregar al menos una cuenta","error");
+                    return false;
+                }
+                cuentas = this.arrDetalleIngreso;
+            }
             let objHead = {
                 "cabecera":{
                     "codigo":this.intIdConsecutivo,
@@ -280,7 +290,8 @@ var app = new Vue({
                     "porcentaje":this.intPorcentaje,
                     "cuenta":cuenta,
                     "clasificador":clasificador,
-                    "fuentes":fuentes
+                    "fuentes":fuentes,
+                    "cuentas":cuentas
                 }
             };
             let formData = new FormData();
@@ -293,6 +304,7 @@ var app = new Vue({
                 this.intPorcentaje = 100;
                 this.strNombre = "";
                 this.arrDetalleFuentes = [];
+                this.arrDetalleIngreso = [];
                 this.objCuenta={"codigo":"","nombre":""};
                 this.objServicio={"codigo":"","nombre":""};
                 this.objBienes={"codigo":"","nombre":""};

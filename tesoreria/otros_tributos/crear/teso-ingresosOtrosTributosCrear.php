@@ -121,9 +121,31 @@
                 $cuenta= $detalle['cuenta'];
                 $clasificador = $detalle['clasificador'];
             }
-            $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)
-            VALUES ('$cabecera[codigo]','$detalle[concepto]','4', '$detalle[tipo_concepto]', '$detalle[porcentaje]','$cuenta','$clasificador','S')";
-            $request = intval(mysqli_query($this->linkbd,$sql));
+            if($cabecera['tipo']=="C"){
+                $cuentas = $detalle['cuentas'];
+                $totalCuentas = count($cuentas);
+                for ($i=0; $i < $totalCuentas ; $i++) {
+                    $idConcepto = $cuentas[$i]['id_concepto'];
+                    $tipoConcepto = $cuentas[$i]['tipo_concepto'];
+                    $porcentaje = $cuentas[$i]['porcentaje'];
+                    $nroCuenta = $cuentas[$i]['cuenta'];
+                    $clasificador = $cuentas[$i]['cuenta_clasificadora'];
+                    $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)
+                    VALUES (
+                        '$cabecera[codigo]',
+                        '$idConcepto',
+                        '4',
+                        '$tipoConcepto',
+                        '$porcentaje',
+                        '$nroCuenta',
+                        '$clasificador','S')";
+                    $request = intval(mysqli_query($this->linkbd,$sql));
+                }
+            }else{
+                $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)
+                VALUES ('$cabecera[codigo]','$detalle[concepto]','4', '$detalle[tipo_concepto]', '$detalle[porcentaje]','$cuenta','$clasificador','S')";
+                $request = intval(mysqli_query($this->linkbd,$sql));
+            }
             return $request;
         }
         public function insertTesoIngreso($arrCabecera){
