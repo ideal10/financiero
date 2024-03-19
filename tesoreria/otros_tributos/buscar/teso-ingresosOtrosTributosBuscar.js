@@ -42,7 +42,7 @@ var app = new Vue({
             window.open('teso-ingresosOtrosTributosExcel.php?search='+this.strSearch,"_blank");
         },
         editItem: function(codigo){
-
+            window.location.href="teso-ingresosOtrosTributosEditar.php?id="+codigo;
         }
     },
 })
