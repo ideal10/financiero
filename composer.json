@@ -3,7 +3,8 @@
         "illuminate/database": "^5.4",
         "cossou/jasperphp": "^2.8",
         "vlucas/phpdotenv": "^3.6",
-        "phpoffice/phpspreadsheet": "~1.29.0"
+        "phpoffice/phpspreadsheet": "~1.29.0",
+        "nesbot/carbon": "^2.72"
     },
     "autoload": {
         "psr-4": {
