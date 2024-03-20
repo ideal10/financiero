@@ -61,7 +61,7 @@ var app = new Vue({
                 const objData = await response.json();
                 const ingreso = objData.ingreso;
                 const detalles = objData.ingreso.detalles;
-
+                console.log(objData);
                 this.intIdConsecutivo = objData.consecutivo;
                 this.arrConceptos = objData.conceptos;
                 this.arrModalCuentas = objData.modal_cuentas.data;
@@ -83,7 +83,7 @@ var app = new Vue({
                 this.selectTerceros = ingreso.terceros == "" ? 2 : 1;
                 this.selectDestino = ingreso.terceros != "" ? ingreso.terceros : "D";
                 this.intPrecio = ingreso.precio;
-                this.intPorcentaje = detalles.porcentaje;
+                this.intPorcentaje = ingreso.tipo =="S" ? detalles.porcentaje : "";
                 this.selectConcepto = detalles.concepto;
 
                 if(this.selectTerceros == 2){
@@ -99,8 +99,11 @@ var app = new Vue({
                         this.objServicio = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
                     }
                 }
+                if(this.selectSimple == "C"){
+                    this.arrDetalleIngreso = detalles
+                    this.selectConcepto = "";
+                }
                 this.isLoading = false;
-                console.log(objData);
             }else{
                 window.location.href="teso-ingresosOtrosTributosBuscar.php";
             }
@@ -228,16 +231,21 @@ var app = new Vue({
                     }
                 }
             }
+            if(this.intPorcentaje <= 0 || this.intPorcentaje > 100 || this.intPorcentaje ==""){
+                Swal.fire("Error","El porcentaje no puede ser igual a 0 o mayor a 100","error");
+                return false;
+            }
             let totalPorcentaje = porcentaje;
             if(arrDetalleCuentas.length > 0){
-                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=el.porcentaje});
+                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=parseFloat(el.porcentaje)});
                 if(totalPorcentaje > 100){
                     Swal.fire("Error","La suma de porcentajes no debe ser mayor a 100","error");
                     return false;
                 }
             }
-            let idConcepto = this.selectConcepto.substring(0,2);
-            let tipoConcepto = this.selectConcepto.substring(4,3);
+            let arrConcepto = this.selectConcepto.split("-");
+            let idConcepto = arrConcepto[0];
+            let tipoConcepto = arrConcepto[1];
             arrDetalleCuentas.push({
                     "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
                     "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
@@ -254,19 +262,13 @@ var app = new Vue({
             this.arrDetalleIngreso.splice(index,1);
         },
         save:async function(){
-            /*
+
             if(this.strNombre =="" || this.intPrecio <=0){
                 Swal.fire("Error","El campo nombre y precio no pueden estar vacios","error");
                 return false;
             }
-            if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
-                Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
-                return false;
-            }
-            if(this.selectConcepto ==""){
-                Swal.fire("Error","Debe elegir el concepto contable","error");
-                return false;
-            }
+
+
             let idConcepto = this.selectConcepto.substring(0,2);
             let tipoConcepto = this.selectConcepto.substring(4,3);
             let cuenta ="";
@@ -308,6 +310,15 @@ var app = new Vue({
                     return false;
                 }
                 cuentas = this.arrDetalleIngreso;
+            }else if(this.selectSimple == "S"){
+                if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
+                    Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
+                    return false;
+                }
+                if(this.selectConcepto ==""){
+                    Swal.fire("Error","Debe elegir el concepto contable","error");
+                    return false;
+                }
             }
             let objHead = {
                 "cabecera":{
@@ -337,23 +348,12 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
-                this.intPrecio = 0;
-                this.intPorcentaje = 100;
-                this.strNombre = "";
-                this.arrDetalleFuentes = [];
-                this.arrDetalleIngreso = [];
-                this.objCuenta={"codigo":"","nombre":""};
-                this.objServicio={"codigo":"","nombre":""};
-                this.objBienes={"codigo":"","nombre":""};
-                this.objCuin={"codigo":"","nombre":""};
-                this.objFuente={"codigo":"","nombre":""};
-                this.intType = "";
-                this.getData();
                 Swal.fire("Guardado",objData.msg,"success");
+                this.getData();
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
-            console.log(objData);*/
+            console.log(objData);
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

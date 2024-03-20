@@ -45,23 +45,48 @@
         public function getData($codigo){
             if(!empty($_SESSION)){
                 $arrIngreso = $this->selectIngreso($codigo);
-                $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros']);
+                $arrIngreso['fuentes'] = $arrIngreso['terceros'] == "" ? $this->selectIngresoFuentes($codigo) : [];
 
-                if($arrIngreso['terceros'] ==""){
-                    $cuenta = $arrDetalles['cuentapres'];
-                    $cuentaClasificadora = $arrDetalles['cuenta_clasificadora'];
-                    $clasificador = $this->selectClasificador($cuenta,true);
-                    $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
-                    $request['ingreso']['detalles']['nombre_clasificadora'] =$nombreClasificador;
-                    $request['ingreso']['fuentes'] = $this->selectIngresoFuentes($codigo);
-                    $request['ingreso']['clasificador'] = $clasificador;
+                if($arrIngreso['tipo'] == "S"){
+                    $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros']);
+                    if($arrIngreso['terceros'] == ""){
+                        $cuenta = $arrDetalles['cuentapres'];
+                        $clasificador = $this->selectClasificador($cuenta,true);
+                        if($clasificador != ""){
+                            $cuentaClasificadora = $arrDetalles['cuenta_clasificadora'];
+                            $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
+                            $arrDetalles['nombre_clasificadora'] =$nombreClasificador;
+                        }
+                        $arrIngreso['clasificador'] = $clasificador;
+                    }
+                    $arrDetalles['concepto'] = $this->selectConcepto($arrDetalles['concepto'],$arrDetalles['tipoconce']);
+
                 }
 
-                $request['ingreso'] = $arrIngreso;
-                $request['ingreso']['precio'] = $this->selectPrecio($codigo);
-                $request['ingreso']['detalles'] = $arrDetalles;
-                $request['ingreso']['detalles']['concepto'] = $this->selectConcepto($arrDetalles['concepto'],$arrDetalles['tipoconce']);
+                if($arrIngreso['tipo']=="C"){
+                    $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros'],true);
+                    $rows = count($arrDetalles);
+                    for ($i=0; $i < $rows ; $i++) {
+                        if($arrIngreso['terceros'] == ""){
+                            $cuenta = $arrDetalles[$i]['cuentapres'];
+                            $clasificador = $this->selectClasificador($cuenta,true);
+                            if($clasificador != ""){
+                                $cuentaClasificadora = $arrDetalles[$i]['cuenta_clasificadora'];
+                                $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
+                                $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
+                            }
+                        }
+                        $arrDetalles[$i]['cuenta'] = $arrDetalles[$i]['cuentapres'];
+                        $arrDetalles[$i]['nombre_cuenta'] = $arrDetalles[$i]['nombre'];
+                        $arrDetalles[$i]['id_concepto'] = $arrDetalles[$i]['concepto'];
+                        $arrDetalles[$i]['tipo_concepto'] = $arrDetalles[$i]['tipoconce'];
+                        $arrDetalles[$i]['concepto'] = $this->selectConcepto($arrDetalles[$i]['concepto'],$arrDetalles[$i]['tipoconce']);
+                    }
+                }
+                $arrIngreso['precio'] = $this->selectPrecio($codigo);
+                $arrIngreso['detalles'] = $arrDetalles;
 
+                $request['ingreso'] = $arrIngreso;
                 $request['consecutivo'] = $this->selectConsecutivo();
                 $request['conceptos'] = $this->selectConceptos();
                 $request['modal_cuentas'] = $this->selectCuentas($_POST['search']);
@@ -78,13 +103,12 @@
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
-                //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
-                    $request = $this->insertTesoIngreso($arrCabecera);
+                    $request = $this->updateTesoIngreso($arrCabecera);
                     if(is_numeric($request) && $request > 0){
                         $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
                         $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
@@ -92,12 +116,12 @@
                             if($arrCabecera['terceros'] == 2){
                                 $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
                                 if(is_numeric($request) && $request > 0){
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
                                 }else{
                                     $arrResponse = array("status"=>false,"msg"=>"Error en fuentes");
                                 }
                             }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
                             }
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
@@ -134,7 +158,7 @@
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['precio'];
             return $request;
         }
-        public function selectIngresoDet($codigo,$terceros){
+        public function selectIngresoDet($codigo,$terceros,$flag=false){
             if($terceros !=""){
                 $sql="SELECT
                 codigo,
@@ -159,7 +183,11 @@
                 ON d.cuentapres = c.codigo
                 WHERE d.codigo = '$codigo'";
             }
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            if($flag){
+                $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            }else{
+                $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            }
             return $request;
         }
         public function selectIngresoFuentes($codigo){
@@ -204,11 +232,12 @@
         public function insertTesoIngresoDet($cabecera,$detalle){
             $clasificador ="";
             $cuenta = "";
+            mysqli_query($this->linkbd,"DELETE FROM tesoingresos_det WHERE codigo ='$cabecera[codigo]'");
             if($cabecera['terceros'] == 2){
-                $cuenta= $detalle['cuenta'];
                 $clasificador = $detalle['clasificador'];
             }
             if($cabecera['tipo']=="C"){
+                $cuenta= $detalle['cuenta'];
                 $cuentas = $detalle['cuentas'];
                 $totalCuentas = count($cuentas);
                 for ($i=0; $i < $totalCuentas ; $i++) {
@@ -235,22 +264,14 @@
             }
             return $request;
         }
-        public function insertTesoIngreso($arrCabecera){
+        public function updateTesoIngreso($arrCabecera){
             $tercero ="";
-            if($arrCabecera['terceros'] == 2){
-
-            }else{
+            if($arrCabecera['terceros'] == 1){
                 $tercero =  $arrCabecera['destino'];
             }
-            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)
-                VALUES('$arrCabecera[codigo]',
-                    '$arrCabecera[nombre]',
-                    '$arrCabecera[tipo]',
-                    'S',
-                    '$tercero',
-                    '$arrCabecera[tipo_ingreso]',
-                    '$arrCabecera[contabilizar]')
-            ";
+            $sql = "UPDATE tesoingresos SET codigo='$arrCabecera[codigo]',
+            nombre='$arrCabecera[nombre]',tipo='$arrCabecera[tipo]',estado='S',terceros='$tercero',
+            tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]' WHERE codigo = '$arrCabecera[codigo]'";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }
