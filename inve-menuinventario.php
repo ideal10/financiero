@@ -48,10 +48,10 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt3">Entrada a Inventario</li>
-							<li onClick="location.href='inve-menuSalidas.php'" class="mgbt3">Salida de Inventario</li>
+							<li onClick="location.href='inve-menuEntradas'" class="mgbt3">Entrada a Inventario</li>
+							<li onClick="location.href='inve-menuSalidas'" class="mgbt3">Salida de Inventario</li>
 						</ol>
-				</td>                 
+					</td>                 
 				</tr>							
 			</table>
 		</form>

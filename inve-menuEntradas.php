@@ -48,7 +48,7 @@
 							<li onClick="location.href='inve-gestionEntradaAjuste'" class="mgbt3">Entrada por ajuste</li>
                             <li onClick="location.href='inve-gestionEntradaDonacion'" class="mgbt3">Entrada por donación</li>
 						</ol>
-				</td>                 
+					</td>                 
 				</tr>							
 			</table>
 		</form>

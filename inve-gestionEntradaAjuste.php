@@ -1,5 +1,5 @@
 <?php
-	
+
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
@@ -36,7 +36,7 @@
             .checkbox-wrapper-31:hover .check {
                 stroke-dashoffset: 0;
             }
-        
+
             .checkbox-wrapper-31 {
                 position: relative;
                 display: inline-block;
@@ -114,7 +114,7 @@
 								<img @click="save" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='inve-buscarGestionEntradaAjuste.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="inve-buscarGestionEntradaAjuste.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                                <a href="inve-menuEntradas.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
 					</table>
@@ -175,7 +175,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <div   class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                        <div   class='subpantalla' style='height:30vh; width:100%; margin-top:0px;  overflow-x:hidden'>
                             <table class='inicio' align='center'>
                                 <tbody>
                                     <tr>
@@ -183,22 +183,22 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table class='inicio'>        
+                            <table class='inicio'>
                                 <thead>
                                     <tr>
                                         <th class="titulosnew00" style="width: 7.69%;">Código</th>
-                                        <th class="titulosnew00" style="width: 7.69%;">Nombre</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Bodega</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Centro</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Unidad</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Modelo</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Marca</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Serie</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Crédito</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Débito</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Valor</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Cantidad</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Valor total</th> 
+                                        <th class="titulosnew00" style="width: 7.69%;">Nombre</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Bodega</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Centro</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Unidad</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Modelo</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Marca</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Serie</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Crédito</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Débito</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Cantidad</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -252,7 +252,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <div   class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
+                        <div   class='subpantalla' style='height:30vh; width:100%; margin-top:0px;  overflow-x:hidden'>
                             <table class='inicio' align='center'>
                                 <tbody>
                                     <tr>
@@ -260,22 +260,22 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table v-show="this.objDocumento.consec > 0" class='inicio'>        
+                            <table v-show="this.objDocumento.consec > 0" class='inicio'>
                                 <thead>
                                     <tr>
                                         <th class="titulosnew00" style="width: 7.69%;">Código</th>
-                                        <th class="titulosnew00" style="width: 7.69%;">Nombre</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Bodega</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Centro</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Unidad</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Modelo</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Marca</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Serie</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Crédito</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Débito</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Valor</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Cantidad</th> 
-                                        <th class="titulosnew00" style="width: 7.69%;">Valor total</th>  
+                                        <th class="titulosnew00" style="width: 7.69%;">Nombre</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Bodega</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Centro</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Unidad</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Modelo</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Marca</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Serie</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Crédito</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Débito</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Cantidad</th>
+                                        <th class="titulosnew00" style="width: 7.69%;">Valor total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -339,7 +339,7 @@
                             </div>
                         </div>
                     </transition>
-                </div> 
+                </div>
                 <div v-show="isModalDocumento">
                     <transition name="modal">
                         <div class="modal-mask">
@@ -371,7 +371,7 @@
                             </div>
                         </div>
                     </transition>
-                </div> 
+                </div>
 			</section>
 		</form>
 
@@ -380,6 +380,6 @@
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="almacen/EntradaAjuste/crear/inve-gestionEntradaAjuste.js?<?= date('d_m_Y_h_i_s');?>"></script>
-        
+
 	</body>
 </html>

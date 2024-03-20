@@ -41,14 +41,17 @@ var app = new Vue({
             selectBodegas:"",
             intRevConsecutivo:0,
             intRevDocumento:"",
-            strRevDescripcion:""
+            strRevDescripcion:"",
+            selectVigencia :new Date().getFullYear(),
+            arrVigencias:[]
         }
     },
     mounted() {
         this.getData();
     },
-    methods: {  
+    methods: {
         getData: async function(){
+            const date = new Date();
             const formData = new FormData();
             formData.append("action","get");
             const response = await fetch(URL,{method:"POST",body:formData});
@@ -60,7 +63,9 @@ var app = new Vue({
             this.intTotalPages = objData.articulos_paginas;
             this.intConsecutivo = objData.consecutivo;
             this.arrRegistros = objData.registros;
-            
+
+            this.arrVigencias[0] = date.getFullYear()-1;
+            this.arrVigencias[1] = date.getFullYear();
             //Datos reversar
             this.intRevConsecutivo = objData.rev_consecutivo;
             this.arrDocumentos = objData.documentos_entradas;
@@ -158,7 +163,7 @@ var app = new Vue({
 
             let total = 0;
             let flag = false;
-            
+
             if(this.arrProductos.length > 0){
                 this.arrProductos.forEach(element => {
                     total +=element.total;
@@ -173,7 +178,7 @@ var app = new Vue({
                     Swal.fire("Error","Este artículo ya se agregó, intente con otro.","error");
                     return false;
                 }
-                
+
                 flag = true;
             }else{
                 if(objProduct['total'] > this.objRegistro.saldo){
@@ -332,7 +337,27 @@ var app = new Vue({
             if(valor.includes(".") || valor.includes(",")){
                 Swal.fire("Error","La cantidad debe ser un número entero.","error");
             }
+        },
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
+        getRegistros: async function(){
+            const formData = new FormData();
+            formData.append("action","registros");
+            formData.append("vigencia",this.selectVigencia);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            this.arrRegistros = await response.json();
+            this.isLoading = false;
         }
+
     },
     computed:{
         total: function(){

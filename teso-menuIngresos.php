@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	require 'funcionesSP.inc.php'; 
+	require 'funcionesSP.inc.php';
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -26,13 +26,13 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>              
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
 			</tr>
 		</table>
@@ -51,17 +51,21 @@
 					<td>
 						<ol id="lista2">
 							<?php
-								$sqlOpciones = "SELECT nom_opcion, ruta_opcion FROM opciones WHERE modulo = '4' AND niv_opcion = '1' AND vinculado_menu = '1' ORDER BY orden_sub_menu ASC";
+								/* $sqlOpciones = "SELECT nom_opcion, ruta_opcion FROM opciones WHERE modulo = '4' AND niv_opcion = '1' AND vinculado_menu = '1' ORDER BY orden_sub_menu ASC";
 								$resOpciones = mysqli_query($linkbd, $sqlOpciones);
 								while($rowOpciones = mysqli_fetch_row($resOpciones))
-								{   
+								{
 									echo "<li onclick=\"location.href='$rowOpciones[1]'\" style='cursor:pointer'>".$rowOpciones[0]."</li>";
-								}
+								}*/
 							?>
-							
+
+                            <li onClick="location.href='teso-buscaingresosPredial.php'" style="cursor:pointer">Predial</li>
+                            <li onClick="location.href='teso-buscaIngresosIca.php'" style="cursor:pointer">ICA</li>
+                            <li onClick="location.href='teso-buscaingresos.php'" style="cursor:pointer">Otros tributos</li>
+                            <li onClick="location.href='teso-buscaingresosVentas.php'" style="cursor:pointer">Venta de bienes y servicios</li>
 						</ol>
 					</td>
-				</tr>							
+				</tr>
 			</table>
 		</form>
 	</body>

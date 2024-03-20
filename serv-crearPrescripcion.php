@@ -43,8 +43,8 @@
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" @click="" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
+								<img src="imagenes/busca.png" v-on:click="location.href='serv-buscarPrescripcion'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
@@ -61,53 +61,53 @@
 
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Consecutivo:</td>
-                                <td style="width: 11%;"><input type="text" style="text-align: center;" readonly></td>
+                                <td style="width: 11%;"><input type="text" v-model="consec" style="text-align: center;" readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Fecha:</td>
-                                <td style="width: 11%;"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fecha" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fecha');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
+                                <td style="width: 11%;"><input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fecha" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fecha');" class="colordobleclik" autocomplete="off" onChange=""  readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Resolución:</td>
-                                <td><input type="text" style="text-align:center;"></td>
+                                <td><input type="text" v-model="resolucion" style="text-align:center;" required></td>
 
                                 <td class="textonew01" style="width:10%;">.: Codigo de usuario:</td>
-                                <td><input type="text" @dblclick="showModalUsu" style="text-align:center; width: 80%;" class="colordobleclik" readonly></td>
+                                <td><input type="text" v-model="codUsu" @dblclick="showModalUsu" style="text-align:center; width: 80%;" class="colordobleclik" readonly></td>
                             </tr>
 
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Documento:</td>
-                                <td><input type="text" style="text-align:center;"></td>
+                                <td><input type="text" v-model="document" style="text-align:center;" readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Nombre suscriptor:</td>
-                                <td colspan="3"><input type="text" style="text-align:center; width: 99%;"></td>
+                                <td colspan="3"><input type="text" v-model="name" style="text-align:center; width: 99%;" readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Codigo catastral:</td>
-                                <td><input type="text" style="text-align:center; width: 80%;"></td>
+                                <td><input type="text" v-model="codCatastral" style="text-align:center; width: 80%;" readonly></td>
                             </tr>
 
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Barrio:</td>
-                                <td><input type="text" style="text-align:center;"></td>
+                                <td><input type="text" v-model="barrio" style="text-align:center;" readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Dirección:</td>
-                                <td colspan="3"><input type="text" style="text-align:center; width: 99%;"></td>
+                                <td colspan="3"><input type="text" v-model="direccion" style="text-align:center; width: 99%;" readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Estrato:</td>
-                                <td><input type="text" style="text-align:center; width: 80%;"></td>
+                                <td><input type="text" v-model="estrato" style="text-align:center; width: 80%;" readonly></td>
                             </tr>
 
                             <tr>
                                 <td class="textonew01" style="width:10%;">.: Factura:</td>
-                                <td><input type="text" style="text-align:center;"></td>
+                                <td><input type="text" v-model="numFactura" style="text-align:center;" readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Deuda total:</td>
-                                <td><input type="text" style="text-align:center;"></td>
+                                <td><input type="text" v-model="formatonumero(deuda)" style="text-align:center;" readonly></td>
 
                                 <td class="textonew01" style="width:10%;">.: Descuento:</td>
-                                <td><input type="text" style="text-align:center;"></td>
+                                <td><input type="text" v-model="formatonumero(descuento)" style="text-align:center;" readonly></td>
 
-                                
+
                                 <td class="textonew01" style="width:10%;">.: Total a pagar:</td>
-                                <td><input type="text" style="text-align:center;"></td>
+                                <td><input type="text" v-model="formatonumero(totalPagar)" style="text-align:center;" readonly></td>
                             </tr>
 						</table>
 					</div>
@@ -134,7 +134,7 @@
 												</tr>
 											</thead>
 											<tbody>
-												<tr v-for="(usu,index) in dataUsu" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="selecUsu(usu[0])">
+												<tr v-for="(usu,index) in dataUsu" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="selecUsu(usu)">
 													<td style="width:15%; text-align:center;"> {{ usu[0] }} </td>
 													<td style="width:15%; text-align:center;"> {{ usu[1] }} </td>
                                                     <td> {{ usu[2] }} </td>
@@ -156,6 +156,6 @@
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="servicios_publicos/prescripcion/crear/serv-crearPrescripcion.js"></script>
-        
+
 	</body>
 </html>

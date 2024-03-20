@@ -32,7 +32,7 @@
             .checkbox-wrapper-31:hover .check {
                 stroke-dashoffset: 0;
             }
-        
+
             .checkbox-wrapper-31 {
                 position: relative;
                 display: inline-block;
@@ -110,7 +110,8 @@
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-							</td>
+                                <a href="inve-menuEntradas.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                            </td>
 						</tr>
 					</table>
 				</nav>
@@ -127,7 +128,7 @@
                                         <input type="search"  placeholder="buscar por nombre" @keyup="search()" v-model="strSearch" style="width:55%">&nbsp;
                                         <input type="button" @click="search()"  value="Buscar"  />
                                     </td>
-                                </tr>                       
+                                </tr>
                             </tbody>
                         </table>
                         <div class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
@@ -141,7 +142,7 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table class='inicio'>        
+                            <table class='inicio'>
                                 <thead>
                                     <tr>
                                         <th class="titulosnew00" style="width: 5%;">Código</th>
@@ -182,6 +183,6 @@
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="almacen/EntradaAjuste/buscar/inve-buscarEntradaAjuste.js?<?= date('d_m_Y_h_i_s');?>"></script>
-        
+
 	</body>
 </html>

@@ -24,16 +24,19 @@
 			$_POST['nomcargo'][] = $row1[1];
 		}
 	}
-	class MYPDF extends TCPDF 
+	class MYPDF extends TCPDF
 	{
-		public function Header() 
+		public function Header()
 		{
-			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',220, 25, 40,10);}
+			if ($_POST['estado']=='R')
+            {
+                $this->Image('imagenes/reversado02.png',220, 25, 40,10);
+            }
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
-			$res=mysqli_query($linkbd, $sqlr);
+			$res = mysqli_query($linkbd, $sqlr);
 			while($row=mysqli_fetch_row($res))
 			{
 				$nit=$row[0];
@@ -47,20 +50,20 @@
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 277, 25, 1,'1111');
 			$this->Cell(0.1);
-			$this->Cell(26,25,'','R',0,'L'); 
+			$this->Cell(26,25,'','R',0,'L');
 			$this->SetY(8);
 			$this->SetX(80);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(160,15,strtoupper("$rs"),0,0,'C'); 
+			$this->Cell(160,15,strtoupper("$rs"),0,0,'C');
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(12);
 			$this->SetX(80);
 			$this->Cell(160,15,'NIT: '.$nit,0,0,'C');
 			//*****************************************************************************************************************************
-			$this->SetFont('helvetica','B',9);			 
+			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-			$this->Cell(251,12,"CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL",'T',0,'C'); 
+			$this->Cell(251,12,"CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL",'T',0,'C');
 			$this->SetFont('helvetica','B',6);
 			$this->SetY(10);
 			$this->SetX(257);
@@ -72,13 +75,13 @@
 			$this->SetX(257);
 			$this->Cell(35,4," VIGENCIA: ".$_POST['vigencia'],"L",0,'L');
 		}
-		public function Footer() 
+		public function Footer()
 		{
             $linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			$user = $_SESSION['nickusu'];	
+			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
@@ -115,7 +118,7 @@
 		}
 	}
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetDocInfoUnicode (true);
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('IDEALSAS');
@@ -127,17 +130,17 @@
 	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
-	}	
+	}
 	$pdf->AddPage();
-    	
+
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	
+
 
 	$vig=vigencia_usuarios($_SESSION['cedulausu']);
 	if ($_POST['vigencia'] != ""){$crit1 = " AND TB1.vigencia ='".$_POST['vigencia']."' ";}
@@ -172,14 +175,14 @@
 	$pdf->Cell(25,$altobj,"OBJETO:",'R',0,'L',true);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->MultiCell(252,$altobj,$_POST['objeto'],'T','L',false,1,'','',true,0,false,true,'','T',false);
-    
+
 	$pdf->RoundedRect(10, $y, 277, $altobj+7, 1,'1111');
 	$pdf -> ln(2);
-	$y=$pdf->GetY();	
+	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',6);
 
-    $pdf->Cell(20,5,'Rubro',0,0,'C',1); 
+    $pdf->Cell(20,5,'Rubro',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(21);
 	$pdf->Cell(30,5,'Sec. presu.',0,0,'C',1);
@@ -212,7 +215,7 @@
 	while ($con<count($_POST['dcuenta']))
 	{
 		$v=$pdf->gety();
-		if($v>=155){ 
+		if($v>=155){
 			$pdf->AddPage();
 		}
 		if ($con%2==0){
@@ -249,7 +252,7 @@
 		$pdf->MultiCell(26,$altura,$_POST['dproductoservicio'][$con]. ' - '. $_POST['nomCpc'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(24,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
-		
+
 	}
 	$pdf->ln(1);
 	$pdf->SetFont('helvetica','B',7);
@@ -277,8 +280,8 @@
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('helvetica','B',6);
-		
-		if (($x%2)==0) 
+
+		if (($x%2)==0)
 		{
 			if(isset($_POST['ppto'][$x+1]))
 			{
@@ -290,13 +293,13 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-				
+
 			}
 			else
 			{
 				$v = $v + 5;
 				$pdf->ln(5);
-				
+
 				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
