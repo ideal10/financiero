@@ -619,6 +619,26 @@
         return $valorFactura;
     }
 
+    function consultaValorServicioSinDeuda($numeroFactura, $idServicio) {
+
+        $valorFactura = 0;
+        
+        $linkbd = conectar_v7();
+        $sql = "SELECT COALESCE(SUM(credito),0), COALESCE(SUM(debito),0) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101' AND id_tipo_cobro IN (1,2,3,4,5,9)";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        if($row[0] != '') {
+            $valorFactura = $row[0] - $row[1];
+        }
+        else {
+            $valorFactura = 0;
+        }
+        
+
+        return $valorFactura;
+    }
+
     function consultaValorInteres($numeroFactura, $idServicio) {
 
         $valorInteres = 0;
