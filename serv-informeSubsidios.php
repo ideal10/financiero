@@ -46,6 +46,7 @@
 								<img src="imagenes/guarda.png" @click="" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 								<a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
@@ -90,7 +91,7 @@
                                     <td class="titulosnew00" align='center'>Contribucion</td>
                                     <td class="titulosnew00" align='center'>Valor a pagar</td>
                                 </tr>
-                                <tr v-for="(mov,j) in data[1]" :key="j" :class="[j % 2 ? 'saludo1a' : 'saludo2',(mov.estado_contable == 2 ? 'purple' : ''),(mov.estado_contable == 3 ? 'red' : '')]">
+                                <tr v-for="(mov,index) in data[1]" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                     <td align='center'>{{mov[0]}}</td>
                                     <td align='center'>{{mov[1]}}</td>
                                     <td align='center'>{{mov[2]}}</td>

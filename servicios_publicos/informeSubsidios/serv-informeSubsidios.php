@@ -25,7 +25,7 @@
         $sql = "SET lc_time_names = 'es_ES'";
         mysqli_query($linkbd,$sql);
 
-        $sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0";
+        $sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
         $resp = mysqli_query($linkbd,$sqlr);
         while ($row = mysqli_fetch_row($resp)) {
             array_push($periodosLiquidados, $row);

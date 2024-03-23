@@ -59,6 +59,13 @@ var app = new Vue({
                 });
                 this.loading = false;
             }
-        }
+        },
+
+        printExcel: function(){
+
+            var text = JSON.stringify(this.principal);
+         
+            window.open('serv-informeSubsidiosExcel.php?text='+text,'_blank');
+        },
     },
 });
