@@ -293,10 +293,11 @@
 				}
 				//******** busca ingreso *****
 				if($_POST['bin'] == '1') {
-					$sql = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
+					$sql = "SELECT * FROM tesoingresos_ventas WHERE codigo = '".$_POST['codingreso']."' AND estado='S' ORDER BY codigo";
 					$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 					if($row[0] != '') {
 						$_POST['ningreso'] = $row[1];
+						$_POST['iva19'] = $row[6];
 						if ($row[6] == 'N') {
 							$_POST['causacion'] = 2;
 						}else {
@@ -305,6 +306,7 @@
 					}else {
 						$_POST['ningreso'] = "";
 						$_POST['codingreso'] = "";
+						$_POST['iva19'] = '';
 						echo"
 						<script>
 							document.getElementById('valfocus').value='2';
@@ -320,6 +322,7 @@
 					}
 				}	 
 			?>
+			<input type="hidden" id="iva19" name="iva19" value="<?php echo $_POST['iva19']?>">
 			<div class="tabs" style="height:75%; width:99.7%">
 				<div class="tab" >
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
@@ -459,7 +462,7 @@
 						<div class="subpantallac7" style="height:45%; width:99.5%; overflow-x:hidden;">
 							<table class="inicio">
 								<tr>
-									<td colspan="6" class="titulos">Detalle Liquidacion Recaudos</td>
+									<td colspan="8" class="titulos">Detalle Liquidacion Recaudos</td>
 								</tr>                  
 								<tr class="titulos2">
 									<td style="width: 5%;">C&oacute;digo</td>
@@ -467,6 +470,8 @@
 									<td style="width: 10%;">Centro Costo</td>
 									<td style="width: 15%;">Fuente</td>
 									<td style="width: 15%;">Valor</td>
+									<td style="width: 15%;">Iva</td>
+									<td style="width: 15%;">Total</td>
 									<td style="width: 5%;">
 										<img src="imagenes/del.png" >
 										<input type='hidden' name='elimina' id='elimina'>
@@ -475,20 +480,30 @@
 								<?php 		
 									if ($_POST['elimina']!='') { 
 										$posi=$_POST['elimina'];
-										unset($_POST['dcoding'][$posi]);	
+										unset($_POST['dcoding'][$posi]);
 										unset($_POST['dncoding'][$posi]);
-										unset($_POST['dncc'][$posi]);			
+										unset($_POST['dncc'][$posi]);
 										unset($_POST['dfuente'][$posi]); 
 										unset($_POST['dvalores'][$posi]);
-										unset($_POST['dconciva'][$posi]);	
-										unset($_POST['dvconcepto'][$posi]);	  		 
-										$_POST['dcoding'] = array_values($_POST['dcoding']); 		 
+										unset($_POST['dconciva'][$posi]);
+										unset($_POST['dvconcepto'][$posi]);
+										unset($_POST['dvcausacion'][$posi]);
+										unset($_POST['dporceniva'][$posi]);
+										unset($_POST['dnombreiva'][$posi]);
+										unset($_POST['dvaloriva'][$posi]);
+										unset($_POST['dvalorestotal'][$posi]);
+										$_POST['dcoding'] = array_values($_POST['dcoding']);
 										$_POST['dncoding'] = array_values($_POST['dncoding']);
 										$_POST['dncc'] = array_values($_POST['dncc']);
 										$_POST['dfuente'] = array_values($_POST['dfuente']);
 										$_POST['dvalores'] = array_values($_POST['dvalores']);
 										$_POST['dconciva'] = array_values($_POST['dconciva']);
 										$_POST['dvconcepto'] = array_values($_POST['dvconcepto']);
+										$_POST['dvcausacion'] = array_values($_POST['dvcausacion']);
+										$_POST['dporceniva'] = array_values($_POST['dporceniva']);
+										$_POST['dnombreiva'] = array_values($_POST['dnombreiva']);
+										$_POST['dvaloriva'] = array_values($_POST['dvaloriva']);
+										$_POST['dvalorestotal'] = array_values($_POST['dvalorestotal']);
 									}
 									if ($_POST['agregadet'] == '1') {
 										$_POST['dcoding'][] = $_POST['codingreso'];
@@ -496,9 +511,31 @@
 										$_POST['dncc'][] = $_POST['cc'];	
 										$_POST['dfuente'][] = $_POST['fuente'];	
 										$_POST['valor'] = str_replace(",","",$_POST['valor']);		 		
-										$_POST['dvalores'][] = $_POST['valor'];
 										$_POST['dconciva'][] = $_POST['conciva'];
 										$_POST['dvconcepto'][] = $_POST['vconcepto'];
+										$_POST['dvcausacion'][] = $_POST['causacion'];
+										$_POST['dvalorestotal'][] = $_POST['valor'];
+										//IVA
+										if($_POST['iva19'] == 'S'){
+											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '".$_POST['conciva']."'";
+											$resiva = mysqli_query($linkbd,$sqliva);
+											$rowiva = mysqli_fetch_row($resiva);
+											if($rowiva[0] != ''){
+												$valporiva = $rowiva[0];
+											}else{
+												$valporiva = 0;
+											}
+											$_POST['dporceniva'][] = $valporiva;
+											$_POST['dnombreiva'][] = $rowiva[1];
+											$_POST['dvaloriva'][] = $valoriva = floatval($_POST['valor']) * (floatval($valporiva) / 100);
+											
+										}else{
+											$_POST['dporceniva'][] = 0;
+											$_POST['dnombreiva'][] = '';
+											$_POST['dvaloriva'][] = $valoriva = 0;
+										}
+										$_POST['dvalores'][] = $_POST['valor'] - $valoriva;
+										
 										$_POST['agregadet'] = 0;
 										echo"
 										<script>
@@ -513,10 +550,9 @@
 											document.form2.codingreso.focus();	
 										</script>";
 									}
-									$_POST['totalc'] = 0;
 									$iter='saludo1a';
 									$iter2='saludo2';
-									for ($x=0;$x<count($_POST['dcoding']);$x++){		 
+									for ($x=0;$x<count($_POST['dcoding']);$x++){	
 										echo "
 										<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
 										<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>
@@ -524,33 +560,49 @@
 										<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'>
 										<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
 										<input type='hidden' name='dconciva[]' value='".$_POST['dconciva'][$x]."'>
+										<input type='hidden' name='dporceniva[]' value='".$_POST['dporceniva'][$x]."'>
+										<input type='hidden' name='dnombreiva[]' value='".$_POST['dnombreiva'][$x]."'>
+										<input type='hidden' name='dvaloriva[]' value='".$_POST['dvaloriva'][$x]."'>
 										<input type='hidden' name='dvconcepto[]' value='".$_POST['dvconcepto'][$x]."'>
+										<input type='hidden' name='dvcausacion[]' value='".$_POST['dvcausacion'][$x]."'>
+										<input type='hidden' name='dvalorestotal[]' value='".$_POST['dvalorestotal'][$x]."'>
 										<tr class='$iter'>
 											<td>".$_POST['dcoding'][$x]."</td>
 											<td>".$_POST['dncoding'][$x]."</td>
 											<td>".$_POST['dncc'][$x]."</td>
 											<td>".$_POST['dfuente'][$x]."</td>
 											<td style='text-align:right;'>".number_format($_POST['dvalores'][$x],2,".",",")."</td>
+											<td style='text-align:right;'>".number_format($_POST['dvaloriva'][$x],2,".",",")."</td>
+											<td style='text-align:right;'>".number_format($_POST['dvalorestotal'][$x],2,".",",")."</td>
+											
+										
 											<td>
 												<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>
 											</td>
 										</tr>";
-										$_POST['totalc']= $_POST['totalc'] + $_POST['dvalores'][$x];
 										$aux = $iter;
 										$iter = $iter2;
 										$iter2 = $aux;	 
 									}
-									$resultado = convertir($_POST['totalc']);
-									$_POST['totalcf'] = number_format($_POST['totalc'],2,".",",");
+									$total1 = array_sum($_POST['dvalores']);
+									$total2 = array_sum($_POST['dvaloriva']);
+									$total3 = array_sum($_POST['dvalorestotal']);
+									$resultado = convertir($total3);
+									$_POST['totalcf'] = number_format($total1,2,".",",");
+									$ftotaliva = number_format($total2,2,".",",");
+									$ftotalgl = number_format($total3,2,".",",");
 									$_POST['letras'] = $resultado." Pesos";
 									echo "
-										<input type='hidden' name='totalcf' value='$_POST[totalcf]' readonly >
-										<input type='hidden' name='totalc' value='$_POST[totalc]'>
+										<input type='hidden' name='totalc' value='$total1'>
+										<input type='hidden' name='totaliva' value='$total2'>
+										<input type='hidden' name='totalgl' value='$total3'>
+										<input type='hidden' name='totalcf' value='$_POST[totalcf]'>
+										
 										<tr>
-											<td></td>
-											<td class='saludo2' colspan='2'>Total</td>
-											<td></td>
+											<td class='saludo2' style='text-align:right;' colspan='4'>Total : </td>
 											<td class='saludo1' style='text-align:right;'>$_POST[totalcf]</td>
+											<td class='saludo1' style='text-align:right;'>$ftotaliva</td>
+											<td class='saludo1' style='text-align:right;'>$ftotalgl</td>
 										</tr>
 										<tr>
 											<td class='saludo1'>Son:</td>
@@ -755,21 +807,23 @@
 									mysqli_query($linkbd,$sqlv);
 								}
 								//IVA
-								$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '".$_POST['dconciva'][$x]."'";
-								$resiva = mysqli_query($linkbd,$sqliva);
-								$rowiva = mysqli_fetch_row($resiva);
-								$valporiva = $rowiva[0];
-								$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
-								if($valtotaliva > 0){
-									$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
-									$res2 = mysqli_query($linkbd,$sql2);
-									$row2 = mysqli_fetch_row($res2);
+								if($_POST['iva19'] == 'S'){
+									$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '".$_POST['dconciva'][$x]."'";
+									$resiva = mysqli_query($linkbd,$sqliva);
+									$rowiva = mysqli_fetch_row($resiva);
+									$valporiva = $rowiva[0];
+									$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
+									if($valtotaliva > 0){
+										$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
+										$res2 = mysqli_query($linkbd,$sql2);
+										$row2 = mysqli_fetch_row($res2);
 
-									$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row2[4]."', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."', '', 0, $valtotaliva, '1', '".$_POST['vigencia']."')";
-									mysqli_query($linkbd,$sqlv);
+										$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row2[4]."', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."', '', 0, $valtotaliva, '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlv);
 
-									$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."', '', $valtotaliva, 0, '1', '".$_POST['vigencia']."')";
-									mysqli_query($linkbd,$sqlv);
+										$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."', '', $valtotaliva, 0, '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlv);
+									}
 								}
 								//Retenciones
 								for($xy=0;$xy<count($_POST['ddescuentos']);$xy++){
@@ -787,12 +841,12 @@
 							}	
 						}
 						//************ insercion de cabecera recaudos ************
-						$sqlr="INSERT INTO tesobienesservicios (id_recaudo, id_comp, fecha, vigencia, tercero, valortotal, concepto, estado, cc, tipo_causacion) VALUES ($consec, $consec, '$fechaf', ".$_POST['vigencia'].", '$_POST[tercero]', '$_POST[totalc]', '".strtoupper($_POST['concepto'])."', 'S', '".$_POST['cc']."','".$_POST['causacion']."')";	  
+						$sqlr="INSERT INTO tesobienesservicios (id_recaudo, id_comp, fecha, vigencia, tercero, valortotal, concepto, estado, cc, tipo_causacion) VALUES ($consec, $consec, '$fechaf', ".$_POST['vigencia'].", '$_POST[tercero]', '$_POST[totalc]', '".strtoupper($_POST['concepto'])."', 'S', '".$_POST['cc']."', '".$_POST['causacion']."')";	  
 						mysqli_query($linkbd,$sqlr);
 						//$idrec=mysqli_insert_id($linkbd); 
 						//************** insercion de consignaciones **************
 						for($x=0;$x<count($_POST['dcoding']);$x++){
-							$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente) VALUES ($consec, '".$_POST['dcoding'][$x]."', ".$_POST['dvalores'][$x].", 'S', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."')";	  
+							$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente, iva) VALUES ($consec, '".$_POST['dcoding'][$x]."', ".$_POST['dvalores'][$x].", 'S', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."', '".$_POST['dvaloriva'][$x]."')";	  
 							if (!mysqli_query($linkbd,$sqlr)){
 								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font ></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
 								echo "Ocurrió el siguiente problema:<br>";
