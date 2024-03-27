@@ -529,7 +529,6 @@
 											$_POST['dporceniva'][] = $valporiva;
 											$_POST['dnombreiva'][] = $rowiva[1];
 											$_POST['dvaloriva'][] = $valoriva = floatval($_POST['valor']/$valivacal) * (floatval($valporiva) / 100);
-											
 										}else{
 											$_POST['dporceniva'][] = 0;
 											$_POST['dnombreiva'][] = '';
