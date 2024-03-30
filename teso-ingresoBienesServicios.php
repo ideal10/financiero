@@ -242,7 +242,7 @@
 					$_POST['tercero'] = $row[3];
 					echo "<script>document.form2.vcambios.value = '0';</script>";
 					$_POST['ntercero'] = buscatercero($row[3]);
-					unset ($_POST['dcoding'], $_POST['dncoding'], $_POST['dncc'], $_POST['dfuente'], $_POST['dvalores'], $_POST['ddescuentos'], $_POST['dporcentajes'], $_POST['ddesvalores'], $_POST['dndescuentos'], $_POST['ddestipo']);
+					unset ($_POST['dcoding'], $_POST['dncoding'], $_POST['dncc'], $_POST['dfuente'], $_POST['dvalores'], $_POST['ddescuentos'], $_POST['dporcentajes'], $_POST['ddesvalores'], $_POST['dndescuentos'], $_POST['ddestipo'], $_POST['dvalorestt']);
 					$sqld = "SELECT ingreso, valor, cc, fuente, iva FROM tesobienesservicios_det WHERE id_recaudo = '".$_POST['idrecaudo']."'";
 					$resd = mysqli_query($linkbd,$sqld);
 					while ($rowd = mysqli_fetch_row($resd)){
@@ -250,7 +250,8 @@
 						$_POST['dncc'][] = $rowd[2];
 						$_POST['dfuente'][] = $rowd[3];
 						$_POST['dvalores'][] = $rowd[1];
-						$_POST['total_iva'] = $rowd[4];
+						$_POST['dvalores'][] = $rowd[1] + $rowd[4];
+						
 						$sqling = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$rowd[0]' AND estado='S' ORDER BY codigo";
 						$rowing = mysqli_fetch_row(mysqli_query($linkbd,$sqling));
 						$_POST['dncoding'][] = $rowing[1];
@@ -408,14 +409,15 @@
 										<input type='hidden' name='dncc[]' value='".$_POST['dncc'][$x]."'>
 										<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'>
 										<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
+										<input type='hidden' name='dvalorestt[]' value='".$_POST['dvalorestt'][$x]."'>
 										<tr class='$iter'>
 											<td style='width: 5%;text-align:center;''>".$_POST['dcoding'][$x]."</td>
 											<td>".$_POST['dncoding'][$x]."</td>
 											<td style='width: 10%;text-align:center;''>".$_POST['dncc'][$x]."</td>
 											<td style='width: 15%;text-align:center;''>".$_POST['dfuente'][$x]."</td>
-											<td style='width: 15%;text-align:right;'>".number_format($_POST['dvalores'][$x],2,".",",")."</td>
+											<td style='width: 15%;text-align:right;'>".number_format($_POST['dvalorestt'][$x],2,".",",")."</td>
 										</tr>";
-										$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+										$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalorestt'][$x];
 										$_POST['totalcf'] = number_format($_POST['totalc'],2);
 									}
 									$resultado = convertir($_POST['totalc'],"PESOS");
@@ -682,10 +684,10 @@
 						
 						for ($x=0;$x<count($_POST['dcoding']);$x++){
 							$coddetalle = selconsecutivo('teso_ingreso_bienes_servicios_det','id_det');
-							$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '".$_POST['dcoding'][$x]."', '".$_POST['dncoding'][$x]."', 'D', '0', '".$_POST['dvalores'][$x]."', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."', 'S')";
+							$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '".$_POST['dcoding'][$x]."', '".$_POST['dncoding'][$x]."', 'D', '0', '".$_POST['dvalorestt'][$x]."', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."', 'S')";
 							mysqli_query($linkbd, $sql);
 
-							$valorconta = $_POST['dvalores'][$x] - $_POST['tdescuentosn'];
+							$valorconta = $_POST['dvalorestt'][$x] - $_POST['tdescuentosn'];
 
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][$x]."', 'Causación ".strtoupper($_POST['dncoding'][$x])."', '', '$valorconta', '0', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
