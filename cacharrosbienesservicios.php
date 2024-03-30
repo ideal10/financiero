@@ -108,7 +108,7 @@
 									$row = mysqli_fetch_row($res);
 									$valoriva = $row[0];
 
-									$sqlr = "INSERT INTO tesobienesservicios_det (ingreso, valor, estado, cc, fuente, iva) VALUES ('$x', '$valor1', 'S', '02', '1.2.1.0.00', '$valoriva')";	  
+									$sqlr = "INSERT INTO tesobienesservicios_det (ingreso, valor, estado, cc, fuente, iva) VALUES ('$x', '$valor1', 'S', '02', '1.2.1.0.00', '$valoriva')";echo $sqlr ;
 									mysqli_query($linkbd,$sqlr);
 								}
 							}
