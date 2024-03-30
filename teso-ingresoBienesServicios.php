@@ -604,7 +604,7 @@
 										$resp = mysqli_query($linkbd,$sqlr);
 										$row = mysqli_fetch_row($resp);
 										$codiva = $row[0];
-										if($codiva != ''){
+										if($codiva != '' && $codiva != '01'){
 											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '$codiva'";
 											$resiva = mysqli_query($linkbd,$sqliva);
 											$rowiva = mysqli_fetch_row($resiva);
