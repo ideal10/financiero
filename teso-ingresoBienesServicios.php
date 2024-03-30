@@ -243,13 +243,14 @@
 					echo "<script>document.form2.vcambios.value = '0';</script>";
 					$_POST['ntercero'] = buscatercero($row[3]);
 					unset ($_POST['dcoding'], $_POST['dncoding'], $_POST['dncc'], $_POST['dfuente'], $_POST['dvalores'], $_POST['ddescuentos'], $_POST['dporcentajes'], $_POST['ddesvalores'], $_POST['dndescuentos'], $_POST['ddestipo']);
-					$sqld = "SELECT ingreso, valor, cc, fuente FROM tesobienesservicios_det WHERE id_recaudo = '".$_POST['idrecaudo']."'";
+					$sqld = "SELECT ingreso, valor, cc, fuente, iva FROM tesobienesservicios_det WHERE id_recaudo = '".$_POST['idrecaudo']."'";
 					$resd = mysqli_query($linkbd,$sqld);
 					while ($rowd = mysqli_fetch_row($resd)){
 						$_POST['dcoding'][] = $rowd[0];
 						$_POST['dncc'][] = $rowd[2];
 						$_POST['dfuente'][] = $rowd[3];
 						$_POST['dvalores'][] = $rowd[1];
+						$_POST['total_iva'] = $rowd[4];
 						$sqling = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$rowd[0]' AND estado='S' ORDER BY codigo";
 						$rowing = mysqli_fetch_row(mysqli_query($linkbd,$sqling));
 						$_POST['dncoding'][] = $rowing[1];
