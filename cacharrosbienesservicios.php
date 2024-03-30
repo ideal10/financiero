@@ -83,7 +83,7 @@
 					switch ($_POST['selecob']){
 						case '1':{//Pasar detalles contabilidad a tesoreria
 							if($_POST['varini'] != ''){
-								for ($x = $_POST['varini']; $x < $_POST['varfin']; $x++){
+								for ($x = $_POST['varini']; $x <= $_POST['varfin']; $x++){
 									$tercero = '';
 									$valor1 = 0;
 									$ingreso = '';
