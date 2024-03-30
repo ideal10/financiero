@@ -87,7 +87,7 @@
 									$tercero = '';
 									$valor1 = 0;
 									$ingreso = '';
-									$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' cuenta = '41553001'";echo $sql."<p>";
+									$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '41553001'";
 									$res = mysqli_query($linkbd,$sql);
 									$row = mysqli_fetch_row($res);
 									if($row[0] != ''){
@@ -95,7 +95,7 @@
 										$valor1 = $row[1];
 										$ingreso = '01';
 									}else{
-										$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' cuenta = '41553002'";echo $sql."<p>";
+										$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '41553002'";
 										$res = mysqli_query($linkbd,$sql);
 										$row = mysqli_fetch_row($res);
 										$tercero = $row[0];
@@ -103,7 +103,7 @@
 										$ingreso = '02';
 									}
 									$valoriva = 0;
-									$sql = "SELECT valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' cuenta = '24080501'";echo $sql."<p>";
+									$sql = "SELECT valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '24080501'";
 									$res = mysqli_query($linkbd,$sql);
 									$row = mysqli_fetch_row($res);
 									$valoriva = $row[0];
@@ -113,7 +113,7 @@
 									if($valoriva == ''){
 										$valoriva = 0;
 									}
-									$sqlr = "INSERT INTO tesobienesservicios_det (ingreso, valor, estado, cc, fuente, iva) VALUES ('$x', '$valor1', 'S', '02', '1.2.1.0.00', '$valoriva')";echo $sqlr ;
+									$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo,ingreso, valor, estado, cc, fuente, iva) VALUES ('$x', '$ingreso', '$valor1', 'S', '02', '1.2.1.0.00', '$valoriva')";
 									mysqli_query($linkbd,$sqlr);
 								}
 							}
