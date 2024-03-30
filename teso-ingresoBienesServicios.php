@@ -242,7 +242,7 @@
 					$_POST['tercero'] = $row[3];
 					echo "<script>document.form2.vcambios.value = '0';</script>";
 					$_POST['ntercero'] = buscatercero($row[3]);
-					unset ($_POST['dcoding'], $_POST['dncoding'], $_POST['dncc'], $_POST['dfuente'], $_POST['dvalores'], $_POST['ddescuentos'], $_POST['dporcentajes'], $_POST['ddesvalores'], $_POST['dndescuentos'], $_POST['ddestipo'], $_POST['dvalorestt']);
+					unset ($_POST['dcoding'], $_POST['dncoding'], $_POST['dncc'], $_POST['dfuente'], $_POST['dvalores'], $_POST['ddescuentos'], $_POST['dporcentajes'], $_POST['ddesvalores'], $_POST['dndescuentos'], $_POST['ddestipo'], $_POST['dvalorestt'], $_POST['dvaliva19']);
 					$sqld = "SELECT ingreso, valor, cc, fuente, iva FROM tesobienesservicios_det WHERE id_recaudo = '".$_POST['idrecaudo']."'";
 					$resd = mysqli_query($linkbd,$sqld);
 					while ($rowd = mysqli_fetch_row($resd)){
@@ -251,11 +251,13 @@
 						$_POST['dfuente'][] = $rowd[3];
 						$_POST['dvalores'][] = $rowd[1];
 						$_POST['dvalorestt'][] = $rowd[1] + $rowd[4];
-						
+						$_POST['dvaliva19'] = $rowd[4];
 						$sqling = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$rowd[0]' AND estado='S' ORDER BY codigo";
 						$rowing = mysqli_fetch_row(mysqli_query($linkbd,$sqling));
 						$_POST['dncoding'][] = $rowing[1];
 					}
+					$_POST['total_iva'] = "$".number_format(array_sum($_POST['dvaliva19']),2,".",",");
+					$_POST['total_iva1'] = array_sum($_POST['dvaliva19']);
 					$sqlrt = "SELECT id_retencion, porcentaje, valor FROM tesobienesservicios_retenciones WHERE id_orden = '".$_POST['idrecaudo']."'";
 					$resrt = mysqli_query($linkbd,$sqlrt);
 					while ($rowrt = mysqli_fetch_row($resrt)){
@@ -410,6 +412,7 @@
 										<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'>
 										<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
 										<input type='hidden' name='dvalorestt[]' value='".$_POST['dvalorestt'][$x]."'>
+										<input type='hidden' name='dvaliva19[]' value='".$_POST['dvaliva19'][$x]."'>
 										<tr class='$iter'>
 											<td style='width: 5%;text-align:center;''>".$_POST['dcoding'][$x]."</td>
 											<td>".$_POST['dncoding'][$x]."</td>
