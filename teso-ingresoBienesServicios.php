@@ -250,7 +250,7 @@
 						$_POST['dncc'][] = $rowd[2];
 						$_POST['dfuente'][] = $rowd[3];
 						$_POST['dvalores'][] = $rowd[1];
-						$_POST['dvalores'][] = $rowd[1] + $rowd[4];
+						$_POST['dvalorestt'][] = $rowd[1] + $rowd[4];
 						
 						$sqling = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$rowd[0]' AND estado='S' ORDER BY codigo";
 						$rowing = mysqli_fetch_row(mysqli_query($linkbd,$sqling));
