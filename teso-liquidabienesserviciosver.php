@@ -36,21 +36,6 @@
 					document.form2.submit();
 				}
 			}
-			function agregardetalle() {
-				if(document.form2.codingreso.value!="" &&  parseFloat(document.form2.valor.value)>0 && document.form2.cc.value!="") {
-					document.form2.agregadet.value=1;
-					document.form2.submit();
-				}else {
-					Swal.fire({
-						icon: 'error',
-						title: 'Error!',
-						text: 'Falta informacion para poder Agregar',
-						confirmButtonText: 'Continuar',
-						confirmButtonColor: '#FF121A',
-						timer: 2500
-					});
-				}
-			}
 			function agregardetalled(){
 				if(document.form2.retencion.value!="" &&  document.form2.vporcentaje.value!=""  ){ 
 					document.form2.agregadetdes.value=1;
@@ -66,34 +51,6 @@
 						timer: 2500
 					});
 				}
-			}
-			function eliminar(variable){
-				Swal.fire({
-					icon: 'question',
-					title: '¿Esta Seguro de Eliminar?',
-					showDenyButton: true,
-					confirmButtonText: 'Guardar',
-					confirmButtonColor: '#01CC42',
-					denyButtonText: 'Cancelar',
-					denyButtonColor: '#FF121A',
-				}).then(
-					(result) => {
-						if (result.isConfirmed){
-							document.form2.elimina.value = variable;
-							vvend = document.getElementById('elimina');
-							vvend.value = variable;
-							document.form2.submit();
-						}else if (result.isDenied){
-							Swal.fire({
-								icon: 'info',
-								title: 'No se elimino',
-								confirmButtonText: 'Continuar',
-								confirmButtonColor: '#FF121A',
-								timer: 2500
-							});
-						}
-					}
-				)
 			}
 			function eliminard(variable){
 				Swal.fire({
@@ -422,61 +379,18 @@
 						<div class="subpantallac7" style="height:45%; width:99.5%; overflow-x:hidden;">
 							<table class="inicio">
 								<tr>
-									<td colspan="6" class="titulos">Detalle Liquidacion Recaudos</td>
+									<td colspan="7" class="titulos">Detalle Liquidacion Recaudos</td>
 								</tr>                  
 								<tr class="titulos2">
-									<td style="width: 5%;">C&oacute;digo</td>
+								<td style="width: 5%;">C&oacute;digo</td>
 									<td>Ingreso</td>
 									<td style="width: 10%;">Centro Costo</td>
 									<td style="width: 15%;">Fuente</td>
 									<td style="width: 15%;">Valor</td>
-									
+									<td style="width: 15%;">Iva</td>
+									<td style="width: 15%;">Total</td>
 								</tr>
 								<?php 	
-									
-
-								
-								
-									if ($_POST['elimina']!='') { 
-										$posi=$_POST['elimina'];
-										unset($_POST['dcoding'][$posi]);	
-										unset($_POST['dncoding'][$posi]);
-										unset($_POST['dncc'][$posi]);			
-										unset($_POST['dfuente'][$posi]); 
-										unset($_POST['dvalores'][$posi]);
-										unset($_POST['dconciva'][$posi]);	
-										unset($_POST['dvconcepto'][$posi]);	  		 
-										$_POST['dcoding'] = array_values($_POST['dcoding']); 		 
-										$_POST['dncoding'] = array_values($_POST['dncoding']);
-										$_POST['dncc'] = array_values($_POST['dncc']);
-										$_POST['dfuente'] = array_values($_POST['dfuente']);
-										$_POST['dvalores'] = array_values($_POST['dvalores']);
-										$_POST['dconciva'] = array_values($_POST['dconciva']);
-										$_POST['dvconcepto'] = array_values($_POST['dvconcepto']);
-									}
-									if ($_POST['agregadet'] == '1') {
-										$_POST['dcoding'][] = $_POST['codingreso'];
-										$_POST['dncoding'][] = $_POST['ningreso'];
-										$_POST['dncc'][] = $_POST['cc'];	
-										$_POST['dfuente'][] = $_POST['fuente'];	
-										$_POST['valor'] = str_replace(",","",$_POST['valor']);		 		
-										$_POST['dvalores'][] = $_POST['valor'];
-										$_POST['dconciva'][] = $_POST['conciva'];
-										$_POST['dvconcepto'][] = $_POST['vconcepto'];
-										$_POST['agregadet'] = 0;
-										echo"
-										<script>
-											document.form2.codingreso.value = '';
-											document.form2.valor.value = '0';	
-											document.form2.fuente.value = '';	
-											document.form2.ningreso.value = '';
-											document.form2.cc.value = '';
-											document.form2.conciva.value = '';
-											document.form2.vconcepto.value = '';
-											document.form2.codingreso.select();
-											document.form2.codingreso.focus();	
-										</script>";
-									}
 									$_POST['totalc'] = 0;
 									$_POST['detalle'] = [];
 									$iter='saludo1a';
@@ -488,11 +402,12 @@
 										$idrec = $rowdet[2];
 										$ni= $ningreso;
 										$cc = $rowdet[5].' - '.$row[1];
-										$fuente =$rowdet[6];
-										
-										for ($x=0; $x<count($fuente);$x++){		 
-											$total = $total + $rowdet[3];
+										$fuente = $rowdet[6];									
+										for ($x=0; $x<count($fuente);$x++){		 	
 											$valor = $rowdet[3];
+											$valiva = $rowdet[7];
+											$totalgr = $valor + $valiva;
+											$total = $total + $totalgr;
 											$sqlr="SELECT * FROM centrocosto WHERE estado='S' and id_cc = '$rowdet[5]'";
 											$res = mysqli_query($linkbd,$sqlr); 
 											$row = mysqli_fetch_row($res);
@@ -503,12 +418,16 @@
 											<input type="hidden" name="detalle['.$x.'][centro_costo]" value="'.$cc.'">
 											<input type="hidden" name="detalle['.$x.'][fuente]" value="'.$fuente.'">
 											<input type="hidden" name="detalle['.$x.'][valor]" value="'.$valor.'">
+											<input type="hidden" name="detalle['.$x.'][valiva]" value="'.$valiva.'">
+											<input type="hidden" name="detalle['.$x.'][totalgr]" value="'.$totalgr.'">
 											<tr class='.$iter.'>
 												<td>'.$idrec.'</td>
 												<td>'.$ni.'</td>
 												<td>'.$cc.'</td>
 												<td>'.$fuente.'</td>
 												<td style="text-align:right;">$'.number_format($valor,2,".",",").'</td>
+												<td style="text-align:right;">$'.number_format($valiva,2,".",",").'</td>
+												<td style="text-align:right;">$'.number_format($totalgr,2,".",",").'</td>
 											</tr>';
 
 											$aux = $iter;
@@ -524,9 +443,8 @@
 										<input type='hidden' name='totalc' value='$_POST[totalc]'>
 										
 										<tr>
-											<td></td>
-											<td class='saludo2' colspan='2'>Total</td>
-											<td></td>
+											<td class='saludo2' colspan='6'  style='text-align:right;'>Total</td>
+											
 											<td class='saludo1' style='text-align:right;'>$$totalf</td>
 										</tr>
 										<tr>
