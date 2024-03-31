@@ -597,7 +597,7 @@
 								?>
 							</tbody>
 						</table>
-						<input type="hidden" name="tdescuentosn" id="tdescuentosn" value="<?php echo $_POST['tdescuentosn']?>">
+						<input type="text" name="tdescuentosn" id="tdescuentosn" value="<?php echo $_POST['tdescuentosn']?>">
 					</div>
 				</div>
 				<div class="tab">
