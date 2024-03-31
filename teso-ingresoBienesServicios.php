@@ -597,9 +597,10 @@
 								?>
 							</tbody>
 						</table>
-						<input type="text" name="tdescuentosn" id="tdescuentosn" value="<?php echo $_POST['tdescuentosn']?>">
+						
 					</div>
 				</div>
+				<input type="text" name="tdescuentosn" id="tdescuentosn" value="<?php echo $_POST['tdescuentosn']?>">
 				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 					<label id="clabel" for="tab-3">IVA</label>
