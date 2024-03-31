@@ -703,9 +703,9 @@
 							$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '".$_POST['dcoding'][$x]."', '".$_POST['dncoding'][$x]."', 'D', '0', '".$_POST['dvalorestt'][$x]."', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."', 'S')";
 							mysqli_query($linkbd, $sql);
 
-							//$valorconta = $_POST['dvalores'][$x] - $_POST['tdescuentosn'] - $_POST['retegeneral'];
+							$valorconta = $_POST['dvalores'][$x] - $_POST['tdescuentosn'] - $_POST['retegeneral'];
 							
-							$valorconta = $_POST['valorecaudo1'] - $_POST['tdescuentosn'] - $_POST['retegeneral'];
+							echo $_POST['dvalores'][$x]." - ".$_POST['tdescuentosn']." - ".$_POST['retegeneral'];
 
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][$x]."', 'Causación ".strtoupper($_POST['dncoding'][$x])."', '', '$valorconta', '0', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
@@ -759,7 +759,7 @@
 								mysqli_query($linkbd, $sql);
 							}
 						}
-						echo"
+						/*echo"
 						<script>
 							Swal.fire({
 								icon: 'success',
@@ -770,7 +770,7 @@
 							}).then((response) => {
 								location.href = 'teso-ingresoBienesServicios.php';
 							});
-						</script>";
+						</script>";*/
 					} 
 				?>	
 				<script>
