@@ -283,7 +283,7 @@
 					}
 				}
 			?>
-			<input type="text" name="retegeneral" id="retegeneral" value="<?php echo $_POST['retegeneral']?>">
+			<input type="hidden" name="retegeneral" id="retegeneral" value="<?php echo $_POST['retegeneral']?>">
 			<input type="hidden" name="reteiva" id="reteiva" value="<?php echo $_POST['reteiva']?>">
 			<table class="inicio ancho">
 				<tr>
