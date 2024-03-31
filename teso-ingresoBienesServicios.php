@@ -600,7 +600,7 @@
 						
 					</div>
 				</div>
-				<input type="text" name="tdescuentosn" id="tdescuentosn" value="<?php echo $_POST['tdescuentosn']?>">
+				<input type="hidden" name="tdescuentosn" id="tdescuentosn" value="<?php echo $_POST['tdescuentosn']?>">
 				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 					<label id="clabel" for="tab-3">IVA</label>
@@ -704,7 +704,7 @@
 							$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '".$_POST['dcoding'][$x]."', '".$_POST['dncoding'][$x]."', 'D', '0', '".$_POST['dvalorestt'][$x]."', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."', 'S')";
 							mysqli_query($linkbd, $sql);
 
-							$valdescuento = $_POST['tdescuentosn'] - $_POST['retegeneral'] - $_POST['reteiva'];
+							$valdescuento = $_POST['total_retencion1'] - $_POST['tdescuentosn'];
 							$valorconta = $_POST['dvalores'][$x] - abs($valdescuento) - $_POST['retegeneral'];
 							
 
