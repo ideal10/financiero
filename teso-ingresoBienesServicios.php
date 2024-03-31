@@ -759,7 +759,7 @@
 								mysqli_query($linkbd, $sql);
 							}
 						}
-						/*echo"
+						echo"
 						<script>
 							Swal.fire({
 								icon: 'success',
@@ -770,7 +770,7 @@
 							}).then((response) => {
 								location.href = 'teso-ingresoBienesServicios.php';
 							});
-						</script>";*/
+						</script>";
 					} 
 				?>	
 				<script>
