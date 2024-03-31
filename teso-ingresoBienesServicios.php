@@ -705,7 +705,7 @@
 
 							//$valorconta = $_POST['dvalores'][$x] - $_POST['tdescuentosn'] - $_POST['retegeneral'];
 							
-							$valorconta = $_POST['valorecaudo'] - $_POST['tdescuentosn'] - $_POST['retegeneral'];
+							$valorconta = $_POST['valorecaudo1'] - $_POST['tdescuentosn'] - $_POST['retegeneral'];
 
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][$x]."', 'Causación ".strtoupper($_POST['dncoding'][$x])."', '', '$valorconta', '0', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
