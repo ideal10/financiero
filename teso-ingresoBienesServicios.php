@@ -276,14 +276,14 @@
 						$_POST['dndescuentos'][] = $rownr[0];
 						$_POST['dndesiva'][] = $rownr[1];
 						if($rownr[1] == '1'){
-							$_POST['reteiva'] += $rowrt[2];
+							$_POST['reteiva'] = $_POST['reteiva'] + $rowrt[2];
 						}else{
-							$_POST['retegeneral'] += $rowrt[2];
+							$_POST['retegeneral'] = $_POST['retegeneral'] + $rowrt[2];
 						}
 					}
 				}
 			?>
-			<input type="hidden" name="retegeneral" id="retegeneral" value="<?php echo $_POST['retegeneral']?>">
+			<input type="text" name="retegeneral" id="retegeneral" value="<?php echo $_POST['retegeneral']?>">
 			<input type="hidden" name="reteiva" id="reteiva" value="<?php echo $_POST['reteiva']?>">
 			<table class="inicio ancho">
 				<tr>
