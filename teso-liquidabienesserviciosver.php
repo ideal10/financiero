@@ -237,7 +237,7 @@
 				$_POST['fecha'] = date("d/m/Y"); 		 		  			 
 				$_POST['valor'] = 0;
 				
-				$sqlrt = "SELECT id_retencion, porcentaje, valor FROM tesobienesservicios_retenciones WHERE id_orden = '$consec'";
+				$sqlrt = "SELECT id_retencion, porcentaje, valor FROM tesobienesservicios_retenciones WHERE id_orden = '".$_GET['idrecaudo']."'";
 					$resrt = mysqli_query($linkbd,$sqlrt);
 					while ($rowrt = mysqli_fetch_row($resrt)){
 						$codrete = '';
