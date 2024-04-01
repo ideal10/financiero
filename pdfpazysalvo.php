@@ -182,7 +182,7 @@
         }
     }
 
-	$pdf->ln(4);
+	$pdf->ln(2);
 
 	$sql1="SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[codcat]'";
 	$res1=mysqli_query($linkbd,$sql1);
@@ -211,7 +211,7 @@
 	$pdf->MultiCell(0,4,$texto,0,'L');
 
 	for($x=0;$x<count($_POST['ppto']);$x++){
-		$pdf->ln(25);
+		$pdf->ln(15);
 		$v=$pdf->gety();
 		$pdf->setFont('helvetica','B',10);
 		$pdf->Line(50,$v,160,$v);
