@@ -18,11 +18,11 @@
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
             $this->RoundedRect(10, 10, 190, 29, 1,'1111' );
-			$this->Cell(30,29,'','R',0,'L'); 
+			$this->Cell(30,29,'','R',0,'L');
 			$this->SetY(10);
 			$this->SetX(40);
 			$this->SetFont('helvetica','B',12);
-			$this->Cell(127,13,"$rs",0,0,'C'); 
+			$this->Cell(127,13,"$rs",0,0,'C');
 			$this->SetY(16);
 			$this->SetX(40);
 			$this->SetFont('helvetica','B',11);
@@ -31,7 +31,7 @@
 			$this->SetFont('helvetica','B',14);
 			$this->SetY(10);
 			$this->Cell(50.1);
-			$this->Cell(149,31,'',0,1,'C'); 
+			$this->Cell(149,31,'',0,1,'C');
 			$this->SetY(8);
 			$this->Cell(50.1);
 			//************************************
@@ -56,7 +56,7 @@
 				$this->SetY(25);
 				$this->SetX(40);
 				$this->SetFont('helvetica','B',12);
-				$this->Cell(127,8,'PAZ Y SALVO','T',0,'C'); 
+				$this->Cell(127,8,'PAZ Y SALVO','T',0,'C');
 				$this->SetY(33);
 				$this->SetX(40);
 				$this->SetFont('helvetica','B',10);
@@ -64,7 +64,7 @@
 			}else{
 				$this->SetY(25);
 				$this->SetX(40);
-				$this->Cell(127,5,'PAZ Y SALVO','T',0,'C'); 
+				$this->Cell(127,5,'PAZ Y SALVO','T',0,'C');
 				$this->SetY(30);
 				$this->SetX(40);
 				$this->multiCell(127,5,'Cod Catastral: '.$_POST['codcat'],0,'C');
@@ -78,7 +78,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			$user = $_SESSION['nickusu'];	
+			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
@@ -97,7 +97,7 @@
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
-			
+
 			$txt = <<<EOD
 			$vardirec $vartelef
 			$varemail $varpagiw
@@ -115,7 +115,7 @@
 
 		}
 	}
-	
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
@@ -129,7 +129,7 @@
     $pdf->SetHeaderMargin(40);// set margins
     $pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
@@ -150,7 +150,7 @@
 			$_POST['nomcargo'][]=$row1[1];
 		}
 	}
-	
+
 	$pdf->SetFont('helvetica','B',14);
 	$pdf->SetY(43.7);
 	$pdf->ln(18);
@@ -160,26 +160,29 @@
 		//$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C');
 		$pdf->multiCell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA',0,'C',0,1,'','',true,1,false,true,0,'M',false);
 	}else{
-		$pdf->multiCell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA',0,'C',0,1,'','',true,1,false,true,0,'M',false); 
+		$pdf->multiCell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA',0,'C',0,1,'','',true,1,false,true,0,'M',false);
 	}
 
 	$pdf->ln(14);
-	$pdf->SetFont('helvetica','',12);	
+	$pdf->SetFont('helvetica','',12);
 	$otros="";
 	if($_POST['tot']>'001')
 	$otros=" y OTROS ";
 
 	$texto="Que, el predio identificado con numero de cedula catastral ".$_POST['codcat']." , inscrito en el listado de catastro para este municipio, a nombre de ".$_POST['ntercero']."  con numero de documento ".$_POST['tercero'].$otros." Denominado ".$_POST['direccion']." con una Extension de ".$_POST['ha']." Hectareas, ".$_POST['mt2']." Metros y ".$_POST['areac']." AC. Avaluo de $".$_POST['avaluo']." Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ".substr($_POST['fecha'],6,4).". no se genera cobro por valorizacion para la vigencia actual ni vigencias anteriores
 	";
-	
+
 	$pdf->MultiCell(0,4,$texto,0,'J',0,1,'','',true,1,false,true,0,'M',false);
-	$pdf->ln(10);
-	if($_POST['destino']!='')
-	{
-		$texto= "Valido para: ".$_POST['destino'];
-		$pdf->MultiCell(0,4,$texto,0,'L');
-	}
-	$pdf->ln(6);
+    if($_POST['destino']){
+        $pdf->ln(10);
+        if($_POST['destino']!='')
+        {
+            $texto= "Valido para: ".$_POST['destino'];
+            $pdf->MultiCell(0,4,$texto,0,'L');
+        }
+    }
+
+	$pdf->ln(4);
 
 	$sql1="SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[codcat]'";
 	$res1=mysqli_query($linkbd,$sql1);
@@ -199,14 +202,14 @@
 	}
 	$pdf->SetFont('helvetica','I',11);
 	$pdf->MultiCell(0,4,$texto,0,'J',0,1,'','',true,1,false,true,0,'M',false);
-	$pdf->SetFont('times','',12);	
+	$pdf->SetFont('times','',12);
 	$pdf->ln(6);
-				
+
 	$meses=array("","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
 	$mm=substr($_POST['fecha'],3,2)*1;
 	$texto="Se Expide, a los ".substr($_POST['fecha'],0,2)." dias del Mes de ".$meses[$mm]." de ".substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'L');
-	
+
 	for($x=0;$x<count($_POST['ppto']);$x++){
 		$pdf->ln(25);
 		$v=$pdf->gety();
