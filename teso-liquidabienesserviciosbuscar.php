@@ -136,12 +136,12 @@
 						}
 						if($_POST['oculto'] == '3'){
 							if($_POST['numero'] != ''){
-								$crit1 = "AND id_recaudo LIKE '".$_POST['numero']."'";
+								$crit1 = "id_recaudo LIKE '".$_POST['numero']."'";
 							}else{
 								$crit1 = "";
 							}
 							if ($_POST['concepto'] != ''){
-								$crit2 = "AND concepto LIKE '".$_POST['concepto']."'";
+								$crit2 = "concepto LIKE '".$_POST['concepto']."'";
 							}else{
 								$crit2 = "";
 							}
@@ -149,7 +149,12 @@
 							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fechafin'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-							$sqlr = "SELECT * FROM tesobienesservicios WHERE fecha BETWEEN '$fechai' AND '$fechaf' $crit1 $crit2 ORDER BY id_recaudo DESC";
+							if($crit1 != '' || $crit2 != ''){
+								$critm = "$crit1 $crit2";
+							}else{
+								$critm = "fecha BETWEEN '$fechai' AND '$fechaf'";
+							}
+							$sqlr = "SELECT * FROM tesobienesservicios WHERE $critm ORDER BY id_recaudo DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$ntr = mysqli_num_rows($resp);
 						}

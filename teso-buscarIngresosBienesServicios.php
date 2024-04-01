@@ -168,21 +168,26 @@
 						$_POST['fecham1'] = $f1;
 						$_POST['fecham2'] = $f2;
 						if ($_POST['numero'] != ""){
-							$crit1 = "AND T1.id_recibos LIKE '".$_POST['numero']."'";
+							$crit1 = "T1.id_recibos LIKE '".$_POST['numero']."'";
 						}else{
 							$crit1="";
 						}
 						if ($_POST['nombre']!=""){
-							$crit2 = "AND T1.concepto LIKE '%".$_POST['nombre']."%'";
+							$crit2 = "T1.concepto LIKE '%".$_POST['nombre']."%'";
 						}else{
 							$crit2="";
 						}
 						if ($_POST['documento'] != ""){
-							$crit3 = "AND T1.tercero LIKE {$_POST['documento']}";
+							$crit3 = "T1.tercero LIKE {$_POST['documento']}";
 						}else{
 							$crit3="";
 						}
-						$sqlr="SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE T1.fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 $crit3 ORDER BY T1.id_recibos DESC ";
+						if($crit1 != '' || $crit2 != '' || $crit3 != ''){
+							$critm = "$crit1 $crit2 $crit3";
+						}else{
+							$critm = "T1.fecha BETWEEN '$f1' AND '$f2'";
+						}
+						$sqlr="SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE $critm ORDER BY T1.id_recibos DESC ";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$con = 1;
 						$ntr = mysqli_num_rows($resp);

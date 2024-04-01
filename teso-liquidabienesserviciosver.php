@@ -235,7 +235,26 @@
 				$consec = selconsecutivo('tesobienesservicios','id_recaudo');
 				$_POST['idcomp'] = $consec;	
 				$_POST['fecha'] = date("d/m/Y"); 		 		  			 
-				$_POST['valor'] = 0;		 
+				$_POST['valor'] = 0;
+				
+				$sqlrt = "SELECT id_retencion, porcentaje, valor FROM tesobienesservicios_retenciones WHERE id_orden = '$consec'";
+					$resrt = mysqli_query($linkbd,$sqlrt);
+					while ($rowrt = mysqli_fetch_row($resrt)){
+						$codrete = '';
+						if(strlen($rowrt[0])>1){
+							$codrete = $rowrt[0];
+						}else{
+							$codrete = '0'.$rowrt[0];
+						}
+						$_POST['ddescuentos'][] = $codrete;
+						$_POST['dporcentajes'][] = $rowrt[1];
+						$_POST['ddesvalores'][] = $rowrt[2];
+						$_POST['ddestipo'][] = 'L';
+						$sqlnr = "SELECT nombre FROM tesoretenciones WHERE codigo = '$codrete'";
+						$resnr = mysqli_query($linkbd, $sqlnr);
+						$rownr = mysqli_fetch_row($resnr);
+						$_POST['dndescuentos'][] = $rownr[0];
+					}
 			}
 
 			if($_POST['tabgroup1']){
