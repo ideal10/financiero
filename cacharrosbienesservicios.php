@@ -113,7 +113,7 @@
 									if($valoriva == ''){
 										$valoriva = 0;
 									}
-									$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo,ingreso, valor, estado, cc, fuente, iva) VALUES ('$x', '$ingreso', '$valor1', 'S', '02', '1.2.1.0.00', '$valoriva')";
+									$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo,ingreso, valor, estado, cc, fuente, iva) VALUES ('$x', '$ingreso', '$valor1', 'S', '02', '1.2.1.0.00', '$valoriva')";	
 									mysqli_query($linkbd,$sqlr);
 								}
 							}

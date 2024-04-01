@@ -530,10 +530,10 @@
 							<input type="hidden" name="agregadetdes" value="0" >
 							<?php
 								if($_POST['calculaRetencion'] == 0){
-									$_POST['ddescuentos'] = [];
-									$_POST['dndescuentos'] = [];
-									$_POST['dporcentajes'] = [];
-									$_POST['ddesvalores'] = [];
+									//$_POST['ddescuentos'] = [];
+									//$_POST['dndescuentos'] = [];
+									//$_POST['dporcentajes'] = [];
+									//$_POST['ddesvalores'] = [];
 									
 									$valorRetencion = 0;
 									$sqlrRetencion = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = '$_POST[idDestinoCompra]'";
