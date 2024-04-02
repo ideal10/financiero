@@ -216,8 +216,8 @@
                                             <td colspan="2">
                                                 <select style="width:100%" v-model="selectConcepto">
                                                     <option disabled selected>Seleccione</option>
-                                                    <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.tipo+'-'+data.nombre">
-                                                        {{ data.codigo+"-"+data.tipo+"-"+data.nombre}}
+                                                    <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.nombre">
+                                                        {{ data.codigo+"-"+data.nombre}}
                                                     </option>
                                                 </select>
                                             </td>

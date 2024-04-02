@@ -59,7 +59,7 @@
                         }
                         $arrIngreso['clasificador'] = $clasificador;
                     }
-                    $arrDetalles['concepto'] = $this->selectConcepto($arrDetalles['concepto'],$arrDetalles['tipoconce']);
+                    $arrDetalles['concepto'] = $this->selectConcepto($arrDetalles['concepto']);
 
                 }
 
@@ -80,7 +80,7 @@
                         $arrDetalles[$i]['nombre_cuenta'] = $arrDetalles[$i]['nombre'];
                         $arrDetalles[$i]['id_concepto'] = $arrDetalles[$i]['concepto'];
                         $arrDetalles[$i]['tipo_concepto'] = $arrDetalles[$i]['tipoconce'];
-                        $arrDetalles[$i]['concepto'] = $this->selectConcepto($arrDetalles[$i]['concepto'],$arrDetalles[$i]['tipoconce']);
+                        $arrDetalles[$i]['concepto'] = $this->selectConcepto($arrDetalles[$i]['concepto']);
                     }
                 }
                 $arrIngreso['precio'] = $this->selectPrecio($codigo);
@@ -199,13 +199,12 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
-        public function selectConcepto($codigo,$tipo){
-            $string = $codigo."-".$tipo."-";
-            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='4' AND codigo='$codigo' AND tipo='$tipo'";
+        public function selectConcepto($codigo){
+            $string = $codigo."-";
+            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='4' AND codigo='$codigo'";
             $string .= mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
             return $string;
         }
-
         public function insertTesoFuentes($cabecera,$detalle){
             $fuentes = $detalle['fuentes'];
             $totalFuentes = count($fuentes);
@@ -230,11 +229,13 @@
             return $request;
         }
         public function insertTesoIngresoDet($cabecera,$detalle){
+            //dep($detalle);exit;
             $clasificador ="";
             $cuenta = "";
             mysqli_query($this->linkbd,"DELETE FROM tesoingresos_det WHERE codigo ='$cabecera[codigo]'");
             if($cabecera['terceros'] == 2){
                 $clasificador = $detalle['clasificador'];
+                $cuenta = $detalle['cuenta'];
             }
             if($cabecera['tipo']=="C"){
                 $cuenta= $detalle['cuenta'];

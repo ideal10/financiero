@@ -200,7 +200,6 @@ var app = new Vue({
                 }
             }
             let idConcepto = this.selectConcepto.substring(0,2);
-            let tipoConcepto = this.selectConcepto.substring(4,3);
             arrDetalleCuentas.push({
                     "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
                     "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
@@ -208,7 +207,7 @@ var app = new Vue({
                     "cuenta_clasificadora":clasificador,
                     "porcentaje":porcentaje,
                     "id_concepto":idConcepto,
-                    "tipo_concepto":tipoConcepto
+                    "tipo_concepto":this.selectSimple
                 }
             );
             this.arrDetalleIngreso = arrDetalleCuentas;
@@ -218,8 +217,8 @@ var app = new Vue({
         },
         save:async function(){
 
-            if(this.strNombre =="" || this.intPrecio <=0){
-                Swal.fire("Error","El campo nombre y precio no pueden estar vacios","error");
+            if(this.strNombre ==""){
+                Swal.fire("Error","El nombre no puede estar vacio","error");
                 return false;
             }
             if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
@@ -230,8 +229,8 @@ var app = new Vue({
                 Swal.fire("Error","Debe elegir el concepto contable","error");
                 return false;
             }
-            let idConcepto = this.selectConcepto.substring(0,2);
-            let tipoConcepto = this.selectConcepto.substring(4,3);
+            let arrConcepto = this.selectConcepto.split("-");
+            let idConcepto = arrConcepto[0];
             let cuenta ="";
             let fuentes = [];
             let clasificador = "";
@@ -286,7 +285,7 @@ var app = new Vue({
                 },
                 "detalle":{
                     "concepto":idConcepto,
-                    "tipo_concepto":tipoConcepto,
+                    "tipo_concepto":this.selectSimple,
                     "porcentaje":this.intPorcentaje,
                     "cuenta":cuenta,
                     "clasificador":clasificador,
