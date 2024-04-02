@@ -6,102 +6,27 @@ var app = new Vue({
         return {
             isLoading:false,
             isModal:false,
-            isModalServicios:false,
-            isModalBienes:false,
-            isModalCuin:false,
-            isModalFuente:false,
-            selectTerceros:2,
-            selectSimple:"S",
-            selectConcepto:"",
-            selectDestino:"D",
-            selectTipoIngreso:"normal",
-            selectContabilizar:"S",
-            intType:0,
-            intIdConsecutivo:0,
-            intResults:0,
-            intResultsServicios:0,
-            intResultsBienes:0,
-            intResultsCuin:0,
-            intPorcentaje:100,
-            intResultsFuente:0,
-            intPrecio:0,
-            strSearch:"",
-            strNombre:"",
-            arrConceptos:[],
-            arrModalCuentas:[],
-            arrModalServicios:[],
-            arrModalBienes:[],
-            arrModalCuin:[],
-            arrModalFuente:[],
-            arrDetalleIngreso:[],
-            arrDetalleFuentes:[],
-            objCuenta:{"codigo":"","nombre":""},
-            objServicio:{"codigo":"","nombre":""},
-            objBienes:{"codigo":"","nombre":""},
-            objCuin:{"codigo":"","nombre":""},
-            objFuente:{"codigo":"","nombre":""}
+            arrRep:[],
+            selectDocModal:"Cedula de ciudadania",
+            selectRepModal:"Principal",
+            txtDocModal:"",
+            txtNombreModal:"",
+            txtCelModal:"",
+            txtCorreoModal:"",
+            txtIdRepModal:-1,
         }
     },
     mounted() {
         this.getData();
     },
     methods: {
+
         getData: async function(){
-            let formData = new FormData();
-            formData.append("action","get");
-            formData.append("search",this.strSearch);
-            this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.intIdConsecutivo = objData.consecutivo;
-            this.arrConceptos = objData.conceptos;
-            this.arrModalCuentas = objData.modal_cuentas.data;
-            this.arrModalServicios = objData.modal_servicios.data;
-            this.arrModalBienes = objData.modal_bienes.data;
-            this.arrModalCuin = objData.modal_cuin.data;
-            this.arrModalFuente = objData.modal_fuente.data;
-            this.intResults = objData.modal_cuentas.results;
-            this.intResultsServicios = objData.modal_servicios.results;
-            this.intResultsBienes = objData.modal_bienes.results;
-            this.intResultsCuin = objData.modal_cuin.results;
-            this.intResultsFuente = objData.modal_fuente.results;
-            this.isLoading = false;
+
 
         },
         search: async function(option=""){
-            let search = "";
-            if(option=="modal_cuenta")search = this.strSearch;
-            if(option=="modal_servicio")search = this.strSearch;
-            if(option=="modal_bienes")search = this.strSearch;
-            if(option=="modal_cuin")search = this.strSearch;
-            if(option=="modal_fuente")search = this.strSearch;
 
-            let formData = new FormData();
-            formData.append("action","search");
-            formData.append("search",this.strSearch);
-
-            this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-
-            if(option=="modal_cuenta"){
-                this.arrModalCuentas = objData.modal_cuentas.data;
-                this.intResults = objData.modal_cuentas.results;
-            }else if(option=="modal_servicio"){
-                this.arrModalServicios = objData.modal_servicios.data;
-                this.intResultsServicios = objData.modal_servicios.results;
-            }else if(option=="modal_bienes"){
-                this.arrModalBienes = objData.modal_bienes.data;
-                this.intResultsBienes = objData.modal_bienes.results;
-            }else if(option=="modal_cuin"){
-                this.arrModalCuin = objData.modal_cuin.data;
-                this.intResultsCuin = objData.modal_cuin.results;
-            }else if(option=="modal_fuente"){
-                this.arrModalFuente = objData.modal_fuente.data;
-                this.intResultsFuente = objData.modal_fuente.results;
-            }
-
-            this.isLoading = false;
         },
         selectItem: async function(item,type){
             if(type == "cuenta"){
@@ -129,31 +54,44 @@ var app = new Vue({
                 this.objFuente.nombre = item.nombre;
             }
         },
-        addFuente: function(){
-            if(this.objFuente.codigo == ""){
-                Swal.fire("Error","Debe elegir una fuente.","error");
-                return false;
+        addRep: function(){
+             const obj = {
+                "id": this.arrRep.length,
+                "tipo_documento":this.selectDocModal,
+                "documento":this.txtDocModal,
+                "nombre":this.txtNombreModal,
+                "representante":this.selectRepModal,
+                "telefono":this.txtCelModal,
+                "correo":this.txtCorreoModal
+            };
+            if(this.txtIdRepModal >=0){
+                obj.id = this.txtIdRepModal;
+                this.arrRep[this.txtIdRepModal] = obj;
+                this.isModal = false;
+            }else{
+                this.arrRep.push(obj);
             }
-            const fuente = this.objFuente;
-            const arrFuentes = this.arrDetalleFuentes;
-            const totalFuente = arrFuentes.length;
-            if(totalFuente > 0){
-                let flag = true;
-                arrFuentes.forEach(element => {
-                    if(element.codigo == this.objFuente.codigo){
-                        flag = false;
-                    }
-                });
-                if(!flag){
-                    Swal.fire("Error","Esta fuente ya ha sido agregada, intente con otra.","error");
-                    return false;
-                }
-            }
-            this.arrDetalleFuentes.push(fuente);
-            this.objFuente = {"codigo":"","nombre":""}
+            this.txtIdRepModal =-1;
+            this.selectDocModal = "Cedula de ciudadania";
+            this.txtDocModal = "";
+            this.txtNombreModal = "";
+            this.selectRepModal = "Principal";
+            this.txtCelModal = "";
+            this.txtCorreoModal = "";
         },
-        delFuente: function(index){
-            this.arrDetalleFuentes.splice(index,1);
+        getItem: function(index){
+            this.isModal = true;
+            let obj = this.arrRep[index];
+            this.txtIdRepModal =index;
+            this.selectDocModal = obj.tipo_documento;
+            this.txtDocModal = obj.documento;
+            this.txtNombreModal = obj.nombre;
+            this.selectRepModal = obj.representante;
+            this.txtCelModal = obj.telefono;
+            this.txtCorreoModal = obj.correo;
+        },
+        delItem:function(index){
+            this.arrRep.splice(index,1)
         },
         add: function(){
             let clasificador = "";

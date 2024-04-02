@@ -7,6 +7,11 @@
     --color-black-light:#444;
     --color-gray:#eee;
     --btn-color-primary:#26ABD7;
+    --btn-color-danger:#dc3545;
+    --btn-color-success:#198754;
+    --btn-hover-color-primary: #0b92be;
+    --btn-hover-color-danger: #b30a0a;
+    --btn-hover-color-success: #096339;
 }
 /***********************RESET**********************/
 table {
@@ -48,14 +53,13 @@ tbody, td, tfoot, th, thead, tr {
 .table{
     width: 100%;
     text-align: left;
-    padding: 1rem;
+    padding: 0.5rem;
 }
 .table thead tr,.table tbody tr{
-    padding: 0.5rem;
-    height: 2.5rem;
+    height: 0.5rem;
 }
 .table thead tr th,.table tbody tr td{
-    padding: 0.5rem;
+    padding: 0.2rem;
 }
 .table thead tr th{
     background-color: var(--color-secondary);
@@ -63,15 +67,16 @@ tbody, td, tfoot, th, thead, tr {
     border: 3px solid var(--color-white) !important;
 }
 .table tbody tr td{
-    background-color: var(--color-gray);
-    color:var(--color-black);
     border: 3px solid var(--color-white) !important;
 }
-.table tbody tr:hover td{
+.table.table-hover tbody tr:hover td{
     background-color: var(--color-secondary);
     color: var(--color-black-light);
     cursor: pointer;
 }
+
+.table tbody tr:nth-child(odd) {background: var(--color-gray)}
+.table tbody tr:nth-child(even) {background: var(--color-white)}
 
 /***********************FORMS**********************/
 .form-label{
@@ -105,7 +110,7 @@ tbody, td, tfoot, th, thead, tr {
     --bs-btn-padding-x: 0.75rem;
     --bs-btn-padding-y: 0.375rem;
     --bs-btn-font-family: ;
-    --bs-btn-font-size: 1rem;
+    --bs-btn-font-size: 0.815rem;
     --bs-btn-font-weight: 400;
     --bs-btn-line-height: 1.5;
     --bs-btn-color: var(--color-black);
@@ -136,13 +141,24 @@ tbody, td, tfoot, th, thead, tr {
     transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
 }
 .btn-primary {
-    --bs-btn-color: #fff;
+    --bs-btn-color: var(--color-white);
     --bs-btn-bg: var(--btn-color-primary);
-    --bs-btn-border-color: #0b92be;
+    --bs-btn-border-color:var(--btn-color-primary);
 }
-.btn-primary:hover{
-    --bs-btn-bg: #0b92be;
+.btn-success {
+    --bs-btn-color: var(--color-white);
+    --bs-btn-bg: var(--btn-color-success);
+    --bs-btn-border-color: var(--btn-color-success);
 }
+.btn-danger {
+    --bs-btn-color: var(--color-white);
+    --bs-btn-bg: var(--btn-color-danger);
+    --bs-btn-border-color: var(--btn-color-danger);
+}
+.btn-primary:hover{--bs-btn-bg: var(--btn-hover-color-primary);}
+.btn-danger:hover{--bs-btn-bg: var(--btn-hover-color-danger);}
+.btn-success:hover{--bs-btn-bg: var(--btn-hover-color-success);}
+
 /***********************UTILITIES**********************/
 .d-flex{
     display: flex;
@@ -157,6 +173,9 @@ tbody, td, tfoot, th, thead, tr {
 .justify-center{
     justify-content: center;
 }
+.justify-end{
+    justify-content: end;
+}
 .flex-grow-1{
     flex-grow: 1!important;
 }
@@ -166,11 +185,29 @@ tbody, td, tfoot, th, thead, tr {
 .flex-fill {
     flex: 1 1 auto!important;
 }
+.flex-wrap{
+    flex-wrap: wrap;
+}
+.flex-nowrap{
+    flex-wrap: nowrap;
+}
 .m-0{
     margin: calc(0 * var(--spacer)) !important;
 }
 .m-1{
     margin: calc(0.25 * var(--spacer)) !important;
+}
+.m-2{
+    margin: calc(0.5 * var(--spacer)) !important;
+}
+.m-3{
+    margin: var(--spacer) !important;
+}
+.m-4{
+    margin: calc(1.5 * var(--spacer)) !important;
+}
+.m-5{
+    margin: calc(3 * var(--spacer)) !important;
 }
 .p-0{
     margin: calc(0 * var(--spacer)) !important;
@@ -190,11 +227,17 @@ tbody, td, tfoot, th, thead, tr {
 .p-5{
     margin: calc(3* var(--spacer)) !important;
 }
+.bg-white{
+    background-color: var(--color-white);
+}
 .overflow-auto{
     overflow: auto;
 }
 .overflow-x-hidden{
     overflow-x: hidden;
+}
+.max-vh-15{
+    max-height: 15vh;
 }
 .max-vh-25{
     max-height: 25vh;
@@ -210,6 +253,15 @@ tbody, td, tfoot, th, thead, tr {
 }
 .text-right{
     text-align: right;
+}
+.fw-normal{
+    font-weight: normal;
+}
+.fw-bold{
+    font-weight: bold;
+}
+.fw-bolder{
+    font-weight: bolder;
 }
 
 
