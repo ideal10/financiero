@@ -36,30 +36,70 @@
 			}
 			function guardar(){
 				if(document.form2.fecha.value != '' && document.form2.modorec.value != '') {
-					Swal.fire({
-						icon: 'question',
-						title: '¿Esta Seguro de guardar?',
-						showDenyButton: true,
-						confirmButtonText: 'Guardar',
-						confirmButtonColor: '#01CC42',
-						denyButtonText: 'Cancelar',
-						denyButtonColor: '#FF121A',
-					}).then(
-						(result) => {
-							if (result.isConfirmed){
-								document.getElementById('oculto').value = "2";
-								document.form2.submit();
-							}else if (result.isDenied){
-								Swal.fire({
-									icon: 'info',
-									title: 'No se guardo',
-									confirmButtonText: 'Continuar',
-									confirmButtonColor: '#FF121A',
-									timer: 2500
-								});
-							}
+					if(document.form2.modorec.value == "banco"){
+						if(document.form2.nbanco.value != ''){
+							Swal.fire({
+								icon: 'question',
+								title: '¿Esta Seguro de guardar?',
+								showDenyButton: true,
+								confirmButtonText: 'Guardar',
+								confirmButtonColor: '#01CC42',
+								denyButtonText: 'Cancelar',
+								denyButtonColor: '#FF121A',
+							}).then(
+								(result) => {
+									if (result.isConfirmed){
+										document.getElementById('oculto').value = "2";
+										document.form2.submit();
+									}else if (result.isDenied){
+										Swal.fire({
+											icon: 'info',
+											title: 'No se guardo',
+											confirmButtonText: 'Continuar',
+											confirmButtonColor: '#FF121A',
+											timer: 2500
+										});
+									}
+								}
+							)
+						}else{
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Faltan cuenta bancaria',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
 						}
-					)
+
+					}else{
+						Swal.fire({
+							icon: 'question',
+							title: '¿Esta Seguro de guardar?',
+							showDenyButton: true,
+							confirmButtonText: 'Guardar',
+							confirmButtonColor: '#01CC42',
+							denyButtonText: 'Cancelar',
+							denyButtonColor: '#FF121A',
+						}).then(
+							(result) => {
+								if (result.isConfirmed){
+									document.getElementById('oculto').value = "2";
+									document.form2.submit();
+								}else if (result.isDenied){
+									Swal.fire({
+										icon: 'info',
+										title: 'No se guardo',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								}
+							}
+						)
+					}
+					
 				}else {
 					Swal.fire({
 						icon: 'error',
