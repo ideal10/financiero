@@ -161,20 +161,25 @@ tbody, td, tfoot, th, thead, tr {
 
 /***********************UTILITIES**********************/
 .d-flex{
-    display: flex;
-    width: 100%;
+    display: flex !important;
 }
 .align-items-center{
-    align-items: center;
+    align-items: center !important;
+}
+.align-items-end{
+    align-items:end !important
+}
+.align-items-start{
+    align-items:start!important
 }
 .justify-between{
-    justify-content: space-between;
+    justify-content: space-between!important;
 }
 .justify-center{
-    justify-content: center;
+    justify-content: center!important;
 }
 .justify-end{
-    justify-content: end;
+    justify-content: end!important;
 }
 .flex-grow-1{
     flex-grow: 1!important;
@@ -186,10 +191,10 @@ tbody, td, tfoot, th, thead, tr {
     flex: 1 1 auto!important;
 }
 .flex-wrap{
-    flex-wrap: wrap;
+    flex-wrap: wrap!important;
 }
 .flex-nowrap{
-    flex-wrap: nowrap;
+    flex-wrap: nowrap!important;
 }
 .m-0{
     margin: calc(0 * var(--spacer)) !important;
@@ -209,59 +214,146 @@ tbody, td, tfoot, th, thead, tr {
 .m-5{
     margin: calc(3 * var(--spacer)) !important;
 }
+.mb-0{
+    margin-bottom: calc(0 * var(--spacer)) !important;
+}
+.mb-1{
+    margin-bottom: calc(0.25 * var(--spacer)) !important;
+}
+.mb-2{
+    margin-bottom: calc(0.5 * var(--spacer)) !important;
+}
+.mb-3{
+    margin-bottom: var(--spacer) !important;
+}
+.mb-4{
+    margin-bottom: calc(1.5 * var(--spacer)) !important;
+}
+.mb-5{
+    margin-bottom: calc(3 * var(--spacer)) !important;
+}
+.mt-0{
+    margin-top: calc(0 * var(--spacer)) !important;
+}
+.mt-1{
+    margin-top: calc(0.25 * var(--spacer)) !important;
+}
+.mt-2{
+    margin-top: calc(0.5 * var(--spacer)) !important;
+}
+.mt-3{
+    margin-top: var(--spacer) !important;
+}
+.mt-4{
+    margin-top: calc(1.5 * var(--spacer)) !important;
+}
+.mt-5{
+    margin-top: calc(3 * var(--spacer)) !important;
+}
+.ms-0{
+    margin-left: calc(0 * var(--spacer)) !important;
+}
+.ms-1{
+    margin-left: calc(0.25 * var(--spacer)) !important;
+}
+.ms-2{
+    margin-left: calc(0.5 * var(--spacer)) !important;
+}
+.ms-3{
+    margin-left: var(--spacer) !important;
+}
+.ms-4{
+    margin-left: calc(1.5 * var(--spacer)) !important;
+}
+.ms-5{
+    margin-left: calc(3 * var(--spacer)) !important;
+}
+.me-0{
+    margin-right: calc(0 * var(--spacer)) !important;
+}
+.me-1{
+    margin-right: calc(0.25 * var(--spacer)) !important;
+}
+.me-2{
+    margin-right: calc(0.5 * var(--spacer)) !important;
+}
+.me-3{
+    margin-right: var(--spacer) !important;
+}
+.me-4{
+    margin-right: calc(1.5 * var(--spacer)) !important;
+}
+.me-5{
+    margin-right: calc(3 * var(--spacer)) !important;
+}
 .p-0{
-    margin: calc(0 * var(--spacer)) !important;
+    padding: calc(0 * var(--spacer)) !important;
 }
 .p-1{
-    margin: calc(0.25* var(--spacer)) !important;
+    padding: calc(0.25* var(--spacer)) !important;
 }
 .p-2{
-    margin: calc(0.5* var(--spacer)) !important;
+    padding: calc(0.5* var(--spacer)) !important;
 }
 .p-3{
-    margin: calc(var(--spacer)) !important;
+    padding: calc(var(--spacer)) !important;
 }
 .p-4{
-    margin: calc(1.5 * var(--spacer)) !important;
+    padding: calc(1.5 * var(--spacer)) !important;
 }
 .p-5{
-    margin: calc(3* var(--spacer)) !important;
+    padding: calc(3* var(--spacer)) !important;
 }
 .bg-white{
     background-color: var(--color-white);
 }
 .overflow-auto{
-    overflow: auto;
+    overflow: auto!important;
 }
 .overflow-x-hidden{
-    overflow-x: hidden;
+    overflow-x: hidden!important;
+}
+.w-inherit{
+    width: inherit!important;
+}
+.w-25{
+    width: 25%!important;
+}
+.w-50{
+    width: 50%!important;
+}
+.w-75{
+    width: 75%!important;
+}
+.w-100{
+    width: 100%!important;
 }
 .max-vh-15{
-    max-height: 15vh;
+    max-height: 15vh!important;
 }
 .max-vh-25{
-    max-height: 25vh;
+    max-height: 25vh!important;
 }
 .max-vh-50{
-    max-height: 50vh ;
+    max-height: 50vh !important;
 }
 .text-center{
-    text-align: center;
+    text-align: center!important;
 }
 .text-left{
-    text-align: left;
+    text-align: left!important;
 }
 .text-right{
-    text-align: right;
+    text-align: right!important;
 }
 .fw-normal{
-    font-weight: normal;
+    font-weight: normal!important;
 }
 .fw-bold{
-    font-weight: bold;
+    font-weight: bold!important;
 }
 .fw-bolder{
-    font-weight: bolder;
+    font-weight: bolder!important;
 }
 
 

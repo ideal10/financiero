@@ -63,8 +63,9 @@
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs inicio">
                         <div class="nav-item active" @click="showTab(1)">Información General</div>
-                        <div class="nav-item" @click="showTab(2)">Representante actividades</div>
-                        <div class="nav-item" @click="showTab(3)">Formularios y anexos</div>
+                        <div class="nav-item" @click="showTab(2)">Representantes y actividades</div>
+                        <div class="nav-item" @click="showTab(3)">Establecimientos</div>
+                        <div class="nav-item" @click="showTab(4)">Formularios y anexos</div>
                     </div>
                     <!--CONTENIDO TABS-->
                     <div ref="rTabsContent" class="nav-tabs-content">
@@ -181,71 +182,87 @@
                         <div class="nav-content">
                             <div class="inicio">
                                 <div>
-                                    <h2 class="titulos m-1">.: Representante legal</h2>
+                                    <h2 class="titulos m-1">.: Representantes secundarios</h2>
+                                    <div class="form-control">
+                                        <div class="d-flex me-3">
+                                            <input type="text"  class="colordobleclik w-25" @dblclick="isModal =true" v-model="objTerceroSec.documento" readonly>
+                                            <input type="text" disabled readonly v-model="objTerceroSec.nombre">
+                                            <button type="button" @click="addTercero" class="btn btn-primary">Agregar</button>
+                                        </div>
+                                    </div>
                                     <div class="overflow-auto max-vh-15 overflow-x-hidden p-2" >
                                         <table class="table fw-normal">
                                             <thead>
                                                 <tr>
                                                     <th>Número de documento</th>
                                                     <th>Nombre completo</th>
-                                                    <th>Tipo de representante</th>
                                                     <th>Opciones</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(data,index) in arrRep" :key="data.id">
+                                                <tr v-for="(data,index) in arrTerceros" :key="data.id">
                                                     <td>{{ data.documento }}</td>
                                                     <td>{{ data.nombre }}</td>
-                                                    <td>{{ data.representante }}</td>
                                                     <td>
-                                                        <button type="button"  @click="getItem(index)" class="btn btn-success m-1">Editar</button>
-                                                        <button type="button" @click="delItem(index)" class="btn btn-danger m-1">Eliminar</button>
+                                                        <button type="button" @click="delItem(index,'tercero')" class="btn btn-danger m-1">Eliminar</button>
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div class="d-flex justify-center">
-                                        <button type="button" @click="isModal=true" class="btn btn-primary m-1">Agregar representante</button>
-                                    </div>
                                 </div>
-
                             </div>
                             <div class="inicio">
                                 <div>
                                     <h2 class="titulos m-1">.: Actividad Económica</h2>
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label dbl" for="">.: Actividad:</label>
+                                            <div class="d-flex">
+                                                <input type="text"  class="colordobleclik w-25" @dblclick="isModalActividad =true" v-model="objActividad.codigo" readonly>
+                                                <input type="text" disabled readonly v-model="objActividad.nombre">
+                                            </div>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label" for="labelSelectName2">.: Tipo de actividad:</label>
+                                            <div class="d-flex">
+                                                <select id="labelSelectName2" v-model="selectActividad">
+                                                    <option disabled selected>Seleccione</option>
+                                                    <option value="Principal" >Principal</option>
+                                                    <option value="Secundaria">Secundaria</option>
+                                                </select>
+                                                <button type="button" @click="addActividad" class="btn btn-primary">Agregar</button>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="overflow-auto max-vh-15 overflow-x-hidden p-2" >
                                         <table class="table fw-normal">
                                             <thead>
                                                 <tr>
                                                     <th>Código</th>
                                                     <th>Nombre</th>
-                                                    <th>Número de matrícula</th>
+                                                    <th>Tipo</th>
                                                     <th>Opciones</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(data,index) in arrRep" :key="data.id">
-                                                    <td>{{ data.documento }}</td>
+                                                <tr v-for="(data,index) in arrCodigos" :key="data.codigo">
+                                                    <td>{{ data.codigo }}</td>
                                                     <td>{{ data.nombre }}</td>
-                                                    <td>{{ data.representante }}</td>
+                                                    <td>{{ data.tipo }}</td>
                                                     <td>
-                                                        <button type="button"  @click="getItem(index)" class="btn btn-success m-1">Editar</button>
-                                                        <button type="button" @click="delItem(index)" class="btn btn-danger m-1">Eliminar</button>
+                                                        <button type="button" @click="delItem(index,'actividad')" class="btn btn-danger m-1">Eliminar</button>
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div class="d-flex justify-center">
-                                        <button type="button" @click="isModal=true" class="btn btn-primary m-1">Agregar establecimiento</button>
-                                    </div>
+
                                 </div>
                             </div>
                         </div>
-                        <div class="nav-content">
-
-                        </div>
+                        <div class="nav-content"></div>
+                        <div class="nav-content"></div>
                     </div>
 				</article>
                 <!--MODALES-->
@@ -256,54 +273,74 @@
                                 <div class="modal-container">
                                     <table class="inicio ancho">
                                         <tr>
-                                            <td class="titulos" colspan="2" >.: Nuevo representante</td>
+                                            <td class="titulos" colspan="2" >.: Buscar tercero</td>
                                             <td class="cerrar" style="width:7%" @click="isModal = false">Cerrar</td>
                                         </tr>
                                     </table>
                                     <div class="bg-white">
-                                        <div class="d-flex justify-between">
-                                            <div class="form-control">
-                                                <label class="form-label" for="labelSelectName4">.: Tipo documento:</label>
-                                                <select id="labelSelectName4" v-model="selectDocModal">
-                                                    <option disabled selected>Seleccione</option>
-                                                    <option value="Cedula de ciudadania" >Cedula de ciudadania</option>
-                                                    <option value="Cedula extranjera">Cedula extranjera</option>
-                                                    <option value="NIT">NIT</option>
-                                                    <option value="Pasaporte">Pasaporte</option>
-                                                </select>
-                                            </div>
-                                            <div class="form-control">
-                                                <label class="form-label" for="labelInputName1">.: Nro. documento:</label>
-                                                <input type="text" id="labelInputName1" v-model="txtDocModal">
-                                            </div>
+                                        <div class="form-control m-0 p-2 w-inherit">
+                                            <input type="search" placeholder="Buscar" @keyup="search('modal_terceros')" v-model="txtSearch">
                                         </div>
-                                        <div class="d-flex justify-between">
-                                            <div class="form-control">
-                                                <label class="form-label" for="labelInputName2">.: Nombres y apellidos:</label>
-                                                <input type="text" id="labelInputName2" v-model="txtNombreModal">
-                                            </div>
-                                            <div class="form-control">
-                                                <label class="form-label" for="labelSelectName5">.: Tipo de representante:</label>
-                                                <select id="labelSelectName5" v-model="selectRepModal">
-                                                    <option disabled selected>Seleccione</option>
-                                                    <option value="Principal" >Principal</option>
-                                                    <option value="Suplente">Suplente</option>
-                                                    <option value="Apoderado">Apoderado</option>
-                                                </select>
-                                            </div>
+                                        <p class="fw-bolder m-0 p-2">Resultados de búsqueda: {{txtResultsTerceros}}</p>
+                                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2">
+                                            <table class="table table-hover fw-normal">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Documento</th>
+                                                        <th>Nombre/Razón social</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="data in arrTercerosModal" :key="data.id_tercero" @dblclick="selectItemModal(data,'tercero')">
+                                                        <td>{{ data.id_tercero }}</td>
+                                                        <td>{{ data.documento }}</td>
+                                                        <td>{{ data.nombre }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
-                                        <div class="d-flex justify-between">
-                                            <div class="form-control">
-                                                <label class="form-label" for="labelInputName3">.: Teléfono:</label>
-                                                <input type="text" id="labelInputName3" v-model="txtCelModal">
-                                            </div>
-                                            <div class="form-control">
-                                                <label class="form-label" for="labelInputName4">.: Correo:</label>
-                                                <input type="text" id="labelInputName4" v-model="txtCorreoModal">
-                                            </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+                <div v-show="isModalActividad">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-container">
+                                    <table class="inicio ancho">
+                                        <tr>
+                                            <td class="titulos" colspan="2" >.: Buscar actividad</td>
+                                            <td class="cerrar" style="width:7%" @click="isModalActividad = false">Cerrar</td>
+                                        </tr>
+                                    </table>
+                                    <div class="bg-white">
+                                        <div class="form-control m-0 p-2 w-inherit">
+                                            <input type="search" placeholder="Buscar" @keyup="search('modal_actividad')" v-model="txtSearch">
                                         </div>
-                                        <div class="d-flex justify-end">
-                                            <button type="button" @click="addRep" class="btn btn-primary m-3">Guardar</button>
+                                        <p class="fw-bolder m-0 p-2">Resultados de búsqueda: {{txtResults}}</p>
+                                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2">
+                                            <table class="table table-hover fw-normal">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Código</th>
+                                                        <th>Nombre</th>
+                                                        <th>Estado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="data in arrCodigosModal" :key="data.id" @dblclick="selectItemModal(data,'actividad')">
+                                                        <td>{{data.id}}</td>
+                                                        <td>{{data.codigo}}</td>
+                                                        <td>{{data.nombre}}</td>
+                                                        <td>{{data.porcentaje}}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
