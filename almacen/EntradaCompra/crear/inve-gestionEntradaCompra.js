@@ -66,9 +66,13 @@ var app = new Vue({
 
             this.arrVigencias[0] = date.getFullYear()-1;
             this.arrVigencias[1] = date.getFullYear();
+            this.selectVigencia = new Date().getFullYear(),
             //Datos reversar
             this.intRevConsecutivo = objData.rev_consecutivo;
             this.arrDocumentos = objData.documentos_entradas;
+
+            document.querySelector("#selectCosto").removeAttribute("disabled");
+            document.querySelector("#selectBodega").removeAttribute("disabled");
         },
         search: async function(page=1,option=""){
             let search =""

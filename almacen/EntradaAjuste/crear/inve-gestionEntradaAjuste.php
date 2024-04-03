@@ -6,7 +6,7 @@
     if($_POST){
         $obj = new Articulo();
         if($_POST['action']=="search"){
-            $currentPage = intval($_POST['page']); 
+            $currentPage = intval($_POST['page']);
             $obj->search($_POST['search'],$currentPage,$_POST['option']);
         }else if($_POST['action']=="get"){
             $obj->getData();
@@ -41,7 +41,7 @@
             }
             die();
         }
-        
+
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
@@ -52,7 +52,7 @@
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
                     $arrRegistro = $arrCabecera['registro'];
-                    if(empty($arrRegistro['idrp']) || empty($arrRegistro['centro']) 
+                    if(empty($arrRegistro['idrp']) || empty($arrRegistro['centro'])
                     || empty($arrRegistro['bodega']) || empty($arrRegistro['total'])){
                         $arrResponse = array("status"=>false,"msg"=>"Error de información acto.");
                     }else if(empty($arrCabecera['consecutivo']) || empty($arrCabecera['fecha'])
@@ -87,8 +87,8 @@
                         if($validarBloqueo >= 1){
                             $request = $this->insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
                             $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada);
-                            if($request > 0){ 
-                                for ($i=0; $i < $totalArticulos ; $i++) { 
+                            if($request > 0){
+                                for ($i=0; $i < $totalArticulos ; $i++) {
                                     $codigo = $intConsecutivo;
                                     $unspsc = $arrDetalle[$i]['codunspsc'];
                                     $codart = $arrDetalle[$i]['codigo'];
@@ -107,7 +107,7 @@
                                     $marca = $arrDetalle[$i]['marca'];
                                     $modelo = $arrDetalle[$i]['modelo'];
                                     $serie = $arrDetalle[$i]['serie'];
-                                    
+
                                     $request = $this->insertArticuloAlmacen($codigo,$unspsc,$codart,$solicitud,$cantidad_entrada,$cantidad_salida,
                                     $valorunit,$valortotal,$unidad,$tipomov,$tiporeg,$bodega,$codcuentacre,
                                     $cc,$concepto,$marca,$modelo,$serie);
@@ -117,17 +117,17 @@
                                     $strIdComprobante = $intTipoComprobante." ".$intConsecutivo;
                                     $intEstadoDetalle = 1;
                                     $intNumeroTipo = 1;
-        
-                                    for ($i=0; $i < $totalArticulos ; $i++) { 
+
+                                    for ($i=0; $i < $totalArticulos ; $i++) {
                                         $strDetalle = "Entrada por ajuste del articulo ".$arrDetalle[$i]['codigo']."-".$arrDetalle[$i]['nombre'];
                                         $this->insertCompDetalleDeb(
                                             $strIdComprobante,
                                             $arrDetalle[$i]['debito'],
                                             $strTercero,
-                                            $arrDetalle[$i]['centro'],
+                                            $arrRegistro['centro'],
                                             $strDetalle,
-                                            $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
-                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
+                                            $intMov == 1 ? $arrDetalle[$i]['valortotal'] : 0,
+                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valortotal'],
                                             $intEstadoDetalle,
                                             $strVigencia,
                                             $intTipoComprobante,
@@ -140,10 +140,10 @@
                                             $strIdComprobante,
                                             $arrDetalle[$i]['credito'],
                                             $strTercero,
-                                            $arrDetalle[$i]['centro'],
+                                            $arrRegistro['centro'],
                                             $strDetalle,
-                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valor'],
-                                            $intMov == 1 ? $arrDetalle[$i]['valor'] : 0,
+                                            $intMov == 1 ? 0 : $arrDetalle[$i]['valortotal'],
+                                            $intMov == 1 ? $arrDetalle[$i]['valortotal'] : 0,
                                             $intEstadoDetalle,
                                             $strVigencia,
                                             $intTipoComprobante,
@@ -163,7 +163,7 @@
                                         $request = mysqli_query(
                                             $this->linkbd,
                                             "UPDATE almactoajusteent SET valorsaldo = $total WHERE consecutivo = $intIdrp");
-                                        
+
                                         $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente");
                                     }
                                 }else{
@@ -202,16 +202,16 @@
             );
             if(count($request)>0){
                 $totalRows = count($request);
-                for ($i=0; $i < $totalRows; $i++) { 
+                for ($i=0; $i < $totalRows; $i++) {
                     $id = $request[$i]['consecutivo'];
                     $articulos = mysqli_fetch_all(mysqli_query(
                         $this->linkbd,
                         "SELECT codigo,descripcion,unumedida as unidad,cantidad,valor,saldo,bodega,cc,descripcion as nombre
-                        FROM almactoajusteentarticu 
+                        FROM almactoajusteentarticu
                         WHERE idacto= $id AND tipo_mov=104 AND estado='S' ")
                     ,MYSQLI_ASSOC);
                     $totalArt = count($articulos);
-                    for ($j=0; $j < $totalArt ; $j++) { 
+                    for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
                         $idCentro = $articulos[$j]['cc'];
                         $articulos[$j]['valortotal'] = $articulos[$j]['cantidad'] * $articulos[$j]['valor'];
@@ -226,7 +226,7 @@
                     $request[$i]['articulos'] = $articulos;
                 }
             }
-            
+
             return $request;
         }
         public function getConcepto($id){
@@ -238,7 +238,7 @@
         public function getDebt($id,$centro){
             $this->strCodigoCentro = $centro;
             $this->strCodigoGrupo = substr($id,0,4);
-            $sql = "SELECT t2.cuenta, MAX(t2.fechainicial) as fecha 
+            $sql = "SELECT t2.cuenta, MAX(t2.fechainicial) as fecha
             FROM conceptoscontables_det t2
             INNER JOIN almgrupoinv t1
             ON t1.concepent = t2.codigo
@@ -270,7 +270,7 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(count($request)){
                 $totalDocs = count($request);
-                for ($i=0; $i < $totalDocs ; $i++) { 
+                for ($i=0; $i < $totalDocs ; $i++) {
                     $idCodigo = $request[$i]['consec'];
                     $sqlAr = "SELECT *,unspsc as codunspsc,
                     codart as codigo,valorunit as valor,
@@ -279,7 +279,7 @@
                     FROM almginventario_det WHERE tipomov = 1 AND tiporeg='04' AND codigo = $idCodigo ORDER BY id_det DESC";
                     $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
                     $totalArt = count($articulos);
-                    for ($j=0; $j < $totalArt ; $j++) { 
+                    for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
                         $idCentro = $articulos[$j]['centro'];
                         $idArticulo = $articulos[$j]['codart'];
@@ -299,15 +299,15 @@
             return $request;
         }
         public function selectRevConsecutivo(){
-            $sql = "SELECT consec FROM almginventario WHERE tipomov='3' AND tiporeg='04' 
+            $sql = "SELECT consec FROM almginventario WHERE tipomov='3' AND tiporeg='04'
             ORDER BY consec DESC";
             $request = mysqli_query($this->linkbd,$sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
             return $request;
         }
         public function selectConsecutivo(){
-            $sql = "SELECT consec FROM almginventario 
-            WHERE tipomov='1' 
-            AND tiporeg='04' 
+            $sql = "SELECT consec FROM almginventario
+            WHERE tipomov='1'
+            AND tiporeg='04'
             ORDER BY consec DESC";
             $request = mysqli_query($this->linkbd,
                 $sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
@@ -319,7 +319,7 @@
                 mysqli_query($this->linkbd,"UPDATE almginventario SET estado = 'R' WHERE tipomov=1 AND tiporeg='04' AND consec = $intConsecEntrada");
             }
             $chrEstado = "S";
-            $sql = "INSERT INTO almginventario (fecha,tipomov,tiporeg,codmov,valortotal,usuario,nombre,consec,bodega1,bodega2,vigenciadoc,cc,estado) 
+            $sql = "INSERT INTO almginventario (fecha,tipomov,tiporeg,codmov,valortotal,usuario,nombre,consec,bodega1,bodega2,vigenciadoc,cc,estado)
                     VALUES('$strFecha','$intMov','$strTipoRegistro','$intIdrp','$intTotalUsado','$strUsuario','$strDescripcion','$intConsecutivo','$strBodega','$strBodega','$strVigencia','$strCentro','$chrEstado')";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
@@ -340,7 +340,7 @@
             if($intConsecEntrada > 0){
                 mysqli_query($this->linkbd,"UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp=53 AND numerotipo = $intConsecEntrada");
             }
-            $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado) 
+            $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
             VALUES($intConsecutivo,$intTipoComprobante,'$strFecha','$strDescripcion',$intTotalUsado,$intTotalUsado,$intTotalUsado,$intEstado)";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
