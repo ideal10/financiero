@@ -11,10 +11,11 @@ var app = new Vue({
             arrCodigosModal:[],
             arrTercerosModal:[],
             arrCodigos:[],
+            arrEstablecimientos:[],
             objActividad:{codigo:"",nombre:""},
             objTerceroSec:{documento:"",nombre:""},
             selectDocModal:"Cedula de ciudadania",
-            selectRepModal:"Principal",
+            selectTipoRepresentante:"Principal",
             selectActividad:"Principal",
             txtDocModal:"",
             txtNombreModal:"",
@@ -24,6 +25,11 @@ var app = new Vue({
             txtSearch:"",
             txtResults: 0,
             txtResultsTerceros:0,
+            txtEstNombre:"",
+            txtEstDireccion:"",
+            txtEstCorreo:"",
+            txtEstEmpleados:"",
+            txtEstTelefono:""
         }
     },
     mounted() {
@@ -77,6 +83,39 @@ var app = new Vue({
                 this.isModal = false;
             }
         },
+        addEst: function(){
+            let fechaMatricula = document.querySelector("#fechaEstReg").value;
+            let fechaApertura = document.querySelector("#fechaApertura").value;
+            if(this.txtEstNombre == "" || this.txtEstDireccion=="" || this.txtEstEmpleados=="" || this.txtEstTelefono ==""
+            || fechaMatricula=="" || fechaApertura ==""){
+                Swal.fire("Error","Los campos son obligatorios","error");
+                return false;
+            }
+            let total = this.arrEstablecimientos.length;
+            if(total > 0){
+                if(this.arrEstablecimientos.findIndex(el=>el.nombre==this.txtEstNombre) >=0){
+                    Swal.fire("Error","El establecimiento ya fue añadido, pruebe con otro nombre.","error");
+                    return false;
+                }
+            }
+            const obj = {
+                fecha_matricula:fechaMatricula,
+                fecha_apertura:fechaApertura,
+                nombre:this.txtEstNombre,
+                direccion: this.txtEstDireccion,
+                correo: this.txtEstCorreo != "" ? this.txtEstCorreo : "N/A",
+                telefono:this.txtEstTelefono,
+                empleados:this.txtEstEmpleados
+            }
+            this.arrEstablecimientos.push(obj);
+            document.querySelector("#fechaEstReg").value ="";
+            document.querySelector("#fechaApertura").value ="";
+            this.txtEstNombre = "";
+            this.txtEstDireccion = "";
+            this.txtEstCorreo = "";
+            this.txtEstTelefono = "";
+            this.txtEstEmpleados = "";
+        },
         addTercero: function(){
             if(this.objTerceroSec.documento == ""){
                 Swal.fire("Error","Debe seleccionar un tercero","error");
@@ -92,6 +131,7 @@ var app = new Vue({
             const obj = {
                 documento:this.objTerceroSec.documento,
                 nombre:this.objTerceroSec.nombre,
+                tipo:this.selectTipoRepresentante
             }
             this.arrTerceros.push(obj);
             this.objTerceroSec.nombre="";
@@ -122,20 +162,10 @@ var app = new Vue({
             this.objActividad.nombre="";
             this.objActividad.codigo="";
         },
-        getItem: function(index){
-            this.isModal = true;
-            let obj = this.arrTerceros[index];
-            this.txtIdRepModal =index;
-            this.selectDocModal = obj.tipo_documento;
-            this.txtDocModal = obj.documento;
-            this.txtNombreModal = obj.nombre;
-            this.selectRepModal = obj.representante;
-            this.txtCelModal = obj.telefono;
-            this.txtCorreoModal = obj.correo;
-        },
         delItem:function(index,type){
             if(type=="tercero")this.arrTerceros.splice(index,1);
             if(type=="actividad")this.arrCodigos.splice(index,1);
+            if(type=="establecimiento")this.arrEstablecimientos.splice(index,1);
         },
         save:async function(){
 

@@ -2,6 +2,8 @@
     --spacer: 1rem;
     --color-primary:#3399cc;
     --color-secondary:#99ddff;
+    --color-danger:#dc3545;
+    --color-success:#198754;
     --color-white:#fff;
     --color-black:#000;
     --color-black-light:#444;
@@ -97,6 +99,18 @@ tbody, td, tfoot, th, thead, tr {
     padding-right: 1rem;
     width: 100%;
 }
+.form-control input[type="file"]{
+    cursor: pointer;
+    color: var(--color-black);
+}
+.form-control input[type="file"]::-webkit-file-upload-button{
+    cursor: pointer;
+    height: 100%;
+    background-color: var(--btn-color-primary);
+    color:var(--color-white);
+    border: none;
+    border-radius: 5px;
+}
 .form-checkbox{
     display: flex;
     align-items: center;
@@ -180,6 +194,12 @@ tbody, td, tfoot, th, thead, tr {
 }
 .justify-end{
     justify-content: end!important;
+}
+.flex-row{
+    flex-direction: row;
+}
+.flex-column{
+    flex-direction: column;
 }
 .flex-grow-1{
     flex-grow: 1!important;
@@ -345,6 +365,9 @@ tbody, td, tfoot, th, thead, tr {
 }
 .text-right{
     text-align: right!important;
+}
+.text-danger{
+    color:var(--color-danger);
 }
 .fw-normal{
     font-weight: normal!important;
