@@ -168,6 +168,9 @@
                 $this->MultiCell($w[12],$alturas,'$'.number_format($row['total'],0,",","."),0,'C',true,0,'','',true,0,false,true,0,'M',true);
                 $total+=$row['total'];
                 $this->Ln();
+                if($this->GetY()>170){
+                    $this->AddPage();
+                }
                 $fill=!$fill;
             }
             $this->Cell(array_sum($w), 0, '', '');

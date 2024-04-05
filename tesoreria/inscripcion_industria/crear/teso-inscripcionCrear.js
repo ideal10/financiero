@@ -6,14 +6,30 @@ var app = new Vue({
         return {
             isLoading:false,
             isModal:false,
-            arrRep:[],
+            isModalActividad:false,
+            arrTerceros:[],
+            arrCodigosModal:[],
+            arrTercerosModal:[],
+            arrCodigos:[],
+            arrEstablecimientos:[],
+            objActividad:{codigo:"",nombre:""},
+            objTerceroSec:{documento:"",nombre:""},
             selectDocModal:"Cedula de ciudadania",
-            selectRepModal:"Principal",
+            selectTipoRepresentante:"Principal",
+            selectActividad:"Principal",
             txtDocModal:"",
             txtNombreModal:"",
             txtCelModal:"",
             txtCorreoModal:"",
             txtIdRepModal:-1,
+            txtSearch:"",
+            txtResults: 0,
+            txtResultsTerceros:0,
+            txtEstNombre:"",
+            txtEstDireccion:"",
+            txtEstCorreo:"",
+            txtEstEmpleados:"",
+            txtEstTelefono:""
         }
     },
     mounted() {
@@ -22,137 +38,134 @@ var app = new Vue({
     methods: {
 
         getData: async function(){
-
-
+            const formData = new FormData();
+            formData.append("action","get");
+            const response = await fetch(URL,{method:"POST", body:formData});
+            const objData = await response.json();
+            this.arrCodigosModal = objData.codigos;
+            this.arrTercerosModal = objData.terceros;
+            this.txtResults = objData.codigos.results;
+            this.txtResultsTerceros = objData.terceros.results;
+            console.log(objData);
         },
         search: async function(option=""){
 
-        },
-        selectItem: async function(item,type){
-            if(type == "cuenta"){
-                this.objCuenta.codigo = item.codigo;
-                this.objCuenta.nombre = item.nombre;
-                let formData = new FormData();
-                formData.append("action","clasificador");
-                formData.append("cuenta",this.objCuenta.codigo);
-                this.isLoading = true;
-                const response = await fetch(URL,{method:"POST",body:formData});
-                this.intType = await response.json();
-                //this.intType=1;
-                this.isLoading = false;
-            }else if(type =="servicio"){
-                this.objServicio.codigo = item.codigo;
-                this.objServicio.nombre = item.nombre;
-            }else if(type =="bienes"){
-                this.objBienes.codigo = item.codigo;
-                this.objBienes.nombre = item.nombre;
-            }else if(type =="cuin"){
-                this.objCuin.codigo = item.codigo;
-                this.objCuin.nombre = item.nombre;
-            }else if(type =="fuente"){
-                this.objFuente.codigo = item.codigo;
-                this.objFuente.nombre = item.nombre;
-            }
-        },
-        addRep: function(){
-             const obj = {
-                "id": this.arrRep.length,
-                "tipo_documento":this.selectDocModal,
-                "documento":this.txtDocModal,
-                "nombre":this.txtNombreModal,
-                "representante":this.selectRepModal,
-                "telefono":this.txtCelModal,
-                "correo":this.txtCorreoModal
-            };
-            if(this.txtIdRepModal >=0){
-                obj.id = this.txtIdRepModal;
-                this.arrRep[this.txtIdRepModal] = obj;
-                this.isModal = false;
-            }else{
-                this.arrRep.push(obj);
-            }
-            this.txtIdRepModal =-1;
-            this.selectDocModal = "Cedula de ciudadania";
-            this.txtDocModal = "";
-            this.txtNombreModal = "";
-            this.selectRepModal = "Principal";
-            this.txtCelModal = "";
-            this.txtCorreoModal = "";
-        },
-        getItem: function(index){
-            this.isModal = true;
-            let obj = this.arrRep[index];
-            this.txtIdRepModal =index;
-            this.selectDocModal = obj.tipo_documento;
-            this.txtDocModal = obj.documento;
-            this.txtNombreModal = obj.nombre;
-            this.selectRepModal = obj.representante;
-            this.txtCelModal = obj.telefono;
-            this.txtCorreoModal = obj.correo;
-        },
-        delItem:function(index){
-            this.arrRep.splice(index,1)
-        },
-        add: function(){
-            let clasificador = "";
-            let cuentaCodigo = this.objCuenta.codigo;
-            let cuentaNombre = this.objCuenta.nombre;
-            let concepto = this.selectConcepto;
-            let tipoNombre = "";
-            let arrDetalleCuentas = this.arrDetalleIngreso;
-            let porcentaje = parseFloat(this.intPorcentaje);
+            let search ="";
+            if(option=="modal_actividad")search = this.txtSearch;
+            if(option=="modal_terceros")search = this.txtSearch;
 
-            if(concepto == ""){
-                Swal.fire("Error","Debe elegir un concepto contable","error");
+            const formData = new FormData();
+            formData.append("action","search");
+            formData.append("search",search);
+            this.isLoading=true;
+
+            const response = await fetch(URL,{method:"POST", body:formData});
+            const objData = await response.json();
+
+            if(option =="modal_actividad"){
+                this.arrCodigos = objData.codigos;
+                this.txtResults = objData.codigos.results;
+            }else if(option =="modal_terceros"){
+                this.arrTercerosModal = objData.terceros;
+                this.txtResultsTerceros = objData.terceros.results;
+            }
+            this.isLoading=false;
+        },
+        selectItemModal: async function(item,type){
+
+            if(type == "actividad"){
+                this.objActividad.codigo = item.codigo;
+                this.objActividad.nombre = item.nombre;
+                this.isModalActividad = false;
+            }else if(type =="tercero"){
+                this.objTerceroSec.documento = item.documento;
+                this.objTerceroSec.nombre = item.nombre;
+                this.isModal = false;
+            }
+        },
+        addEst: function(){
+            let fechaMatricula = document.querySelector("#fechaEstReg").value;
+            let fechaApertura = document.querySelector("#fechaApertura").value;
+            if(this.txtEstNombre == "" || this.txtEstDireccion=="" || this.txtEstEmpleados=="" || this.txtEstTelefono ==""
+            || fechaMatricula=="" || fechaApertura ==""){
+                Swal.fire("Error","Los campos son obligatorios","error");
                 return false;
             }
-            if(this.selectTerceros == 2){
-                if(this.intType == 1){
-                    clasificador = this.objCuin.codigo;
-                    tipoNombre = "CUIN";
-                }else if(this.intType == 2){
-                    clasificador = this.objBienes.codigo;
-                    tipoNombre = "Bienes transportables";
-                }else if(this.intType == 3){
-                    clasificador = this.objServicio.codigo;
-                    tipoNombre = "Servicio";
-                }
-                if(this.intType !=null && clasificador ==""){
-                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                    return false;
-                }
-
-                if(this.selectTerceros == 2){
-                    if(cuentaCodigo == ""){
-                        Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
-                        return false;
-                    }
-                }
-            }
-            let totalPorcentaje = porcentaje;
-            if(arrDetalleCuentas.length > 0){
-                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=el.porcentaje});
-                if(totalPorcentaje > 100){
-                    Swal.fire("Error","La suma de porcentajes no debe ser mayor a 100","error");
+            let total = this.arrEstablecimientos.length;
+            if(total > 0){
+                if(this.arrEstablecimientos.findIndex(el=>el.nombre==this.txtEstNombre) >=0){
+                    Swal.fire("Error","El establecimiento ya fue añadido, pruebe con otro nombre.","error");
                     return false;
                 }
             }
-            let idConcepto = this.selectConcepto.substring(0,2);
-            let tipoConcepto = this.selectConcepto.substring(4,3);
-            arrDetalleCuentas.push({
-                    "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
-                    "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
-                    "concepto":this.selectConcepto,
-                    "cuenta_clasificadora":clasificador,
-                    "porcentaje":porcentaje,
-                    "id_concepto":idConcepto,
-                    "tipo_concepto":tipoConcepto
-                }
-            );
-            this.arrDetalleIngreso = arrDetalleCuentas;
+            const obj = {
+                fecha_matricula:fechaMatricula,
+                fecha_apertura:fechaApertura,
+                nombre:this.txtEstNombre,
+                direccion: this.txtEstDireccion,
+                correo: this.txtEstCorreo != "" ? this.txtEstCorreo : "N/A",
+                telefono:this.txtEstTelefono,
+                empleados:this.txtEstEmpleados
+            }
+            this.arrEstablecimientos.push(obj);
+            document.querySelector("#fechaEstReg").value ="";
+            document.querySelector("#fechaApertura").value ="";
+            this.txtEstNombre = "";
+            this.txtEstDireccion = "";
+            this.txtEstCorreo = "";
+            this.txtEstTelefono = "";
+            this.txtEstEmpleados = "";
         },
-        del: function(index){
-            this.arrDetalleIngreso.splice(index,1);
+        addTercero: function(){
+            if(this.objTerceroSec.documento == ""){
+                Swal.fire("Error","Debe seleccionar un tercero","error");
+                return false;
+            }
+            let total = this.arrTerceros.length;
+            if(total > 0){
+                if(this.arrTerceros.findIndex(el=>el.documento==this.objTerceroSec.documento) >=0){
+                    Swal.fire("Error","El tercero ya fue añadido, intente con otro.","error");
+                    return false;
+                }
+            }
+            const obj = {
+                documento:this.objTerceroSec.documento,
+                nombre:this.objTerceroSec.nombre,
+                tipo:this.selectTipoRepresentante
+            }
+            this.arrTerceros.push(obj);
+            this.objTerceroSec.nombre="";
+            this.objTerceroSec.documento="";
+        },
+        addActividad: function(){
+            if(this.objActividad.codigo == ""){
+                Swal.fire("Error","Debe seleccionar una actividad","error");
+                return false;
+            }
+            let total = this.arrCodigos.length;
+            if(total > 0){
+                if(this.arrCodigos.findIndex(el=>el.codigo==this.objActividad.codigo) >=0){
+                    Swal.fire("Error","La actividad ya fue añadida, intente con otra.","error");
+                    return false;
+                }
+                if(this.arrCodigos.findIndex(el=>el.tipo==this.selectActividad)>=0 && this.selectActividad =="Principal"){
+                    Swal.fire("Error","La actividad principal ya fue agregada.","error");
+                    return false;
+                }
+            }
+            const obj = {
+                codigo:this.objActividad.codigo,
+                nombre:this.objActividad.nombre,
+                tipo:this.selectActividad
+            }
+            this.arrCodigos.push(obj);
+            this.objActividad.nombre="";
+            this.objActividad.codigo="";
+        },
+        delItem:function(index,type){
+            if(type=="tercero")this.arrTerceros.splice(index,1);
+            if(type=="actividad")this.arrCodigos.splice(index,1);
+            if(type=="establecimiento")this.arrEstablecimientos.splice(index,1);
         },
         save:async function(){
 

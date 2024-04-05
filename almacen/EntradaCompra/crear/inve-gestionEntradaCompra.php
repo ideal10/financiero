@@ -144,7 +144,7 @@
                         if(isset($arrRegistro['entrada_consec'])){
                             $intConsecEntrada = $arrRegistro['entrada_consec'];
                         }
-                        $validarBloqueo = $this->validBloqueo($strFecha,$strTercero);
+                        $validarBloqueo = $this->validBloqueo($strFecha,$strUsuario);
                         if($validarBloqueo >= 1){
                             $request = $this->insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
                             $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada);
