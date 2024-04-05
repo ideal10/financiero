@@ -709,7 +709,8 @@
 					<div class="content">
 						<?php
 							if($_POST['tpcalculo']=='1'){
-								$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo='".$_POST['tipo_impuesto']."' OR codigo='04' AND vigencia='$vigusu'";
+								$codimpuesto = $_POST['tipo_impuesto'];
+								$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04' AND vigencia = '(SELECT MAX(vigencia) FORM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04')'";
 								$res = mysqli_query($linkbd,$sqlr);
 								while($row = mysqli_fetch_row($res)){
 									if($row[2] == '05'){
