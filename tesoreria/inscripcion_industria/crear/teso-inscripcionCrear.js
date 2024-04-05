@@ -14,9 +14,20 @@ var app = new Vue({
             arrEstablecimientos:[],
             objActividad:{codigo:"",nombre:""},
             objTerceroSec:{documento:"",nombre:""},
+            objTerceroPrin:{
+                documento:"",
+                nombre:"",
+                tipo:1,
+                regimen:1,
+                direccion:"",
+                telefono:"",
+                celular:"",
+                correo:"",
+            },
             selectDocModal:"Cedula de ciudadania",
             selectTipoRepresentante:"Principal",
             selectActividad:"Principal",
+            selectRepMode:1,
             txtDocModal:"",
             txtNombreModal:"",
             txtCelModal:"",
@@ -29,7 +40,15 @@ var app = new Vue({
             txtEstDireccion:"",
             txtEstCorreo:"",
             txtEstEmpleados:"",
-            txtEstTelefono:""
+            txtEstLocales:"",
+            txtEstTelefono:"",
+            txtEstActivos:"",
+            txtConsecutivo:"",
+            checkGran:false,
+            checkAlumbrado:false,
+            checkRetenedor:false,
+            checkAuto:false,
+            checkTemporal:false
         }
     },
     mounted() {
@@ -46,6 +65,7 @@ var app = new Vue({
             this.arrTercerosModal = objData.terceros;
             this.txtResults = objData.codigos.results;
             this.txtResultsTerceros = objData.terceros.results;
+            this.txtConsecutivo = objData.consecutivo;
             console.log(objData);
         },
         search: async function(option=""){
@@ -72,23 +92,25 @@ var app = new Vue({
             this.isLoading=false;
         },
         selectItemModal: async function(item,type){
-
             if(type == "actividad"){
                 this.objActividad.codigo = item.codigo;
                 this.objActividad.nombre = item.nombre;
                 this.isModalActividad = false;
             }else if(type =="tercero"){
-                this.objTerceroSec.documento = item.documento;
-                this.objTerceroSec.nombre = item.nombre;
+                if(this.selectRepMode==2){
+                    this.objTerceroSec = item;
+                }else{
+                    this.objTerceroPrin = item;
+                }
                 this.isModal = false;
             }
         },
         addEst: function(){
             let fechaMatricula = document.querySelector("#fechaEstReg").value;
             let fechaApertura = document.querySelector("#fechaApertura").value;
-            if(this.txtEstNombre == "" || this.txtEstDireccion=="" || this.txtEstEmpleados=="" || this.txtEstTelefono ==""
+            if(this.txtEstNombre == "" || this.txtEstDireccion=="" || this.txtEstTelefono ==""
             || fechaMatricula=="" || fechaApertura ==""){
-                Swal.fire("Error","Los campos son obligatorios","error");
+                Swal.fire("Error","Los campos con (*) son obligatorios","error");
                 return false;
             }
             let total = this.arrEstablecimientos.length;
@@ -105,7 +127,9 @@ var app = new Vue({
                 direccion: this.txtEstDireccion,
                 correo: this.txtEstCorreo != "" ? this.txtEstCorreo : "N/A",
                 telefono:this.txtEstTelefono,
-                empleados:this.txtEstEmpleados
+                empleados:this.txtEstEmpleados,
+                locales:this.txtEstLocales,
+                activos:this.txtEstActivos
             }
             this.arrEstablecimientos.push(obj);
             document.querySelector("#fechaEstReg").value ="";
@@ -168,105 +192,23 @@ var app = new Vue({
             if(type=="establecimiento")this.arrEstablecimientos.splice(index,1);
         },
         save:async function(){
+            let fechaRegistro = document.querySelector("#fechaReg").value;
+            let fechaMatricula = document.querySelector("#fechaMatricula").value;
+            let fechaInicio = document.querySelector("#fechaInicio").value;
+            let data = {
+                cabecera:{
+                    representante:objTerceroPrin.documento,
 
-            if(this.strNombre =="" || this.intPrecio <=0){
-                Swal.fire("Error","El campo nombre y precio no pueden estar vacios","error");
-                return false;
-            }
-            if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
-                Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
-                return false;
-            }
-            if(this.selectConcepto ==""){
-                Swal.fire("Error","Debe elegir el concepto contable","error");
-                return false;
-            }
-            let idConcepto = this.selectConcepto.substring(0,2);
-            let tipoConcepto = this.selectConcepto.substring(4,3);
-            let cuenta ="";
-            let fuentes = [];
-            let clasificador = "";
-            let cuentas = [];
-            if(this.selectTerceros == 2){
-                if(this.objCuenta.nombre == ""){
-                    Swal.fire("Error","Debe elegir la cuenta presupuestal","error");
-                    return false;
-                }
-
-                let tipoNombre = "";
-                if(this.intType == 1){
-                    clasificador = this.objCuin.codigo;
-                    tipoNombre = "CUIN";
-                }else if(this.intType == 2){
-                    clasificador = this.objBienes.codigo;
-                    tipoNombre = "Bienes transportables";
-                }else if(this.intType == 3){
-                    clasificador = this.objServicio.codigo;
-                    tipoNombre = "Servicio";
-                }
-                if(this.intType !=null && clasificador ==""){
-                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                    return false;
-                }
-                fuentes = this.arrDetalleFuentes;
-                cuenta = this.objCuenta.codigo;
-                if(fuentes.length <= 0){
-                    Swal.fire("Error","Debe agregar al menos una fuente.","error");
-                    return false;
-                }
-            }
-            if(this.selectSimple == "C"){
-                let totalCuentas = this.arrDetalleIngreso.length
-                if(totalCuentas <=0 ){
-                    Swal.fire("Error","Debe agregar al menos una cuenta","error");
-                    return false;
-                }
-                cuentas = this.arrDetalleIngreso;
-            }
-            let objHead = {
-                "cabecera":{
-                    "codigo":this.intIdConsecutivo,
-                    "nombre":this.strNombre,
-                    "precio":this.intPrecio,
-                    "destino":this.selectTerceros == 1 ? this.selectDestino : "",
-                    "tipo":this.selectSimple,
-                    "contabilizar":this.selectContabilizar,
-                    "tipo_ingreso":this.selectTipoIngreso,
-                    "modulo":4,
-                    "terceros":this.selectTerceros,
                 },
-                "detalle":{
-                    "concepto":idConcepto,
-                    "tipo_concepto":tipoConcepto,
-                    "porcentaje":this.intPorcentaje,
-                    "cuenta":cuenta,
-                    "clasificador":clasificador,
-                    "fuentes":fuentes,
-                    "cuentas":cuentas
-                }
-            };
+                representantes:arrTerceros,
+                actividades:arrCodigos,
+                establecimientos:arrEstablecimientos
+            }
             let formData = new FormData();
             formData.append("action","save");
             formData.append("data",JSON.stringify(objHead));
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            if(objData.status){
-                this.intPrecio = 0;
-                this.intPorcentaje = 100;
-                this.strNombre = "";
-                this.arrDetalleFuentes = [];
-                this.arrDetalleIngreso = [];
-                this.objCuenta={"codigo":"","nombre":""};
-                this.objServicio={"codigo":"","nombre":""};
-                this.objBienes={"codigo":"","nombre":""};
-                this.objCuin={"codigo":"","nombre":""};
-                this.objFuente={"codigo":"","nombre":""};
-                this.intType = "";
-                this.getData();
-                Swal.fire("Guardado",objData.msg,"success");
-            }else{
-                Swal.fire("Error",objData.msg,"error");
-            }
             console.log(objData);
         },
         formatNumero: function(valor){

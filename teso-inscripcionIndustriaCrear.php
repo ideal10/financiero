@@ -76,7 +76,7 @@
                                     <div class="d-flex justify-between">
                                         <div class="form-control">
                                             <label class="form-label">.: Consecutivo:</label>
-                                            <input type="text"  style="text-align:center;" disabled readonly>
+                                            <input type="text"  style="text-align:center;" v-model="txtConsecutivo" disabled readonly>
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
@@ -95,13 +95,13 @@
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Representante <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
-                                                <input type="text"  class="colordobleclik w-25" disabled readonly>
-                                                <input type="text" disabled readonly>
+                                                <input type="text"  @dblclick="isModal =true;selectRepMode=1;" v-model="objTerceroPrin.documento" class="colordobleclik w-25" readonly>
+                                                <input type="text" v-model="objTerceroPrin.nombre" disabled readonly>
                                             </div>
                                         </div>
                                         <div class="form-control w-25">
                                             <label class="form-label" for="">.: Tipo de persona <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select disabled readonly>
+                                            <select disabled readonly v-model="objTerceroPrin.tipo">
                                                 <option disabled selected>Seleccione</option>
                                                 <option value="1">Natural</option>
                                                 <option value="2">Jurídica</option>
@@ -109,7 +109,7 @@
                                         </div>
                                         <div class="form-control w-25">
                                             <label class="form-label" for="">.: Régimen <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select disabled readonly>
+                                            <select disabled readonly v-model="objTerceroPrin.regimen">
                                                 <option disabled selected>Seleccione</option>
                                                 <option value="1">Responsable de IVA</option>
                                                 <option value="2">No responsable de IVA</option>
@@ -119,23 +119,23 @@
                                     <div class="d-flex justify-between">
                                         <div class="form-checkbox ">
                                             <label  for="labelCheckName1">¿Gran Contribuyente?</label>
-                                            <input type="checkbox" id="labelCheckName1">
+                                            <input type="checkbox" id="labelCheckName1" v-model="checkGran">
                                         </div>
                                         <div class="form-checkbox">
                                             <label  for="labelCheckName2">¿Declara Alumbrado?</label>
-                                            <input type="checkbox" id="labelCheckName2">
+                                            <input type="checkbox" id="labelCheckName2" v-model="checkAlumbrado">
                                         </div>
                                         <div class="form-checkbox">
                                             <label  for="labelCheckName3">¿Agente Retenedor?</label>
-                                            <input type="checkbox" id="labelCheckName3">
+                                            <input type="checkbox" id="labelCheckName3" v-model="checkRetenedor">
                                         </div>
                                         <div class="form-checkbox">
                                             <label  for="labelCheckName4">¿Agente Auto-Retenedor?</label>
-                                            <input type="checkbox" id="labelCheckName4">
+                                            <input type="checkbox" id="labelCheckName4" v-model="checkAuto">
                                         </div>
                                         <div class="form-checkbox">
                                             <label  for="labelCheckName5">¿Contribuyente Temporal?</label>
-                                            <input type="checkbox" id="labelCheckName5">
+                                            <input type="checkbox" id="labelCheckName5" v-model="checkTemporal">
                                         </div>
                                     </div>
                                 </div>
@@ -146,10 +146,13 @@
                                             <label class="form-label" for="labelSelectName2">.: Tipo documento:</label>
                                             <select id="labelSelectName2">
                                                 <option disabled selected>Seleccione</option>
-                                                <option value="1" >Cedula de ciudadania</option>
-                                                <option value="2">Cedula extranjera</option>
-                                                <option value="3">NIT</option>
-                                                <option value="4">Pasaporte</option>
+                                                <option value="12" >Tarjeta de Identidad</option>
+                                                <option value="21" >Tarjeta de Extranjeria</option>
+                                                <option value="11" >Registro Civil de Nacimiento</option>
+                                                <option value="13" >Cedula de Ciudadania</option>
+                                                <option value="22">Cedula Extranjera</option>
+                                                <option value="31">NIT</option>
+                                                <option value="41">Pasaporte</option>
                                             </select>
                                         </div>
                                         <div class="form-control w-25">
@@ -167,19 +170,19 @@
                                     <div class="d-flex">
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Dirección <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" disabled readonly>
+                                            <input type="text" disabled readonly v-model="objTerceroPrin.direccion">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Teléfono <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" disabled readonly>
+                                            <input type="text" disabled readonly v-model="objTerceroPrin.telefono">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Celular <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" disabled readonly>
+                                            <input type="text" disabled readonly v-model="objTerceroPrin.celular">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Correo electrónico <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="email" disabled readonly>
+                                            <input type="email" disabled readonly v-model="objTerceroPrin.correo">
                                         </div>
                                     </div>
                                 </div>
@@ -193,7 +196,7 @@
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Representante:</label>
                                             <div class="d-flex">
-                                                <input type="text"  class="colordobleclik w-25" @dblclick="isModal =true" v-model="objTerceroSec.documento" readonly>
+                                                <input type="text"  class="colordobleclik w-25" @dblclick="isModal =true;selectRepMode=2;" v-model="objTerceroSec.documento" readonly>
                                                 <input type="text" disabled readonly v-model="objTerceroSec.nombre">
                                             </div>
                                         </div>
@@ -202,7 +205,6 @@
                                             <div class="d-flex">
                                                 <select v-model="selectTipoRepresentante" class="w-25">
                                                     <option disabled selected>Seleccione</option>
-                                                    <option value="Principal" >Principal</option>
                                                     <option value="Suplente">Suplente</option>
                                                     <option value="Poseedor">Poseedor</option>
                                                 </select>
@@ -289,34 +291,42 @@
                                     <h2 class="titulos m-0">.: Información general</h2>
                                     <div class="d-flex justify-between">
                                         <div class="form-control w-inherit">
-                                            <label class="form-label" for="">.: Fecha de matrícula:</label>
+                                            <label class="form-label" for="">.: Fecha de matrícula <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" id="fechaEstReg" name="fechaEstReg" onKeyUp="return tabular(event,this)" id="fechaEstReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaEstReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                         </div>
                                         <div class="form-control w-inherit">
-                                            <label class="form-label" for="">.: Fecha apertura:</label>
+                                            <label class="form-label" for="">.: Fecha apertura <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" id="fechaApertura" name="fechaApertura" onKeyUp="return tabular(event,this)" id="fechaApertura" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaApertura');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                         </div>
-                                        <div class="form-control flex-fill">
-                                            <label class="form-label">.: Razón social:</label>
+                                        <div class="form-control w-50">
+                                            <label class="form-label">.: Razón social <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" v-model="txtEstNombre">
+                                        </div>
+                                        <div class="form-control w-50">
+                                            <label class="form-label">.: Dirección <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" v-model="txtEstDireccion">
                                         </div>
                                     </div>
                                     <div class="d-flex justify-between">
-                                        <div class="form-control">
-                                            <label class="form-label">.: Dirección:</label>
-                                            <input type="text" v-model="txtEstDireccion">
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label">.: Teléfono:</label>
+                                        <div class="form-control w-50">
+                                            <label class="form-label">.: Teléfono <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="number" v-model="txtEstTelefono">
                                         </div>
-                                        <div class="form-control">
-                                            <label class="form-label">.: Correo electrónico (opcional):</label>
+                                        <div class="form-control w-50">
+                                            <label class="form-label">.: Correo electrónico:</label>
                                             <input type="email" v-model="txtEstCorreo">
                                         </div>
-                                        <div class="form-control">
+                                        <div class="form-control w-25">
                                             <label class="form-label">.: Nro empleados:</label>
                                             <input type="number" v-model="txtEstEmpleados">
+                                        </div>
+                                        <div class="form-control w-25">
+                                            <label class="form-label">.: Nro locales:</label>
+                                            <input type="number" v-model="txtEstLocales">
+                                        </div>
+                                        <div class="form-control w-25">
+                                            <label class="form-label">.: Valor activos:</label>
+                                            <input type="number" v-model="txtEstActivos">
                                         </div>
                                     </div>
                                     <div class="d-flex justify-center">
@@ -333,6 +343,8 @@
                                                     <th>Telefono</th>
                                                     <th>Correo</th>
                                                     <th>Empleados</th>
+                                                    <th>Locales</th>
+                                                    <th>Activos</th>
                                                     <th>Opciones</th>
                                                 </tr>
                                             </thead>
@@ -345,6 +357,8 @@
                                                     <td>{{ data.telefono }}</td>
                                                     <td>{{ data.correo }}</td>
                                                     <td>{{ data.empleados }}</td>
+                                                    <td>{{ data.locales }}</td>
+                                                    <td>{{ data.activos }}</td>
                                                     <td>
                                                         <button type="button" @click="delItem(index,'establecimiento')" class="btn btn-danger m-1">Eliminar</button>
                                                     </td>
@@ -363,16 +377,16 @@
                                         <div class="form-control w-25">
                                             <label class="form-label">.: Descargue el formulario con los datos anteriormente diligenciados:</label>
                                             <button type="button" class="btn btn-primary" >Descargar</button>
-                                            <p class="text-center text-danger">Para finalizar el proceso de Inscripción adjuntar en (.pdf) los siguientes anexos.</p>
+                                            <!--<p class="text-center text-danger">Para finalizar el proceso de Inscripción adjuntar en (.pdf) los siguientes anexos.</p>-->
                                         </div>
                                     </div>
                                     <div class="d-flex justify-start">
                                         <div class="form-control w-50">
-                                            <label class="form-label">.: Formulario de inscripción firmado <span class="text-danger fw-bolder">*</span>:</label>
+                                            <label class="form-label">.: Formulario de inscripción firmado:</label>
                                             <input type="file" accept="application/pdf">
                                         </div>
                                         <div class="form-control w-50">
-                                            <label class="form-label">.: Documento de identidad del propietario/representante legal <span class="text-danger fw-bolder">*</span>:</label>
+                                            <label class="form-label">.: Documento de identidad del propietario/representante legal:</label>
                                             <input type="file" accept="application/pdf">
                                         </div>
                                     </div>
