@@ -83,6 +83,10 @@
                                             <input type="text" id="fechaReg" name="fechaReg" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                         </div>
                                         <div class="form-control">
+                                            <label class="form-label" for="">.: Matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" v-model="txtMatricula">
+                                        </div>
+                                        <div class="form-control">
                                             <label class="form-label" for="">.: Fecha matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" id="fechaMatricula" name="fechaMatricula" onKeyUp="return tabular(event,this)" id="fechaMatricula" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaMatricula');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                         </div>
@@ -144,7 +148,7 @@
                                     <div class="d-flex">
                                         <div class="form-control w-25">
                                             <label class="form-label" for="labelSelectName2">.: Tipo documento:</label>
-                                            <select id="labelSelectName2">
+                                            <select id="labelSelectName2" v-model="objRevisor.tipo">
                                                 <option disabled selected>Seleccione</option>
                                                 <option value="12" >Tarjeta de Identidad</option>
                                                 <option value="21" >Tarjeta de Extranjeria</option>
@@ -157,11 +161,11 @@
                                         </div>
                                         <div class="form-control w-25">
                                             <label class="form-label" for="">.: Nro. documento:</label>
-                                            <input type="text">
+                                            <input type="text" v-model="objRevisor.documento">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Nombres y apellidos:</label>
-                                            <input type="text">
+                                            <input type="text" v-model="objRevisor.nombre">
                                         </div>
                                     </div>
                                 </div>
@@ -383,21 +387,21 @@
                                     <div class="d-flex justify-start">
                                         <div class="form-control w-50">
                                             <label class="form-label">.: Formulario de inscripción firmado:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" v-model="pdfInscripcion">
                                         </div>
                                         <div class="form-control w-50">
                                             <label class="form-label">.: Documento de identidad del propietario/representante legal:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" v-model="pdfDocumento">
                                         </div>
                                     </div>
                                     <div class="d-flex justify-start">
                                         <div class="form-control w-50">
                                             <label class="form-label">.: RUT:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" v-model="pdfRut">
                                         </div>
                                         <div class="form-control w-50">
                                             <label class="form-label">.: Cámara de comercio:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" v-model="pdfComercio">
                                         </div>
                                     </div>
                                 </div>

@@ -52,33 +52,12 @@
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
-                //dep($arrData);exit;
+                dep($_FILES);
+                dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    $arrCabecera = $arrData['cabecera'];
-                    $arrDetalle = $arrData['detalle'];
-                    $request = $this->insertTesoIngreso($arrCabecera);
-                    if(is_numeric($request) && $request > 0){
-                        $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
-                        $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
-                        if(is_numeric($request) && $request > 0){
-                            if($arrCabecera['terceros'] == 2){
-                                $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
-                                if(is_numeric($request) && $request > 0){
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
-                                }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Error en fuentes");
-                                }
-                            }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
-                            }
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
-                        }
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en ingreso cabecera");
-                    }
+
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

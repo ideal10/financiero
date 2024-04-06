@@ -24,8 +24,9 @@ var app = new Vue({
                 celular:"",
                 correo:"",
             },
+            objRevisor:{tipo:"",documento:"",nombre:""},
             selectDocModal:"Cedula de ciudadania",
-            selectTipoRepresentante:"Principal",
+            selectTipoRepresentante:"Suplente",
             selectActividad:"Principal",
             selectRepMode:1,
             txtDocModal:"",
@@ -44,11 +45,16 @@ var app = new Vue({
             txtEstTelefono:"",
             txtEstActivos:"",
             txtConsecutivo:"",
+            txtMatricula:"",
             checkGran:false,
             checkAlumbrado:false,
             checkRetenedor:false,
             checkAuto:false,
-            checkTemporal:false
+            checkTemporal:false,
+            pdfInscripcion:"",
+            pdfDocumento:"",
+            pdfRut:"",
+            pdfComercio:""
         }
     },
     mounted() {
@@ -90,6 +96,56 @@ var app = new Vue({
                 this.txtResultsTerceros = objData.terceros.results;
             }
             this.isLoading=false;
+        },
+        save:async function(){
+            let fechaRegistro = document.querySelector("#fechaReg").value;
+            let fechaMatricula = document.querySelector("#fechaMatricula").value;
+            let fechaInicio = document.querySelector("#fechaInicio").value;
+            let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
+            if(fechaRegistro="" || fechaMatricula=="" || fechaInicio==""){
+                Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
+                return false;
+            }
+            if(this.txtMatricula ==""){
+                Swal.fire("Error","La matrícula no puede estar vacía","error");
+                return false;
+            }
+            if(this.objTerceroPrin.documento ==""){
+                Swal.fire("Error","Debe asignar al representante","error");
+                return false;
+            }
+            if(actPrincipal.length == 0){
+                Swal.fire("Error","Debe asignar la actividad económica principal","error");
+                return false;
+            }
+            let data = {
+                cabecera:{
+                    fecha_registro: fechaRegistro,
+                    fecha_matricula: fechaMatricula,
+                    fecha_inicio: fechaInicio,
+                    matricula:this.txtMatricula,
+                    representante:this.objTerceroPrin.documento,
+                    gran:this.checkGran,
+                    alumbrado:this.checkAlumbrado,
+                    auto:this.checkAuto,
+                    retendor:this.checkRetenedor,
+                    temporal:this.checkTemporal,
+                    revisor:this.objRevisor
+                },
+                representantes:this.arrTerceros,
+                actividades:this.arrCodigos,
+                establecimientos:this.arrEstablecimientos
+            }
+            let formData = new FormData();
+            formData.append("action","save");
+            formData.append("data",JSON.stringify(data));
+            formData.append("pdf_comercio",this.pdfComercio);
+            formData.append("pdf_inscripcion",this.pdfInscripcion);
+            formData.append("pdf_documento",this.pdfDocumento);
+            formData.append("pdf_rut",this.pdfRut);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            console.log(objData);
         },
         selectItemModal: async function(item,type){
             if(type == "actividad"){
@@ -190,26 +246,6 @@ var app = new Vue({
             if(type=="tercero")this.arrTerceros.splice(index,1);
             if(type=="actividad")this.arrCodigos.splice(index,1);
             if(type=="establecimiento")this.arrEstablecimientos.splice(index,1);
-        },
-        save:async function(){
-            let fechaRegistro = document.querySelector("#fechaReg").value;
-            let fechaMatricula = document.querySelector("#fechaMatricula").value;
-            let fechaInicio = document.querySelector("#fechaInicio").value;
-            let data = {
-                cabecera:{
-                    representante:objTerceroPrin.documento,
-
-                },
-                representantes:arrTerceros,
-                actividades:arrCodigos,
-                establecimientos:arrEstablecimientos
-            }
-            let formData = new FormData();
-            formData.append("action","save");
-            formData.append("data",JSON.stringify(objHead));
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            console.log(objData);
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
