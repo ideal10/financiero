@@ -41,6 +41,7 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
+                $request['consecutivo'] = $this->selectConsecutivo();
                 $request['codigos'] = $this->selectCodigos();
                 $request['terceros'] = $this->selectTerceros();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -83,6 +84,11 @@
             }
             die();
         }
+        public function selectConsecutivo(){
+            $sql = "SELECT MAX(id) as id FROM tesorepresentantelegal";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id']+1;
+            return $request;
+        }
         public function selectTerceros($search=""){
             $s="";
             if($search !=""){
@@ -90,7 +96,8 @@
                 OR apellido1 LIKE '$search%' OR apellido2 LIKE '$search%' OR razonsocial LIKE '$search%'
                 OR cedulanit LIKE '$search%'";
             }
-            $sql="SELECT id_tercero,cedulanit as documento,direccion,telefono,celular,email, CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            $sql="SELECT id_tercero,cedulanit as documento,direccion,telefono,celular,email as correo,persona as tipo, regimen,
+            CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros $s ORDER BY id_tercero";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
