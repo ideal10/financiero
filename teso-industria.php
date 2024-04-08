@@ -707,10 +707,10 @@
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
 					<label for="tab-4">Liquidaci&oacute;n Privada</label>
 					<div class="content">
-						<?php
+						<?php 
 							if($_POST['tpcalculo']=='1'){
 								$codimpuesto = $_POST['tipo_impuesto'];
-								$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04' AND vigencia = '(SELECT MAX(vigencia) FORM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04')'";
+								$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04')";
 								$res = mysqli_query($linkbd,$sqlr);
 								while($row = mysqli_fetch_row($res)){
 									if($row[2] == '05'){
