@@ -12,9 +12,17 @@ var app = new Vue({
             arrTercerosModal:[],
             arrCodigos:[],
             arrEstablecimientos:[],
-            objActividad:{codigo:"",nombre:""},
-            objTerceroSec:{documento:"",nombre:""},
+            objActividad:{codigo:"",nombre:"",fecha:""},
+            objTerceroSec:{
+                tipo_documento:"",
+                documento:"",
+                nombre:"",
+                tipo:"",
+                telefono:"",
+                celular:"",
+            },
             objTerceroPrin:{
+                tipo_documento:"",
                 documento:"",
                 nombre:"",
                 tipo:1,
@@ -147,6 +155,12 @@ var app = new Vue({
             const objData = await response.json();
             console.log(objData);
         },
+        uploadFile:function(element,type){
+            if(type=="pdfInscripcion")this.pdfInscripcion = element.event.target.files[0];
+            if(type=="pdfDocumento")this.pdfDocumento = element.event.target.files[0];
+            if(type=="pdfRut")this.pdfRut = element.event.target.files[0];
+            if(type=="pdfComercio")this.pdfComercio = element.event.target.files[0];
+        },
         selectItemModal: async function(item,type){
             if(type == "actividad"){
                 this.objActividad.codigo = item.codigo;
@@ -162,10 +176,8 @@ var app = new Vue({
             }
         },
         addEst: function(){
-            let fechaMatricula = document.querySelector("#fechaEstReg").value;
             let fechaApertura = document.querySelector("#fechaApertura").value;
-            if(this.txtEstNombre == "" || this.txtEstDireccion=="" || this.txtEstTelefono ==""
-            || fechaMatricula=="" || fechaApertura ==""){
+            if(this.txtEstNombre == "" || this.txtEstDireccion=="" || this.txtEstTelefono =="" || fechaApertura ==""){
                 Swal.fire("Error","Los campos con (*) son obligatorios","error");
                 return false;
             }
@@ -177,7 +189,6 @@ var app = new Vue({
                 }
             }
             const obj = {
-                fecha_matricula:fechaMatricula,
                 fecha_apertura:fechaApertura,
                 nombre:this.txtEstNombre,
                 direccion: this.txtEstDireccion,
@@ -209,8 +220,10 @@ var app = new Vue({
                 }
             }
             const obj = {
+                tipo_documento:this.objTerceroSec.tipo_documento,
                 documento:this.objTerceroSec.documento,
                 nombre:this.objTerceroSec.nombre,
+                telefono:this.objTerceroSec.celular != "" ? this.objTerceroSec.celular : this.objTerceroSec.telefono,
                 tipo:this.selectTipoRepresentante
             }
             this.arrTerceros.push(obj);
@@ -218,8 +231,13 @@ var app = new Vue({
             this.objTerceroSec.documento="";
         },
         addActividad: function(){
+            let fecha = document.querySelector("#fechaInicioAct").value;
             if(this.objActividad.codigo == ""){
                 Swal.fire("Error","Debe seleccionar una actividad","error");
+                return false;
+            }
+            if(fecha ==""){
+                Swal.fire("Error","Debe asignar la fecha de inicio de la actividad","error");
                 return false;
             }
             let total = this.arrCodigos.length;
@@ -236,11 +254,13 @@ var app = new Vue({
             const obj = {
                 codigo:this.objActividad.codigo,
                 nombre:this.objActividad.nombre,
+                fecha:fecha,
                 tipo:this.selectActividad
             }
             this.arrCodigos.push(obj);
             this.objActividad.nombre="";
             this.objActividad.codigo="";
+            document.querySelector("#fechaInicioAct").value="";
         },
         delItem:function(index,type){
             if(type=="tercero")this.arrTerceros.splice(index,1);
@@ -249,6 +269,48 @@ var app = new Vue({
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+        printPDF:function(){
+            let fechaRegistro = document.querySelector("#fechaReg").value;
+            let fechaMatricula = document.querySelector("#fechaMatricula").value;
+            let fechaInicio = document.querySelector("#fechaInicio").value;
+            let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
+            if(fechaRegistro="" || fechaMatricula=="" || fechaInicio==""){
+                Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
+                return false;
+            }
+            if(this.txtMatricula ==""){
+                Swal.fire("Error","La matrícula no puede estar vacía","error");
+                return false;
+            }
+            if(this.objTerceroPrin.documento ==""){
+                Swal.fire("Error","Debe asignar al representante","error");
+                return false;
+            }
+            if(actPrincipal.length == 0){
+                Swal.fire("Error","Debe asignar la actividad económica principal","error");
+                return false;
+            }
+            let data = {
+                cabecera:{
+                    consecutivo:this.txtConsecutivo,
+                    fecha_registro: fechaRegistro,
+                    fecha_matricula: fechaMatricula,
+                    fecha_inicio: fechaInicio,
+                    matricula:this.txtMatricula,
+                    contribuyente:this.objTerceroPrin,
+                    gran:this.checkGran,
+                    alumbrado:this.checkAlumbrado,
+                    auto:this.checkAuto,
+                    retendor:this.checkRetenedor,
+                    temporal:this.checkTemporal,
+                    revisor:this.objRevisor
+                },
+                representantes:this.arrTerceros,
+                actividades:this.arrCodigos,
+                establecimientos:this.arrEstablecimientos
+            }
+            window.open("teso-inscripcionIndustriaFormulario.php?data="+JSON.stringify(data));
         },
         validInteger:function(valor){
             valor = new String(valor);

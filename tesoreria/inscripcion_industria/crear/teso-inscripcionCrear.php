@@ -75,7 +75,7 @@
                 OR apellido1 LIKE '$search%' OR apellido2 LIKE '$search%' OR razonsocial LIKE '$search%'
                 OR cedulanit LIKE '$search%'";
             }
-            $sql="SELECT id_tercero,cedulanit as documento,direccion,telefono,celular,email as correo,persona as tipo, regimen,
+            $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
             CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros $s ORDER BY id_tercero";
