@@ -110,7 +110,7 @@ var app = new Vue({
             let fechaMatricula = document.querySelector("#fechaMatricula").value;
             let fechaInicio = document.querySelector("#fechaInicio").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
-            if(fechaRegistro="" || fechaMatricula=="" || fechaInicio==""){
+            if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
                 Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
                 return false;
             }
@@ -128,16 +128,17 @@ var app = new Vue({
             }
             let data = {
                 cabecera:{
+                    consecutivo:this.txtConsecutivo,
                     fecha_registro: fechaRegistro,
                     fecha_matricula: fechaMatricula,
                     fecha_inicio: fechaInicio,
                     matricula:this.txtMatricula,
                     representante:this.objTerceroPrin.documento,
-                    gran:this.checkGran,
-                    alumbrado:this.checkAlumbrado,
-                    auto:this.checkAuto,
-                    retendor:this.checkRetenedor,
-                    temporal:this.checkTemporal,
+                    gran:this.checkGran ? 1 : 0,
+                    alumbrado:this.checkAlumbrado ? 1 : 0,
+                    auto:this.checkAuto ? 1 : 0,
+                    retendor:this.checkRetenedor ? 1 : 0,
+                    temporal:this.checkTemporal ? 1 : 0,
                     revisor:this.objRevisor
                 },
                 representantes:this.arrTerceros,
@@ -153,7 +154,14 @@ var app = new Vue({
             formData.append("pdf_rut",this.pdfRut);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
+            if(objData.status){
+                Swal.fire("Guardado",objData.msg,"success");
+                setTimeout(function(){
+                    window.location.reload();
+                },3000);
+            }else{
+                Swal.fire("Error",objData.msg,"error");
+            }
         },
         uploadFile:function(element,type){
             if(type=="pdfInscripcion")this.pdfInscripcion = element.event.target.files[0];
@@ -194,12 +202,11 @@ var app = new Vue({
                 direccion: this.txtEstDireccion,
                 correo: this.txtEstCorreo != "" ? this.txtEstCorreo : "N/A",
                 telefono:this.txtEstTelefono,
-                empleados:this.txtEstEmpleados,
+                empleados:this.txtEstEmpleados =="" ? 0 :this.txtEstEmpleados ,
                 locales:this.txtEstLocales,
-                activos:this.txtEstActivos
+                activos:this.txtEstActivos =="" ? 0 :this.txtEstActivos
             }
             this.arrEstablecimientos.push(obj);
-            document.querySelector("#fechaEstReg").value ="";
             document.querySelector("#fechaApertura").value ="";
             this.txtEstNombre = "";
             this.txtEstDireccion = "";
@@ -227,8 +234,8 @@ var app = new Vue({
                 tipo:this.selectTipoRepresentante
             }
             this.arrTerceros.push(obj);
-            this.objTerceroSec.nombre="";
-            this.objTerceroSec.documento="";
+            //this.objTerceroSec.nombre="";
+            //this.objTerceroSec.documento="";
         },
         addActividad: function(){
             let fecha = document.querySelector("#fechaInicioAct").value;
@@ -275,7 +282,7 @@ var app = new Vue({
             let fechaMatricula = document.querySelector("#fechaMatricula").value;
             let fechaInicio = document.querySelector("#fechaInicio").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
-            if(fechaRegistro="" || fechaMatricula=="" || fechaInicio==""){
+            if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
                 Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
                 return false;
             }

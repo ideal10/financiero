@@ -50,11 +50,11 @@
 						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png"  @click="window.location.href='teso-ingresosOtrosTributosCrear'" class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png"  @click="window.location.reload()" class="mgbt" title="Nuevo">
 								<img @click="save()" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.href='teso-ingresosOtrosTributosBuscar.php'"   class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" @click="window.location.href='teso-inscripcionIndustriaBuscar.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="teso-ingresosOtrosTributosBuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                                <a href="teso-inscripcionIndustriaBuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
 					</table>
@@ -150,13 +150,13 @@
                                             <label class="form-label" for="labelSelectName2">.: Tipo documento:</label>
                                             <select id="labelSelectName2" v-model="objRevisor.tipo">
                                                 <option disabled selected>Seleccione</option>
-                                                <option value="12" >Tarjeta de Identidad</option>
-                                                <option value="21" >Tarjeta de Extranjeria</option>
-                                                <option value="11" >Registro Civil de Nacimiento</option>
                                                 <option value="13" >Cedula de Ciudadania</option>
                                                 <option value="22">Cedula Extranjera</option>
                                                 <option value="31">NIT</option>
                                                 <option value="41">Pasaporte</option>
+                                                <option value="12" >Tarjeta de Identidad</option>
+                                                <option value="21" >Tarjeta de Extranjeria</option>
+                                                <option value="11" >Registro Civil de Nacimiento</option>
                                             </select>
                                         </div>
                                         <div class="form-control w-25">
@@ -327,10 +327,6 @@
                                             <input type="number" v-model="txtEstEmpleados">
                                         </div>
                                         <div class="form-control w-25">
-                                            <label class="form-label">.: Nro locales:</label>
-                                            <input type="number" v-model="txtEstLocales">
-                                        </div>
-                                        <div class="form-control w-25">
                                             <label class="form-label">.: Valor activos:</label>
                                             <input type="number" v-model="txtEstActivos">
                                         </div>
@@ -342,29 +338,25 @@
                                         <table class="table fw-normal">
                                             <thead>
                                                 <tr>
-                                                    <th>Fecha matrícula</th>
                                                     <th>Fecha apertura</th>
                                                     <th>Razón social</th>
                                                     <th>dirección</th>
                                                     <th>Telefono</th>
                                                     <th>Correo</th>
                                                     <th>Empleados</th>
-                                                    <th>Locales</th>
                                                     <th>Activos</th>
                                                     <th>Opciones</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(data,index) in arrEstablecimientos" :key="data.id">
-                                                    <td>{{ data.fecha_matricula }}</td>
                                                     <td>{{ data.fecha_apertura }}</td>
                                                     <td>{{ data.nombre }}</td>
                                                     <td>{{ data.direccion }}</td>
                                                     <td>{{ data.telefono }}</td>
                                                     <td>{{ data.correo }}</td>
                                                     <td>{{ data.empleados }}</td>
-                                                    <td>{{ data.locales }}</td>
-                                                    <td>{{ data.activos }}</td>
+                                                    <td>{{ formatNumero(data.activos) }}</td>
                                                     <td>
                                                         <button type="button" @click="delItem(index,'establecimiento')" class="btn btn-danger m-1">Eliminar</button>
                                                     </td>

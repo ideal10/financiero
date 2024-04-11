@@ -324,7 +324,7 @@
                 $pdf->MultiCell(20,$alturas,$rep['correo'],"LR",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,$alturas,$rep['telefono'],"LR",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->cell(20,$alturas,$rep['empleados'],'LR',0,'L',1);
-                $pdf->cell(20,$alturas,$rep['activos'],'LR',0,'L',1);
+                $pdf->cell(20,$alturas,"$".number_format($rep['activos'],0),'LR',0,'L',1);
                 $pdf->cell(20,$alturas,$rep['fecha_apertura'],'LR',0,'L',1);
                 $pdf->ln();
             }
@@ -336,15 +336,15 @@
         $pdf->SetFont('helvetica','B',9);
         $pdf->cell(190,4,'Al firmar declaro que toda la información proporcionada en este formulario es verdadera y completa.','LRTB',0,'L',1);
         $pdf->ln(10);
-        $pdf->cell(95,4,'Firma de representante Legal o propietario','LRTB',0,'L',1);
+        $pdf->cell(190,4,'Firma de representante Legal o propietario','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->SetFont('helvetica','',7);
         $pdf->SetFillColor(255,255,255);
-        $pdf->cell(95,20,'','LRTB',0,'L',1);
+        $pdf->cell(190,20,'','LRTB',0,'L',1);
         $pdf->ln();
-        $pdf->cell(95,4,'Nombre: '.CONTRIBUYENTE['nombre'],'LRT',0,'L',1);
+        $pdf->cell(190,4,'Nombre: '.CONTRIBUYENTE['nombre'],'LRT',0,'L',1);
         $pdf->ln();
-        $pdf->cell(95,4,'No. Documento: '.CONTRIBUYENTE['documento'],'LRB',0,'L',1);
-        $pdf->Output('formulario_inscripcion.pdf', 'I');
+        $pdf->cell(190,4,'No. Documento: '.CONTRIBUYENTE['documento'],'LRB',0,'L',1);
+        $pdf->Output('formulario_inscripcion_'.CABECERA['consecutivo'].'.pdf', 'I');
     }
 ?>
