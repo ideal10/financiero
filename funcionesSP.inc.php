@@ -6,7 +6,7 @@
         //Funcion que busca el numero clasificador
         $clasificador = '';
         $linkbd = conectar_v7();
-    
+
         if($tipoCuenta == 1)
         {
             $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta' ";
@@ -39,7 +39,7 @@
             case 1:
                 $sqlCuin = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$codigo' ";
                 $resCuin = mysqli_query($linkbd, $sqlCuin);
-                $rowCuin = mysqli_fetch_row($resCuin);	
+                $rowCuin = mysqli_fetch_row($resCuin);
 
                 $nombreCuenta = $rowCuin[0];
             break;
@@ -82,7 +82,7 @@
         {
             $nombreTercero = $rowTercero['razonsocial'];
         }
-        
+
         $datosTerceros = [$nombreTercero,$rowTercero['id_tercero']];
 
         return $datosTerceros;
@@ -91,7 +91,7 @@
     function buscaNombreTerceroConId($id)
     {
         $linkbd = conectar_v7();
-        $linkbd -> set_charset("utf8"); 
+        $linkbd -> set_charset("utf8");
         $nombre = '';
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $id ";
@@ -133,7 +133,7 @@
     function encuentraNombreTerceroConIdCliente($id)
     {
         $linkbd = conectar_v7();
-        $linkbd -> set_charset("utf8"); 
+        $linkbd -> set_charset("utf8");
         $nombreCompleto = '';
 
         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
@@ -159,7 +159,7 @@
         {
             $nombreCompleto = "USUARIO NO ENCONTRADO";
         }
-            
+
         return $nombreCompleto;
     }
 
@@ -234,7 +234,7 @@
     function encuentraDireccionConIdCliente($id)
     {
         $linkbd = conectar_v7();
-        $linkbd -> set_charset("utf8"); 
+        $linkbd -> set_charset("utf8");
         $direccion = '';
 
         $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$id'";
@@ -396,7 +396,7 @@
         {
             $resultado = $row[0];
         }
-        else 
+        else
         {
             $resultado = "ESTRATO NO ENCONTRADO";
         }
@@ -423,7 +423,7 @@
     }
 
     function buscaConsumo($id_cliente, $corte, $servicio) {
-        
+
         $linkbd = conectar_v7();
         $consumo = '';
 
@@ -449,17 +449,17 @@
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
 
-        
+
         if($row[0] == '' || $row[1] == '') {
 
             $valor = 0;
         }
-        
+
         if ($row[0] > 0 || $row[1] == 0) {
-            
+
             $valor = $row[0];
         }
-        
+
         if ($row[0] == 0 || $row[1] > 0){
             $valor = $row[1];
         }
@@ -475,17 +475,17 @@
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
 
-        
+
         if($row[0] == '' || $row[1] == '') {
 
             $valor = 0;
         }
-        
+
         if ($row[0] > 0 || $row[1] == 0) {
-            
+
             $valor = $row[0];
         }
-        
+
         if ($row[0] == 0 || $row[1] > 0){
             $valor = $row[1];
         }
@@ -515,21 +515,21 @@
         }
 
 
-        if ($row[0] == 0 && $row1[0] == 0) 
+        if ($row[0] == 0 && $row1[0] == 0)
         {
             $valor = 0;
         }
-        
+
         if ($row[0] > 0 && $row1[0] == 0)
         {
             $valor = $row[0] * -1;
         }
 
-        if ($row[0] == 0 && $row1[0] > 0) 
+        if ($row[0] == 0 && $row1[0] > 0)
         {
             $valor = $row1[0];
         }
-        
+
         return $valor;
     }
 
@@ -577,7 +577,7 @@
         $intereses = $row[0] - $row[1];
 
         return $intereses;
-    } 
+    }
 
     function consultaValorTotalSRVFACTURAS($numeroFactura)
     {
@@ -602,7 +602,7 @@
     function consultaValorServicio($numeroFactura, $idServicio) {
 
         $valorFactura = 0;
-        
+
         $linkbd = conectar_v7();
         $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101' AND id_tipo_cobro <> 10";
         $res = mysqli_query($linkbd,$sql);
@@ -614,7 +614,7 @@
         else {
             $valorFactura = 0;
         }
-        
+
 
         return $valorFactura;
     }
@@ -622,7 +622,7 @@
     function consultaValorServicioSinDeuda($numeroFactura, $idServicio) {
 
         $valorFactura = 0;
-        
+
         $linkbd = conectar_v7();
         $sql = "SELECT COALESCE(SUM(credito),0), COALESCE(SUM(debito),0) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101' AND id_tipo_cobro IN (1,2,3,4,5,9)";
         $res = mysqli_query($linkbd,$sql);
@@ -634,7 +634,7 @@
         else {
             $valorFactura = 0;
         }
-        
+
 
         return $valorFactura;
     }
@@ -642,7 +642,7 @@
     function consultaValorInteres($numeroFactura, $idServicio) {
 
         $valorInteres = 0;
-        
+
         $linkbd = conectar_v7();
         $sql = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101' AND id_tipo_cobro = 10";
         $res = mysqli_query($linkbd,$sql);
@@ -661,7 +661,7 @@
     function buscaNombreBarrio($idBarrio)
     {
         $linkbd = conectar_v7();
-        $linkbd -> set_charset("utf8"); 
+        $linkbd -> set_charset("utf8");
         $nombreBarrio = 'Barrio no encontrado';
 
         $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $idBarrio";
@@ -679,7 +679,7 @@
     {
         $linkbd = conectar_v7();
         $estado = 'No';
-        
+
         $sqlAsignacionServicio = "SELECT $campo FROM srvasignacion_servicio WHERE id_clientes = $cliente AND id_servicio = $servicio";
         $rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd,$sqlAsignacionServicio));
 
@@ -699,7 +699,7 @@
         $sql = "SELECT id_cliente FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura";
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
-        
+
         if($row[0] != '')
         {
             $idCliente = $row[0];
@@ -716,7 +716,7 @@
         $sql = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = $cliente AND id_servicio = $servicio";
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
-        
+
         if($row[0] != '')
         {
             $medidor = $row[0];
@@ -796,5 +796,10 @@
         }
 
         return $codigoFactura;
+    }
+    function uploadFile(array $data, string $name){
+        $url_temp = $data['tmp_name'];
+        $destino = __DIR__.'/informacion/proyectos/temp/'.$name;
+        move_uploaded_file($url_temp, $destino);
     }
 ?>

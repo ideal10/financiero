@@ -68,7 +68,7 @@
 				window.location = 'teso-modificabancos.php';
 			}
 		</script>
-		<?php
+		<?php 
 			$scrtop = $_GET['scrtop'];
 			if($scrtop == "") $scrtop = 0;
 			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
@@ -83,11 +83,11 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-				<?php
-					if($_SESSION["prcrear"]==1){
+				<?php 
+					if($_SESSION["prcrear"]==1){ 
 						$botonnuevo = "<img src='imagenes/add2.png' title='Nuevo' class='mgbt1'>";
 					}else{
 						$botonnuevo = "<img src='imagenes/add2.png' class='mgbt1'>";
@@ -101,10 +101,10 @@
 					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt">
 				</td>
-			</tr>
+			</tr>	
 		</table>
 		<form name="form2" method="post" action="teso-buscaegresobanco.php">
-			<?php
+			<?php 
 				if ($_POST['oculto'] == ""){
 					$_POST['iddeshff'] = 0;
 					$_POST['tabgroup1' ]= 1;
@@ -135,17 +135,17 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:5cm;" >N&deg; Egreso o Concepto:</td>
+					<td class="tamano01" style="width:5cm;" >N&deg; Egreso, N&deg; Orden o Concepto:</td>
 					<td style="width:35%;" ><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;" ></td>
-					<td class="tamano01" style="width:2cm;">Tercero: </td>
+					<td class="tamano01" style="width:2cm;">Nombre: </td>
 					<td >
-						<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>"  style="width:100%;">
+						<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>"  style="width:100%;"> 
 					</td>
 					<td style="padding-bottom:0px"><em class="botonflechaverde" onClick="limbusquedas();">Buscar</em></td>
-				</tr>
-			</table>
+				</tr>                       
+			</table> 
 			<input type="hidden" name="oculto" id="oculto" value="1">
-			<input type="hidden" name="var1" value=<?php echo $_POST['var1'];?>>
+			<input type="hidden" name="var1" value=<?php echo $_POST['var1'];?>>  
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
@@ -158,7 +158,7 @@
 							$oculto = $_POST['oculto'];
 							$_POST['vigencia'] = $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 							if($_POST['oculto'] == 2){
-								/* $sqlr="SELECT * FROM tesoegresos WHERE id_egreso = ".$_POST['var1']." AND tipo_mov = '201' ";
+								$sqlr="SELECT * FROM tesoegresos WHERE id_egreso = ".$_POST['var1']." AND tipo_mov = '201' ";
 								$resp = mysqli_query($linkbd,$sqlr);
 								$row=mysqli_fetch_row($resp);
 								$op=$row[2];
@@ -176,25 +176,25 @@
 								$sqlr = "DELETE FROM pptorecibopagoppto WHERE idrecibo = $row[0] AND vigencia = '".$_SESSION['vigencia']."'";
 								mysqli_query($linkbd,$sqlr);
 								$sqlr = "UPDATE tesoordenpago SET estado = 'S' WHERE id_orden = $op AND tipo_mov = '201'";
-								mysqli_query($linkbd,$sqlr);
+								mysqli_query($linkbd,$sqlr);	 
 								$sqlr = "UPDATE tesoegresos SET estado = 'N' WHERE id_egreso = ".$_POST['var1']." and tipo_mov = '201'";
-								mysqli_query($linkbd,$sqlr); */
-							}
+								mysqli_query($linkbd,$sqlr);	 
+							}   					
 							$crit1 = "";
 							$crit2= "";
 							if ($_POST['numero'] != ""){
-								$crit1=" AND concat_ws(' ', id_egreso, concepto) LIKE '%".$_POST['numero']."%'";
+								$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%".$_POST['numero']."%'";
 							}
 							if ($_POST['nombre']!=""){
 								$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre]%' AND terceros.cedulanit = tesoegresos.tercero)";
 							}
-							$sqlr = "SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 AND tipo_mov = '201' AND estado='S'";
+							$sqlr = "SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 AND vigencia = $vigusu AND tipo_mov = '201' AND estado='S'";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$_POST['numtop'] = mysqli_num_rows($resp);
 							$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 							$cond2 = "";
-							if ($_POST['numres'] != "-1"){
-								$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
+							if ($_POST['numres'] != "-1"){ 
+								$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 							}
 							$sqlr="SELECT * FROM tesoegresos WHERE id_egreso >-1 $crit1 $crit2 AND tipo_mov = '201' AND estado = 'S' ORDER BY id_egreso DESC $cond2";
 							$resp = mysqli_query($linkbd,$sqlr);
@@ -252,7 +252,7 @@
 							if($_SESSION["preditar"]==1){
 								echo"<td class='titulos2' width='4%'><center>Ver</td>";
 							}
-							echo"</tr>";
+							echo"</tr>";	
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';
 							$filas=1;
@@ -266,7 +266,7 @@
 									}
 								}else{
 									$estilo = "";
-								}
+								}	
 								$idcta = "'".$row[0]."'";
 								$numfil = "'".$filas."'";
 								$filtro1 = "'".$_POST['numero']."'";
@@ -344,7 +344,7 @@
 							$oculto = $_POST['oculto'];
 							$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 							$_POST['vigencia'] = $vigusu;
-							/* if($_POST['oculto']==2){
+							if($_POST['oculto']==2){
 								$sqlr="select * from tesoegresos where id_egreso=$_POST[var1] and tipo_mov='201' ";
 								$resp = mysqli_query($linkbd,$sqlr);
 								$row = mysqli_fetch_row($resp);
@@ -363,10 +363,10 @@
 								$sqlr="DELETE FROM pptorecibopagoppto WHERE idrecibo = $row[0] AND vigencia = '".$_SESSION['vigencia']."'";
 								mysqli_query($linkbd,$sqlr);
 								$sqlr="UPDATE tesoordenpago SET estado='S' WHERE id_orden=$op AND tipo_mov='201' ";
-								mysqli_query($linkbd,$sqlr);
+								mysqli_query($linkbd,$sqlr);	 
 								$sqlr="UPDATE tesoegresos SET estado='N' where id_egreso=$_POST[var1] and tipo_mov='201' ";
-								mysqli_query($linkbd,$sqlr);
-							} */
+								mysqli_query($linkbd,$sqlr);	 
+							}   					
 							$crit1="";
 							$crit2="";
 							if ($_POST['numero']!=""){
@@ -375,13 +375,13 @@
 							if ($_POST['nombre']!=""){
 								$crit2 = "AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%".$_POST['nombre']."%' AND terceros.cedulanit = tesoegresos.tercero)";
 							}
-							$sqlr="SELECT * FROM tesoegresos,tesoegresos_banco WHERE tesoegresos.id_egreso>-1 AND tesoegresos_banco.id_egreso = tesoegresos.id_egreso $crit1 $crit2 AND tesoegresos.tipo_mov = '201'";
+							$sqlr="SELECT * FROM tesoegresos,tesoegresos_banco WHERE tesoegresos.id_egreso>-1 AND tesoegresos_banco.id_egreso = tesoegresos.id_egreso $crit1 $crit2 AND tesoegresos.vigencia = $vigusu AND tesoegresos.tipo_mov = '201'";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$_POST['numtop'] = mysqli_num_rows($resp);
 							$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 							$cond2="";
-							if ($_POST['numres']!="-1"){
-								$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
+							if ($_POST['numres']!="-1"){ 
+								$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 							}
 							$sqlr="SELECT tesoegresos.id_egreso,tesoegresos.id_orden,tesoegresos.fecha,tesoegresos_banco.fecha_mod,tesoegresos_banco.banco_ant,tesoegresos_banco.banco_nu,tesoegresos.tercero FROM tesoegresos,tesoegresos_banco WHERE tesoegresos.id_egreso>-1 AND tesoegresos_banco.id_egreso=tesoegresos.id_egreso $crit1 $crit2 and tesoegresos.tipo_mov='201' ORDER BY tesoegresos.id_egreso DESC $cond2";
 							$resp = mysqli_query($linkbd,$sqlr);
@@ -438,7 +438,7 @@
 							if($_SESSION["preditar"]==1){
 								echo"<td class='titulos2' width='4%'><center>Ver</td>";
 							}
-							echo"</tr>";
+							echo"</tr>";	
 							$iter='zebra1';
 							$iter2='zebra2';
 							$filas=1;
@@ -449,7 +449,7 @@
 									else{$estilo="";}
 								}else{
 									$estilo="";
-								}
+								}	
 								$idcta="'".$row[0]."'";
 								$numfil="'".$filas."'";
 								$filtro1="'".$_POST['numero']."'";

@@ -22,14 +22,10 @@
 
     class Plantilla{
         private $linkbd;
-        private $strCodigoArticulo;
-        private $strCodigoGrupo;
-        private $strCodigoCentro;
-        private $strVigencia;
+        private $arrData;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
-            $this->strVigencia = vigencia_usuarios($_SESSION['cedulausu']);
         }
         public function search(string $search){
             if(!empty($_SESSION)){
@@ -53,36 +49,102 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
                 //dep($arrData);exit;
-                if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
+                if(empty($arrData['cabecera'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    $arrCabecera = $arrData['cabecera'];
-                    $arrDetalle = $arrData['detalle'];
-                    $request = $this->insertTesoIngreso($arrCabecera);
+                    $rutas = array("comercio"=>"","inscripcion"=>"","documento"=>"","rut"=>"");
+                    if($_FILES){
+                        if(isset($_FILES['pdf_comercio']))$rutas['comercio']='comercio_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        if(isset($_FILES['pdf_inscripcion']))$rutas['inscripcion']='inscripcion_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        if(isset($_FILES['pdf_documento']))$rutas['documento']='documento_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        if(isset($_FILES['pdf_rut']))$rutas['rut']='rut_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                    }
+                    $arrData['rutas'] = $rutas;
+                    $request = $this->insertData($arrData);
                     if(is_numeric($request) && $request > 0){
-                        $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
-                        $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
-                        if(is_numeric($request) && $request > 0){
-                            if($arrCabecera['terceros'] == 2){
-                                $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
-                                if(is_numeric($request) && $request > 0){
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
-                                }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Error en fuentes");
-                                }
-                            }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
-                            }
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
-                        }
+                        if($rutas['comercio'] !="")uploadFile($_FILES['pdf_comercio'],$rutas['comercio']);
+                        if($rutas['inscripcion'] !="")uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
+                        if($rutas['documento'] !="")uploadFile($_FILES['pdf_documento'],$rutas['documento']);
+                        if($rutas['rut'] !="")uploadFile($_FILES['pdf_rut'],$rutas['rut']);
+                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en ingreso cabecera");
+                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+        public function insertData(array $data){
+            $this->arrData = $data;
+            $cabecera = $this->arrData['cabecera'];
+            $arrFechaRegistro = explode("/",$cabecera['fecha_registro']);
+            $arrFechaMatricula = explode("/",$cabecera['fecha_registro']);
+            $arrFechaInicio = explode("/",$cabecera['fecha_registro']);
+            $cabecera['fecha_registro'] = date_format(date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0]),"Y-m-d");
+            $cabecera['fecha_matricula'] = date_format(date_create($arrFechaMatricula[2]."-".$arrFechaMatricula[1]."-".$arrFechaMatricula[0]),"Y-m-d");
+            $cabecera['fecha_inicio'] = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
+            $revisor = $cabecera['revisor'];
+            $representantes = $this->arrData['representantes'];
+            $actividades = $this->arrData['actividades'];
+            $establecimientos = $this->arrData['establecimientos'];
+            $rutas = $this->arrData['rutas'];
+            $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
+            fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
+            estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado) VALUES(
+                $cabecera[representante],
+                '$cabecera[fecha_registro]',
+                'S',
+                $cabecera[temporal],
+                '$cabecera[matricula]',
+                '$cabecera[fecha_matricula]',
+                '$cabecera[fecha_inicio]',
+                $revisor[tipo],
+                '$revisor[documento]',
+                '$revisor[nombre]',
+                $cabecera[retendor],
+                $cabecera[auto],
+                $cabecera[gran],
+                $cabecera[alumbrado]
+            )";
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            $this->insertActividad($cabecera['consecutivo'],$actividades);
+            $this->insertRuta($cabecera['consecutivo'],$rutas);
+            if(!empty($representantes))$this->insertRepresentante($cabecera['consecutivo'],$representantes);
+            if(!empty($establecimientos))$this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos);
+            return $request;
+        }
+        public function insertRuta($id,$data){
+            if($data['inscripcion'] != "" || $data['documento'] != ""  || $data['rut'] != "" || $data['comercio'] != "" ){
+                $sql = "INSERT INTO tesorepresentantearchivos(representante_id,ruta_inscripcion,ruta_documento,ruta_rut,ruta_comercio)
+                VALUES($id,'$data[inscripcion]','$data[documento]','$data[rut]','$data[comercio]')";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function insertRepresentante($id,$data){
+            foreach ($data as $d) {
+                $sql = "INSERT INTO tesorepresentantesecundario(representante_id,cedulanit,tipo,estado)
+                VALUES($id,'$d[documento]','$d[tipo]','S')";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function insertActividad($id,$data){
+            foreach ($data as $d) {
+                $arrDate = explode("/",$d['fecha']);
+                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $sql = "INSERT INTO tesoestablecimientociiu(idrepresentantelegal,ciiu,tipo,fecha,estado)
+                VALUES($id,'$d[codigo]','$d[tipo]','$fecha','S')";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function insertEstablecimiento($id,$data){
+            foreach ($data as $d) {
+                $arrDate = explode("/",$d['fecha_apertura']);
+                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $sql = "INSERT INTO tesoestablecimiento(representante_id,razonsocial,direccion,fechainicio,telefono,correo,valoractivos,empleados,estado)
+                VALUES($id,'$d[nombre]','$d[direccion]','$fecha','$d[telefono]','$d[correo]',$d[activos],$d[empleados],'S')";
+                mysqli_query($this->linkbd,$sql);
+            }
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(id) as id FROM tesorepresentantelegal";
@@ -96,7 +158,7 @@
                 OR apellido1 LIKE '$search%' OR apellido2 LIKE '$search%' OR razonsocial LIKE '$search%'
                 OR cedulanit LIKE '$search%'";
             }
-            $sql="SELECT id_tercero,cedulanit as documento,direccion,telefono,celular,email as correo,persona as tipo, regimen,
+            $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
             CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros $s ORDER BY id_tercero";

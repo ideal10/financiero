@@ -50,11 +50,11 @@
 						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png"  @click="window.location.href='teso-ingresosOtrosTributosCrear'" class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png"  @click="window.location.reload()" class="mgbt" title="Nuevo">
 								<img @click="save()" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.href='teso-ingresosOtrosTributosBuscar.php'"   class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" @click="window.location.href='teso-inscripcionIndustriaBuscar.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="teso-ingresosOtrosTributosBuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                                <a href="teso-inscripcionIndustriaBuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
 					</table>
@@ -81,6 +81,10 @@
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" id="fechaReg" name="fechaReg" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label" for="">.: Matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" v-model="txtMatricula">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Fecha matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
@@ -111,8 +115,8 @@
                                             <label class="form-label" for="">.: Régimen <span class="text-danger fw-bolder">*</span>:</label>
                                             <select disabled readonly v-model="objTerceroPrin.regimen">
                                                 <option disabled selected>Seleccione</option>
-                                                <option value="1">Responsable de IVA</option>
-                                                <option value="2">No responsable de IVA</option>
+                                                <option value="1">Común</option>
+                                                <option value="2">Simplificado</option>
                                             </select>
                                         </div>
                                     </div>
@@ -144,24 +148,24 @@
                                     <div class="d-flex">
                                         <div class="form-control w-25">
                                             <label class="form-label" for="labelSelectName2">.: Tipo documento:</label>
-                                            <select id="labelSelectName2">
+                                            <select id="labelSelectName2" v-model="objRevisor.tipo">
                                                 <option disabled selected>Seleccione</option>
-                                                <option value="12" >Tarjeta de Identidad</option>
-                                                <option value="21" >Tarjeta de Extranjeria</option>
-                                                <option value="11" >Registro Civil de Nacimiento</option>
                                                 <option value="13" >Cedula de Ciudadania</option>
                                                 <option value="22">Cedula Extranjera</option>
                                                 <option value="31">NIT</option>
                                                 <option value="41">Pasaporte</option>
+                                                <option value="12" >Tarjeta de Identidad</option>
+                                                <option value="21" >Tarjeta de Extranjeria</option>
+                                                <option value="11" >Registro Civil de Nacimiento</option>
                                             </select>
                                         </div>
                                         <div class="form-control w-25">
                                             <label class="form-label" for="">.: Nro. documento:</label>
-                                            <input type="text">
+                                            <input type="text" v-model="objRevisor.documento">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Nombres y apellidos:</label>
-                                            <input type="text">
+                                            <input type="text" v-model="objRevisor.nombre">
                                         </div>
                                     </div>
                                 </div>
@@ -240,6 +244,10 @@
                                 <div>
                                     <h2 class="titulos m-1">.: Actividad Económica <span class="text-danger fw-bolder">*</span></h2>
                                     <div class="d-flex">
+                                        <div class="form-control w-25">
+                                            <label class="form-label" for="">.: Fecha inicio <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" id="fechaInicioAct" name="fechaInicioAct"  onKeyUp="return tabular(event,this)" id="fechaInicioAct" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicioAct');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                        </div>
                                         <div class="form-control">
                                             <label class="form-label dbl" for="">.: Actividad <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
@@ -266,6 +274,7 @@
                                                     <th>Código</th>
                                                     <th>Nombre</th>
                                                     <th>Tipo</th>
+                                                    <th>Fecha inicio</th>
                                                     <th>Opciones</th>
                                                 </tr>
                                             </thead>
@@ -274,6 +283,7 @@
                                                     <td>{{ data.codigo }}</td>
                                                     <td>{{ data.nombre }}</td>
                                                     <td>{{ data.tipo }}</td>
+                                                    <td>{{ data.fecha }}</td>
                                                     <td>
                                                         <button type="button" @click="delItem(index,'actividad')" class="btn btn-danger m-1">Eliminar</button>
                                                     </td>
@@ -290,10 +300,6 @@
                                 <div>
                                     <h2 class="titulos m-0">.: Información general</h2>
                                     <div class="d-flex justify-between">
-                                        <div class="form-control w-inherit">
-                                            <label class="form-label" for="">.: Fecha de matrícula <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" id="fechaEstReg" name="fechaEstReg" onKeyUp="return tabular(event,this)" id="fechaEstReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaEstReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                                        </div>
                                         <div class="form-control w-inherit">
                                             <label class="form-label" for="">.: Fecha apertura <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" id="fechaApertura" name="fechaApertura" onKeyUp="return tabular(event,this)" id="fechaApertura" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaApertura');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
@@ -321,10 +327,6 @@
                                             <input type="number" v-model="txtEstEmpleados">
                                         </div>
                                         <div class="form-control w-25">
-                                            <label class="form-label">.: Nro locales:</label>
-                                            <input type="number" v-model="txtEstLocales">
-                                        </div>
-                                        <div class="form-control w-25">
                                             <label class="form-label">.: Valor activos:</label>
                                             <input type="number" v-model="txtEstActivos">
                                         </div>
@@ -336,29 +338,25 @@
                                         <table class="table fw-normal">
                                             <thead>
                                                 <tr>
-                                                    <th>Fecha matrícula</th>
                                                     <th>Fecha apertura</th>
                                                     <th>Razón social</th>
                                                     <th>dirección</th>
                                                     <th>Telefono</th>
                                                     <th>Correo</th>
                                                     <th>Empleados</th>
-                                                    <th>Locales</th>
                                                     <th>Activos</th>
                                                     <th>Opciones</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(data,index) in arrEstablecimientos" :key="data.id">
-                                                    <td>{{ data.fecha_matricula }}</td>
                                                     <td>{{ data.fecha_apertura }}</td>
                                                     <td>{{ data.nombre }}</td>
                                                     <td>{{ data.direccion }}</td>
                                                     <td>{{ data.telefono }}</td>
                                                     <td>{{ data.correo }}</td>
                                                     <td>{{ data.empleados }}</td>
-                                                    <td>{{ data.locales }}</td>
-                                                    <td>{{ data.activos }}</td>
+                                                    <td>{{ formatNumero(data.activos) }}</td>
                                                     <td>
                                                         <button type="button" @click="delItem(index,'establecimiento')" class="btn btn-danger m-1">Eliminar</button>
                                                     </td>
@@ -376,28 +374,28 @@
                                     <div class="d-flex justify-center">
                                         <div class="form-control w-25">
                                             <label class="form-label">.: Descargue el formulario con los datos anteriormente diligenciados:</label>
-                                            <button type="button" class="btn btn-primary" >Descargar</button>
+                                            <button type="button" class="btn btn-primary" @click="printPDF()">Descargar</button>
                                             <!--<p class="text-center text-danger">Para finalizar el proceso de Inscripción adjuntar en (.pdf) los siguientes anexos.</p>-->
                                         </div>
                                     </div>
                                     <div class="d-flex justify-start">
                                         <div class="form-control w-50">
                                             <label class="form-label">.: Formulario de inscripción firmado:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfInscripcion')">
                                         </div>
                                         <div class="form-control w-50">
                                             <label class="form-label">.: Documento de identidad del propietario/representante legal:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfDocumento')">
                                         </div>
                                     </div>
                                     <div class="d-flex justify-start">
                                         <div class="form-control w-50">
                                             <label class="form-label">.: RUT:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfRut')">
                                         </div>
                                         <div class="form-control w-50">
                                             <label class="form-label">.: Cámara de comercio:</label>
-                                            <input type="file" accept="application/pdf">
+                                            <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfComercio')">
                                         </div>
                                     </div>
                                 </div>
