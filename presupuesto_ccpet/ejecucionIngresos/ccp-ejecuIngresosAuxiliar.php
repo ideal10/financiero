@@ -257,14 +257,14 @@
         }
 
         //pptoretencionotrosegresos otros egresos
-        $sqlRetencionEgresos = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptoretencionotrosegresos prc,tesoegresos trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_pago=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND prc.fuente LIKE '$fuente'";
+        $sqlRetencionEgresos = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptoretencionotrosegresos prc,tesopagotercerosvigant trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_pago=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND prc.fuente LIKE '$fuente'";
         $resRetencionEgresos = mysqli_query($linkbd, $sqlRetencionEgresos);
         while ($rowRetencionEgresos = mysqli_fetch_row($resRetencionEgresos)) {
 
             $datos = array();
 
             array_push($datos, "D");
-            array_push($datos, "Ootros Egresos");
+            array_push($datos, "Otros Egresos");
             array_push($datos, $rowRetencionEgresos[0]);
             array_push($datos, $rowRetencionEgresos[1]);
             array_push($datos, $rowRetencionEgresos[2]);
