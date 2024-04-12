@@ -2292,11 +2292,11 @@
 												$res=mysqli_query($linkbd,$sql);
 												$row= mysqli_fetch_row($res);
 												if($row[0]!="R"){
-													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '16', 'CSF', '1')";
+													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '16', 'CSF', '1')";
 													mysqli_query($linkbd,$sqlr);
 												}else{
 
-													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','R','".$_POST['dcoding'][$x]."', '$rowi[10]', '16', 'CSF', '1')";
+													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','R','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '16', 'CSF', '1')";
 													mysqli_query($linkbd,$sqlr);
 												}
 											}
