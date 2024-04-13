@@ -67,6 +67,8 @@
                         if($rutas['documento'] !="")uploadFile($_FILES['pdf_documento'],$rutas['documento']);
                         if($rutas['rut'] !="")uploadFile($_FILES['pdf_rut'],$rutas['rut']);
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                    }else if($request=="existe"){
+                        $arrResponse = array("status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
                     }
@@ -89,29 +91,35 @@
             $actividades = $this->arrData['actividades'];
             $establecimientos = $this->arrData['establecimientos'];
             $rutas = $this->arrData['rutas'];
-            $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
-            fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
-            estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado) VALUES(
-                $cabecera[representante],
-                '$cabecera[fecha_registro]',
-                'S',
-                $cabecera[temporal],
-                '$cabecera[matricula]',
-                '$cabecera[fecha_matricula]',
-                '$cabecera[fecha_inicio]',
-                $revisor[tipo],
-                '$revisor[documento]',
-                '$revisor[nombre]',
-                $cabecera[retendor],
-                $cabecera[auto],
-                $cabecera[gran],
-                $cabecera[alumbrado]
-            )";
-            $request = intval(mysqli_query($this->linkbd,$sql));
-            $this->insertActividad($cabecera['consecutivo'],$actividades);
-            $this->insertRuta($cabecera['consecutivo'],$rutas);
-            if(!empty($representantes))$this->insertRepresentante($cabecera['consecutivo'],$representantes);
-            if(!empty($establecimientos))$this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos);
+            $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = $cabecera[representante]";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            if(empty($request)){
+                $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
+                fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
+                estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado) VALUES(
+                    $cabecera[representante],
+                    '$cabecera[fecha_registro]',
+                    'S',
+                    $cabecera[temporal],
+                    '$cabecera[matricula]',
+                    '$cabecera[fecha_matricula]',
+                    '$cabecera[fecha_inicio]',
+                    $revisor[tipo],
+                    '$revisor[documento]',
+                    '$revisor[nombre]',
+                    $cabecera[retendor],
+                    $cabecera[auto],
+                    $cabecera[gran],
+                    $cabecera[alumbrado]
+                )";
+                $request = intval(mysqli_query($this->linkbd,$sql));
+                $this->insertActividad($cabecera['consecutivo'],$actividades);
+                $this->insertRuta($cabecera['consecutivo'],$rutas);
+                if(!empty($representantes))$this->insertRepresentante($cabecera['consecutivo'],$representantes);
+                if(!empty($establecimientos))$this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos);
+            }else{
+                $request = "existe";
+            }
             return $request;
         }
         public function insertRuta($id,$data){

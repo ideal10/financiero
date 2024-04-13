@@ -91,7 +91,7 @@
                                             <input type="text" id="fechaMatricula" name="fechaMatricula" onKeyUp="return tabular(event,this)" id="fechaMatricula" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaMatricula');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                         </div>
                                         <div class="form-control">
-                                            <label class="form-label" for="">.: Fecha inicio de actividades <span class="text-danger fw-bolder">*</span>:</label>
+                                            <label class="form-label" for="">.: Fecha inicio de actividades municipio <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" id="fechaInicio" name="fechaInicio"  onKeyUp="return tabular(event,this)" id="fechaInicio" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicio');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                         </div>
                                     </div>

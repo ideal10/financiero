@@ -158,7 +158,7 @@
         $pdf->SetFont('helvetica','B',7);
 
         $pdf->cell(50,4,'Tipo de novedad:','LRT',0,'L',1);
-        $pdf->cell(50,4,'Fecha inicio actividad:','LRT',0,'L',1);
+        $pdf->cell(50,4,'Fecha inicio de actividades municipio:','LRT',0,'L',1);
         $pdf->cell(50,4,'No. Matrícula mercantíl:','LRT',0,'L',1);
         $pdf->cell(40,4,'Fecha de matrícula:','LRT',0,'L',1);
         $pdf->ln(4);

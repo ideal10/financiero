@@ -173,6 +173,35 @@ tbody, td, tfoot, th, thead, tr {
 .btn-danger:hover{--bs-btn-bg: var(--btn-hover-color-danger);}
 .btn-success:hover{--bs-btn-bg: var(--btn-hover-color-success);}
 
+/***********************BUTTONS**********************/
+.badge {
+    --bs-badge-padding-x: 0.65em;
+    --bs-badge-padding-y: 0.35em;
+    --bs-badge-font-size: 0.75em;
+    --bs-badge-font-weight: 700;
+    --bs-badge-color: var(--color-white);
+    --bs-badge-bg: transparent;
+    --bs-badge-border-radius: 0.375rem;
+    display: inline-block;
+    padding: var(--bs-badge-padding-y) var(--bs-badge-padding-x);
+    font-size: var(--bs-badge-font-size);
+    font-weight: var(--bs-badge-font-weight);
+    line-height: 1;
+    color: var(--bs-badge-color);
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: var(--bs-badge-border-radius);
+    background-color: var(--bs-badge-bg);
+}
+.badge-danger{
+    --bs-badge-color: var(--color-white);
+    --bs-badge-bg: var(--btn-color-danger);
+}
+.badge-success{
+    --bs-badge-color: var(--color-white);
+    --bs-badge-bg: var(--btn-color-success);
+}
 /***********************UTILITIES**********************/
 .d-flex{
     display: flex !important;
