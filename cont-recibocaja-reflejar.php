@@ -1786,7 +1786,7 @@
 			 			//***FIN DE LA VERIFICACION
 					}break;
 					case 2:{  //********** INDUSTRIA Y COMERCIO
-						$valorcuentabanco = 0;echo "si";
+						$valorcuentabanco = 0;
 						$concecc = $_POST['idcomp']; 
 						$sqlr="SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil FROM tesoparametros";
 						$res = mysqli_query($linkbd,$sqlr);
@@ -1896,9 +1896,9 @@
 										}
 									}
 									$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion;
-									echo "totalica:".$totalantivigact;
+									
 									if($totalantivigact < 0){
-										$totalica = $industria + $sanciones - $descuenindus - $totalantivigact;
+										$totalica = $industria + $sanciones - $descuenindus + $totalantivigact;
 									}else {
 										$totalica = $industria + $sanciones - $descuenindus;
 									}
