@@ -1786,7 +1786,7 @@
 			 			//***FIN DE LA VERIFICACION
 					}break;
 					case 2:{  //********** INDUSTRIA Y COMERCIO
-						$valorcuentabanco = 0;
+						$valorcuentabanco = 0;echo "si";
 						$concecc = $_POST['idcomp']; 
 						$sqlr="SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil FROM tesoparametros";
 						$res = mysqli_query($linkbd,$sqlr);
@@ -1805,7 +1805,7 @@
 						while($r = mysqli_fetch_row($res)){
 							$numerorecaudos = $r[0];
 						}
-						if($numerorecaudos >= 0 ){
+						if($numerorecaudos >= 0 ){ 
 							$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$concecc' AND tipo_comp = '5'";
 							mysqli_query($linkbd,$sqlr);
 							$sqlr = "DELETE FROM comprobante_det WHERE id_comp='5 $concecc'";
