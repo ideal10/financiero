@@ -1896,7 +1896,7 @@
 										}
 									}
 									$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion;
-									
+									echo "totalica:".$totalantivigact;
 									if($totalantivigact < 0){
 										$totalica = $industria + $sanciones - $descuenindus - $totalantivigact;
 									}else {
