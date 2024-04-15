@@ -159,6 +159,7 @@ EOD;
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
 		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
+		$valorTotal = 0;
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd,$sql1);
 		while($row1 = mysqli_fetch_row($res1)){
@@ -191,7 +192,12 @@ EOD;
 			$pdf->MultiCell(90,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);
 			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);
 			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
+			$valorTotal += $row1[3];
 		}
+		$pdf->SetFillColor(255,255,255);
+		$pdf->SetX(139);
+		$pdf->Cell(20,$altura, "TOTAL: ",1,0,'C',1,'',0);
+		$pdf->Cell(41,$altura, "$".number_format($valorTotal,0,',','.').' ',1,1,'R',1,'',0);
 	}
 	$pdf->ln(12);
 	$v = $pdf->gety();
