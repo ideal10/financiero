@@ -61,6 +61,8 @@ date_default_timezone_set('America/Bogota')
                         <li onClick="location.href='serv-menuSUI'" style="cursor:pointer;">Informes SUI</li>
                         <li onClick="location.href='serv-historicoConsumos'" style="cursor:pointer;">Historico de lecturas</li>
                         <li onClick="location.href='serv-verEstadoCartera'" style="cursor:pointer;">Estado de cartera</li>
+                        <li onClick="location.href='serv-reporteRecaudos.php'" style="cursor:pointer;">Reporte de recaudos por periodo</li>
+                        <li onClick="location.href='serv-reporteRecaudosPorServicio.php'" style="cursor:pointer;">Reporte de recaudo por servicio y periodo</li>
                     </ol>
                 </td>
             </tr>
