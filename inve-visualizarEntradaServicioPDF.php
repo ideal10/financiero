@@ -123,8 +123,7 @@ EOD;
 	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
 	$fulanito1 = $rowNameAlm[0];
 	$cargof1 = $rowNameAlm[1];
-
-	$fulanito1 = buscatercero($row1[2]);;
+	
 	$documento1 = $row1[2];
 	$fulanito2 = buscatercero($row1[0]);
 	$documento2 = number_format($row1[0],0,',','.');
@@ -149,7 +148,7 @@ EOD;
 	<table>
 		<tr>
 			<td  style=\"width: 5%;\"></td>
-			<td  style=\"width: 95%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">$cargof1</label><label> y el SUPERVISOR de </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
+			<td  style=\"width: 95%; font-size:10px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">$cargof1</label><label> y el SUPERVISOR de </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
 			</td>
 		</tr>
 	</table>";
@@ -216,7 +215,7 @@ EOD;
 		$rete = "a los ".$dia1." días";
 	}
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
-	$pdf->ln(10);
+	$pdf->ln(20);
 	$pdf->SetX(19);
 	$pdf->SetFont('helvetica','',8);
 	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
