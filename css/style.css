@@ -99,6 +99,13 @@ tbody, td, tfoot, th, thead, tr {
     padding-right: 1rem;
     width: 100%;
 }
+.form-control textarea{
+    border-radius: 5px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    font-size: 0.8rem;
+    width: 100%;
+}
 .form-control input[type="file"]{
     cursor: pointer;
     color: var(--color-black);
@@ -395,8 +402,20 @@ tbody, td, tfoot, th, thead, tr {
 .text-right{
     text-align: right!important;
 }
+.text-black{
+    color:var(--color-black) !important;
+}
+.text-white{
+    color:var(--color-white) !important;
+}
 .text-danger{
-    color:var(--color-danger);
+    color:var(--color-danger) !important;
+}
+.text-success{
+    color:var(--color-success) !important;
+}
+.text-primary{
+    color:var(--color-primary) !important;
 }
 .fw-normal{
     font-weight: normal!important;

@@ -1,0 +1,239 @@
+<?php
+    require_once '../../../comun.inc';
+    require '../../../funciones.inc';
+    require '../../../funcionesSP.inc.php';
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);
+    session_start();*/
+    //dep($_POST);exit;
+    if($_POST){
+        $obj = new Plantilla();
+        if($_POST['action']=="search"){
+            $obj->search($_POST['search']);
+        }else if($_POST['action']=="get"){
+            $obj->getData($_POST['codigo']);
+        }else if($_POST['action'] == "save"){
+            $obj->save($_POST['data']);
+        }
+    }
+
+    class Plantilla{
+        private $linkbd;
+        private $arrData;
+        public function __construct() {
+            $this->linkbd = conectar_v7();
+            $this->linkbd->set_charset("utf8");
+        }
+        public function search(string $search){
+            if(!empty($_SESSION)){
+                $request['codigos'] = $this->selectCodigos($search);
+                $request['terceros'] = $this->selectTerceros($search);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function getData($id){
+            if(!empty($_SESSION)){
+                $contribuyente = $this->selectContribuyente($id);
+                if(!empty($contribuyente)){
+                    $request = $contribuyente;
+                    $request['codigos'] = $this->selectCodigos();
+                    $request['terceros'] = $this->selectTerceros();
+                    $arrResponse = array("status"=>true,"data"=>$request);
+                }else{
+                    $arrResponse = array("status"=>false);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function save($data){
+            if(!empty($_SESSION)){
+                $arrData = json_decode($data,true);
+                //dep($arrData);exit;
+                if(empty($arrData['cabecera'])){
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }else{
+                    $rutas = array("comercio"=>"","inscripcion"=>"","documento"=>"","rut"=>"");
+                    if($_FILES){
+                        if(isset($_FILES['pdf_comercio']))$rutas['comercio']='comercio_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        if(isset($_FILES['pdf_inscripcion']))$rutas['inscripcion']='inscripcion_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        if(isset($_FILES['pdf_documento']))$rutas['documento']='documento_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        if(isset($_FILES['pdf_rut']))$rutas['rut']='rut_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                    }
+                    $arrData['rutas'] = $rutas;
+                    $request = $this->insertData($arrData);
+                    if(is_numeric($request) && $request > 0){
+                        if($rutas['comercio'] !="")uploadFile($_FILES['pdf_comercio'],$rutas['comercio']);
+                        if($rutas['inscripcion'] !="")uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
+                        if($rutas['documento'] !="")uploadFile($_FILES['pdf_documento'],$rutas['documento']);
+                        if($rutas['rut'] !="")uploadFile($_FILES['pdf_rut'],$rutas['rut']);
+                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                    }else if($request=="existe"){
+                        $arrResponse = array("status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro.");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                    }
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function selectDataRepresentante($cedula){
+            $sql = "SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
+            CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+            ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = $cedula";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            return $request;
+        }
+        public function selectDataCodigo($codigo){
+            $sql = "SELECT nombre FROM codigosciiu WHERE porcentaje<>'' AND codigo = '$codigo'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            return $request;
+        }
+        public function selectContribuyente($id){
+            $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
+            DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha_inicio,
+            DATE_FORMAT(fecha_matricula,'%d/%m/%Y') as fecha_matricula
+            FROM tesorepresentantelegal WHERE id = $id";
+            $request['contribuyente'] = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request['contribuyente']['datos'] =  $this->selectDataRepresentante($request['contribuyente']['cedulanit']);
+            $representantes = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantesecundario WHERE representante_id = $id"),MYSQLI_ASSOC);
+            $actividades = mysqli_fetch_all(mysqli_query(
+                $this->linkbd,
+                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesoestablecimientociiu WHERE idrepresentantelegal = $id"),MYSQLI_ASSOC);
+            $establecimientos = mysqli_fetch_all(mysqli_query($this->linkbd,
+            "SELECT *,razonsocial as nombre, local as locales,valoractivos as activos,
+            DATE_FORMAT(fechainicio,'%d/%m/%Y') as fecha_apertura FROM tesoestablecimiento WHERE representante_id = $id"
+            ),MYSQLI_ASSOC);
+            if(!empty($representantes)){
+                $total = count($representantes);
+                for ($i=0; $i < $total ; $i++) {
+                    $info = $this->selectDataRepresentante($representantes[$i]['cedulanit']);
+                    $representantes[$i]['nombre'] = $info['nombre'];
+                    $representantes[$i]['tipo_documento'] = $info['tipo_documento'];
+                    $representantes[$i]['documento'] = $info['documento'];
+                    $representantes[$i]['telefono'] = $info['telefono'];
+                    $representantes[$i]['celular'] = $info['celular'];
+                }
+            }
+            if(!empty($actividades)){
+                $total = count($actividades);
+                for ($i=0; $i < $total ; $i++) {
+                    $actividades[$i]['nombre'] = $this->selectDataCodigo($actividades[$i]['ciiu']);
+                    $actividades[$i]['codigo'] = $actividades[$i]['ciiu'];
+                }
+            }
+            $request['contribuyente']['representantes'] = $representantes;
+            $request['contribuyente']['actividades'] = $actividades;
+            $request['contribuyente']['establecimientos'] = $establecimientos;
+            $request['contribuyente']['archivos'] = mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantearchivos WHERE representante_id = $id")->fetch_assoc();
+            return $request;
+        }
+        public function insertData(array $data){
+            $this->arrData = $data;
+            $cabecera = $this->arrData['cabecera'];
+            $arrFechaRegistro = explode("/",$cabecera['fecha_registro']);
+            $arrFechaMatricula = explode("/",$cabecera['fecha_registro']);
+            $arrFechaInicio = explode("/",$cabecera['fecha_registro']);
+            $cabecera['fecha_registro'] = date_format(date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0]),"Y-m-d");
+            $cabecera['fecha_matricula'] = date_format(date_create($arrFechaMatricula[2]."-".$arrFechaMatricula[1]."-".$arrFechaMatricula[0]),"Y-m-d");
+            $cabecera['fecha_inicio'] = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
+            $revisor = $cabecera['revisor'];
+            $representantes = $this->arrData['representantes'];
+            $actividades = $this->arrData['actividades'];
+            $establecimientos = $this->arrData['establecimientos'];
+            $rutas = $this->arrData['rutas'];
+            $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = $cabecera[representante]";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            if(empty($request)){
+                $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
+                fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
+                estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado) VALUES(
+                    $cabecera[representante],
+                    '$cabecera[fecha_registro]',
+                    'S',
+                    $cabecera[temporal],
+                    '$cabecera[matricula]',
+                    '$cabecera[fecha_matricula]',
+                    '$cabecera[fecha_inicio]',
+                    $revisor[tipo],
+                    '$revisor[documento]',
+                    '$revisor[nombre]',
+                    $cabecera[retendor],
+                    $cabecera[auto],
+                    $cabecera[gran],
+                    $cabecera[alumbrado]
+                )";
+                $request = intval(mysqli_query($this->linkbd,$sql));
+                $this->insertActividad($cabecera['consecutivo'],$actividades);
+                $this->insertRuta($cabecera['consecutivo'],$rutas);
+                if(!empty($representantes))$this->insertRepresentante($cabecera['consecutivo'],$representantes);
+                if(!empty($establecimientos))$this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos);
+            }else{
+                $request = "existe";
+            }
+            return $request;
+        }
+        public function insertRuta($id,$data){
+            if($data['inscripcion'] != "" || $data['documento'] != ""  || $data['rut'] != "" || $data['comercio'] != "" ){
+                $sql = "INSERT INTO tesorepresentantearchivos(representante_id,ruta_inscripcion,ruta_documento,ruta_rut,ruta_comercio)
+                VALUES($id,'$data[inscripcion]','$data[documento]','$data[rut]','$data[comercio]')";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function insertRepresentante($id,$data){
+            foreach ($data as $d) {
+                $sql = "INSERT INTO tesorepresentantesecundario(representante_id,cedulanit,tipo,estado)
+                VALUES($id,'$d[documento]','$d[tipo]','S')";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function insertActividad($id,$data){
+            foreach ($data as $d) {
+                $arrDate = explode("/",$d['fecha']);
+                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $sql = "INSERT INTO tesoestablecimientociiu(idrepresentantelegal,ciiu,tipo,fecha,estado)
+                VALUES($id,'$d[codigo]','$d[tipo]','$fecha','S')";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function insertEstablecimiento($id,$data){
+            foreach ($data as $d) {
+                $arrDate = explode("/",$d['fecha_apertura']);
+                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $sql = "INSERT INTO tesoestablecimiento(representante_id,razonsocial,direccion,fechainicio,telefono,correo,valoractivos,empleados,estado)
+                VALUES($id,'$d[nombre]','$d[direccion]','$fecha','$d[telefono]','$d[correo]',$d[activos],$d[empleados],'S')";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function selectTerceros($search=""){
+            $s="";
+            if($search !=""){
+                $s="WHERE nombre1 LIKE '$search%' OR nombre2 LIKE '$search%'
+                OR apellido1 LIKE '$search%' OR apellido2 LIKE '$search%' OR razonsocial LIKE '$search%'
+                OR cedulanit LIKE '$search%'";
+            }
+            $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
+            CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+            ELSE razonsocial END AS nombre FROM terceros $s ORDER BY id_tercero";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM terceros $s")->fetch_assoc()['total'];
+            return $request;
+        }
+        public function selectCodigos($search=""){
+            $s="";
+            if($search !=""){
+                $s="AND (nombre LIKE '$search%' OR codigo LIKE '$search%')";
+            }
+            $sql="SELECT * FROM codigosciiu WHERE porcentaje<>'' $s ORDER BY id";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM codigosciiu WHERE porcentaje<>'' $s")->fetch_assoc()['total'];
+            return $request;
+        }
+    }
+?>

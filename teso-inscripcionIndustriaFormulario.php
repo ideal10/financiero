@@ -45,10 +45,11 @@
             $this->SetFont('helvetica','B',6);
 			$this->SetY(10);
 			$this->SetX(170);
-			$this->Cell(30,7," CONSECUTIVO: ".CABECERA['consecutivo'],"L",0,'L');
+			$this->Cell(30,7," CONSECUTIVO","L",0,'C');
 			$this->SetY(17);
 			$this->SetX(170);
-			$this->Cell(35,6," FECHA: ".CABECERA['fecha_registro'],"L",0,'L');
+            $this->SetFont('helvetica','B',13);
+			$this->Cell(30,6,CABECERA['consecutivo'],"L",0,'C');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
@@ -108,6 +109,7 @@
 	if($_GET['data']){
         $data = json_decode($_GET['data'],true);
         $data['cabecera']['fecha_registro'] = $data['cabecera']['fecha_registro'] != "" ? $data['cabecera']['fecha_registro'] : date("d/m/Y");
+        $inscripcion = "Inscripción de matrícula";
         //dep(json_decode($_GET['data'],true));exit;
         define("CABECERA",$data['cabecera']);
         define("CONTRIBUYENTE",$data['cabecera']['contribuyente']);
@@ -156,17 +158,18 @@
         $pdf->ln(4);
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','B',7);
-
-        $pdf->cell(50,4,'Tipo de novedad:','LRT',0,'L',1);
-        $pdf->cell(50,4,'Fecha inicio de actividades municipio:','LRT',0,'L',1);
-        $pdf->cell(50,4,'No. Matrícula mercantíl:','LRT',0,'L',1);
-        $pdf->cell(40,4,'Fecha de matrícula:','LRT',0,'L',1);
+        $pdf->cell(40,4,'Fecha de novedad:','LRT',0,'L',1);
+        $pdf->cell(40,4,'Tipo de novedad:','LRT',0,'L',1);
+        $pdf->cell(40,4,'Fecha inicio de actividades:','LRT',0,'L',1);
+        $pdf->cell(40,4,'No. Matrícula mercantíl:','LRT',0,'L',1);
+        $pdf->cell(30,4,'Fecha de matrícula:','LRT',0,'L',1);
         $pdf->ln(4);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(50,4,'Inscripción','LRB',0,'L',1);
-        $pdf->cell(50,4,CABECERA['fecha_inicio'],'LRB',0,'L',1);
-        $pdf->cell(50,4,CABECERA['matricula'],'LRB',0,'L',1);
-        $pdf->cell(40,4,CABECERA['fecha_matricula'],'LRB',0,'L',1);
+        $pdf->cell(40,4,CABECERA['fecha_inicio'],'LRB',0,'L',1);
+        $pdf->cell(40,4,$inscripcion,'LRB',0,'L',1);
+        $pdf->cell(40,4,CABECERA['fecha_inicio'],'LRB',0,'L',1);
+        $pdf->cell(40,4,CABECERA['matricula'],'LRB',0,'L',1);
+        $pdf->cell(30,4,CABECERA['fecha_matricula'],'LRB',0,'L',1);
         $pdf->ln(4);
         $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',9);

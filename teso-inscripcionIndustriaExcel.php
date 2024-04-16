@@ -1,13 +1,14 @@
 <?php
-dep($_GET);exit;
+
 	header("Content-Type: text/html;charset=utf-8");
     require_once 'PHPExcel/Classes/PHPExcel.php';
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    ini_set('display_errors', '1');
+    /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
+    error_reporting(E_ALL);*/
+
     session_start();
 
     class Plantilla{
@@ -20,9 +21,8 @@ dep($_GET);exit;
         public function search(string $search){
             if(!empty($_SESSION)){
                 $request = $this->selectData($search);
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                return $request;
             }
-            die();
         }
         public function selectData($search=""){
             $s="";
@@ -36,8 +36,10 @@ dep($_GET);exit;
             $total = count($arrData);
             for ($i=0; $i < $total; $i++) {
                 $cedula = $arrData[$i]['cedulanit'];
-                $arrData[$i]['nombre'] = mysqli_query($this->linkbd,"SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
-                FROM terceros WHERE cedulanit = $cedula")->fetch_assoc()['nombre'];
+                $sql = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
+                FROM terceros WHERE cedulanit = $cedula";
+                $nombre = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+                $arrData[$i]['nombre'] = $nombre !="" ? $nombre : "";
             }
             return $arrData;
         }
@@ -46,7 +48,7 @@ dep($_GET);exit;
     if($_GET){
         $obj = new Plantilla();
         $request = $obj->search($_GET['search']);
-        dep($request);exit;
+        //dep($request);exit;
         $objPHPExcel = new PHPExcel();
         $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
             array(
@@ -67,8 +69,8 @@ dep($_GET);exit;
 
         //----Cuerpo de Documento----
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:f1')
-        ->mergeCells('A2:f2')
+        ->mergeCells('A1:E1')
+        ->mergeCells('A2:E2')
         ->setCellValue('A1', 'TESORERÍA')
         ->setCellValue('A2', 'REPORTE INSCRITOS');
         $objPHPExcel-> getActiveSheet ()
@@ -90,7 +92,7 @@ dep($_GET);exit;
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ('A3:f3')
+        -> getStyle ('A3:E3')
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
         $objPHPExcel-> getActiveSheet ()
@@ -107,47 +109,27 @@ dep($_GET);exit;
             ),
         );
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A4', 'ID:')
-        ->setCellValue('B4', "Documento")
-        ->setCellValue('C4', "Nombre")
-        ->setCellValue('D4', "Fecha registro")
-        ->setCellValue('E4', "Estado")
+        ->setCellValue('A3', 'ID')
+        ->setCellValue('B3', "Documento")
+        ->setCellValue('C3', "Nombre")
+        ->setCellValue('D3', "Fecha registro")
+        ->setCellValue('E3', "Estado");
         $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A4:E4")
+            -> getStyle ("A3:E3")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
-        $objPHPExcel->getActiveSheet()->getStyle("A4:E4")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A3:E3")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle('A1:E1')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A3:E3')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A4:E4')->applyFromArray($borders);
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("C3:F3")
-        -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("C3:D3")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('ffeb3b');
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("E3:F3")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('ff0000');
-
-        $objPHPExcel->getActiveSheet()->getStyle("E3:F3")->getFont()->getColor()->setRGB("ffffff");
-        $objPHPExcel->getActiveSheet()->getStyle("A3:F3")->getFont()->setBold(true);
-
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
         $totalData = count($request);
-        $row = 5;
+        $row = 4;
         for ($i=0; $i < $totalData ; $i++) {
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:E$row")->applyFromArray($borders);
             $objPHPExcel->setActiveSheetIndex(0)
                 ->setCellValueExplicit ("A$row", $request[$i]['id'], PHPExcel_Cell_DataType :: TYPE_STRING)
                 ->setCellValueExplicit ("B$row", $request[$i]['cedulanit'], PHPExcel_Cell_DataType :: TYPE_STRING)

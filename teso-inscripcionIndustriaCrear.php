@@ -97,7 +97,7 @@
                                     </div>
                                     <div class="d-flex">
                                         <div class="form-control">
-                                            <label class="form-label" for="">.: Representante <span class="text-danger fw-bolder">*</span>:</label>
+                                            <label class="form-label" for="">.: Contribuyente <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
                                                 <input type="text"  @dblclick="isModal =true;selectRepMode=1;" v-model="objTerceroPrin.documento" class="colordobleclik w-25" readonly>
                                                 <input type="text" v-model="objTerceroPrin.nombre" disabled readonly>
