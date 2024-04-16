@@ -121,8 +121,8 @@ EOD;
 
 	$sqlNameAlm = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
-	$funAlm = $rowNameAlm[0];
-	$cargoAlm = $rowNameAlm[1];
+	$funAlm = $rowNameAlm["funcionario"];
+	$cargoAlm = $rowNameAlm["nomcargo"];
 	
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
@@ -220,7 +220,7 @@ EOD;
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
 	$pdf->ln(20);
 	$pdf->SetX(19);
-	$pdf->SetFont('helvetica','',8);
+	$pdf->SetFont('helvetica','',15);
 	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
 	$pdf->SetX(110);
 	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
