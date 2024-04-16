@@ -110,7 +110,6 @@ EOD;
 
 	
 	$descripcion1 = $_POST['descripcion'];
-	$descripcion1a = $_POST['descripcion'];
 	
 	//Información RP
 	$fechadiv = explode('-', $_POST['fechaRP']);
@@ -120,10 +119,17 @@ EOD;
 	$res1 = mysqli_query($linkbd,$sql1);
 	$row1 = mysqli_fetch_row($res1);
 
+	$sqlNameAlm = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
+	$funAlm = $rowNameAlm["funcionario"];
+	$cargoAlm = $rowNameAlm["nomcargo"];
+	
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
+
 	$fulanito2 = buscatercero($row1[0]);
 	$documento2 = number_format($row1[0],0,',','.');
+
 	$descripcion2 = $row1[1];
 
 	$sql1 = "SELECT nombrecargo FROM  planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T1.codcargo = T2.codcargo WHERE T2.cedulanit = '$documento1' AND T1.estado = 'S'";
@@ -136,7 +142,7 @@ EOD;
 	$totalarticulos = mysqli_num_rows($res2);
 
 	if($totalarticulos > 0){
-		$infoadicional = '<label> de la siguiente manera:</label>';
+		$infoadicional = '<label> de la siguiente forma:</label>';
 	}else{
 		$infoadicional = '';
 	}
@@ -145,7 +151,7 @@ EOD;
 	<table>
 		<tr>
 			<td  style=\"width: 5%;\"></td>
-			<td  style=\"width: 95%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">$cargof1</label><label> y SUPERVISOR del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con la cédula de Ciudadanía N° $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
+			<td  style=\"width: 95%; font-size:10px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$funAlm</label><label> como </label><label style=\"font-weight:bold;\">$cargoAlm</label><label> y el SUPERVISOR de </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
 			</td>
 		</tr>
 	</table>";
@@ -159,6 +165,7 @@ EOD;
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
 		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
+		$valorTotal = 0;
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd,$sql1);
 		while($row1 = mysqli_fetch_row($res1)){
@@ -191,7 +198,12 @@ EOD;
 			$pdf->MultiCell(90,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);
 			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);
 			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
+			$valorTotal += $row1[3];
 		}
+		$pdf->SetFillColor(255,255,255);
+		$pdf->SetX(139);
+		$pdf->Cell(20,$altura, "TOTAL: ",1,0,'C',1,'',0);
+		$pdf->Cell(41,$altura, "$".number_format($valorTotal,0,',','.').' ',1,1,'R',1,'',0);
 	}
 	$pdf->ln(12);
 	$v = $pdf->gety();
@@ -206,10 +218,10 @@ EOD;
 		$rete = "a los ".$dia1." días";
 	}
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
-	$pdf->ln(10);
+	$pdf->ln(25);
 	$pdf->SetX(19);
-	$pdf->SetFont('helvetica','',8);
-	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->Cell(80,5,"SUPERVISOR",0,0,'C',0,'',0);
 	$pdf->SetX(110);
 	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
 	$pdf->ln(10);

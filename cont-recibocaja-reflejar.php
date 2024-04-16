@@ -1805,7 +1805,7 @@
 						while($r = mysqli_fetch_row($res)){
 							$numerorecaudos = $r[0];
 						}
-						if($numerorecaudos >= 0 ){
+						if($numerorecaudos >= 0 ){ 
 							$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$concecc' AND tipo_comp = '5'";
 							mysqli_query($linkbd,$sqlr);
 							$sqlr = "DELETE FROM comprobante_det WHERE id_comp='5 $concecc'";
@@ -1898,7 +1898,7 @@
 									$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion;
 									
 									if($totalantivigact < 0){
-										$totalica = $industria + $sanciones - $descuenindus - $totalantivigact;
+										$totalica = $industria + $sanciones - $descuenindus + $totalantivigact;
 									}else {
 										$totalica = $industria + $sanciones - $descuenindus;
 									}

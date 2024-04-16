@@ -587,6 +587,9 @@
 			$tipopagovin = buscartipovinculacion($nomina, $conceptonom, $codfun);
 			//$nunproyecto = itemfuncionarios($codfun,'31');
 			$numprogramatico  = '';
+			if($tipo == '45'){
+				$tipo = $conceptonom = '01';
+			}
 			if($mpension !='N/A'){$nomsector = 'privado';}
 			else {$nomsector = 'N/A';}
 			if($modo == 0)
