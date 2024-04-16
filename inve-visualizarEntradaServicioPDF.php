@@ -221,7 +221,7 @@ EOD;
 	$pdf->ln(25);
 	$pdf->SetX(19);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
+	$pdf->Cell(80,5,"SUPERVISOR",0,0,'C',0,'',0);
 	$pdf->SetX(110);
 	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
 	$pdf->ln(10);
