@@ -121,12 +121,15 @@ EOD;
 
 	$sqlNameAlm = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
-	$fulanito1 = $rowNameAlm[0];
-	$cargof1 = $rowNameAlm[1];
+	$funAlm = $rowNameAlm[0];
+	$cargoAlm = $rowNameAlm[1];
 	
+	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
+
 	$fulanito2 = buscatercero($row1[0]);
 	$documento2 = number_format($row1[0],0,',','.');
+
 	$descripcion2 = $row1[1];
 
 	$sql1 = "SELECT nombrecargo FROM  planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T1.codcargo = T2.codcargo WHERE T2.cedulanit = '$documento1' AND T1.estado = 'S'";
@@ -148,7 +151,7 @@ EOD;
 	<table>
 		<tr>
 			<td  style=\"width: 5%;\"></td>
-			<td  style=\"width: 95%; font-size:10px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">$cargof1</label><label> y el SUPERVISOR de </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
+			<td  style=\"width: 95%; font-size:10px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$funAlm</label><label> como </label><label style=\"font-weight:bold;\">$cargoAlm</label><label> y el SUPERVISOR de </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
 			</td>
 		</tr>
 	</table>";
