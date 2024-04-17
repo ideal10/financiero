@@ -3,10 +3,14 @@
 	require('comun.inc');
 	require "funciones.inc";
 	require 'funcionesnomima.inc';
+    require 'funcionesSP.inc.php';
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
 	session_start();
-	class MYPDF extends TCPDF 
+	class MYPDF extends TCPDF
 	{
-		public function Header() 
+        public function Header()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -16,32 +20,86 @@
 			$nit = $row[0];
 			$rs = $row[1];
 			$consecutivo = $_POST['consecutivo'];
-			$this->Image('imagenes/escudo.jpg', 25, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+            $descrip="ACTA DE RECIBO N° $consecutivo";
+			//Parte Izquierda
+			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-			$this->RoundedRect(15, 10, 186, 31, 1,'' );
+			$this->RoundedRect(10, 10, 260, 25, 1,'');
 			$this->Cell(0.1);
-			$this->Cell(50,31,'','R',0,'L'); 
-			$this->SetY(11);
-			$this->SetX(60);
-			$this->SetFont('helvetica','B',12);
-			$this->Cell(141,12,strtoupper($rs),0,0,'C'); 
-			$this->SetFont('helvetica','B',8);
-			$this->SetY(18);
-			$this->SetX(60);
-			$this->SetFont('helvetica','B',11);
-			$this->Cell(141,10,"$nit",0,0,'C');
-			$this->SetFont('helvetica','B',14);
-			$this->SetY(27);
-			$this->SetX(60);
-			$descrip="ACTA DE RECIBO N° $consecutivo";
-			$numerapagina = $this->getAliasNumPage().'/'.$this->getAliasNbPages();
-			$this->Cell(141,9,"$descrip",'T',1,'C');
-			$this->SetFont('helvetica', 'B', 9);
-			$this->SetX(68);
-			$this->Cell(141, 5, "Página ".$numerapagina  , 0, 0, 'C');
+			$this->Cell(26,25,'','R',0,'L');
+			$this->SetY(8);
+			$this->SetX(80);
+			$this->SetFont('helvetica','B',9);
+			$this->Cell(145,15,strtoupper("$rs"),0,0,'C');
+			$this->SetFont('helvetica','B',7);
+			$this->SetY(12);
+			$this->SetX(80);
+			$this->Cell(145,15,'NIT: '.$nit,0,0,'C');
+			//*****************************************************************************************************************************
+			$this->SetFont('helvetica','B',9);
+			$this->SetY(23);
+			$this->SetX(36);
+            $this->Cell(234,12,$descrip,'T',0,'C');
 		}
-		public function Footer() 
+        public function ColoredTable($data) {
+            // Colors, line width and bold font
+            $this->SetFillColor(222, 222, 222);
+            $this->SetTextColor(000);
+            //$this->SetDrawColor(128, 0, 0);
+            $this->SetLineWidth(0.3);
+            $this->SetFont('helvetica','B',8);
+            // Header
+            $w = array(65, 85, 45,65);
+            $header =array(
+                "Código",
+                "Nombre",
+                "Cantidad",
+                "Valor",
+            );
+            $num_headers = count($header);
+            for ($i=0; $i < $num_headers; $i++) {
+                if($i == 1 || $i == 3){
+                    $this->Cell($w[$i], 7, $header[$i], 0, 0, 'L', 1);
+                }else{
+                    $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
+                }
+            }
+            $this->SetFont('helvetica','',8);
+            $this->Ln();
+            // Color and font restoration
+            $this->SetFillColor(245,245,245);
+            $this->SetTextColor(0);
+            $this->SetFont('');
+            // Data
+            $fill = 0;
+            $total = 0;
+            foreach($data as $row) {
+                $alturas = 7;
+                $this->MultiCell($w[0],$alturas,$row['cod_articulo'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[1],$alturas,$row['nom_articulo'],0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[2],$alturas,$row['cantidad'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[3],$alturas,'$'.number_format($row['valor'],0,",","."),0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $total+=$row['valor'];
+                $this->Ln();
+                if($this->GetY()>170){
+                    $this->AddPage();
+                }
+                $fill=!$fill;
+            }
+            $this->Cell(array_sum($w), 0, '', '');
+            $this->Ln();
+            $this->SetFont('helvetica','B',8);
+            $this->SetFillColor(245,245,245);
+            $this->Cell(array_sum($w)-($w[2]+$w[3]), 6, '', '', 0, 'R');
+            $this->Cell($w[count($w)-2], 6, 'TOTAL:', '', 0, 'R');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'L');
+            $getY = $this->getY();
+            if($getY >= 169){
+                $this->addPage();
+            }
+        }
+		public function Footer()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -49,6 +107,11 @@
 			$res1 = mysqli_query($linkbd,$sql1);
 			$row1 = mysqli_fetch_row($res1);
 			$lema = $row1[0];
+
+            $user = $_SESSION['nickusu'];
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
+
 
 			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
@@ -68,15 +131,30 @@
 			//$this->SetY(-16);
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
-$lema
-$vardirec $vartelef
-$varemail $varpagiw
-EOD;
-			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
+            $lema
+            $vardirec $vartelef
+            $varemail $varpagiw
+            EOD;
+            $this->SetFont('helvetica', 'I', 6);
+			$this->Cell(277,10,'','T',0,'T');
+			$this->ln(2);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+
+            $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$_SESSION[cedulausu]'";
+            $respcc=mysqli_query($linkbd, $sqlrcc);
+            $rowcc=mysqli_fetch_row($respcc);
+            //echo $rowcc[1];
+
+			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(60, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
+			$this->Cell(40, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+            $this->Cell(30, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
-	$pdf = new MYPDF('P','mm','LETTER', true, 'UTF-8', false);// create new PDF document
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf = new MYPDF('L','mm','LETTER', true, 'UTF-8', false);// create new PDF document
+	$pdf->SetDocInfoUnicode (true);
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('G&CSAS');
@@ -88,7 +166,7 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
@@ -108,9 +186,9 @@ EOD;
 	$dmesl1 = mesletras((int)$dmes1);
 	$ano1 = date('Y',strtotime($row1[0]));
 
-	
+
 	$descripcion1 = $_POST['descripcion'];
-	
+
 	//Información RP
 	$fechadiv = explode('-', $_POST['fechaRP']);
 	$vigenciarp = $fechadiv[0];
@@ -123,7 +201,7 @@ EOD;
 	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
 	$funAlm = $rowNameAlm["funcionario"];
 	$cargoAlm = $rowNameAlm["nomcargo"];
-	
+
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
 
@@ -146,94 +224,55 @@ EOD;
 	}else{
 		$infoadicional = '';
 	}
-	$pdf->ln(6);
+	$pdf->ln();
 	$html = "
 	<table>
 		<tr>
-			<td  style=\"width: 5%;\"></td>
-			<td  style=\"width: 95%; font-size:10px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$funAlm</label><label> como </label><label style=\"font-weight:bold;\">$cargoAlm</label><label> y el SUPERVISOR de </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
+			<td  style=\"width: 100%; font-size:9px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$funAlm</label><label> como </label><label style=\"font-weight:bold;\">$cargoAlm</label><label> y el SUPERVISOR de </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
 			</td>
 		</tr>
 	</table>";
 	$pdf->writeHTML($html, true, false, true, false,'');
+
 	if($totalarticulos > 0){
-		$pdf->ln(4);
-		$pdf->SetX(19);
-		$pdf->SetFont('helvetica','B',10);
-		$pdf->Cell(30,5,"Código",1,0,'C',0,'',0);
-		$pdf->Cell(90,5,"Nombre",1,0,'C',0,'',0);
-		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
-		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
-		$pdf->SetFont('helvetica','',10);
-		$valorTotal = 0;
+		$pdf->ln();
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
-		$res1 = mysqli_query($linkbd,$sql1);
-		while($row1 = mysqli_fetch_row($res1)){
-			$altura = 5;
-			$altini = 6;
-			$ancini = 25;
-			$altaux = 0;
-			$colst01 = strlen($row1[1]);
-			if($colst01 > $ancini){
-				$cant_espacios = $colst01/$ancini;
-				$rendondear = ceil($cant_espacios);
-				$altaux = $altini * $rendondear;
-			}
-			if($altaux > $altura){
-				$altura=$altaux;
-			}
-			if ($concolor == 0){
-				$pdf->SetFillColor(200,200,200);
-				$concolor=1;
-			}else{
-				$pdf->SetFillColor(255,255,255);
-				$concolor=0;
-			}
-			$v = $pdf->gety();
-			if($v >= 270){ 
-				$pdf->AddPage();
-			}
-			$pdf->SetX(19);
-			$pdf->Cell(30,$altura,$row1[0],1,0,'C',1,'',0);
-			$pdf->MultiCell(90,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);
-			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);
-			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
-			$valorTotal += $row1[3];
-		}
-		$pdf->SetFillColor(255,255,255);
-		$pdf->SetX(139);
-		$pdf->Cell(20,$altura, "TOTAL: ",1,0,'C',1,'',0);
-		$pdf->Cell(41,$altura, "$".number_format($valorTotal,0,',','.').' ',1,1,'R',1,'',0);
+		$res1 = mysqli_fetch_all(mysqli_query($linkbd,$sql1),MYSQLI_ASSOC);
+        //dep($res1);exit;
+        $pdf->ColoredTable($res1);
 	}
-	$pdf->ln(12);
+	$pdf->ln();
 	$v = $pdf->gety();
-	if($v >= 251){ 
+	if($v >= 251){
 		$pdf->AddPage();
 	}
-	$pdf->SetFont('helvetica','',12);
+	$pdf->SetFont('helvetica','',9);
 	$pdf->SetX(19);
 	if($dia1 == '01' || $dia1 == '1'){
 		$rete = "el primer día";
 	}else{
 		$rete = "a los ".$dia1." días";
 	}
+    if($pdf->getY() > 112){
+        $pdf->addPage();
+    }
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
-	$pdf->ln(25);
-	$pdf->SetX(19);
+	$pdf->ln();
+	$pdf->SetX(50);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->Cell(80,5,"SUPERVISOR",0,0,'C',0,'',0);
-	$pdf->SetX(110);
+	$pdf->SetX(150);
 	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
 	$pdf->ln(10);
-	$pdf->SetX(19);
+	$pdf->SetX(50);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->Cell(80,5,$fulanito1,'T',0,'C',0,'',0);
-	$pdf->SetX(110);
+	$pdf->SetX(150);
 	$pdf->Cell(80,5,$fulanito2,'T',2,'C',0,'',0);
 	$pdf->SetFont('helvetica','',8);
 	$pdf->SetX(19);
 	$pdf->Cell(80,5,$cargof1,0,0,'C',0,'',0);
-	$pdf->SetX(110);
+	$pdf->SetX(150);
 	$pdf->Cell(80,5,$documento2,0,1,'C',0,'',0);
 	if($totalarticulos > 0){
 		$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
@@ -243,21 +282,21 @@ EOD;
 		$cargof3 = $row[1];
 		$pdf->ln(16);
 		$v = $pdf->gety();
-		if($v>=251){ 
+		if($v>=251){
 			$pdf->AddPage();
 			$pdf->ln(20);
 			$v=$pdf->gety();
 		}
 		$pdf->SetFont('helvetica','',8);
-		$pdf->Cell(190,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
-		$pdf->ln(20);
+		$pdf->Cell(250,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
+		$pdf->ln(10);
 		$v = $pdf->gety();
-		$pdf->Line(50,$v,160,$v);
-		
+		$pdf->Line(85,$v,180,$v);
+
 		$pdf->SetFont('helvetica','B',8);
-		$pdf->Cell(190,4,$fulanito3,0,1,'C',false,0,0,false,'T','C');
+		$pdf->Cell(250,4,$fulanito3,0,1,'C',false,0,0,false,'T','C');
 		$pdf->SetFont('helvetica','',8);
-		$pdf->Cell(190,4,$cargof3,0,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(250,4,$cargof3,0,0,'C',false,0,0,false,'T','C');
 	}
 
 
