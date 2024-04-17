@@ -253,7 +253,7 @@
 	}else{
 		$rete = "a los ".$dia1." días";
 	}
-    if($pdf->getY() > 112){
+    if($pdf->getY() > 110){
         $pdf->addPage();
     }
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
@@ -263,7 +263,7 @@
 	$pdf->Cell(80,5,"SUPERVISOR",0,0,'C',0,'',0);
 	$pdf->SetX(150);
 	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
-	$pdf->ln(10);
+	$pdf->ln(20);
 	$pdf->SetX(50);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->Cell(80,5,$fulanito1,'T',0,'C',0,'',0);
@@ -271,7 +271,7 @@
 	$pdf->Cell(80,5,$fulanito2,'T',2,'C',0,'',0);
 	$pdf->SetFont('helvetica','',8);
 	$pdf->SetX(19);
-	$pdf->Cell(80,5,$cargof1,0,0,'C',0,'',0);
+	$pdf->Cell(138,5,$cargof1,0,0,'C',0,'',0);
 	$pdf->SetX(150);
 	$pdf->Cell(80,5,$documento2,0,1,'C',0,'',0);
 	if($totalarticulos > 0){
@@ -289,7 +289,7 @@
 		}
 		$pdf->SetFont('helvetica','',8);
 		$pdf->Cell(250,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
-		$pdf->ln(10);
+		$pdf->ln(20);
 		$v = $pdf->gety();
 		$pdf->Line(85,$v,180,$v);
 
