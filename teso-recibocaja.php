@@ -2146,7 +2146,6 @@
 																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
 																		mysqli_query($linkbd,$sqlr);
 
-
 																		$sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo, ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]','$concecc','$industria','$vigusu','N','04', '$row[2]', '16', 'CSF', '1')";
 																		mysqli_query($linkbd,$sqlr);
 																	}
@@ -2170,7 +2169,6 @@
 																		$cuentacbr = $cuentacb;
 																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
 																		mysqli_query($linkbd,$sqlr);
-
 
 																		$sqlr="INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]',$concecc,$avisos, '$vigusu','N','05', '$row[2]', '16', 'CSF', '1')";
 																		mysqli_query($linkbd,$sqlr);
@@ -2295,7 +2293,6 @@
 													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '16', 'CSF', '1')";
 													mysqli_query($linkbd,$sqlr);
 												}else{
-
 													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','R','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '16', 'CSF', '1')";
 													mysqli_query($linkbd,$sqlr);
 												}
