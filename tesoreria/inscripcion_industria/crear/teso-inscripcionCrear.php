@@ -96,7 +96,7 @@
             if(empty($request)){
                 $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
                 fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
-                estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado) VALUES(
+                estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado,fecha_novedad,tipo_matricula) VALUES(
                     $cabecera[representante],
                     '$cabecera[fecha_registro]',
                     'S',
@@ -110,7 +110,9 @@
                     $cabecera[retendor],
                     $cabecera[auto],
                     $cabecera[gran],
-                    $cabecera[alumbrado]
+                    $cabecera[alumbrado],
+                    '$cabecera[fecha_registro]',
+                    $cabecera[tipo_matricula]
                 )";
                 $request = intval(mysqli_query($this->linkbd,$sql));
                 $this->insertActividad($cabecera['consecutivo'],$actividades);

@@ -45,11 +45,10 @@
             $this->SetFont('helvetica','B',6);
 			$this->SetY(10);
 			$this->SetX(170);
-			$this->Cell(30,7," CONSECUTIVO","L",0,'C');
+			$this->Cell(30,7,"CONSECUTIVO: ".CABECERA['consecutivo'],"L",0,'C');
 			$this->SetY(17);
 			$this->SetX(170);
-            $this->SetFont('helvetica','B',13);
-			$this->Cell(30,6,CABECERA['consecutivo'],"L",0,'C');
+			$this->Cell(30,6,"FECHA: ".CABECERA['fecha_registro'],"L",0,'C');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
@@ -108,14 +107,14 @@
 
 	if($_GET['data']){
         $data = json_decode($_GET['data'],true);
-        $data['cabecera']['fecha_registro'] = $data['cabecera']['fecha_registro'] != "" ? $data['cabecera']['fecha_registro'] : date("d/m/Y");
-        $inscripcion = "Inscripción de matrícula";
+
         //dep(json_decode($_GET['data'],true));exit;
         define("CABECERA",$data['cabecera']);
         define("CONTRIBUYENTE",$data['cabecera']['contribuyente']);
         define("REVISOR",$data['cabecera']['revisor']);
         define("TIPOPERSONA",array(1=>"Natural",2=>"Jurídica"));
-        define("TIPOREGIMEN",array(1=>"Común",2=>"Simplificado"));
+        define("TIPOREGIMEN",array(1=>"Responsable de IVA",2=>"No responsable de IVA"));
+        define("TIPOMATRICULA",array(1=>"Común",2=>"Simple"));
         define("REPRESENTANTES",$data['representantes']);
         define("ACTIVIDADES",$data['actividades']);
         define("ESTABLECIMIENTOS",$data['establecimientos']);
@@ -128,7 +127,7 @@
             31=>"NIT",
             41=>"Pasaporte"
         ));
-
+        $arrEstado = array("S"=>"Inscripción de matrícula","A"=>"Actualización de matrícula","N"=>"Cancelación de matrícula");
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);
         // set document information
@@ -158,18 +157,24 @@
         $pdf->ln(4);
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','B',7);
-        $pdf->cell(40,4,'Fecha de novedad:','LRT',0,'L',1);
-        $pdf->cell(40,4,'Tipo de novedad:','LRT',0,'L',1);
-        $pdf->cell(40,4,'Fecha inicio de actividades:','LRT',0,'L',1);
-        $pdf->cell(40,4,'No. Matrícula mercantíl:','LRT',0,'L',1);
-        $pdf->cell(30,4,'Fecha de matrícula:','LRT',0,'L',1);
+        $pdf->cell(60,4,'Fecha de novedad:','LRT',0,'L',1);
+        $pdf->cell(60,4,'Tipo de novedad:','LRT',0,'L',1);
+        $pdf->cell(70,4,'Fecha inicio de actividades en municipio:','LRT',0,'L',1);
         $pdf->ln(4);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(40,4,CABECERA['fecha_inicio'],'LRB',0,'L',1);
-        $pdf->cell(40,4,$inscripcion,'LRB',0,'L',1);
-        $pdf->cell(40,4,CABECERA['fecha_inicio'],'LRB',0,'L',1);
-        $pdf->cell(40,4,CABECERA['matricula'],'LRB',0,'L',1);
-        $pdf->cell(30,4,CABECERA['fecha_matricula'],'LRB',0,'L',1);
+        $pdf->cell(60,4,CABECERA['fecha_registro'],'LRB',0,'L',1);
+        $pdf->cell(60,4,$arrEstado[CABECERA['estado']],'LRB',0,'L',1);
+        $pdf->cell(70,4,CABECERA['fecha_inicio'],'LRB',0,'L',1);
+        $pdf->ln(4);
+        $pdf->SetFont('helvetica','B',7);
+        $pdf->cell(60,4,'Fecha de matrícula:','LRT',0,'L',1);
+        $pdf->cell(60,4,'Tipo de matrícula:','LRT',0,'L',1);
+        $pdf->cell(70,4,'No. Matrícula mercantíl:','LRT',0,'L',1);
+        $pdf->ln(4);
+        $pdf->SetFont('helvetica','',7);
+        $pdf->cell(60,4,CABECERA['fecha_matricula'],'LRB',0,'L',1);
+        $pdf->cell(60,4,TIPOMATRICULA[CABECERA['tipo_matricula']],'LRB',0,'L',1);
+        $pdf->cell(70,4,CABECERA['matricula'],'LRB',0,'L',1);
         $pdf->ln(4);
         $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',9);

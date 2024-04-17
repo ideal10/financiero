@@ -37,6 +37,7 @@ var app = new Vue({
             selectTipoRepresentante:"Suplente",
             selectActividad:"Principal",
             selectRepMode:1,
+            selectMatricula:"",
             txtDocModal:"",
             txtNombreModal:"",
             txtCelModal:"",
@@ -110,6 +111,10 @@ var app = new Vue({
             let fechaMatricula = document.querySelector("#fechaMatricula").value;
             let fechaInicio = document.querySelector("#fechaInicio").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
+            if(this.selectMatricula == ""){
+                Swal.fire("Error","Seleccione el tipo de matrícula","error");
+                return false;
+            }
             if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
                 Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
                 return false;
@@ -139,7 +144,8 @@ var app = new Vue({
                     auto:this.checkAuto ? 1 : 0,
                     retendor:this.checkRetenedor ? 1 : 0,
                     temporal:this.checkTemporal ? 1 : 0,
-                    revisor:this.objRevisor
+                    revisor:this.objRevisor,
+                    tipo_matricula:this.selectMatricula
                 },
                 representantes:this.arrTerceros,
                 actividades:this.arrCodigos,
@@ -282,6 +288,10 @@ var app = new Vue({
             let fechaMatricula = document.querySelector("#fechaMatricula").value;
             let fechaInicio = document.querySelector("#fechaInicio").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
+            if(this.selectMatricula == ""){
+                Swal.fire("Error","Seleccione el tipo de matrícula","error");
+                return false;
+            }
             if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
                 Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
                 return false;
@@ -311,7 +321,9 @@ var app = new Vue({
                     auto:this.checkAuto,
                     retendor:this.checkRetenedor,
                     temporal:this.checkTemporal,
-                    revisor:this.objRevisor
+                    revisor:this.objRevisor,
+                    tipo_matricula:this.selectMatricula,
+                    estado: "S"
                 },
                 representantes:this.arrTerceros,
                 actividades:this.arrCodigos,

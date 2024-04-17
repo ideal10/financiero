@@ -56,12 +56,25 @@
                 if(empty($arrData['cabecera'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    $rutas = array("comercio"=>"","inscripcion"=>"","documento"=>"","rut"=>"");
+                    $rutas = $arrData['rutas'];
+                    dep($rutas);exit;
                     if($_FILES){
-                        if(isset($_FILES['pdf_comercio']))$rutas['comercio']='comercio_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
-                        if(isset($_FILES['pdf_inscripcion']))$rutas['inscripcion']='inscripcion_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
-                        if(isset($_FILES['pdf_documento']))$rutas['documento']='documento_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
-                        if(isset($_FILES['pdf_rut']))$rutas['rut']='rut_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        if(isset($_FILES['pdf_comercio'])){
+                            deleteFile($rutas['comercio']);
+                            $rutas['comercio']='comercio_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        }
+                        if(isset($_FILES['pdf_inscripcion'])){
+                            deleteFile($rutas['inscripcion']);
+                            $rutas['inscripcion']='inscripcion_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        }
+                        if(isset($_FILES['pdf_documento'])){
+                            deleteFile($rutas['documento']);
+                            $rutas['documento']='documento_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        }
+                        if(isset($_FILES['pdf_rut'])){
+                            deleteFile($rutas['ruta']);
+                            $rutas['rut']='rut_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
+                        }
                     }
                     $arrData['rutas'] = $rutas;
                     $request = $this->insertData($arrData);
@@ -97,7 +110,8 @@
         public function selectContribuyente($id){
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
             DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha_inicio,
-            DATE_FORMAT(fecha_matricula,'%d/%m/%Y') as fecha_matricula
+            DATE_FORMAT(fecha_matricula,'%d/%m/%Y') as fecha_matricula,
+            DATE_FORMAT(fecha_novedad,'%d/%m/%Y') as fecha_novedad
             FROM tesorepresentantelegal WHERE id = $id";
             $request['contribuyente'] = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $request['contribuyente']['datos'] =  $this->selectDataRepresentante($request['contribuyente']['cedulanit']);

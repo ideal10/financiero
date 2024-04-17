@@ -37,6 +37,8 @@ var app = new Vue({
             selectTipoRepresentante:"Suplente",
             selectActividad:"Principal",
             selectRepMode:1,
+            selectNovedad:"",
+            selectMatricula:"",
             txtDocModal:"",
             txtNombreModal:"",
             txtCelModal:"",
@@ -90,9 +92,11 @@ var app = new Vue({
                 this.txtResultsTerceros = data.terceros.results;
                 this.txtConsecutivo = contribuyente.id;
                 this.txtMatricula = contribuyente.matricula;
+                this.selectMatricula = contribuyente.tipo_matricula;
                 document.querySelector("#fechaReg").value = contribuyente.fecha;
                 document.querySelector("#fechaMatricula").value=contribuyente.fecha_matricula;
                 document.querySelector("#fechaInicio").value=contribuyente.fecha_inicio;
+                document.querySelector("#fechaNov").value = contribuyente.fecha_novedad;
                 this.objTerceroPrin = {
                     tipo_documento:contribuyente.datos.tipo_documento,
                     documento:contribuyente.datos.documento,
@@ -183,7 +187,14 @@ var app = new Vue({
                     auto:this.checkAuto ? 1 : 0,
                     retendor:this.checkRetenedor ? 1 : 0,
                     temporal:this.checkTemporal ? 1 : 0,
-                    revisor:this.objRevisor
+                    revisor:this.objRevisor,
+                    estado: this.selectNovedad
+                },
+                rutas:{
+                    inscripcion:this.rutaInscripcion,
+                    documento:this.rutaDocumento,
+                    rut:this.rutaRut,
+                    comercio:this.rutaComercio
                 },
                 representantes:this.arrTerceros,
                 actividades:this.arrCodigos,
@@ -326,6 +337,10 @@ var app = new Vue({
             let fechaMatricula = document.querySelector("#fechaMatricula").value;
             let fechaInicio = document.querySelector("#fechaInicio").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
+            if(this.selectNovedad ==""){
+                Swal.fire("Error","Seleccione el tipo de uso","error");
+                return false;
+            }
             if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
                 Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
                 return false;
@@ -355,7 +370,8 @@ var app = new Vue({
                     auto:this.checkAuto,
                     retendor:this.checkRetenedor,
                     temporal:this.checkTemporal,
-                    revisor:this.objRevisor
+                    revisor:this.objRevisor,
+                    estado: this.selectNovedad
                 },
                 representantes:this.arrTerceros,
                 actividades:this.arrCodigos,

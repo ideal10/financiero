@@ -802,4 +802,7 @@
         $destino = __DIR__.'/informacion/proyectos/temp/'.$name;
         move_uploaded_file($url_temp, $destino);
     }
+    function deleteFile(string $name){
+        unlink(__DIR__.'/informacion/proyectos/temp/'.$name);
+    }
 ?>

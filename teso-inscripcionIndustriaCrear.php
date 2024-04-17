@@ -74,50 +74,67 @@
                                 <div>
                                     <h2 class="titulos m-0">.: Información contribuyente <span class="text-danger fw-bolder">*</span></h2>
                                     <div class="d-flex justify-between">
-                                        <div class="form-control">
-                                            <label class="form-label">.: Consecutivo:</label>
-                                            <input type="text"  style="text-align:center;" v-model="txtConsecutivo" disabled readonly>
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label" for="">.: Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" id="fechaReg" name="fechaReg" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label" for="">.: Matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" v-model="txtMatricula">
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label" for="">.: Fecha matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" id="fechaMatricula" name="fechaMatricula" onKeyUp="return tabular(event,this)" id="fechaMatricula" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaMatricula');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label" for="">.: Fecha inicio de actividades municipio <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" id="fechaInicio" name="fechaInicio"  onKeyUp="return tabular(event,this)" id="fechaInicio" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicio');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex">
-                                        <div class="form-control">
-                                            <label class="form-label" for="">.: Contribuyente <span class="text-danger fw-bolder">*</span>:</label>
-                                            <div class="d-flex">
-                                                <input type="text"  @dblclick="isModal =true;selectRepMode=1;" v-model="objTerceroPrin.documento" class="colordobleclik w-25" readonly>
-                                                <input type="text" v-model="objTerceroPrin.nombre" disabled readonly>
+                                        <div class="d-flex justify-between w-50">
+                                            <div class="form-control">
+                                                <label class="form-label">.: Consecutivo:</label>
+                                                <input type="text"  style="text-align:center;" v-model="txtConsecutivo" disabled readonly>
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="text" id="fechaReg" name="fechaReg" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="form-label">.: Tipo de matrícula <span class="text-danger fw-bolder">*</span>:</label>
+                                                <select v-model="selectMatricula">
+                                                    <option disabled selected>Seleccione</option>
+                                                    <option value="1">Común</option>
+                                                    <option value="2">Simple</option>
+                                                </select>
                                             </div>
                                         </div>
-                                        <div class="form-control w-25">
-                                            <label class="form-label" for="">.: Tipo de persona <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select disabled readonly v-model="objTerceroPrin.tipo">
-                                                <option disabled selected>Seleccione</option>
-                                                <option value="1">Natural</option>
-                                                <option value="2">Jurídica</option>
-                                            </select>
+                                        <div class="d-flex justify-between w-50">
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="text" v-model="txtMatricula">
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Fecha matrícula mercantil <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="text" id="fechaMatricula" name="fechaMatricula" onKeyUp="return tabular(event,this)" id="fechaMatricula" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaMatricula');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Fecha inicio de actividades municipio <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="text" id="fechaInicio" name="fechaInicio"  onKeyUp="return tabular(event,this)" id="fechaInicio" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicio');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                            </div>
                                         </div>
-                                        <div class="form-control w-25">
-                                            <label class="form-label" for="">.: Régimen <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select disabled readonly v-model="objTerceroPrin.regimen">
-                                                <option disabled selected>Seleccione</option>
-                                                <option value="1">Común</option>
-                                                <option value="2">Simplificado</option>
-                                            </select>
+                                    </div>
+                                    <div class="d-flex justify-between">
+                                        <div class="d-flex w-50">
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Contribuyente <span class="text-danger fw-bolder">*</span>:</label>
+                                                <div class="d-flex">
+                                                    <input type="text"  @dblclick="isModal =true;selectRepMode=1;" v-model="objTerceroPrin.documento" class="colordobleclik w-25" readonly>
+                                                    <input type="text" v-model="objTerceroPrin.nombre" disabled readonly>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex w-50">
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Tipo de persona <span class="text-danger fw-bolder">*</span>:</label>
+                                                <select disabled readonly v-model="objTerceroPrin.tipo">
+                                                    <option disabled selected>Seleccione</option>
+                                                    <option value="1">Natural</option>
+                                                    <option value="2">Jurídica</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Régimen <span class="text-danger fw-bolder">*</span>:</label>
+                                                <select disabled readonly v-model="objTerceroPrin.regimen">
+                                                    <option disabled selected>Seleccione</option>
+                                                    <option value="1">Responsable de IVA</option>
+                                                    <option value="2">No responsable de IVA</option>
+                                                </select>
+                                            </div>
+
                                         </div>
                                     </div>
                                     <div class="d-flex justify-between">
@@ -197,22 +214,26 @@
                                 <div>
                                     <h2 class="titulos m-1">.: Representantes</h2>
                                     <div class="d-flex">
-                                        <div class="form-control">
-                                            <label class="form-label" for="">.: Representante:</label>
-                                            <div class="d-flex">
-                                                <input type="text"  class="colordobleclik w-25" @dblclick="isModal =true;selectRepMode=2;" v-model="objTerceroSec.documento" readonly>
-                                                <input type="text" disabled readonly v-model="objTerceroSec.nombre">
+                                        <div class="d-flex w-50">
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Representante:</label>
+                                                <div class="d-flex">
+                                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModal =true;selectRepMode=2;" v-model="objTerceroSec.documento" readonly>
+                                                    <input type="text" disabled readonly v-model="objTerceroSec.nombre">
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="form-control">
-                                            <label class="form-label" for="">.: Tipo representante:</label>
-                                            <div class="d-flex">
-                                                <select v-model="selectTipoRepresentante" class="w-25">
-                                                    <option disabled selected>Seleccione</option>
-                                                    <option value="Suplente">Suplente</option>
-                                                    <option value="Poseedor">Poseedor</option>
-                                                </select>
-                                                <button type="button" @click="addTercero" class="btn btn-primary">Agregar</button>
+                                        <div class="d-flex w-25">
+                                            <div class="form-control">
+                                                <label class="form-label" for="">.: Tipo representante:</label>
+                                                <div class="d-flex">
+                                                    <select v-model="selectTipoRepresentante">
+                                                        <option disabled selected>Seleccione</option>
+                                                        <option value="Suplente">Suplente</option>
+                                                        <option value="Poseedor">Poseedor</option>
+                                                    </select>
+                                                    <button type="button" @click="addTercero" class="btn btn-primary">Agregar</button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -244,26 +265,30 @@
                                 <div>
                                     <h2 class="titulos m-1">.: Actividad Económica <span class="text-danger fw-bolder">*</span></h2>
                                     <div class="d-flex">
-                                        <div class="form-control w-25">
-                                            <label class="form-label" for="">.: Fecha inicio <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" id="fechaInicioAct" name="fechaInicioAct"  onKeyUp="return tabular(event,this)" id="fechaInicioAct" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicioAct');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label dbl" for="">.: Actividad <span class="text-danger fw-bolder">*</span>:</label>
-                                            <div class="d-flex">
-                                                <input type="text"  class="colordobleclik w-25" @dblclick="isModalActividad =true" v-model="objActividad.codigo" readonly>
-                                                <input type="text" disabled readonly v-model="objActividad.nombre">
+                                        <div class="d-flex w-50">
+                                            <div class="form-control w-25">
+                                                <label class="form-label" for="">.: Fecha inicio <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="text" id="fechaInicioAct" name="fechaInicioAct"  onKeyUp="return tabular(event,this)" id="fechaInicioAct" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicioAct');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="form-label dbl" for="">.: Actividad <span class="text-danger fw-bolder">*</span>:</label>
+                                                <div class="d-flex">
+                                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModalActividad =true" v-model="objActividad.codigo" readonly>
+                                                    <input type="text" disabled readonly v-model="objActividad.nombre">
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="form-control">
-                                            <label class="form-label" for="labelSelectName2">.: Tipo de actividad <span class="text-danger fw-bolder">*</span>:</label>
-                                            <div class="d-flex">
-                                                <select id="labelSelectName2" v-model="selectActividad" class="w-25">
-                                                    <option disabled selected>Seleccione</option>
-                                                    <option value="Principal" >Principal</option>
-                                                    <option value="Secundaria">Secundaria</option>
-                                                </select>
-                                                <button type="button" @click="addActividad" class="btn btn-primary">Agregar</button>
+                                        <div class="w-25">
+                                            <div class="form-control">
+                                                <label class="form-label" for="labelSelectName2">.: Tipo de actividad <span class="text-danger fw-bolder">*</span>:</label>
+                                                <div class="d-flex">
+                                                    <select id="labelSelectName2" v-model="selectActividad">
+                                                        <option disabled selected>Seleccione</option>
+                                                        <option value="Principal" >Principal</option>
+                                                        <option value="Secundaria">Secundaria</option>
+                                                    </select>
+                                                    <button type="button" @click="addActividad" class="btn btn-primary">Agregar</button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
