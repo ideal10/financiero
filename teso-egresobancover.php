@@ -74,7 +74,7 @@
 						}
 					)
 				}
-			} 
+			}
 			function validar(){
 				document.form2.formapa.value="1";
 				document.form2.submit();
@@ -86,7 +86,7 @@
 				}
 			}
 			function agregardetalle(){
-				if(document.form2.numero.value != "" &&  document.form2.valor.value > 0 &&  document.form2.banco.value != ""){ 
+				if(document.form2.numero.value != "" &&  document.form2.valor.value > 0 &&  document.form2.banco.value != ""){
 					document.form2.agregadet.value=1;
 					document.form2.submit();
 				}else{
@@ -101,7 +101,7 @@
 				}
 			}
 			function agregardetalled(){
-				if(document.form2.retencion.value != "" &&  document.form2.vporcentaje.value != ""){ 
+				if(document.form2.retencion.value != "" &&  document.form2.vporcentaje.value != ""){
 					document.form2.agregadetdes.value=1;
 					document.form2.submit();
 				}else{
@@ -184,7 +184,7 @@
 			function pdf(){
 				document.form2.action="pdfegresocambio.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -209,7 +209,7 @@
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -248,7 +248,7 @@
 			$scrtop=26*$totreg;
 		?>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -259,7 +259,7 @@
 				<!-- <img src="imagenes/print.png" title="Buscar" style="width:29px;height:25px;" onClick="pdf()" class="mgbt"/> -->
 				<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt">
 			</td>
-			</tr>		  
+			</tr>
 		</table>
 		<?php
 			$_POST['vigencia'] = $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
@@ -280,8 +280,8 @@
 				$_POST['ncomp'] = $_GET['idegre'];
 				$check1 = "checked";
 			}
-			$_POST['vigencia'] = $vigusu; 		
-			if($_POST['oculto']=='1' || !$_POST['oculto']){		 
+			$_POST['vigencia'] = $vigusu;
+			if($_POST['oculto']=='1' || !$_POST['oculto']){
 				$sqlr = "SELECT * FROM tesoegresos_banco WHERE id_egreso = ".$_POST['ncomp'];
 				$res = mysqli_query($linkbd,$sqlr);
 				$numerofilas = mysqli_num_rows($res);
@@ -293,7 +293,7 @@
 				$res = mysqli_query($linkbd,$sqlr);
 				$consec = 0;
 				while($r = mysqli_fetch_row($res)){
-					$consec = $r[0];	  
+					$consec = $r[0];
 					$_POST['orden'] = $r[2];
 					$_POST['estado'] = $r[13];
 					if($_POST['formapa'] == "" || !isset($_POST['formapa'])){
@@ -304,17 +304,17 @@
 						$_POST['ntransfe']=$r[10];
 						$_POST['ntransfeant']=$camposnu[7];
 					}else{
-						$_POST['ncheque']=$r[10];	
+						$_POST['ncheque']=$r[10];
 						$_POST['nchequeant']=$camposnu[7];
 					}
-					$_POST['cb']=$r[12];		  
+					$_POST['cb']=$r[12];
 					$_POST['transferencia']=$r[12];
-					$_POST['fecha']=$r[3];		  		  		  
+					$_POST['fecha']=$r[3];
 				}
 				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
 				$fechaf = "$fecha[3]/$fecha[2]/$fecha[1]";
 				$_POST['fecha'] = $fechaf;
-				$_POST['egreso'] = $consec;		 
+				$_POST['egreso'] = $consec;
 			}
 			switch($_POST['tabgroup1']){
 				case 1:	$check1='checked';break;
@@ -324,11 +324,11 @@
 		?>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" action=""> 
+		<form name="form2" method="post" action="">
 			<?php
 				if($_POST['orden']!=''){
 					//*** busca detalle cdp
@@ -356,8 +356,8 @@
 					$_POST['bop'] = "";
 				}
 			?>
-			<div class="tabsic" style="height:34.5%; width:99.6%;"> 
-				<div class="tab"> 
+			<div class="tabsic" style="height:34.5%; width:99.6%;">
+				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Egreso</label>
 					<div class="content" style="overflow-x:hidden;">
@@ -367,40 +367,40 @@
 								<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
-								<input name="usuario" id="usuario" type="hidden" value="<?php echo $_POST['usuario']; ?>" /> 
+								<input name="usuario" id="usuario" type="hidden" value="<?php echo $_POST['usuario']; ?>" />
 								<td class="saludo1" style="width:12%">N&deg; Egreso:</td>
 								<td style="width:16%">
 									<a href="#" onClick="atrasc()"><img src="imagenes/back.png" alt="anterior" ></a>
-									<input name="cuentapagar" type="hidden" value="<?php echo $_POST['cuentapagar']?>" > 
-									<input id="egreso" name="egreso" type="text" value="<?php echo $_POST['egreso']?>"  onKeyUp="return tabular(event,this)" onBlur="validar2()" style="width:50%" > 
+									<input name="cuentapagar" type="hidden" value="<?php echo $_POST['cuentapagar']?>" >
+									<input id="egreso" name="egreso" type="text" value="<?php echo $_POST['egreso']?>"  onKeyUp="return tabular(event,this)" onBlur="validar2()" style="width:50%" >
 									<input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp']?>">
-									<a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" ></a> 
+									<a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" ></a>
 									<input type="hidden" value="a" name="atras" ><input type="hidden" value="s" name="siguiente" >
 									<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
-									<input type="text" name="vigencia"  value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" style="width:22%;" readonly> 
+									<input type="text" name="vigencia"  value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" style="width:22%;" readonly>
 								</td>
 								<td class="saludo1" style="width:3.0cm;">Fecha: </td>
 									<td style="width:12%">
                                         <input type="text" id="fc_1198971545" name="fecha" value="<?php echo $_POST['fecha']?>" title="DD/MM/YYYY" maxlength="10" onKeyDown="mascara(this,'/',patron,true)" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:80%" readonly>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" ></a></td>
 								<td class="saludo1" style="width:12%;">Forma de Pago:</td>
 								<td style="width:15%">
-									<select name="tipop"  onChange="validar()"  style="width:100%" disabled>
+									<select name="tipop" id="tipop" onChange="validar()"  style="width:100%" >
 										<option value="cheque" <?php if($_POST['tipop']=='cheque') echo "SELECTED"?>>Cheque</option>
 										<option value="transferencia" <?php if($_POST['tipop']=='transferencia') echo "SELECTED"?>>Transferencia</option>
-									</select> 
-									<input name="formapa" id="formapa" type="hidden" value="<?php echo $_POST['formapa']; ?>" /> 
-								</td> 
+									</select>
+									<input name="formapa" id="formapa" type="hidden" value="<?php echo $_POST['formapa']; ?>" />
+								</td>
 								<td rowspan="7" style="width:5%"></td>
 								<td rowspan="7" colspan="2" style="background:url(imagenes/cheque04.png); background-repeat:no-repeat; background-position:center; background-size: 80% 80%"></td>
 							</tr>
 							<tr>
-								<td class="saludo1">Estado:</td> 
+								<td class="saludo1">Estado:</td>
 								<td>
-									<?php  
+									<?php
 										echo "<input name='estado' type='text' value='ACTIVO' size='5' style='width:98%; background-color:#0CD02A; color:white; text-align:center;' readonly >";
 									?>
-									
-								</td>        
+
+								</td>
 								<td class="saludo1">No Orden Pago:</td>
 								<td><input name="orden" type="text" value="<?php echo $_POST['orden']?>" onKeyUp="return tabular(event,this)" onBlur="buscaop(event)" style="width:80%" readonly><input type="hidden" value="0" name="bop"></td>
 							</tr>
@@ -411,13 +411,10 @@
 								<td class="saludo1">Cuenta:</td>
 								<td><input name="tercerocta" type="text" value="<?php echo $_POST['tercerocta']?>" style="width:100%" readonly></td>
 							</tr>
-							<tr>
-								<td class="saludo1">Causa de cambio:</td>
-								<td colspan="5"><textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#FFF;color:#333;border-color:#ccc;" <?php if(!empty($_POST['concepto']) ){echo "readonly"; } ?> ><?php echo $_POST['concepto']; ?></textarea></td>
-							</tr>
-							<?php 
+
+							<?php
 								if($_POST['tipop']=='cheque'){//**** if del cheques
-									?> 
+									?>
 										<tr>
 											<td class="saludo1">Cuenta Bancaria:</td>
 											<td >
@@ -435,7 +432,7 @@
 															}else{
 																echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";
 															}
-														}	 	
+														}
 													?>
 												</select>
 												<input type="hidden" name="tcta" value="<?php echo $_POST['tcta']?>" >
@@ -449,7 +446,7 @@
 									<?php
 								}//cierre del if de cheques
 								if($_POST['tipop']=='transferencia'){//**** if del transferencias
-									?> 
+									?>
 										<tr>
 											<td class="saludo1">Cuenta Bancaria:</td>
 											<td >
@@ -468,10 +465,10 @@
 																$_POST['tcta'] = $row[3];
 															}else{
 																echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";
-															} 
-														}	 	
+															}
+														}
 													?>
-												</select>				
+												</select>
 												<input type="hidden" name="tcta" value="<?php echo $_POST['tcta']?>" >
 												<input type="hidden" name="cb" value="<?php echo $_POST['cb']?>" >
 												<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter']?>" >
@@ -482,6 +479,14 @@
 										</tr>
 									<?php
 								}//cierre del if de cheques
+                                ?>
+                                <tr>
+                                    <td class="saludo1">Causa de cambio:</td>
+                                    <td colspan="5">
+                                        <textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#FFF;color:#333;border-color:#ccc;" <?php if(!empty($_POST['concepto']) ){echo "readonly"; } ?> ><?php echo $_POST['concepto']; ?></textarea>
+                                    </td>
+                                </tr>
+                                <?php
 								if($numerofilas>0){
 									echo "<tr>";
 									echo "<td class='saludo1'>Cuenta Bancaria Ant.:</td>";
@@ -496,7 +501,7 @@
 											$_POST['tctant']=$row[3];
 											$_POST['cbant']=$row[2];
 										}
-										else {echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";} 
+										else {echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";}
 									}
 									echo "</select>
 									</td>";
@@ -511,16 +516,16 @@
 										<td ><input type=\"text\" id=\"nchequeant\" name=\"nchequeant\" value='$_POST[nchequeant]' style=\"width:100%\"></td>";
 									echo "</tr>";
 									}
-									
+
 								}
 							?>
 							<input name="tctant" type="hidden" value="<?php echo $_POST['tctant']?>" >
 							<input name="cbant" type="hidden" value="<?php echo $_POST['cbant']?>" >
 							<tr>
 								<td class="saludo1">Valor Orden:</td>
-								<td><input name="valororden" type="text" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valororden']?>" style="width:98%" readonly></td>	  
+								<td><input name="valororden" type="text" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valororden']?>" style="width:98%" readonly></td>
 								<td class="saludo1">Retenciones:</td>
-								<td><input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['retenciones']?>" style="width:100%" readonly></td>	  
+								<td><input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['retenciones']?>" style="width:100%" readonly></td>
 								<td class="saludo1">Valor a Pagar:</td>
 								<td><input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valorpagar']?>" style="width:100%" readonly> </td>
 							</tr>
@@ -528,10 +533,10 @@
 						<input type="hidden" name="oculto" id="oculto" value="1">
 					</div>
 				</div>
-			</div>   
+			</div>
 			<div class="subpantallac4" style="height:40%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio">
-					<tr><td colspan="8" class="titulos">Detalle Orden de Pago</td></tr>                  
+					<tr><td colspan="8" class="titulos">Detalle Orden de Pago</td></tr>
 					<tr>
 						<td class="titulos2">Cuenta</td>
 						<td class="titulos2">Nombre Cuenta</td>
@@ -539,28 +544,28 @@
 						<td class="titulos2">Valor</td>
 					</tr>
 					<?php
-						if ($_POST['elimina']!=''){ 
+						if ($_POST['elimina']!=''){
 							$posi=$_POST['elimina'];
 							unset($_POST['dccs'][$posi]);
-							unset($_POST['dvalores'][$posi]);		 
-							$_POST['dccs'] = array_values($_POST['dccs']); 
-						}	 
+							unset($_POST['dvalores'][$posi]);
+							$_POST['dccs'] = array_values($_POST['dccs']);
+						}
 						if ($_POST['agregadet']=='1'){
 							$_POST['dccs'][]=$_POST['cc'];
 							$_POST['agregadet']='0';
 							echo"
-							<script>	
+							<script>
 								document.form2.banco.value='';
 								document.form2.nbanco.value='';
 								document.form2.banco2.value='';
 								document.form2.nbanco2.value='';
 								document.form2.cb.value='';
 								document.form2.cb2.value='';
-								document.form2.valor.value='';	
-								document.form2.numero.value='';	
-								document.form2.agregadet.value='0';				
+								document.form2.valor.value='';
+								document.form2.numero.value='';
+								document.form2.agregadet.value='0';
 								document.form2.numero.select();
-								document.form2.numero.focus();	
+								document.form2.numero.focus();
 							</script>";
 						}
 						$_POST['totalc'] = 0;
@@ -571,11 +576,9 @@
 						$iter = 'saludo1a';
 						$iter2='saludo2';
 						while($row2=mysqli_fetch_row($resp2)){
-							$sql = "select vigencia FROM tesoordenpago where id_orden=$_POST[orden]";
-							$result=mysqli_query($linkbd,$sql);
-							$vigDocumento=mysqli_fetch_array($result);
-							$nombre=buscaNombreCuenta($row2[2],$vigDocumento[0]);
-							$nfuente=buscafuenteppto($row2[2],$vigDocumento[0]);			
+
+							$nombre=buscaNombreCuentaCCPET($row2[2]);
+							$nfuente=buscafuenteccpet($row2[8]);
 							echo "
 							<tr class='$iter'>
 								<td><input name='dcuentas[]' value='".$row2[2]."' type='hidden'>$row2[2]</td>
@@ -597,13 +600,13 @@
 							<td style='text-align:right;'><input name='totalcf' type='hidden' value='$_POST[totalcf]'><input name='totalc' type='hidden' value='$_POST[totalc]'>$_POST[totalcf]</td>
 						</tr>
 						<tr class='titulos2'>
-							<td>Son:</td> 
+							<td>Son:</td>
 							<td colspan='5'><input name='letras' type='hidden' value='$_POST[letras]'>$_POST[letras]</td>
 						</tr>";
 					?>
 					<script>document.form2.valor.value=<?php echo $_POST['totalc'];?>;</script>
 				</table>
-			</div>	
+			</div>
 			<?php
 				if($_POST['oculto']=='2'){
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
@@ -631,59 +634,76 @@
 						</script>
 						";
 					}else{
-						$sqlr = "SELECT banco, cheque, cuentabanco, pago FROM tesoegresos WHERE id_egreso = ".$_POST['ncomp'];
-						$res = mysqli_query($linkbd,$sqlr);
-						while($row = mysqli_fetch_row($res)){
-							$bancoant = $row[0];
-							$chequeant = $row[1];
-							$cuentabanant = $row[2];
-							$tipoant = $row[3];
-						}			
-						$sql="UPDATE tesoegresos SET banco = '".$_POST['banco']."', cheque = '$vartipos', cuentabanco = '".$_POST['cb']."', pago = '".$_POST['tipop']."' WHERE id_egreso = ".$_POST['egreso']." AND tipo_mov = '201' ";
-						if(mysqli_query($linkbd,$sql)){
-							$sqlr = "UPDATE comprobante_det SET cheque = '$vartipos', cuenta = '".$_POST['banco']."' WHERE tipo_comp = 6 AND numerotipo = ".$_POST['egreso']." AND (detalle LIKE '%banco%' OR  detalle LIKE '%Banco%')";
-							mysqli_query($linkbd,$sqlr);
-							if($bancoant != $_POST['banco'] || $chequeant!=$vartipos || $tipoant != $_POST['tipop']){
-								$sqlr="INSERT INTO tesoegresos_banco(id_egreso,banco_ant,banco_nu,fecha_mod,usuario,objeto,cheque_ant,cheque_nu,tipo_ant,tipo_nu,cuentabanco_ant,cuentanbanco_nu) VALUES ('$_POST[egreso]','$bancoant','$_POST[banco]','$fechaf','$_SESSION[nickusu]','$_POST[concepto]','$chequeant','$vartipos','$tipoant','$_POST[tipop]','$cuentabanant','$_POST[cb]')";
-								mysqli_query($linkbd,$sqlr);
-								echo "
-								<script>
-									Swal.fire({
-										icon: 'success',
-										title: 'Se ha actualizado el Egreso con Exito',
-										confirmButtonText: 'Continuar',
-										confirmButtonColor: '#FF121A',
-										timer: 3000
-									});
-								</script>";
-							}else{
-								echo "
-								<script>
-								Swal.fire({
-									icon: 'info',
-									title: 'No hay algun cambio en el comprobante',
-									confirmButtonText: 'Continuar',
-									confirmButtonColor: '#FF121A',
-									timer: 2500
-								});
-								</script>";
-							}
-						}else{
-							echo "
-							<script>
-								Swal.fire({
-									icon: 'error',
-									title: 'Error!',
-									text: 'Error al actualizar el comprobante',
-									confirmButtonText: 'Continuar',
-									confirmButtonColor: '#FF121A',
-									timer: 2500
-								});
-							</script>";
-						}
+
+                        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+                        $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+                        $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+
+                        if($bloq>=1)
+                        {
+
+                            $sqlr = "SELECT banco, cheque, cuentabanco, pago FROM tesoegresos WHERE id_egreso = ".$_POST['ncomp'];
+                            $res = mysqli_query($linkbd,$sqlr);
+                            while($row = mysqli_fetch_row($res)){
+                                $bancoant = $row[0];
+                                $chequeant = $row[1];
+                                $cuentabanant = $row[2];
+                                $tipoant = $row[3];
+                            }
+                            $sql="UPDATE tesoegresos SET banco = '".$_POST['banco']."', cheque = '$vartipos', cuentabanco = '".$_POST['cb']."', pago = '".$_POST['tipop']."' WHERE id_egreso = ".$_POST['egreso']." AND tipo_mov = '201' ";
+                            if(mysqli_query($linkbd, $sql)){
+                                $sqlr = "UPDATE comprobante_det SET cheque = '$vartipos', cuenta = '".$_POST['banco']."' WHERE tipo_comp = 6 AND numerotipo = ".$_POST['egreso']." AND (detalle LIKE '%banco%' OR  detalle LIKE '%Banco%')";
+                                mysqli_query($linkbd,$sqlr);
+                                if($bancoant != $_POST['banco'] || $chequeant!=$vartipos || $tipoant != $_POST['tipop']){
+                                    $sqlr="INSERT INTO tesoegresos_banco(id_egreso,banco_ant,banco_nu,fecha_mod,usuario,objeto,cheque_ant,cheque_nu,tipo_ant,tipo_nu,cuentabanco_ant,cuentanbanco_nu) VALUES ('$_POST[egreso]','$bancoant','$_POST[banco]','$fechaf','$_SESSION[nickusu]','$_POST[concepto]','$chequeant','$vartipos','$tipoant','$_POST[tipop]','$cuentabanant','$_POST[cb]')";
+                                    mysqli_query($linkbd,$sqlr);
+                                    echo "
+                                    <script>
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Se ha actualizado el Egreso con Exito',
+                                            confirmButtonText: 'Continuar',
+                                            confirmButtonColor: '#FF121A',
+                                            timer: 3000
+                                        }).then((result) => {
+                                            if (result.isConfirmed) {
+                                                location.href = 'teso-buscaegresobanco.php';
+                                            }
+                                        });
+                                    </script>";
+                                }else{
+                                    echo "
+                                    <script>
+                                    Swal.fire({
+                                        icon: 'info',
+                                        title: 'No hay algun cambio en el comprobante',
+                                        confirmButtonText: 'Continuar',
+                                        confirmButtonColor: '#FF121A',
+                                        timer: 2500
+                                    });
+                                    </script>";
+                                }
+                            }else{
+                                echo "
+                                <script>
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error!',
+                                        text: 'Error al actualizar el comprobante',
+                                        confirmButtonText: 'Continuar',
+                                        confirmButtonColor: '#FF121A',
+                                        timer: 2500
+                                    });
+                                </script>";
+                            }
+                        }
+                        else{
+
+                        }
 					}
 				}
 			?>
 		</form>
 	</body>
-</html>	 
+</html>
