@@ -415,7 +415,7 @@
                     $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
         
                     $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, $i, $valorServicio, '$vigencia', '$rowServicio[0]', '$rowServicio[1]', '$rowServicio[2]', '$rowServicio[3]', 'CSF', '1')";
-                    mysqli_query($linkbd, $sqlRecaudoPresupuesto);
+                    // mysqli_query($linkbd, $sqlRecaudoPresupuesto);
                 }
         
                 //Diferencia encontrada en valor
@@ -476,7 +476,7 @@
                 }
         
                 $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, 1, $diferencia, '$vigencia', '$rowServicio[4]', '$rowServicio[5]', '$rowServicio[6]', '$rowServicio[7]', 'CSF', '1')";
-                mysqli_query($linkbd, $sqlRecaudoPresupuesto);
+                // mysqli_query($linkbd, $sqlRecaudoPresupuesto);
         
                 $out['insertaBien'] = true;
             }
