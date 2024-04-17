@@ -266,12 +266,13 @@
 					while ($row = mysqli_fetch_row($res)){
 						$_POST['cuentacaja'] = $row[0];
 					}
-					$sqlr = "SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil FROM tesoparametros";
+					$sqlr = "SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil, actreondeoica FROM tesoparametros";
 					$res = mysqli_query($linkbd,$sqlr);
 					while ($row = mysqli_fetch_row($res)){
 						$_POST['salariomin'] = $row[0];
 						$_POST['descunidos'] = "$row[1]$row[2]$row[3]";
 						$_POST['intecunidos'] = "$row[4]$row[5]$row[6]";
+						$_POST['redongravadas'] = $row[7];
 					}
 					$consec = selconsecutivo("tesoindustria","id_industria");
 					$_POST['idcomp'] = $consec;	
@@ -332,6 +333,7 @@
 			?>
 			<input type="hidden" name="descunidos" id="descunidos" value="<?php echo $_POST['descunidos'];?>"/>
 			<input type="hidden" name="intecunidos" id="intecunidos" value="<?php echo $_POST['intecunidos'];?>"/>
+			<input type="hidden" name="redongravadas" id="redongravadas" value="<?php echo $_POST['redongravadas'];?>"/>
 			<div class="tabsic" style="height:52%; width:99.6%;">
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
@@ -578,8 +580,12 @@
 										$_POST['dciiu'][] = $_POST['ciiu'];
 										$_POST['dnciiu'][] = $_POST['nciiu'];
 										$_POST['dtarifas'][] = $_POST['tciiu'];
-										$_POST['dingresoact'][] = $_POST['ingreso'];
-										$_POST['dvalores'][] = ($_POST['tciiu']/1000)*$_POST['ingreso'];
+										$_POST['dingresoact'][] = $_POST['ingreso']; 
+										if($_POST['redongravadas'] == 'S'){
+											$_POST['dvalores'][] = round((ceil(($_POST['tciiu']/1000)*$_POST['ingreso']))/1000,0)*1000;
+										}else {
+											$_POST['dvalores'][] = ($_POST['tciiu']/1000)*$_POST['ingreso'];
+										}
 										echo"
 										<script>
 											document.form2.tciiu.value=0;
