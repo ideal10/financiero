@@ -81,7 +81,6 @@ var app = new Vue({
             this.txtResults = objData.codigos.results;
             this.txtResultsTerceros = objData.terceros.results;
             this.txtConsecutivo = objData.consecutivo;
-            console.log(objData);
         },
         search: async function(option=""){
 

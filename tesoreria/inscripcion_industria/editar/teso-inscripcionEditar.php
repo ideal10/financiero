@@ -52,11 +52,11 @@
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
-                //dep($arrData);exit;
                 if(empty($arrData['cabecera'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $rutas = $arrData['rutas'];
+
                     if($_FILES){
                         if(isset($_FILES['pdf_comercio'])){
                             if($rutas['comercio'] != "")deleteFile($rutas['comercio']);
@@ -190,14 +190,24 @@
             return $request;
         }
         public function updateRuta($id,$data){
-            if($data['inscripcion'] != "" || $data['documento'] != ""  || $data['rut'] != "" || $data['comercio'] != "" ){
-                $sql = "UPDATE tesorepresentantearchivos SET ruta_inscripcion='$data[inscripcion]',
-                ruta_documento = '$data[documento]',
-                ruta_rut = '$data[rut]',
-                ruta_comercio = '$data[comercio]'
-                WHERE representante_id = $id";
-                mysqli_query($this->linkbd,$sql);
+            $sql="";
+            $request = mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantearchivos WHERE representante_id = $id")->fetch_assoc();
+            if(!empty($request)){
+                if($data['inscripcion'] != "" || $data['documento'] != ""  || $data['rut'] != "" || $data['comercio'] != "" ){
+                    $sql = "UPDATE tesorepresentantearchivos SET ruta_inscripcion='$data[inscripcion]',
+                    ruta_documento = '$data[documento]',
+                    ruta_rut = '$data[rut]',
+                    ruta_comercio = '$data[comercio]'
+                    WHERE representante_id = $id";
+                }
+            }else{
+                if($data['inscripcion'] != "" || $data['documento'] != ""  || $data['rut'] != "" || $data['comercio'] != "" ){
+                    $sql = "INSERT INTO tesorepresentantearchivos(representante_id,ruta_inscripcion,ruta_documento,ruta_rut,ruta_comercio)
+                    VALUES($id,'$data[inscripcion]','$data[documento]','$data[rut]','$data[comercio]')";
+                    mysqli_query($this->linkbd,$sql);
+                }
             }
+            mysqli_query($this->linkbd,$sql);
         }
         public function insertRepresentante($id,$data){
             mysqli_query($this->linkbd,"DELETE FROM tesorepresentantesecundario WHERE representante_id = $id");

@@ -129,7 +129,6 @@ var app = new Vue({
             }else{
                 window.location.href="teso-inscripcionIndustriaBuscar.php";
             }
-            console.log(objData);
         },
         search: async function(option=""){
 
@@ -160,6 +159,10 @@ var app = new Vue({
             let fechaInicio = document.querySelector("#fechaInicio").value;
             let fechaNov = document.querySelector("#fechaNov").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
+            if(this.selectNovedad ==""){
+                Swal.fire("Error","Seleccione el tipo de novedad","error");
+                return false;
+            }
             if(fechaNov=="" || fechaMatricula=="" || fechaInicio==""){
                 Swal.fire("Error","La fecha de novedad, inicio de actividades y matrícula son obligatorias","error");
                 return false;
