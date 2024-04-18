@@ -109,7 +109,7 @@
                         </select>
                     </td>
 
-					<td style="padding-bottom:0px;height:35px;"><em class="botonflecha" onclick="generarInforme()">Generar Reporte</em></td>
+					<td style="padding-bottom:0px;height:35px;"><em class="botonflecha" onclick="generarInforme()">Generar Excel</em></td>
 				</tr>
 			</table>
 

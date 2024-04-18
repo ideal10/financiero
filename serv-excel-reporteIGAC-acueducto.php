@@ -97,7 +97,7 @@
         $valorSubsidiado = $rowFactura["subsidio_cf"] + $rowFactura["subsidio_cb"] + $rowFactura["subsidio_cc"] + $rowFactura["subsidio_cs"];
         $valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
      
-        $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_servicio] AND id_servicio = 1 LIMIT 1";
+        $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 1 LIMIT 1";
         $rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
     
         if ($rowTarifa["subsidio"] > 0) {
