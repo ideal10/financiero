@@ -81,18 +81,14 @@
 		$sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 2";
 		$rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
 
-		$sqlFacturaAnterior = "SELECT COALESCE(interes_mora, '0') AS interes_mora FROM srvfacturas WHERE corte = $periodoId-1 AND cliente = $rowUsuarios[clienteId] AND id_servicio = 2";
-		$rowFacturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAnterior));
-
-		$interesesActuales = $rowFactura["intereses_mora"] - $rowFacturaAnterior["intereses_mora"];
-		$interesesAnteriores = $rowFacturaAnterior["intereses_mora"];
-
 		$valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
 		$valorSubsidiado = $rowFactura["subsidio_cf"] + $rowFactura["subsidio_cb"] + $rowFactura["subsidio_cc"] + $rowFactura["subsidio_cs"];
 		$valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
 	
-		$sqlTarifa = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 2 LIMIT 1";
+		$sqlTarifa = "SELECT costo_unidad, subsidio, contribucion, cmt FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 2 LIMIT 1";
 		$rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
+
+		$costoUnidadSinCMT = $rowTarifa["costo_unidad"] - $rowTarifa["cmt"];
 
 		if ($rowTarifa["subsidio"] > 0) {
 			$factorSubCont = $rowTarifa["subsidio"] * -1;
@@ -132,7 +128,10 @@
 		}
 
 		if ($rowTarifa["costo_unidad"] == "") { $costoUnidad = 0;}
-		if ($rowFacturaAnterior["interes_mora"] == "") { $interesesAnteriores = 0; }
+
+		if ($rowFactura["consumo_b"] > 0) { $consumo_b = $costoUnidadSinCMT; } else { $consumo_b = 0; }
+        if ($rowFactura["consumo_c"] > 0) { $consumo_c = $costoUnidadSinCMT; } else { $consumo_c = 0; }
+        if ($rowFactura["consumo_s"] > 0) { $consumo_s = $costoUnidadSinCMT; } else { $consumo_s = 0; }
 		
 		$datos[1] = $rowUsuarios["codUsuario"]; 
 		$datos[2] = $rowUsuarios["codUsuario"]; 
@@ -142,7 +141,7 @@
 		$datos[6] = str_pad(substr($rowUsuarios["codCatastral"], 2, 2), 2, "0");
 		$datos[7] = str_pad(substr($rowUsuarios["codCatastral"], 4, 4), 4, "0");
 		$datos[8] = str_pad(substr($rowUsuarios["codCatastral"], 8, 4), 4, "0");
-		$datos[9] = str_pad(substr($rowUsuarios["codCatastral"], 12, 3), 4, "0");
+		$datos[9] = str_pad(substr($rowUsuarios["codCatastral"], 12, 3), 3, "0");
 		$datos[10] = $rowUsuarios["direccion"];
 		$datos[11] = $rowUsuarios["numFactura"];
 		$datos[12] = $fechaExpedicion;
@@ -155,26 +154,26 @@
 		$datos[19] = 0;
 		$datos[20] = 1;
 		$datos[21] = $rowFactura["cargo_f"];
-		$datos[22] = $rowFactura["consumo_b"];
-		$datos[23] = $rowFactura["consumo_c"];
-		$datos[24] = $rowFactura["consumo_s"];
-		$datos[25] = "";
+		$datos[22] = $consumo_b;
+		$datos[23] = $consumo_c;
+		$datos[24] = $consumo_s;
+		$datos[25] = $costoUnidadSinCMT;
 		$datos[26] = $rowTarifa["costo_unidad"];
-		$datos[27] = $valorConsumo;
-		$datos[28] = $valorSubsidiado;
-		$datos[29] = $valorContribucion;
+		$datos[27] = round($valorConsumo, 2);
+		$datos[28] = round($valorSubsidiado, 2);
+		$datos[29] = round($valorContribucion, 2);
 		$datos[30] = $factorSubCont;
 		$datos[31] = $factorSubCont;
 		$datos[32] = 0;
 		$datos[33] = 0;
 		$datos[34] = $diasMora;
-		$datos[35] = $interesesAnteriores;
-		$datos[36] = $interesesActuales;
+		$datos[35] = $rowFactura["deuda_anterior"];
+		$datos[36] = $rowFactura["interes_mora"];
 		$datos[37] = 0;
 		$datos[38] = 0;
 		$datos[39] = "";
-		$datos[40] = $valorServicio;
-		$datos[41] = $valorPago;
+		$datos[40] = round($valorServicio, 2);
+		$datos[41] = round($valorPago, 2);
 
 		array_push($reporte, $datos);
 	}

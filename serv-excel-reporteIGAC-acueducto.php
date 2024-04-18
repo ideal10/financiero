@@ -54,22 +54,23 @@
     $periodoId = $_POST["corte"];
     $reporte = [];
     
-    $sqlCorte = "SELECT fecha_impresion, fecha_inicial, TIMESTAMPDIFF(DAY, fecha_inicial, fecha_final) FROM srvcortes WHERE numero_corte = $periodoId";
+    $sqlCorte = "SELECT fecha_impresion, fecha_inicial, TIMESTAMPDIFF(DAY, fecha_inicial, fecha_final), version_tarifa FROM srvcortes WHERE numero_corte = $periodoId";
     $resCorte = mysqli_query($linkbd,$sqlCorte);
     $rowCorte = mysqli_fetch_row($resCorte);
     
     $fechaExpedicion = date('d-m-Y',strtotime($rowCorte[0]));
     $fechaInicio = date('d-m-Y',strtotime($rowCorte[1]));
     $diasFacturados = $rowCorte[2];
-    
+    $version = $rowCorte[3];
+
     $sqlUsuarios = "SELECT CD.id_cliente AS clienteId, C.cod_usuario AS codUsuario, C.cod_catastral AS codCatastral, DC.direccion AS direccion, B.nombre AS nombreBarrio, CD.numero_facturacion AS numFactura, E.cod_clase_uso AS codClaseUso, CD.estado_pago AS estadoPago, B.centro_poblado AS centroPoblado, C.hogar_comunitario AS hogarComunitario FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $periodoId ORDER BY CD.numero_facturacion ASC";
     $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
     while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
         
         $datos = [];
     
-        $sqlAsigServ = "SELECT estado_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = $rowUsuarios[codUsuario] AND id_servicio = 1";
-        $rowAsigServ = mysqli_fetch_assoc(mysqli_fetch_row($linkbd, $sqlAsigServ));
+        $sqlAsigServ = "SELECT estado_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuarios[clienteId] AND id_servicio = 1";
+        $rowAsigServ = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAsigServ));
     
         if ($rowAsigServ["estado_medidor"] == 1) {
             $determinacionConsumo = 1;
@@ -82,24 +83,20 @@
         $rowLecturaActual = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlLecturaActual));
     
         $sqlLecturaAnterior = "SELECT COALESCE(lectura_medidor, 0) AS lectura_medidor FROM srvlectura WHERE corte = $periodoId-1 AND id_cliente = $rowUsuarios[clienteId] AND id_servicio = 1";
-        $rowLecturaAnterior = mysqli_fetch_row(mysqli_query($linkbd, $sqlLecturaAnterior));
+        $rowLecturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlLecturaAnterior));
     
         $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 1";
         $rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
-    
-        $sqlFacturaAnterior = "SELECT COALESCE(interes_mora, '0') AS interes_mora FROM srvfacturas WHERE corte = $periodoId-1 AND cliente = $rowUsuarios[clienteId] AND id_servicio = 1";
-        $rowFacturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAnterior));
-    
-        $interesesActuales = $rowFactura["intereses_mora"] - $rowFacturaAnterior["intereses_mora"];
-        $interesesAnteriores = $rowFacturaAnterior["intereses_mora"];
     
         $valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
         $valorSubsidiado = $rowFactura["subsidio_cf"] + $rowFactura["subsidio_cb"] + $rowFactura["subsidio_cc"] + $rowFactura["subsidio_cs"];
         $valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
      
-        $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 1 LIMIT 1";
+        $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion, cmt FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 1 AND version = $version LIMIT 1";
         $rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
     
+        $costoUnidadSinCMT = $rowTarifa["costo_unidad"] - $rowTarifa["cmt"];
+
         if ($rowTarifa["subsidio"] > 0) {
             $factorSubCont = $rowTarifa["subsidio"] * -1;
         }
@@ -137,11 +134,14 @@
             $valorPago = 0;
         }
     
-        if ($rowLecturaAnterior["lectura_medidor"] == "") { $lecturaAnterior = 0;}
-        if ($rowLecturaActual["lectura_medidor"] == "") { $lectura = 0;}
-        if ($rowLecturaActual["consumo"] == "") { $consumo = 0;}
-        if ($rowTarifa["costo_unidad"] == "") { $costoUnidad = 0;}
-        if ($rowFacturaAnterior["interes_mora"] == "") { $interesesAnteriores = 0; }
+        if ($rowLecturaAnterior["lectura_medidor"] == "") { $lecturaAnterior = 0;} else {$lecturaAnterior = $rowLecturaAnterior["lectura_medidor"];}
+        if ($rowLecturaActual["lectura_medidor"] == "") { $lectura = 0;} else {$lectura = $rowLecturaActual["lectura_medidor"];}
+        if ($rowLecturaActual["consumo"] == "") { $consumo = 0;} else {$consumo = $rowLecturaActual["consumo"];}
+        if ($rowTarifa["costo_unidad"] == "") { $costoUnidad = 0;} else {$costoUnidad = $rowTarifa["costo_unidad"];}
+
+        if ($rowFactura["consumo_b"] > 0) { $consumo_b = $costoUnidadSinCMT; } else { $consumo_b = 0; }
+        if ($rowFactura["consumo_c"] > 0) { $consumo_c = $costoUnidadSinCMT; } else { $consumo_c = 0; }
+        if ($rowFactura["consumo_s"] > 0) { $consumo_s = $costoUnidadSinCMT; } else { $consumo_s = 0; }
         
         $datos[1] = $rowUsuarios["codUsuario"]; 
         $datos[2] = $rowUsuarios["codUsuario"]; 
@@ -151,7 +151,7 @@
         $datos[6] = str_pad(substr($rowUsuarios["codCatastral"], 2, 2), 2, "0");
         $datos[7] = str_pad(substr($rowUsuarios["codCatastral"], 4, 4), 4, "0");
         $datos[8] = str_pad(substr($rowUsuarios["codCatastral"], 8, 4), 4, "0");
-        $datos[9] = str_pad(substr($rowUsuarios["codCatastral"], 12, 3), 4, "0");
+        $datos[9] = str_pad(substr($rowUsuarios["codCatastral"], 12, 3), 3, "0");
         $datos[10] = $rowUsuarios["direccion"];
         $datos[11] = $rowUsuarios["numFactura"];
         $datos[12] = $fechaExpedicion;
@@ -167,14 +167,14 @@
         $datos[22] = $lectura;
         $datos[23] = $consumo;
         $datos[24] = $rowFactura["cargo_f"];
-        $datos[25] = $rowFactura["consumo_b"];
-        $datos[26] = $rowFactura["consumo_c"];
-        $datos[27] = $rowFactura["consumo_s"];
-        $datos[28] = "";
+        $datos[25] = $consumo_b;
+        $datos[26] = $consumo_c;
+        $datos[27] = $consumo_s;
+        $datos[28] = $rowTarifa["cmt"];
         $datos[29] = $costoUnidad;
-        $datos[30] = $valorConsumo;
-        $datos[31] = $valorSubsidiado;
-        $datos[32] = $valorContribucion;    
+        $datos[30] = round($valorConsumo, 2);
+        $datos[31] = round($valorSubsidiado, 2);
+        $datos[32] = round($valorContribucion, 2);    
         $datos[33] = $factorSubCont;
         $datos[34] = $factorSubCont;
         $datos[35] = 0;
@@ -184,13 +184,13 @@
         $datos[39] = $rowFactura["venta_medidor"];
         $datos[40] = 0;
         $datos[41] = $diasMora;
-        $datos[42] = $interesesAnteriores;
-        $datos[43] = $interesesActuales;
+        $datos[42] = round($rowFactura["deuda_anterior"], 2);
+        $datos[43] = round($rowFactura["interes_mora"], 2);
         $datos[44] = 0;
         $datos[45] = 0;
         $datos[46] = 0;
-        $datos[47] = $valorServicio;
-        $datos[48] = $valorPago;
+        $datos[47] = round($valorServicio, 2);
+        $datos[48] = round($valorPago, 2);
     
         array_push($reporte, $datos);
     }
