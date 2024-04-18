@@ -110,7 +110,7 @@
                                     <div class="d-flex justify-between">
                                         <div class="d-flex w-50">
                                             <div class="form-control">
-                                                <label class="form-label" for="">.: Contribuyente <span class="text-danger fw-bolder">*</span>:</label>
+                                                <label class="form-label" for="">.: Nombre/Razón social <span class="text-danger fw-bolder">*</span>:</label>
                                                 <div class="d-flex">
                                                     <input type="text"  @dblclick="isModal =true;selectRepMode=1;" v-model="objTerceroPrin.documento" class="colordobleclik w-25" readonly>
                                                     <input type="text" v-model="objTerceroPrin.nombre" disabled readonly>
@@ -228,7 +228,7 @@
                                                 <label class="form-label" for="">.: Tipo representante:</label>
                                                 <div class="d-flex">
                                                     <select v-model="selectTipoRepresentante">
-                                                        <option disabled selected>Seleccione</option>
+                                                        <option value="Principal">Principal</option>
                                                         <option value="Suplente">Suplente</option>
                                                         <option value="Poseedor">Poseedor</option>
                                                     </select>

@@ -34,7 +34,7 @@ var app = new Vue({
             },
             objRevisor:{tipo:"",documento:"",nombre:""},
             selectDocModal:"Cedula de ciudadania",
-            selectTipoRepresentante:"Suplente",
+            selectTipoRepresentante:"Principal",
             selectActividad:"Principal",
             selectRepMode:1,
             selectNovedad:"",
@@ -125,6 +125,7 @@ var app = new Vue({
                 this.rutaDocumento=contribuyente.archivos.ruta_documento;
                 this.rutaRut=contribuyente.archivos.ruta_rut;
                 this.rutaComercio=contribuyente.archivos.ruta_comercio;
+                this.selectNovedad = contribuyente.estado;
             }else{
                 window.location.href="teso-inscripcionIndustriaBuscar.php";
             }
@@ -157,9 +158,10 @@ var app = new Vue({
             let fechaRegistro = document.querySelector("#fechaReg").value;
             let fechaMatricula = document.querySelector("#fechaMatricula").value;
             let fechaInicio = document.querySelector("#fechaInicio").value;
+            let fechaNov = document.querySelector("#fechaNov").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
-            if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
-                Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
+            if(fechaNov=="" || fechaMatricula=="" || fechaInicio==""){
+                Swal.fire("Error","La fecha de novedad, inicio de actividades y matrícula son obligatorias","error");
                 return false;
             }
             if(this.txtMatricula ==""){
@@ -177,9 +179,9 @@ var app = new Vue({
             let data = {
                 cabecera:{
                     consecutivo:this.txtConsecutivo,
-                    fecha_registro: fechaRegistro,
                     fecha_matricula: fechaMatricula,
                     fecha_inicio: fechaInicio,
+                    fecha_novedad:fechaNov,
                     matricula:this.txtMatricula,
                     representante:this.objTerceroPrin.documento,
                     gran:this.checkGran ? 1 : 0,
@@ -188,7 +190,8 @@ var app = new Vue({
                     retendor:this.checkRetenedor ? 1 : 0,
                     temporal:this.checkTemporal ? 1 : 0,
                     revisor:this.objRevisor,
-                    estado: this.selectNovedad
+                    estado: this.selectNovedad,
+                    tipo_matricula:this.selectMatricula
                 },
                 rutas:{
                     inscripcion:this.rutaInscripcion,
@@ -280,6 +283,10 @@ var app = new Vue({
                     Swal.fire("Error","El tercero ya fue añadido, intente con otro.","error");
                     return false;
                 }
+                if(this.arrTerceros.findIndex(el=>el.tipo==this.selectTipoRepresentante)>=0 && this.selectTipoRepresentante =="Principal"){
+                    Swal.fire("Error","El representante principal ya fue agregado.","error");
+                    return false;
+                }
             }
             const obj = {
                 tipo_documento:this.objTerceroSec.tipo_documento,
@@ -332,17 +339,21 @@ var app = new Vue({
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+        printCertificado:function(){
+            window.open("teso-inscripcionIndustriaCertificadoPdf.php?id="+this.txtConsecutivo);
+        },
         printPDF:function(){
             let fechaRegistro = document.querySelector("#fechaReg").value;
+            let fechaNovedad = document.querySelector("#fechaNov").value;
             let fechaMatricula = document.querySelector("#fechaMatricula").value;
             let fechaInicio = document.querySelector("#fechaInicio").value;
             let actPrincipal = this.arrCodigos.filter(el => el.tipo == "Principal");
             if(this.selectNovedad ==""){
-                Swal.fire("Error","Seleccione el tipo de uso","error");
+                Swal.fire("Error","Seleccione el tipo de novedad","error");
                 return false;
             }
-            if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
-                Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
+            if(fechaNovedad=="" || fechaMatricula=="" || fechaInicio==""){
+                Swal.fire("Error","La fecha de novedad, inicio de actividades y matrícula son obligatorias","error");
                 return false;
             }
             if(this.txtMatricula ==""){
@@ -363,6 +374,7 @@ var app = new Vue({
                     fecha_registro: fechaRegistro,
                     fecha_matricula: fechaMatricula,
                     fecha_inicio: fechaInicio,
+                    fecha_novedad:fechaNovedad,
                     matricula:this.txtMatricula,
                     contribuyente:this.objTerceroPrin,
                     gran:this.checkGran,
@@ -371,13 +383,14 @@ var app = new Vue({
                     retendor:this.checkRetenedor,
                     temporal:this.checkTemporal,
                     revisor:this.objRevisor,
-                    estado: this.selectNovedad
+                    estado: this.selectNovedad,
+                    tipo_matricula:this.selectMatricula
                 },
                 representantes:this.arrTerceros,
                 actividades:this.arrCodigos,
                 establecimientos:this.arrEstablecimientos
             }
-            window.open("teso-inscripcionIndustriaFormulario.php?data="+JSON.stringify(data));
+            window.open("teso-inscripcionIndustriaPdf.php?data="+JSON.stringify(data));
         },
         validInteger:function(valor){
             valor = new String(valor);
@@ -389,8 +402,10 @@ var app = new Vue({
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
             for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
+                if(!tabs[i].classList.contains("exclude")){
+                    tabs[i].classList.remove("active");
+                    tabsContent[i].classList.remove("active")
+                }
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")

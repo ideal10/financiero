@@ -66,6 +66,7 @@
                         <div class="nav-item" @click="showTab(2)">Representantes y actividades</div>
                         <div class="nav-item" @click="showTab(3)">Establecimientos</div>
                         <div class="nav-item" @click="showTab(4)">Formularios y anexos</div>
+                        <div class="nav-item bg-success text-white exclude"  @click="printCertificado()">Generar certificado</div>
                     </div>
                     <!--CONTENIDO TABS-->
                     <div ref="rTabsContent" class="nav-tabs-content">
@@ -126,9 +127,9 @@
                                     <div class="d-flex justify-between">
                                         <div class="d-flex w-50">
                                             <div class="form-control">
-                                                <label class="form-label" for="">.: Contribuyente <span class="text-danger fw-bolder">*</span>:</label>
+                                                <label class="form-label" for="">.: Nombre/Razón social <span class="text-danger fw-bolder">*</span>:</label>
                                                 <div class="d-flex">
-                                                    <input type="text"  @dblclick="isModal =true;selectRepMode=1;" v-model="objTerceroPrin.documento" class="colordobleclik w-25" readonly>
+                                                    <input type="text"  disabled readonly v-model="objTerceroPrin.documento" class="w-25" readonly>
                                                     <input type="text" v-model="objTerceroPrin.nombre" disabled readonly>
                                                 </div>
                                             </div>
@@ -244,7 +245,7 @@
                                                 <label class="form-label" for="">.: Tipo representante:</label>
                                                 <div class="d-flex">
                                                     <select v-model="selectTipoRepresentante">
-                                                        <option disabled selected>Seleccione</option>
+                                                        <option value="Principal">Principal</option>
                                                         <option value="Suplente">Suplente</option>
                                                         <option value="Poseedor">Poseedor</option>
                                                     </select>

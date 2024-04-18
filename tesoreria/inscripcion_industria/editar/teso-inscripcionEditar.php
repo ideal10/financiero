@@ -4,8 +4,8 @@
     require '../../../funcionesSP.inc.php';
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
-    session_start();*/
+    error_reporting(E_ALL);*/
+    session_start();
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -57,32 +57,31 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $rutas = $arrData['rutas'];
-                    dep($rutas);exit;
                     if($_FILES){
                         if(isset($_FILES['pdf_comercio'])){
-                            deleteFile($rutas['comercio']);
+                            if($rutas['comercio'] != "")deleteFile($rutas['comercio']);
                             $rutas['comercio']='comercio_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
                         }
                         if(isset($_FILES['pdf_inscripcion'])){
-                            deleteFile($rutas['inscripcion']);
+                            if($rutas['inscripcion'] != "")deleteFile($rutas['inscripcion']);
                             $rutas['inscripcion']='inscripcion_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
                         }
                         if(isset($_FILES['pdf_documento'])){
-                            deleteFile($rutas['documento']);
+                            if($rutas['documento'] != "")deleteFile($rutas['documento']);
                             $rutas['documento']='documento_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
                         }
                         if(isset($_FILES['pdf_rut'])){
-                            deleteFile($rutas['ruta']);
+                            if($rutas['ruta'] != "")deleteFile($rutas['ruta']);
                             $rutas['rut']='rut_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
                         }
                     }
                     $arrData['rutas'] = $rutas;
-                    $request = $this->insertData($arrData);
+                    $request = $this->updateData($arrData);
                     if(is_numeric($request) && $request > 0){
-                        if($rutas['comercio'] !="")uploadFile($_FILES['pdf_comercio'],$rutas['comercio']);
-                        if($rutas['inscripcion'] !="")uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
-                        if($rutas['documento'] !="")uploadFile($_FILES['pdf_documento'],$rutas['documento']);
-                        if($rutas['rut'] !="")uploadFile($_FILES['pdf_rut'],$rutas['rut']);
+                        if(isset($_FILES['pdf_comercio']))uploadFile($_FILES['pdf_comercio'],$rutas['comercio']);
+                        if(isset($_FILES['pdf_inscripcion']))uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
+                        if(isset($_FILES['pdf_documento']))uploadFile($_FILES['pdf_documento'],$rutas['documento']);
+                        if(isset($_FILES['pdf_rut']))uploadFile($_FILES['pdf_rut'],$rutas['rut']);
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
                     }else if($request=="existe"){
                         $arrResponse = array("status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro.");
@@ -147,66 +146,71 @@
             $request['contribuyente']['archivos'] = mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantearchivos WHERE representante_id = $id")->fetch_assoc();
             return $request;
         }
-        public function insertData(array $data){
+        public function updateData(array $data){
             $this->arrData = $data;
             $cabecera = $this->arrData['cabecera'];
-            $arrFechaRegistro = explode("/",$cabecera['fecha_registro']);
-            $arrFechaMatricula = explode("/",$cabecera['fecha_registro']);
-            $arrFechaInicio = explode("/",$cabecera['fecha_registro']);
-            $cabecera['fecha_registro'] = date_format(date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0]),"Y-m-d");
+            $arrFechaMatricula = explode("/",$cabecera['fecha_matricula']);
+            $arrFechaInicio = explode("/",$cabecera['fecha_inicio']);
+            $arrFechaNovedad = explode("/",$cabecera['fecha_novedad']);
             $cabecera['fecha_matricula'] = date_format(date_create($arrFechaMatricula[2]."-".$arrFechaMatricula[1]."-".$arrFechaMatricula[0]),"Y-m-d");
             $cabecera['fecha_inicio'] = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
+            $cabecera['fecha_novedad'] = date_format(date_create($arrFechaNovedad[2]."-".$arrFechaNovedad[1]."-".$arrFechaNovedad[0]),"Y-m-d");
             $revisor = $cabecera['revisor'];
             $representantes = $this->arrData['representantes'];
             $actividades = $this->arrData['actividades'];
             $establecimientos = $this->arrData['establecimientos'];
             $rutas = $this->arrData['rutas'];
-            $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = $cabecera[representante]";
+            $sql = "SELECT * FROM tesorepresentantelegal WHERE id = $cabecera[consecutivo] AND cedulanit != $cabecera[representante]";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
-                $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
-                fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
-                estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado) VALUES(
-                    $cabecera[representante],
-                    '$cabecera[fecha_registro]',
-                    'S',
-                    $cabecera[temporal],
-                    '$cabecera[matricula]',
-                    '$cabecera[fecha_matricula]',
-                    '$cabecera[fecha_inicio]',
-                    $revisor[tipo],
-                    '$revisor[documento]',
-                    '$revisor[nombre]',
-                    $cabecera[retendor],
-                    $cabecera[auto],
-                    $cabecera[gran],
-                    $cabecera[alumbrado]
-                )";
+                $sql = "UPDATE tesorepresentantelegal SET cedulanit=$cabecera[representante],
+                fecha_novedad='$cabecera[fecha_novedad]',
+                estado='$cabecera[estado]',
+                estado_temporal=$cabecera[temporal],
+                matricula='$cabecera[matricula]',
+                fecha_matricula='$cabecera[fecha_matricula]',
+                fecha_inicio='$cabecera[fecha_inicio]',
+                fiscal_tipo_documento=$revisor[tipo],
+                fiscal_documento='$revisor[documento]',
+                fiscal_nombre='$revisor[nombre]',
+                estado_retenedor=$cabecera[retendor],
+                estado_autoretenedor=$cabecera[auto],
+                estado_gran=$cabecera[gran],
+                estado_alumbrado=$cabecera[alumbrado],
+                tipo_matricula = $cabecera[tipo_matricula]
+                WHERE id = $cabecera[consecutivo]";
                 $request = intval(mysqli_query($this->linkbd,$sql));
                 $this->insertActividad($cabecera['consecutivo'],$actividades);
-                $this->insertRuta($cabecera['consecutivo'],$rutas);
-                if(!empty($representantes))$this->insertRepresentante($cabecera['consecutivo'],$representantes);
-                if(!empty($establecimientos))$this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos);
+                $this->updateRuta($cabecera['consecutivo'],$rutas);
+                $this->insertRepresentante($cabecera['consecutivo'],$representantes);
+                $this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos);
             }else{
                 $request = "existe";
             }
             return $request;
         }
-        public function insertRuta($id,$data){
+        public function updateRuta($id,$data){
             if($data['inscripcion'] != "" || $data['documento'] != ""  || $data['rut'] != "" || $data['comercio'] != "" ){
-                $sql = "INSERT INTO tesorepresentantearchivos(representante_id,ruta_inscripcion,ruta_documento,ruta_rut,ruta_comercio)
-                VALUES($id,'$data[inscripcion]','$data[documento]','$data[rut]','$data[comercio]')";
+                $sql = "UPDATE tesorepresentantearchivos SET ruta_inscripcion='$data[inscripcion]',
+                ruta_documento = '$data[documento]',
+                ruta_rut = '$data[rut]',
+                ruta_comercio = '$data[comercio]'
+                WHERE representante_id = $id";
                 mysqli_query($this->linkbd,$sql);
             }
         }
         public function insertRepresentante($id,$data){
-            foreach ($data as $d) {
-                $sql = "INSERT INTO tesorepresentantesecundario(representante_id,cedulanit,tipo,estado)
-                VALUES($id,'$d[documento]','$d[tipo]','S')";
-                mysqli_query($this->linkbd,$sql);
+            mysqli_query($this->linkbd,"DELETE FROM tesorepresentantesecundario WHERE representante_id = $id");
+            if(!empty($data)){
+                foreach ($data as $d) {
+                    $sql = "INSERT INTO tesorepresentantesecundario(representante_id,cedulanit,tipo,estado)
+                    VALUES($id,'$d[documento]','$d[tipo]','S')";
+                    mysqli_query($this->linkbd,$sql);
+                }
             }
         }
         public function insertActividad($id,$data){
+            mysqli_query($this->linkbd,"DELETE FROM tesoestablecimientociiu WHERE idrepresentantelegal = $id");
             foreach ($data as $d) {
                 $arrDate = explode("/",$d['fecha']);
                 $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
@@ -216,12 +220,15 @@
             }
         }
         public function insertEstablecimiento($id,$data){
-            foreach ($data as $d) {
-                $arrDate = explode("/",$d['fecha_apertura']);
-                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
-                $sql = "INSERT INTO tesoestablecimiento(representante_id,razonsocial,direccion,fechainicio,telefono,correo,valoractivos,empleados,estado)
-                VALUES($id,'$d[nombre]','$d[direccion]','$fecha','$d[telefono]','$d[correo]',$d[activos],$d[empleados],'S')";
-                mysqli_query($this->linkbd,$sql);
+            mysqli_query($this->linkbd,"DELETE FROM tesoestablecimiento WHERE representante_id = $id");
+            if(!empty($data)){
+                foreach ($data as $d) {
+                    $arrDate = explode("/",$d['fecha_apertura']);
+                    $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                    $sql = "INSERT INTO tesoestablecimiento(representante_id,razonsocial,direccion,fechainicio,telefono,correo,valoractivos,empleados,estado)
+                    VALUES($id,'$d[nombre]','$d[direccion]','$fecha','$d[telefono]','$d[correo]',$d[activos],$d[empleados],'S')";
+                    mysqli_query($this->linkbd,$sql);
+                }
             }
         }
         public function selectTerceros($search=""){

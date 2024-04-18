@@ -135,8 +135,8 @@
                 ->setCellValueExplicit ("B$row", $request[$i]['cedulanit'], PHPExcel_Cell_DataType :: TYPE_STRING)
                 ->setCellValueExplicit ("C$row", $request[$i]['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
                 ->setCellValueExplicit ("D$row", $request[$i]['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("E$row", $request[$i]['estado'] =="S" ?"Matriculado":"Matricula cancelada" , PHPExcel_Cell_DataType :: TYPE_STRING);
-            if($request[$i]['estado'] == "S"){
+                ->setCellValueExplicit ("E$row", $request[$i]['estado'] =="S" || $request[$i]['estado'] =="A" ?"Matriculado":"Matricula cancelada" , PHPExcel_Cell_DataType :: TYPE_STRING);
+            if($request[$i]['estado'] == "S" || $request[$i]['estado'] == "A"){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("E$row")
                 -> getFill ()

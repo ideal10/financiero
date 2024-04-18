@@ -34,7 +34,7 @@ var app = new Vue({
             },
             objRevisor:{tipo:"",documento:"",nombre:""},
             selectDocModal:"Cedula de ciudadania",
-            selectTipoRepresentante:"Suplente",
+            selectTipoRepresentante:"Principal",
             selectActividad:"Principal",
             selectRepMode:1,
             selectMatricula:"",
@@ -231,6 +231,10 @@ var app = new Vue({
                     Swal.fire("Error","El tercero ya fue añadido, intente con otro.","error");
                     return false;
                 }
+                if(this.arrTerceros.findIndex(el=>el.tipo==this.selectTipoRepresentante)>=0 && this.selectTipoRepresentante =="Principal"){
+                    Swal.fire("Error","El representante principal ya fue agregado.","error");
+                    return false;
+                }
             }
             const obj = {
                 tipo_documento:this.objTerceroSec.tipo_documento,
@@ -312,6 +316,7 @@ var app = new Vue({
                 cabecera:{
                     consecutivo:this.txtConsecutivo,
                     fecha_registro: fechaRegistro,
+                    fecha_novedad: fechaRegistro,
                     fecha_matricula: fechaMatricula,
                     fecha_inicio: fechaInicio,
                     matricula:this.txtMatricula,
@@ -329,7 +334,7 @@ var app = new Vue({
                 actividades:this.arrCodigos,
                 establecimientos:this.arrEstablecimientos
             }
-            window.open("teso-inscripcionIndustriaFormulario.php?data="+JSON.stringify(data));
+            window.open("teso-inscripcionIndustriaPdf.php?data="+JSON.stringify(data));
         },
         validInteger:function(valor){
             valor = new String(valor);

@@ -88,7 +88,7 @@
                                         <td>{{ data.nombre}}</td>
                                         <td>{{ data.fecha }}</td>
                                         <td class="text-center">
-                                            <span :class="[data.estado =='S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Matriculado" : "Matricula cancelada"}}</span>
+                                            <span :class="[data.estado =='S' || data.estado =='A'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" || data.estado == "A" ? "Matriculado" : "Matricula cancelada"}}</span>
                                         </td>
                                     </tr>
                                 </tbody>

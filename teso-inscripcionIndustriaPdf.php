@@ -162,7 +162,7 @@
         $pdf->cell(70,4,'Fecha inicio de actividades en municipio:','LRT',0,'L',1);
         $pdf->ln(4);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(60,4,CABECERA['fecha_registro'],'LRB',0,'L',1);
+        $pdf->cell(60,4,CABECERA['fecha_novedad'],'LRB',0,'L',1);
         $pdf->cell(60,4,$arrEstado[CABECERA['estado']],'LRB',0,'L',1);
         $pdf->cell(70,4,CABECERA['fecha_inicio'],'LRB',0,'L',1);
         $pdf->ln(4);
@@ -340,19 +340,51 @@
         }else{
             $pdf->ln(4);
         }
-        $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->cell(190,4,'Al firmar declaro que toda la información proporcionada en este formulario es verdadera y completa.','LRTB',0,'L',1);
-        $pdf->ln(10);
-        $pdf->cell(190,4,'Firma de representante Legal o propietario','LRTB',0,'L',1);
+        $pdf->cell(190,4,'','T',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','I',9);
+        $pdf->MultiCell(190,10,'Al firmar declaro que la información que suministré, en el formulario diligenciado y los documentos aportados dentro del proceso de inscripción de
+        Industria y Comercio ante el Municipio, es de total veracidad y se encuentra bajo la responsabilidad del firmante',"",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->ln();
+
+        //Firma funcionario
+        $getY = $pdf->getY();
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->cell(95,4,'Espacio para recibido y firma de funcionario','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->SetFont('helvetica','',7);
         $pdf->SetFillColor(255,255,255);
-        $pdf->cell(190,20,'','LRTB',0,'L',1);
+        $pdf->cell(95,20,'','LRT',0,'L',1);
         $pdf->ln();
-        $pdf->cell(190,4,'Nombre: '.CONTRIBUYENTE['nombre'],'LRT',0,'L',1);
+        $pdf->cell(95,4,'','LR',0,'L',1);
         $pdf->ln();
-        $pdf->cell(190,4,'No. Documento: '.CONTRIBUYENTE['documento'],'LRB',0,'L',1);
+        $pdf->cell(95,4,'','LRB',0,'L',1);
+
+        //Firma contribuyente
+        $pdf->setY($getY);
+        $pdf->setX(105);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->cell(95,4,'Firma de representante Legal o contribuyente','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','',7);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->setX(105);
+        $pdf->cell(95,20,'','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(105);
+        $pdf->cell(95,4,'Nombre: ','LRT',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(105);
+        $pdf->cell(95,4,'No. Documento: ','LRB',0,'L',1);
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->SetFont('helvetica','I',8);
+        $pdf->cell(190,4,'Este Formulario no tiene ningún costo','',0,'C',1);
         $pdf->Output('formulario_inscripcion_'.CABECERA['consecutivo'].'.pdf', 'I');
     }
 ?>

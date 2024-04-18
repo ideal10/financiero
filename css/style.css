@@ -180,7 +180,7 @@ tbody, td, tfoot, th, thead, tr {
 .btn-danger:hover{--bs-btn-bg: var(--btn-hover-color-danger);}
 .btn-success:hover{--bs-btn-bg: var(--btn-hover-color-success);}
 
-/***********************BUTTONS**********************/
+/***********************TAGS**********************/
 .badge {
     --bs-badge-padding-x: 0.65em;
     --bs-badge-padding-y: 0.35em;
@@ -209,7 +209,12 @@ tbody, td, tfoot, th, thead, tr {
     --bs-badge-color: var(--color-white);
     --bs-badge-bg: var(--btn-color-success);
 }
+.badge-primary{
+    --bs-badge-color: var(--color-white);
+    --bs-badge-bg: var(--color-primary);
+}
 /***********************UTILITIES**********************/
+
 .d-flex{
     display: flex !important;
 }
@@ -361,7 +366,16 @@ tbody, td, tfoot, th, thead, tr {
     padding: calc(3* var(--spacer)) !important;
 }
 .bg-white{
-    background-color: var(--color-white);
+    background-color: var(--color-white) !important;
+}
+.bg-success{
+    background-color: var(--color-success);
+}
+.bg-danger{
+    background-color: var(--color-danger);
+}
+.bg-primary{
+    background-color: var(--color-primary);
 }
 .overflow-auto{
     overflow: auto!important;
