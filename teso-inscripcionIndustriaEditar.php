@@ -84,6 +84,7 @@
                                             <select v-model="selectNovedad">
                                                 <option disabled selected>Seleccione</option>
                                                 <option value="A">Actualización de matrícula</option>
+                                                <option value="N">Cancelación de matrícula</option>
                                             </select>
                                         </div>
                                     </div>
@@ -340,7 +341,7 @@
                         <div class="nav-content">
                             <div class="inicio">
                                 <div>
-                                    <h2 class="titulos m-0">.: Información general</h2>
+                                    <h2 class="titulos m-0">.: Establecimientos</h2>
                                     <div class="d-flex justify-between">
                                         <div class="form-control w-inherit">
                                             <label class="form-label" for="">.: Fecha apertura <span class="text-danger fw-bolder">*</span>:</label>
