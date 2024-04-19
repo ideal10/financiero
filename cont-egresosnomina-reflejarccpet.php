@@ -84,7 +84,7 @@
 			function pdf(){
 				document.form2.action="pdfegresonomina.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -156,7 +156,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -175,7 +175,7 @@
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
-		<?php 
+		<?php
 			$sqlr = "SELECT * FROM admbloqueoanio";
 			$res = mysqli_query($linkbd,$sqlr);
 			$_POST['anio'] = array();
@@ -235,7 +235,7 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Empleador','','$vnom','0','1','".$_POST['vigencia']."','0','0')";										
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Empleador','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										if(trim($ctacont1) == ''){
 											$estado_cuentas++;
@@ -360,7 +360,7 @@
 											$estado_cuentas++;
 										}
 									}
-									
+
 								}break;
 								case 'DS':	//***+ Tipo D: Pago Descuentos Empleado ****
 								{
@@ -580,7 +580,7 @@
 				<input type="hidden" id="transp" name="transp" value="<?php echo $_POST['transp']?>"/>
 				<input type="hidden" id="pension_empleador" name="pension_empleador" value="<?php echo $_POST['pension_empleador']?>"/>
 				<input type="hidden" id="pension_empleado" name="pension_empleado" value="<?php echo $_POST['pension_empleado']?>"/>
-				<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST['salmin']?>"/> 
+				<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST['salmin']?>"/>
 				<input type="hidden" id="auxalim" name="auxalim" value="<?php echo $_POST['auxalim']?>"/>
 				<input type="hidden" id="auxtran" name="auxtran" value="<?php echo $_POST['auxtran']?>"/>
 				<?php
@@ -606,7 +606,7 @@
 						$_POST['bop'] = "";
 					}
 				?>
-				<input type="hidden" id="valpalgar" name="valpalgar" value="<?php echo $_POST['valpalgar']?>" > 
+				<input type="hidden" id="valpalgar" name="valpalgar" value="<?php echo $_POST['valpalgar']?>" >
 				<table class="inicio" align="center" >
 					<tr>
 						<td colspan="8" class="titulos">Comprobante de Egreso Nomina</td>
@@ -616,15 +616,15 @@
 						<td style="width:3.5cm;" class="saludo1">No Egreso:</td>
 						<td style="width:10%;">
 							<a href="#" onClick="atrasc()"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-							<input name="egreso" type="text" value="<?php echo $_POST['egreso']?>" style="width:50%" onKeyUp="return tabular(event,this)" onBlur="validar2()"  > 
+							<input name="egreso" type="text" value="<?php echo $_POST['egreso']?>" style="width:50%" onKeyUp="return tabular(event,this)" onBlur="validar2()"  >
 							<input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp']?>">
-							<a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+							<a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 							<input type="hidden" value="a" name="atras" >
 							<input type="hidden" value="s" name="siguiente" >
 							<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
 						</td>
 						<td style="width:2.5cm;" class="saludo1">Fecha: </td>
-						<td style="width:10%;"><input id="fc_1198971545" name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:100%;" onKeyUp="return tabular(event,this)" readonly></td> 
+						<td style="width:10%;"><input id="fc_1198971545" name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:100%;" onKeyUp="return tabular(event,this)" readonly></td>
 						<input type="hidden" name="fechafi" id="fechafi" value="<?php echo $_POST['fechafi'];?>"/>
 						<td style="width:3.5cm;" class="saludo1">Modo de Pago:</td>
 						<td style="width:10%;">
@@ -636,7 +636,7 @@
 							</select>
 						</td>
 						<input type="hidden" name="fechafl" id="fechafl" value="<?php echo $_POST['fechafl']?>"/>
-						<td style="width:3.5cm;" class="saludo1">Estado:</td> 
+						<td style="width:3.5cm;" class="saludo1">Estado:</td>
 						<td style="width:15%;">
 						<?php
 							if($_POST['estado'] == "S"){
@@ -679,7 +679,7 @@
 					</tr>
 					<?php
 						if($_POST['modopago'] == 'CSF'){
-							//**** if del cheques 
+							//**** if del cheques
 							if($_POST['tipop'] == 'cheque'){
 								echo"
 								<tr>
@@ -745,7 +745,7 @@
 										<input type='text' name='tcta' value='".$_POST['tcta']."'  style='width:100%;'/>
 										<input type='hidden' name='cb' value='".$_POST['cb']."'/>
 									</td>
-								</tr>";							
+								</tr>";
 							}
 						}else{
 							echo"
@@ -755,14 +755,14 @@
 									<input type='text' name='tcta' value='".$_POST['tcta']."'  style='width:100%;'/>
 									<input type='hidden' name='cb' value='".$_POST['cb']."'/>
 								</td>
-							</tr>";							
+							</tr>";
 						}
-					?> 
+					?>
 					<tr>
 						<td class="saludo1">Valor Orden:</td>
-						<td><input type="text" name="valororden" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valororden'],2,',','.')?>" style="width:100%; text-align:right;" readonly/></td>	  
+						<td><input type="text" name="valororden" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valororden'],2,',','.')?>" style="width:100%; text-align:right;" readonly/></td>
 						<td class="saludo1">Retenciones:</td>
-						<td><input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['retenciones'],2,',','.')?>" style="width:100%; text-align:right;" readonly/></td>	  
+						<td><input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['retenciones'],2,',','.')?>" style="width:100%; text-align:right;" readonly/></td>
 						<td class="saludo1">Valor a Pagar:</td>
 						<td><input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valorpagar'],2,',','.')?>" style="width:100%; text-align:right;" readonly/></td>
 						<input type="hidden" name="oculto"value="1"/>
@@ -781,12 +781,12 @@
 							<td>Valor</td>
 						</tr>
 						<?php
-							if ($_POST['elimina']!=''){ 
+							if ($_POST['elimina']!=''){
 								$posi=$_POST['elimina'];
 								unset($_POST['dccs'][$posi]);
 								unset($_POST['dvalores'][$posi]);
 								$_POST['dccs']= array_values($_POST['dccs']);
-							}	 
+							}
 							if ($_POST['agregadet']=='1'){
 								$_POST['dccs'][]=$_POST['cc'];
 								$_POST['agregadet']='0';
@@ -822,7 +822,7 @@
 								$vauxali = $vauxtra = 0;
 								$mediopagos = '';
 								if($row2[3] == '01'){
-									$sqlrnom = "SELECT auxalim, auxtran FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND cedulanit='$row2[4]' AND tipopago='01'"; 
+									$sqlrnom = "SELECT auxalim, auxtran FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND cedulanit='$row2[4]' AND tipopago='01'";
 									$resn = mysqli_query($linkbd,$sqlrnom);
 									$rown = mysqli_fetch_row($resn);
 									$vauxali = $rown[0];
@@ -921,7 +921,7 @@
 			</td>
 		</tr>
 		<tr class='titulos2'>
-			<td >Son:</td> 
+			<td >Son:</td>
 			<td colspan='6'>
 				<input name='letras' type='hidden' value='".$_POST['letras']."'>".$_POST['letras']."
 			</td>

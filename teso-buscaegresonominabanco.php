@@ -20,7 +20,7 @@
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css"/>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -48,7 +48,7 @@
 			function pdf(){
 				document.form2.action="teso-pdfconsignaciones.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -56,7 +56,7 @@
 				window.location = 'teso-modificabancos.php';
 			}
 		</script>
-		<?php 
+		<?php
 			$scrtop=$_GET['scrtop'];
 			if($scrtop=="") {
 				$scrtop=0;
@@ -71,7 +71,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -82,7 +82,7 @@
 					<a><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"></a>
 					<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
-			</tr>	
+			</tr>
 		</table>
         <?php
 			if($_GET['numpag'] != ""){
@@ -101,7 +101,7 @@
 			}
 		?>
 		<form name="form2" method="post" action="teso-buscaegresonominabanco.php">
-		<?php 
+		<?php
 				if ($_POST['oculto']==""){
 					$_POST['tabgroup1']=1;
 				}
@@ -120,13 +120,13 @@
                     <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
                 </tr>
                 <tr>
-                    <td class="saludo1" style="width:4cm;">N&uacute;mero o Detalle Pago:</td>
+                    <td class="saludo1" style="width:4cm;">N&uacute;mero de Pago:</td>
                     <td style="width:15%;"><input type="search" name="nombre" id="nombre"  value="<?php echo $_POST['nombre'];?>" style="width:98%;"/></td>
                     <td><input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
                     <input type="hidden" name="oculto" id="oculto"  value="1">
                     <input type="hidden" name="var1"  value=<?php echo $_POST['var1'];?>>
-                </tr>                       
-            </table>   
+                </tr>
+            </table>
 			<div class="tabsmeci" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
@@ -134,7 +134,7 @@
 					<div class="content" style="overflow-x:hidden;" id="divdet">
 						<?php
 							$oculto = $_POST['oculto'];
-							if($_POST['oculto'] == 2){
+							/* if($_POST['oculto'] == 2){
 								$sqlr = "SELECT * FROM tesoegresos WHERE id_egreso=$_POST[var1]";
 								$resp = mysqli_query($linkbd,$sqlr);
 								$row = mysqli_fetch_row($resp);
@@ -148,13 +148,13 @@
 								$sqlr = "UPDATE pptocomprobante_cab SET estado = '0' WHERE tipo_comp = '10' AND numerotipo = '$row[0]'";
 								mysqli_query($linkbd,$sqlr);
 								$sqlr = "UPDATE tesoordenpago SET estado = 'S' WHERE id_orden = '$op'";
-								mysqli_query($linkbd,$sqlr);	 
+								mysqli_query($linkbd,$sqlr);
 								$sqlr = "UPDATE tesoegresosnomina SET estado = 'N' WHERE id_egreso = '$_POST[var1]'";
-								mysqli_query($linkbd,$sqlr);	 
+								mysqli_query($linkbd,$sqlr);
 								$sqlr = "UPDATE tesoegresos SET estado = 'N' WHERE id_egreso = '$_POST[var1]'";
-								mysqli_query($linkbd,$sqlr);	 
+								mysqli_query($linkbd,$sqlr);
 								$sqlr = "SELECT * FROM tesoegresosnomina_det WHERE id_egreso = '$_POST[var1]'";
-								$res = mysqli_query($linkbd,$sqlr);	 
+								$res = mysqli_query($linkbd,$sqlr);
 								while($row=mysqli_fetch_row($res)){
 									if($row[3]=='N'){
 										$sqlru = "UPDATE humnomina_det SET estado='S' WHERE id_nom=$_POST[var1] AND cedulanit=$row[4]";
@@ -167,17 +167,17 @@
 										mysqli_query($linkbd,$sqlru);
 									}
 								}
-							}   
+							}   */
 							$crit1="";
 							if ($_POST['nombre']!="")
-							$crit1="AND concat_ws(' ', id_egreso, concepto) LIKE '%$_POST[nombre]%'";
+							$crit1="AND concat_ws(' ', id_egreso) LIKE '%$_POST[nombre]%'";
 							$sqlr="SELECT * FROM tesoegresosnomina WHERE id_egreso>-1 $crit1 ORDER BY id_egreso DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$ntr = mysqli_num_rows($resp);
 							$_POST['numtop'] = $ntr;
 							$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 							$cond2 = "";
-							if ($_POST['numres']!="-1"){ 
+							if ($_POST['numres']!="-1"){
 								$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
 							}
 							$sqlr = "SELECT * FROM tesoegresosnomina WHERE id_egreso>-1 $crit1 ORDER BY id_egreso DESC $cond2";
@@ -232,7 +232,7 @@
 									<td class='titulos2' width='5%'><center>Estado</td>
 									<td class='titulos2' width='5%'><center>Anular</td>
 									<td class='titulos2' width='5%'><center>Ver</td>
-								</tr>";	
+								</tr>";
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';
 							$filas = 1;
@@ -247,7 +247,7 @@
 									}
 								}else{
 									$estilo="";
-								}	
+								}
 								$idcta = "'$row[0]'";
 								$numfil = "'$filas'";
 								$filtro = "'$_POST[nombre]'";
@@ -305,7 +305,7 @@
 									</tr>
 								</table>";
 						?>
-					</div>	
+					</div>
 				</div>
 				<div class="tab">
                     <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
@@ -329,13 +329,13 @@
 								$sqlr = "UPDATE pptocomprobante_cab SET estado = '0' WHERE tipo_comp = '10' AND numerotipo = '$row[0]'";
 								mysqli_query($linkbd,$sqlr);
 								$sqlr = "UPDATE tesoordenpago  SET estado='S' WHERE id_orden = '$op'";
-								mysqli_query($linkbd,$sqlr);	 
+								mysqli_query($linkbd,$sqlr);
 								$sqlr="UPDATE tesoegresosnomina SET estado='N' WHERE id_egreso = '$_POST[var1]'";
-								mysqli_query($linkbd,$sqlr);	 
+								mysqli_query($linkbd,$sqlr);
 								$sqlr = "UPDATE tesoegresos SET estado = 'N' WHERE id_egreso = '$_POST[var1]'";
-								mysqli_query($linkbd,$sqlr);	 
+								mysqli_query($linkbd,$sqlr);
 								$sqlr = "SELECT * FROM tesoegresosnomina_det WHERE id_egreso = '$_POST[var1]'";
-								$res = mysqli_query($linkbd,$sqlr);	 
+								$res = mysqli_query($linkbd,$sqlr);
 								while($row=mysqli_fetch_row($res)){
 									if($row[3]=='N'){
 										$sqlru = "UPDATE humnomina_det SET estado='S' WHERE id_nom=$_POST[var1] AND cedulanit=$row[4]";
@@ -348,7 +348,7 @@
 										mysqli_query($linkbd,$sqlru);
 									}
 								}
-							}     					
+							}
 							$crit1 = "";
 							$crit2 = "";
 							if ($_POST['numero']!=""){
@@ -362,8 +362,8 @@
 							$_POST['numtop'] = mysqli_num_rows($resp);
 							$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 							$cond2 = "";
-							if ($_POST['numres']!="-1"){ 
-								$cond2 = "LIMIT $_POST[numpos], $_POST[numres]"; 
+							if ($_POST['numres']!="-1"){
+								$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
 							}
 							$sqlr = "SELECT tesoegresosnomina.id_egreso,tesoegresosnomina.id_orden,tesoegresosnomina.fecha,tesoegresosnomina_banco.fecha_mod,tesoegresosnomina_banco.banco_ant,tesoegresosnomina_banco.banco_nu,tesoegresosnomina.tercero FROM tesoegresosnomina,tesoegresosnomina_banco WHERE tesoegresosnomina.id_egreso>-1 AND tesoegresosnomina_banco.id_egreso=tesoegresosnomina.id_egreso $crit1 $crit2  ORDER BY tesoegresosnomina.id_egreso DESC $cond2";
 							$resp = mysqli_query($linkbd,$sqlr);
@@ -420,7 +420,7 @@
 							if($_SESSION["preditar"]==1){
 								echo"<td class='titulos2' width='4%'><center>Ver</td>";
 							}
-							echo"</tr>";	
+							echo"</tr>";
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';
 							$filas=1;
@@ -436,7 +436,7 @@
 								}
 								else{
 									$estilo="";
-								}	
+								}
 								$idcta="'".$row[0]."'";
 								$numfil="'".$filas."'";
 								$filtro1="'".$_POST['numero']."'";
@@ -506,6 +506,6 @@
 					</div>
 				</div>
             </div>
-		</form> 
+		</form>
 	</body>
 </html>
