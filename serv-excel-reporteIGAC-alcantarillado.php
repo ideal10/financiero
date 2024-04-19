@@ -1,89 +1,326 @@
-<?php 
+<?php
 	require_once 'PHPExcel/Classes/PHPExcel.php';
+    include '/PHPExcel/Classes/PHPExcel/IOFactory.php';
 	require "comun.inc";
 	require "funciones.inc";
-	ini_set('max_execution_time',99999999);
+    require "funcionesSP.inc.php";
+    ini_set('max_execution_time',99999999);
+    header("Content-type: application/json");
 	session_start();
 	$linkbd=conectar_v7();
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
-	$objPHPExcel = $objReader->load("formatos/Reporte Alcantarillado IGAC.xlsx");
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
-	// Agregar Informacion
-	$i=2;
+
+	$objPHPExcel = new PHPExcel();
 	
-	for($ii=0;$ii<count ($_POST['nuid']);$ii++)
-	{
-		$filbor="A".$i.":AO".$i;
-		$objPHPExcel-> getActiveSheet ()
-        -> getStyle ($filbor)
-		-> getFont ()
-		-> setBold ( false ) 
-      	-> setName ('Arial') 
-      	-> setSize ( 10 ) 
-		-> getColor ()
-		-> setRGB ('000000');
-		$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
-		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST['nuid'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $_POST['numeroCuenta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['daneDept'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['daneMnpio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $_POST['zona'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $_POST['sector'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", $_POST['manzana'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("H$i", $_POST['numeroPredio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("I$i", $_POST['condicionPredio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("J$i", $_POST['direccion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("K$i", $_POST['numeroFactura'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("L$i", $_POST['fechaExpedicion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("M$i", $_POST['fechaInicial'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("N$i", $_POST['diasFacturados'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("O$i", $_POST['claseUso'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("P$i", "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("Q$i", "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("R$i", "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("S$i", "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("T$i", "1", PHPExcel_Cell_DataType :: TYPE_NUMERIC  )
-        ->setCellValueExplicit ("U$i", $_POST['costoCF'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("V$i", $_POST['costoCB'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("W$i", $_POST['costoCC'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("X$i", $_POST['costoCS'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("Y$i", "11,01", PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("Z$i", $_POST['consumo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AA$i", $_POST['valorConsumo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AB$i", $_POST['subsidioFacturado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AC$i", $_POST['contribucionFacturado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AD$i", $_POST['porcentajeSubCF'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AE$i", $_POST['porcentajeSubCS'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AF$i", "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AG$i", "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AH$i", $_POST['diasMora'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AI$i", $_POST['deudaAnterior'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AJ$i", "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AK$i", "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AL$i", "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AM$i", "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AN$i", $_POST['valorTotal'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AO$i", $_POST['valorPago'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
-		$i++;
+	$objPHPExcel->getProperties()
+		->setCreator("IDEAL10")
+		->setLastModifiedBy("IDEAL10")
+		->setTitle("Reporte de recaudos por periodo liquidado")
+		->setSubject("SP")
+		->setDescription("SP")
+		->setKeywords("SP")
+		->setCategory("SERVICIOS PUBLICOS");
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:AO1');
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Reporte IGAC Alcantarillado periodo $_POST[corte]");
+	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
+	$objFont->setName('Courier New');
+	$objFont->setSize(15);
+	$objFont->setBold(true);
+	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
+	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objPHPExcel-> getActiveSheet ()
+		-> getStyle ("A2:AO2")
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
+	$objPHPExcel-> getActiveSheet ()
+		-> getStyle ("A1")	
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
+	$borders = array(
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+				'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
+
+    $periodoId = $_POST["corte"];
+	$reporte = [];
+
+	$sqlCorte = "SELECT fecha_impresion, fecha_inicial, TIMESTAMPDIFF(DAY, fecha_inicial, fecha_final) FROM srvcortes WHERE numero_corte = $periodoId";
+	$resCorte = mysqli_query($linkbd,$sqlCorte);
+	$rowCorte = mysqli_fetch_row($resCorte);
+
+	$fechaExpedicion = date('d-m-Y',strtotime($rowCorte[0]));
+	$fechaInicio = date('d-m-Y',strtotime($rowCorte[1]));
+	$diasFacturados = $rowCorte[2];
+
+	$sqlUsuarios = "SELECT CD.id_cliente AS clienteId, C.cod_usuario AS codUsuario, C.cod_catastral AS codCatastral, DC.direccion AS direccion, B.nombre AS nombreBarrio, CD.numero_facturacion AS numFactura, E.cod_clase_uso AS codClaseUso, CD.estado_pago AS estadoPago, B.centro_poblado AS centroPoblado, C.hogar_comunitario AS hogarComunitario FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $periodoId ORDER BY CD.numero_facturacion ASC";
+	$resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
+	while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
+		
+		$datos = [];
+
+		$sqlAsigServ = "SELECT estado_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuarios[codUsuario] AND id_servicio = 2";
+		$rowAsigServ = mysqli_fetch_assoc(mysqli_fetch_row($linkbd, $sqlAsigServ));
+
+		if ($rowAsigServ["estado_medidor"] == 1) {
+			$determinacionConsumo = 1;
+		}
+		else {
+			$determinacionConsumo = 2;
+		}
+
+		$sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 2";
+		$rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
+
+		$valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
+		$valorSubsidiado = $rowFactura["subsidio_cf"] + $rowFactura["subsidio_cb"] + $rowFactura["subsidio_cc"] + $rowFactura["subsidio_cs"];
+		$valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
+	
+		$sqlTarifa = "SELECT costo_unidad, subsidio, contribucion, cmt FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 2 LIMIT 1";
+		$rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
+
+		$costoUnidadSinCMT = $rowTarifa["costo_unidad"] - $rowTarifa["cmt"];
+
+		if ($rowTarifa["subsidio"] > 0) {
+			$factorSubCont = $rowTarifa["subsidio"] * -1;
+		}
+		else if ($rowTarifa["contribucion"] > 0) {
+			$factorSubCont = $rowTarifa["contribucion"];
+		}
+		else {
+			$factorSubCont = 0;
+		}
+
+		$sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = P ORDER BY id DESC LIMIT 1";
+		$resUltPago = mysqli_query($linkbd, $sqlUltPago);
+		$rowUltPago = mysqli_fetch_row($resUltPago); 
+
+		if ($rowUltPago[0] <> "") {
+
+			$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = 'V' AND id > $rowUltPago[0]";
+			$resMora = mysqli_query($linkbd, $sqlMora);
+			$mesesVencidos = mysqli_num_rows($resMora);
+			$diasMora = 30 * $mesesVencidos;
+		}
+		else {
+			$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = 'V'";
+			$resMora = mysqli_query($linkbd, $sqlMora);
+			$mesesVencidos = mysqli_num_rows($resMora);
+			$diasMora = 30 * $mesesVencidos;
+		}
+
+		$valorServicio = consultaValorServicio($rowUsuarios["numFactura"], 2);
+
+		if ($rowUsuarios["estadoPago"] == "P") {
+			$valorPago = $valorServicio;
+		}
+		else {
+			$valorPago = 0;
+		}
+
+		if ($rowTarifa["costo_unidad"] == "") { $costoUnidad = 0;}
+
+		if ($rowFactura["consumo_b"] > 0) { $consumo_b = $costoUnidadSinCMT; } else { $consumo_b = 0; }
+        if ($rowFactura["consumo_c"] > 0) { $consumo_c = $costoUnidadSinCMT; } else { $consumo_c = 0; }
+        if ($rowFactura["consumo_s"] > 0) { $consumo_s = $costoUnidadSinCMT; } else { $consumo_s = 0; }
+		
+		$datos[1] = $rowUsuarios["codUsuario"]; 
+		$datos[2] = $rowUsuarios["codUsuario"]; 
+		$datos[3] = substr($rowUsuarios["centroPoblado"], 0, 2);
+		$datos[4] = substr($rowUsuarios["centroPoblado"], 2, 3);
+		$datos[5] = str_pad(substr($rowUsuarios["codCatastral"], 0, 2), 2, "0");
+		$datos[6] = str_pad(substr($rowUsuarios["codCatastral"], 2, 2), 2, "0");
+		$datos[7] = str_pad(substr($rowUsuarios["codCatastral"], 4, 4), 4, "0");
+		$datos[8] = str_pad(substr($rowUsuarios["codCatastral"], 8, 4), 4, "0");
+		$datos[9] = str_pad(substr($rowUsuarios["codCatastral"], 12, 3), 3, "0");
+		$datos[10] = $rowUsuarios["direccion"];
+		$datos[11] = $rowUsuarios["numFactura"];
+		$datos[12] = $fechaExpedicion;
+		$datos[13] = $fechaInicio;
+		$datos[14] = $diasFacturados;
+		$datos[15] = $rowUsuarios["codClaseUso"];
+		$datos[16] = "";
+		$datos[17] = "";
+		$datos[18] = $rowUsuarios["hogarComunitario"];
+		$datos[19] = 0;
+		$datos[20] = 1;
+		$datos[21] = $rowFactura["cargo_f"];
+		$datos[22] = $consumo_b;
+		$datos[23] = $consumo_c;
+		$datos[24] = $consumo_s;
+		$datos[25] = $costoUnidadSinCMT;
+		$datos[26] = $rowTarifa["costo_unidad"];
+		$datos[27] = round($valorConsumo, 2);
+		$datos[28] = round($valorSubsidiado, 2);
+		$datos[29] = round($valorContribucion, 2);
+		$datos[30] = $factorSubCont;
+		$datos[31] = $factorSubCont;
+		$datos[32] = 0;
+		$datos[33] = 0;
+		$datos[34] = $diasMora;
+		$datos[35] = $rowFactura["deuda_anterior"];
+		$datos[36] = $rowFactura["interes_mora"];
+		$datos[37] = 0;
+		$datos[38] = 0;
+		$datos[39] = "";
+		$datos[40] = round($valorServicio, 2);
+		$datos[41] = round($valorPago, 2);
+
+		array_push($reporte, $datos);
 	}
-	// Renombrar Hoja
-	//$objPHPExcel->getActiveSheet()->setTitle('Listado Asistencia');
-	// Establecer la hoja activa, para que cuando se abra el documento se muestre primero.
-	$objPHPExcel->setActiveSheetIndex(0);
-	// Se modifican los encabezados del HTTP para indicar que se envia un archivo de Excel.
-	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-	header('Content-Disposition: attachment;filename="Reporte Alcantarillado.xlsx"');
+
+	$objPHPExcel->getActiveSheet()->getStyle('A2:AO2')->applyFromArray($borders);
+	$objPHPExcel->setActiveSheetIndex(0)
+        ->setCellValue('A2', '1')
+        ->setCellValue('B2', '2')
+        ->setCellValue('C2', '3')
+        ->setCellValue('D2', '4')
+        ->setCellValue('E2', '5')
+        ->setCellValue('F2', '6')
+        ->setCellValue('G2', '7')
+        ->setCellValue('H2', '8')
+        ->setCellValue('I2', '9')
+        ->setCellValue('J2', '10')
+        ->setCellValue('K2', '11')
+        ->setCellValue('L2', '12')
+        ->setCellValue('M2', '13')
+        ->setCellValue('N2', '14')
+        ->setCellValue('O2', '15')
+        ->setCellValue('P2', '16')
+        ->setCellValue('Q2', '17')
+        ->setCellValue('R2', '18')
+        ->setCellValue('S2', '19')
+        ->setCellValue('T2', '20')
+        ->setCellValue('U2', '21')
+        ->setCellValue('V2', '22')
+        ->setCellValue('W2', '23')
+        ->setCellValue('X2', '24')
+        ->setCellValue('Y2', '25')
+        ->setCellValue('Z2', '26')
+        ->setCellValue('AA2', '27')
+        ->setCellValue('AB2', '28')
+        ->setCellValue('AC2', '29')
+        ->setCellValue('AD2', '30')
+        ->setCellValue('AE2', '31')
+        ->setCellValue('AF2', '32')
+        ->setCellValue('AG2', '33')
+        ->setCellValue('AH2', '34')
+        ->setCellValue('AI2', '35')
+        ->setCellValue('AJ2', '36')
+        ->setCellValue('AK2', '37')
+        ->setCellValue('AL2', '38')
+        ->setCellValue('AM2', '39')
+        ->setCellValue('AN2', '40')
+        ->setCellValue('AO2', '41');     
+	$i=3;
+    
+	foreach ($reporte as $key => $report) {
+
+		$objPHPExcel->setActiveSheetIndex(0)
+		->setCellValueExplicit ("A$i", $report[1], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $report[2], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $report[3], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $report[4], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("E$i", $report[5], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $report[6], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $report[7], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("H$i", $report[8], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("I$i", $report[9], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("J$i", $report[10], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("K$i", $report[11], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("L$i", $report[12], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("M$i", $report[13], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("N$i", $report[14], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("O$i", $report[15], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("P$i", $report[16], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("Q$i", $report[17], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("R$i", $report[18], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("S$i", $report[19], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("T$i", $report[20], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("U$i", $report[21], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("V$i", $report[22], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("W$i", $report[23], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("X$i", $report[24], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("Y$i", $report[25], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("Z$i", $report[26], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AA$i", $report[27], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AB$i", $report[28], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AC$i", $report[29], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AD$i", $report[30], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AE$i", $report[31], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AF$i", $report[32], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AG$i", $report[33], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AH$i", $report[34], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AI$i", $report[35], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AJ$i", $report[36], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AK$i", $report[37], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AL$i", $report[38], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AM$i", $report[39], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AN$i", $report[40], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AO$i", $report[41], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:AO$i")->applyFromArray($borders);
+
+        $i++;
+	}
+
+	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('O')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('P')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('Q')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('R')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('S')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('T')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('V')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('W')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('X')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('Y')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('Z')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AA')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AB')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AC')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AD')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AE')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AF')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AG')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AH')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AI')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AJ')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AK')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AL')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AM')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AN')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AO')->setAutoSize(true);
+
+	$objPHPExcel->getActiveSheet()->setTitle('SP');
+	//header('Content-Type: application/vnd.ms-excel');
+    header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+	header('Content-Disposition: attachment;filename="reporteIgacAlcantarillado.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
 	$objWriter->save('php://output');
 	exit;
 ?>
