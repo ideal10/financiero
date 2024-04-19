@@ -598,7 +598,7 @@
 																	if ($rowTarifas[3] > 0)
 																	{
 																		$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
-																		$totalContribucionConsumo = $totalUnitario * $porcentajeContribucionConsumo;
+																		$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
 																		$contribucion[] = $totalContribucionConsumo;
 																		$subsidio[] = 0;
 																	}
@@ -628,7 +628,7 @@
 																	if ($rowTarifas[3] > 0)
 																	{
 																		$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
-																		$totalContribucionConsumo = $totalUnitario * $porcentajeContribucionConsumo;
+																		$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
 																		$contribucion[] = $totalContribucionConsumo;
 																		$subsidio[] = 0;
 																	}
@@ -797,7 +797,7 @@
 															if($rowCostoEstandar[2] > 0) {
 
 																$contribucion = $rowCostoEstandar[2] / 100;
-																$totalContribucionConsumo = $totalValorConsumo * $contribucion;
+																$totalContribucionConsumo += $totalValorConsumo * $contribucion;
 															}
 															
 															$consumo_b[$ind] = $totalValorConsumo;
@@ -1145,225 +1145,8 @@
 						for($x = 0; $x < count($cliente); $x++)
 						{
 							$sqlVisualizarFactura = "INSERT INTO srvfacturas (corte, cliente, cod_usuario, id_ruta, num_factura, nombre_suscriptor, documento, id_servicio, cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado) VALUES ('$corte', '$cliente[$x]', '$codUsuario[$x]', '$idRuta[$x]', '$num_factura[$x]', '$nombre_suscriptor[$x]', '$documento[$x]', '$servicio[$x]', '$cargo_f[$x]', '$consumo_b[$x]', '$consumo_c[$x]', '$consumo_s[$x]', '$subsidio_cf[$x]', '$subsidio_cb[$x]', '$subsidio_cc[$x]', '$subsidio_cs[$x]', '$contribucion_cf[$x]', '$contribucion_cb[$x]', '$contribucion_cc[$x]', '$contribucion_cs[$x]', '$deuda_anterior[$x]', '$abonos[$x]', '$acuerdo_pago[$x]', '$venta_medidor[$x]', '$interes_mora[$x]', '$alumbrado[$x]', 'ACTIVO')";
-							//echo $sqlVisualizarFactura."<br>";
 							mysqli_query($linkbd, $sqlVisualizarFactura);
 						}
-						
-						
-						/* for ($x=0; $x < count($id_cliente2); $x++) 
-						{
-							//Cabecera contabilidad
-							$totalCredito = 0;
-							$totalDebito = 0;
-							$totalCabecera = 0;
-
-							$sqlCreditoDebito = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $enumeradorFacturas[$x] AND id_tipo_cobro != 8";
-							$resCreditoDebito = mysqli_query($linkbd,$sqlCreditoDebito);
-							$rowCreditoDebito = mysqli_fetch_row($resCreditoDebito);
-
-							if($rowCreditoDebito != '') {
-
-								$totalCredito = $rowCreditoDebito[0];
-								$totalDebito = $rowCreditoDebito[1];
-								$totalCabecera = $totalCredito + $totalDebito;
-		
-								if ($totalCabecera > 0) {
-	
-									$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$enumeradorFacturas[$x]', '$codigoComprobante', '$fechaImpresion', 'Facturacion corte $corte de la factura numero $enumeradorFacturas[$x]', $totalCabecera, $totalCabecera, '1') ";
-									mysqli_query($linkbd,$sqlComprobanteCabecera);
-								}
-							}
-						}
-						
-
-						//la cantidad de tipos de cobro que llego con todos los clientes para clasificar y mandar a comprobantes
-						for($x=0; $x < count($id_cliente); $x++) {
-							
-							if ($credito[$x] > 1 || $debito[$x] > 1 ) {
-								
-								//1. Urbano 2. Rural
-
-								$sqlCliente = "SELECT id_tercero, zona_uso FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-								$resCliente = mysqli_query($linkbd,$sqlCliente);
-								$rowCliente = mysqli_fetch_row($resCliente);
-
-								if($rowCliente[1] == 1) {
-
-									$cargoFijo = "cargo_fijo_u";
-									$consumo = "consumo_u";
-									$subsidioCF = "subsidio_cf_u";
-									$subsidioCS = "subsidio_cs_u";
-									$contribucion = "contribucion_u";
-								} else {
-									$cargoFijo = "cargo_fijo_r";
-									$consumo = "consumo_r";
-									$subsidioCF = "subsidio_cf_r";
-									$subsidioCS = "subsidio_cs_r";
-									$contribucion = "contribucion_r";
-								}
-
-								$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-								$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-								$rowTerceros = mysqli_fetch_row($resTerceros);
-
-								switch ($id_tipo_cobro[$x]) {
-									case 1:
-										$sqlServicio = "SELECT $cargoFijo, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fechaImpresion);
-	
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Cargo Fijo de $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Cargo Fijo $rowServicio[2]','',$credito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-									break;
-	
-									//pendiente
-									case 2:
-										$sqlServicio = "SELECT $consumo, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$concepto = concepto_cuentasn2($rowServicio[0],'CL',10,$rowServicio[1],$fechaImpresion);
-
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $num	ero_facturacion[$x] Consumo con Lectura $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Consumo con Lectura $rowServicio[2]','',$credito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-									break;
-	
-									case 3:
-										$sqlServicio = "SELECT $subsidioCF, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$concepto = concepto_cuentasn2($rowServicio[0],'SB',10,$rowServicio[1],$fechaImpresion);
-	
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Subsidio cargo fijo $rowServicio[2]','',0,".$debito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Subsidio cargo fijo $rowServicio[2]','',$debito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-									break;
-	
-									case 4:
-										$sqlServicio = "SELECT $subsidioCS, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$concepto = concepto_cuentasn2($rowServicio[0],'SB',10,$rowServicio[1],$fechaImpresion);
-	
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] subsidio consumo $rowServicio[2]','',0,".$debito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] subsidio consumo $rowServicio[2]','',$debito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-										
-									break;							
-	
-									case 5:
-										$sqlServicio = "SELECT $contribucion, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fechaImpresion);
-	
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Contribucion $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Contribucion $rowServicio[2]','',$credito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-									break;
-									
-									case 10:
-										$sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$concepto = concepto_cuentasn2($rowServicio[0],'SM',10,$rowServicio[1],$fechaImpresion);
-	
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Contribucion $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Contribucion $rowServicio[2]','',$credito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-									break;
-
-									case 11:
-											$concepto = concepto_cuentasn2('01','AL',10,'04',$fechaImpresion);
-		
-											for($z=0; $z<count($concepto); $z++)
-											{
-												if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-												{
-													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','04','Facturacion Corte $corte de la factura $numero_facturacion[$x] Alumbrado $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
-													mysqli_query($linkbd,$sqlr);
-												}
-												if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-												{
-													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','04','Facturacion Corte $corte de la factura $numero_facturacion[$x] Alumbrado $rowServicio[2]','',$credito[$x], 0, '1','$vigencia')";
-													mysqli_query($linkbd,$sqlr);
-												}
-											}
-										break;
-									
-									//Faltan los casos 6,7,11,12 y 13
-								}
-							}
-							
-						} */
 					}
 					else
 					{
