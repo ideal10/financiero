@@ -53,7 +53,7 @@ var app = new Vue({
             this.isLoading=false;
         },
         editItem:function(id){
-            window.open('teso-notasBancariasEditar.php?id='+id,"_blank");
+            window.location.href= 'teso-notasBancariasEditar.php?id='+id;
         },
         printExcel:function(){
             window.location.href='teso-notasBancariasExcel.php?search='+this.txtSearch;
