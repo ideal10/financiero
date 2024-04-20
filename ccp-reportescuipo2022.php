@@ -3412,10 +3412,10 @@
 												$terceroschip = 1;
 											}
 											if(substr($rowrp[8],0, 1) == '2'){
-												$compromisos = round($rowrp[3]);
+												$compromisos = round($rowrp[3], 2);
 											}
 											else{
-												$compromisos = -1 * round($rowrp[3]);
+												$compromisos = -1 * round($rowrp[3], 2);
 											}
 											$obligaciones = 0;
 											$pagos = 0;
@@ -3599,10 +3599,10 @@
 											}
 											$compromisos = 0;
 											if(substr($rowcxp[7],0, 1) == '2'){
-												$obligaciones = round($rowcxp[8]);
+												$obligaciones = round($rowcxp[8], 2);
 											}
 											else{
-												$obligaciones = -1 * round($rowcxp[8]);
+												$obligaciones = -1 * round($rowcxp[8], 2);
 											}
 											$pagos = 0;
 											$numero_rp = $rowcxp[9];
@@ -3732,7 +3732,7 @@
 												$terceroschip = 1;
 											}
 											$compromisos = 0;
-											$obligaciones = round($rowcxpnom[6]);
+											$obligaciones = round($rowcxpnom[6], 2);
 											$pagos = 0;
 											$numero_rp = $rowcxpnom[7];
 											$tablasinfo = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
@@ -3881,8 +3881,8 @@
 											}
 											$compromisos = 0;
 											$obligaciones = 0;
-											if(substr($rowegreso[8],0, 1) == '2'){$pagos = round($rowegreso[9]);}
-											else {$pagos = -1 * round($rowegreso[9]);}
+											if(substr($rowegreso[8],0, 1) == '2'){$pagos = round($rowegreso[9], 2);}
+											else {$pagos = -1 * round($rowegreso[9], 2);}
 											$numero_rp = $rowegreso[10];
 											$tablasinfo = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 											$porcentaje2 = $cx * 100 / $totalcx;
@@ -4018,8 +4018,8 @@
 											$terceroschip = 1;
 											$compromisos = 0;
 											$obligaciones = 0;
-											if(substr($rowegresonom[8],0, 1) == '2'){$pagos = round($rowegresonom[9]);}
-											else {$pagos = -1 * round($rowegresonom[9]);}
+											if(substr($rowegresonom[8],0, 1) == '2'){$pagos = round($rowegresonom[9], 2);}
+											else {$pagos = -1 * round($rowegresonom[9], 2);}
 											$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
@@ -4100,9 +4100,9 @@
 										<td>$rowver[4]</td>
 										<td>$rowver[16]</td>
 										<td>$rowver[17]</td>
-										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[12]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[13]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[14]),0,',','.')."</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4132,9 +4132,9 @@
 										<td>$rowver[9]</td>
 										<td>$rowver[10]</td>
 										<td>$rowver[11]</td>
-										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[12]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[13]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[14]),0,',','.')."</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4167,9 +4167,9 @@
 										<td>$rowver[9]</td>
 										<td>$rowver[10]</td>
 										<td>$rowver[11]</td>
-										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[12]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[13]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[14]),0,',','.')."</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4236,11 +4236,11 @@
 									}else{
 										$politicaPublicaSGR = $rowver[10];
 									}
-									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
-									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".round($rowver[12]).";".round($rowver[13]).";".round($rowver[14])."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
 									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$valcpcd."\t".$valpromga."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
-									fputs($Descriptor5, "D\t".$rowver[1]."\t".$valcpcSGR."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\t".$politicaPublicaSGR."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor5, "D\t".$rowver[1]."\t".$valcpcSGR."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\t".$politicaPublicaSGR."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
 								}
 							}
 							echo "
