@@ -368,6 +368,8 @@
 							$namearch5 = "archivos/".$informes[$_POST['reporte']]."c.txt";
 							$Descriptor5 = fopen($namearch5, "w+");
 
+                            unset($nomsector);
+
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
@@ -375,6 +377,7 @@
 							$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+                            $modDetSet = "";
 							if($_POST['tipoentidad'] == 'RS' ){
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; AESGPRIET; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
@@ -390,9 +393,10 @@
 							}else{
 
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
-								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
-								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>";
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; DETALLE SECTORIAL; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+								$mod01 = "<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>";
 								$mod02 = "";
+                                $modDetSet = "<td class='titulos2' style='width:15%;font-size:14px;'>DETALLE SECTORIAL</td>";
 							}
 							$fecha_actual = date("d-m-Y");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
@@ -444,6 +448,7 @@
 											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 											<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
 											$mod02
+                                            $modDetSet
 											<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
 											<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
 										</tr>";
@@ -451,7 +456,7 @@
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double, aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double, aesgpriet varchar(15), nomsector varchar(100)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipoentidad'] == 'RG'){
@@ -569,6 +574,14 @@
 										}
 
 									}else{
+                                        $sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
+										$ressector = mysqli_query($linkbd,$sqlsector);
+										$rowsector = mysqli_fetch_row($ressector);
+										if($rowsector[0] == ''){
+											$nomsector = 0;
+										}else{
+											$nomsector = $rowsector[0];
+										}
 										$numid++;
 										$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
 										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
@@ -588,7 +601,7 @@
 										if($rowreduciones[0] != ''){$valreduccion  = round($rowreduciones[0]);}
 										else {$valreduccion  = 0;}
 
-										$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion', '-')";
+										$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet, nomsector) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion', '-', '$nomsector')";
 										mysqli_query($linkbd,$sqltabla);
 									}
 									$porcentaje = $c * 100 / $totalcli;
@@ -610,7 +623,7 @@
 							}elseif($_POST['tipoentidad'] == 'RG' ){
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
 							}else{
-								$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
+								$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion), nomsector FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
 							}
 							$resver = mysqli_query($linkbd,$sqlver);
 							while ($rowver = mysqli_fetch_row($resver)){
@@ -654,11 +667,11 @@
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowSGR[0].";".$num_tercero.";".$politica_pub.";".$tip_situacion.";".$sumaini.";".$sumatotal."\r\n");
 									}else{
 
-										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
-										$mod03 = "";
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
+										$mod03 = "<td style='text-align:center;'>$rowver[6]</td>";
 									}
-									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
-									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor5,"D\t".$rowver[1]."\t".$rowSGR[0]."\t".$num_tercero."\t".$politica_pub."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
 									if($_POST['tipoentidad'] == 'RG' ){
