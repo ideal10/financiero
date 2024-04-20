@@ -3042,7 +3042,7 @@
 										<td>$rowver[4]</td>
 										<td>$rowver[3]</td>
 										<td>$rowver[6]</td>
-										<td>$rowver[6]</td>
+										<td>$rowver[10]</td>
 										<td>$rowver[7]</td>
 										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
 										<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
@@ -3077,11 +3077,11 @@
 
 									}else{
 
-										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[10].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 
 									}
 
-									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[10]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor5,"D\t".$rowver[1]."\t".intVal($rowver[5])."\t".$rowver[10]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[11]."\t0\t".$rowver[4]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
