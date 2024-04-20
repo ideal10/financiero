@@ -368,6 +368,8 @@
 							$namearch5 = "archivos/".$informes[$_POST['reporte']]."c.txt";
 							$Descriptor5 = fopen($namearch5, "w+");
 
+                            unset($nomsector);
+
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
@@ -375,6 +377,7 @@
 							$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+                            $modDetSet = "";
 							if($_POST['tipoentidad'] == 'RS' ){
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; AESGPRIET; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
@@ -390,9 +393,10 @@
 							}else{
 
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
-								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
-								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>";
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; DETALLE SECTORIAL; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+								$mod01 = "<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>";
 								$mod02 = "";
+                                $modDetSet = "<td class='titulos2' style='width:15%;font-size:14px;'>DETALLE SECTORIAL</td>";
 							}
 							$fecha_actual = date("d-m-Y");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
@@ -444,6 +448,7 @@
 											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 											<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
 											$mod02
+                                            $modDetSet
 											<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
 											<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
 										</tr>";
@@ -451,7 +456,7 @@
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double, aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double, aesgpriet varchar(15), nomsector varchar(100)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipoentidad'] == 'RG'){
@@ -569,6 +574,14 @@
 										}
 
 									}else{
+                                        $sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
+										$ressector = mysqli_query($linkbd,$sqlsector);
+										$rowsector = mysqli_fetch_row($ressector);
+										if($rowsector[0] == ''){
+											$nomsector = 0;
+										}else{
+											$nomsector = $rowsector[0];
+										}
 										$numid++;
 										$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
 										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
@@ -588,7 +601,7 @@
 										if($rowreduciones[0] != ''){$valreduccion  = round($rowreduciones[0]);}
 										else {$valreduccion  = 0;}
 
-										$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion', '-')";
+										$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet, nomsector) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion', '-', '$nomsector')";
 										mysqli_query($linkbd,$sqltabla);
 									}
 									$porcentaje = $c * 100 / $totalcli;
@@ -610,7 +623,7 @@
 							}elseif($_POST['tipoentidad'] == 'RG' ){
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
 							}else{
-								$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
+								$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion), nomsector FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
 							}
 							$resver = mysqli_query($linkbd,$sqlver);
 							while ($rowver = mysqli_fetch_row($resver)){
@@ -654,11 +667,11 @@
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowSGR[0].";".$num_tercero.";".$politica_pub.";".$tip_situacion.";".$sumaini.";".$sumatotal."\r\n");
 									}else{
 
-										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
-										$mod03 = "";
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
+										$mod03 = "<td style='text-align:center;'>$rowver[6]</td>";
 									}
-									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
-									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor5,"D\t".$rowver[1]."\t".$rowSGR[0]."\t".$num_tercero."\t".$politica_pub."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
 									if($_POST['tipoentidad'] == 'RG' ){
@@ -3399,10 +3412,10 @@
 												$terceroschip = 1;
 											}
 											if(substr($rowrp[8],0, 1) == '2'){
-												$compromisos = round($rowrp[3]);
+												$compromisos = round($rowrp[3], 2);
 											}
 											else{
-												$compromisos = -1 * round($rowrp[3]);
+												$compromisos = -1 * round($rowrp[3], 2);
 											}
 											$obligaciones = 0;
 											$pagos = 0;
@@ -3586,10 +3599,10 @@
 											}
 											$compromisos = 0;
 											if(substr($rowcxp[7],0, 1) == '2'){
-												$obligaciones = round($rowcxp[8]);
+												$obligaciones = round($rowcxp[8], 2);
 											}
 											else{
-												$obligaciones = -1 * round($rowcxp[8]);
+												$obligaciones = -1 * round($rowcxp[8], 2);
 											}
 											$pagos = 0;
 											$numero_rp = $rowcxp[9];
@@ -3719,7 +3732,7 @@
 												$terceroschip = 1;
 											}
 											$compromisos = 0;
-											$obligaciones = round($rowcxpnom[6]);
+											$obligaciones = round($rowcxpnom[6], 2);
 											$pagos = 0;
 											$numero_rp = $rowcxpnom[7];
 											$tablasinfo = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
@@ -3868,8 +3881,8 @@
 											}
 											$compromisos = 0;
 											$obligaciones = 0;
-											if(substr($rowegreso[8],0, 1) == '2'){$pagos = round($rowegreso[9]);}
-											else {$pagos = -1 * round($rowegreso[9]);}
+											if(substr($rowegreso[8],0, 1) == '2'){$pagos = round($rowegreso[9], 2);}
+											else {$pagos = -1 * round($rowegreso[9], 2);}
 											$numero_rp = $rowegreso[10];
 											$tablasinfo = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 											$porcentaje2 = $cx * 100 / $totalcx;
@@ -4005,8 +4018,8 @@
 											$terceroschip = 1;
 											$compromisos = 0;
 											$obligaciones = 0;
-											if(substr($rowegresonom[8],0, 1) == '2'){$pagos = round($rowegresonom[9]);}
-											else {$pagos = -1 * round($rowegresonom[9]);}
+											if(substr($rowegresonom[8],0, 1) == '2'){$pagos = round($rowegresonom[9], 2);}
+											else {$pagos = -1 * round($rowegresonom[9], 2);}
 											$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
@@ -4087,9 +4100,9 @@
 										<td>$rowver[4]</td>
 										<td>$rowver[16]</td>
 										<td>$rowver[17]</td>
-										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[12]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[13]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[14]),0,',','.')."</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4119,9 +4132,9 @@
 										<td>$rowver[9]</td>
 										<td>$rowver[10]</td>
 										<td>$rowver[11]</td>
-										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[12]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[13]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[14]),0,',','.')."</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4154,9 +4167,9 @@
 										<td>$rowver[9]</td>
 										<td>$rowver[10]</td>
 										<td>$rowver[11]</td>
-										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[12]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[13]),0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format(round($rowver[14]),0,',','.')."</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4223,11 +4236,11 @@
 									}else{
 										$politicaPublicaSGR = $rowver[10];
 									}
-									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
-									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".round($rowver[12]).";".round($rowver[13]).";".round($rowver[14])."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
 									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$valcpcd."\t".$valpromga."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
-									fputs($Descriptor5, "D\t".$rowver[1]."\t".$valcpcSGR."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\t".$politicaPublicaSGR."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor5, "D\t".$rowver[1]."\t".$valcpcSGR."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\t".$politicaPublicaSGR."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
 								}
 							}
 							echo "
