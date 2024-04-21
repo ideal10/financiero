@@ -2364,6 +2364,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = round($rowinicialgastosfun[1]);
 											$apropiadef[] = round($rowinicialgastosfun[1]);
 											$registroinfo[] = "Gasto No: ".$rowinicialgastosfun[2];
@@ -2392,6 +2393,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowAdicion[0]);
 											$registroinfo[] = "Adiciones por Cuenta No: ".$rowAdicion[1];
@@ -2421,6 +2423,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowReduccion[0]);
 											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
@@ -2449,6 +2452,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowCredito[0]);
 											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
@@ -2477,6 +2481,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowCredito[0]);
 											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
@@ -2564,19 +2569,19 @@
 
 											$vigenciagasto[] = $rowProyectos[5];
 
-                                            $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowProyectos[3]' AND programatico = '$programatico2'";
-                                            $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
-                                            $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
-
-                                            if($rowrDetSectorial[0] == ''){
-                                                $detsectorial = 0;
-                                            }else{
-                                                $detsectorial= $rowrDetSectorial[0];
-                                            }
-
-                                            $sectorial[] = $detsectorial;
-
 										}
+
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowProyectos[3]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
@@ -2595,6 +2600,8 @@
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 
 										$sectorProyecto = substr($rowAdicion[3],0, 2);
+                                        $programatico2 = substr($rowAdicion[3],0, 4);
+
 										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2655,6 +2662,18 @@
 
 										/* $sector[] = substr($rowAdicion[3],0, 2); */
 
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
+
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
@@ -2671,6 +2690,8 @@
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 
 										$sectorProyecto = substr($rowAdicion[3],0, 2);
+                                        $programatico2 = substr($rowAdicion[3],0, 4);
+
 										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2731,6 +2752,18 @@
 
 										/* $sector[] = substr($rowAdicion[3],0, 2); */
 
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
+
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
@@ -2748,6 +2781,8 @@
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 
 										$sectorProyecto = substr($rowCredito[5],0, 2);
+                                        $programatico2 = substr($rowCredito[5],0, 4);
+
 										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2809,6 +2844,18 @@
 
 
 										/* $sector[] = 0; */
+
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowCredito[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
@@ -2825,6 +2872,8 @@
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 
 										$sectorProyecto = substr($rowCredito[5],0, 2);
+                                        $programatico2 = substr($rowCredito[5],0, 4);
+
 										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2885,6 +2934,20 @@
 
 
 										/* $sector[] = 0; */
+
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowCredito[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
+
+
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										$bpin[] = $rowCredito[4];
