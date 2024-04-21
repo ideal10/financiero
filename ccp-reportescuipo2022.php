@@ -2509,7 +2509,7 @@
 									while ($rowProyectos = mysqli_fetch_row($resProyectos)){
 
 										$sectorProyecto = substr($rowProyectos[2],0, 2);
-                                        $programatico2 = substr($rowProyectos[2],0, 4);
+                                        $programatico2 = substr($rowProyectos[2],0, 7);
 
 										$fuente = $rowProyectos[7];
 										$nombrecuenta[] = 'CONSOLIDADO';
@@ -2600,7 +2600,7 @@
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 
 										$sectorProyecto = substr($rowAdicion[3],0, 2);
-                                        $programatico2 = substr($rowAdicion[3],0, 4);
+                                        $programatico2 = substr($rowAdicion[3],0, 7);
 
 										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
@@ -2690,7 +2690,7 @@
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 
 										$sectorProyecto = substr($rowAdicion[3],0, 2);
-                                        $programatico2 = substr($rowAdicion[3],0, 4);
+                                        $programatico2 = substr($rowAdicion[3],0, 7);
 
 										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
@@ -2781,7 +2781,7 @@
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 
 										$sectorProyecto = substr($rowCredito[5],0, 2);
-                                        $programatico2 = substr($rowCredito[5],0, 4);
+                                        $programatico2 = substr($rowCredito[5],0, 7);
 
 										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
@@ -2872,7 +2872,7 @@
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 
 										$sectorProyecto = substr($rowCredito[5],0, 2);
-                                        $programatico2 = substr($rowCredito[5],0, 4);
+                                        $programatico2 = substr($rowCredito[5],0, 7);
 
 										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
