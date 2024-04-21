@@ -3024,7 +3024,7 @@
 
 							}else{
 
-								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef), sectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef), sectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos, sectorial ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 
 							}
 							$resver = mysqli_query($linkbd,$sqlver);
