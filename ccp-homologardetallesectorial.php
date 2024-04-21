@@ -17,7 +17,7 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: Ideal - Presupuesto</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-        
+
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -36,7 +36,7 @@
 			[v-cloak]{
 				display : none;
 			}
-			
+
 			.seleccionarTodos {
 				padding: 4px 0px 4px 10px;
 				background: linear-gradient(#337CCF, #1450A3);
@@ -88,7 +88,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
@@ -104,11 +104,11 @@
 			<div id="myapp" v-cloak>
 				<div class="row">
 					<div class="col-12">
-						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Homologar detalle sectorial:</h4>
+						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Homologar detalle sectorial para la ejecici&oacute;n de gastos CUIPO:</h4>
 					</div>
 				</div>
 				<div style="height:100%;">
-					
+
 					<div class="row" style="margin: 0px 50px 0; border-radius: 2px; background-color: #E1E2E2; ">
 						<div class="col-md-10" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 							<label for="">Buscar Rubro. <span style="font-size: 12px; font-weight: bold;"><i>(filtre por fuente, nombre fuente, indicador program&aacute;tico para inversi&oacute;n, c&oacute;digo BPIM, nombre program&aacute;tico para inversi&oacute;n o nombre del proyecto.)</i></span></label>
@@ -126,7 +126,7 @@
 								<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
 							</select>
 							<!-- <button v-on:click="buscarRubro" type="submit" class="col btn btn-primary" value="Buscar"  style="height: auto; border-radius:5px;">Buscar</button> -->
-						</div>	
+						</div>
 					</div>
 
 					<div style="margin: 10px 50px 0">
@@ -137,7 +137,7 @@
 									<td class='titulos' style="font: 160% sans-serif;">
 										Nombre
 									</td>
-									
+
 									<td class='titulos' width = "10%" style="text-align: center;">
 										Detalle Sectorial
 									</td>
@@ -150,16 +150,16 @@
 					<div class="estilos-scroll" style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 62%; overflow: scroll; overflow-x: hidden; background: white;">
 						<table class='inicio inicio--no-shadow'>
 							<tbody v-if="show_resultados">
-								
+
 								<tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
 									<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
 									<td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
 									<td width="10%" style="text-align: center;">
 										<div v-on:dblclick="agregarRubroSGR(result[0],  result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
-											{{ cuentaSelSGR[result[0]] }} 
+											{{ cuentaSelSGR[result[0]] }}
 										</div>
 									</td>
-									
+
 								</tr>
 							</tbody>
 							<tbody v-else>
@@ -169,7 +169,7 @@
 							</tbody>
 						</table>
 					</div>
-					
+
 				</div>
 
 				<div v-show="showModal_cuentas">
@@ -190,7 +190,7 @@
                                                     <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                         <label for="">detalle sectorial:</label>
                                                     </div>
-                                                    
+
                                                     <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                         <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" style="font: sans-serif; " v-on:keyup="searchMonitorCuenta" v-model="searchCuenta.keywordCuenta">
                                                     </div>
@@ -239,7 +239,7 @@
                     <span>Cargando...</span>
                 </div>
 
-			</div>	
+			</div>
 		</div>
 
         <script type="module" src="./presupuesto_ccpet/reportes/ccp-homologardetallesectorial.js"></script>

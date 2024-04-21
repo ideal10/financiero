@@ -23,7 +23,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -45,9 +45,10 @@
 					<td class='saludo1'>
 						<ol id="lista2">
 							<li class='mgbt3' onClick="location.href='ccp-parametrizaringresoscuipo.php'">Parametrizar Ingresos</li>
-							<li class='mgbt3' onClick="location.href='ccp-homologardetallesectorial.php'">Detalle sectorial gastos</li>
-							<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingsgr.php'">Parametrizar, Programación de ingresos SGR</li>
-							<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingejecusgr.php'">Parametrizar, Ejecución de ingresos SGR</li>
+                            <li class='mgbt3' onClick="location.href='ccp-homologardetallesectorialprogastos.php'">Detalle sectorial Programaci&oacute;n gastos</li>
+							<li class='mgbt3' onClick="location.href='ccp-homologardetallesectorial.php'">Detalle sectorial Ejecuci&oacute;n gastos</li>
+							<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingsgr.php'">Parametrizar, Programaci&oacute;n de ingresos SGR</li>
+							<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingejecusgr.php'">Parametrizar, Ejecuci&oacute;n de ingresos SGR</li>
 							<li class='mgbt3' onClick="location.href='ccp-homologarcuentassgr.php'">Parametrizar gastos SGR</li>
 							<li class='mgbt3' onClick="location.href='ccp-reportescuipo2022.php'">Generar Reporte</li>
 						</ol>
