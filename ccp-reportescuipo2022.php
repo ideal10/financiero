@@ -2571,7 +2571,7 @@
 
 										}
 
-                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowProyectos[3]' AND programatico = '$programatico2'";
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowProyectos[3]' AND programatico = '$programatico2'";
                                         $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
                                         $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
