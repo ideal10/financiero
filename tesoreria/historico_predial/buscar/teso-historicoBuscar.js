@@ -69,6 +69,13 @@ var app = new Vue({
             this.isLoading=false;
             console.log(this.arrData);
         },
+        printPDF:function(){
+            if(this.arrData == 0){
+                Swal.fire("Error","El predio no tiene histórico, pruebe con otro.","error");
+                return false;
+            }
+            window.open("teso-historicoPredialPdf.php?search="+this.txtSearch,"_blank");
+        },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },

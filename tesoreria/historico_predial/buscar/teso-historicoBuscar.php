@@ -47,7 +47,7 @@
             return $request;
         }
         public function selectDetalle($cedula){
-            $sql = "SELECT t.idpredial,t.estado,td.vigliquidada,
+            $sql = "SELECT t.idpredial,t.estado,td.vigliquidada,DATE_FORMAT(t.fecha,'%d/%m/%Y') as fechali,
             td.avaluo,td.tasav,td.predial,td.intpredial,td.bomberil,td.intbomb,
             td.medioambiente,td.intmedioambiente,td.descuentos,td.totaliquidavig
             FROM tesoliquidapredial t

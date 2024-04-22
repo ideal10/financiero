@@ -4,6 +4,7 @@
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
+    --color-warning:#ffc107;
     --color-white:#fff;
     --color-black:#000;
     --color-black-light:#444;
@@ -212,6 +213,10 @@ tbody, td, tfoot, th, thead, tr {
 .badge-primary{
     --bs-badge-color: var(--color-white);
     --bs-badge-bg: var(--color-primary);
+}
+.badge-warning{
+    --bs-badge-color: var(--color-black);
+    --bs-badge-bg: var(--color-warning);
 }
 /***********************UTILITIES**********************/
 
