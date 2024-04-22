@@ -33,7 +33,7 @@
 			</tr>
 		</table>
 		<form name="form2" method="post" action="" >
-			<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; height: 500px; overflow: scroll; overflow-x: hidden; resize: vertical">  
+			<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; height: 500px; overflow: scroll; overflow-x: hidden; resize: vertical">
 				<table class="inicio">
 					<tr>
 						<td class="titulos" colspan="2">.: Clasificadores </td>
@@ -48,15 +48,16 @@
 							<li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li>
 							<li onClick="location.href='ccp-cuin.php'" style="cursor:pointer;">Clasificador CUIN</li>
 							<li onClick="location.href='ccp-fuentes-cuipo.php'" style="cursor:pointer;">Fuentes CUIPO</li>
-							<li onClick="location.href='ccp-politicapublica.php'" style="cursor:pointer;">Politica publica</li>  
-							<li onClick="location.href='ccp-vigenciadelgasto.php'" style="cursor:pointer;">Vigencia del gasto</li> 
+							<li onClick="location.href='ccp-politicapublica.php'" style="cursor:pointer;">Politica publica</li>
+							<li onClick="location.href='ccp-vigenciadelgasto.php'" style="cursor:pointer;">Vigencia del gasto</li>
 							<li onClick="location.href='ccp-generarclasificadorgastos.php'" style="cursor:pointer;">Crear Clasificadores de gastos.</li>
 							<li onClick="location.href='ccp-generarclasificadoringresos.php'" style="cursor:pointer;">Crear Clasificadores de ingresos.</li>
 							<li onClick="location.href='ccp-seleccionarcuentasingresos.php'" style="cursor:pointer;">Marcar cuentas de ingresos para recaudar.</li>
+                            <li onClick="location.href='ccpet-catalogoCompIngresoBuscar.php'" style="cursor:pointer;">Clasificador complementario de ingresos.</li>
 						</ol>
 					</td>
 				</table>
 			</div>
 		</form>
-	</body> 
+	</body>
 </html>
