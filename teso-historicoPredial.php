@@ -126,10 +126,9 @@
                         </div>
                         <h2 class="titulos m-0">.: Histórico:  </h2>
                         <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
-                            <table v-show="arrData.length > 0"class="table table-hover fw-normal">
+                            <table v-show="arrData.length > 0" class="table fw-normal">
                                 <thead>
                                     <tr>
-
                                         <th>No Liquidación</th>
                                         <th>Fecha liquidación</th>
                                         <th>Recibo</th>
@@ -175,7 +174,7 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <table v-show="arrData.length == 0"class="table table-hover fw-normal">
+                            <table v-show="arrData.length == 0"class="table fw-normal">
                                 <tbody>
                                     <tr>
                                         <td class="fw-bolder text-center">No hay información =( </td>
