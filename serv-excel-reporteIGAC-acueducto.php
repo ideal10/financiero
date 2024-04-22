@@ -125,7 +125,7 @@
             $diasMora = 30 * $mesesVencidos;
         }
     
-        $valorServicio = consultaValorServicio($rowUsuarios["numFactura"], 1);
+        $valorServicio = valorServicioIGAC($rowUsuarios["numFactura"], 1);
     
         if ($rowUsuarios["estadoPago"] == "P") {
             $valorPago = $valorServicio;
