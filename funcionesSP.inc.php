@@ -614,6 +614,7 @@
         }
 
         $valor = $credito - $debito;
+        return $valor;
     }
 
     function consultaValorServicio($numeroFactura, $idServicio) {
