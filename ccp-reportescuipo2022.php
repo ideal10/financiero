@@ -2196,7 +2196,7 @@
 						}break;
 						//PROGRAMACION DE GASTOS
 						case 3:{
-							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $sector, $programatico, $bpin, $apropiaini, $apropiadef, $registroinfo, $numerocuentaaux);
+							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $sector, $programatico, $bpin, $apropiaini, $apropiadef, $registroinfo, $numerocuentaaux, $sectorial);
 							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -2286,12 +2286,13 @@
 											<td class='titulos2'>VIGENCIA DEL GASTO</td>
 											<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
 											<td class='titulos2'>PROGRAMATICO MGA </td>
+                                            <td class='titulos2'>SECTORIAL </td>
 											<td class='titulos2'>BPIN</td>
 											<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
 											<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
 										</tr>";
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS\r\n");
-								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; SECTORIAL; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							}
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
@@ -2320,7 +2321,7 @@
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double, registro varchar(100), codigocuentaaux varchar(100), aesgpriet varchar(15))";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double, registro varchar(100), codigocuentaaux varchar(100), aesgpriet varchar(15), sectorial varchar(100))";
 								mysqli_query($linkbd,$sqlr);
 							}
 
@@ -2363,6 +2364,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = round($rowinicialgastosfun[1]);
 											$apropiadef[] = round($rowinicialgastosfun[1]);
 											$registroinfo[] = "Gasto No: ".$rowinicialgastosfun[2];
@@ -2391,6 +2393,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowAdicion[0]);
 											$registroinfo[] = "Adiciones por Cuenta No: ".$rowAdicion[1];
@@ -2420,6 +2423,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowReduccion[0]);
 											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
@@ -2448,6 +2452,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowCredito[0]);
 											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
@@ -2476,6 +2481,7 @@
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
+                                            $sectorial[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowCredito[0]);
 											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
@@ -2503,6 +2509,7 @@
 									while ($rowProyectos = mysqli_fetch_row($resProyectos)){
 
 										$sectorProyecto = substr($rowProyectos[2],0, 2);
+                                        $programatico2 = substr($rowProyectos[2],0, 7);
 
 										$fuente = $rowProyectos[7];
 										$nombrecuenta[] = 'CONSOLIDADO';
@@ -2564,6 +2571,18 @@
 
 										}
 
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowProyectos[3]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
+
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 
@@ -2581,6 +2600,8 @@
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 
 										$sectorProyecto = substr($rowAdicion[3],0, 2);
+                                        $programatico2 = substr($rowAdicion[3],0, 7);
+
 										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2641,6 +2662,18 @@
 
 										/* $sector[] = substr($rowAdicion[3],0, 2); */
 
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
+
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
@@ -2657,6 +2690,8 @@
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 
 										$sectorProyecto = substr($rowAdicion[3],0, 2);
+                                        $programatico2 = substr($rowAdicion[3],0, 7);
+
 										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2717,6 +2752,18 @@
 
 										/* $sector[] = substr($rowAdicion[3],0, 2); */
 
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
+
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
@@ -2734,6 +2781,8 @@
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 
 										$sectorProyecto = substr($rowCredito[5],0, 2);
+                                        $programatico2 = substr($rowCredito[5],0, 7);
+
 										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2795,6 +2844,18 @@
 
 
 										/* $sector[] = 0; */
+
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowCredito[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
@@ -2811,6 +2872,8 @@
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 
 										$sectorProyecto = substr($rowCredito[5],0, 2);
+                                        $programatico2 = substr($rowCredito[5],0, 7);
+
 										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2871,6 +2934,20 @@
 
 
 										/* $sector[] = 0; */
+
+                                        $sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowCredito[4]' AND programatico = '$programatico2'";
+                                        $resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+                                        $rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+                                        if($rowrDetSectorial[0] == ''){
+                                            $detsectorial = 0;
+                                        }else{
+                                            $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        $sectorial[] = $detsectorial;
+
+
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										$bpin[] = $rowCredito[4];
@@ -2924,7 +3001,7 @@
 								}
 
 
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux, aesgpriet) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestalfinal', '$numvigengasto', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]', '$terceroSGR')";
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux, aesgpriet, sectorial) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestalfinal', '$numvigengasto', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]', '$terceroSGR', '$sectorial[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -2947,7 +3024,7 @@
 
 							}else{
 
-								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef), sectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos, sectorial ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 
 							}
 							$resver = mysqli_query($linkbd,$sqlver);
@@ -3028,6 +3105,7 @@
 										<td>$rowver[4]</td>
 										<td>$rowver[3]</td>
 										<td>$rowver[6]</td>
+										<td>$rowver[10]</td>
 										<td>$rowver[7]</td>
 										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
 										<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
@@ -3062,11 +3140,11 @@
 
 									}else{
 
-										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[10].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 
 									}
 
-									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[10]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor5,"D\t".$rowver[1]."\t".intVal($rowver[5])."\t".$rowver[10]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[11]."\t0\t".$rowver[4]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
