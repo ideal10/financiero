@@ -193,7 +193,7 @@ $csv = fopen($_GET['input'], 'r');
 $linkdb = conectar_v7();
 
 while ($line = fgetcsv($csv)) {
-    $result = mysqli_query($linkdb, 'SELECT codigo_catastro FROM predios WHERE id = ' . $line[0]);
+    $result = mysqli_query($linkdb, 'SELECT codigo_catastro FROM predios WHERE id = ' . $line[1]);
 
     $codigo_catastro = mysqli_fetch_row($result)[0];
 
