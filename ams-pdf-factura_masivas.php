@@ -197,8 +197,8 @@ while ($line = fgetcsv($csv)) {
 
     $codigo_catastro = mysqli_fetch_row($result)[0];
 
-    array_push($predio_ids, $line[0]); // predio_id
-    array_push($resoluciones, $line[1]); // resolucion
+    array_push($predio_ids, $line[1]); // predio_id
+    array_push($resoluciones, $line[0]); // resolucion
     array_push($vigencias, $line[2]); // vigencia
     array_push($valor_avaluos, $line[3]); // valor_avaluo
     array_push($tasa_por_mils, $line[4]); // tasa_por_mil
