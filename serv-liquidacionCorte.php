@@ -378,7 +378,7 @@
 
 						$facturaInicial = $rowMAXCorte[0] + 1;
 
-						$sqlCliente = "SELECT id, id_tercero, id_estrato, zona_uso, cod_usuario, id_ruta FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
+						$sqlCliente = "SELECT id, id_tercero, id_estrato, zona_uso, cod_usuario, id_ruta, hogar_comunitario FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
 						$respCliente = mysqli_query($linkbd,$sqlCliente);
 						
 						$totalClientes = mysqli_num_rows($respCliente); //total Clientes
@@ -808,51 +808,52 @@
 											}
 
 											//Desincentivos
-											$sqlDesincentivo = "SELECT id, cargo_fijo, consumo_b, consumo_c, consumo_s, porcentaje_desincentivo FROM srv_desincentivos WHERE servicio_id = $rowAsignacionServicio[0] AND estrato_id = $rowAsignacionServicio[5]";
-											$resDesincentivo = mysqli_query($linkbd, $sqlDesincentivo);
-											$rowDesincentivo = mysqli_fetch_assoc($resDesincentivo);
-											
-											if ($rowDesincentivo["id"] != "") {
-
-												$cobroDesincentivoServicio = 0;
-												$porcentaje = $rowDesincentivo["porcentaje_desincentivo"] / 100;
-
-												if ($rowDesincentivo["cargo_fijo"] == true) {
-													$cobroDesincentivoServicio += $cargo_f[$ind] * $porcentaje;
-												}
-
-												if ($rowDesincentivo["consumo_b"] == true) {
-													$cobroDesincentivoServicio += $consumo_b[$ind] * $porcentaje;
-												}
-
-												if ($rowDesincentivo["consumo_c"] == true) {
-													$cobroDesincentivoServicio += $consumo_c[$ind] * $porcentaje;
-												}
-
-												if ($rowDesincentivo["consumo_s"] == true) {
-													$cobroDesincentivoServicio += $consumo_s[$ind] * $porcentaje;
-												}
-
-												if ($cobroDesincentivoServicio > 0) {
-													$desincentivo[$ind]   = $cobroDesincentivoServicio;
-													$id_cliente[] 		  = $rowCliente[0];
-													$numero_facturacion[] = $contFacturacion;
-													$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-													$id_servicio[] 		  = $rowAsignacionServicio[0];	
-													$id_tipo_cobro[]	  = 12;
-													$credito[]		   	  = $cobroDesincentivoServicio;
-													$debito[]		      = 0;
-													$saldo[]			  = 0;
+											if ($rowCliente[6] == 0) { //hogares que no son comunitarios
+												$sqlDesincentivo = "SELECT id, cargo_fijo, consumo_b, consumo_c, consumo_s, porcentaje_desincentivo FROM srv_desincentivos WHERE servicio_id = $rowAsignacionServicio[0] AND estrato_id = $rowAsignacionServicio[5]";
+												$resDesincentivo = mysqli_query($linkbd, $sqlDesincentivo);
+												$rowDesincentivo = mysqli_fetch_assoc($resDesincentivo);
+												
+												if ($rowDesincentivo["id"] != "") {
+	
+													$cobroDesincentivoServicio = 0;
+													$porcentaje = $rowDesincentivo["porcentaje_desincentivo"] / 100;
+	
+													if ($rowDesincentivo["cargo_fijo"] == true) {
+														$cobroDesincentivoServicio += $cargo_f[$ind] * $porcentaje;
+													}
+	
+													if ($rowDesincentivo["consumo_b"] == true) {
+														$cobroDesincentivoServicio += $consumo_b[$ind] * $porcentaje;
+													}
+	
+													if ($rowDesincentivo["consumo_c"] == true) {
+														$cobroDesincentivoServicio += $consumo_c[$ind] * $porcentaje;
+													}
+	
+													if ($rowDesincentivo["consumo_s"] == true) {
+														$cobroDesincentivoServicio += $consumo_s[$ind] * $porcentaje;
+													}
+	
+													if ($cobroDesincentivoServicio > 0) {
+														$desincentivo[$ind]   = $cobroDesincentivoServicio;
+														$id_cliente[] 		  = $rowCliente[0];
+														$numero_facturacion[] = $contFacturacion;
+														$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+														$id_servicio[] 		  = $rowAsignacionServicio[0];	
+														$id_tipo_cobro[]	  = 12;
+														$credito[]		   	  = $cobroDesincentivoServicio;
+														$debito[]		      = 0;
+														$saldo[]			  = 0;
+													}
+													else {
+														$desincentivo[$ind] = 0;
+													}
 												}
 												else {
 													$desincentivo[$ind] = 0;
 												}
 											}
-											else {
-												$desincentivo[$ind] = 0;
-											}
-																				
-
+										
 											//Otros Cobros
 											$venta_medidor[$ind] = 0;
 											// $id_cliente[]  		  = $rowCliente[0];

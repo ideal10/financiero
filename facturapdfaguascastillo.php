@@ -91,7 +91,7 @@
 			$rowestrato = mysqli_fetch_row($resestrato);
 			$estrato = $rowestrato[0];
 			$tipoestrato = $rowestrato[1];
-			$porcentaje_sub_des = $rowestrato[2] ;
+			$porcentaje_sub_des = $rowestrato[2];
 
 			$sqlusosuelo = "SELECT nombre FROM srvtipo_uso WHERE id = '$tipoestrato'";
 			$resusosuelo = mysqli_query($linkbd,$sqlusosuelo);
@@ -123,18 +123,17 @@
 			$valor_ap = 0;
 			$saldo_ap = 0;
 
-			$sqlAcuerdoPago = "SELECT SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac'";
+			$sqlAcuerdoPago = "SELECT  FROM srvfacturas WHERE num_factura = '$numfac'";
 			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
 			
 			$valor_ap = $rowAcuerdoPago[0];
-
 
 			$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_liquidado) FROM srv_acuerdo_cab WHERE id_cliente = '$idcliente' AND estado_acuerdo = 'Activo'";
 			$rowAcuerdoSaldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoSaldo));
 
 			$saldo_ap = $rowAcuerdoSaldo[0];
 
-			$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
+			$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
 			$resservicio1 = mysqli_query($linkbd,$sqlservicio1);
 			$rowservicio1 = mysqli_fetch_assoc($resservicio1);
 
