@@ -25,6 +25,13 @@ date_default_timezone_set('America/Bogota');
 
 class PDF extends FPDF
 {
+    function addImageIfExists($imagePath, $x, $y, $w, $h, $type = '') {
+        if (file_exists($imagePath)) {
+            $this->Image($imagePath, $x, $y, $w, $h, $type);
+        } else {
+            echo '';
+        }
+    }
     function Header()
     {
         $linkdb = conectar_v7();
@@ -177,16 +184,11 @@ $codigo_catastros = [];
 
 $csv = fopen($_GET['input'], 'r');
 
-if (fgetcsv($csv) !== [
-    'predio_id', 'resolucion', 'vigencia', 'valor_avaluo', 'tasa_por_mil',
-    'predial', 'predial_descuento', 'bomberil', 'ambiental', 'alumbrado',
-    'total_liquidacion', 'dias_mora', 'predial_intereses',
-    'predial_descuento_intereses', 'bomberil_intereses',
-    'bomberil_descuento_intereses', 'ambiental_intereses',
-    'ambiental_descuento_intereses', 'descuento_intereses', 'total_intereses'
+/* if (fgetcsv($csv) !== [
+    'resolucion','predio_id','vigencia','valor_avaluo','tasa_por_mil','predial','predial_descuento','bomberil','ambiental','alumbrado','total_liquidacion','dias_mora','predial_intereses','predial_descuento_intereses','bomberil_intereses','bomberil_descuento_intereses','ambiental_intereses','ambiental_descuento_intereses','descuento_intereses','total_interesesresolucion','predio_id','vigencia','valor_avaluo','tasa_por_mil','predial','predial_descuento','bomberil','ambiental','alumbrado','total_liquidacion','dias_mora','predial_intereses','predial_descuento_intereses','bomberil_intereses','bomberil_descuento_intereses','ambiental_intereses','ambiental_descuento_intereses','descuento_intereses','total_intereses'
 ]) {
     die('El archivo csv no tiene el formato esperado: ' . print_r($header, true));
-}
+} */
 
 $linkdb = conectar_v7();
 
@@ -266,7 +268,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         //1º cuadro
 
         $pdf->ln(5);
-        $pdf->RoundedRect(10, 100, 199, 24, 0.5, '1111', '');
+        $pdf->RoundedRect(10, 100, 199, 24, 0.5, '1111');
         $pdf->SetFont('Arial', '', 8);
         $pdf->SetY(102);
         $pdf->Cell(50, 4, mb_convert_encoding('CÓDIGO CATASTRAL', 'ISO-8859-1'), 0, 0, 'L');
@@ -322,7 +324,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->Cell(16, 4, 'DESCUENTOS', '', false, 'C');
         $pdf->Cell(25, 4, 'VALOR TOTAL', '', false, 'C');
         $pdf->SetTextColor(0, 0, 0);
-        $pdf->RoundedRect(10, 124, 199, 6.5, 0.5, '1111', '');
+        $pdf->RoundedRect(10, 124, 199, 6.5, 0.5, '1111');
 
         $posy = $pdf->GetY();
         $pdf->SetY($posy + 5);
@@ -374,6 +376,15 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(200, 4, mb_convert_encoding("\n\nNOTIFÍQUESE Y CÚMPLASE\n", 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Times', 'B', 9);
+        $pdf->ln(4);
+
+        $posy3=$pdf->GetY();
+        $imagePath = 'imagenes/firma_factura_masiva.jpg';
+
+		//$pdf->Image('imagenes/firma_factura_masiva.jpg' , 80 ,$posy3-40, 60 ,30,'jpg');
+
+        $pdf->addImageIfExists($imagePath, 80, $posy3 - 40, 60, 30, 'JPG');
+
         $pdf->MultiCell(200, 4, "\n" . mb_convert_encoding(mb_strtoupper($teso) . "\nTESORERÍA MUNICIPAL", 'ISO-8859-1'), 0, 'C');
         //$pdf->ln(4);
         $pdf->SetFont('times', '', 8);
