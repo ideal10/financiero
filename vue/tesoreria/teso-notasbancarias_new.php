@@ -1,8 +1,10 @@
 <?php
 	require_once '../../comun.inc';
 	require '../../funciones.inc';
+    require '../../funcionesSP.inc.php';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
+
 	if(isset($_GET['accion'])){
 		$accion = $_GET['accion'];
 		switch ($accion){
@@ -81,7 +83,7 @@
 				}else{
 					$crit1='';
 				}
-				$sql = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo, TB1.cedulanit 
+				$sql = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo, TB1.cedulanit
 				FROM terceros AS TB1
 				INNER JOIN tesobancosctas AS TB2 ON TB2.tercero = TB1.cedulanit
 				INNER JOIN cuentasnicsp AS TB3 ON TB3.cuenta = TB2.cuenta
@@ -132,6 +134,9 @@
 			case 'guardar':{
 				$idnota = $_POST['idnota'];
 
+                $sql = "DELETE FROM pptonotasbanppto WHERE idrecibo = '$idnota'";
+				mysqli_query($linkbd, $sql);
+
 				$sql = "DELETE FROM tesonotasbancarias_cab WHERE id_comp = '$idnota'";
 				mysqli_query($linkbd, $sql);
 
@@ -151,6 +156,7 @@
 				$tipomov = $_POST['tipomov'];
 				$user = $_SESSION['nickusu'];
 				$listanotas = $_POST['inflistanotas'];
+
 				$sql = "INSERT INTO tesonotasbancarias_cab (id_comp, fecha, vigencia, estado, concepto, tipo_mov, user) VALUES ('$idnota', '$fechaf', '$vigencia', 'S', '$concepto', '$tipomov','$user')";
 				mysqli_query($linkbd, $sql);
 
@@ -159,9 +165,20 @@
 
 				for($x=0;$x < count($listanotas);$x++){
 					$notaindividual = explode(",", $listanotas[$x]);
+                    //Añadir nota bancaria a ptto
+                    $notaBanco = str_replace(' ', '', $notaindividual[7]);
+                    $arrNota = explode("-",$notaBanco);
+                    $codigoNota = $arrNota[1];
+                    $sql = "SELECT cuentapres,fuente,cuenta_clasificadora FROM tesogastosbancarios_det WHERE codigo = '$codigoNota'";
+                    $arrDataNota = mysqli_query($linkbd, $sql)->fetch_assoc();
+
+                    $sql = "INSERT INTO pptonotasbanppto (cuenta,idrecibo,valor,vigencia,fuente,condigo,seccion_presupuestal,medio_pago,vigencia_gasto,cuenta_clasificadora) VALUES('$arrDataNota[cuentapres]','$idnota','$notaindividual[8]','$vigencia','$arrDataNota[fuente]','$codigoNota',
+                    '16','CSF','1','$arrDataNota[cuenta_clasificadora]')";
+                    mysqli_query($linkbd, $sql);
+
 					$gasto_ban = substr($notaindividual[7], 4);
 					$tipo_gasto = substr($notaindividual[7], 0, 1);
-					
+
 					$sql = "INSERT INTO  tesonotasbancarias_det (id_notabancab, docban, cc, ncuentaban, tercero, gastoban, valor, estado, 	tipo_mov) VALUES ('$idnota', '$notaindividual[2]', '$notaindividual[0]', '$notaindividual[3]', '$notaindividual[6]', '$gasto_ban', '$notaindividual[8]', 'S', '$tipomov')";
 					mysqli_query($linkbd, $sql);
 
@@ -249,7 +266,7 @@
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
 					$datos = array();
-					$sql1 = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.tipo, TB1.cedulanit 
+					$sql1 = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.tipo, TB1.cedulanit
 					FROM terceros AS TB1
 					INNER JOIN tesobancosctas AS TB2 ON TB2.tercero = TB1.cedulanit
 					INNER JOIN cuentasnicsp AS TB3 ON TB3.cuenta = TB2.cuenta
@@ -311,3 +328,4 @@
 	echo json_encode($out);
 	die();
 ?>
+
