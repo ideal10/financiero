@@ -1,6 +1,7 @@
-<?php 
+<?php
 require '../comun.inc';
 require '../funciones.inc';
+require '../funcionesSP.inc.php';
 
 $linkbd = conectar_v7();
 $maxVersion = ultimaVersionIngresosCCPET();
@@ -13,12 +14,12 @@ $codigo = "";
 if(isset($_GET['codigo'])){
 	$codigo = $_GET['codigo'];
 }
- 
+
 if(isset($_GET['action'])){
 	$action = $_GET['action'];
 }
 
-if($action=='buscarCuenta'){ 
+if($action=='buscarCuenta'){
 
     $cuenta=$_GET['cuenta'];
     $sql="SELECT codigo, nombre FROM cuentasingresosccpet WHERE version = '$maxVersion' AND codigo LIKE '$cuenta%'";
@@ -43,25 +44,28 @@ if($action=='buscarCuenta'){
     $out['clasificadores'] = $clasificadores;
 }
 
-if($action=='buscarClasificadores'){ 
+if($action=='buscarClasificadores'){
 
     $cuenta=$_GET['cuentaC'];
     $sql="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
     $res=mysqli_query($linkbd,$sql);
     $row=mysqli_fetch_row($res);
-
+    $flag = false;
     $clasificadores_separados = explode(",", $row[0]);
     $nomClasi = array();
 
     for($i = 0; $i < count($clasificadores_separados); $i++)
     {
+        if($clasificadores_separados[$i] == "4")$flag = true;
         $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
         $res_c = mysqli_query($linkbd, $sql_c);
+
         $row_c = mysqli_fetch_row($res_c);
         $nomClasi[] = $row_c[0];
     }
+    if($flag)array_push($nomClasi,"Clasificador complementario de ingresos");
     $cadena = implode(" - ", $nomClasi);
-    $out['nomClasi'] = $cadena; 
+    $out['nomClasi'] = $cadena;
 }
 
 if($codigo != ""){
@@ -74,19 +78,20 @@ if($codigo != ""){
         $sql_cP = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$row[1]'";
         $res_cP = mysqli_query($linkbd,$sql_cP);
         $row_cP = mysqli_fetch_row($res_cP);
-
+        $flag = false;
         $clasificadores_separados = explode(",", $row_cP[0]);
-        
+
         $nomClasi_concat = array();
         $cadena = '';
         for($i = 0; $i < count($clasificadores_separados); $i++)
         {
+            if($clasificadores_separados[$i]== 4)$flag=true;
             $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
             $res_c = mysqli_query($linkbd, $sql_c);
             $row_c = mysqli_fetch_row($res_c);
             $nomClasi_concat[] = $row_c[0];
         }
-
+        if($flag)array_push($nomClasi_concat,"Clasificador complementario de ingresos");
         $cadena = implode(" - ", $nomClasi_concat);
         $nomClasi[$row[1]] = $cadena;
 
@@ -96,7 +101,7 @@ if($codigo != ""){
 	$out['codigos'] = $codigos;
 }
 
-if($action=='guardarClasificadores'){ 
+if($action=='guardarClasificadores'){
     $clasificadores=$_POST['clasificadores'];
     $cuentas=$_POST['cuentas'];
     $cuentas_separadas = explode(",", $cuentas);
@@ -107,33 +112,36 @@ if($action=='guardarClasificadores'){
         $sql="INSERT INTO  ccpetprogramarclasificadores (cuenta, clasificadores) VALUES ('$cuentas_separadas[$i]', '$clasificadores')";
         if(mysqli_query($linkbd,$sql))
         {
-            $out['insertaBien'] = true; 
+            $out['insertaBien'] = true;
         }
         else
         {
-            $out['insertaBien'] = false; 
+            $out['insertaBien'] = false;
         }
     }
 }
 
-if($action=='buscarNombreClasificadores'){ 
+if($action=='buscarNombreClasificadores'){
     $clasificador=$_GET['codigoC'];
     $clasificadores_separados = explode(",", $clasificador);
     $nomClasi = array();
-
+    $flag = false;
     for($i = 0; $i < count($clasificadores_separados); $i++)
     {
+        if($clasificadores_separados[$i]==4)$flag=true;
         $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
         $res_c = mysqli_query($linkbd, $sql_c);
         $row_c = mysqli_fetch_row($res_c);
         $nomClasi[] = $row_c[0];
     }
+    if($flag)array_push($nomClasi,"Clasificador complementario de ingresos");
     $cadena = implode(" - ", $nomClasi);
-    $out['nomClasi'] = $cadena; 
+    $out['nomClasi'] = $cadena;
 }
 
-if($action=='list_clasi'){ 
+if($action=='list_clasi'){
     $sql = "SELECT * FROM ccpetclasificadores ORDER BY id";
+
     $res = mysqli_query($linkbd, $sql);
     $list_clasi = array();
 
@@ -141,6 +149,8 @@ if($action=='list_clasi'){
     {
         array_push($list_clasi, $row);
     }
+    array_push($list_clasi, array(0=>"4",1=>"Clasificador complementario de ingresos"));
+    //dep($list_clasi);exit;
 
 	$out['list_clasi'] = $list_clasi;
 }
@@ -159,7 +169,7 @@ if($action == "traeDatosCodigo"){
 	$out['codes'] = $codes;
 }
 
-if($action == "traeDatosCodigoPadre"){ 
+if($action == "traeDatosCodigoPadre"){
     $code = $_POST['codepadre'];
     $sql="SELECT * FROM cuentasingresosccpet WHERE version = '$maxVersion' AND padre = '$code' LIMIT 1";
     $res=mysqli_query($linkbd,$sql);

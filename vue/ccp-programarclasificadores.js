@@ -1,7 +1,7 @@
 var app = new Vue({
     el: '#myapp',
     data:{
-        nivel_2: [], 
+        nivel_2: [],
         nivel_3: [],
         nivel_4: [],
         nivel_5: [],
@@ -34,7 +34,7 @@ var app = new Vue({
         mostrarNivel_4: false,
         mostrarNivel_5: false,
         mostrarNivel_6: false,
-        mostrarNivel_7: false, 
+        mostrarNivel_7: false,
         mostrarNivel_8: false,
         mostrarNivel_9: false,
         mostrarNivel_10: false,
@@ -98,12 +98,12 @@ var app = new Vue({
         nivel_Actual: '',
 
     },
-     
+
     mounted: function(){
         this.fetchMembers();
         this.listClasificadores();
     },
-  
+
     methods:{
 
         listClasificadores: function(){
@@ -124,7 +124,7 @@ var app = new Vue({
                     app.noMember = true;
                     app.show_resultados = false;
                     app.show_table_search = true;
-                    
+
                 }
                 else{
                     app.noMember = false;
@@ -136,13 +136,13 @@ var app = new Vue({
                     app.checkedClasificadores_1 = [];
                     app.checkedClasificadores_1 = parsedobj1[0];
                     // if(app.checkedClasificadores_1 != undefined){
-                    var partes = app.checkedClasificadores_1[0].split(',');    
+                    var partes = app.checkedClasificadores_1[0].split(',');
                     // }
                     for(i = 0; i < partes.length; i++){
                         app.checkedClasificadores.push(partes[i]);
                     }
                 }
-            }); 
+            });
         },
 
         traerNivel10: function( DataNivelActual){
@@ -156,7 +156,7 @@ var app = new Vue({
         },
 
         traerNivel9: function(DataNivelActual, padre){
-          
+
             var formData = new FormData();
             if(padre == 'Si'){
                 formData.append("codepadre", DataNivelActual);
@@ -171,13 +171,13 @@ var app = new Vue({
                         app.resp_Nivel9 = response.data.codespadre[0]
                     }else if(padre == 'No'){
                         app.resp_Nivel9 = response.data.codes[0]
-                    }                   
+                    }
                     app.searchHastaNivel9(app.resp_Nivel9);
                 });
         },
 
         traerNivel8: function(DataNivelActual, padre){
-          
+
             var formData = new FormData();
             if(padre == 'Si'){
                 formData.append("codepadre", DataNivelActual);
@@ -192,12 +192,12 @@ var app = new Vue({
                         app.resp_Nivel8 = response.data.codespadre[0]
                     }else if(padre == 'No'){
                         app.resp_Nivel8 = response.data.codes[0]
-                    }                   
+                    }
                     app.searchHastaNivel8(app.resp_Nivel8);
                 });
         },
         traerNivel7: function(DataNivelActual, padre){
-          
+
             var formData = new FormData();
             if(padre == 'Si'){
                 formData.append("codepadre", DataNivelActual);
@@ -212,12 +212,12 @@ var app = new Vue({
                         app.resp_Nivel7 = response.data.codespadre[0]
                     }else if(padre == 'No'){
                         app.resp_Nivel7 = response.data.codes[0]
-                    }  
+                    }
                     app.searchHastaNivel7(app.resp_Nivel7);
                 });
         },
         traerNivel6: function(DataNivelActual, padre){
-          
+
             var formData = new FormData();
             if(padre == 'Si'){
                 formData.append("codepadre", DataNivelActual);
@@ -232,12 +232,12 @@ var app = new Vue({
                         app.resp_Nivel6 = response.data.codespadre[0]
                     }else if(padre == 'No'){
                         app.resp_Nivel6 = response.data.codes[0]
-                    }  
+                    }
                     app.searchHastaNivel6(app.resp_Nivel6);
                 });
         },
         traerNivel5: function(DataNivelActual, padre){
-          
+
             var formData = new FormData();
             if(padre == 'Si'){
                 formData.append("codepadre", DataNivelActual);
@@ -252,12 +252,12 @@ var app = new Vue({
                         app.resp_Nivel5 = response.data.codespadre[0]
                     }else if(padre == 'No'){
                         app.resp_Nivel5 = response.data.codes[0]
-                    }  
+                    }
                     app.searchHastaNivel5(app.resp_Nivel5);
                 });
         },
         traerNivel4: function(DataNivelActual, padre){
-            
+
             var formData = new FormData();
             if(padre == 'Si'){
                 formData.append("codepadre", DataNivelActual);
@@ -272,12 +272,11 @@ var app = new Vue({
                         app.resp_Nivel4 = response.data.codespadre[0]
                     }else if(padre == 'No'){
                         app.resp_Nivel4 = response.data.codes[0]
-                    }  
+                    }
                     app.searchHastaNivel4(app.resp_Nivel4);
                 });
         },
         traerNivel3: function(DataNivelActual, padre){
-          
             var formData = new FormData();
             if(padre == 'Si'){
                 formData.append("codepadre", DataNivelActual);
@@ -292,7 +291,7 @@ var app = new Vue({
                         app.resp_Nivel3 = response.data.codespadre[0]
                     }else if(padre == 'No'){
                         app.resp_Nivel3 = response.data.codes[0]
-                    }  
+                    }
                     app.searchHastaNivel3(app.resp_Nivel3);
                 });
         },
@@ -303,9 +302,9 @@ var app = new Vue({
             for(var i=0; i< this.cuentasSeleccionadas.length; i++)
             {
                 this.codigosSeleccionado.push(this.cuentasSeleccionadas[i][0]);
-                
+
             }
-        
+
             var formData = new FormData();
             formData.append("clasificadores", clasi);
             formData.append("cuentas", this.codigosSeleccionado);
@@ -328,7 +327,7 @@ var app = new Vue({
                 app.traerNivel5(app.DataNivelActual5[1], 'No');
                 app.traerNivel4(app.DataNivelActual4[1], 'No');
                 app.traerNivel3(app.DataNivelActual3[1], 'No');
-             
+
             }else if(app.nivel_Actual == 9){
 
                 app.traerNivel9(app.DataNivelActual8[1], 'Si');
@@ -337,8 +336,8 @@ var app = new Vue({
                 app.traerNivel6(app.DataNivelActual6[1], 'No');
                 app.traerNivel5(app.DataNivelActual5[1], 'No');
                 app.traerNivel4(app.DataNivelActual4[1], 'No');
-                app.traerNivel3(app.DataNivelActual3[1], 'No');                
-                
+                app.traerNivel3(app.DataNivelActual3[1], 'No');
+
             }else if(app.nivel_Actual == 8){
 
                 app.traerNivel8(app.DataNivelActual7[1], 'Si');
@@ -346,7 +345,7 @@ var app = new Vue({
                 app.traerNivel6(app.DataNivelActual6[1], 'No');
                 app.traerNivel5(app.DataNivelActual5[1], 'No');
                 app.traerNivel4(app.DataNivelActual4[1], 'No');
-                app.traerNivel3(app.DataNivelActual3[1], 'No');                
+                app.traerNivel3(app.DataNivelActual3[1], 'No');
 
             }else if(app.nivel_Actual == 7){
 
@@ -354,29 +353,29 @@ var app = new Vue({
                 app.traerNivel6(app.DataNivelActual6[1], 'No');
                 app.traerNivel5(app.DataNivelActual5[1], 'No');
                 app.traerNivel4(app.DataNivelActual4[1], 'No');
-                app.traerNivel3(app.DataNivelActual3[1], 'No');  
+                app.traerNivel3(app.DataNivelActual3[1], 'No');
 
             }else if(app.nivel_Actual == 6){
 
                 app.traerNivel6(app.DataNivelActual5[1], 'Si');
                 app.traerNivel5(app.DataNivelActual5[1], 'No');
                 app.traerNivel4(app.DataNivelActual4[1], 'No');
-                app.traerNivel3(app.DataNivelActual3[1], 'No');  
+                app.traerNivel3(app.DataNivelActual3[1], 'No');
 
             }else if(app.nivel_Actual == 5){
 
                 app.traerNivel5(app.DataNivelActual4[1], 'Si');
                 app.traerNivel4(app.DataNivelActual4[1], 'No');
-                app.traerNivel3(app.DataNivelActual3[1], 'No');  
+                app.traerNivel3(app.DataNivelActual3[1], 'No');
 
             }else if(app.nivel_Actual == 4){
 
                 app.traerNivel4(app.DataNivelActual3[1], 'Si');
-                app.traerNivel3(app.DataNivelActual3[1], 'No');  
+                app.traerNivel3(app.DataNivelActual3[1], 'No');
 
             }else if(app.nivel_Actual == 3){
 
-                app.traerNivel3(this.cuentasSeleccionadas[0][0], 'No');  
+                app.traerNivel3(this.cuentasSeleccionadas[0][0], 'No');
 
             }
         },
@@ -385,11 +384,11 @@ var app = new Vue({
             app.show_table_search = false;
             this.padreNivel_3 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_3) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_3)
                     .then((response) => {
                         app.nivel_3 = response.data.codigos;
                         app.clasificadorPorNombres = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj1 = JSON.parse(JSON.stringify(this.clasificadorPorNombres));
             this.clasificadorPorNombres = parsedobj1;
             this.nombreNivel_2 = codigo[2];
@@ -398,11 +397,11 @@ var app = new Vue({
             app.show_table_search = false;
             this.padreNivel_4 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_4) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_4)
                     .then((response) => {
                         app.nivel_4 = response.data.codigos;
                         app.clasificadorPorNombres_4 = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj2 = JSON.parse(JSON.stringify(this.clasificadorPorNombres_4));
             this.clasificadorPorNombres_4 = parsedobj2;
             this.nombreNivel_3 = codigo[2];
@@ -411,24 +410,24 @@ var app = new Vue({
             app.show_table_search = false;
             this.padreNivel_5 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_5) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_5)
                     .then((response) => {
                         app.nivel_5 = response.data.codigos;
                         app.clasificadorPorNombres_5 = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj3 = JSON.parse(JSON.stringify(this.clasificadorPorNombres_5));
             this.clasificadorPorNombres_5 = parsedobj3;
             this.nombreNivel_4 = codigo[2];
-        }, 
+        },
         searchHastaNivel6: async function(codigo){
             app.show_table_search = false;
             this.padreNivel_6 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_6) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_6)
                     .then((response) => {
                         app.nivel_6 = response.data.codigos;
                         app.clasificadorPorNombres_6 = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj4 = JSON.parse(JSON.stringify(this.clasificadorPorNombres_6));
             this.clasificadorPorNombres_6 = parsedobj4;
             this.nombreNivel_5 = codigo[2];
@@ -437,11 +436,11 @@ var app = new Vue({
             app.show_table_search = false;
             this.padreNivel_7 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_7) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_7)
                     .then((response) => {
                         app.nivel_7 = response.data.codigos;
                         app.clasificadorPorNombres_7 = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj5 = JSON.parse(JSON.stringify(this.clasificadorPorNombres_7));
             this.clasificadorPorNombres_7 = parsedobj5;
             this.nombreNivel_6 = codigo[2];
@@ -450,11 +449,11 @@ var app = new Vue({
             app.show_table_search = false;
             this.padreNivel_8 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_8) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_8)
                     .then((response) => {
                         app.nivel_8 = response.data.codigos;
                         app.clasificadorPorNombres_8 = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj6 = JSON.parse(JSON.stringify(this.clasificadorPorNombres_8));
             this.clasificadorPorNombres_8 = parsedobj6;
             this.nombreNivel_7 = codigo[2];
@@ -463,11 +462,11 @@ var app = new Vue({
             app.show_table_search = false;
             this.padreNivel_9 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_9) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_9)
                     .then((response) => {
                         app.nivel_9 = response.data.codigos;
                         app.clasificadorPorNombres_9 = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj7 = JSON.parse(JSON.stringify(this.clasificadorPorNombres_9));
             this.clasificadorPorNombres_9 = parsedobj7;
             this.nombreNivel_8 = codigo[2];
@@ -476,11 +475,11 @@ var app = new Vue({
             app.show_table_search = false;
             this.padreNivel_10 = codigo[3];
 
-           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_10) 
+           await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_10)
                     .then((response) => {
                         app.nivel_10 = response.data.codigos;
                         app.clasificadorPorNombres_10 = response.data.nomClasi;
-                    });        
+                    });
             var parsedobj8 = JSON.parse(JSON.stringify(this.clasificadorPorNombres_10));
             this.clasificadorPorNombres_10 = parsedobj8;
             this.nombreNivel_9 = codigo[2];
@@ -488,31 +487,31 @@ var app = new Vue({
 
         toggleModal(nivel) {
             if(nivel == 3){
-                app.showModal_n3 = true;  
+                app.showModal_n3 = true;
             }else if(nivel == 4){
-                app.showModal_n4 = true;  
+                app.showModal_n4 = true;
             }else if(nivel == 5){
-                app.showModal_n5 = true;  
+                app.showModal_n5 = true;
             }else if(nivel == 6){
-                app.showModal_n6 = true;  
+                app.showModal_n6 = true;
             }else if(nivel == 7){
-                app.showModal_n7 = true;  
+                app.showModal_n7 = true;
             }else if(nivel == 8){
-                app.showModal_n8 = true;  
+                app.showModal_n8 = true;
             }else if(nivel == 9){
-                app.showModal_n9 = true;  
+                app.showModal_n9 = true;
             }else if(nivel == 10){
-                app.showModal_n10 = true;  
+                app.showModal_n10 = true;
             }
         },
-  
+
         fetchMembers: function(){
             axios.post('vue/ingreso-ccpet.php')
                 .then(function(response){
                     app.nivel_2 = response.data.codigos;
                 });
         },
-  
+
         toFormData: function(obj){
             var form_data = new FormData();
             for(var key in obj){
@@ -538,18 +537,18 @@ var app = new Vue({
             app.mostrarNivel_9 = false;
             app.mostrarNivel_10 = false;
             app.show_table_search = false;
-                  
+
             if(this.padreNivel_3 == '' || this.padreNivel_3 == codigo[1] || !app.mostrarNivel_3)
             {
                 app.mostrarNivel_3 = !app.mostrarNivel_3;
-            } 
+            }
             if(app.mostrarNivel_3)
             {
                 app.nivel_Actual = 3;
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
                 this.padreNivel_3 = codigo[1];
-                
-                await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_3) 
+
+                await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_3)
                     .then((response) => {
                         app.nivel_3 = response.data.codigos;
                         app.clasificadorPorNombres_1 = response.data.nomClasi;
@@ -565,7 +564,7 @@ var app = new Vue({
             this.clasificadorPorNombres = parsedobj1;
             this.nombreNivel_2 = codigo[2];
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});  
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
 
         },
@@ -584,7 +583,7 @@ var app = new Vue({
             app.mostrarNivel_9 = false;
             app.mostrarNivel_10 = false;
             app.show_table_search = false;
-            
+
             if(this.padreNivel_4 == '' || this.padreNivel_4 == codigo[1] || !app.mostrarNivel_4)
             {
                 app.mostrarNivel_4 = !app.mostrarNivel_4;
@@ -615,9 +614,9 @@ var app = new Vue({
                 this.toggleModal(3);
             }
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
-            
+
         },
         siguienteNivel5: async function(codigo){
             app.nivel_5 = [];
@@ -640,7 +639,7 @@ var app = new Vue({
             if(app.mostrarNivel_5)
             {
                 app.nivel_Actual = 5;
-                app.DataNivelActual4 = codigo;  
+                app.DataNivelActual4 = codigo;
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
                 this.padreNivel_5 = codigo[1];
                 await axios.post('vue/ccp-programarClasificadores.php?codigo='+this.padreNivel_5)
@@ -663,9 +662,9 @@ var app = new Vue({
                 this.toggleModal(4);
             }
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
-            
+
         },
         siguienteNivel6: async function(codigo){
             app.nivel_6 = [];
@@ -709,9 +708,9 @@ var app = new Vue({
                 this.toggleModal(5);
             }
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
-            
+
         },
         siguienteNivel7: async function(codigo){
             app.nivel_7 = [];
@@ -753,9 +752,9 @@ var app = new Vue({
                 this.toggleModal(6);
             }
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
-            
+
         },
         siguienteNivel8: async function(codigo){
             app.nivel_8 = [];
@@ -795,9 +794,9 @@ var app = new Vue({
                 this.toggleModal(7);
             }
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
-            
+
         },
         siguienteNivel9: async function(codigo){
             app.nivel_9 = [];
@@ -835,9 +834,9 @@ var app = new Vue({
                 this.toggleModal(8);
             }
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
-            
+
         },
         siguienteNivel10: async function(codigo){
             app.nivel_10 = [];
@@ -876,9 +875,9 @@ var app = new Vue({
                 this.toggleModal(9);
             }
             setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
             }, 50);
-            
+
         },
         modalLastLevel: function(nivel){
             this.codigoNivel_10 = nivel[1];
