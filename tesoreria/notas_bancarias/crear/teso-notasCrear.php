@@ -15,6 +15,8 @@
             $obj->getData();
         }else if($_POST['action'] == "save"){
             $obj->save($_POST['data']);
+        }else if($_POST['action'] == "clasificador"){
+            $obj->selectClasificador($_POST['cuenta']);
         }
     }
 
@@ -31,6 +33,9 @@
             if(!empty($_SESSION)){
                 if($option =="modal_cuenta" || $option=="codigo_cuenta")$request['modal_cuentas'] = $this->selectCuentas($search);
                 if($option=="modal_fuente" || $option=="codigo_fuente")$request['modal_fuentes'] = $this->selectFuentes($search);
+                if($option=="modal_bien" || $option=="codigo_bien")$request['modal_bienes'] = $this->selectBienes($search);
+                if($option=="modal_servicio" || $option=="codigo_servicio")$request['modal_servicios'] = $this->selectServicios($search);
+                if($option=="modal_complemento" || $option=="codigo_complemento")$request['modal_complementos'] = $this->selectComplementarios($search);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -41,6 +46,9 @@
                 $request['conceptos'] = $this->selectConceptos();
                 $request['modal_cuentas'] = $this->selectCuentas();
                 $request['modal_fuentes'] = $this->selectFuentes();
+                $request['modal_bienes'] = $this->selectBienes();
+                $request['modal_servicios'] = $this->selectServicios();
+                $request['modal_complementos'] = $this->selectComplementarios();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -79,13 +87,19 @@
                 mysqli_query($this->linkbd,$sql);
 
                 //Detalle
-                $sql = "INSERT INTO tesogastosbancarios_det(codigo,concepto,modulo,tipoconce,cuentapres,estado,vigencia,fuente)
-                VALUES('$cabecera[codigo]','$detalle[concepto]','4','GB','$detalle[cuenta]','S','$this->strVigencia','$detalle[fuente]')";
+                $sql = "INSERT INTO tesogastosbancarios_det(codigo,concepto,modulo,tipoconce,cuentapres,estado,vigencia,fuente,cuenta_clasificadora)
+                VALUES('$cabecera[codigo]','$detalle[concepto]','4','GB','$detalle[cuenta]','S','$this->strVigencia','$detalle[fuente]','$detalle[clasificador]')";
                 $request = intval(mysqli_query($this->linkbd,$sql));
             }else{
                 $request = "existe";
             }
             return $request;
+        }
+        public function selectClasificador($cuenta){
+            $sql = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['clasificadores'];
+            echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            die();
         }
         public function selectConsecutivo(){
             $sql = "SELECT  MAX(RIGHT(codigo,2)) as id from tesogastosbancarios";
@@ -125,5 +139,52 @@
                 )->fetch_assoc()['total'];
             return $request;
         }
+        public function selectServicios($search=""){
+            $sql = "SELECT grupo as codigo, titulo as nombre
+                    FROM ccpetservicios
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+                    ORDER BY grupo ASC"
+            ;
+            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query(
+                $this->linkbd,
+                "SELECT count(*) as total
+                FROM ccpetservicios
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')"
+                )->fetch_assoc()['total'];
+            return $request;
+
+        }
+        public function selectBienes($search=""){
+            $sql = "SELECT grupo as codigo, titulo as nombre
+                    FROM ccpetbienestransportables
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+                    ORDER BY grupo ASC"
+            ;
+            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query(
+                $this->linkbd,
+                "SELECT count(*) as total
+                FROM ccpetbienestransportables
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')"
+                )->fetch_assoc()['total'];
+            return $request;
+
+        }
+        public function selectComplementarios($search=""){
+            $sql="SELECT  codigo, nombre
+            FROM ccpet_catalogocomp_ingresos
+            WHERE codigo LIKE '$search%' OR nombre LIKE '%$search%'
+            ORDER BY codigo ASC";
+            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['results'] = mysqli_query(
+                $this->linkbd,
+                "SELECT count(*) as total
+                FROM ccpet_catalogocomp_ingresos
+                WHERE codigo LIKE '$search%' OR nombre LIKE '%$search%'"
+                )->fetch_assoc()['total'];
+            return $request;
+        }
+
     }
 ?>
