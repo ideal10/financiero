@@ -25,7 +25,7 @@ date_default_timezone_set('America/Bogota');
 
 class PDF extends FPDF
 {
-    function addImageIfExists($imagePath, $x, $y, $w, $h, $type = '') {
+    function addImageIfExists($imagePath, $x, $y, $w = 0, $h = 0, $type = 'PNG') {
         if (file_exists($imagePath)) {
             $this->Image($imagePath, $x, $y, $w, $h, $type);
         } else {
@@ -376,16 +376,22 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(200, 4, mb_convert_encoding("\n\nNOTIFÍQUESE Y CÚMPLASE\n", 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Times', 'B', 9);
-        $pdf->ln(4);
+        $pdf->ln(8);
+
+
+
+		//$pdf->Image('imagenes/firma_factura_masiva.jpg' , 80 ,$posy3-40, 60 ,30,'jpg');
+
+        //$pdf->addImageIfExists( $imagePath, 10, $y + 10, 60, 40);
+
+
+
+        $pdf->MultiCell(200, 4, "\n" . mb_convert_encoding(mb_strtoupper($teso) . "\nTESORERÍA MUNICIPAL", 'ISO-8859-1'), 0, 'C');
 
         $posy3=$pdf->GetY();
         $imagePath = 'imagenes/firma_factura_masiva.jpg';
 
-		//$pdf->Image('imagenes/firma_factura_masiva.jpg' , 80 ,$posy3-40, 60 ,30,'jpg');
-
-        $pdf->addImageIfExists($imagePath, 80, $posy3 - 40, 60, 30, 'JPG');
-
-        $pdf->MultiCell(200, 4, "\n" . mb_convert_encoding(mb_strtoupper($teso) . "\nTESORERÍA MUNICIPAL", 'ISO-8859-1'), 0, 'C');
+        $pdf->addImageIfExists($imagePath, 80, $posy3 - 40, 60, 30);
         //$pdf->ln(4);
         $pdf->SetFont('times', '', 8);
         //$pdf->multicell(199,4,'* Contra la presente liquidaci'.mb_convert_encoding(ó).'n procede el recurso de reconsideraci'.mb_convert_encoding(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.mb_convert_encoding(ó).'n',0);
