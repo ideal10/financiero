@@ -389,7 +389,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->MultiCell(200, 4, "\n" . mb_convert_encoding(mb_strtoupper($teso) . "\nTESORERÍA MUNICIPAL", 'ISO-8859-1'), 0, 'C');
 
         $posy3=$pdf->GetY();
-        $imagePath = 'imagenes/firma_factura_masiva.jpg';
+        $imagePath = 'imagenes/firma_factura_masiva.png';
 
         $pdf->addImageIfExists($imagePath, 80, $posy3 - 40, 60, 30);
         //$pdf->ln(4);
