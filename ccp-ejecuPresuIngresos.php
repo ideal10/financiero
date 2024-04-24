@@ -230,8 +230,8 @@
 										<th class="titulosnew00" style="width:3%;">Sec. Presupuestal</th>
                                         <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
-                                        <th class="titulosnew00">cuenta clasificadora</th>
-                                        <th class="titulosnew00">Nombre cuenta clasificadora</th>
+                                        <th class="titulosnew00">Clasificador</th>
+                                        <th class="titulosnew00">Nombre clasificador</th>
 										<th class="titulosnew00" style="width:5%;">Fuente</th>
 										<th class="titulosnew00" style="width:12%;">Nombre Fuente</th>
 										<th class="titulosnew00" style="width:3%;">Medio Pago</th>
@@ -285,6 +285,8 @@
 										<input type='hidden' name='totalRecaudos[]' v-model="det[16]">
 										<input type='hidden' name='saldoRecaudar[]' v-model="det[17]">
 										<input type='hidden' name='enEjecucion[]' v-model="det[18]">
+                                        <input type='hidden' name='clasificador[]' v-model="det[19]">
+                                        <input type='hidden' name='nombre_clasificador[]' v-model="det[20]">
                                     </tr>
                                 </tbody>
                             </table>
