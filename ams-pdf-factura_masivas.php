@@ -261,9 +261,9 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->Cell(0.5);
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(195, 7, 'FACTURA No. ' . $resoluciones[$v] . ' - ' . date('Y'), 0, 'C');
-        $pdf->MultiCell(195, 8, mb_convert_encoding('DETERMINACIÓN DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACIÓN OFICIAL TESORERÍA MUNICIPAL ' . mb_strtoupper($razon_social), 'ISO-8859-1'), 0, 'C');
+        $pdf->MultiCell(195, 8, mb_convert_encoding('DETERMINACIÓN DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACIÓN OFICIAL SECRETARÍA DE HACIENDA ' . mb_strtoupper($razon_social), 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Arial', '', 10);
-        $pdf->MultiCell(195, 4, mb_convert_encoding('La Tesorería del ' . $razon_social . ' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.' . $codigo_catastros[$v] . ' denominado y/o ubicado en ' . mb_strtoupper($direccion) . ' zona URBANO, del ' . $razon_social . ', y con cargo al contribuyente ' . $ntercero . ' identificado con la C.C./Nit. No.' . $tercero . ' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de ' . $number_formatter->format($total_liquidacion) . ' PESOS ($ ' . number_format($total_liquidacion, 2) . '), discriminados en los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:', 'ISO-8859-1'), 0, 'J');
+        $pdf->MultiCell(195, 4, mb_convert_encoding('La Secretaría de Hacienda del ' . $razon_social . ' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Art. 23 Acuerdo 015 de diciembre 10 de 2020, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.' . $codigo_catastros[$v] . ' denominado y/o ubicado en ' . mb_strtoupper($direccion) . ' zona URBANO, del ' . $razon_social . ', y con cargo al contribuyente ' . $ntercero . ' identificado con la C.C./Nit. No.' . $tercero . ' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de ' . $number_formatter->format($total_liquidacion) . ' PESOS ($ ' . number_format($total_liquidacion, 2) . '), discriminados en los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:', 'ISO-8859-1'), 0, 'J');
 
         //1º cuadro
 
@@ -362,11 +362,11 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(195, 8, 'RECURSOS', 0, 'C');
         $pdf->SetFont('Arial', '', 10);
-        $pdf->MultiCell(195, 4, mb_convert_encoding('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los Artículos 343 y siguientes del Acuerdo Municipal No.0003 de 2014. Una vez en firme el presente acto administrativo presta merito ejecutivo.', 'ISO-8859-1'), 0, 'J');
+        $pdf->MultiCell(195, 4, mb_convert_encoding('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los Artículos 329 y siguientes del Acuerdo Municipal No.015 de 2020. Una vez en firme el presente acto administrativo presta merito ejecutivo.', 'ISO-8859-1'), 0, 'J');
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(195, 8, mb_convert_encoding('CONSTANCIA DE NOTIFICACIÓN', 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Arial', '', 10);
-        $pdf->MultiCell(195, 4, mb_convert_encoding('La notificación de la factura se realizará mediante inserción en la página web de la Alcaldía del ' . $razon_social . ' ' . mb_strtolower($web) . ' y, simultáneamente con la publicación en medios físicos en el registro, cartelera o lugar visible de la Secretaria Administrativa y Financiera -Tesorería Municipal- Alcaldía conforme al artículo No.354 Ley 1819 de 2016 y articulo No.5 Acuerdo Municipal No.017 de 2017.', 'ISO-8859-1'), 0, 'J');
+        $pdf->MultiCell(195, 4, mb_convert_encoding('La notificación de la factura se realizará mediante inserción en la página web de la Alcaldía del ' . $razon_social . ' ' . mb_strtolower($web) . ' y, simultáneamente con la publicación en medios físicos en el registro, cartelera o lugar visible de la Secretaría de Hacienda de la Alcaldía conforme al artículo No.354 Ley 1819 de 2016.', 'ISO-8859-1'), 0, 'J');
         $pdf->MultiCell(195, 4, '', 0, 0, '');
         $pdf->MultiCell(195, 4, mb_convert_encoding('Los intereses de mora se liquidarán hasta el momento del pago total, calculados de conformidad con las normas legales vigentes.', 'ISO-8859-1'), 0, 'J');
         $pdf->MultiCell(195, 4, '', 0, 0, '');
@@ -376,7 +376,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(200, 4, mb_convert_encoding("\n\nNOTIFÍQUESE Y CÚMPLASE\n", 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Times', 'B', 9);
-        $pdf->ln(8);
+
 
 
 
@@ -385,13 +385,13 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         //$pdf->addImageIfExists( $imagePath, 10, $y + 10, 60, 40);
 
 
-
-        $pdf->MultiCell(200, 4, "\n" . mb_convert_encoding(mb_strtoupper($teso) . "\nTESORERÍA MUNICIPAL", 'ISO-8859-1'), 0, 'C');
+        $pdf->ln(8);
+        $pdf->MultiCell(200, 4, "\n" . mb_convert_encoding(mb_strtoupper($teso) . "\nSECRETARÍA DE HACIENDA", 'ISO-8859-1'), 0, 'C');
 
         $posy3=$pdf->GetY();
         $imagePath = 'imagenes/firma_factura_masiva.png';
 
-        $pdf->addImageIfExists($imagePath, 80, $posy3 - 40, 60, 30);
+        $pdf->addImageIfExists($imagePath, 80, $posy3 - 25, 60, 30);
         //$pdf->ln(4);
         $pdf->SetFont('times', '', 8);
         //$pdf->multicell(199,4,'* Contra la presente liquidaci'.mb_convert_encoding(ó).'n procede el recurso de reconsideraci'.mb_convert_encoding(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.mb_convert_encoding(ó).'n',0);
