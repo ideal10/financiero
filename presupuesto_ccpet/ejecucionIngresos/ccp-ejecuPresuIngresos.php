@@ -2,6 +2,7 @@
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../conversor.php';
+    require '../../funcionesSP.inc.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -14,7 +15,23 @@
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
-
+    function selectNombreClasificador(string $codigo){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $sql = "SELECT  nombre FROM ccpet_catalogocomp_ingresos WHERE codigo='$codigo'";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+        if(empty($request)){
+            $sql = "SELECT titulo as nombre FROM ccpetbienestransportables
+            WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo = '$codigo'";
+            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+            if(empty($request)){
+                $sql = "SELECT titulo as nombre FROM ccpetservicios
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo = '$codigo'";
+                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+            }
+        }
+        return !empty($request) ? $request['nombre'] : "";
+    }
     function validaArray($arrayNuevo, $arrayBase)
     {
         for ($i=0; $i < count($arrayBase); $i++) {
@@ -60,7 +77,8 @@
                 $arrayNuevo[2] == $arrayBase[$i][2] &&
                 $arrayNuevo[3] == $arrayBase[$i][6] &&
                 $arrayNuevo[4] == $arrayBase[$i][1] &&
-                $arrayNuevo[6] == $arrayBase[$i][7]
+                $arrayNuevo[6] == $arrayBase[$i][7] &&
+                $arrayNuevo[7] == $arrayBase[$i][19]
             ) {
                 return $i;
             }
@@ -201,7 +219,6 @@
                 if ($_POST["cuentas"][$x][2] == 'C') {
 
                     $datosBase = array();
-
                     $sqlPresupuestoInicial = "SELECT fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND seccion_presupuestal LIKE '$secPresu' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin') AND valor <> 0 AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, vigencia_gasto, medio_pago";
                     $resPresupuestoInicial = mysqli_query($linkbd, $sqlPresupuestoInicial);
                     while ($rowPresupuestoInicial = mysqli_fetch_row($resPresupuestoInicial)) {
@@ -219,7 +236,8 @@
                             array_push($datos2, $rowPresupuestoInicial[3]); //medio pago
                             array_push($datos2, ""); //CPC
                             array_push($datos2, $rowPresupuestoInicial[4]); //Valor inicial
-
+                            $datos2[19] ="";
+                            $datos2[20]="";
                             array_push($datosBase, $datos2);
                         }
                     }
@@ -521,7 +539,10 @@
                     $consulta = array();
 
                     //pptonotasbanppto
-                    $sqlPptoNotasBanPpto = "SELECT pnb.fuente, pnb.seccion_presupuestal, pnb.medio_pago, pnb.vigencia_gasto, SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (pnb.vigencia = '$vigenciaIni' OR pnb.vigencia = '$vigenciaFin') AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin') AND tnp.fecha between '$fechaIni' AND '$fechaFin' AND pnb.seccion_presupuestal LIKE '$secPresu' AND pnb.medio_pago LIKE '$medioPago' AND pnb.vigencia_gasto LIKE '$vigGasto' AND pnb.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY pnb.fuente, pnb.seccion_presupuestal, pnb.medio_pago, pnb.vigencia_gasto";
+                    $sqlPptoNotasBanPpto = "SELECT pnb.fuente,
+                    pnb.seccion_presupuestal, pnb.medio_pago,
+                    pnb.vigencia_gasto, SUM(pnb.valor),cuenta_clasificadora
+                    FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (pnb.vigencia = '$vigenciaIni' OR pnb.vigencia = '$vigenciaFin') AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin') AND tnp.fecha between '$fechaIni' AND '$fechaFin' AND pnb.seccion_presupuestal LIKE '$secPresu' AND pnb.medio_pago LIKE '$medioPago' AND pnb.vigencia_gasto LIKE '$vigGasto' AND pnb.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY pnb.cuenta_clasificadora,pnb.fuente, pnb.seccion_presupuestal, pnb.medio_pago, pnb.vigencia_gasto";
                     $resPptoNotasBanPpto = mysqli_query($linkbd, $sqlPptoNotasBanPpto);
                     while ($rowPptoNotasBanPpto = mysqli_fetch_row($resPptoNotasBanPpto)) {
 
@@ -536,18 +557,16 @@
                             array_push($datos2, $rowPptoNotasBanPpto[3]); //vig gasto
                             array_push($datos2, $rowPptoNotasBanPpto[4]); //valor
                             array_push($datos2, ""); //cpc
+                            array_push($datos2, $rowPptoNotasBanPpto[5]); //Cuenta clasificadora
 
                             array_push($consulta, $datos2);
                         }
                     }
-
                     for ($i=0; $i < count($consulta); $i++) {
 
                         $result = validaArrayConsultaRecaudos($consulta[$i], $datosBase);
-
                         if ($result == -1) {
                             $prueba = array();
-
                             array_push($prueba, 'C');
                             array_push($prueba, $consulta[$i][4]); //vigencia gasto
                             array_push($prueba, $consulta[$i][2]); //seccion presupuestal
@@ -562,7 +581,8 @@
                             array_push($prueba, "0"); //definitivo
                             array_push($prueba, "0"); //reservas
                             array_push($prueba, $consulta[$i][5]); //recaudo consulta
-
+                            $prueba[19]=$consulta[$i][7];
+                            $prueba[20]=selectNombreClasificador($consulta[$i][7]);
                             array_push($datosBase, $prueba);
                         }
                         else {
@@ -1120,16 +1140,15 @@
                             array_push($detalles, $datosBase[$i]);
                         }
                     }
-
                 }
                 $xy++;
             }
             while($xy < $tamFuentes);
         }
-
         mysqli_close($linkbd);
 
         $out['detalles'] = $detalles;
+        //dep($detalles);exit;
     }
 
     header("Content-type: application/json");

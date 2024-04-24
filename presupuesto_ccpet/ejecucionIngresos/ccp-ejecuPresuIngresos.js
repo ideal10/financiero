@@ -9,7 +9,7 @@ let app = new Vue({
 
         error: '',
         loading: false,
-        
+
         seccionPresupuestal: [],
         vigenciaGasto: [],
 
@@ -51,7 +51,7 @@ let app = new Vue({
 
 
         const vigencia = new Date().getFullYear();
-        const mes = new Date().getMonth() + 1; 
+        const mes = new Date().getMonth() + 1;
         const day = new Date().getDate();
 
         const mesActual = mes.toString().padStart(2, '0');
@@ -67,7 +67,7 @@ let app = new Vue({
         this.clasificadoresPresupuestales();
     },
 
-    methods: 
+    methods:
     {
         //Desglosar array
         toFormData: function(obj){
@@ -101,12 +101,12 @@ let app = new Vue({
                         this.rubrosInicial = response.data.rubrosInicial;
                         this.accounts = response.data.accounts;
                         this.fuentes = response.data.fuentes;
-                        
+
                     }
                 );
             this.separarRubrosFuentes();
             this.auxiliarMayor();
-            
+
         },
 
         clasificadoresPresupuestales: async function(){
@@ -128,7 +128,7 @@ let app = new Vue({
             const dataArrSet = new Set(this.cuentasUsadas);
 
             const dataArr = Array.from(dataArrSet);
-            
+
             const resData = buscaNombreRubros(dataArr, this.accountsAux);
 
             this.results = ordenarArbol(this.accountsMayor, resData);
@@ -180,10 +180,10 @@ let app = new Vue({
         },
 
         datosIniciales: async function() {
-            
+
             await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosIniciales')
             .then((response) => {
-                
+
                 this.seccionPresupuestal = response.data.secPresupuestal;
                 this.vigenciaGasto = response.data.vigGasto;
                 this.cuentaMaxLargo = response.data.cuentaMaxLargo;
@@ -192,12 +192,12 @@ let app = new Vue({
                 console.log(error)
             }).finally(() => {
                 this.loading = false;
-                
+
             });
         },
 
         async cuentasDelClasificador(){
-            
+
             this.results_det = [];
             let formDataDet = new FormData();
             formDataDet.append("id_clasificador", this.selectClasificador)
@@ -214,12 +214,12 @@ let app = new Vue({
         traeDatosFormulario: async function() {
 
             await this.fuentesOpciones();
-            
+
             let fechaIni = document.getElementById('fechaIni').value;
             let fechaFin = document.getElementById('fechaFin').value;
             this.arbolIngresos = [];
             if (fechaIni != "" && fechaFin != "") {
-                
+
                 this.loading = true;
 
                 let formData1 = new FormData();
@@ -237,16 +237,16 @@ let app = new Vue({
 
                 await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto, formData1)
                 .then((response) => {
-                    
+
                     console.log(response.data);
                     this.detalles = response.data.detalles;
                 }).catch((error) => {
                     this.error = true;
                     console.log(error)
                 }).finally(() => {
-                    
+
                     this.loading = false;
-                    
+
                 });
                 await this.buscarCuentasClasificador();
                 this.cuentasMayoresAux();
@@ -259,7 +259,7 @@ let app = new Vue({
         async buscarCuentasClasificador(){
             if(this.results_det.length > 0){
                 this.detalles = await this.filtrarPorClasificador(this.detalles);
-            } 
+            }
         },
 
         cuentasMayoresAux(){
@@ -270,7 +270,7 @@ let app = new Vue({
             });
 
             this.detalles.forEach(element => {
-               
+
                 let resultado = this.accounts.find( cuenta => cuenta[0] === element[3] );
                 let nivelCuenta = 0;
 
@@ -280,26 +280,23 @@ let app = new Vue({
                 }else{
                     nivelCuenta = resultado[3];
                 }
-                
+
                 let niveles = ordenPorNiveles.filter(niv => niv.nivel <= nivelCuenta);
-                
+
                 let restante = 0;
 
                 niveles.forEach(elementNiv => {
                     let resultArbol = [];
                     let largo =  resultado[0].length-restante;
-                    
+
                     let cuentaABuscar = resultado[0].substring(0, largo);
-                    
+
                     let resultadoBusqueda = this.accounts.find(cuenta => cuenta[0] === cuentaABuscar );
 
-                    if(resultadoBusqueda === undefined)
-                        resultadoBusqueda = ["","","C",""];
-                    
+                    if(resultadoBusqueda === undefined)resultadoBusqueda = ["","","C",""];
                     resultArbol = this.arbolIngresos.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[0]);
-                    
                     if(resultArbol == undefined){
-                        
+
                         let ramas = [];
                         ramas.push(resultadoBusqueda[0]);
                         ramas.push(resultadoBusqueda[1]);
@@ -321,11 +318,13 @@ let app = new Vue({
                             ramas.push(element[14]);
                             ramas.push(element[15]);
                             ramas.push(element[16]);
+                            ramas.push(element[19]);
+                            ramas.push(element[20]);
 
                         }else{
-                            
+
                             let largoCuenta = resultadoBusqueda[0].length;
-                            let arregloSum = this.detalles.filter(elementSum => 
+                            let arregloSum = this.detalles.filter(elementSum =>
                                 (elementSum[3].substring(0, largoCuenta) == resultadoBusqueda[0])
                             );
                             let totalIni = 0;
@@ -356,6 +355,8 @@ let app = new Vue({
                             }else{
                                 enEjecucion = Math.round(((totalRec/totalDef) * 100),2);
                             }
+                            /*ramas.push('');
+                            ramas.push('');*/
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
@@ -373,12 +374,18 @@ let app = new Vue({
                             ramas.push(totalPorRec);
                             ramas.push(enEjecucion);
                         }
-                        
+
                         this.arbolIngresos.push(ramas);
                     }else{
-                        let resultArbolFuente = this.arbolIngresos.find(cuentaArbol => (cuentaArbol[0] == element[3] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[5] && cuentaArbol[7] == element[6] && cuentaArbol[8] == element[7]));
+                        let resultArbolFuente = this.arbolIngresos.find(cuentaArbol => {
+                            cuentaArbol[0] == element[3] && cuentaArbol[3] == element[1] &&
+                             cuentaArbol[4] == element[2] && cuentaArbol[5] == element[5] &&
+                              cuentaArbol[7] == element[6] && cuentaArbol[8] == element[7] &&
+                              cuentaArbol[19] == element[19];
+                            }
+                        );
                         if(resultArbolFuente == undefined){
-                            
+
                             if(resultadoBusqueda[2] == 'C'){
                                 let ramas = [];
                                 ramas.push(resultadoBusqueda[0]);
@@ -400,13 +407,14 @@ let app = new Vue({
                                 ramas.push(element[14]);
                                 ramas.push(element[15]);
                                 ramas.push(element[16]);
-                                
-                                
+                                ramas.push(element[19]);
+                                ramas.push(element[20]);
+
                                 this.arbolIngresos.push(ramas);
                             }
                         }
                     }
-                    restante += elementNiv.descontar; 
+                    restante += elementNiv.descontar;
                 })
 
             })
@@ -415,7 +423,7 @@ let app = new Vue({
         },
 
         async filtrarPorClasificador(filtrarRubros){
-            
+
             const filtro = await filtrarRubros.map((element) => {
                 /* let largeAccount = element[0].length; */
                 let a = (this.results_det.find((e) => (e[0] == element[3] && e[1] == element[5])
@@ -437,7 +445,7 @@ let app = new Vue({
 
                 document.form2.action="ccp-excelPresuIngresos.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
             }
             else {
                 Swal.fire("Faltan datos", "warning");

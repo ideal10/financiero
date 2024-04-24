@@ -27,13 +27,13 @@
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
-            
+
         </script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -89,7 +89,7 @@
             .colorFila1:hover{
                 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
             }
-            
+
             .agregado{
 				color: black !important;
                 font-weight: 700 !important;
@@ -230,6 +230,8 @@
 										<th class="titulosnew00" style="width:3%;">Sec. Presupuestal</th>
                                         <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
+                                        <th class="titulosnew00">cuenta clasificadora</th>
+                                        <th class="titulosnew00">Nombre cuenta clasificadora</th>
 										<th class="titulosnew00" style="width:5%;">Fuente</th>
 										<th class="titulosnew00" style="width:12%;">Nombre Fuente</th>
 										<th class="titulosnew00" style="width:3%;">Medio Pago</th>
@@ -250,6 +252,8 @@
 										<td style="width:3%; text-align:center;">{{ det[4] }}</td>
 										<td style="width:5%; text-align:left;">{{ det[0] }}</td>
 										<td style="text-align:left;">{{ det[1] }}</td>
+                                        <td>{{ det[19] }}</td>
+                                        <td>{{ det[20] }}</td>
 										<td style="width:5%; text-align:left;">{{ det[5] }}</td>
 										<td style="width:8%; text-align:left;">{{ det[6] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[7] }}</td>
@@ -281,7 +285,6 @@
 										<input type='hidden' name='totalRecaudos[]' v-model="det[16]">
 										<input type='hidden' name='saldoRecaudar[]' v-model="det[17]">
 										<input type='hidden' name='enEjecucion[]' v-model="det[18]">
-
                                     </tr>
                                 </tbody>
                             </table>
@@ -302,7 +305,7 @@
         <link rel="stylesheet" href="multiselect.css">
 
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.js?"></script>
-        
+		<script type="module" src="presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+
 	</body>
 </html>
