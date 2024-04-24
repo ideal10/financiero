@@ -25,6 +25,13 @@ date_default_timezone_set('America/Bogota');
 
 class PDF extends FPDF
 {
+    function addImageIfExists($imagePath, $x, $y, $w = 0, $h = 0, $type = 'PNG') {
+        if (file_exists($imagePath)) {
+            $this->Image($imagePath, $x, $y, $w, $h, $type);
+        } else {
+            echo '';
+        }
+    }
     function Header()
     {
         $linkdb = conectar_v7();
@@ -177,26 +184,21 @@ $codigo_catastros = [];
 
 $csv = fopen($_GET['input'], 'r');
 
-if (fgetcsv($csv) !== [
-    'predio_id', 'resolucion', 'vigencia', 'valor_avaluo', 'tasa_por_mil',
-    'predial', 'predial_descuento', 'bomberil', 'ambiental', 'alumbrado',
-    'total_liquidacion', 'dias_mora', 'predial_intereses',
-    'predial_descuento_intereses', 'bomberil_intereses',
-    'bomberil_descuento_intereses', 'ambiental_intereses',
-    'ambiental_descuento_intereses', 'descuento_intereses', 'total_intereses'
+/* if (fgetcsv($csv) !== [
+    'resolucion','predio_id','vigencia','valor_avaluo','tasa_por_mil','predial','predial_descuento','bomberil','ambiental','alumbrado','total_liquidacion','dias_mora','predial_intereses','predial_descuento_intereses','bomberil_intereses','bomberil_descuento_intereses','ambiental_intereses','ambiental_descuento_intereses','descuento_intereses','total_interesesresolucion','predio_id','vigencia','valor_avaluo','tasa_por_mil','predial','predial_descuento','bomberil','ambiental','alumbrado','total_liquidacion','dias_mora','predial_intereses','predial_descuento_intereses','bomberil_intereses','bomberil_descuento_intereses','ambiental_intereses','ambiental_descuento_intereses','descuento_intereses','total_intereses'
 ]) {
     die('El archivo csv no tiene el formato esperado: ' . print_r($header, true));
-}
+} */
 
 $linkdb = conectar_v7();
 
 while ($line = fgetcsv($csv)) {
-    $result = mysqli_query($linkdb, 'SELECT codigo_catastro FROM predios WHERE id = ' . $line[0]);
+    $result = mysqli_query($linkdb, 'SELECT codigo_catastro FROM predios WHERE id = ' . $line[1]);
 
     $codigo_catastro = mysqli_fetch_row($result)[0];
 
-    array_push($predio_ids, $line[0]); // predio_id
-    array_push($resoluciones, $line[1]); // resolucion
+    array_push($predio_ids, $line[1]); // predio_id
+    array_push($resoluciones, $line[0]); // resolucion
     array_push($vigencias, $line[2]); // vigencia
     array_push($valor_avaluos, $line[3]); // valor_avaluo
     array_push($tasa_por_mils, $line[4]); // tasa_por_mil
@@ -266,7 +268,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         //1º cuadro
 
         $pdf->ln(5);
-        $pdf->RoundedRect(10, 100, 199, 24, 0.5, '1111', '');
+        $pdf->RoundedRect(10, 100, 199, 24, 0.5, '1111');
         $pdf->SetFont('Arial', '', 8);
         $pdf->SetY(102);
         $pdf->Cell(50, 4, mb_convert_encoding('CÓDIGO CATASTRAL', 'ISO-8859-1'), 0, 0, 'L');
@@ -322,7 +324,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->Cell(16, 4, 'DESCUENTOS', '', false, 'C');
         $pdf->Cell(25, 4, 'VALOR TOTAL', '', false, 'C');
         $pdf->SetTextColor(0, 0, 0);
-        $pdf->RoundedRect(10, 124, 199, 6.5, 0.5, '1111', '');
+        $pdf->RoundedRect(10, 124, 199, 6.5, 0.5, '1111');
 
         $posy = $pdf->GetY();
         $pdf->SetY($posy + 5);
@@ -374,7 +376,22 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(200, 4, mb_convert_encoding("\n\nNOTIFÍQUESE Y CÚMPLASE\n", 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Times', 'B', 9);
+        $pdf->ln(8);
+
+
+
+		//$pdf->Image('imagenes/firma_factura_masiva.jpg' , 80 ,$posy3-40, 60 ,30,'jpg');
+
+        //$pdf->addImageIfExists( $imagePath, 10, $y + 10, 60, 40);
+
+
+
         $pdf->MultiCell(200, 4, "\n" . mb_convert_encoding(mb_strtoupper($teso) . "\nTESORERÍA MUNICIPAL", 'ISO-8859-1'), 0, 'C');
+
+        $posy3=$pdf->GetY();
+        $imagePath = 'imagenes/firma_factura_masiva.png';
+
+        $pdf->addImageIfExists($imagePath, 80, $posy3 - 40, 60, 30);
         //$pdf->ln(4);
         $pdf->SetFont('times', '', 8);
         //$pdf->multicell(199,4,'* Contra la presente liquidaci'.mb_convert_encoding(ó).'n procede el recurso de reconsideraci'.mb_convert_encoding(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.mb_convert_encoding(ó).'n',0);

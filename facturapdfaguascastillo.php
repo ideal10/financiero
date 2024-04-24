@@ -6,12 +6,13 @@
 	require ('funciones.inc');
 	ini_set('max_execution_time',99999999);
 	session_start();
-	class MYPDF extends TCPDF 
-	{
-		public function Header() {}
-		public function Footer() {
-			
+	class MYPDF extends TCPDF {
+		public function Header() {
+			$this->SetFillColor(246, 253, 255);
+			$this->Rect(0, 0, 210, 297, 'F');
+			$this->SetFillColor(0, 0, 0);
 		}
+		public function Footer() {}
 	}
 	$orientacion = 'P';	//vertical
 	$unidadpdf = 'mm';	//unidad de medida
@@ -41,62 +42,491 @@
 	$xx=0;
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	for($numfac = $_POST['facturaInicial']; $numfac<=$_POST['facturaFinal']; $numfac++)
-	{
+	$numcorte = $_POST['idCorte'];
+	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa,fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
+	$rescorte = mysqli_query($linkbd,$sqlcorte);
+	$rowcorte = mysqli_fetch_row($rescorte);
+	
+	$fechaimpresion = date('d/m/Y',strtotime($rowcorte[0]));
+	$fechainicial = date('d/m/Y',strtotime($rowcorte[1]));
+	$fechafinal = date('d/m/Y',strtotime($rowcorte[2]));
+	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
+	$periodofac = $fechainicial.' al '.$fechafinal;
+	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
+
+	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
 		$pdf->AddPage();
-		//VARIABLES
+		$c+=1;
+		//CARGAR INFORMACIÓN
 		{
-			$codcliente = $_POST['codigocliente'][$numfac];
-			$fechaimpresion = date('d/m/Y',strtotime($_POST['fechaimpresion']));
-			$fechainicial = date('d/m/Y',strtotime($_POST['fechainicial']));
-			$fechafinal = date('d/m/Y',strtotime($_POST['fechafinal']));
-			$fechasuspension = date('d/m/Y',strtotime($_POST['fechasuspension']));
-			$periodofac = $fechainicial.' al '.$fechafinal;
-			$nomcliente = $_POST['tercerocliente'][$numfac];
-			$nombarrio = $_POST['barriocliente'][$numfac];
-			$direccionpredio = $_POST['direccioncliente'][$numfac];
-			$direccionenvio = $_POST['direccioncliente'][$numfac];
-			$codcatastral = $_POST['codigocatastral'][$numfac];
-			$usosuelo = $_POST['usosuelocliente'][$numfac];
-			if($_POST['estadocliente'][$numfac] == 'S'){$estadocliente = 'Activo';}
-			else {$estadocliente = 'Inactivo';}
-			if ($_POST['estratoclientenum'][$numfac]< 7){$estrato = $_POST['estratoclientenum'][$numfac]." - ".$_POST['estratocliente'][$numfac];}
-			else {$estrato = $_POST['estratocliente'][$numfac];}
-			$codruta = $_POST['codruta'][$numfac];
-			$serialmedidor = '';
-			$diametromedidor = '';
-			$marcamedidor = '';
-			$fechainsmedidor = '';
-			
+			$sqlser = "SELECT DISTINCT nombre_suscriptor, cod_usuario, id_ruta, cliente, estado FROM srvfacturas WHERE num_factura = '$numfac'";
+			$respser = mysqli_query($linkbd,$sqlser);
+			$rowser = mysqli_fetch_row($respser);
+			$nomcliente = $rowser[0];
+			$codcliente = $rowser[1];
+			$codruta = $rowser[2];
+			$idcliente = $rowser[3];
+			$estadocliente = $rowser[4];
+
+			$sqlcliente = "SELECT  id_estrato, id_tercero, id_barrio, cod_catastral, estado FROM srvclientes WHERE id = '$idcliente'";
+			$rescliente = mysqli_query($linkbd,$sqlcliente);
+			$rowcliente = mysqli_fetch_row($rescliente);
+			$idbarrio = $rowcliente[2];
+			$codcatastral =  $rowcliente[3];
+			$idestrato = $rowcliente[0];
+
+			$sqlbarrio = "SELECT nombre FROM srvbarrios WHERE id = '$idbarrio'";
+			$resbarrio = mysqli_query($linkbd,$sqlbarrio);
+			$rowbarrio = mysqli_fetch_row($resbarrio);
+			$nombarrio = $rowbarrio[0];
+
+			$sqldireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$idcliente'";
+			$resdireccion = mysqli_query($linkbd,$sqldireccion);
+			$rowdireccion = mysqli_fetch_row($resdireccion);
+			$direccionpredio = $rowdireccion[0];
+			$direccionenvio = $rowdireccion[0];
+
+			$sqlestrato = "SELECT descripcion, tipo, sub_contri FROM srvestratos WHERE id = '$idestrato'";
+			$resestrato = mysqli_query($linkbd,$sqlestrato);
+			$rowestrato = mysqli_fetch_row($resestrato);
+			$estrato = $rowestrato[0];
+			$tipoestrato = $rowestrato[1];
+			$porcentaje_sub_des = $rowestrato[2];
+
+			$sqlusosuelo = "SELECT nombre FROM srvtipo_uso WHERE id = '$tipoestrato'";
+			$resusosuelo = mysqli_query($linkbd,$sqlusosuelo);
+			$rowusosuelo = mysqli_fetch_row($resusosuelo);
+			$usosuelo = $rowusosuelo[0];
+
+			$sqlmedidorid1 = "SELECT id_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$idcliente' AND id_servicio = '1'";
+			$resmedidorid1 = mysqli_query($linkbd,$sqlmedidorid1);
+			$rowmedidorid1 = mysqli_fetch_row($resmedidorid1);
+			$idmedidor1 = $rowmedidorid1[0];
+			$idestrato = $rowmedidorid1[1];
+
+			$sqlmedidor1 = "SELECT serial, diametro, marca, fecha_activacion FROM srvmedidores WHERE id = ";
+			$resmedidor1 = mysqli_query($linkbd,$sqlmedidor1);
+			$rowmedidor1 = mysqli_fetch_row($resmedidor1);
+
+			$serialmedidor = $rowmedidor1[0];
+			$diametromedidor = $rowmedidor1[1];
+			$marcamedidor = $rowmedidor1[2];
+			$fechainsmedidor = $rowmedidor1[3];
 			$promedio = 0;
 			$divprom = 0;
 
-			$valorCuota = 0;
-			$valorCuota += $_POST["servicio$numfac"][1]['7_101'];
-			$valorCuota += $_POST["servicio$numfac"][2]['7_101'];
-			$valorCuota += $_POST["servicio$numfac"][3]['7_101'];
+			//Otros Pagos
+			$saldosOtrosPagos = 0;
+			$zyx = 0;
+			$valor_otros[$zyx] = 0;
+			$concepto_otros[$zyx] = '';
+			$valor_ap = 0;
+			$saldo_ap = 0;
 
-			$valor_ap = $valorCuota;
-			$saldo_ap = $_POST['saldoPendiente'][$numfac];
+			$sqlAcuerdoPago = "SELECT  FROM srvfacturas WHERE num_factura = '$numfac'";
+			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
+			
+			$valor_ap = $rowAcuerdoPago[0];
 
-			$consumott = explode('<->', $_POST['consumocliente'][$numfac]);
-			if($consumott[0]!=''){$consumo1 = $consumott[0];}
+			$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_liquidado) FROM srv_acuerdo_cab WHERE id_cliente = '$idcliente' AND estado_acuerdo = 'Activo'";
+			$rowAcuerdoSaldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoSaldo));
+
+			$saldo_ap = $rowAcuerdoSaldo[0];
+
+			$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
+			$resservicio1 = mysqli_query($linkbd,$sqlservicio1);
+			$rowservicio1 = mysqli_fetch_assoc($resservicio1);
+
+			if($rowservicio1["deuda_anterior"] > 0){
+				$concepto_otros[$zyx] = "SALDO ACUEDUCTO: ";
+				$valor_otros[$zyx] = $rowservicio1["deuda_anterior"];
+				$saldosOtrosPagos += $rowservicio1["deuda_anterior"];
+				$zyx++;
+			}
+			
+			if($rowservicio1["interes_mora"] > 0){
+				$concepto_otros[$zyx] = "INTERES ACUEDUCTO: ";
+				$valor_otros[$zyx] = $rowservicio1["interes_mora"];
+				$saldosOtrosPagos += $rowservicio1["interes_mora"];
+				$zyx++;
+			}
+			
+			if($rowservicio1["venta_medidor"] > 0){
+				$concepto_otros[$zyx] = "OTROS COBROS ACUEDUCTO: ";
+				$valor_otros[$zyx] = $rowservicio1["venta_medidor"];
+				$saldosOtrosPagos += $rowservicio1["venta_medidor"];
+				$zyx++;
+			}
+
+			if($rowservicio1["desincentivo"] > 0){
+				$concepto_otros[$zyx] = "DESINCENTIVO ACUEDUCTO: ";
+				$valor_otros[$zyx] = $rowservicio1["desincentivo"];
+				$saldosOtrosPagos += $rowservicio1["desincentivo"];
+				$zyx++;
+			}
+
+			$sqlservicio2 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
+			$resservicio2 = mysqli_query($linkbd,$sqlservicio2);
+			$rowservicio2 = mysqli_fetch_assoc($resservicio2);
+
+			if($rowservicio2["deuda_anterior"] > 0){
+				$concepto_otros[$zyx] = "SALDO ALCANTARILLADO: ";
+				$valor_otros[$zyx] = $rowservicio2["deuda_anterior"];
+				$saldosOtrosPagos += $rowservicio2["deuda_anterior"];
+				$zyx++;
+			}
+			
+			if($rowservicio2["interes_mora"] > 0){
+				$concepto_otros[$zyx] = "INTERES ALCANTARILLADO: ";
+				$valor_otros[$zyx] = $rowservicio2["interes_mora"];
+				$saldosOtrosPagos += $rowservicio2["interes_mora"];
+				$zyx++;
+			}
+			
+			if($rowservicio2["venta_medidor"] > 0){
+				$concepto_otros[$zyx] = "OTROS COBROS ALCANTARILLADO: ";
+				$valor_otros[$zyx] = $rowservicio2["venta_medidor"];
+				$saldosOtrosPagos += $rowservicio2["venta_medidor"];
+				$zyx++;
+			}
+
+			if($rowservicio2["desincentivo"] > 0){
+				$concepto_otros[$zyx] = "DESINCENTIVO ALCANTARILLADO: ";
+				$valor_otros[$zyx] = $rowservicio2["desincentivo"];
+				$saldosOtrosPagos += $rowservicio2["desincentivo"];
+				$zyx++;
+			}
+
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '8'";
+			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
+			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "SALDO ASEO: ";
+				$valor_otros[$zyx] = $rowotrostipo[0];
+				$saldosOtrosPagos += $rowotrostipo[0];
+				$zyx++;
+			}
+
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '10'";
+			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
+			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "INTERES ASEO: ";
+				$valor_otros[$zyx] = $rowotrostipo[0];
+				$saldosOtrosPagos += $rowotrostipo[0];
+				$zyx++;
+			}
+
+			$FacturasVencidas = 0;
+			$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = '$idcliente' AND id_corte < '$numcorte' ORDER BY id_corte DESC ";
+			$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
+			while ($rowFacturasVencidas = mysqli_fetch_row($resFacturasVencidas)){
+
+				if ($rowFacturasVencidas[0] == 'V') {
+					$FacturasVencidas += 1;
+				}
+				else {
+					break;
+				}
+			}
+			//ACUEDUCTO
+			{
+				$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '1'";
+				$reslecturas2 = mysqli_query($linkbd,$sqllecturas2);
+				$rowlecturas2 = mysqli_fetch_row($reslecturas2);
+		
+				$lectura2 = $rowlecturas2[0];
+
+				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '1'";
+				$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
+				$rowlecturas1 = mysqli_fetch_row($reslecturas1);
+				$valconsumo1 = $rowlecturas1[0];
+				$lectura1 = $rowlecturas1[1];
+				$contari = 0;
+				$sqltarifas1 = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '1' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
+				$restarifas1 = mysqli_query($linkbd,$sqltarifas1);
+				while ($rowtarifas1 = mysqli_fetch_row($restarifas1)){
+					$rangoc[$contari] = $rowtarifas1[0];
+					$costouni[$contari] = $rowtarifas1[1];
+					$porsub[$contari] = $rowtarifas1[2];
+					$porcont[$contari] = $rowtarifas1[3];
+					$contari++;
+				}
+
+				switch (true){
+					case ($valconsumo1 <= $rangoc[0]): {
+						$cantidad_cb = $valconsumo1;
+						$cantidad_cc = 0;
+						$cantidad_cs = 0;
+						$tarifa_cb = $costouni[0];
+						$tarifa_cc = 0;
+						$tarifa_cs = 0;
+						$subsidio_cb = $porsub[0];
+						$subsidio_cc = 0;
+						$subsidio_cs = 0;
+						$contribu_cb = $porcont[0];
+						$contribu_cc = 0;
+						$contribu_cs = 0;
+					}break;
+					case ($valconsumo1 <= $rangoc[1]): {
+						$cantidad_cb = $rangoc[0];
+						$cantidad_cc = $valconsumo1 - $rangoc[0];
+						$cantidad_cs = 0;
+						$tarifa_cb = $costouni[0];
+						$tarifa_cc = $costouni[1];
+						$tarifa_cs = 0;
+						$subsidio_cb = $porsub[0];
+						$subsidio_cc = $porsub[1];
+						$subsidio_cs = 0;
+						$contribu_cb = $porcont[0];
+						$contribu_cc = $porcont[1];
+						$contribu_cs = 0;
+					}break;
+					default:{
+						$cantidad_cb = $rangoc[0];
+						$cantidad_cc = $rangoc[1] - $rangoc[0];
+						$cantidad_cs = $valconsumo1 - $rangoc[1];
+						$tarifa_cb = $costouni[0];
+						$tarifa_cc = $costouni[1];
+						$tarifa_cs = $costouni[2];
+						$subsidio_cb = $porsub[0];
+						$subsidio_cc = $porsub[1];
+						$subsidio_cs = $porsub[2];
+						$contribu_cb = $porcont[0];
+						$contribu_cc = $porcont[1];
+						$contribu_cs = $porcont[2];
+					}
+				}
+
+				$sqlservicio1 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
+				$resservicio1 = mysqli_query($linkbd,$sqlservicio1);
+				$rowservicio1 = mysqli_fetch_row($resservicio1);
+
+				//Cargo Fijo
+				$acu_cf_tarifa = $rowservicio1[0];
+				$acu_cf_subcont = abs($porcentaje_sub_des);
+				$acu_cf_vlrsub = $rowservicio1[1];
+				$acu_cf_vlrcontr = $rowservicio1[2];
+				$acu_cf_precio = $acu_cf_tarifa - $acu_cf_vlrsub + $acu_cf_vlrcontr;
+				$acu_cf_cant = 1;
+				$acu_cf_valor = $acu_cf_precio  * $acu_cf_cant;
+
+				//Consumo Básico
+				$acu_cb_tarifa = $tarifa_cb;
+				$acu_cb_subcont = $subsidio_cb + $contribu_cb;
+				$acu_cb_vlrsub =  $tarifa_cb * ($subsidio_cb / 100);
+				$acu_cb_vlrcontr = $tarifa_cb * ($contribu_cb / 100);
+				$acu_cb_cant = $cantidad_cb;
+				$acu_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub + $acu_cb_vlrcontr;
+				$acu_cb_valor = $rowservicio1[3] - $rowservicio1[4] + $rowservicio1[5];
+
+				//Consumo Complementario
+				$acu_cc_tarifa = $tarifa_cc;
+				$acu_cc_subcont = $subsidio_cc + $contribu_cc;
+				$acu_cc_vlrsub = $tarifa_cc * ($subsidio_cc / 100);
+				$acu_cc_vlrcontr = $tarifa_cc * ($contribu_cc / 100);
+				$acu_cc_cant = $cantidad_cc;
+				$acu_cc_precio = $acu_cc_tarifa - $acu_cc_vlrsub + $acu_cc_vlrcontr;
+				$acu_cc_valor = $rowservicio1[6] - $rowservicio1[7] + $rowservicio1[8];
+
+				//Consumo Suntuario
+				$acu_cs_tarifa = $tarifa_cs;
+				$acu_cs_subcont = $subsidio_cs + $contribu_cs;
+				$acu_cs_vlrsub = $tarifa_cs * ($subsidio_cs / 100);
+				$acu_cs_vlrcontr = $tarifa_cs * ($contribu_cs / 100);
+				$acu_cs_cant = $cantidad_cs;
+				$acu_cs_precio = $acu_cs_tarifa - $acu_cs_vlrsub + $acu_cs_vlrcontr;
+				$acu_cs_valor = $rowservicio1[9] - $rowservicio1[10] + $rowservicio1[11];
+
+				//Tasa de Uso de Agua
+				$acu_tu_tarifa = '';
+				$acu_tu_subcont = '$2.81/m3';
+				$acu_tu_vlrsub = '';
+				$acu_tu_vlrcontr = '';
+				$acu_tu_precio = '';
+				$acu_tu_cant = '';
+				$acu_tu_valor = '';
+				//Total Acueducto
+				$acu_total = $acu_cf_valor + $acu_cb_valor + $acu_cc_valor + $acu_cs_valor;
+			}
+			//ALCANTARILLADO
+			{
+				$sqllecturas2b = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '2'";
+				$reslecturas2b = mysqli_query($linkbd,$sqllecturas2b);
+				$rowlecturas2b = mysqli_fetch_row($reslecturas2b);
+		
+				$lectura2b = $rowlecturas2b[0];
+
+				$sqllecturas1b = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '2'";
+				$reslecturas1b = mysqli_query($linkbd,$sqllecturas1b);
+				$rowlecturas1b = mysqli_fetch_row($reslecturas1b);
+				$valconsumo1b = $rowlecturas1b[0];
+				$lectura1b = $rowlecturas1b[1];
+				$contari = 0;
+				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '2' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
+				$restarifas1b = mysqli_query($linkbd,$sqltarifas1b);
+				while ($rowtarifas1b = mysqli_fetch_row($restarifas1b)){
+					$rangocb[$contari] = $rowtarifas1b[0];
+					$costounib[$contari] = $rowtarifas1b[1];
+					$porsubb[$contari] = $rowtarifas1b[2];
+					$porcontb[$contari] = $rowtarifas1b[3];
+					$contari++;
+				}
+				switch (true){
+					case ($valconsumo1b <= $rangocb[0]): {
+						$cantidad_cb2 = $valconsumo1b;
+						$cantidad_cc2 = 0;
+						$cantidad_cs2 = 0;
+						$tarifa_cb2 = $costounib[0];
+						$tarifa_cc2 = 0;
+						$tarifa_cs2 = 0;
+						$subsidio_cb2 = $porsubb[0];
+						$subsidio_cc2 = 0;
+						$subsidio_cs2 = 0;
+						$contribu_cb2 = $porcontb[0];
+						$contribu_cc2 = 0;
+						$contribu_cs2 = 0;
+					}break;
+					case ($valconsumo1b <= $rangocb[1]): {
+						$cantidad_cb2 = $rangocb[0];
+						$cantidad_cc2 = $valconsumo1b - $rangocb[0];
+						$cantidad_cs2 = 0;
+						$tarifa_cb2 = $costounib[0];
+						$tarifa_cc2 = $costounib[1];
+						$tarifa_cs2 = 0;
+						$subsidio_cb2 = $porsubb[0];
+						$subsidio_cc2 = $porsubb[1];
+						$subsidio_cs2 = 0;
+						$contribu_cb2 = $porcontb[0];
+						$contribu_cc2 = $porcontb[1];
+						$contribu_cs2 = 0;
+					}break;
+					default:{
+						$cantidad_cb2 = $rangocb[0];
+						$cantidad_cc2 = $rangocb[1] - $rangocb[0];
+						$cantidad_cs2 = $valconsumo1b - $rangocb[1];
+						$tarifa_cb2 = $costounib[0];
+						$tarifa_cc2 = $costounib[1];
+						$tarifa_cs2 = $costounib[2];
+						$subsidio_cb2 = $porsubb[0];
+						$subsidio_cc2 = $porsubb[1];
+						$subsidio_cs2 = $porsubb[2];
+						$contribu_cb2 = $porcontb[0];
+						$contribu_cc2 = $porcontb[1];
+						$contribu_cs2 = $porcontb[2];
+					}
+				}
+
+				
+				$sqlservicio2 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
+				$resservicio2 = mysqli_query($linkbd,$sqlservicio2);
+				$rowservicio2 = mysqli_fetch_row($resservicio2);
+
+				//Cargo Fijo
+				$alc_cf_tarifa = $rowservicio2[0];
+				$alc_cf_subcont = abs($porcentaje_sub_des);
+				$alc_cf_vlrsub = $rowservicio2[1];
+				$alc_cf_vlrcontr = $rowservicio2[2];
+				$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
+				$alc_cf_cant = 1;
+				$alc_cf_valor = $alc_cf_precio  * $alc_cf_cant;
+				
+				//Consumo Básico
+				$alc_cb_tarifa = $tarifa_cb2;
+				$alc_cb_subcont = $subsidio_cb2 + $contribu_cb2;
+				$alc_cb_vlrsub =  $tarifa_cb2 * ($subsidio_cb2 / 100);
+				$alc_cb_vlrcontr = $tarifa_cb2 * ($contribu_cb2 / 100);
+				$alc_cb_cant = $cantidad_cb2;
+				$alc_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub + $acu_cb_vlrcontr;
+				$alc_cb_valor = $rowservicio2[3] - $rowservicio2[4] + $rowservicio2[5];
+				
+				//Consumo Complementario
+				$alc_cc_tarifa = $tarifa_cc2;
+				$alc_cc_subcont = $subsidio_cc2 + $contribu_cc2;
+				$alc_cc_vlrsub = $tarifa_cc2 * ($subsidio_cc2 / 100);
+				$alc_cc_vlrcontr = $tarifa_cc2 * ($contribu_cc2 / 100);
+				$alc_cc_cant = $cantidad_cc2;
+				$alc_cc_precio = $alc_cc_tarifa - $alc_cc_vlrsub + $alc_cc_vlrcontr;
+				$alc_cc_valor = $rowservicio2[6] - $rowservicio2[7] + $rowservicio2[8];
+
+				//Consumo Suntuario
+				$alc_cs_tarifa = $tarifa_cs2;
+				$alc_cs_subcont = $subsidio_cs2 + $contribu_cs2;
+				$alc_cs_vlrsub = $tarifa_cs2 * ($subsidio_cs2 / 100);
+				$alc_cs_vlrcontr = $tarifa_cs2 * ($contribu_cs2 / 100);
+				$alc_cs_cant = $cantidad_cs2;
+				$alc_cs_precio = $alc_cs_tarifa - $alc_cs_vlrsub + $alc_cs_vlrcontr;
+				$alc_cs_valor = $rowservicio2[9] - $rowservicio2[10] + $rowservicio2[11];
+
+				$alc_total = $alc_cf_valor + $alc_cb_valor + $alc_cc_valor + $alc_cs_valor;
+
+			}
+			//ASEO
+			{
+				$sqlservicio3 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '3'";
+				$resservicio3 = mysqli_query($linkbd,$sqlservicio3);
+				$rowservicio3 = mysqli_fetch_row($resservicio3);
+
+				//Cargo Fijo
+				$ase_cf_tarifa = $rowservicio3[0];
+				$ase_cf_subcont = abs($porcentaje_sub_des);
+				$ase_cf_vlrsub = $rowservicio3[1];
+				$ase_cf_vlrcontr = $rowservicio3[2];
+				$ase_cf_precio = $ase_cf_tarifa - $ase_cf_vlrsub + $ase_cf_vlrcontr;
+				$ase_cf_cant = 1;
+				$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
+
+				//CVNA
+				$ase_cv_tarifa = $rowservicio3[3];
+				$ase_cv_subcont = abs($porcentaje_sub_des);
+				$ase_cv_vlrsub = $rowservicio3[4];
+				$ase_cv_vlrcontr = $rowservicio3[5];
+				$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+				$ase_cv_cant = 1;
+				$ase_cv_valor = $ase_cv_precio * $ase_cv_cant;
+
+				//Total Aseo
+				$ase_total = $ase_cf_valor +$ase_cv_valor;
+			}
+
+			//Total Servicios
+			$total_servicios = $acu_total + $alc_total + $ase_total;
+
+			//total Factura
+			$total_factura = $total_servicios + $saldosOtrosPagos + $valor_ap;
+			$valorAproximado = ceil ($total_factura / 100) * 100;
+			$ajustePeso = $valorAproximado - $total_factura;
+			
+			$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
+			$valor_otros[$zyx] = $ajustePeso;
+			$saldosOtrosPagos += $ajustePeso;
+			$zyx++;
+
+			//consumos
+			$consumo7 = $consumo6 = $consumo5 = $consumo4 = $consumo3 = $consumo2 = $consumo1 = 0;
+			$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$idcliente' AND corte <= '$numcorte'";
+			$resconsumo = mysqli_query($linkbd,$sqlconsumo);
+			$rowconsumo = mysqli_fetch_row($resconsumo);
+
+			$consumott = explode('<->', $rowconsumo[0]);
+			if($consumott[0] != ''){$consumo1 = $consumott[0];}
 			else {$consumo1 = 0;}
-			if($consumott[1]!=''){$consumo2 = $consumott[1];}
+			if($consumott[1] != ''){$consumo2 = $consumott[1];}
 			else {$consumo2 = 0;}
-			if($consumott[2]!=''){$consumo3 = $consumott[2];}
+			if($consumott[2] != ''){$consumo3 = $consumott[2];}
 			else {$consumo3 = 0;}
-			if($consumott[3]!=''){$consumo4 = $consumott[3];}
+			if($consumott[3] != ''){$consumo4 = $consumott[3];}
 			else {$consumo4 = 0;}
-			if($consumott[4]!=''){$consumo5 = $consumott[4];}
+			if($consumott[4] != ''){$consumo5 = $consumott[4];}
 			else {$consumo5 = 0;}
-			if($consumott[5]!=''){$consumo6 = $consumott[5];}
+			if($consumott[5] != ''){$consumo6 = $consumott[5];}
 			else {$consumo6 = 0;}
-			if($consumott[6]!=''){$consumo7 = $consumott[6];}
+			if($consumott[6] != ''){$consumo7 = $consumott[6];}
 			else {$consumo7 = 0;}
 
-
-			if($consumo1!=0){$promedio+=$consumo1; $divprom++;}
+			if($consumo1 != 0){$promedio+=$consumo1; $divprom++;}
 			if($consumo2!=0){$promedio+=$consumo2; $divprom++;}
 			if($consumo3!=0){$promedio+=$consumo3; $divprom++;}
 			if($consumo4!=0){$promedio+=$consumo4; $divprom++;}
@@ -106,692 +536,30 @@
 
 			$resultadoPromedio = number_format($promedio / $divprom,2,".",",");
 
-			$lecturatt = explode('<->', $_POST['lecturaMedidor'][$numfac]);
-			if($lecturatt[0]!=''){$lectura1 = $lecturatt[0];}
-			else {$lectura1 = 0;}
-			if($lecturatt[1]!=''){$lectura2 = $lecturatt[1];}
-			else {$lectura2 = 0;}
+			$observacion = '';
+			$sqlobservacion = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$idcliente' AND corte = '$numcorte' AND estado = 'S' ";
+			$resobservacion = mysqli_query($linkbd,$sqlobservacion);
+			$rowobservacion = mysqli_fetch_row($resobservacion);
+			$sqlNovedadCab = "SELECT descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$rowobservacion[0]'";
+			$rowNovedadCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadCab));
+			$observacion = $rowNovedadCab[0];
 
-			$saldosOtrosPagos = 0;
-			$zyx = 0;
-			$valor_otros[$zyx] = 0;
-			$concepto_otros[$zyx] = '';
-
-			if($_POST["servicio$numfac"][1]['8_101'] != 0) {
-
-				$concepto_otros[$zyx] = "SALDO AC: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['8_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['8_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][1]['10_101'] != 0) {
-
-				$concepto_otros[$zyx] = "INTERES AC: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['10_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['10_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][1]['9_101'] != 0) {
-
-				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "OTROS COBROS AC: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['9_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['9_101'];
-				$zyx++;
-			}
-			
-			if($_POST["servicio$numfac"][2]['8_101'] != 0) {
-
-				//echo $_POST["servicio$numfac"][2]['8_101']."<br>";
-				$concepto_otros[$zyx] = "SALDO ALC: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['8_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['8_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][2]['10_101'] != 0) {
-				
-				$concepto_otros[$zyx] = "INTERES ALC: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['10_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['10_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][2]['9_101'] != 0) {
-
-				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "OTROS COBROS AL: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['9_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['9_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][3]['8_101'] != 0) {
-
-				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "SALDO ASEO: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['8_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['8_101'];
-				$zyx++;
-			}
-
-			if($_POST["servicio$numfac"][3]['10_101'] != 0) {
-
-				$concepto_otros[$zyx] = "INTERES ASEO: ";
-				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['10_101'];
-				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['10_101'];
-				$zyx++;
-			}
-			
-			$acu_cf_vlrcontr = 0;
-			$acu_cc_vlrcontr = 0;
-
-			if($_POST['usoacueductocf'][$numfac] == 'S')
-			{
-				if($_POST['novedadAcueductoCF'][$numfac] == 'S')
-				{
-					$acu_cf_tarifa = $_POST["servicio$numfac"][1]['1_101'];
-					$acu_cf_vlrsub = -1 * $_POST["servicio$numfac"][1]['3_101'];
-					
-					$acu_cf_precio = $acu_cf_tarifa - $acu_cf_vlrsub;
-					$acu_cf_cant = 1;
-					$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
-
-					if($_POST['estratoclientenum'][$numfac] == 7 )
-					{
-						$acu_cf_subcont = 50;
-						$valor = $acu_cf_tarifa / 2;
-						$acu_cf_vlrcontr = $valor;
-						$acu_cf_precio = $acu_cf_tarifa + $acu_cf_vlrcontr;
-						$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
-					}
-					elseif ($_POST['estratoclientenum'][$numfac] == 10) {
-						$acu_cf_subcont = 0.30;
-						$valor = $acu_cf_tarifa * $acu_cf_subcont;
-						$acu_cf_vlrcontr = $valor;
-						$acu_cf_precio = $acu_cf_tarifa + $acu_cf_vlrcontr;
-						$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
-					{
-						$acu_cf_subcont = 0;
-						$valor = $acu_cf_tarifa / 2;
-						$acu_cf_precio = $acu_cf_tarifa + $acu_cf_vlrcontr;
-						$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
-					}
-					else 
-					{
-						$acu_cf_subcont = $_POST['porsubacueductofijo'][$numfac];
-						$acu_cf_vlrcontr = $_POST["servicio$numfac"][1]['5_101'];
-						$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
-					}
-				}
-				else 
-				{
-					$acu_cf_tarifa = 0;
-					$acu_cf_subcont = 0;
-					$acu_cf_vlrsub = 0;
-					$acu_cf_vlrcontr = 0;
-					$acu_cf_precio = 0;
-					$acu_cf_cant = 0;
-					$acu_cf_valor = 0;
-				}
-			}
-			else
-			{
-				$acu_cf_tarifa = 0;
-				$acu_cf_subcont = 0;
-				$acu_cf_vlrsub = 0;
-				$acu_cf_vlrcontr = 0;
-				$acu_cf_precio = 0;
-				$acu_cf_cant = 0;
-				$acu_cf_valor = 0;
-			}
-			if($_POST['usoacueductocs'][$numfac] == 'S')
-			{
-				if ($_POST['novedadAcueductoCS'][$numfac] == 'S') 
-				{
-					$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
-					$valorsub_cc = 0;
-					if($_POST['estratoclientenum'][$numfac] == 7)
-					{
-						$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
-						$porcentaje_cc = 50;
-						$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
-					}
-					elseif ( $_POST['estratoclientenum'][$numfac] == 10) {
-						$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
-						$porcentaje_cc = 30;
-						$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
-					{
-						$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
-						$porcentaje_cc = 0;
-						$valorcon_cc = 0;
-						
-					}
-					else 
-					{
-						$porcentaje_cc = 0;
-						$valorcon_cc = 0;
-					}
-					if($_POST['porsubacueducto'][$numfac] != '')
-					{
-						$porcentaje_cb = $_POST['porsubacueducto'][$numfac];
-						$valorsub_cb = ($tarifa_cb * $porcentaje_cb) / 100;
-					}
-					else
-					{
-						if($_POST['estratoclientenum'][$numfac] == 7)
-						{
-							$porcentaje_cb = 50;
-							$valorsub_cb = 0;
-						}
-						elseif ($_POST['estratoclientenum'][$numfac] == 10) {
-							$porcentaje_cb = 30;
-							$valorsub_cb = 0;
-						}
-						elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
-						{
-							
-							$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
-							$porcentaje_cc = 0;
-							$valorcon_cc = 0;
-							$porcentaje_cb = 0;
-							$valorsub_cb = 0;
-						}
-						else 
-						{
-							$porcentaje_cb = 0;
-							$valorsub_cb = 0;
-						}
-	
-					}
-					if($consumo1 > 16)
-					{
-						$cantidad_cb = 16;
-						$valor_cb = 16 * ($tarifa_cb - $valorsub_cb);
-						$cantidad_cc = $consumo1 - 16;
-						$valor_cc = $cantidad_cc * ($tarifa_cb - $valorsub_cc + $valorcon_cc);
-	
-					}
-					else
-					{
-						$cantidad_cb = $consumo1;
-						$valor_cb = $consumo1 * ($tarifa_cb - $valorsub_cb);
-						$cantidad_cc = 0;
-						$valor_cc = 0;
-	
-					}
-					
-					$acu_cb_tarifa = $tarifa_cb;
-					$acu_cb_subcont = $acu_cb_vlrcontr;
-					$acu_cb_vlrsub = $valorsub_cb;
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
-					{
-						if($consumo1 > 16) {
-	
-							$acu_cb_vlrcontr = ($tarifa_cc * $porcentaje_cc) / 100;
-							$valor_cb = 16 * ($tarifa_cb + $acu_cb_vlrcontr);
-							$cantidad_cc = $consumo1 - 16;
-							$valor_cc = $cantidad_cc * ($tarifa_cb + $acu_cb_vlrcontr);;
-						}
-						else {
-							$acu_cb_vlrcontr = ($tarifa_cc * $porcentaje_cc) / 100;
-							$valor_cb = $consumo1 * ($tarifa_cb + $acu_cb_vlrcontr);
-						}	
-					}
-					else {
-						$acu_cb_vlrcontr = 0;
-					}
-					$acu_cb_precio = $acu_cb_tarifa + $acu_cb_vlrcontr - $acu_cb_vlrsub;
-					$acu_cb_cant = $cantidad_cb;
-					$acu_cb_valor = $valor_cb;
-	
-					$acu_cc_tarifa = $tarifa_cc;
-					$acu_cc_subcont = $porcentaje_cc;
-					$acu_cc_vlrsub = 0;
-					$acu_cc_vlrcontr = $valorcon_cc;
-					$acu_cc_precio = $acu_cc_tarifa + $acu_cc_vlrcontr ;
-					$acu_cc_cant = $cantidad_cc;
-					$acu_cc_valor = $valor_cc;
-	
-					$acu_cs_tarifa = 0;
-					$acu_cs_subcont = 0;
-					$acu_cs_vlrsub = 0;
-					$acu_cs_vlrcontr = 0;
-					$acu_cs_precio = 0;
-					$acu_cs_cant = 0;
-					$acu_cs_valor = 0;
-				}
-				else 
-				{
-					$acu_cb_tarifa = 0;
-					$acu_cb_subcont = 0;
-					$acu_cb_vlrsub = 0;
-					$acu_cb_vlrcontr = 0;
-					$acu_cb_precio = 0;
-					$acu_cb_cant = 0;
-					$acu_cb_valor = 0;
-	
-					$acu_cc_tarifa = 0;
-					$acu_cc_subcont = 0;
-					$acu_cc_vlrsub = 0;
-					$acu_cc_vlrcontr = 0;
-					$acu_cc_precio = 0;
-					$acu_cc_cant = 0;
-					$acu_cc_valor = 0;
-	
-					$acu_cs_tarifa = 0;
-					$acu_cs_subcont = 0;
-					$acu_cs_vlrsub = 0;
-					$acu_cs_vlrcontr = 0;
-					$acu_cs_precio = 0;
-					$acu_cs_cant = 0;
-					$acu_cs_valor = 0;
-				}
-			}
-			else
-			{
-				$acu_cb_tarifa = 0;
-				$acu_cb_subcont = 0;
-				$acu_cb_vlrsub = 0;
-				$acu_cb_vlrcontr = 0;
-				$acu_cb_precio = 0;
-				$acu_cb_cant = 0;
-				$acu_cb_valor = 0;
-
-				$acu_cc_tarifa = 0;
-				$acu_cc_subcont = 0;
-				$acu_cc_vlrsub = 0;
-				$acu_cc_vlrcontr = 0;
-				$acu_cc_precio = 0;
-				$acu_cc_cant = 0;
-				$acu_cc_valor = 0;
-
-				$acu_cs_tarifa = 0;
-				$acu_cs_subcont = 0;
-				$acu_cs_vlrsub = 0;
-				$acu_cs_vlrcontr = 0;
-				$acu_cs_precio = 0;
-				$acu_cs_cant = 0;
-				$acu_cs_valor = 0;
-			}
-
-			$acu_tu_tarifa = '';
-			$acu_tu_subcont = '$2.81/m3';
-			$acu_tu_vlrsub = '';
-			$acu_tu_vlrcontr = '';
-			$acu_tu_precio = '';
-			$acu_tu_cant = '';
-			$acu_tu_valor = '';
-			
-			$acu_total = $acu_cf_valor + $acu_cb_valor + $acu_cc_valor + $acu_cs_valor;
-			
-			if($_POST['usoalcantarilladocf'][$numfac] == 'S')
-			{
-				if($_POST['novedadAlcantarilladoCF'][$numfac] == 'S')
-				{
-					$alc_cf_tarifa = $_POST["servicio$numfac"][2]['1_101'];
-					$alc_cf_subcont = $_POST['porsubalcantarilladofijo'][$numfac];
-					$alc_cf_vlrsub = -1 * $_POST["servicio$numfac"][2]['3_101'];
-					$alc_cf_vlrcontr = $_POST["servicio$numfac"][2]['5_101'];
-					$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
-					$alc_cf_cant = 1;
-					$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
-
-					if($_POST['estratoclientenum'][$numfac] == 7 )
-					{
-						$alc_cf_subcont = 50;
-						$alc_cf_vlrcontr = $alc_cf_tarifa / 2;
-						$alc_cf_precio = $alc_cf_tarifa + $alc_cf_vlrcontr;
-						$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
-					}
-
-					if ($_POST['estratoclientenum'][$numfac] == 10) {
-
-						$alc_cf_subcont = 0.30;
-						$alc_cf_vlrcontr = $alc_cf_tarifa * $alc_cf_subcont;
-						$alc_cf_precio = $alc_cf_tarifa + $alc_cf_vlrcontr;
-						$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
-					}
-				}
-				else
-				{
-					$alc_cf_tarifa = 0;
-					$alc_cf_subcont = 0;
-					$alc_cf_vlrsub = 0;
-					$alc_cf_vlrcontr = 0;
-					$alc_cf_precio = 0;
-					$alc_cf_cant = 0;
-					$alc_cf_valor = 0;
-				}
-			}
-			else
-			{
-				$alc_cf_tarifa = 0;
-				$alc_cf_subcont = 0;
-				$alc_cf_vlrsub = 0;
-				$alc_cf_vlrcontr = 0;
-				$alc_cf_precio = 0;
-				$alc_cf_cant = 0;
-				$alc_cf_valor = 0;
-			}
-			
-			if($_POST['usoalcantarilladocs'][$numfac] == 'S')
-			{
-				if($_POST['novedadAlcantarilladoCS'][$numfac] == 'S')
-				{
-					$tarifa_ab = $tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
-					$valorsub_ac = 0;
-					if($_POST['estratoclientenum'][$numfac] == 7 )
-					{
-						$tarifa_ab = $_POST['costosubalcantarillado'][$numfac];
-						$tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
-						$porcentaje_ac = 50;
-						$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 10) {
-						$tarifa_ab = $_POST['costosubalcantarillado'][$numfac];
-						$tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
-						$porcentaje_ac = 30;
-						$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
-					{
-						$tarifa_ab = $_POST['costosubalcantarillado'][$numfac];
-						$porcentaje_ac = 0;
-					}
-					else 
-					{
-						$porcentaje_ac = 0;
-						$valorcon_ac = 0;
-					}
-					
-					if($_POST['porsubalcantarillado'][$numfac] != "0")
-					{
-						$porcentaje_ab = $_POST['porsubalcantarillado'][$numfac];
-						$valorsub_ab = ($tarifa_ab * $porcentaje_ab) / 100;
-					}
-					else
-					{
-						$valorsub_ab = 0;
-						$porcentaje_ab = $_POST['contribucionalcantarillado'][$numfac];;
-						
-					}
-					if($consumo1 > 16)
-					{
-						$cantidad_ab = 16;
-						$valor_ab = 16 * ($tarifa_ab - $valorsub_ab);
-						$cantidad_ac = $consumo1 - 16;
-						$valor_ac = $cantidad_ac * ($tarifa_ab - $valorsub_ac + $valorcon_ac);
-	
-					}
-					else
-					{
-						$cantidad_ab = $consumo1;
-						$valor_ab = $consumo1 * ($tarifa_ab - $valorsub_ab);
-						$cantidad_ac = 0;
-						$valor_ac = 0;
-					}
-	
-					$alc_cb_tarifa = $tarifa_ab;
-					$alc_cb_subcont = $porcentaje_ab;
-					$alc_cb_vlrsub = $valorsub_ab;
-					$alc_cb_vlrcontr = 0;
-					$alc_cb_precio = $alc_cb_tarifa - $alc_cb_vlrsub;
-					$alc_cb_cant = $cantidad_ab;
-					$alc_cb_valor = $valor_ab;
-	
-					if($_POST['estratoclientenum'][$numfac] == 7)
-					{
-						$alc_cb_vlrcontr = $alc_cb_tarifa / 2;
-						$alc_cb_precio = $alc_cb_tarifa + $alc_cb_vlrcontr;
-						$alc_cb_valor = $alc_cb_precio * $alc_cb_cant;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 10) {
-						$alc_cb_vlrcontr = $alc_cb_tarifa * 0.30;
-						$alc_cb_precio = $alc_cb_tarifa + $alc_cb_vlrcontr;
-						$alc_cb_valor = $alc_cb_precio * $alc_cb_cant;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
-					{
-						$alc_cb_vlrcontr = 0;
-						$alc_cb_precio = $alc_cb_tarifa;
-					}
-	
-					$alc_cc_tarifa = $tarifa_ac;
-					$alc_cc_subcont = $porcentaje_ac;
-					$alc_cc_vlrsub = 0;
-					$alc_cc_vlrcontr = $valorcon_ac;
-					$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
-					$alc_cc_cant = $cantidad_ac;
-					$alc_cc_valor = $valor_ac;
-	
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
-					{
-						$alc_cc_valor = $alc_cc_precio * $alc_cc_cant;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
-					{
-						$alc_cc_tarifa = $_POST['costosubalcantarillado'][$numfac];;
-						$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
-					}
-	
-					$alc_cs_tarifa = 0;
-					$alc_cs_subcont = 0;
-					$alc_cs_vlrsub = 0;
-					$alc_cs_vlrcontr = 0;
-					$alc_cs_precio = 0;
-					$alc_cs_cant = 0;
-					$alc_cs_valor = 0;
-				}
-				else
-				{
-					$alc_cb_tarifa = 0;
-					$alc_cb_subcont = 0;
-					$alc_cb_vlrsub = 0;
-					$alc_cb_vlrcontr = 0;
-					$alc_cb_precio = 0;
-					$alc_cb_cant = 0;
-					$alc_cb_valor = 0;
-	
-					$alc_cc_tarifa = 0;
-					$alc_cc_subcont = 0;
-					$alc_cc_vlrsub = 0;
-					$alc_cc_vlrcontr = 0;
-					$alc_cc_precio = 0;
-					$alc_cc_cant = 0;
-					$alc_cc_valor = 0;
-	
-					$alc_cs_tarifa = 0;
-					$alc_cs_subcont = 0;
-					$alc_cs_vlrsub = 0;
-					$alc_cs_vlrcontr = 0;
-					$alc_cs_precio = 0;
-					$alc_cs_cant = 0;
-					$alc_cs_valor = 0;
-				}
-			}
-			else
-			{
-				$alc_cb_tarifa = 0;
-				$alc_cb_subcont = 0;
-				$alc_cb_vlrsub = 0;
-				$alc_cb_vlrcontr = 0;
-				$alc_cb_precio = 0;
-				$alc_cb_cant = 0;
-				$alc_cb_valor = 0;
-
-				$alc_cc_tarifa = 0;
-				$alc_cc_subcont = 0;
-				$alc_cc_vlrsub = 0;
-				$alc_cc_vlrcontr = 0;
-				$alc_cc_precio = 0;
-				$alc_cc_cant = 0;
-				$alc_cc_valor = 0;
-
-				$alc_cs_tarifa = 0;
-				$alc_cs_subcont = 0;
-				$alc_cs_vlrsub = 0;
-				$alc_cs_vlrcontr = 0;
-				$alc_cs_precio = 0;
-				$alc_cs_cant = 0;
-				$alc_cs_valor = 0;
-			}
-
-			$alc_tr_tarifa = '';
-			$alc_tr_subcont = '$11.01/m3';
-			$alc_tr_vlrsub = '';
-			$alc_tr_vlrcontr = '';
-			$alc_tr_precio = '';
-			$alc_tr_cant = '';
-			$alc_tr_valor = '';
-
-			$alc_total = $alc_cf_valor + $alc_cb_valor + $alc_cc_valor + $alc_cs_valor;
-
-			if($_POST['usoaseocf'][$numfac] == 'S')
-			{
-				if($_POST['novedadAseoCF'][$numfac] == 'S')
-				{
-					$ase_cf_tarifa = $_POST["servicio$numfac"][3]['1_101'];;
-					$ase_cf_subcont = $_POST['porsubaseo'][$numfac];
-					$ase_cf_vlrsub = -1 * $_POST["servicio$numfac"][3]['3_101'];;
-					$ase_cf_vlrcontr = 0;
-					$ase_cf_precio = $ase_cf_tarifa - $ase_cf_vlrsub;
-					$ase_cf_cant = 1;
-					$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
-		
-					if($_POST['estratoclientenum'][$numfac] == 7)
-					{
-						$ase_cf_subcont = 50;
-						$ase_cf_vlrcontr = $ase_cf_tarifa / 2;
-						$ase_cf_precio = $ase_cf_tarifa + $ase_cf_vlrcontr;
-						$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 10) {
-						$ase_cf_subcont = 0.30;
-						$ase_cf_vlrcontr = $ase_cf_tarifa * $ase_cf_subcont;
-						$ase_cf_precio = $ase_cf_tarifa + $ase_cf_vlrcontr;
-						$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 9 || $_POST['estratoclientenum'][$numfac] == 8)
-					{
-						$ase_cf_subcont = 0;
-					}
-		
-					$tarifa_aseo = $_POST['costosubaseo'][$numfac];
-					$porcentaje_aseo = $ase_cf_subcont;
-					$valorsub_aseo = ($_POST['costosubaseo'][$numfac] *$_POST['porsubaseo'][$numfac]) / 100;
-				}
-				else 
-				{
-					$ase_cf_tarifa = 0;
-					$ase_cf_subcont = 0;
-					$ase_cf_vlrsub = 0;
-					$ase_cf_vlrcontr = 0;
-					$ase_cf_precio = 0;
-					$ase_cf_cant = 0;
-					$ase_cf_valor = 0;
-				}
-				
-			}
-			else 
-			{
-				$ase_cf_tarifa = 0;
-				$ase_cf_subcont = 0;
-				$ase_cf_vlrsub = 0;
-				$ase_cf_vlrcontr = 0;
-				$ase_cf_precio = 0;
-				$ase_cf_cant = 0;
-				$ase_cf_valor = 0;
-			}
-			
-			
-			//echo $_POST['usoaseocs'][$numfac]."<br>";
-
-			if($_POST['usoaseocs'][$numfac] == 'S')
-			{
-				if($_POST['novedadAseoCS'][$numfac] == 'S')
-				{
-					$ase_cv_tarifa = $tarifa_aseo;
-					$ase_cv_subcont = $porcentaje_aseo;
-					$ase_cv_vlrsub = $valorsub_aseo;
-					$ase_cv_vlrcontr = 0;
-					$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
-					$ase_cv_cant = 1;
-					$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
-
-					if($_POST['estratoclientenum'][$numfac] == 7 )
-					{
-						$porcentaje_aseo = 50;
-						$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
-						$ase_cv_vlrcontr = $tarifa_aseo / 2;
-						$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
-						$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 10) {
-						$porcentaje_aseo = 0.30;
-						$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
-						$ase_cv_vlrcontr = $tarifa_aseo * 0.30;
-						$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
-						$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
-					}
-					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
-					{
-						$porcentaje_aseo = 0;
-					}
-					else 
-					{
-						$porcentaje_aseo = 0;
-						$valorcon_aseo = 0;
-					}
-				}
-				else
-				{
-					$ase_cv_tarifa = 0;
-					$ase_cv_subcont = 0;
-					$ase_cv_vlrsub = 0;
-					$ase_cv_vlrcontr = 0;
-					$ase_cv_precio = 0;
-					$ase_cv_cant = 0;
-					$ase_cv_valor = 0;
-				}
-			}
-			else 
-			{
-				$ase_cv_tarifa = 0;
-				$ase_cv_subcont = 0;
-				$ase_cv_vlrsub = 0;
-				$ase_cv_vlrcontr = 0;
-				$ase_cv_precio = 0;
-				$ase_cv_cant = 0;
-				$ase_cv_valor = 0;
-			}
-			
-
-			$ase_total = $ase_cf_valor +$ase_cv_valor;
-
-			$total_servicios = $acu_total + $alc_total + $ase_total;
-			$total_factura = $total_servicios + $saldosOtrosPagos + $valor_ap;
-			$valorAproximado = ceil ($total_factura / 100) * 100;
-			$ajustePeso = $valorAproximado - $total_factura;
-
-			$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
-			$valor_otros[$zyx] = $ajustePeso;
-			$saldosOtrosPagos += $ajustePeso;
-			$zyx++;
-
-			$fechap = explode('-', $_POST['fechalimite']);
-			$fecha_limite = "$fechap[2]/$fechap[1]/$fechap[0]";
-			//codigo barras
-			$cod00=415;//primer separador
+			$frecuencu_rec = 2;
+			$frecuencu_bar = 1;
+			$val_cft = 5195.27;
+			$val_cvna = 219802.16;
+			$val_trn = 0.05760;
+			$val_tra = 0;
+			$val_tfa = 0;
+			$val_cva = 211010.08;
+			$val_tfn = 0;
+		}
+		//Codigo de barras
+		{
+			$cod00 = 415;//primer separador
 			$cod01 = '0000000000000';//codigo GS1 Asignado
 			$cod02 = str_pad($numfac,18,"0", STR_PAD_LEFT);//numero factura
-			$cod03 = str_pad($totalfactura,10,"0", STR_PAD_LEFT);//valor total factura
+			$cod03 = str_pad($total_factura,10,"0", STR_PAD_LEFT);//valor total factura
 			$cod04 = $fechap[0].$fechap[1].$fechap[2];//fecha limite
 			$codtotn = "($cod00)$cod01(8020)$cod02(3900)$cod03(96)$cod04";//codigo mostrar
 			$codtot =chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04;//codigo para banco
@@ -812,57 +580,24 @@
 			'font' => 'helvetica',
 			'fontsize' => 8,
 			'stretchtext' => 1);
-			
-			$divfechafinal = explode('/',$fechafinal);
-			$opmes = $divfechafinal[1];
-			$mes7 = strtoupper(substr(mesletras($opmes),0,3));
-			$opmes --;
-			if($opmes == 0){$opmes = 12;}
-			$mes6 = strtoupper(substr(mesletras($opmes),0,3));
-			$opmes --;
-			if($opmes == 0){$opmes = 12;}
-			$mes5 = strtoupper(substr(mesletras($opmes),0,3));
-			$opmes --;
-			if($opmes == 0){$opmes = 12;}
-			$mes4 = strtoupper(substr(mesletras($opmes),0,3));
-			$opmes --;
-			if($opmes == 0){$opmes = 12;}
-			$mes3 = strtoupper(substr(mesletras($opmes),0,3));
-			$opmes --;
-			if($opmes == 0){$opmes = 12;}
-			$mes2 = strtoupper(substr(mesletras($opmes),0,3));
-			$opmes --;
-			if($opmes == 0){$opmes = 12;}
-			$mes1 = strtoupper(substr(mesletras($opmes),0,3));
-			
-			$frecuencu_rec = 2;
-			$frecuencu_bar = 1;
-			$val_cft = 5195.27;
-			$val_cvna = 219802.16;
-			$val_trn = 0.05760;
-			$val_tra = 0;
-			$val_tfa = 0;
-			$val_cva = 211010.08;
-			$val_tfn = 0;
 		}
 		//cuadro 1 
 		{
 			$pdf->Image('imagenes/aguascastillo.jpg',158,9,40,20);
 			$pdf->SetY(10+$yy);
-			
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'MUNICIPIO DE EL CASTILLO',0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(208,0,'AGUAS DEL CASTILLO S.A. E.S.P',0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(208,0,'AGUAS DEL CASTILLO S.A E.S.P',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(208,0,'NIT 901119669-8',0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 8);
 			$pdf->Cell(208,0,'CALLE 11 # 8-75 CON CARRERA 9 # 11-05',0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6.5);
-			$pdf->Cell(208,0,'www.aguasdelcastillo.com.co celular 3142112101',0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(208,0,'Email: www.aguasdelcastillo.com.co Teléfono: 3142112101',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(208,0,'FACTURA DE SERVICIOS PUBLICOS DE ACUEDUCTO. ALCANTARILLADO Y ASEO',0,1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 2 
 		{
-			$pdf->SetY(8+$yy);
+			$pdf->SetY(10+$yy);
 			$pdf->Cell(55,0,'','RTL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 9);
 			$pdf->Cell(25,0,'FACTURA No.','L',0,'L',false,0,0,false,'T','C');
@@ -885,8 +620,13 @@
 			$pdf->Cell(55,0,'DATOS SUSCRIPTOR','LR',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(12,0,'NOMBRE:','L',0,'L',false,0,0,false,'T','C');
-			$pdf->SetFont('helvetica', 'B', 7);
-			$pdf->Cell(43,0,substr($nomcliente,0,26),'R',1,'L',false,0,0,false,'T','C');
+			$largonom = strlen($nomcliente);
+			if($largonom < 25){
+				$pdf->SetFont('helvetica', 'B', 7);
+			}else{
+				$pdf->SetFont('helvetica', 'B', 6);
+			}
+			$pdf->Cell(43,0,substr($nomcliente,0,31),'R',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(55,0,substr("BARRIO: $nombarrio",0,32),'LR',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,'DIRECCIÓN PREDIO:','L',0,'L',false,0,0,false,'T','C');
@@ -928,7 +668,7 @@
 			$pdf->Cell(55,0,'CARTERA','LR',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(25,0,'Facturas Vencidas:','L',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(30,0,$_POST['facVencidas'][$numfac],'R',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(30,0,$FacturasVencidas,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(55,0,'','LR',1,'L',false,0,0,false,'T','C');
 		}
 		//cuadro 4
@@ -959,7 +699,7 @@
 
 				$pdf->Cell(31,0,'Consumo Básico','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($acu_cf_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format($acu_cb_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
@@ -1099,10 +839,11 @@
 		}
 		//cuadro 5
 		{
+			$pdf->ln(14);
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(140,0,'Apreciado Usuario: Si usted no cancela la factura al siguiente dia de la fecha limite de pago se SUSPENDERA EL SERVICIO y se generara cobro por suspensión y reinstalción.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(140,0,'APRECIADO USUARIO: SI USTED NO CANCELA LA FACTURA, AL SIGUIENTE DÍA DE LA FECHA LIMITE DE PAGO SE LE HARA SUSPENCIÓN DEL SERVICIO Y SE GENERARA COBRO POR SUSPENSIÓN Y REINSTALACIÓN',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
@@ -1110,6 +851,7 @@
 		}
 		//cuadro 6
 		{
+			$pdf->ln(11);
 			$pdf->SetFont('helvetica', '', 10);
 			$pdf->Cell(25,0,'','LT',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(181,0,'','RT',1,'L',false,0,0,false,'T','C');
@@ -1134,9 +876,9 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(206,0,'Banco Agrario Cuenta Corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
-			$pdf->write1DBarcode($codtotn, 'C128',50,225,160, 18, 0.25, $style, 'N');
-			$pdf->SetY(202+$yy);
+			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 345120000525','RLB',1,'C',false,0,0,false,'T','C');
+			$pdf->write1DBarcode($codtotn, 'C128',50,260,160, 18, 0.25, $style, 'N');
+			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'Factura No','LTR',1,'C',false,0,0,false,'T','C');
@@ -1164,7 +906,7 @@
 			$graph->yaxis->HideTicks(false,false);
 			$b1plot = new BarPlot($datay);
 			$graph->Add($b1plot);
-			$b1plot->SetColor("white");
+			$b1plot->SetColor("#F6FDFF");
 			$b1plot->SetFillGradient("#4B0082","white",GRAD_LEFT_REFLECTION);
 			$b1plot->SetWidth(35);
 			$grafica = 'graficobarras'.$numfac.'.jpg';
@@ -1183,7 +925,7 @@
 			$pdf->Cell(151,0,'DATOS CONSUMOS','RT',1,'C',false,0,0,false,'T','C');
 			
 			$pdf->SetX(55+$xx);
-			$pdf->Cell(151,0,'ACUEDUCTO Y ALCANTARILLADO','R',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(151,0,'ACUEDUCTO','R',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			
 			$pdf->SetX(55+$xx);
@@ -1194,7 +936,7 @@
 			$pdf->SetFont('helvetica', 'B', 7);
 			
 			$pdf->SetX(55+$xx);
-			$pdf->Cell(40,0,$_POST['observacion'][$numfac],'',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$observacion,'',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(37,0,$lectura2,'',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(37,0,$lectura1,'',0,'C',false,0,0,false,'T','C');
@@ -1251,10 +993,10 @@
 			$pdf->SetY(96.9+$yy);
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 7);
-			$pdf->Cell(66,0,'ACUERDO DE PAGO','RT',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(66,0,'ACUERDO DE PAGO','RTL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', '', 7);
-			$pdf->Cell(20,0,'Valor: ',0,0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(20,0,'Valor: ','L',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(46,0,number_format($valor_ap,2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(20,0,'Saldo: ',0,0,'L',false,0,0,false,'T','C');
@@ -1305,20 +1047,20 @@
 			$pdf->Cell(26,0,number_format($saldosOtrosPagos,2,".",","),'RB',1,'R',false,0,0,false,'T','R');
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 12);
-			$pdf->Cell(66,0,'PAGUE HASTA','R',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(66,0,'PAGUE HASTA','RL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(66,0,$fecha_limite,'RB',1,'C',false,0,0,false,'T','R');
+			$pdf->Cell(66,0,$fecha_limite,'RBL',1,'C',false,0,0,false,'T','R');
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 12);
-			$pdf->Cell(66,0,'TOTAL A PAGAR','R',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(66,0,'TOTAL A PAGAR','RL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(66,0,number_format(ceil ($total_factura / 100) * 100,2,".",","),'RB',1,'C',false,0,0,false,'T','R');
+			$pdf->Cell(66,0,number_format(ceil ($total_factura / 100) * 100,2,".",","),'RBL',1,'C',false,0,0,false,'T','R');
 			$pdf->SetY(171 +$yy);
 			$pdf->SetX(150+$xx);
 			$pdf->SetFont('helvetica', '', 6);
 			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 			$pdf->Image('imagenes/firma.png',150,174,40,18);
-			$pdf->SetY(190 +$yy);
+			$pdf->SetY(188 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->MultiCell(40,0,'Carlos Andres Chiquito Barco Gerente',0,'C',false,0,'','',true,0,false,true,19,'T',false);
@@ -1345,9 +1087,7 @@
 			$concepto_otros[9] = '';
 			$valor_otros[9] = 0;
 			$saldosOtrosPagos = 0;
-			
 		}
 	}
-
 	$pdf->Output('Listadofacturas.pdf', 'I');
 ?>
