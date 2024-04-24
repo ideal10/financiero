@@ -172,9 +172,11 @@
                     $sql = "SELECT cuentapres,fuente,cuenta_clasificadora FROM tesogastosbancarios_det WHERE codigo = '$codigoNota'";
                     $arrDataNota = mysqli_query($linkbd, $sql)->fetch_assoc();
 
-                    $sql = "INSERT INTO pptonotasbanppto (cuenta,idrecibo,valor,vigencia,fuente,condigo,seccion_presupuestal,medio_pago,vigencia_gasto,cuenta_clasificadora) VALUES('$arrDataNota[cuentapres]','$idnota','$notaindividual[8]','$vigencia','$arrDataNota[fuente]','$codigoNota',
-                    '16','CSF','1','$arrDataNota[cuenta_clasificadora]')";
-                    mysqli_query($linkbd, $sql);
+                    if($arrDataNota['cuentapres'] !="" && $arrDataNota['fuente'] ){
+                        $sql = "INSERT INTO pptonotasbanppto (cuenta,idrecibo,valor,vigencia,fuente,condigo,seccion_presupuestal,medio_pago,vigencia_gasto,cuenta_clasificadora) VALUES('$arrDataNota[cuentapres]','$idnota','$notaindividual[8]','$vigencia','$arrDataNota[fuente]','$codigoNota',
+                        '16','CSF','1','$arrDataNota[cuenta_clasificadora]')";
+                        mysqli_query($linkbd, $sql);
+                    }
 
 					$gasto_ban = substr($notaindividual[7], 4);
 					$tipo_gasto = substr($notaindividual[7], 0, 1);

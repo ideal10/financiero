@@ -1,4 +1,4 @@
-var app = new Vue({ 
+var app = new Vue({
 	el: '#myapp',
 	data:{
 		loading: false,
@@ -31,7 +31,7 @@ var app = new Vue({
 			}
 		}
 	},
-	mounted: 
+	mounted:
 	function()
 	{
 		this.loading = false;
