@@ -342,7 +342,7 @@
 
 				//Tasa de Uso de Agua
 				$acu_tu_tarifa = '';
-				$acu_tu_subcont = '$2.81/m3';
+				$acu_tu_subcont = '$1.6/m3';
 				$acu_tu_vlrsub = '';
 				$acu_tu_vlrcontr = '';
 				$acu_tu_precio = '';
@@ -787,13 +787,13 @@
 				$pdf->Cell(15,0,number_format($alc_cs_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Tasa Retributiva','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_tr_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($alc_tr_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_tr_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_tr_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_tr_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_tr_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_tr_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,"",'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,"$10.67/m3",'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,"",'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,"",'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,"",'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,"",'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,"",'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(110,0,'Total Alcantarillado:','L',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(30,0,number_format($alc_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
@@ -895,6 +895,28 @@
 		}
 		//cuadro 7
 		{
+			$divfechafinal = explode('/',$fechafinal);
+			$opmes = $divfechafinal[1];
+			$mes7 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes6 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes5 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes4 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes3 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes2 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes1 = strtoupper(substr(mesletras($opmes),0,3));
+
 			$datay = array($consumo7,$consumo6,$consumo5,$consumo4,$consumo3,$consumo2,$consumo1);
 			$graph = new Graph(350,220,'auto');
 			$graph->SetScale("textlin");
