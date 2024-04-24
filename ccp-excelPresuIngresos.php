@@ -65,7 +65,7 @@
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A4:P4")
+		-> getStyle ("A4:R4")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor()
@@ -127,7 +127,7 @@
         ),
 	);
 
-	$objPHPExcel->getActiveSheet()->getStyle('A4:P4')->applyFromArray($bordersTitle);
+	$objPHPExcel->getActiveSheet()->getStyle('A4:R4')->applyFromArray($bordersTitle);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A4', 'Vig gasto')
         ->setCellValue('B4', 'Sec presupuestal')
