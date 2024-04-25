@@ -48,7 +48,7 @@
 			{
 				//valor=Math.round(Math.abs(parseFloat(document.form2.diferencia.value)));
                 let valor1 = parseFloat(document.form2.diferencia.value);
-                alert(valor1);
+                //alert(valor1);
 				if (valor1=='0')
 				{
 					var validacion01=document.getElementById('concepto').value;
