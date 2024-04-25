@@ -853,6 +853,9 @@
 													$desincentivo[$ind] = 0;
 												}
 											}
+											else {
+												$desincentivo[$ind] = 0;
+											}
 										
 											//Otros Cobros
 											$venta_medidor[$ind] = 0;
