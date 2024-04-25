@@ -604,7 +604,7 @@
         $credito = 0;
         $debito = 0;
         $valor = 0;
-        
+
         $sql = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado FROM srvfacturas WHERE num_factura = $numeroFactura AND id_servicio = $servicioId";
         $res = mysqli_query($linkbd,$sql);
         while($row = mysqli_fetch_row($res))
@@ -822,5 +822,20 @@
     }
     function deleteFile(string $name){
         unlink(__DIR__.'/informacion/proyectos/temp/'.$name);
+    }
+    function getRealIP(){
+        if (isset($_SERVER["HTTP_CLIENT_IP"])){
+            return $_SERVER["HTTP_CLIENT_IP"];
+        }elseif (isset($_SERVER["HTTP_X_FORWARDED_FOR"])){
+            return $_SERVER["HTTP_X_FORWARDED_FOR"];
+        }elseif (isset($_SERVER["HTTP_X_FORWARDED"])){
+            return $_SERVER["HTTP_X_FORWARDED"];
+        }elseif (isset($_SERVER["HTTP_FORWARDED_FOR"])){
+            return $_SERVER["HTTP_FORWARDED_FOR"];
+        }elseif (isset($_SERVER["HTTP_FORWARDED"])){
+            return $_SERVER["HTTP_FORWARDED"];
+        }else{
+            return $_SERVER["REMOTE_ADDR"];
+        }
     }
 ?>

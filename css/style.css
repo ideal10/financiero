@@ -177,6 +177,11 @@ tbody, td, tfoot, th, thead, tr {
     --bs-btn-bg: var(--btn-color-danger);
     --bs-btn-border-color: var(--btn-color-danger);
 }
+.btn-warning {
+    --bs-btn-color: var(--color-black);
+    --bs-btn-bg: var(--color-warning);
+    --bs-btn-border-color: var(--color-warning);
+}
 .btn-primary:hover{--bs-btn-bg: var(--btn-hover-color-primary);}
 .btn-danger:hover{--bs-btn-bg: var(--btn-hover-color-danger);}
 .btn-success:hover{--bs-btn-bg: var(--btn-hover-color-success);}
