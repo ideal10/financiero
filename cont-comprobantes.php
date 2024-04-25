@@ -32,7 +32,7 @@
 
 			function agregardetalle()
 			{
-				valordeb=quitarpuntos(document.form2.vlrdeb.value)	
+				valordeb=quitarpuntos(document.form2.vlrdeb.value)
 				valorcred=quitarpuntos(document.form2.vlrcre.value)
 				if((document.form2.cuenta.value!="") && (document.form2.tercero.value!="") && (document.form2.cc.value!="") && (document.form2.detalle.value!="") && (valordeb>0 || valorcred>0))
 					{document.form2.agregadet.value=1;document.form2.submit();}
@@ -46,15 +46,17 @@
 			function validar(){document.form2.submit();}
 			function guardar()
 			{
-				valor=Math.round(Math.abs(parseFloat(document.form2.diferencia.value)));
-				if (valor=='0')
+				//valor=Math.round(Math.abs(parseFloat(document.form2.diferencia.value)));
+                let valor1 = parseFloat(document.form2.diferencia.value);
+                alert(valor1);
+				if (valor1=='0')
 				{
 					var validacion01=document.getElementById('concepto').value;
 					if((document.form2.fecha.value!='')&&(document.form2.tipocomprobante.value!="")&&(validacion01.trim()!=''))
 						{despliegamodalm('visible','4','Esta Seguro de Guardar','2');}
 					else{despliegamodalm('visible','2',"Falta informaci�n para poder guardar")}
 				}
-				else 
+				else
 				{
 					var nomtitul = 'Comprobante descuadrado Diferencia: \"'+ valor+'\"';
 					despliegamodalm('visible','2',nomtitul)
@@ -65,16 +67,16 @@
 			function buscater(e){if (document.form2.tercero.value!=""){document.form2.bt.value='1';document.form2.submit();}}
 			function llamarventanacta(e)
 			{
-				tecla=(document.all) ? e.keyCode : e.which; 
+				tecla=(document.all) ? e.keyCode : e.which;
 				if (tecla == 27)
-				{					
+				{
 					mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');
 					mypop.focus();
 				}
 			}
 			function llamarventanater(e)
 			{
-				tecla=(document.all) ? e.keyCode : e.which; 
+				tecla=(document.all) ? e.keyCode : e.which;
 				if (tecla == 27)
 				{
 					mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');
@@ -86,7 +88,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
+				else
 				{
 					switch(_nomve)
 					{
@@ -94,7 +96,7 @@
 						case "2":	document.getElementById('ventana2').src="cuentas-ventana01.php";break;
 						case "3":	document.getElementById('ventana2').src="cc-ventana01.php";break;
 					}
-					
+
 				}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -126,7 +128,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -162,7 +164,7 @@
 			}
 			function llamadoesc(e,_opc)
 			{
-				tecla=(document.all) ? e.keyCode : e.which; 
+				tecla=(document.all) ? e.keyCode : e.which;
 				if (tecla == 27)
 				{
 					switch(_opc)
@@ -183,7 +185,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
     		<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 	  			<td class="cinta" colspan="3">
@@ -200,11 +202,11 @@
     	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
-		<?php 
+		<?php
  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 			if($_POST['oculto']==""){$_POST['fecha']=date("Y-m-d");}
 			if($_POST['oculto']=='6')
@@ -221,7 +223,7 @@
   					else {$_POST['ncomp']=$maximo+1;$bloqtipo=" ";}
  				}
  				else
-  				{	  
+  				{
     				echo "<script>despliegamodalm('visible','2','Para este Tipo de Comprobantes \"$rt[1]\" no se pueden crear manualmente los comprobantes');</script>";
 					$_POST['tipocomprobante']='-1';
 					$_POST['ncomp']="";
@@ -229,7 +231,7 @@
   				}
 			}
 		?>
-		 
+
   		<form name="form2" method="post" action="">
         	<input type="hidden" name="valfocus" id="valfocus" value="1"/>
   			<table class="inicio">
@@ -241,11 +243,11 @@
 		   			<td class="saludo1" style="width:12.5%;">Tipo Comprobante:</td>
           			<td style="width:20%;">
                     	<select name="tipocomprobante" id="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="valtipcom()" style="width:100%;">
-		  					<option value="-1">Seleccion Tipo Comprobante</option>	  
+		  					<option value="-1">Seleccion Tipo Comprobante</option>
 		   					<?php
   		   						$sqlr="Select * from tipo_comprobante  where estado='S' AND fijo='N' order by nombre";
 		 						$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp))
 								{
 									if($row[3]==$_POST['tipocomprobante'])
 			 						{
@@ -253,7 +255,7 @@
 				 						echo "<option value=$row[3] SELECTED>$row[1]</option>";
 				 					}
 									else {echo "<option value=$row[3]>$row[1]</option>";}
-			     				}			
+			     				}
 		  					?>
 		  				</select>
           				<input type="hidden" name="ntipocomp" id="ntipocomp" value="<?php echo $_POST['ntipocomp']?>">
@@ -278,7 +280,7 @@
           			<td><input type="text" name="total"  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['total']; ?>" readonly></td>
         		</tr>
         	</table>
-			<table class="inicio" >		
+			<table class="inicio" >
         		<tr><td class="titulos2" colspan="30">Agregar Detalle</td></tr>
         		<tr>
           			<td class="saludo1" style="width:10%;">Cuenta:</td>
@@ -304,9 +306,9 @@
                     	<input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" >
                         <input type="hidden" value="0" name="agregadet">
 	  					<?php if ($_POST['oculto']==""){echo"<script>document.form2.tipocomprobante.focus();</script>";} ?>
-		  				<input type="hidden" name="oculto" id="oculto" value="0">	 
+		  				<input type="hidden" name="oculto" id="oculto" value="0">
                     </td>
-					<?php 
+					<?php
 						if($_POST['bc']=='1')
 			 			{
 			  				$nresul=busca_cuenta_contable($_POST['cuenta']);
@@ -319,7 +321,7 @@
 			  				$_POST['ncuenta']="";
 			  				echo "<script>document.getElementById('valfocus').value='2';despliegamodalm('visible','2','Cuenta Incorrecta');</script>";
 			  				}
-			 			}			 
+			 			}
 			  			//***** busca tercero
 			 			if($_POST['bt']=='1')
 			 			{
@@ -364,9 +366,9 @@
 					</tr>
                     <input type='hidden' name='elimina' id='elimina'>
                     <input type='hidden' name='elidet' id='elidet' value="0">
-					<?php 
+					<?php
 						if ($_POST['elidet']=='1')
-		 				{ 
+		 				{
 		 					$posi=$_POST['elimina'];
 		  					$cuentacred=0;
 		  					$cuentadeb=0;
@@ -377,16 +379,16 @@
 						   	unset($_POST['dccs'][$posi]);
 						   	unset($_POST['ddetalles'][$posi]);
 						   	unset($_POST['dcheques'][$posi]);
-						   	unset($_POST['dcreditos'][$posi]);		 		 		 		 		 
-						   	unset($_POST['ddebitos'][$posi]);		 
-						   	$_POST['dcuentas']= array_values($_POST['dcuentas']); 
-						   	$_POST['dncuentas']= array_values($_POST['dncuentas']); 
-						   	$_POST['dterceros']= array_values($_POST['dterceros']); 		 		 
-						   	$_POST['dccs']= array_values($_POST['dccs']); 
-						   	$_POST['ddetalles']= array_values($_POST['ddetalles']); 
-						   	$_POST['dcheques']= array_values($_POST['dcheques']); 
-						   	$_POST['dcreditos']= array_values($_POST['dcreditos']); 
-						   	$_POST['ddebitos']= array_values($_POST['ddebitos']); 		 		 		 		 
+						   	unset($_POST['dcreditos'][$posi]);
+						   	unset($_POST['ddebitos'][$posi]);
+						   	$_POST['dcuentas']= array_values($_POST['dcuentas']);
+						   	$_POST['dncuentas']= array_values($_POST['dncuentas']);
+						   	$_POST['dterceros']= array_values($_POST['dterceros']);
+						   	$_POST['dccs']= array_values($_POST['dccs']);
+						   	$_POST['ddetalles']= array_values($_POST['ddetalles']);
+						   	$_POST['dcheques']= array_values($_POST['dcheques']);
+						   	$_POST['dcreditos']= array_values($_POST['dcreditos']);
+						   	$_POST['ddebitos']= array_values($_POST['ddebitos']);
 		 				}
 						if ($_POST['agregadet']=='1')
 		 				{
@@ -396,7 +398,7 @@
 		 					$_POST['dcuentas'][]=$_POST['cuenta'];
 		 					$_POST['dncuentas'][]=$_POST['ncuenta'];
 		 					$_POST['dterceros'][]=$_POST['tercero'];
-		 					$_POST['dccs'][]=$_POST['cc'];		 
+		 					$_POST['dccs'][]=$_POST['cc'];
 		 					$_POST['ddetalles'][]=$_POST['detalle'];
 		 					$_POST['dcheques'][]=$_POST['cheque'];
 		  					$_POST['vlrcre']=str_replace(",",".",$_POST['vlrcre']);
@@ -415,13 +417,13 @@
 									document.form2.detalle.value='';
 									document.form2.vlrcre.value=0;
 									document.form2.vlrdeb.value=0;
-									document.form2.cuenta.focus();	
+									document.form2.cuenta.focus();
 									document.form2.cuenta.select();
 							 	</script>";
 		  				}
 		  				$iter='saludo1a';
 		  				$iter2='saludo2';
-						
+
 		 				for ($x=0;$x< count($_POST['dcuentas']);$x++)
 		 				{
 							echo "
@@ -456,25 +458,25 @@
 							</tr>";
 			 				$cred=$_POST['dcreditos'][$x];
 		 					$deb=$_POST['ddebitos'][$x];
-		 					$cred=$cred;
-		 					$deb=$deb;		 
-		 					$cuentacred=intVal($cuentacred)+intVal($cred);
-		 					$cuentadeb=intVal($cuentadeb)+intVal($deb);		 
-		 					$diferencia=intVal($cuentadeb)-intVal($cuentacred);
-		 					$total=number_format(intVal($total),2,",","");
+		 					/* $cred=$cred;
+		 					$deb=$deb; */
+		 					$cuentacred=floatval($cuentacred)+floatval($cred);
+		 					$cuentadeb=floatval($cuentadeb)+floatval($deb);
+		 					$diferencia=floatval($cuentadeb)-floatval($cuentacred);
+		 					$total=number_format(floatval($total),2,",","");
 		 					$_POST['cuentadeb']=$cuentadeb;
 		 					$_POST['cuentacred']=$cuentacred;
 		 					$_POST['diferencia']=$diferencia;
-		 					$_POST['diferencia2']=number_format(intVal($diferencia),2,".",",");
- 		 					$_POST['cuentadeb2']=number_format(intVal($cuentadeb),2,".",",");
-							$_POST['cuentacred2']=number_format(intVal($cuentacred),2,".",",");	
+		 					$_POST['diferencia2']=number_format(floatval($diferencia),2,".",",");
+ 		 					$_POST['cuentadeb2']=number_format(floatval($cuentadeb),2,".",",");
+							$_POST['cuentacred2']=number_format(floatval($cuentacred),2,".",",");
 		 					$aux=$iter;
 		 					$iter=$iter2;
-		 					$iter2=$aux;	 	 
+		 					$iter2=$aux;
 		 				}
-		 				$resultado = convertir(intVal($_POST['cuentadeb']));
+		 				$resultado = convertir(floatval($_POST['cuentadeb']));
 		 				$_POST['letras']=$resultado." PESOS";
-						
+
 		 				echo "
 						<tr>
 		 					<td colspan='2' style='text-align:right;'>Diferencia:</td>
@@ -492,7 +494,7 @@
 								<input name='cuentadeb' id='cuentadeb' value='$_POST[cuentadeb]' type='hidden'>
 							</td>
 						</tr>";
-						
+
 		 				echo "<tr>
 									<td>Son: </td>
 									<td colspan='7'>
@@ -500,21 +502,21 @@
 									</td>
 								</tr>";
 					?>
-				</table>  
-			</div> 
-			
-	  		<?php 
+				</table>
+			</div>
+
+	  		<?php
 				//********** GUARDAR EL COMPROBANTE ***********
-				if($_POST['oculto']=='2')	
+				if($_POST['oculto']=='2')
 				{
 					//rutina de guardado cabecera
 					$fechaf=$_POST['fecha'];
-					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
+					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);
 					if($bloq>=1)
-					{	
+					{
 						$sqlr="select count(*) from comprobante_cab where tipo_comp=$_POST[tipocomprobante] and numerotipo=$_POST[ncomp]";
 						$res=mysqli_query($linkbd, $sqlr);
-						$nc=mysqli_fetch_row($resp); 
+						$nc=mysqli_fetch_row($resp);
 						if ($nc[0]>0)
 						{
 		 					$sqlr="update comprobante_cab set numerotipo=$_POST[ncomp],tipo_comp=$_POST[tipocomprobante],fecha='$fechaf',concepto='$_POST[concepto]',total=0,total_debito=$_POST[cuentadeb2],total_credito=$_POST[cuentadeb2],diferencia=$_POST[diferencia] where tipo_comp='$_POST[tipocomprobante]' and numerotipo='$_POST[ncomp]'";
@@ -533,7 +535,7 @@
 							mysqli_query($linkbd, $sqlr);
 							echo "<script>despliegamodalm('visible','3','Se ha almacenado el Encabezado del Comprobante con Exito');</script>";
 		  					echo "<script>despliegamodalm('visible','3','Para MODIFICAR el Comprobante Creado Vaya a Buscar Comprobante dando Click en la Lupa de la Barra de Herramientas');</script>";
-		 					$idcomp=mysqli_insert_id($linkbd); 
+		 					$idcomp=mysqli_insert_id($linkbd);
 		 					for ($x=0;$x<count($_POST['dcuentas']);$x++)
 		  					{
 		 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('$_POST[tipocomprobante] $_POST[ncomp]','".$_POST['dcuentas'][$x]."','".$_POST['dterceros'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddetalles'][$x]."','',".$_POST['ddebitos'][$x].",".$_POST['dcreditos'][$x].",'1','".$vigusu."')";
@@ -545,16 +547,16 @@
 								}
   								else{echo "<script>despliegamodalm('visible','1','Se ha almacenado el detalle con Exito ');</script>";}
 		  					}
-						} 
+						}
 					}
    	 				else {echo "<script>despliegamodalm('visible','2','o Tiene los Permisos para Modificar este Documento');</script>";}
 				}
 			?>
-            
+
 		</form>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
-				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
 				</IFRAME>
 			</div>
 		</div>
