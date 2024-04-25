@@ -58,7 +58,7 @@
 				}
 				else
 				{
-					var nomtitul = 'Comprobante descuadrado Diferencia: \"'+ valor+'\"';
+					var nomtitul = 'Comprobante descuadrado Diferencia: \"'+ valor1 +'\"';
 					despliegamodalm('visible','2',nomtitul)
 				}
 			}
