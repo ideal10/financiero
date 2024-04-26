@@ -2,7 +2,7 @@
 
     require_once '../../comun.inc';
     require '../../funciones.inc';
- 
+
     session_start();
 
 	$linkbd = conectar_v7();
@@ -18,8 +18,8 @@
         $action = $_GET['action'];
     }
 
-    
-    
+
+
     if($action == 'show'){
 
         $fuentes = [];
@@ -48,7 +48,7 @@
             array_push($rubrosInv, $rubros);
         }
 
-        $sqlrAdInv = "SELECT programatico, bpim, fuente FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND bpim != '' AND (programatico '19%' OR programatico like '22%')";
+        $sqlrAdInv = "SELECT programatico, bpim, fuente FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND bpim != '' AND (programatico like '19%' OR programatico like '22%')";
         $respAdInv = mysqli_query($linkbd, $sqlrAdInv);
         while($rowAdInv = mysqli_fetch_row($respAdInv)){
             $rubros = [];
@@ -59,7 +59,7 @@
             array_push($rubrosAdInv, $rubros);
         }
 
-        $sqlrTrasladosCredInv = "SELECT programatico, bpim, fuente FROM ccpet_traslados WHERE vigencia = '$vigencia' AND bpim != '' AND tipo = 'C' AND (programatico '19%' OR programatico like '22%')";
+        $sqlrTrasladosCredInv = "SELECT programatico, bpim, fuente FROM ccpet_traslados WHERE vigencia = '$vigencia' AND bpim != '' AND tipo = 'C' AND (programatico like '19%' OR programatico like '22%')";
         $respTrasladosCredInv = mysqli_query($linkbd, $sqlrTrasladosCredInv);
         while($rowTrasladosInv = mysqli_fetch_row($respTrasladosCredInv)){
             $rubros = [];
@@ -132,7 +132,7 @@
         $out['rubrosTrasladosCredInv'] = $rubrosTrasladosCredInv;
         $out['nombreRubrosInv'] = $nombreRubrosInv;
         $out['cuentaSelSGR'] = $cuentaSelSGR;
-        
+
     }
 
     if($action == "buscaRubrosClasificador"){
@@ -142,7 +142,7 @@
             $id_clasificador = $_POST['id_clasificador'];
             $sqlr = "SELECT rubros, nombre, tipo FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
             $res = mysqli_query($linkbd, $sqlr);
-        
+
             while ($row = mysqli_fetch_row($res)) {
                 array_push($clasificadorSelDet, $row);
             }
@@ -179,7 +179,7 @@
         $out['cuentasSGR'] = $cuentasSGR;
     }
 
-    
+
 
     if($action == 'guardarCab'){
 
@@ -188,15 +188,15 @@
 
         date_default_timezone_set('America/Bogota');
         $fecha_creacion = date("Y-m-d");
-        $estado = 1; 
+        $estado = 1;
 
         $sql = "INSERT INTO ccpet_clasificadorgastos_cab(nombre, estado,user, fecha_creacion) VALUES ('$nombre', '$estado', '$user', '$fecha_creacion')";
         $res = mysqli_query($linkbd, $sql);
         $id_cab = mysqli_insert_id($linkbd);
-    
+
         $out['id_cab'] =  $id_cab;
     }
-   
+
     if($action == 'guardarRubroSGR'){
 
         $sqlrVaciar = "TRUNCATE TABLE ccpetdetallesectorial";
@@ -208,7 +208,7 @@
         $tam = count($_POST["cuentasSGR"]);
 
         for($x = 0; $x < $tam; $x++){
-            
+
             $sector = '';
             $fuente = '';
             $programatico = '';
@@ -221,7 +221,7 @@
             $programatico = substr($_POST["rubros"][$x], 0, 7);
             $bpim = $partsRubro[1];
 
-           
+
 
             $sqlrInsert = "INSERT INTO ccpetdetallesectorial(rubro, cuentasgr, sector, fuente, programatico, bpim, user, fecha_mod) VALUES ('".trim($_POST["rubros"][$x])."', '".trim($_POST["cuentasSGR"][$x])."', '".trim($sector)."', '".trim($fuente)."', '".trim($programatico)."', '".trim($bpim)."', '".$user."', '".$fecha_mod."')";
             mysqli_query($linkbd, $sqlrInsert);
@@ -233,10 +233,10 @@
     if($action == 'editarDet'){
 
         $id_clasificador = $_POST['id_clasificador'];
-    
+
         $sqlrD = "DELETE FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador";
         mysqli_query($linkbd, $sqlrD);
-        
+
         for($x = 0; $x < count($_POST["detallesAd"]); $x++){
             $rubro = '';
             $nombre = '';
