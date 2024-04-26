@@ -73,17 +73,6 @@
 	class MYPDF extends TCPDF{
 
 		public function Header(){
-			$linkbd = conectar_v7();
-			$linkbd -> set_charset("utf8");
-			$sqlr="select *from configbasica where estado='S' ";
-			//echo $sqlr;
-			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
-			{
-				$nit=$row[0];
-				$rs=$row[1];
-
-			}
 			//Parte Izquierda
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -94,11 +83,11 @@
 			$this->SetY(8);
 			$this->SetX(80);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(50,15,strtoupper("$rs"),0,0,'C');
+			$this->Cell(50,15,strtoupper(MUNICIPIO['razonsocial']),0,0,'C');
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(12);
 			$this->SetX(80);
-			$this->Cell(50,15,'NIT: '.$nit,0,0,'C');
+			$this->Cell(50,15,'NIT: '.MUNICIPIO['nit'],0,0,'C');
 			//*****************************************************************************************************************************
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
@@ -168,6 +157,12 @@
 	}
 
 	if($_GET['codigo']){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $sqlr="select *from configbasica where estado='S' ";
+        //echo $sqlr;
+        $res=mysqli_query($linkbd, $sqlr)->fetch_assoc();
+        define("MUNICIPIO",$res);
         $obj = new Plantilla();
         $request = $obj->selectData($_GET['codigo']);
         define("CABECERA",array(
@@ -175,7 +170,26 @@
             "fecha"=>$request['fecha']
         ));
         define("USUARIO",array("cedula"=>$request['usuario'],"ip"=>$request['ip']));
-        //dep($request);exit;
+
+        $tipo_predio = $request['tipopredio'] == "urbano" ? "urbana" : "rural";
+        $descripcion = 'Que en el '.strtoupper(MUNICIPIO['razonsocial']).' no se han realizado obras sujetas al pago del IMPUESTO DE VALORIZACIÓN MUNICIPAL.';
+        $descripcion.= " En consecuencia, el predio ubicado en la zona ".$tipo_predio." denominado ".$request['direccion'].";";
+        $descripcion.=" código catastral ".$request['cedulacatastral']."; nombre de propietario ".$request['nombrepropietario'];
+        $descripcion.=" con número de documento ".$request['documento']."; extensión de ".$request['ha']."ha, ".$request['met2']."m² y";
+        $descripcion.=" ".$request['areacon']."m²; avalúo catastrál de $".number_format($request['avaluo'],0,",",".").",";
+        $descripcion.= " no ha sido sujeto a pago de IMPUESTO DE VALORIZACIÓN en razón a que dicho impuesto no aplica en el municipio.";
+
+        $arrMeses = array(
+            "01"=>"Enero","02"=> "Febrero","03"=> "Marzo", "04"=>"Abril", "05"=>"Mayo","06"=> "Junio",
+            "07"=> "Julio", "08"=>"Agosto", "09"=>"Septiembre", "10"=>"Octubre", "11"=>"Noviembre", "12"=>"Diciembre"
+        );
+
+        $arrFechaExp = explode("/",$request['fecha']);
+        $expide ="Se expide, el día ".$arrFechaExp[0]." del mes de ".$arrMeses[$arrFechaExp[1]]." del año ".$arrFechaExp[2].",";
+
+        $sql="SELECT funcionario, nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='8' AND estado ='S' AND fecha < '".date("Y-m-d")."'";
+        $arrFuncionario = mysqli_query($linkbd,$sql)->fetch_assoc();
+
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);
         // set document information
@@ -197,19 +211,36 @@
         }
         $pdf->AddPage();
 
-        $pdf->ln(2);
-        $pdf->SetFillColor(153,221,255);
-        $pdf->SetFont('helvetica','B',9);
-        //Información general
-        $pdf->cell(190,4,'Información general','LRTB',0,'L',1);
-        $pdf->ln(4);
-        $pdf->SetFillColor(255,255,255);
-        $pdf->SetFont('helvetica','B',7);
-        $pdf->cell(60,4,'Fecha de novedad:','LRT',0,'L',1);
-        $pdf->cell(60,4,'Tipo de novedad:','LRT',0,'L',1);
-        $pdf->cell(70,4,'Fecha inicio de actividades en municipio:','LRT',0,'L',1);
-        $pdf->ln(4);
-
+        $pdf->ln(10);
+        $pdf->SetFont('helvetica','B',12);
+        $pdf->cell(190,4,'EL '.strtoupper($arrFuncionario['cargo']).' DEL '.strtoupper(MUNICIPIO['razonsocial']),'',0,'C',0);
+        $pdf->ln(20);
+        $pdf->cell(190,4,'CERTIFICA','',0,'C',0);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','',12);
+        $pdf->ln();
+        $pdf->MultiCell(190,30,$descripcion,"",'L',false,0,'','',true,0,false,true,0,'T',true);
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->cell(95,4,$expide,'',0,'L',0);
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->setX(55);
+        $pdf->cell(100,4,"",'B',0,'C',0);
+        $pdf->ln();
+        $pdf->setX(55);
+        $pdf->cell(100,4,$arrFuncionario['funcionario'],'',0,'C',0);
+        $pdf->ln();
+        $pdf->setX(55);
+        $pdf->cell(100,4,$arrFuncionario['cargo'],'',0,'C',0);
+        $pdf->ln();
         $pdf->Output('certificado_predial_'.CABECERA['consecutivo'].'.pdf', 'I');
     }
 ?>

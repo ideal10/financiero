@@ -42,7 +42,6 @@ var app = new Vue({
 
 			const response = await fetch(URL,{method:"POST", body:formData});
 			const objData = await response.json();
-			console.log(objData);
 			this.arrData = objData.data;
 			this.txtResults = objData.total;
 			this.intTotalPages = objData.total_pages;
