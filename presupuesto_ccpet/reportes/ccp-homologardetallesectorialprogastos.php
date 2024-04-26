@@ -48,7 +48,7 @@
             array_push($rubrosInv, $rubros);
         }
 
-        $sqlrAdInv = "SELECT programatico, bpim, fuente FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND bpim != '' AND (programatico '19%' OR programatico like '22%')";
+        $sqlrAdInv = "SELECT programatico, bpim, fuente FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND bpim != '' AND (programatico like '19%' OR programatico like '22%')";
         $respAdInv = mysqli_query($linkbd, $sqlrAdInv);
         while($rowAdInv = mysqli_fetch_row($respAdInv)){
             $rubros = [];
@@ -59,7 +59,7 @@
             array_push($rubrosAdInv, $rubros);
         }
 
-        $sqlrTrasladosCredInv = "SELECT programatico, bpim, fuente FROM ccpet_traslados WHERE vigencia = '$vigencia' AND bpim != '' AND tipo = 'C' AND (programatico '19%' OR programatico like '22%')";
+        $sqlrTrasladosCredInv = "SELECT programatico, bpim, fuente FROM ccpet_traslados WHERE vigencia = '$vigencia' AND bpim != '' AND tipo = 'C' AND (programatico LIKE '19%' OR programatico like '22%')";
         $respTrasladosCredInv = mysqli_query($linkbd, $sqlrTrasladosCredInv);
         while($rowTrasladosInv = mysqli_fetch_row($respTrasladosCredInv)){
             $rubros = [];
