@@ -78,8 +78,8 @@
             FROM predios p
             INNER JOIN tesopredios tp
             ON p.codigo_catastro = tp.cedulacatastral
-            WHERE p.codigo_catastro like '$search%' OR tp.documento like '$search%'
-            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%'
+            WHERE tp.ord ='001' AND (p.codigo_catastro like '$search%' OR tp.documento like '$search%'
+            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%')
             ORDER BY p.id DESC LIMIT $startRows, $perPage";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(!empty($arrData)){
@@ -92,12 +92,11 @@
                     $arrData[$i]['certificado'] = $certificado;
                 }
             }
-
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM predios p
             INNER JOIN tesopredios tp
             ON p.codigo_catastro = tp.cedulacatastral
-            WHERE p.codigo_catastro like '$search%' OR tp.documento like '$search%'
-            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%'")->fetch_assoc()['total'];
+            WHERE tp.ord ='001' AND (p.codigo_catastro like '$search%' OR tp.documento like '$search%'
+            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%')")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
             return $arrResponse;
