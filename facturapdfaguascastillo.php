@@ -123,7 +123,7 @@
 			$valor_ap = 0;
 			$saldo_ap = 0;
 
-			$sqlAcuerdoPago = "SELECT  FROM srvfacturas WHERE num_factura = '$numfac'";
+			$sqlAcuerdoPago = "SELECT SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac'";
 			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
 			
 			$valor_ap = $rowAcuerdoPago[0];
