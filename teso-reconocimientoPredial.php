@@ -89,13 +89,6 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table v-show="arrData.length == 0"class="table fw-normal">
-                                <tbody>
-                                    <tr>
-                                        <td class="fw-bolder text-center">Reconocimiento predial al día (= </td>
-                                    </tr>
-                                </tbody>
-                            </table>
                             </div>
                         </div>
                     </div>

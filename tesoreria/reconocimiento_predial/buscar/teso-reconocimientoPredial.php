@@ -97,7 +97,7 @@
             FROM tesopredios t
             INNER JOIN tesoprediosavaluos a
             WHERE t.estado = 'S' AND t.vigencia = '$this->strVigencia' AND a.vigencia = '$this->strVigencia'
-            AND a.codigocatastral = t.cedulacatastral
+            AND a.codigocatastral = t.cedulacatastral AND t.ord = '001' AND a.ord = '001'
             ORDER BY t.cedulacatastral";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 
@@ -110,7 +110,6 @@
                     $codigo = $request[$i]['cedulacatastral'];
                     $sqlComp = "SELECT cedula_catastral FROM comprobante_det WHERE cedula_catastral = '$codigo'";
                     $request_comp = mysqli_query($this->linkbd,$sqlComp)->fetch_assoc();
-                    dep($request_comp);
                     if(empty($request_comp)){
                         $avaluo = $request[$i]['avaluo'];
                         $tasa = $request[$i]['tasa'];

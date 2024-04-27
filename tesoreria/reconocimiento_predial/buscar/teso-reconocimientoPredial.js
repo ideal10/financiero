@@ -17,9 +17,11 @@ var app = new Vue({
 		getData: async function(){
 			const formData = new FormData();
 			formData.append("action","get");
+            this.isLoading = true;
 			const response = await fetch(URL,{method:"POST", body:formData});
 			const objData = await response.json();
 			this.arrData = objData;
+            this.isLoading = false;
 		},
         save: async function(){
             Swal.fire({
