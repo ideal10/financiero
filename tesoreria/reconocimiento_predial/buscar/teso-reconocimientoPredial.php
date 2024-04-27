@@ -97,12 +97,14 @@
             die();
         }
         public function selectData($limite){
-            $sql="SELECT t.direccion, t.documento, t.cedulacatastral,a.tasa, a.avaluo,t.nombrepropietario,t.tipopredio
+            /* $sql="SELECT t.direccion, t.documento, t.cedulacatastral,a.tasa, a.avaluo,t.nombrepropietario,t.tipopredio
             FROM tesopredios t
             INNER JOIN tesoprediosavaluos a
             WHERE t.estado = 'S' AND t.vigencia = '$this->strVigencia' AND a.vigencia = '$this->strVigencia'
             AND a.codigocatastral = t.cedulacatastral AND t.ord = '001' AND a.ord = '001'
-            ORDER BY t.cedulacatastral LIMIT $limite, $this->incremento";
+            ORDER BY t.cedulacatastral LIMIT $limite, $this->incremento"; */
+
+            $sql="SELECT inf.direccion, pro.documento, p.codigo_catastro, ava.tasa_por_mil, ava.valor_avaluo, pro.nombre_propietario FROM predio_informacions AS inf, predio_propietarios AS pro, predios AS p, predio_avaluos AS ava WHERE ava.vigencia = '$this->strVigencia' AND p.id = ava.predio_id AND inf.predio_id = p.id AND pro.predio_id = p.id AND YEAR(inf.created_at) = '$this->strVigencia' GROUP BY p.id ORDER BY p.id LIMIT $limite, $this->incremento";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $sql = "SELECT ambiental_predial,ambiental_tarifa,ambiental_tasa FROM estatutos WHERE vigencia_hasta = '$this->strVigencia'";
@@ -111,12 +113,12 @@
             $arrPredios = array();
             if($total > 0){
                 for ($i=0; $i < $total; $i++) {
-                    $codigo = $request[$i]['cedulacatastral'];
+                    $codigo = $request[$i]['codigo_catastro'];
                     $sqlComp = "SELECT cedula_catastral FROM comprobante_det WHERE cedula_catastral = '$codigo'";
                     $request_comp = mysqli_query($this->linkbd,$sqlComp)->fetch_assoc();
                     if(empty($request_comp)){
-                        $avaluo = $request[$i]['avaluo'];
-                        $tasa = abs($request[$i]['tasa']);
+                        $avaluo = $request[$i]['valor_avaluo'];
+                        $tasa = abs($request[$i]['tasa_por_mil']);
                         $predial = ($avaluo *$tasa)/1000;
                         $ambiental = 0;
                         $tasa_ambiental = $estatuto['ambiental_tasa'];
@@ -125,12 +127,15 @@
                         }else{
                             $ambiental = ceil(($predial*$tasa_ambiental)/1000);
                         }
+
+                        $tipoPredio = substr($request[$i]['codigo_catastro'],0,2) == "00" ? 20 : 21;
+
                         $request[$i]['formato_avaluo'] = number_format($avaluo,0,",",".");
                         $request[$i]['formato_predial'] = number_format($predial,0,",",".");
                         $request[$i]['formato_ambiental'] = number_format($ambiental,0,",",".");
                         $request[$i]['predial'] = $predial;
                         $request[$i]['ambiental'] = $ambiental;
-                        $request[$i]['concepto_predio'] = $request[$i]['tipopredio'] == "urbano" ? 20 : 21;
+                        $request[$i]['concepto_predio'] = $tipoPredio;
                         $request[$i]['concepto_ambiental'] = 33;
                         $request[$i]['tasa'] = $tasa;
                         array_push($arrPredios,$request[$i]);
