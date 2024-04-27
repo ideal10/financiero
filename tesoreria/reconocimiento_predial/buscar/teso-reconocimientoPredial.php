@@ -28,7 +28,7 @@
             $this->strVigencia = date("Y");
             $this->intComp = 1;
             $this->strTercero = mysqli_query($this->linkbd, "SELECT nit FROM configbasica WHERE estado='S'")->fetch_assoc()['nit'];
-            $this->incremento = 500;
+            $this->incremento = 400;
         }
         public function getData($limite){
             if(!empty($_SESSION)){
@@ -154,9 +154,9 @@
         public function insertComprobante(){
             $this->intConsecutivo = $this->selectConsecutivoComp();
             $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
-            $fechaCab = $this->strVigencia."-01-15";
+            //$fechaCab = $this->strVigencia."-01-15";
             $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
-            VALUES($this->intConsecutivo,1, $fechaCab,'$strDescripcion',0,0,0,1)";
+            VALUES($this->intConsecutivo,1,NOW(),'$strDescripcion',0,0,0,1)";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }
