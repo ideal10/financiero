@@ -116,7 +116,7 @@
                     $request_comp = mysqli_query($this->linkbd,$sqlComp)->fetch_assoc();
                     if(empty($request_comp)){
                         $avaluo = $request[$i]['avaluo'];
-                        $tasa = $request[$i]['tasa'];
+                        $tasa = abs($request[$i]['tasa']);
                         $predial = ($avaluo *$tasa)/1000;
                         $ambiental = 0;
                         $tasa_ambiental = $estatuto['ambiental_tasa'];
