@@ -40,6 +40,9 @@ var app = new Vue({
                 await this.getData();
                 this.isLoading = false;
                 Swal.fire("Guardado",objData.msg,"success");
+                setTimeout(function(){
+                    window.location.reload();
+                },1500);
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
