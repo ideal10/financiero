@@ -28,7 +28,7 @@
             $this->strVigencia = date("Y");
             $this->intComp = 1;
             $this->strTercero = mysqli_query($this->linkbd, "SELECT nit FROM configbasica WHERE estado='S'")->fetch_assoc()['nit'];
-            $this->incremento = 200;
+            $this->incremento = 500;
         }
         public function getData($limite){
             if(!empty($_SESSION)){
