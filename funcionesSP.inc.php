@@ -838,4 +838,16 @@
             return $_SERVER["REMOTE_ADDR"];
         }
     }
+    function getCuentaConcepto($tipo_concepto,$concepto,$tipo_cuenta,$modulo){
+        $linkbd = conectar_v7();
+        $cuenta = " debito = 'S' ";
+        if($tipo_cuenta=="debito"){
+            $cuenta = " credito = 'S' ";
+        }
+        $sql = "SELECT cuenta
+                FROM conceptoscontables_det
+                WHERE tipo = '$tipo_concepto' AND codigo = '$concepto' AND $cuenta AND estado = 'S' AND modulo='$modulo'";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['cuenta'];
+        return $request;
+    }
 ?>

@@ -51,7 +51,7 @@
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png"   @click="save" title="Guardar"  class="mgbt">
+								<img src="imagenes/guarda.png"   @click="save()" title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png" @click="window.location.reload()"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
@@ -83,12 +83,19 @@
                                             <td>{{data.documento}}</td>
                                             <td>{{data.nombrepropietario}}</td>
                                             <td>{{data.tasa}}</td>
-                                            <td class="text-right">${{data.avaluo}}</td>
-                                            <td class="text-right">${{data.predial}}</td>
-                                            <td class="text-right">${{data.ambiental}}</td>
+                                            <td class="text-right">${{data.formato_avaluo}}</td>
+                                            <td class="text-right">${{data.formato_predial}}</td>
+                                            <td class="text-right">${{data.formato_ambiental}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
+                                <table v-show="arrData.length == 0"class="table fw-normal">
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bolder text-center">Reconocimiento predial al día (= </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                             </div>
                         </div>
                     </div>
