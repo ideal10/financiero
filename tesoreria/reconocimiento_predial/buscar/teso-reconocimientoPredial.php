@@ -11,7 +11,7 @@
         if($_POST['action']=="get"){
             $obj->getData($_POST['limit']);
         }else if($_POST['action'] == "save"){
-            $obj->save();
+            $obj->save($_POST['limit']);
         }
     }
 
@@ -21,12 +21,14 @@
         private $intConsecutivo;
         private $intComp;
         private $strTercero;
+        private $incremento;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
             $this->strVigencia = date("Y");
             $this->intComp = 1;
             $this->strTercero = mysqli_query($this->linkbd, "SELECT nit FROM configbasica WHERE estado='S'")->fetch_assoc()['nit'];
+            $this->incremento = 200;
         }
         public function getData($limite){
             if(!empty($_SESSION)){
@@ -35,16 +37,18 @@
             }
             die();
         }
-        public function save(){
+        public function save($limite){
             if(!empty($_SESSION)){
-                $request = $this->selectData();
+                $request = $this->selectData($limite)['predios'];
                 if(!empty($request)){
                     $grupos_det = 40;
                     $total = count($request);
                     $total_comp = ceil($total/$grupos_det);
                     $index = 0;
                     for ($i=0; $i < $total_comp ; $i++) {
+                        //Inserto comprobante
                         $this->insertComprobante();
+                        //Guardo detalle de comprobante por grupos
                         for ($j=0; $j < $grupos_det ; $j++) {
                             $concepto_predio = $request[$index]['concepto_predio'];
                             $concepto_ambiental = $request[$index]['concepto_ambiental'];
@@ -84,7 +88,7 @@
                             $index++;
                         }
                     }
-                    $arrResponse = array("status"=>true,"msg"=>"Reconocimiento predial guardado");
+                    $arrResponse = array("status"=>true,"msg"=>"Reconocimiento predial guardado","incremento"=>$this->incremento);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"No hay predios para reconocer");
                 }
@@ -98,9 +102,9 @@
             INNER JOIN tesoprediosavaluos a
             WHERE t.estado = 'S' AND t.vigencia = '$this->strVigencia' AND a.vigencia = '$this->strVigencia'
             AND a.codigocatastral = t.cedulacatastral AND t.ord = '001' AND a.ord = '001'
-            ORDER BY t.cedulacatastral LIMIT $limite, 1000";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            ORDER BY t.cedulacatastral LIMIT $limite, $this->incremento";
 
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $sql = "SELECT ambiental_predial,ambiental_tarifa,ambiental_tasa FROM estatutos WHERE vigencia_hasta = '$this->strVigencia'";
             $estatuto = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $total = count($request);
