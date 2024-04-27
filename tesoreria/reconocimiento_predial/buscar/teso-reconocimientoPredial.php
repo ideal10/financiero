@@ -61,26 +61,26 @@
 
                             //Predial
                             $this->insertCompDetalleDeb(
-                                $request[$index]['cedulacatastral'],
+                                $request[$index]['codigo_catastro'],
                                 $request[$index]['debito_predio'],
                                 $request[$index]['predial'],
                                 $detalle_predio
                             );
                             $this->insertCompDetalleCred(
-                                $request[$index]['cedulacatastral'],
+                                $request[$index]['codigo_catastro'],
                                 $request[$index]['credito_predio'],
                                 $request[$index]['predial'],
                                 $detalle_predio
                             );
                             //Ambiental
                             $this->insertCompDetalleDeb(
-                                $request[$index]['cedulacatastral'],
+                                $request[$index]['codigo_catastro'],
                                 $request[$index]['debito_ambiental'],
                                 $request[$index]['ambiental'],
                                 $detalle_ambiental
                             );
                             $this->insertCompDetalleCred(
-                                $request[$index]['cedulacatastral'],
+                                $request[$index]['codigo_catastro'],
                                 $request[$index]['credito_ambiental'],
                                 $request[$index]['ambiental'],
                                 $detalle_ambiental

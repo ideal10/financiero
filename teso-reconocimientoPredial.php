@@ -79,11 +79,11 @@
                                     </thead>
                                     <tbody>
                                         <tr v-for="(data,index) in arrData" :key="index">
-                                            <td>{{data.cedulacatastral}}</td>
+                                            <td>{{data.codigo_catastro}}</td>
                                             <td>{{data.direccion}}</td>
                                             <td>{{data.documento}}</td>
-                                            <td>{{data.nombrepropietario}}</td>
-                                            <td>{{data.tasa}}</td>
+                                            <td>{{data.nombre_propietario}}</td>
+                                            <td>{{data.tasa_por_mil}}</td>
                                             <td class="text-right">${{data.formato_avaluo}}</td>
                                             <td class="text-right">${{data.formato_predial}}</td>
                                             <td class="text-right">${{data.formato_ambiental}}</td>
