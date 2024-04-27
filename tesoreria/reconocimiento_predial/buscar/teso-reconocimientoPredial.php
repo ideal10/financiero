@@ -132,6 +132,7 @@
                         $request[$i]['ambiental'] = $ambiental;
                         $request[$i]['concepto_predio'] = $request[$i]['tipopredio'] == "urbano" ? 20 : 21;
                         $request[$i]['concepto_ambiental'] = 33;
+                        $request[$i]['tasa'] = $tasa;
                         array_push($arrPredios,$request[$i]);
                     }
                 }
