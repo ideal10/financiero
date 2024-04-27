@@ -45,14 +45,15 @@
                     $total = count($request);
                     $total_comp = ceil($total/$grupos_det);
                     $index = 0;
-                    for ($i=0; $i < $total_comp ; $i++) {
+                    for ($index=0; $index < $total_comp ; $index++) {
                         //Inserto comprobante
                         $this->insertComprobante();
                         //Guardo detalle de comprobante por grupos
                         for ($j=0; $j < $grupos_det ; $j++) {
                             $concepto_predio = $request[$index]['concepto_predio'];
                             $concepto_ambiental = $request[$index]['concepto_ambiental'];
-                            $detalle_predio = $request[$index]['tipopredio'] == "urbano" ? "URBANO" : "RURAL";
+                            //$detalle_predio = $request[$index]['tipopredio'] == "urbano" ? "URBANO" : "RURAL";
+                            $detalle_predio = substr($request[$index]['codigo_catastro'],0,2) == "00" ? 20 : 21;
                             $detalle_ambiental = "AMBIENTAL";
                             $request[$index]['debito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"debito","4");
                             $request[$index]['credito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"credito","4");
@@ -62,13 +63,13 @@
                             //Predial
                             $this->insertCompDetalleDeb(
                                 $request[$index]['codigo_catastro'],
-                                $request[$index]['debito_predio'],
+                                $request[$index]['credito_predio'],
                                 $request[$index]['predial'],
                                 $detalle_predio
                             );
                             $this->insertCompDetalleCred(
                                 $request[$index]['codigo_catastro'],
-                                $request[$index]['credito_predio'],
+                                $request[$index]['debito_predio'],
                                 $request[$index]['predial'],
                                 $detalle_predio
                             );
@@ -153,8 +154,9 @@
         public function insertComprobante(){
             $this->intConsecutivo = $this->selectConsecutivoComp();
             $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
+            $fechaCab = $this->strVigencia."-01-15";
             $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
-            VALUES($this->intConsecutivo,1,NOW(),'$strDescripcion',0,0,0,1)";
+            VALUES($this->intConsecutivo,1, $fechaCab,'$strDescripcion',0,0,0,1)";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }
