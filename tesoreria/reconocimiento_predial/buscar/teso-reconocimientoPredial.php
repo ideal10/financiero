@@ -100,6 +100,7 @@
             AND a.codigocatastral = t.cedulacatastral
             ORDER BY t.cedulacatastral";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+
             $sql = "SELECT ambiental_predial,ambiental_tarifa,ambiental_tasa FROM estatutos WHERE vigencia_hasta = '$this->strVigencia'";
             $estatuto = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $total = count($request);
@@ -108,7 +109,9 @@
                 for ($i=0; $i < $total; $i++) {
                     $codigo = $request[$i]['cedulacatastral'];
                     $sqlComp = "SELECT cedula_catastral FROM comprobante_det WHERE cedula_catastral = '$codigo'";
-                    if(empty(mysqli_query($this->linkbd,$sqlComp)->fetch_assoc())){
+                    $request_comp = mysqli_query($this->linkbd,$sqlComp)->fetch_assoc();
+                    dep($request_comp);
+                    if(empty($request_comp)){
                         $avaluo = $request[$i]['avaluo'];
                         $tasa = $request[$i]['tasa'];
                         $predial = ($avaluo *$tasa)/1000;
