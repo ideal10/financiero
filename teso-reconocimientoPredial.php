@@ -62,6 +62,7 @@
                     <div class="inicio">
                         <div>
                             <h2 class="titulos m-0">.: Reconocimiento predial - {{txtVigencia}}</h2>
+                            <h3 class="titulos">.: Predios por reconocer: {{txtResultados}}</h3>
                             <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
                                 <table v-show="arrData.length > 0" class="table fw-normal">
                                     <thead>

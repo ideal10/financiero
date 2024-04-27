@@ -6,11 +6,10 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     session_start();
-
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
-            $obj->getData();
+            $obj->getData($_POST['limit']);
         }else if($_POST['action'] == "save"){
             $obj->save();
         }
@@ -26,13 +25,12 @@
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
             $this->strVigencia = date("Y");
-            $this->intConsecutivo = $this->selectConsecutivoComp();
             $this->intComp = 1;
             $this->strTercero = mysqli_query($this->linkbd, "SELECT nit FROM configbasica WHERE estado='S'")->fetch_assoc()['nit'];
         }
-        public function getData(){
+        public function getData($limite){
             if(!empty($_SESSION)){
-                $request = $this->selectData();
+                $request = $this->selectData($limite);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -41,50 +39,52 @@
             if(!empty($_SESSION)){
                 $request = $this->selectData();
                 if(!empty($request)){
+                    $grupos_det = 40;
                     $total = count($request);
-                    $request_cab = $this->insertComprobante();
-                    if(is_numeric($request_cab) && $request_cab > 0){
-                        for ($i=0; $i < $total ; $i++) {
-                            $concepto_predio = $request[$i]['concepto_predio'];
-                            $concepto_ambiental = $request[$i]['concepto_ambiental'];
-                            $detalle_predio = $request[$i]['tipopredio'] == "urbano" ? "URBANO" : "RURAL";
+                    $total_comp = ceil($total/$grupos_det);
+                    $index = 0;
+                    for ($i=0; $i < $total_comp ; $i++) {
+                        $this->insertComprobante();
+                        for ($j=0; $j < $grupos_det ; $j++) {
+                            $concepto_predio = $request[$index]['concepto_predio'];
+                            $concepto_ambiental = $request[$index]['concepto_ambiental'];
+                            $detalle_predio = $request[$index]['tipopredio'] == "urbano" ? "URBANO" : "RURAL";
                             $detalle_ambiental = "AMBIENTAL";
-                            $request[$i]['debito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"debito","4");
-                            $request[$i]['credito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"credito","4");
-                            $request[$i]['debito_predio'] = getCuentaConcepto("PR",$concepto_predio,"debito","4");
-                            $request[$i]['credito_predio'] = getCuentaConcepto("PR",$concepto_predio,"credito","4");
+                            $request[$index]['debito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"debito","4");
+                            $request[$index]['credito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"credito","4");
+                            $request[$index]['debito_predio'] = getCuentaConcepto("PR",$concepto_predio,"debito","4");
+                            $request[$index]['credito_predio'] = getCuentaConcepto("PR",$concepto_predio,"credito","4");
 
                             //Predial
                             $this->insertCompDetalleDeb(
-                                $request[$i]['cedulacatastral'],
-                                $request[$i]['debito_predio'],
-                                $request[$i]['predial'],
+                                $request[$index]['cedulacatastral'],
+                                $request[$index]['debito_predio'],
+                                $request[$index]['predial'],
                                 $detalle_predio
                             );
                             $this->insertCompDetalleCred(
-                                $request[$i]['cedulacatastral'],
-                                $request[$i]['credito_predio'],
-                                $request[$i]['predial'],
+                                $request[$index]['cedulacatastral'],
+                                $request[$index]['credito_predio'],
+                                $request[$index]['predial'],
                                 $detalle_predio
                             );
                             //Ambiental
                             $this->insertCompDetalleDeb(
-                                $request[$i]['cedulacatastral'],
-                                $request[$i]['debito_ambiental'],
-                                $request[$i]['ambiental'],
+                                $request[$index]['cedulacatastral'],
+                                $request[$index]['debito_ambiental'],
+                                $request[$index]['ambiental'],
                                 $detalle_ambiental
                             );
                             $this->insertCompDetalleCred(
-                                $request[$i]['cedulacatastral'],
-                                $request[$i]['credito_ambiental'],
-                                $request[$i]['ambiental'],
+                                $request[$index]['cedulacatastral'],
+                                $request[$index]['credito_ambiental'],
+                                $request[$index]['ambiental'],
                                 $detalle_ambiental
                             );
+                            $index++;
                         }
-                        $arrResponse = array("status"=>true,"msg"=>"Reconocimiento predial guardado");
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Hubo un error en la cabecera");
                     }
+                    $arrResponse = array("status"=>true,"msg"=>"Reconocimiento predial guardado");
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"No hay predios para reconocer");
                 }
@@ -92,13 +92,13 @@
             }
             die();
         }
-        public function selectData(){
+        public function selectData($limite){
             $sql="SELECT t.direccion, t.documento, t.cedulacatastral,a.tasa, a.avaluo,t.nombrepropietario,t.tipopredio
             FROM tesopredios t
             INNER JOIN tesoprediosavaluos a
             WHERE t.estado = 'S' AND t.vigencia = '$this->strVigencia' AND a.vigencia = '$this->strVigencia'
             AND a.codigocatastral = t.cedulacatastral AND t.ord = '001' AND a.ord = '001'
-            ORDER BY t.cedulacatastral";
+            ORDER BY t.cedulacatastral LIMIT $limite, 1000";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 
             $sql = "SELECT ambiental_predial,ambiental_tarifa,ambiental_tasa FROM estatutos WHERE vigencia_hasta = '$this->strVigencia'";
@@ -132,7 +132,8 @@
                     }
                 }
             }
-            return $arrPredios;
+
+            return array("predios"=>$arrPredios,"resultados"=>count($arrPredios));
         }
         public function selectConsecutivoComp(){
             $sql = "SELECT MAX(numerotipo) as consecutivo FROM comprobante_cab WHERE tipo_comp = 1";
@@ -140,6 +141,7 @@
             return $request;
         }
         public function insertComprobante(){
+            $this->intConsecutivo = $this->selectConsecutivoComp();
             $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
             $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
             VALUES($this->intConsecutivo,1,NOW(),'$strDescripcion',0,0,0,1)";
