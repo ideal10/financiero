@@ -106,13 +106,20 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='cont-liquidarnomina-reflejarccpet.php'" class='mgbt' title="Nuevo"><img src="imagenes/guardad.png" class='mgbt1'><img src="imagenes/buscad.png" class='mgbt1'><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class='mgbt'><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" onClick="guardar()" class='mgbt'><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-reflejardocsccpet.php'" class='mgbt'></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" onClick="location.href='cont-liquidarnomina-reflejarccpet.php'" class='mgbt' title="Nuevo">
+					<img src="imagenes/guardad.png" class='mgbt1'><img src="imagenes/buscad.png" class='mgbt1'>
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class='mgbt'>
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
+					<img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" onClick="guardar()" class='mgbt'><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'>
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-reflejardocsccpet.php'" class='mgbt'>
+				</td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="">
 			<?php
-				$pf[]=array();
-				$pfcp=array();
+				$pf[] = array();
+				$pfcp = array();
 			?>
 			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<table  class="inicio ancho">
@@ -160,21 +167,21 @@
 						</select>
 					</td>
 					<td class="tamano01">Fecha</td>
-					<td><input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" style="width: 100%;" readonly/></td>
+					<td><input type="text" name="fecha" id="fecha" value="<?php echo  $_POST['fecha']?>" style="width: 100%;" readonly/></td>
 					<td class="tamano01" >CDP:</td>
-					<td><input type="text" id="cdp" name="cdp" value="<?php echo @ $_POST['cdp']?>" style="width: 100%;" readonly></td>
+					<td><input type="text" id="cdp" name="cdp" value="<?php echo  $_POST['cdp']?>" style="width: 100%;" readonly></td>
 					<td class="tamano01">RP</td> 
-					<td><input type="text" name="rp" id="rp" value="<?php echo @ $_POST['rp']?>" style="width: 100%;" readonly/></td>
+					<td><input type="text" name="rp" id="rp" value="<?php echo  $_POST['rp']?>" style="width: 100%;" readonly/></td>
 					<td class="tamano01">Valor RP:</td>
-					<td><input type="text" name="valorp" id="valorp" value="<?php echo @ number_format($_POST['valorp'],2)?>" style="width: 100%;" readonly/></td>
-					<input type="hidden" name="hvalorp" id="hvalorp" value="<?php echo @ $_POST['hvalorp']?>"/>
+					<td><input type="text" name="valorp" id="valorp" value="<?php echo  number_format($_POST['valorp'],2)?>" style="width: 100%;" readonly/></td>
+					<input type="hidden" name="hvalorp" id="hvalorp" value="<?php echo  $_POST['hvalorp']?>"/>
 				</tr>
 				<tr>
 					<td class="tamano01">Detalle RP:</td>
-					<td colspan="3"><input type="text" name="detallecdp" id="detallecdp"  value="<?php echo @ $_POST['detallecdp']?>" style="width: 100%;" readonly/></td>
+					<td colspan="3"><input type="text" name="detallecdp" id="detallecdp"  value="<?php echo  $_POST['detallecdp']?>" style="width: 100%;" readonly/></td>
 					<td class="tamano01">Tercero:</td>
-					<td ><input type="text" name="tercero" id="tercero" value="<?php echo @ $_POST['tercero']?>" style="width: 100%;" readonly/>
-					<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo @ $_POST['ntercero']?>" style="width: 100%;" readonly/></td>
+					<td ><input type="text" name="tercero" id="tercero" value="<?php echo  $_POST['tercero']?>" style="width: 100%;" readonly/>
+					<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo  $_POST['ntercero']?>" style="width: 100%;" readonly/></td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm">Causacion Contable:</td>
@@ -225,34 +232,34 @@
 							$_POST['tprimanav'] = $row[13];
 						}
 					?>
-					<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo @ $_POST['cajacomp']?>"/>
-					<input type="hidden" id="icbf" name="icbf" value="<?php echo @ $_POST['icbf']?>"/>
-					<input type="hidden" id="sena" name="sena" value="<?php echo @ $_POST['sena']?>"/>
-					<input type="hidden" id="esap" name="esap" value="<?php echo @ $_POST['esap']?>"/>
-					<input type="hidden" id="iti" name="iti" value="<?php echo @ $_POST['iti']?>"/>
-					<input type="hidden" id="btrans" name="btrans" value="<?php echo @ $_POST['btrans']?>"/>
-					<input type="hidden" id="balim" name="balim" value="<?php echo @ $_POST['balim']?>"/>
-					<input type="hidden" id="bfsol" name="bfsol" value="<?php echo @ $_POST['bfsol']?>"/>
-					<input type="hidden" id="transp" name="transp" value="<?php echo @ $_POST['transp']?>"/>
-					<input type="hidden" id="alim" name="alim" value="<?php echo @ $_POST['alim']?>" >
-					<input type="hidden" id="salmin" name="salmin" value="<?php echo @ $_POST['salmin']?>"/>
-					<input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo @ $_POST['tprimanav']?>"/>
-					<input type="hidden" id="pcajacomp" name="pcajacomp" value="<?php echo @ $_POST['pcajacomp']?>"/>
-					<input type="hidden" id="picbf" name="picbf" value="<?php echo @ $_POST['picbf']?>"/>
-					<input type="hidden" id="psena" name="psena" value="<?php echo @ $_POST['psena']?>"/>
-					<input type="hidden" id="pesap" name="pesap" value="<?php echo @ $_POST['pesap']?>"/>
-					<input type="hidden" id="piti" name="piti" value="<?php echo @ $_POST['piti']?>"/>
-					<input type="hidden" id="psalud_empleado" name="psalud_empleado" value="<?php echo @ $_POST['psalud_empleado']?>"/>
-					<input type="hidden" id="psalud_empleador" name="psalud_empleador" value="<?php echo @ $_POST['psalud_empleador']?>"/>
-					<input type="hidden" id="ppension_empleador" name="ppension_empleador" value="<?php echo @ $_POST['ppension_empleador']?>"/>
-					<input type="hidden" id="ppension_empleado" name="ppension_empleado" value="<?php echo @ $_POST['ppension_empleado']?>"/>
-					<input type="hidden" id="pbfsol" name="pbfsol" value="<?php echo @ $_POST['pbfsol']?>"/>
-					<input type="hidden" id="ptransp" name="ptransp" value="<?php echo @ $_POST['ptransp']?>"/>
-					<input type="hidden" id="palim" name="palim" value="<?php echo @ $_POST['palim']?>"/>
-					<input type="hidden" id="psalmin" name="psalmin" value="<?php echo @ $_POST['psalmin']?>"/>
-					<input type="hidden" id="parp" name="parp" value="<?php echo @ $_POST['parp']?>"/>
-					<input type="hidden" id="vigenomi" name="vigenomi" value="<?php echo @ $_POST['vigenomi']?>"/>
-					<input type="hidden" id="fechafi" name="fechafi" value="<?php echo @ $_POST['fechafi']?>"/>
+					<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo  $_POST['cajacomp']?>"/>
+					<input type="hidden" id="icbf" name="icbf" value="<?php echo  $_POST['icbf']?>"/>
+					<input type="hidden" id="sena" name="sena" value="<?php echo  $_POST['sena']?>"/>
+					<input type="hidden" id="esap" name="esap" value="<?php echo  $_POST['esap']?>"/>
+					<input type="hidden" id="iti" name="iti" value="<?php echo  $_POST['iti']?>"/>
+					<input type="hidden" id="btrans" name="btrans" value="<?php echo  $_POST['btrans']?>"/>
+					<input type="hidden" id="balim" name="balim" value="<?php echo  $_POST['balim']?>"/>
+					<input type="hidden" id="bfsol" name="bfsol" value="<?php echo  $_POST['bfsol']?>"/>
+					<input type="hidden" id="transp" name="transp" value="<?php echo  $_POST['transp']?>"/>
+					<input type="hidden" id="alim" name="alim" value="<?php echo  $_POST['alim']?>" >
+					<input type="hidden" id="salmin" name="salmin" value="<?php echo  $_POST['salmin']?>"/>
+					<input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo  $_POST['tprimanav']?>"/>
+					<input type="hidden" id="pcajacomp" name="pcajacomp" value="<?php echo  $_POST['pcajacomp']?>"/>
+					<input type="hidden" id="picbf" name="picbf" value="<?php echo  $_POST['picbf']?>"/>
+					<input type="hidden" id="psena" name="psena" value="<?php echo  $_POST['psena']?>"/>
+					<input type="hidden" id="pesap" name="pesap" value="<?php echo  $_POST['pesap']?>"/>
+					<input type="hidden" id="piti" name="piti" value="<?php echo  $_POST['piti']?>"/>
+					<input type="hidden" id="psalud_empleado" name="psalud_empleado" value="<?php echo  $_POST['psalud_empleado']?>"/>
+					<input type="hidden" id="psalud_empleador" name="psalud_empleador" value="<?php echo  $_POST['psalud_empleador']?>"/>
+					<input type="hidden" id="ppension_empleador" name="ppension_empleador" value="<?php echo  $_POST['ppension_empleador']?>"/>
+					<input type="hidden" id="ppension_empleado" name="ppension_empleado" value="<?php echo  $_POST['ppension_empleado']?>"/>
+					<input type="hidden" id="pbfsol" name="pbfsol" value="<?php echo  $_POST['pbfsol']?>"/>
+					<input type="hidden" id="ptransp" name="ptransp" value="<?php echo  $_POST['ptransp']?>"/>
+					<input type="hidden" id="palim" name="palim" value="<?php echo  $_POST['palim']?>"/>
+					<input type="hidden" id="psalmin" name="psalmin" value="<?php echo  $_POST['psalmin']?>"/>
+					<input type="hidden" id="parp" name="parp" value="<?php echo  $_POST['parp']?>"/>
+					<input type="hidden" id="vigenomi" name="vigenomi" value="<?php echo  $_POST['vigenomi']?>"/>
+					<input type="hidden" id="fechafi" name="fechafi" value="<?php echo  $_POST['fechafi']?>"/>
 					<input type="hidden" id="oculto" name="oculto" value="1"/>
 					<td class="saludo1">CC:</td>
 					<td>
