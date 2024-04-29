@@ -8,8 +8,7 @@ var app = new Vue({
 			arrData:[],
             txtVigencia: new Date().getFullYear(),
             txtLimite: 0,
-            txtResultados: 0,
-            intIncremento:500
+            txtResultados: 0
 		}
 	},
 	mounted() {
@@ -20,7 +19,6 @@ var app = new Vue({
 		getData: async function(){
 			const formData = new FormData();
 			formData.append("action","get");
-            formData.append("limit",this.txtLimite);
             this.isLoading = true;
 			const response = await fetch(URL,{method:"POST", body:formData});
 			const objData = await response.json();
@@ -31,19 +29,30 @@ var app = new Vue({
         save: async function(){
             const formData = new FormData();
             formData.append("action","save");
-            formData.append("limit",this.txtLimite);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
+            let interval = setInterval(function(){
+                let formData = new FormData();
+                formData.append("action","progreso");
+                let response = fetch(URL,{method:"POST", body:formData})
+                .then(res =>res.json())
+                .then(function(data){
+                    if(data == 100){
+                        clearInterval(interval);
+                        console.log("terminado");
+                    }
+                });
+            },500);
             if(objData.status){
-                this.txtLimite+= objData.incremento,
-                await this.getData();
                 this.isLoading = false;
+                this.txtResultados = 0;
+                this.arrData = [];
                 Swal.fire("Guardado",objData.msg,"success");
-                setTimeout(function(){
-                    window.location.reload();
-                },1500);
             }else{
+                this.arrData = [];
+                this.txtResultados = 0;
+                this.isLoading = false;
                 Swal.fire("Error",objData.msg,"error");
             }
         },

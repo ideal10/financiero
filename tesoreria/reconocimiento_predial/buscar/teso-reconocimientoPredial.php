@@ -9,9 +9,11 @@
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
-            $obj->getData($_POST['limit']);
+            $obj->getData();
         }else if($_POST['action'] == "save"){
-            $obj->save($_POST['limit']);
+            $obj->save();
+        }else if($_POST['action'] =="progreso"){
+            $obj->getProgreso();
         }
     }
 
@@ -28,31 +30,39 @@
             $this->strVigencia = date("Y");
             $this->intComp = 1;
             $this->strTercero = mysqli_query($this->linkbd, "SELECT nit FROM configbasica WHERE estado='S'")->fetch_assoc()['nit'];
-            $this->incremento = 400;
         }
-        public function getData($limite){
+        public function getProgreso(){
             if(!empty($_SESSION)){
-                $request = $this->selectData($limite);
+                echo json_encode($_SESSION['progreso'],JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function getData(){
+            if(!empty($_SESSION)){
+                $request = $this->selectData();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        public function save($limite){
+        public function save(){
             if(!empty($_SESSION)){
-                $request = $this->selectData($limite)['predios'];
+                $request = $this->selectData()['predios'];
                 if(!empty($request)){
-                    $grupos_det = 40;
+                    $grupos_det = 400;
                     $total = count($request);
                     $total_comp = ceil($total/$grupos_det);
                     $index = 0;
-                    for ($index=0; $index < $total_comp ; $index++) {
-                        //Inserto comprobante
+                    for ($i=0; $i < $total_comp ; $i++) {
+                        $progreso = (($i+1)/$total_comp)*100;
+                        $progreso = intval($progreso);
+                        $_SESSION['progreso'] = $progreso;
+                        //Guardo comprobante
                         $this->insertComprobante();
                         //Guardo detalle de comprobante por grupos
+
                         for ($j=0; $j < $grupos_det ; $j++) {
                             $concepto_predio = $request[$index]['concepto_predio'];
                             $concepto_ambiental = $request[$index]['concepto_ambiental'];
-                            //$detalle_predio = $request[$index]['tipopredio'] == "urbano" ? "URBANO" : "RURAL";
                             $detalle_predio = substr($request[$index]['codigo_catastro'],0,2) == "00" ? 20 : 21;
                             $detalle_ambiental = "AMBIENTAL";
                             $request[$index]['debito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"debito","4");
@@ -63,13 +73,13 @@
                             //Predial
                             $this->insertCompDetalleDeb(
                                 $request[$index]['codigo_catastro'],
-                                $request[$index]['credito_predio'],
+                                $request[$index]['debito_predio'],
                                 $request[$index]['predial'],
                                 $detalle_predio
                             );
                             $this->insertCompDetalleCred(
                                 $request[$index]['codigo_catastro'],
-                                $request[$index]['debito_predio'],
+                                $request[$index]['credito_predio'],
                                 $request[$index]['predial'],
                                 $detalle_predio
                             );
@@ -89,7 +99,7 @@
                             $index++;
                         }
                     }
-                    $arrResponse = array("status"=>true,"msg"=>"Reconocimiento predial guardado","incremento"=>$this->incremento);
+                    $arrResponse = array("status"=>true,"msg"=>"Reconocimiento predial guardado");
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"No hay predios para reconocer");
                 }
@@ -97,27 +107,49 @@
             }
             die();
         }
-        public function selectData($limite){
-            /* $sql="SELECT t.direccion, t.documento, t.cedulacatastral,a.tasa, a.avaluo,t.nombrepropietario,t.tipopredio
-            FROM tesopredios t
-            INNER JOIN tesoprediosavaluos a
-            WHERE t.estado = 'S' AND t.vigencia = '$this->strVigencia' AND a.vigencia = '$this->strVigencia'
-            AND a.codigocatastral = t.cedulacatastral AND t.ord = '001' AND a.ord = '001'
-            ORDER BY t.cedulacatastral LIMIT $limite, $this->incremento"; */
+        public function selectData(){
+            $arrPredios = array();
+            $arrPrediosCompDet = array();
 
-            $sql="SELECT inf.direccion, pro.documento, p.codigo_catastro, ava.tasa_por_mil, ava.valor_avaluo, pro.nombre_propietario FROM predio_informacions AS inf, predio_propietarios AS pro, predios AS p, predio_avaluos AS ava WHERE ava.vigencia = '$this->strVigencia' AND p.id = ava.predio_id AND inf.predio_id = p.id AND pro.predio_id = p.id AND YEAR(inf.created_at) = '$this->strVigencia' GROUP BY p.id ORDER BY p.id LIMIT $limite, $this->incremento";
+            //Traigo información de predios
+            $sql="SELECT p.codigo_catastro,
+            i.direccion,
+            pro.documento,
+            pro.nombre_propietario,
+            a.valor_avaluo,
+            a.tasa_por_mil
+            FROM predios as p
+            INNER JOIN predio_avaluos a
+            ON a.predio_id = p.id
+            INNER JOIN predio_informacions i
+            ON i.predio_id = p.id
+            INNER JOIN predio_propietarios pro
+            ON p.id = pro.predio_id
+            WHERE YEAR(p.created_at) = '$this->strVigencia' AND YEAR(a.vigencia) = '$this->strVigencia'
+            AND YEAR(p.created_at) ='$this->strVigencia' AND p.main_propietario = pro.orden
+            AND i.direccion !=''
+            ORDER BY  p.id";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+
             $sql = "SELECT ambiental_predial,ambiental_tarifa,ambiental_tasa FROM estatutos WHERE vigencia_hasta = '$this->strVigencia'";
             $estatuto = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $total = count($request);
-            $arrPredios = array();
+
+            //Traigo predios registrados en detalle
+            $sqlCompDet = "SELECT cedula_catastral FROM comprobante_det
+            WHERE vigencia = '$this->strVigencia' AND cedula_catastral != ''";
+            $request_comp_det = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlCompDet),MYSQLI_ASSOC);
+            $total_det = count($request_comp_det);
+
+            for ($i=0; $i < $total_det ; $i++) {
+                $arrPrediosCompDet[$i] = $request_comp_det[$i]['cedula_catastral'];
+            }
+            $arrPrediosCompDet =  array_values(array_unique($arrPrediosCompDet));
             if($total > 0){
                 for ($i=0; $i < $total; $i++) {
-                    $codigo = $request[$i]['codigo_catastro'];
-                    $sqlComp = "SELECT cedula_catastral FROM comprobante_det WHERE cedula_catastral = '$codigo'";
-                    $request_comp = mysqli_query($this->linkbd,$sqlComp)->fetch_assoc();
-                    if(empty($request_comp)){
+                    //Agrego en arrPredios si el predio no se encuentra registrado
+                    if(!in_array($request[$i]['codigo_catastro'],$arrPrediosCompDet)){
                         $avaluo = $request[$i]['valor_avaluo'];
                         $tasa = abs($request[$i]['tasa_por_mil']);
                         $predial = ($avaluo *$tasa)/1000;
@@ -143,7 +175,6 @@
                     }
                 }
             }
-
             return array("predios"=>$arrPredios,"resultados"=>count($arrPredios));
         }
         public function selectConsecutivoComp(){
@@ -154,7 +185,6 @@
         public function insertComprobante(){
             $this->intConsecutivo = $this->selectConsecutivoComp();
             $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
-            //$fechaCab = $this->strVigencia."-01-15";
             $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
             VALUES($this->intConsecutivo,1,NOW(),'$strDescripcion',0,0,0,1)";
             $request = intval(mysqli_query($this->linkbd,$sql));

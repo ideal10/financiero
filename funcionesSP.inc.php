@@ -841,7 +841,7 @@
     function getCuentaConcepto($tipo_concepto,$concepto,$tipo_cuenta,$modulo){
         $linkbd = conectar_v7();
         $cuenta = " debito = 'S' ";
-        if($tipo_cuenta=="debito"){
+        if($tipo_cuenta=="credito"){
             $cuenta = " credito = 'S' ";
         }
         $sql = "SELECT cuenta
