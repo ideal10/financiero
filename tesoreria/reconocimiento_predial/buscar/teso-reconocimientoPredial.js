@@ -32,6 +32,7 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
+            /*
             let interval = setInterval(function(){
                 let formData = new FormData();
                 formData.append("action","progreso");
@@ -43,7 +44,7 @@ var app = new Vue({
                         console.log("terminado");
                     }
                 });
-            },500);
+            },500);*/
             if(objData.status){
                 this.isLoading = false;
                 this.txtResultados = 0;

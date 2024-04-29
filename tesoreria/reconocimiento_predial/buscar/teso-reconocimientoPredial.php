@@ -161,7 +161,7 @@
                             $ambiental = ceil(($predial*$tasa_ambiental)/1000);
                         }
 
-                        $tipoPredio = substr($request[$i]['codigo_catastro'],0,2) == "00" ? 20 : 21;
+                        $tipoPredio = substr($request[$i]['codigo_catastro'],0,2) == "00" ? 21 : 20;
 
                         $request[$i]['formato_avaluo'] = number_format($avaluo,0,",",".");
                         $request[$i]['formato_predial'] = number_format($predial,0,",",".");
@@ -185,8 +185,9 @@
         public function insertComprobante(){
             $this->intConsecutivo = $this->selectConsecutivoComp();
             $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
+            $fecha = $this->strVigencia."-01-15";
             $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
-            VALUES($this->intConsecutivo,1,NOW(),'$strDescripcion',0,0,0,1)";
+            VALUES($this->intConsecutivo,1,'$fecha','$strDescripcion',0,0,0,1)";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }
