@@ -61,41 +61,46 @@
                         //Guardo detalle de comprobante por grupos
 
                         for ($j=0; $j < $grupos_det ; $j++) {
-                            $concepto_predio = $request[$index]['concepto_predio'];
-                            $concepto_ambiental = $request[$index]['concepto_ambiental'];
-                            $detalle_predio = substr($request[$index]['codigo_catastro'],0,2) == "00" ? 20 : 21;
-                            $detalle_ambiental = "AMBIENTAL";
-                            $request[$index]['debito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"debito","4");
-                            $request[$index]['credito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"credito","4");
-                            $request[$index]['debito_predio'] = getCuentaConcepto("PR",$concepto_predio,"debito","4");
-                            $request[$index]['credito_predio'] = getCuentaConcepto("PR",$concepto_predio,"credito","4");
+                            if(isset($request[$index])){
 
-                            //Predial
-                            $this->insertCompDetalleDeb(
-                                $request[$index]['codigo_catastro'],
-                                $request[$index]['debito_predio'],
-                                $request[$index]['predial'],
-                                $detalle_predio
-                            );
-                            $this->insertCompDetalleCred(
-                                $request[$index]['codigo_catastro'],
-                                $request[$index]['credito_predio'],
-                                $request[$index]['predial'],
-                                $detalle_predio
-                            );
-                            //Ambiental
-                            $this->insertCompDetalleDeb(
-                                $request[$index]['codigo_catastro'],
-                                $request[$index]['debito_ambiental'],
-                                $request[$index]['ambiental'],
-                                $detalle_ambiental
-                            );
-                            $this->insertCompDetalleCred(
-                                $request[$index]['codigo_catastro'],
-                                $request[$index]['credito_ambiental'],
-                                $request[$index]['ambiental'],
-                                $detalle_ambiental
-                            );
+                                $concepto_predio = $request[$index]['concepto_predio'];
+                                $concepto_ambiental = $request[$index]['concepto_ambiental'];
+                                $detalle_predio = substr($request[$index]['codigo_catastro'],0,2) == "00" ? 20 : 21;
+                                $detalle_ambiental = "AMBIENTAL";
+                                $request[$index]['debito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"debito","4");
+                                $request[$index]['credito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"credito","4");
+                                $request[$index]['debito_predio'] = getCuentaConcepto("PR",$concepto_predio,"debito","4");
+                                $request[$index]['credito_predio'] = getCuentaConcepto("PR",$concepto_predio,"credito","4");
+
+                                //Predial
+                                $this->insertCompDetalleDeb(
+                                    $request[$index]['codigo_catastro'],
+                                    $request[$index]['debito_predio'],
+                                    $request[$index]['predial'],
+                                    $detalle_predio
+                                );
+                                $this->insertCompDetalleCred(
+                                    $request[$index]['codigo_catastro'],
+                                    $request[$index]['credito_predio'],
+                                    $request[$index]['predial'],
+                                    $detalle_predio
+                                );
+                                //Ambiental
+                                $this->insertCompDetalleDeb(
+                                    $request[$index]['codigo_catastro'],
+                                    $request[$index]['debito_ambiental'],
+                                    $request[$index]['ambiental'],
+                                    $detalle_ambiental
+                                );
+                                $this->insertCompDetalleCred(
+                                    $request[$index]['codigo_catastro'],
+                                    $request[$index]['credito_ambiental'],
+                                    $request[$index]['ambiental'],
+                                    $detalle_ambiental
+                                );
+                            }else{
+                                break;
+                            }
                             $index++;
                         }
                     }
