@@ -32,19 +32,6 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
-            /*
-            let interval = setInterval(function(){
-                let formData = new FormData();
-                formData.append("action","progreso");
-                let response = fetch(URL,{method:"POST", body:formData})
-                .then(res =>res.json())
-                .then(function(data){
-                    if(data == 100){
-                        clearInterval(interval);
-                        console.log("terminado");
-                    }
-                });
-            },500);*/
             if(objData.status){
                 this.isLoading = false;
                 this.txtResultados = 0;
@@ -56,13 +43,6 @@ var app = new Vue({
                 this.isLoading = false;
                 Swal.fire("Error",objData.msg,"error");
             }
-        },
-        getProgreso: async function(){
-            const formData = new FormData();
-            formData.append("action","progreso");
-            this.isLoading = true;
-            const response = await fetch(URL,{method:"POST", body:formData});
-            const objData = await response.json();
         },
 		formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

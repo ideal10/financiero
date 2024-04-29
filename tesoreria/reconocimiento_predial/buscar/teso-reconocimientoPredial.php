@@ -162,7 +162,7 @@
                         if($estatuto['ambiental_predial']){
                             $ambiental = ceil($predial *($tasa_ambiental/100));
                         }else{
-                            $ambiental = ceil(($predial*$tasa_ambiental)/1000);
+                            $ambiental = ceil(($avaluo*$tasa_ambiental)/1000);
                         }
 
                         $tipoPredio = substr($request[$i]['codigo_catastro'],0,2) == "00" ? 21 : 20;
