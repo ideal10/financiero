@@ -57,6 +57,13 @@ var app = new Vue({
                 Swal.fire("Error",objData.msg,"error");
             }
         },
+        getProgreso: async function(){
+            const formData = new FormData();
+            formData.append("action","progreso");
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST", body:formData});
+            const objData = await response.json();
+        },
 		formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },

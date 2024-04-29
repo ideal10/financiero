@@ -128,10 +128,9 @@
             WHERE YEAR(p.created_at) = '$this->strVigencia' AND YEAR(a.vigencia) = '$this->strVigencia'
             AND YEAR(p.created_at) ='$this->strVigencia' AND p.main_propietario = pro.orden
             AND i.direccion !=''
-            ORDER BY  p.id";
+            GROUP BY p.codigo_catastro ORDER BY  p.id";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-
             $sql = "SELECT ambiental_predial,ambiental_tarifa,ambiental_tasa FROM estatutos WHERE vigencia_hasta = '$this->strVigencia'";
             $estatuto = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $total = count($request);
