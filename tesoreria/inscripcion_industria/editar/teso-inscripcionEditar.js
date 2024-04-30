@@ -84,7 +84,6 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 let data = objData.data;
                 let contribuyente = data.contribuyente;
@@ -191,6 +190,7 @@ var app = new Vue({
                     fecha_matricula: fechaMatricula,
                     fecha_inicio: fechaInicio,
                     fecha_novedad:fechaNov,
+                    fecha_registro:fechaRegistro,
                     matricula:this.txtMatricula,
                     representante:this.objTerceroPrin.documento,
                     gran:this.checkGran ? 1 : 0,
@@ -219,13 +219,12 @@ var app = new Vue({
             formData.append("pdf_inscripcion",this.pdfInscripcion);
             formData.append("pdf_documento",this.pdfDocumento);
             formData.append("pdf_rut",this.pdfRut);
+
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                await this.getData();
                 Swal.fire("Guardado",objData.msg,"success");
-                setTimeout(function(){
-                    window.location.reload();
-                },2000);
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }

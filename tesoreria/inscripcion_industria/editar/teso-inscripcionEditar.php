@@ -20,9 +20,11 @@
     class Plantilla{
         private $linkbd;
         private $arrData;
+        private $strVigencia;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
+            $this->strVigencia = date("Y");
         }
         public function search(string $search){
             if(!empty($_SESSION)){
@@ -75,17 +77,28 @@
                         }
                     }
                     $arrData['rutas'] = $rutas;
-                    $request = $this->updateData($arrData);
-                    if(is_numeric($request) && $request > 0){
-                        if(isset($_FILES['pdf_comercio']))uploadFile($_FILES['pdf_comercio'],$rutas['comercio']);
-                        if(isset($_FILES['pdf_inscripcion']))uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
-                        if(isset($_FILES['pdf_documento']))uploadFile($_FILES['pdf_documento'],$rutas['documento']);
-                        if(isset($_FILES['pdf_rut']))uploadFile($_FILES['pdf_rut'],$rutas['rut']);
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
-                    }else if($request=="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro.");
+                    $flag = true;
+                    if($arrData['cabecera']['estado'] == 'N'){
+                        $flag = $this->validarPazYSalvo($arrData['cabecera']['fecha_registro'],$arrData['cabecera']['representante']);
+                    }
+                    if($flag){
+                        $request = $this->updateData($arrData);
+                        if(is_numeric($request) && $request > 0){
+                            if(isset($_FILES['pdf_comercio']))uploadFile($_FILES['pdf_comercio'],$rutas['comercio']);
+                            if(isset($_FILES['pdf_inscripcion']))uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
+                            if(isset($_FILES['pdf_documento']))uploadFile($_FILES['pdf_documento'],$rutas['documento']);
+                            if(isset($_FILES['pdf_rut']))uploadFile($_FILES['pdf_rut'],$rutas['rut']);
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                        }else if($request=="existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                        }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                        $arrResponse = array(
+                            "status"=>false,
+                            "msg"=>"El inscrito no se encuentra al día con industria y comercio. No se puede cancelar la matrícula."
+                        );
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -151,6 +164,37 @@
             $request['contribuyente']['archivos'] = mysqli_query($this->linkbd,$sql)->fetch_assoc();
 
             return $request;
+        }
+        public function validarPazYSalvo($fecha,$cedula){
+            $flag = false;
+            $año = explode("/",$fecha)[2];
+            $arrAños = array();
+            //Obtengo los años liquidados
+            $sql = "SELECT ageliquidado, estado
+            FROM tesoindustria
+            WHERE tercero = '$cedula' AND ageliquidado >= '$año' AND ageliquidado < '$this->strVigencia'";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+
+            //Obtengo la cantidad de años que se deben liquidar desde la fecha de registro
+            for ($i=$año; $i < $this->strVigencia; $i++) {
+                array_push($arrAños,$i);
+            }
+            $totalAños = count($arrAños);
+            for ($i=0; $i < $totalAños; $i++) {
+                //Valido si existe el año liquidado y si está en los años a liquidar
+                if(isset($request[$i]) && $request[$i]['ageliquidado'] == $arrAños[$i]){
+                    if($request[$i]['estado'] == "N"){
+                        $flag = false;
+                        break;
+                    }else{
+                        $flag = true;
+                    }
+                }else{
+                    $flag = false;
+                    break;
+                }
+            }
+            return $flag;
         }
         public function updateData(array $data){
             $this->arrData = $data;
