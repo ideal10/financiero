@@ -192,7 +192,7 @@ var app = new Vue({
 			let fecha1 = document.getElementById('fc_1198971545').value;
 			if(fecha1 !=''){
 				await this.validabloqueo(fecha1);
-				if(this.bloqueo >= 1){
+				if(this.bloqueo >= 1 || this.bloqueo == -1){
 					if(this.idcomp != '' ){
 						if(this.idrp != 0){
 							if(this.vntercero != '' ){
@@ -251,7 +251,8 @@ var app = new Vue({
 							timer: 3500
 						});
 					}
-				}else if(this.bloqueo == -1){
+				}
+				/*else if(this.bloqueo == -1){
 					Swal.fire({
 						icon: 'error',
 						title: 'Error!',
@@ -260,7 +261,8 @@ var app = new Vue({
 						confirmButtonColor: '#FF121A',
 						timer: 3500
 					});
-				}else{
+				}*/
+				else{
 					Swal.fire({
 						icon: 'error',
 						title: 'Error!',
