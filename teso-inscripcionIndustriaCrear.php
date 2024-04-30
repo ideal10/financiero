@@ -248,7 +248,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(data,index) in arrTerceros" :key="data.id">
+                                                <tr v-for="(data,index) in arrTerceros" :key="data.index">
                                                     <td>{{ data.documento }}</td>
                                                     <td>{{ data.nombre }}</td>
                                                     <td>{{ data.tipo }}</td>
@@ -304,7 +304,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(data,index) in arrCodigos" :key="data.codigo">
+                                                <tr v-for="(data,index) in arrCodigos" :key="data.index">
                                                     <td>{{ data.codigo }}</td>
                                                     <td>{{ data.nombre }}</td>
                                                     <td>{{ data.tipo }}</td>
@@ -442,7 +442,7 @@
                                     </table>
                                     <div class="bg-white">
                                         <div class="form-control m-0 p-2 w-inherit">
-                                            <input type="search" placeholder="Buscar" @keyup="search('modal_terceros')" v-model="txtSearch">
+                                            <input type="search" placeholder="Buscar" @keyup="search('modal_terceros')" v-model="txtSearchTercero">
                                         </div>
                                         <p class="fw-bolder m-0 p-2">Resultados de búsqueda: {{txtResultsTerceros}}</p>
                                         <div class="overflow-auto max-vh-50 overflow-x-hidden p-2">
@@ -482,7 +482,7 @@
                                     </table>
                                     <div class="bg-white">
                                         <div class="form-control m-0 p-2 w-inherit">
-                                            <input type="search" placeholder="Buscar" @keyup="search('modal_actividad')" v-model="txtSearch">
+                                            <input type="search" placeholder="Buscar" @keyup="search('modal_actividad')" v-model="txtSearchCodigo">
                                         </div>
                                         <p class="fw-bolder m-0 p-2">Resultados de búsqueda: {{txtResults}}</p>
                                         <div class="overflow-auto max-vh-50 overflow-x-hidden p-2">

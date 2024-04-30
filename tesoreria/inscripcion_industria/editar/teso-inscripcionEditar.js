@@ -44,7 +44,8 @@ var app = new Vue({
             txtCelModal:"",
             txtCorreoModal:"",
             txtIdRepModal:-1,
-            txtSearch:"",
+            txtSearchTercero:"",
+            txtSearchCodigo:"",
             txtResults: 0,
             txtResultsTerceros:0,
             txtEstNombre:"",
@@ -83,6 +84,7 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
+            console.log(objData);
             if(objData.status){
                 let data = objData.data;
                 let contribuyente = data.contribuyente;
@@ -121,20 +123,24 @@ var app = new Vue({
                 this.arrTerceros = contribuyente.representantes;
                 this.arrCodigos = contribuyente.actividades;
                 this.arrEstablecimientos = contribuyente.establecimientos;
-                this.rutaInscripcion=contribuyente.archivos.ruta_inscripcion;
-                this.rutaDocumento=contribuyente.archivos.ruta_documento;
-                this.rutaRut=contribuyente.archivos.ruta_rut;
-                this.rutaComercio=contribuyente.archivos.ruta_comercio;
-                this.selectNovedad = contribuyente.estado;
+
+                if(contribuyente.archivos != null){
+                    this.rutaInscripcion=contribuyente.archivos.ruta_inscripcion;
+                    this.rutaDocumento=contribuyente.archivos.ruta_documento;
+                    this.rutaRut=contribuyente.archivos.ruta_rut;
+                    this.rutaComercio=contribuyente.archivos.ruta_comercio;
+                    this.selectNovedad = contribuyente.estado;
+                }
             }else{
                 window.location.href="teso-inscripcionIndustriaBuscar.php";
             }
+
         },
         search: async function(option=""){
 
             let search ="";
-            if(option=="modal_actividad")search = this.txtSearch;
-            if(option=="modal_terceros")search = this.txtSearch;
+            if(option=="modal_actividad")search = this.txtSearchCodigo;
+            if(option=="modal_terceros")search = this.txtSearchTercero;
 
             const formData = new FormData();
             formData.append("action","search");
@@ -145,7 +151,7 @@ var app = new Vue({
             const objData = await response.json();
 
             if(option =="modal_actividad"){
-                this.arrCodigos = objData.codigos;
+                this.arrCodigosModal = objData.codigos;
                 this.txtResults = objData.codigos.results;
             }else if(option =="modal_terceros"){
                 this.arrTercerosModal = objData.terceros;
@@ -219,7 +225,7 @@ var app = new Vue({
                 Swal.fire("Guardado",objData.msg,"success");
                 setTimeout(function(){
                     window.location.reload();
-                },3000);
+                },2000);
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }

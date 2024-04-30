@@ -6,7 +6,6 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     session_start();
-    //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="search"){
@@ -107,12 +106,15 @@
             return $request;
         }
         public function selectContribuyente($id){
+
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
             DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha_inicio,
             DATE_FORMAT(fecha_matricula,'%d/%m/%Y') as fecha_matricula,
             DATE_FORMAT(fecha_novedad,'%d/%m/%Y') as fecha_novedad
             FROM tesorepresentantelegal WHERE id = $id";
+
             $request['contribuyente'] = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+
             $request['contribuyente']['datos'] =  $this->selectDataRepresentante($request['contribuyente']['cedulanit']);
             $representantes = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantesecundario WHERE representante_id = $id"),MYSQLI_ASSOC);
             $actividades = mysqli_fetch_all(mysqli_query(
@@ -122,6 +124,7 @@
             "SELECT *,razonsocial as nombre, local as locales,valoractivos as activos,
             DATE_FORMAT(fechainicio,'%d/%m/%Y') as fecha_apertura FROM tesoestablecimiento WHERE representante_id = $id"
             ),MYSQLI_ASSOC);
+
             if(!empty($representantes)){
                 $total = count($representantes);
                 for ($i=0; $i < $total ; $i++) {
@@ -133,6 +136,7 @@
                     $representantes[$i]['celular'] = $info['celular'];
                 }
             }
+
             if(!empty($actividades)){
                 $total = count($actividades);
                 for ($i=0; $i < $total ; $i++) {
@@ -143,7 +147,9 @@
             $request['contribuyente']['representantes'] = $representantes;
             $request['contribuyente']['actividades'] = $actividades;
             $request['contribuyente']['establecimientos'] = $establecimientos;
-            $request['contribuyente']['archivos'] = mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantearchivos WHERE representante_id = $id")->fetch_assoc();
+            $sql = "SELECT * FROM tesorepresentantearchivos WHERE representante_id = $id";
+            $request['contribuyente']['archivos'] = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+
             return $request;
         }
         public function updateData(array $data){
