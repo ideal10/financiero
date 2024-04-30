@@ -511,9 +511,9 @@
 							<tr style="height:22px;">
 								<td class="saludo1">.: Tipo Tercero: </td>
 								<td  >
-									:: Contribuyente:&nbsp;<input type="checkbox" name="contribuyente" id="contribuyente" class="defaultcheckbox" value="<?php echo $_POST['contribuyente'];?>"  <?php if(isset($_REQUEST['contribuyente'])){echo "checked";} ?>/>&nbsp;&nbsp;
-									:: Proveedor:&nbsp;<input type="checkbox" name="proveedor" id="proveedor" class="defaultcheckbox" value="<?php echo $_POST['proveedor'];?>" <?php if(isset($_REQUEST['proveedor'])){echo "checked";} ?>/>&nbsp;&nbsp;
-									:: Empleado:&nbsp;<input type="checkbox" name="empleado" id="empleado" class="defaultcheckbox" value="<?php echo $_POST['empleado'];?>" <?php if(isset($_REQUEST['empleado'])){echo "checked";} ?>/>
+									:: Contribuyente:&nbsp;<input type="checkbox" name="contribuyente" id="contribuyente" class="defaultcheckbox" value="<?php echo $_POST['contribuyente'];?>"/>&nbsp;&nbsp;
+									:: Proveedor:&nbsp;<input type="checkbox" name="proveedor" id="proveedor" class="defaultcheckbox" value="<?php echo $_POST['proveedor'];?>" />&nbsp;&nbsp;
+									:: Empleado:&nbsp;<input type="checkbox" name="empleado" id="empleado" class="defaultcheckbox" value="<?php echo $_POST['empleado'];?>" />
 								</td>
 								<td class="saludo1">:: Estado: </td>
 								<td>
@@ -623,13 +623,13 @@
 			<?php
 				if(($_POST['oculto']=="")||($_POST['oculto']!="2")&&($_POST['oculto']!="7"))
 				{
-					/* echo "
+					echo "
 						<script>
 							codigover();
 							if(document.getElementById('contribuyente').value=='1'){document.getElementById('contribuyente').checked=true}
 							if(document.getElementById('proveedor').value=='1'){document.getElementById('proveedor').checked=true}
 							if(document.getElementById('empleado').value=='1'){document.getElementById('empleado').checked=true}
-						</script>"; */
+						</script>";
 				}
 				$valor=$_POST['persona'];
 				switch ($valor)
