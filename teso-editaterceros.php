@@ -76,7 +76,7 @@
 						if((validacion06.trim()!='')&&(validacion00.trim()!='')&&(validacion01.trim()!='')&&(validacion02.trim()!='')&&(document.getElementById('mnpio').value!="-1")&&((valcheck01=="1")||(valcheck02=="1")||(valcheck03=="1")))
 						{despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
 						else {despliegamodalm('visible','2','Falta informacion para modificar el Tercero');}
-					
+
 					}
 				}
 				else {despliegamodalm('visible','2','Falta informacion para modificar el Tercero');}
@@ -105,7 +105,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -130,7 +130,7 @@
 				document.form2.action="teso-editaterceros.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
 				document.form2.submit();
 			}
-		
+
 			function atrasc(scrtop, numpag, limreg, filtro, totreg, prev){
 				document.getElementById('oculto').value='1';
 				document.getElementById('idtercero').value=prev;
@@ -158,7 +158,7 @@
 			}
 
 			function agregaCuentaTercero() {
-				
+
 				if (document.form2.tipoCuenta.value != "" && document.form2.nombreBanco.value != "" && document.form2.codigoBanco.value != "" && form2.numeroCuenta.value != "") {
 
 					document.form2.agregadet.value = 1;
@@ -187,10 +187,10 @@
 		$scrtop=26*$totreg;
 		?>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
     		<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-            	<?php 
+            	<?php
 					if($_SESSION["prcrear"]==1)
 					{$botonnuevo="<a onClick=\"location.href='teso-terceros.php'\" class='mgbt'><img src='imagenes/add.png' title='Nuevo' /></a>";}
 					else
@@ -208,7 +208,7 @@
       	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -242,40 +242,40 @@
 				$_POST['nombre1']=$row[1];
 				$_POST['nombre2']=$row[2];
 				$_POST['apellido1']=$row[3];
-				$_POST['apellido2']=$row[4];	 	 
-				$_POST['razonsocial']=$row[5];	 	 	 
-				$_POST['direccion']=$row[6];	 	 
-				$_POST['telefono']=$row[7];	 	 	 
-				$_POST['celular']=$row[8];	 	 	 
-				$_POST['email']=$row[9];	 	 	 
-				$_POST['web']=$row[10];	 	 	 
-				$_POST['tipodoc']=$row[11];	 	 
-				$_POST['documento']=$row[12];	 	 
-				$_POST['codver']=$row[13];	 	 
-				$_POST['dpto']=$row[14];	 	 	 	 	 	 
-				$_POST['mnpio']=$row[15];	 	 	 	 	 	 	 
-				$_POST['persona']=$row[16];	 	 	 	 	 	 	 
-				$_POST['regimen']=$row[17];	 	 	 	 	 	 	 
-				$_POST['contribuyente']=$row[18];	 	 	 	 	 	 	 
-				$_POST['proveedor']=$row[19];	 	 	 	 	 	 	 	 	 	 	 
+				$_POST['apellido2']=$row[4];
+				$_POST['razonsocial']=$row[5];
+				$_POST['direccion']=$row[6];
+				$_POST['telefono']=$row[7];
+				$_POST['celular']=$row[8];
+				$_POST['email']=$row[9];
+				$_POST['web']=$row[10];
+				$_POST['tipodoc']=$row[11];
+				$_POST['documento']=$row[12];
+				$_POST['codver']=$row[13];
+				$_POST['dpto']=$row[14];
+				$_POST['mnpio']=$row[15];
+				$_POST['persona']=$row[16];
+				$_POST['regimen']=$row[17];
+				$_POST['contribuyente']=$row[18];
+				$_POST['proveedor']=$row[19];
 				$_POST['empleado']=$row[20];
-				$_POST['estado']=$row[21]; 
+				$_POST['estado']=$row[21];
 
 				if ($_POST['elimina'] == '') {
 					$sqlCuentas = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = '$_POST[idtercero]'";
 					$resCuentas = mysqli_query($linkbd, $sqlCuentas);
 					while ($rowCuentas = mysqli_fetch_row($resCuentas)) {
-						
+
 						$sqlBancos = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$rowCuentas[1]'";
 						$resBancos = mysqli_query($linkbd, $sqlBancos);
 						$rowBancos = mysqli_fetch_row($resBancos);
-	
+
 						$_POST['tipoCuentas'][] = $rowCuentas[0];
 						$_POST['nombreBancos'][] = $rowBancos[0];
 						$_POST['codigoBancos'][] = $rowCuentas[1];
 						$_POST['numeroCuentas'][] = $rowCuentas[2];
 					}
-				}		
+				}
 			}
 			//NEXT
 			if($_POST['apellido1']!=""){
@@ -356,10 +356,10 @@
 					unset($_POST['codigoBancos'][$posi]);
 					unset($_POST['numeroCuentas'][$posi]);
 
-					$_POST['tipoCuentas']= array_values($_POST['tipoCuentas']); 
-					$_POST['nombreBancos']= array_values($_POST['nombreBancos']); 
-					$_POST['codigoBancos']= array_values($_POST['codigoBancos']); 
-					$_POST['numeroCuentas']= array_values($_POST['numeroCuentas']); 
+					$_POST['tipoCuentas']= array_values($_POST['tipoCuentas']);
+					$_POST['nombreBancos']= array_values($_POST['nombreBancos']);
+					$_POST['codigoBancos']= array_values($_POST['codigoBancos']);
+					$_POST['numeroCuentas']= array_values($_POST['numeroCuentas']);
 
 					$_POST['tabgroup1'] = 2;
 					$_POST['elimina'] = "";
@@ -367,11 +367,11 @@
 
 				switch($_POST['tabgroup1'])
 				{
-					case 1:	
+					case 1:
 						$check1='checked';
 					break;
 
-					case 2:	
+					case 2:
 						$check2='checked';
 					break;
 				}
@@ -396,13 +396,13 @@
 										<?php
 											$sqlr="Select * from personas where estado='1'";
 											$resp = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
+											while ($row = mysqli_fetch_row($resp))
 											{
 												if($row[0]==$_POST['persona']){echo "<option value=$row[0] SELECTED>$row[1]</option>";}
-												else {echo "<option value=$row[0]>$row[1]</option>";}	  
-											}  
+												else {echo "<option value=$row[0]>$row[1]</option>";}
+											}
 										?>
-									</select>   
+									</select>
 								</td>
 								<td class="saludo1" style="width:3.5cm;">.: Regimen:</td>
 								<td style='width:30%'>
@@ -410,11 +410,11 @@
 										<?php
 											$sqlr="Select * from regimen where estado='1' order by id_regimen";
 											$resp = mysqli_query($linkbd, $sqlr);
-											while ($row =mysqli_fetch_row($resp)) 
+											while ($row =mysqli_fetch_row($resp))
 											{
 												if("$row[0]"==$_POST['regimen']){echo "<option value='$row[0]' SELECTED>$row[1]</option>";}
-												else {echo "<option value='$row[0]'>$row[1]</option>";}	  
-											} 
+												else {echo "<option value='$row[0]'>$row[1]</option>";}
+											}
 										?>
 									</select>
 								</td>
@@ -427,19 +427,19 @@
 										<?php
 											$sqlr="Select docindentidad.id_tipodocid,docindentidad.nombre from  docindentidad, documentopersona where docindentidad.estado='1' and documentopersona.persona=$_POST[persona] and documentopersona.tipodoc=docindentidad.id_tipodocid";
 											$resp = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
+											while ($row = mysqli_fetch_row($resp))
 											{
 												if($row[0]==$_POST['tipodoc']){echo "<option value=$row[0] SELECTED>$row[1]</option>";}
-												else {echo "<option value=$row[0]>$row[1]</option>";}  
+												else {echo "<option value=$row[0]>$row[1]</option>";}
 											}
 										?>
 									</select>
 								</td>
 								<td class="saludo1">.: Documento:</td>
 								<td>
-									<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)"  style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+									<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)"  style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
 									<input type="text" name="documento" id="documento"  onBlur="codigover()" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['documento']?>" style="width:50%" readonly/>&nbsp;-&nbsp;<input type="text" name="codver"  id="codver" size="1" maxlength="1" value="<?php echo $_POST['codver']?>" readonly/>
-									<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)"  style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+									<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)"  style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 									<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
 									<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
 								</td>
@@ -458,8 +458,8 @@
 							</tr>
 							<tr>
 								<td class="saludo1">.: Razon Social:</td>
-								<td colspan="3"><input type="text" name="razonsocial" id="razonsocial" value="<?php echo $_POST['razonsocial']?>" style="width:100%;" onKeyUp="return tabular(event,this)"></td>	
-							</tr>  
+								<td colspan="3"><input type="text" name="razonsocial" id="razonsocial" value="<?php echo $_POST['razonsocial']?>" style="width:100%;" onKeyUp="return tabular(event,this)"></td>
+							</tr>
 							<tr>
 								<td class="saludo1">.: Direccion:</td>
 								<td colspan="3"><input type="text" name="direccion" id="direccion" value="<?php echo $_POST['direccion']?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>
@@ -469,13 +469,13 @@
 								<td><input type="text" name="telefono" id="telefono" value="<?php echo $_POST['telefono']?>" style="width:98%;" onKeyUp="return tabular(event,this)"/></td>
 								<td class="saludo1">.: Celular:        </td>
 								<td><input type="text" name="celular" id="celular" value="<?php echo $_POST['celular']?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>
-							</tr>  
+							</tr>
 							<tr>
 								<td class="saludo1">.: E-mail:</td>
 								<td><input type="text" name="email" id="email" value="<?php echo $_POST['email']?>" style="width:98%;" onKeyUp="return tabular(event,this)"/></td>
 								<td class="saludo1">.: Pagina Web:</td>
 								<td><input type="text" name="web" id="web" value="<?php echo $_POST['web']?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>
-							</tr> 
+							</tr>
 							<tr>
 								<td class="saludo1">:: Dpto : </td>
 								<td>
@@ -484,10 +484,10 @@
 										<?php
 											$sqlr="Select * from danedpto order by nombredpto";
 											$resp = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
+											while ($row = mysqli_fetch_row($resp))
 											{
 												if($row[1]==$_POST['dpto']){echo "<option value=$row[1] SELECTED>$row[2]</option>";}
-												else {echo "<option value=$row[1]>$row[2]</option>";}  
+												else {echo "<option value=$row[1]>$row[2]</option>";}
 											}
 										?>
 									</select>
@@ -499,22 +499,22 @@
 										<?php
 											$sqlr="Select * from danemnpio where  danemnpio.danedpto='$_POST[dpto]' order by nom_mnpio";
 											$resp = mysqli_query($linkbd, $sqlr);
-											while ($row =mysqli_fetch_row($resp)) 
+											while ($row =mysqli_fetch_row($resp))
 											{
 												if($row[2]==$_POST['mnpio']){echo "<option value=$row[2] SELECTED>$row[3]</option>";}
-												echo "<option value=$row[2]>$row[3]</option>";	  
+												echo "<option value=$row[2]>$row[3]</option>";
 											}
-										?>        
-									</select> 
+										?>
+									</select>
 								</td>
-							</tr> 
+							</tr>
 							<tr style="height:22px;">
 								<td class="saludo1">.: Tipo Tercero: </td>
-								<td  > 
-									:: Contribuyente:&nbsp;<input type="checkbox" name="contribuyente" id="contribuyente" class="defaultcheckbox" value="<?php echo $_POST['contribuyente'];?>"  <?php if(isset($_REQUEST['contribuyente'])){echo "checked";} ?>/>&nbsp;&nbsp;        
-									:: Proveedor:&nbsp;<input type="checkbox" name="proveedor" id="proveedor" class="defaultcheckbox" value="<?php echo $_POST['proveedor'];?>" <?php if(isset($_REQUEST['proveedor'])){echo "checked";} ?>/>&nbsp;&nbsp; 
-									:: Empleado:&nbsp;<input type="checkbox" name="empleado" id="empleado" class="defaultcheckbox" value="<?php echo $_POST['empleado'];?>" <?php if(isset($_REQUEST['empleado'])){echo "checked";} ?>/>        			
-								</td>    
+								<td  >
+									:: Contribuyente:&nbsp;<input type="checkbox" name="contribuyente" id="contribuyente" class="defaultcheckbox" value="<?php echo $_POST['contribuyente'];?>"  <?php if(isset($_REQUEST['contribuyente'])){echo "checked";} ?>/>&nbsp;&nbsp;
+									:: Proveedor:&nbsp;<input type="checkbox" name="proveedor" id="proveedor" class="defaultcheckbox" value="<?php echo $_POST['proveedor'];?>" <?php if(isset($_REQUEST['proveedor'])){echo "checked";} ?>/>&nbsp;&nbsp;
+									:: Empleado:&nbsp;<input type="checkbox" name="empleado" id="empleado" class="defaultcheckbox" value="<?php echo $_POST['empleado'];?>" <?php if(isset($_REQUEST['empleado'])){echo "checked";} ?>/>
+								</td>
 								<td class="saludo1">:: Estado: </td>
 								<td>
 									<select name="estado">
@@ -522,7 +522,7 @@
 										<option value="N" <?php if ($_POST['estado']=='N'){ echo "SELECTED";}?>>NO</option>
 									</select>
 								</td>
-							</tr>       
+							</tr>
 						</table>
 					</div>
 				</div>
@@ -580,8 +580,8 @@
 									<input type='hidden' name='elimina' id='elimina' value="">
 								</td>
 							</tr>
-											
-							<?php 
+
+							<?php
 								for ($x=0;$x< count($_POST['numeroCuentas']);$x++)
 								{
 									echo "
@@ -589,7 +589,7 @@
 											<td class='saludo2'>
 												<input name='tipoCuentas[]' value='".$_POST['tipoCuentas'][$x]."' type='text' size='18' readonly style='text-align: center; width: 99%;'>
 											</td>
-					
+
 											<td class='saludo2'>
 												<input name='codigoBancos[]' value='".$_POST['codigoBancos'][$x]."' type='hidden'>
 												<input name='nombreBancos[]' value='".$_POST['nombreBancos'][$x]."' type='text' readonly style='text-align: center; width: 99%;'>
@@ -605,7 +605,7 @@
 											</td>
 										</tr>
 									";
-								}	 
+								}
 							?>
 						</table>
 					</div>
@@ -623,18 +623,18 @@
 			<?php
 				if(($_POST['oculto']=="")||($_POST['oculto']!="2")&&($_POST['oculto']!="7"))
 				{
-					echo "
+					/* echo "
 						<script>
 							codigover();
 							if(document.getElementById('contribuyente').value=='1'){document.getElementById('contribuyente').checked=true}
 							if(document.getElementById('proveedor').value=='1'){document.getElementById('proveedor').checked=true}
 							if(document.getElementById('empleado').value=='1'){document.getElementById('empleado').checked=true}
-						</script>";
+						</script>"; */
 				}
 				$valor=$_POST['persona'];
-				switch ($valor) 
-				{ 
-   					case '1': 
+				switch ($valor)
+				{
+   					case '1':
 						echo"
 						<script>
 								document.form2.nombre1.disabled = true;
@@ -642,30 +642,30 @@
 								document.form2.nombre2.disabled = true;
 								document.form2.nombre2.value = '';
 								document.form2.apellido1.disabled = true;
-								document.form2.apellido1.value = '';		
+								document.form2.apellido1.value = '';
 								document.form2.apellido2.disabled = true;
-								document.form2.apellido2.value = '';		
-								document.form2.razonsocial.disabled = false;	
+								document.form2.apellido2.value = '';
+								document.form2.razonsocial.disabled = false;
 								document.getElementById('nombre1').style.backgroundColor=668;
-								document.getElementById('nombre2').style.backgroundColor=668;	
+								document.getElementById('nombre2').style.backgroundColor=668;
 								document.getElementById('apellido1').style.backgroundColor=668;
 								document.getElementById('apellido2').style.backgroundColor=668;
 							</script>";
       					break;
    					case '2':
-						echo" 
+						echo"
 							<script>
 								document.form2.nombre1.disabled = false;
 								document.form2.nombre2.disabled = false;
 								document.form2.apellido1.disabled = false;
 								document.form2.apellido2.disabled = false;
 								document.form2.razonsocial.disabled = true;
-								document.form2.razonsocial.value = '';	
+								document.form2.razonsocial.value = '';
 								document.getElementById('razonsocial').style.backgroundColor=668;
-							</script>";	
+							</script>";
       	 				break ;
-   					default: 
-				} 
+   					default:
+				}
 				if($_POST['oculto']=='2')
 				{
 					$sqlr="UPDATE terceros SET nombre1='$_POST[nombre1]',nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]',razonsocial='$_POST[razonsocial]',direccion='$_POST[direccion]',telefono='$_POST[telefono]', celular='$_POST[celular]',email='$_POST[email]',web='$_POST[web]',tipodoc=$_POST[tipodoc],cedulanit='$_POST[documento]', codver='$_POST[codver]',depto='$_POST[dpto]',mnpio='$_POST[mnpio]',persona=$_POST[persona],regimen=$_POST[regimen],  contribuyente='$_POST[contribuyente]',proveedor='$_POST[proveedor]',empleado='$_POST[empleado]',estado='$_POST[estado]' WHERE id_tercero=$_POST[idtercero]";
@@ -682,9 +682,9 @@
 
 							$sqlCuentas = "INSERT INTO teso_cuentas_terceros (id_tercero, tipo_cuenta, codigo_banco, numero_cuenta) VALUES ('$_POST[idtercero]', '".$_POST['tipoCuentas'][$x]."', '".$_POST['codigoBancos'][$x]."', '".$_POST['numeroCuentas'][$x]."')";
 							mysqli_query($linkbd, $sqlCuentas);
-						}				
+						}
 
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";	
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
 					}
 				}
 			?>
