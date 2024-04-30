@@ -54,7 +54,7 @@ var app = new Vue({
             this.isLoading=false;
         },
         editItem:function(id){
-            window.open('teso-inscripcionIndustriaEditar.php?id='+id,"_blank");
+            window.location.href='teso-inscripcionIndustriaEditar.php?id='+id;
         },
         printExcel:function(){
             window.open('teso-inscripcionIndustriaExcel.php?search='+this.txtSearch,"_blank");

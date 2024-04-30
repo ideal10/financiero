@@ -43,7 +43,8 @@ var app = new Vue({
             txtCelModal:"",
             txtCorreoModal:"",
             txtIdRepModal:-1,
-            txtSearch:"",
+            txtSearchTercero:"",
+            txtSearchCodigo:"",
             txtResults: 0,
             txtResultsTerceros:0,
             txtEstNombre:"",
@@ -85,8 +86,8 @@ var app = new Vue({
         search: async function(option=""){
 
             let search ="";
-            if(option=="modal_actividad")search = this.txtSearch;
-            if(option=="modal_terceros")search = this.txtSearch;
+            if(option=="modal_actividad")search = this.txtSearchCodigo;
+            if(option=="modal_terceros")search = this.txtSearchTercero;
 
             const formData = new FormData();
             formData.append("action","search");
@@ -97,7 +98,7 @@ var app = new Vue({
             const objData = await response.json();
 
             if(option =="modal_actividad"){
-                this.arrCodigos = objData.codigos;
+                this.arrCodigosModal = objData.codigos;
                 this.txtResults = objData.codigos.results;
             }else if(option =="modal_terceros"){
                 this.arrTercerosModal = objData.terceros;
@@ -163,7 +164,7 @@ var app = new Vue({
                 Swal.fire("Guardado",objData.msg,"success");
                 setTimeout(function(){
                     window.location.reload();
-                },3000);
+                },2000);
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
@@ -247,6 +248,7 @@ var app = new Vue({
             //this.objTerceroSec.documento="";
         },
         addActividad: function(){
+            console.log(this.arrCodigos);
             let fecha = document.querySelector("#fechaInicioAct").value;
             if(this.objActividad.codigo == ""){
                 Swal.fire("Error","Debe seleccionar una actividad","error");

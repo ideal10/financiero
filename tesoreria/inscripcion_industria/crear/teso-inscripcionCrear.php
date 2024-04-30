@@ -91,7 +91,7 @@
             $actividades = $this->arrData['actividades'];
             $establecimientos = $this->arrData['establecimientos'];
             $rutas = $this->arrData['rutas'];
-            $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = $cabecera[representante]";
+            $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = '$cabecera[representante]'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
                 $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,

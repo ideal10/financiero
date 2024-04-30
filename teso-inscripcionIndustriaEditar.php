@@ -472,7 +472,7 @@
                                     </table>
                                     <div class="bg-white">
                                         <div class="form-control m-0 p-2 w-inherit">
-                                            <input type="search" placeholder="Buscar" @keyup="search('modal_terceros')" v-model="txtSearch">
+                                            <input type="search" placeholder="Buscar" @keyup="search('modal_terceros')" v-model="txtSearchTercero">
                                         </div>
                                         <p class="fw-bolder m-0 p-2">Resultados de búsqueda: {{txtResultsTerceros}}</p>
                                         <div class="overflow-auto max-vh-50 overflow-x-hidden p-2">
@@ -512,7 +512,7 @@
                                     </table>
                                     <div class="bg-white">
                                         <div class="form-control m-0 p-2 w-inherit">
-                                            <input type="search" placeholder="Buscar" @keyup="search('modal_actividad')" v-model="txtSearch">
+                                            <input type="search" placeholder="Buscar" @keyup="search('modal_actividad')" v-model="txtSearchCodigo">
                                         </div>
                                         <p class="fw-bolder m-0 p-2">Resultados de búsqueda: {{txtResults}}</p>
                                         <div class="overflow-auto max-vh-50 overflow-x-hidden p-2">
