@@ -93,35 +93,35 @@
                                 <div  class="form-control w-75">
                                     <label class="form-label" for="">.: Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text" v-model="objCuenta.codigo" @keyup="search('codigo_cuenta')" @dblclick="isModal=true" class="w-25 colordobleclik">
+                                        <input type="text" v-model="objCuenta.codigo" @change="search('codigo_cuenta')" @dblclick="isModal=true" class="w-25 colordobleclik">
                                         <input type="text" v-model="objCuenta.nombre" disabled readonly>
                                     </div>
                                 </div>
                                 <div class="form-control w-75">
                                     <label class="form-label" for="">.: Fuente <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text" v-model="objFuente.codigo" @keyup="search('codigo_fuente')" @dblclick="isModalFuente=true" class="w-25 colordobleclik">
+                                        <input type="text" v-model="objFuente.codigo" @change="search('codigo_fuente')" @dblclick="isModalFuente=true" class="w-25 colordobleclik">
                                         <input type="text" v-model="objFuente.nombre" disabled readonly>
                                     </div>
                                 </div>
                                 <div  v-if="txtType == 2" class="form-control w-75">
                                     <label class="form-label" for="">.: Bienes <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text" v-model="objBien.codigo" @keyup="search('codigo_bien')" @dblclick="isModalBienes=true" class="w-25 colordobleclik">
+                                        <input type="text" v-model="objBien.codigo" @change="search('codigo_bien')" @dblclick="isModalBienes=true" class="w-25 colordobleclik">
                                         <input type="text" v-model="objBien.nombre" disabled readonly>
                                     </div>
                                 </div>
                                 <div  v-if="txtType == 3" class="form-control w-75">
                                     <label class="form-label" for="">.: Servicios <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text" v-model="objServicio.codigo" @keyup="search('codigo_servicio')" @dblclick="isModalServicios=true" class="w-25 colordobleclik">
+                                        <input type="text" v-model="objServicio.codigo" @change="search('codigo_servicio')" @dblclick="isModalServicios=true" class="w-25 colordobleclik">
                                         <input type="text" v-model="objServicio.nombre" disabled readonly>
                                     </div>
                                 </div>
                                 <div  v-if="txtType == 4" class="form-control w-75">
                                     <label class="form-label" for="">.: Complemento de ingreso <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text" v-model="objComplemento.codigo" @keyup="search('codigo_complemento')" @dblclick="isModalComplemento=true" class="w-25 colordobleclik">
+                                        <input type="text" v-model="objComplemento.codigo" @change="search('codigo_complemento')" @dblclick="isModalComplemento=true" class="w-25 colordobleclik">
                                         <input type="text" v-model="objComplemento.nombre" disabled readonly>
                                     </div>
                                 </div>
