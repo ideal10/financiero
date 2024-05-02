@@ -25,7 +25,7 @@
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar(){
-				if (document.getElementById('nicbf').value!='' && document.getElementById('nsena').value!='' && document.getElementById('niti').value!='' && document.getElementById('ncajas').value!='' && document.getElementById('nesap').value!=''){
+				if (1==1){
 					Swal.fire({
 						icon: 'question',
 						title: '¿Esta Seguro de guardar?',
