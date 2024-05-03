@@ -234,6 +234,14 @@
 
         $sqlDireccion = "INSERT INTO srvdireccion_cliente (id_cliente, direccion) VALUES ('$clienteId', '$direccion')";
         mysqli_query($linkbd, $sqlDireccion);
+
+        $usuario = $_SESSION["usuario"];
+        $cedula = $_SESSION["cedulausu"];
+        $ip = getIp();
+        $hoy = date("Y-m-d H:i:s");
+
+        $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (1, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', $clienteId)";
+        mysqli_query($linkbd, $sqlAuditoria);
         
         $out['insertaBien'] = true;
     }

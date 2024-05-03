@@ -194,6 +194,14 @@
             }
         }
 
+        $usuario = $_SESSION["usuario"];
+        $cedula = $_SESSION["cedulausu"];
+        $ip = getIp();
+        $hoy = date("Y-m-d H:i:s");
+
+        $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (2, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', '$_POST[corte]')";
+        mysqli_query($linkbd, $sqlAuditoria);
+
         $out['insertaBien'] = true;
     }
 
