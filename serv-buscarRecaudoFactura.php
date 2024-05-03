@@ -125,6 +125,16 @@
                                 <td class="titulos" colspan="11">.: Detalle de recaudo</td>
                             </tr>
                             <tr>
+                                <td class="textonew01" >.: Fecha inicial:</td>
+                                <td >
+                                    <input type="text" name="fechaInicial"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                </td>
+
+                                <td class="textonew01" >.: Fecha final:</td>
+                                <td >
+                                    <input type="text" name="fechaFinal"  onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                </td>
+
                                 <td class="textonew01" >.: Consecutivo recaudo:</td>
                                 <td >
                                     <input type="text" v-model="intConsecutivo" @keyup.enter="search()" style="width:100%;">
@@ -137,16 +147,6 @@
                                 <td class="textonew01" >.: Número de factura:</td>
                                 <td >
                                     <input type="text" v-model="intNumeroFactura" @keyup.enter="search()" style="width:100%;">
-                                </td>
-
-                                <td class="textonew01" >.: Fecha inicial:</td>
-                                <td >
-                                    <input type="text" name="fechaInicial"  onKeyUp="return tabular(event,this)" id="fechaInicial" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                                </td>
-
-                                <td class="textonew01" >.: Fecha final:</td>
-                                <td >
-                                    <input type="text" name="fechaFinal"  onKeyUp="return tabular(event,this)" id="fechaFinal" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                 </td>
 
                                 <td>
