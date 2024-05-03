@@ -26,6 +26,11 @@ var app = new Vue({
         valorIntereses: 0,
         concepto: '',
 
+        consecRev: '',
+        codUsuRev: '',
+        numFacturaRev: '',
+        valorPagoRev: '',
+        motivoRev: '',
     },
 
     mounted: function(){
@@ -142,13 +147,44 @@ var app = new Vue({
             }
         },
 
+        buscaRecaudoRev: async function() {
+
+            if (this.consecRev != "") {
+
+                this.codUsuRev = "";
+                this.numFacturaRev = "";
+                this.valorPagoRev = "";
+                await axios.post(URL+'?action=buscaRecaudo&consec='+this.consecRev)
+                .then((response) => {
+                    console.log(response.data);
+                    if (response.data.estado  == "S") {
+                        this.codUsuRev = response.data.codUsu;
+                        this.numFacturaRev = response.data.numFactura;
+                        this.valorPagoRev = response.data.valor;
+                    }
+                    else if (response.data.estado  == "N") {
+                        Swal.fire("Error","Factura ya fue anulada","error");
+                        this.codUsuRev = "";
+                        this.numFacturaRev = "";
+                        this.valorPagoRev = "";
+                        this.consecRev = "";
+                    }
+                    else if (response.data.estado == "C") {
+                        Swal.fire("Error","Corte liquidado ya fue cerrado","error");
+                        this.codUsuRev = "";
+                        this.numFacturaRev = "";
+                        this.valorPagoRev = "";
+                        this.consecRev = "";
+                    }
+                });
+            }
+        },
+
         guardar: async function() {
 
-            const fecha = document.getElementById('fechaRecaudo').value;
-
             if (this.movimiento == "1") {
-
-                if (this.medioPago != "") {
+                const fecha = document.getElementById('fechaRecaudo').value;
+                if (this.medioPago != "" && this.banco != "") {
                     Swal.fire({
                         icon: 'question',
                         title: 'Esta seguro que quiere guardar?',
@@ -207,11 +243,46 @@ var app = new Vue({
                 }
             }
             else {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'No disponible',
-                    text: 'La reversión aún no esta disponible'
-                })
+                if (this.consecRev != "" && this.numFacturaRev != "") {
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Esta seguro que quiere anular este pago?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Anular!',
+                        denyButtonText: 'Cancelar',
+                    }).then((result) => {
+        
+                        if (result.isConfirmed) {
+        
+                            var formData = new FormData();
+                            formData.append("consecutivo", this.consecRev);
+                            formData.append("numFactura", this.numFacturaRev);
+            
+                            axios.post(URL+'?action=anular', formData)
+                            .then((response) => {
+                                console.log(response.data);
+                                if(response.data.insertaBien){
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Recaudo anulado con exito',
+                                        showConfirmButton: false,
+                                        timer: 3500
+                                    }).finally(() => {
+                                        location.reload();
+                                    });
+                                }
+                                else{
+                                
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
+                                }
+                            });
+                        } 
+                    })  
+                }
             }
         },
 

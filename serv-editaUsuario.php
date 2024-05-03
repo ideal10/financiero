@@ -759,6 +759,14 @@
 
 								$servicio3++;
 							}
+
+							$usuario = $_SESSION["usuario"];
+							$cedula = $_SESSION["cedulausu"];
+							$ip = getIp();
+							$hoy = date("Y-m-d H:i:s");
+					
+							$sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (1, 'Actualizar', '$cedula', '$usuario', '$ip', '$hoy', '$_POST[id_cliente]')";
+							mysqli_query($linkbd, $sqlAuditoria);
 							
 							if(mysqli_query($linkbd,$sqlCliente)) 
 							{

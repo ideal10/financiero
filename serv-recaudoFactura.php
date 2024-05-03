@@ -125,7 +125,7 @@
                             	<td>
                                     <select style="width: 25%; font-size: 10px; margin-top:4px" v-model="movimiento">
                                         <option v-bind:value="1">Recaudo</option>
-                                        <option v-bind:value="3">Reversión recaudo</option>
+                                        <option v-bind:value="3">Anular recaudo</option>
                                     </select>
                                 </td>
 							</tr>
@@ -250,6 +250,36 @@
                                 </td>
                             </tr>
 
+                        </table>
+                    </div>
+
+                    <div v-if="movimiento == 3">
+                        <table class="inicio">
+                            <tr>
+                                <td class="titulos" colspan="8">.: Anular recaudo</td>
+                            </tr>
+
+                            <tr>
+                                <td class="textonew01" style="width:10%;">.: Consecutivo recaudo:</td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="consecRev" v-on:keyup.enter="buscaRecaudoRev" style="text-align: center;">
+                                </td>
+
+                                <td class="textonew01" style="width:10%;">.: Código de usuario</td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="codUsuRev" style="text-align: center;" readonly>
+                                </td>                                
+
+                                <td class="textonew01" style="width:10%;">.: Numero de factura</td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="numFacturaRev" style="text-align: center;" readonly>
+                                </td>                                
+
+                                <td class="textonew01" style="width:10%;">.: Valor pago</td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="formatonumero(valorPagoRev)" style="text-align: center;" readonly>
+                                </td>                                
+                            </tr>
                         </table>
                     </div>
 				</article>

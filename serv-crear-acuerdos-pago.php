@@ -754,6 +754,14 @@
 							mysqli_query($linkbd, $sqlSaldaFactura);
 						}	
 					}	
+
+					$usuario = $_SESSION["usuario"];
+					$cedula = $_SESSION["cedulausu"];
+					$ip = getIp();
+					$hoy = date("Y-m-d H:i:s");
+
+					$sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (5, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', $codAcuerdo)";
+					mysqli_query($linkbd, $sqlAuditoria);
 					
 					$sqlCambiaEstado = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE numero_facturacion = $numeroFactura";
 					if (mysqli_query($linkbd,$sqlCambiaEstado))

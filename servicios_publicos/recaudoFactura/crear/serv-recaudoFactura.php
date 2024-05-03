@@ -112,6 +112,62 @@
         }
     }
 
+    if ($action == "buscaRecaudo") {
+        
+        if (!empty($_SESSION)){
+            $consec = $_GET["consec"];
+
+            $sqlRec = "SELECT cod_usuario, numero_factura, valor_pago, estado FROM srv_recaudo_factura WHERE codigo_recaudo = $consec";
+            $rowRec = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlRec));
+
+            $sqlFac = "SELECT estado FROM srvcortes_detalle AS DF, srvcortes AS SC WHERE DF.numero_facturacion = $rowRec[numero_factura] AND DF.id_corte = SC.numero_corte";
+            $rowFac = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFac));
+
+            if ($rowRec["estado"] == "REVERSADO") {
+                $out["estado"] = "N";
+            }
+            else if ($rowRec["estado"] == "ACTIVO") {
+                if ($rowFac["estado"] == "S") {
+                    $out["estado"] = "S";
+                    $out["codUsu"] = $rowRec["cod_usuario"];
+                    $out["numFactura"] = $rowRec["numero_factura"];
+                    $out["valor"] = $rowRec["valor_pago"];
+                }
+                else  if ($rowFac["estado"] == "C") {
+                    $out["estado"] = "C";
+                }
+            }
+        }
+    }
+
+    if ($action == "anular") {
+
+        $consecRec = $_POST["consecutivo"];
+        $numFactura = $_POST["numFactura"];
+        $usuario = $_SESSION["usuario"];
+        $cedula = $_SESSION["cedulausu"];
+        $ip = getIp();
+        $hoy = date("Y-m-d H:i:s");
+        
+        //Anular en contabilidad
+        $sqlCont = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 30 AND numerotipo = $consecRec";
+        mysqli_query($linkbd, $sqlCont);
+
+        //Anular en srv
+        $sqlSrv = "UPDATE srv_recaudo_factura SET estado = 'REVERSADO' WHERE codigo_recaudo = $consecRec";
+        mysqli_query($linkbd, $sqlSrv);
+
+        //habilitar de nuevo factura para pago
+        $sqlDet = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numFactura";
+        mysqli_query($linkbd, $sqlDet);
+
+        //auditoria
+        $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (4, 'Anular', '$cedula', '$usuario', '$ip', '$hoy', $consecRec)";
+        mysqli_query($linkbd, $sqlAuditoria);
+
+        $out["insertaBien"] = true;
+    }
+
     if ($action == "guardar") {
         if(!empty($_SESSION)){
             
@@ -475,8 +531,16 @@
                     }
                 }
         
-                $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, 1, $diferencia, '$vigencia', '$rowServicio[4]', '$rowServicio[5]', '$rowServicio[6]', '$rowServicio[7]', 'CSF', '1')";
+                // $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, 1, $diferencia, '$vigencia', '$rowServicio[4]', '$rowServicio[5]', '$rowServicio[6]', '$rowServicio[7]', 'CSF', '1')";
                 // mysqli_query($linkbd, $sqlRecaudoPresupuesto);
+
+                $usuario = $_SESSION["usuario"];
+                $cedula = $_SESSION["cedulausu"];
+                $ip = getIp();
+                $hoy = date("Y-m-d H:i:s");
+
+                $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (4, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', $consecutivo)";
+                mysqli_query($linkbd, $sqlAuditoria);
         
                 $out['insertaBien'] = true;
             }

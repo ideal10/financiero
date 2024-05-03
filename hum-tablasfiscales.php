@@ -25,7 +25,7 @@
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar(){
-				if (document.getElementById('nicbf').value!='' && document.getElementById('nsena').value!='' && document.getElementById('niti').value!='' && document.getElementById('ncajas').value!='' && document.getElementById('nesap').value!=''){
+				if (1==1){
 					Swal.fire({
 						icon: 'question',
 						title: '¿Esta Seguro de guardar?',
@@ -282,6 +282,7 @@
 								echo"
 								<script>
 									document.getElementById('valfocus').value='1';
+									document.getElementById('nicbf').value='';
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
@@ -304,6 +305,7 @@
 								echo"
 								<script>
 									document.getElementById('valfocus').value='2';
+									document.getElementById('nsena').value='';
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
@@ -326,6 +328,7 @@
 								echo"
 								<script>
 									document.getElementById('valfocus').value='3';
+									document.getElementById('niti').value='';
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
@@ -348,6 +351,7 @@
 								echo"
 								<script>
 									document.getElementById('valfocus').value='4';
+									document.getElementById('ncajas').value='';
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
@@ -370,6 +374,7 @@
 								echo"
 								<script>
 									document.getElementById('valfocus').value='5';
+									document.getElementById('nesap').value='';
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
@@ -394,6 +399,7 @@
 								echo"
 								<script>
 									document.getElementById('valfocus').value='6';
+									document.getElementById('narp').value='';
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
