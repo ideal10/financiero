@@ -26,7 +26,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -48,12 +48,12 @@
 						<ol id="lista2">
 							<li class='mgbt3' onClick="location.href='teso-buscaegresobanco.php'">Modificar Banco Egreso</li>
 							<li class='mgbt3' onClick="location.href='teso-buscaegresonominabanco.php'">Modificar Banco Egreso Nomina</li>
-							<li class='mgbt3' onClick="location.href='teso-buscarecibocajabanco.php'">Modificar Banco Recibo Caja</li>
+							<li class='mgbt3' onClick="location.href='teso-modificarBancoReciboCajaBuscar.php'">Modificar Banco Recibo Caja</li>
 							<li class='mgbt3' style="cursor:pointer;">Modificar Banco Recaudo Transferencia</li>
-							<li class='mgbt3'>Modificar Banco Ingresos Internos</li>							
+							<li class='mgbt3'>Modificar Banco Ingresos Internos</li>
 						</ol>
-					</td> 
-				</tr>							
+					</td>
+				</tr>
 			</table>
 		</form>
 	</body>
