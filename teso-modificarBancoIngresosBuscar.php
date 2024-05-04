@@ -90,7 +90,6 @@
                                                 <th>Contribuyente</th>
                                                 <th>Valor</th>
                                                 <th>No.liquidación</th>
-                                                <th>Tipo</th>
                                                 <th class="text-center">Estado</th>
                                             </tr>
                                         </thead>
@@ -103,7 +102,6 @@
                                                 <td class="text-left">{{ data.tercero.nombre}}</td>
                                                 <td class="text-right">{{data.valor}}</td>
                                                 <td class="text-center">{{data.id_recaudo}}</td>
-                                                <td class="text-left">{{data.tipo}}</td>
                                                 <td class="text-center">
                                                     <span :class="[data.estado =='S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S"  ? "Activo" : "Inactivo"}}</span>
                                                 </td>
