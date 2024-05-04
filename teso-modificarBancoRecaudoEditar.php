@@ -62,7 +62,7 @@
 				<article>
                     <div class="inicio">
                         <div>
-                            <h2 class="titulos m-0">.: Cambio de banco para recibo de caja</h2>
+                            <h2 class="titulos m-0">.: Cambio de banco para recaudo por transferencia</h2>
                             <div class="d-flex justify-between w-75">
                                 <div class="form-control w-25">
                                     <label class="form-label">.: No Recaudo:</label>
