@@ -78,7 +78,7 @@
 
             //Actualizo comprobante detalle
             $sql = "UPDATE comprobante_det SET cuenta = '$cuentaNueva[cuenta]'
-            WHERE tipo_comp = 5 AND numerotipo = $id AND (cuenta LIKE '1110%' OR cuenta LIKE '1105%')";
+            WHERE tipo_comp = 25 AND numerotipo = $id AND (cuenta LIKE '1110%' OR cuenta LIKE '1105%')";
             $request = intval(mysqli_query($this->linkbd,$sql));
 
             //Guardo historial de cambios
