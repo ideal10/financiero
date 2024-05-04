@@ -49,8 +49,8 @@
 							<li class='mgbt3' onClick="location.href='teso-buscaegresobanco.php'">Modificar Banco Egreso</li>
 							<li class='mgbt3' onClick="location.href='teso-buscaegresonominabanco.php'">Modificar Banco Egreso Nomina</li>
 							<li class='mgbt3' onClick="location.href='teso-modificarBancoReciboCajaBuscar.php'">Modificar Banco Recibo Caja</li>
-							<li class='mgbt3' style="cursor:pointer;">Modificar Banco Recaudo Transferencia</li>
-							<li class='mgbt3'>Modificar Banco Ingresos Internos</li>
+							<li class='mgbt3' onClick="location.href='teso-modificarBancoRecaudoBuscar.php'" style="cursor:pointer;">Modificar Banco Recaudo Transferencia</li>
+							<li class='mgbt3' onClick="location.href='teso-modificarBancoIngresosBuscar.php'">Modificar Banco Ingresos Internos</li>
 						</ol>
 					</td>
 				</tr>
