@@ -56,7 +56,8 @@
                                 <a @click="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a @click="mypop=window.open('teso-modificarBancoReciboCajaBuscar.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-							</td>
+                                <a href="teso-modificabancos.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                            </td>
 						</tr>
 					</table>
 				</nav>
