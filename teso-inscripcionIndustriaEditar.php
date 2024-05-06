@@ -233,16 +233,16 @@
                                     <h2 class="titulos m-1">.: Representantes</h2>
                                     <div class="d-flex">
                                         <div class="d-flex w-50">
-                                            <div class="form-control">
-                                                <label class="form-label" for="">.: Representante:</label>
-                                                <div class="d-flex">
-                                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModal =true;selectRepMode=2;" v-model="objTerceroSec.documento" readonly>
+                                            <div class="form-control flex-row align-items-center">
+                                                <label class="form-label w-25" for="">.: Representante:</label>
+                                                <div class="d-flex w-100">
+                                                    <input type="text"  class="colordobleclik w-50" @dblclick="isModal =true;selectRepMode=2;" v-model="objTerceroSec.documento" readonly>
                                                     <input type="text" disabled readonly v-model="objTerceroSec.nombre">
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="d-flex w-25">
-                                            <div class="form-control">
+                                        <div class="d-flex">
+                                            <div class="form-control flex-row align-items-center">
                                                 <label class="form-label" for="">.: Tipo representante:</label>
                                                 <div class="d-flex">
                                                     <select v-model="selectTipoRepresentante">
@@ -266,7 +266,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(data,index) in arrTerceros" :key="data.id">
+                                                <tr v-for="(data,index) in arrTerceros" :key="data.index">
                                                     <td>{{ data.documento }}</td>
                                                     <td>{{ data.nombre }}</td>
                                                     <td>{{ data.tipo }}</td>
@@ -284,29 +284,27 @@
                                     <h2 class="titulos m-1">.: Actividad Económica <span class="text-danger fw-bolder">*</span></h2>
                                     <div class="d-flex">
                                         <div class="d-flex w-50">
-                                            <div class="form-control w-25">
-                                                <label class="form-label" for="">.: Fecha inicio <span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="form-control w-50 flex-row align-items-center">
+                                                <label class="form-label w-50" for="">.: Fecha inicio <span class="text-danger fw-bolder">*</span>:</label>
                                                 <input type="text" id="fechaInicioAct" name="fechaInicioAct"  onKeyUp="return tabular(event,this)" id="fechaInicioAct" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaInicioAct');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                             </div>
-                                            <div class="form-control">
-                                                <label class="form-label dbl" for="">.: Actividad <span class="text-danger fw-bolder">*</span>:</label>
-                                                <div class="d-flex">
+                                            <div class="form-control flex-row align-items-center">
+                                                <label class="form-label w-25" for="">.: Actividad <span class="text-danger fw-bolder">*</span>:</label>
+                                                <div class="d-flex  w-100">
                                                     <input type="text"  class="colordobleclik w-25" @dblclick="isModalActividad =true" v-model="objActividad.codigo" readonly>
                                                     <input type="text" disabled readonly v-model="objActividad.nombre">
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="w-25">
-                                            <div class="form-control">
-                                                <label class="form-label" for="labelSelectName2">.: Tipo de actividad <span class="text-danger fw-bolder">*</span>:</label>
-                                                <div class="d-flex">
-                                                    <select id="labelSelectName2" v-model="selectActividad">
-                                                        <option disabled selected>Seleccione</option>
-                                                        <option value="Principal" >Principal</option>
-                                                        <option value="Secundaria">Secundaria</option>
-                                                    </select>
-                                                    <button type="button" @click="addActividad" class="btn btn-primary">Agregar</button>
-                                                </div>
+                                        <div class="w-50 form-control flex-row align-items-center">
+                                            <label class="form-label" for="labelSelectName2">.: Tipo de actividad <span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="d-flex">
+                                                <select id="labelSelectName2" v-model="selectActividad">
+                                                    <option disabled selected>Seleccione</option>
+                                                    <option value="Principal" >Principal</option>
+                                                    <option value="Secundaria">Secundaria</option>
+                                                </select>
+                                                <button type="button" @click="addActividad" class="btn btn-primary">Agregar</button>
                                             </div>
                                         </div>
                                     </div>
@@ -322,7 +320,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(data,index) in arrCodigos" :key="data.codigo">
+                                                <tr v-for="(data,index) in arrCodigos" :key="data.index">
                                                     <td>{{ data.codigo }}</td>
                                                     <td>{{ data.nombre }}</td>
                                                     <td>{{ data.tipo }}</td>
