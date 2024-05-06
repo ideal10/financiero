@@ -78,7 +78,7 @@
 			$determinacionConsumo = 2;
 		}
 
-		$sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 2";
+		$sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 2";
 		$rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
 
 		$valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
@@ -100,6 +100,8 @@
 			$factorSubCont = 0;
 		}
 
+		$factorSubCont = $factorSubCont / 100;
+
 		$sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = P ORDER BY id DESC LIMIT 1";
 		$resUltPago = mysqli_query($linkbd, $sqlUltPago);
 		$rowUltPago = mysqli_fetch_row($resUltPago); 
@@ -119,6 +121,7 @@
 		}
 
 		$valorServicio = valorServicioIGAC($rowUsuarios["numFactura"], 2);
+		$deudaAnterior = $rowFactura["deuda_anterior"] + $rowFactura["acuerdo_pago"];
 
 		if ($rowUsuarios["estadoPago"] == "P") {
 			$valorPago = $valorServicio;
@@ -167,8 +170,8 @@
 		$datos[32] = 0;
 		$datos[33] = 0;
 		$datos[34] = $diasMora;
-		$datos[35] = $rowFactura["deuda_anterior"];
-		$datos[36] = $rowFactura["interes_mora"];
+		$datos[35] = round($deudaAnterior, 2);
+		$datos[36] = round($rowFactura["interes_mora"], 2);
 		$datos[37] = 0;
 		$datos[38] = 0;
 		$datos[39] = "";
