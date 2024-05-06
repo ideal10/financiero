@@ -71,8 +71,11 @@
     
         $sqlAsigServ = "SELECT estado_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuarios[clienteId] AND id_servicio = 1";
         $rowAsigServ = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAsigServ));
-    
-        if ($rowAsigServ["estado_medidor"] == 1) {
+
+        $sqlNovedad = "SELECT TN.estado_medidor AS estadoMedidor FROM srv_asigna_novedades AS SN, srv_tipo_observacion AS TN WHERE SN.corte = $periodoId AND SN.id_cliente = $rowUsuarios[clienteId] AND SN.estado = 'S' AND SN.codigo_observacion = TN.codigo_observacion";
+        $rowNovedad = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNovedad));
+
+        if ($rowNovedad["estadoMedidor"] == 1) {
             $determinacionConsumo = 1;
         }
         else {
@@ -85,7 +88,7 @@
         $sqlLecturaAnterior = "SELECT COALESCE(lectura_medidor, 0) AS lectura_medidor FROM srvlectura WHERE corte = $periodoId-1 AND id_cliente = $rowUsuarios[clienteId] AND id_servicio = 1";
         $rowLecturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlLecturaAnterior));
     
-        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 1";
+        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 1";
         $rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
     
         $valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
@@ -106,6 +109,8 @@
         else {
             $factorSubCont = 0;
         }
+
+        $factorSubCont = $factorSubCont / 100;
     
         $sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = P ORDER BY id DESC LIMIT 1";
         $resUltPago = mysqli_query($linkbd, $sqlUltPago);
@@ -126,6 +131,7 @@
         }
     
         $valorServicio = valorServicioIGAC($rowUsuarios["numFactura"], 1);
+        $deudaAnterior = $rowFactura["deuda_anterior"] + $rowFactura["acuerdo_pago"];
     
         if ($rowUsuarios["estadoPago"] == "P") {
             $valorPago = $valorServicio;
@@ -142,6 +148,7 @@
         if ($rowFactura["consumo_b"] > 0) { $consumo_b = $costoUnidadSinCMT; } else { $consumo_b = 0; }
         if ($rowFactura["consumo_c"] > 0) { $consumo_c = $costoUnidadSinCMT; } else { $consumo_c = 0; }
         if ($rowFactura["consumo_s"] > 0) { $consumo_s = $costoUnidadSinCMT; } else { $consumo_s = 0; }
+        if ($rowNovedad["estadoMedidor"] != "") {$estadoMedidor = $rowNovedad["estadoMedidor"];} else {$estadoMedidor = 3;}
         
         $datos[1] = $rowUsuarios["codUsuario"]; 
         $datos[2] = $rowUsuarios["codUsuario"]; 
@@ -161,7 +168,7 @@
         $datos[16] = "";
         $datos[17] = "";
         $datos[18] = $rowUsuarios["hogarComunitario"];
-        $datos[19] = $rowAsigServ["estado_medidor"];
+        $datos[19] = $estadoMedidor;
         $datos[20] = $determinacionConsumo;
         $datos[21] = $lecturaAnterior;
         $datos[22] = $lectura;
@@ -184,7 +191,7 @@
         $datos[39] = $rowFactura["venta_medidor"];
         $datos[40] = 0;
         $datos[41] = $diasMora;
-        $datos[42] = round($rowFactura["deuda_anterior"], 2);
+        $datos[42] = round($deudaAnterior, 2);
         $datos[43] = round($rowFactura["interes_mora"], 2);
         $datos[44] = 0;
         $datos[45] = 0;
