@@ -38,6 +38,8 @@ var app = new Vue({
             txtResultsModalServicios:0,
             txtResultsModalComplementos:0,
             txtType:0,
+            txtMax:0,
+            txtCodigo:"",
         }
     },
     mounted() {
@@ -47,11 +49,13 @@ var app = new Vue({
 
         getData: async function(){
             let codigo = new URLSearchParams(window.location.search).get('id');
+            this.txtConsecutivo = parseInt(codigo);
             const formData = new FormData();
             formData.append("action","get");
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
+            console.log(objData);
             if(objData.status){
                 let data = objData.data;
                 let nota = data.nota;
@@ -68,8 +72,9 @@ var app = new Vue({
                 this.txtResultsModalServicios=data.modal_servicios.results;
                 this.txtResultsModalComplementos=data.modal_complementos.results;
 
-                this.txtConsecutivo = data.consecutivo;
+                this.txtMax = data.max;
                 this.txtNombre = nota.nombre;
+                this.txtCodigo = nota.codigo;
                 this.selectEstado = nota.estado;
                 this.selectNota = nota.tipo;
                 this.selectConcepto = nota.detalle.concepto;
@@ -88,7 +93,7 @@ var app = new Vue({
                     }
                 }
             }else{
-                window.location.href="teso-notasBancariasBuscar.php";
+                window.location.href="teso-notasBancariasEditar.php?id="+objData.data;
             }
 
         },
@@ -131,22 +136,32 @@ var app = new Vue({
             }else if(option == "codigo_cuenta"){
                 if(objData.modal_cuentas.data.length > 0){
                     this.objCuenta = objData.modal_cuentas.data[0];
+                }else{
+                    this.objCuenta.nombre = "No existe";
                 }
             }else if(option == "codigo_fuente"){
                 if(objData.modal_fuentes.data.length>0){
                     this.objFuente = objData.modal_fuentes.data[0];
+                }else{
+                    this.objFuente.nombre = "No existe";
                 }
             }else if(option == "codigo_bien"){
                 if(objData.modal_bienes.data.length > 0){
                     this.objBien = objData.modal_bienes.data[0];
+                }else{
+                    this.objBien.nombre = "No existe";
                 }
             }else if(option == "codigo_servicio"){
                 if(objData.modal_servicios.data.length > 0){
                     this.objServicio = objData.modal_servicios.data[0];
+                }else{
+                    this.objServicio.nombre = "No existe";
                 }
             }else if(option == "codigo_complemento"){
                 if(objData.modal_complementos.data.length>0){
                     this.objComplemento = objData.modal_complementos.data[0];
+                }else{
+                    this.objComplemento.nombre = "No existe";
                 }
             }
             this.isLoading=false;
@@ -154,22 +169,34 @@ var app = new Vue({
         save:async function(){
             let clasificador = "";
             let tipoNombre = "";
+            let nombreClasificador ="";
             if(this.selectNota == 'I'){
-                if(this.txtNombre == "" || this.objCuenta.codigo =="" || this.objFuente.codigo =="" || this.selectConcepto ==""){
+                if(this.txtNombre == "" || this.objCuenta.codigo =="" || this.objFuente.codigo =="" || this.selectConcepto ==""
+                    || this.objCuenta.nombre =="No existe" || this.objFuente.nombre =="No existe"
+                    || this.objCuenta.nombre =="" || this.objFuente.nombre ==""
+                ){
                     Swal.fire("Error","Todos los campos con (*) Son obligatorios","error");
                     return false;
                 }
                 if(this.txtType == 2){
                     clasificador = this.objBienes.codigo;
                     tipoNombre = "Bien transportable";
+                    nombreClasificador = this.objBienes.nombre;
                 }else if(this.txtType == 3){
                     clasificador = this.objServicio.codigo;
                     tipoNombre = "Servicio";
+                    nombreClasificador = this.objServicio.nombre;
                 }else if(this.txtType == 4){
                     clasificador = this.objComplemento.codigo;
                     tipoNombre = "Complemento de ingreso";
+                    nombreClasificador = this.objComplemento.nombre;
+                }else{
+                    tipoNombre = "clasificador";
                 }
-                if(this.txtType !=null && clasificador ==""){
+                if( nombreClasificador == null){
+                    nombreClasificador ="";
+                }
+                if(this.txtType !=null && (clasificador ==""  || nombreClasificador == "No existe" || nombreClasificador == "")){
                     Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
                     return false;
                 }
@@ -181,7 +208,7 @@ var app = new Vue({
             }
             let data = {
                 cabecera:{
-                    codigo:this.txtConsecutivo,
+                    codigo:this.txtCodigo,
                     nombre:this.txtNombre,
                     tipo:this.selectNota,
                     estado:this.selectEstado
@@ -200,14 +227,11 @@ var app = new Vue({
             const objData = await response.json();
             if(objData.status){
                 Swal.fire("Guardado",objData.msg,"success");
-                setTimeout(function(){
-                    window.location.reload();
-                },1500);
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
         },
-        selectItemModal: async function(item,type){
+        selectItemModal: async function({...item},type){
             if(type == "cuenta"){
                 this.objCuenta = item;
                 let formData = new FormData();
@@ -231,6 +255,9 @@ var app = new Vue({
                 this.objComplemento = item;
                 this.isModalComplemento = false;
             }
+        },
+        editItem:function(id){
+            window.location.href= 'teso-notasBancariasEditar.php?id='+id;
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

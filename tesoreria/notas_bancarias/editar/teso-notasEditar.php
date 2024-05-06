@@ -30,11 +30,31 @@
         }
         public function search(string $search,string $option){
             if(!empty($_SESSION)){
-                if($option =="modal_cuenta" || $option=="codigo_cuenta")$request['modal_cuentas'] = $this->selectCuentas($search);
-                if($option=="modal_fuente" || $option=="codigo_fuente")$request['modal_fuentes'] = $this->selectFuentes($search);
-                if($option=="modal_bien" || $option=="codigo_bien")$request['modal_bienes'] = $this->selectBienes($search);
-                if($option=="modal_servicio" || $option=="codigo_servicio")$request['modal_servicios'] = $this->selectServicios($search);
-                if($option=="modal_complemento" || $option=="codigo_complemento")$request['modal_complementos'] = $this->selectComplementarios($search);
+                if($option =="modal_cuenta"){
+                    $request['modal_cuentas'] = $this->selectCuentas($search);
+                }else if($option=="codigo_cuenta"){
+                    $request['modal_cuentas'] = $this->selectCuentas($search,true);
+                }
+                if($option=="modal_fuente"){
+                    $request['modal_fuentes'] = $this->selectFuentes($search);
+                }else if($option=="codigo_fuente"){
+                    $request['modal_fuentes'] = $this->selectFuentes($search,true);
+                }
+                if($option=="modal_bien"){
+                    $request['modal_bienes'] = $this->selectBienes($search);
+                }else if($option=="codigo_bien"){
+                    $request['modal_bienes'] = $this->selectBienes($search,true);
+                }
+                if($option=="modal_servicio"){
+                    $request['modal_servicios'] = $this->selectServicios($search);
+                }else if($option=="codigo_servicio"){
+                    $request['modal_servicios'] = $this->selectServicios($search,true);
+                }
+                if($option=="modal_complemento"){
+                    $request['modal_complementos'] = $this->selectComplementarios($search);
+                }else if($option=="codigo_complemento"){
+                    $request['modal_complementos'] = $this->selectComplementarios($search,true);
+                }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -51,9 +71,10 @@
                     $request['modal_servicios'] = $this->selectServicios();
                     $request['modal_complementos'] = $this->selectComplementarios();
                     $request['nota'] = $nota;
+                    $request['max'] = $this->selectMax();
                     $arrResponse = array("status"=>true,"data"=>$request);
                 }else{
-                    $arrResponse = array("status"=>false);
+                    $arrResponse = array("status"=>false,"data"=>$this->selectMax());
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -102,12 +123,12 @@
             return $request;
         }
         public function selectNota($codigo){
-            $sql = "SELECT * FROM tesogastosbancarios c WHERE codigo = '$codigo'";
+            $sql = "SELECT * FROM tesogastosbancarios WHERE codigo = CAST('$codigo' as int)";
             $request= mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(!empty($request)){
                 $detalle= mysqli_query(
                     $this->linkbd,
-                    "SELECT * FROM tesogastosbancarios_det WHERE codigo = '$codigo'"
+                    "SELECT * FROM tesogastosbancarios_det WHERE codigo = CAST('$codigo' as int)"
                 )->fetch_assoc();
                 if($request['tipo'] =="I"){
                     $detalle['cuenta'] = mysqli_query(
@@ -142,23 +163,31 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
-        public function selectCuentas($search=""){
+        public function selectCuentas($search="",$flag = false){
+            $tipoBusqueda = "like '$search%'";
+            if($flag){
+                $tipoBusqueda = "='$search'";
+            }
             $sql = "SELECT codigo, nombre, tipo, nivel
             FROM cuentasingresosccpetseleccionadas
-            WHERE nombre like '$search%' OR codigo like '$search%'";
+            WHERE nombre $tipoBusqueda OR codigo $tipoBusqueda";
             $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM cuentasingresosccpetseleccionadas
-                WHERE nombre like '$search%' OR codigo like '$search%'")->fetch_assoc()['total'];
+                WHERE nombre $tipoBusqueda OR codigo $tipoBusqueda")->fetch_assoc()['total'];
             return $request;
         }
-        public function selectFuentes($search=""){
+        public function selectFuentes($search="",$flag=false){
+            $tipoBusqueda = "like '$search%'";
+            if($flag){
+                $tipoBusqueda = "='$search'";
+            }
             $sql="SELECT codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
             WHERE version = '1' AND
-            (codigo_fuente LIKE '$search%' OR nombre LIKE '%$search%')
+            (codigo_fuente $tipoBusqueda OR nombre $tipoBusqueda)
             ORDER BY codigo_fuente ASC";
             $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $request['results'] = mysqli_query(
@@ -166,7 +195,7 @@
                 "SELECT count(*) as total
                 FROM ccpet_fuentes_cuipo
                 WHERE version = '1' AND
-                (codigo_fuente LIKE '$search%' OR nombre LIKE '%$search%')"
+                (codigo_fuente $tipoBusqueda OR nombre $tipoBusqueda)"
                 )->fetch_assoc()['total'];
             return $request;
         }
@@ -180,10 +209,15 @@
             }
             die();
         }
-        public function selectServicios($search=""){
+        public function selectServicios($search="",$flag=false){
+            $tipoBusqueda = "like '$search%'";
+            if($flag){
+                $tipoBusqueda = "='$search'";
+            }
             $sql = "SELECT grupo as codigo, titulo as nombre
                     FROM ccpetservicios
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)
+                    AND LENGTH(grupo) = 5 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)
                     ORDER BY grupo ASC"
             ;
             $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -191,15 +225,21 @@
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM ccpetservicios
-                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')"
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)
+                AND LENGTH(grupo) = 5 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)"
                 )->fetch_assoc()['total'];
             return $request;
 
         }
-        public function selectBienes($search=""){
+        public function selectBienes($search="",$flag=false){
+            $tipoBusqueda = "like '$search%'";
+            if($flag){
+                $tipoBusqueda = "='$search'";
+            }
             $sql = "SELECT grupo as codigo, titulo as nombre
                     FROM ccpetbienestransportables
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)
+                    AND LENGTH(grupo) = 7 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)
                     ORDER BY grupo ASC"
             ;
             $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -207,22 +247,27 @@
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM ccpetbienestransportables
-                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')"
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)
+                AND LENGTH(grupo) = 7 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)"
                 )->fetch_assoc()['total'];
             return $request;
 
         }
-        public function selectComplementarios($search=""){
+        public function selectComplementarios($search="",$flag=false){
+            $tipoBusqueda = "like '$search%'";
+            if($flag){
+                $tipoBusqueda = "='$search'";
+            }
             $sql="SELECT  codigo, nombre
             FROM ccpet_catalogocomp_ingresos
-            WHERE codigo LIKE '$search%' OR nombre LIKE '%$search%'
+            WHERE codigo $tipoBusqueda OR nombre $tipoBusqueda
             ORDER BY codigo ASC";
             $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM ccpet_catalogocomp_ingresos
-                WHERE codigo LIKE '$search%' OR nombre LIKE '%$search%'"
+                WHERE codigo $tipoBusqueda OR nombre $tipoBusqueda"
                 )->fetch_assoc()['total'];
             return $request;
         }
@@ -239,6 +284,11 @@
                 $sql="SELECT nombre FROM ccpet_catalogocomp_ingresos WHERE codigo = '$codigo'";
             }
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            return $request;
+        }
+        public function selectMax(){
+            $sql = "SELECT MAX(CAST(codigo as int)) as id FROM tesogastosbancarios";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
             return $request;
         }
     }

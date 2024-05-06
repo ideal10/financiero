@@ -50,7 +50,7 @@
 						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png"  @click="window.location.reload()" class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png"  @click="window.location.href='teso-notasBancariasCrear.php'" class="mgbt" title="Nuevo">
 								<img @click="save()" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='teso-notasBancariasBuscar.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
@@ -66,7 +66,11 @@
                             <div class="d-flex justify-between w-75">
                                 <div class="form-control w-25">
                                     <label class="form-label">.: Consecutivo:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtConsecutivo" disabled readonly>
+                                    <div class="d-flex">
+                                        <button v-show="txtConsecutivo > 1" type="button" class="btn btn-primary" @click="editItem(--txtConsecutivo)"><</button>
+                                        <input type="text"  style="text-align:center;" v-model="txtCodigo" @change="editItem(txtCodigo)">
+                                        <button v-show="txtConsecutivo < txtMax" type="button" class="btn btn-primary" @click="editItem(++txtConsecutivo)">></button>
+                                    </div>
                                 </div>
                                 <div class="form-control w-25">
                                     <label class="form-label">.: Tipo de nota <span class="text-danger fw-bolder">*</span>:</label>
