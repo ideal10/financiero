@@ -220,7 +220,7 @@
                 matricula='$cabecera[matricula]',
                 fecha_matricula='$cabecera[fecha_matricula]',
                 fecha_inicio='$cabecera[fecha_inicio]',
-                fiscal_tipo_documento=$revisor[tipo],
+                fiscal_tipo_documento='$revisor[tipo]',
                 fiscal_documento='$revisor[documento]',
                 fiscal_nombre='$revisor[nombre]',
                 estado_retenedor=$cabecera[retendor],

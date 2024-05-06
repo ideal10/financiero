@@ -84,6 +84,7 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
+            console.log(objData);
             if(objData.status){
                 let data = objData.data;
                 let contribuyente = data.contribuyente;
@@ -220,14 +221,27 @@ var app = new Vue({
             formData.append("pdf_documento",this.pdfDocumento);
             formData.append("pdf_rut",this.pdfRut);
 
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            if(objData.status){
-                await this.getData();
-                Swal.fire("Guardado",objData.msg,"success");
-            }else{
-                Swal.fire("Error",objData.msg,"error");
-            }
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+
         },
         uploadFile:function(element,type){
             if(type=="pdfInscripcion")this.pdfInscripcion = element.event.target.files[0];

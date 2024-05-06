@@ -48,7 +48,6 @@
         public function save($data){
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
-                //dep($arrData);exit;
                 if(empty($arrData['cabecera'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
@@ -93,6 +92,7 @@
             $rutas = $this->arrData['rutas'];
             $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = '$cabecera[representante]'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+
             if(empty($request)){
                 $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
                 fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
@@ -104,7 +104,7 @@
                     '$cabecera[matricula]',
                     '$cabecera[fecha_matricula]',
                     '$cabecera[fecha_inicio]',
-                    $revisor[tipo],
+                    '$revisor[tipo]',
                     '$revisor[documento]',
                     '$revisor[nombre]',
                     $cabecera[retendor],
