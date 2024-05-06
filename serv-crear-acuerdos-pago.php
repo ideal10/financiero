@@ -282,6 +282,29 @@
 				document.form2.submit();
 			}
 
+			function pdf()
+			{
+				var fecha = document.getElementById("fecha").value;
+				var codUsuario = document.getElementById("codUsuario").value;
+				var nombre = document.getElementById("nombreSuscriptor").value;
+				var documento = document.getElementById("documento").value;
+				var medioPago = document.getElementById("modoRecaudo").value;
+				var valorFactura = document.getElementById("valorFactura").value;
+				var valorAbono = document.getElementById("valorAbono").value;
+
+				if (codUsuario != "" && nombre != "" && documento != "" && medioPago != "" && valorFactura != "" && valorAbono != "") {
+					document.form2.action="serv-acuerdoPagoCobroPDF.php";
+					document.form2.target="_BLANK";
+					document.form2.submit(); 
+					document.form2.action="";
+					document.form2.target="";	
+				}
+				else {
+					alert("Faltan datos por ingresar al formulario");
+				}
+			}
+
+
 			jQuery(function($){ $('#valorvl').autoNumeric('init');});
         </script>
                 
@@ -302,6 +325,7 @@
 					<a href="serv-buscar-acuerdosPago.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                 </td>
 			</tr>
@@ -490,7 +514,7 @@
                             <td class="titulos" colspan="9">Datos Acuerdo: </td>
                         </tr>
 						<tr>
-                            <td class="tamano01" style="width: 10%;">Códigoz de Acuerdo: </td>
+                            <td class="tamano01" style="width: 10%;">Código de Acuerdo: </td>
                             <td style="width: 15%">
                                 <input type="text" name="numeroAcuerdo" id="numeroAcuerdo" value="<?php echo $_POST['numeroAcuerdo'] ?>" style="text-align:center; width: 100%;" readonly/>
 								<input type="hidden" name="porcentaje_abono" id="porcentaje_abono" value="<?php echo $_POST['porcentaje_abono'] ?>">
