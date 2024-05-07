@@ -42,11 +42,11 @@
         }
         public function insertConceptoExogena($codigo,$formato,$concepto){
             $año = date('Y');
-            $sql = "SELECT * FROM contexogenaconce_cab WHERE codigo = '$codigo'
+            $sql = "SELECT * FROM contexogenaconceptos WHERE codigo = '$codigo'
             AND formato = '$formato' AND vigencia = '$año'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(empty($request)){
-                $sql = "INSERT INTO contexogenaconce_cab(nombre,estado,vigencia,formato,codigo)
+                $sql = "INSERT INTO contexogenaconceptos(nombre,estado,vigencia,formato,codigo)
                 VALUES('$concepto','S','$año','$formato','$codigo')";
                 $request = mysqli_query($this->linkbd,$sql);
             }

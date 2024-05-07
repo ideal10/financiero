@@ -52,11 +52,8 @@
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
 								<img src="imagenes/guardad.png"   title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.href='teso-modificarBancoRecaudoBuscar.php'"   class="mgbt" title="Buscar">
-                                <a @click="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a @click="mypop=window.open('teso-modificarBancoRecaudoBuscar.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                                <a href="teso-modificabancos.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
+								<img src="imagenes/nv.png" @click="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                             </td>
 						</tr>
 					</table>

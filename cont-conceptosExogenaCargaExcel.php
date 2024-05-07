@@ -20,7 +20,7 @@
         }
         public function selectData(){
             $sql = "SELECT codigo,nombre,formato
-            FROM contexogenaconce_cab
+            FROM contexogenaconceptos
             ORDER BY id";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $arrData;
