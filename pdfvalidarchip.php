@@ -1,119 +1,169 @@
 <?php
-require('fpdf.php');
-require('comun.inc');
+require_once ("tcpdf/tcpdf_include.php");
+require ('comun.inc');
 session_start();
 date_default_timezone_set("America/Bogota");
-//**********pdf*******
-class PDF extends FPDF
+class MYPDF extends TCPDF
 {
-	function Header()//Cabecera de página
-	{
-		$linkbd=conectar_bd();
-		$sqlr="select *from configbasica where estado='S'";
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res))
-		{
-			$nit=$row[0];
-			$rs=$row[1];
-		}
-		$this->Image('imagenes/eng.jpg',23,11,25,25);
-		$this->SetFont('Arial','B',8);
-		$this->SetY(10);
-		$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
-		$this->Cell(0.1);
-		$this->Cell(50,31,'','R',0,'L'); 
-		
-		//TRIMESTRE Y VIGENCIA CHIP
-		$arrper=array('','Ene-Mar','Abr-Jun','Jul-Sep','Oct-Dic');
-		if($_POST[nperiodo]<4)
-		{
-			$trimchip=$_POST[nperiodo]-1;
-			$vigchip=$_POST[vigencias];
-		}
-		else
-		{
-			$trimchip=4;
-			$vigchip=$_POST[vigencias]-1;
-		}
-		//FIN CHIP
-		//*******************************************************************
-		$this->SetFont('Arial','B',14);
-		$this->SetY(10);
-		$this->Cell(50.1);
-		$this->Cell(149,10,$rs,0,1,'C'); 
-		$this->SetFont('Arial','B',12);
-		$this->SetY(15);
-		$this->Cell(50.1);
-		$this->Cell(149,10,$nit,0,1,'C'); 
-		$this->SetFont('Arial','B',13);
-		$this->SetY(26);
-		$this->Cell(50.1);
-		$this->Cell(149,10,'VALIDAR SALDOS CHIP','T',1,'C'); 
-		$this->SetFont('Arial','B',10);
-		$this->SetY(34);
-		$this->Cell(50);
-		$this->Cell(149,5,'Trimestre: '.$arrper[$_POST[nperiodo]].' - Vigencia: '.$_POST[vigencias],0,0,'C');
-		//********************************************************************
-		$this->line(10.1,42,209,42);
-		$this->RoundedRect(10,43, 199, 9, 1.2,'' );	
-		$this->SetFont('Arial','B',10);
-		$this->SetY(43);
-		$this->Cell(0.1);
-		$this->Cell(22,5,'Cuenta ',0,0,'C'); 
-		$this->SetY(43);
-		$this->Cell(22.1);
-		$this->Cell(58,5,'Nombre de la Cuenta',0,0,'C');
-		$this->SetY(43);
-		$this->Cell(80);
-		$this->MultiCell(40,5,'Saldo Inicial Balance '.$arrper[$_POST[nperiodo]].' '.$_POST[vigencias],0,'C',false);
-		$this->SetY(43);
-		$this->Cell(120);
-		$this->MultiCell(40,5,'Saldo Final CHIP '.$_POST[nomperi].' '.$_POST[vigeperi],0,'C',false);
-		$this->SetY(43);
-		$this->Cell(160);
-		$this->Cell(40,5,'Diferencia',0,0,'C');
-		$this->line(10.1,53,209,53);
-		$this->ln(12);
-		//*******************************************************************
-	}
-	function Footer()//Pie de página
-	{
-		$this->SetY(-15);
-		$this->SetFont('Arial','I',10);
-		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
-	}
+    public function Header()
+    {
+        $linkbd = conectar_v7();
+        $linkbd->set_charset("utf8");
+        $sqlr = "select *from configbasica where estado='S'";
+        $res = mysqli_query($linkbd, $sqlr);
+        while ($row = mysqli_fetch_row($res)) {
+            $nit = $row[0];
+            $rs = $row[1];
+            $nalca = $row[6];
+        }
+        //Parte Izquierda
+        $this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+        $this->SetFont('helvetica', 'B', 8);
+        $this->SetY(10);
+        $this->RoundedRect(10, 10, 190, 29, 1, '1111');
+        $this->Cell(30, 29, '', 'R', 0, 'L');
+        $this->SetY(10);
+        $this->SetFont('helvetica', 'B', 12);
+
+        $this->SetX(35);
+        $this->Cell(149, 15, "$rs", 0, 0, 'C');
+        $this->SetY(17);
+
+        $this->SetX(35);
+        $this->SetFont('helvetica', 'B', 11);
+        $this->Cell(149, 10, "$nit", 0, 0, 'C');
+        $this->SetY(21);
+        $this->SetX(35);
+        $this->Cell(149, 14, "VALIDAR SALDOS CHIP", 0, 0, 'C');
+
+        $arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
+        $this->SetY(27);
+        $this->SetX(35);
+        $this->Cell(149, 14, 'Trimestre: ' . $arrper[$_POST['nperiodo']] . ' - Vigencia: ' . $_POST['vigencias'], 0, 0, 'C');
+
+    }
+    public function Footer()
+    {
+        $linkbd = conectar_v7();
+        $linkbd->set_charset("utf8");
+        $sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+        $resp = mysqli_query($linkbd, $sqlr);
+        $user = $_SESSION['nickusu'];
+        $fecha = date("Y-m-d H:i:s");
+        $ip = $_SERVER['REMOTE_ADDR'];
+        $useri = $_POST['user'];
+        while ($row = mysqli_fetch_row($resp)) {
+            $direcc = strtoupper($row[0]);
+            $telefonos = $row[1];
+            $dirweb = strtoupper($row[3]);
+            $coemail = strtoupper($row[2]);
+        }
+        if ($direcc != '') {
+            $vardirec = "Dirección: $direcc, ";
+        } else {
+            $vardirec = "";
+        }
+        if ($telefonos != '') {
+            $vartelef = "Telefonos: $telefonos";
+        } else {
+            $vartelef = "";
+        }
+        if ($dirweb != '') {
+            $varemail = "Email: $dirweb, ";
+        } else {
+            $varemail = "";
+        }
+        if ($coemail != '') {
+            $varpagiw = "Pagina Web: $coemail";
+        } else {
+            $varpagiw = "";
+        }
+
+        $txt = <<<EOD
+        $vardirec $vartelef
+        $varemail $varpagiw
+        EOD;
+        $this->SetFont('helvetica', 'I', 5);
+        $this->Cell(190, 7, '', 'T', 0, 'T');
+        $this->ln(1);
+        $this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
+        //$this->Cell(12, 7, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+        $this->Cell(15, 7, 'Impreso por: ' . $user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+        $this->Cell(57, 7, 'IP: ' . $ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+        $this->Cell(50, 7, 'Fecha: ' . $fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+        $this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+        $this->Cell(25, 7, 'Pagina ' . $this->getAliasNumPage() . '/' . $this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+
+    }
 }
-$pdf=new PDF('P','mm','Letter'); 
-$pdf->AliasNbPages();
+$arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
+if ($_POST['nperiodo'] < 4) {
+    $trimchip = $_POST['nperiodo'] - 1;
+    $vigchip = $_POST['vigencias'];
+} else {
+    $trimchip = 4;
+    $vigchip = $_POST['vigencias'] - 1;
+}
+$pdf = new MYPDF('P', 'mm', 'Letter', true, 'utf8', false);
+$pdf->SetDocInfoUnicode(true);
+// set document information
+$pdf->SetCreator(PDF_CREATOR);
+$pdf->SetAuthor('IDEAL10');
+$pdf->SetTitle('VALIDAR SALDOS CHIP');
+$pdf->SetSubject('VALIDAR SALDOS CHIP');
+$pdf->SetKeywords('VALIDAR SALDOS CHIP');
+$pdf->SetMargins(10, 40, 10);// set margins
+$pdf->SetHeaderMargin(40);// set margins
+$pdf->SetFooterMargin(19);// set margins
+$pdf->SetAutoPageBreak(TRUE, 19);// set auto page breaks
 $pdf->AddPage();
-//TRIMESTRE Y VIGENCIA CHIP
-$arrper=array('','Ene-Mar','Abr-Jun','Jul-Sep','Oct-Dic');
-if($_POST[nperiodo]<4)
-{
-	$trimchip=$_POST[nperiodo]-1;
-	$vigchip=$_POST[vigencias];
+
+$pdf->ln(7);
+$yy = $pdf->GetY();
+$pdf->SetY($yy);
+$yy = $pdf->GetY();
+$pdf->SetFillColor(222, 222, 222);
+$pdf->SetFont('helvetica', 'B', 7);
+$pdf->Cell(0.1);
+$pdf->Cell(25, 5, 'Cuenta', 0, 0, 'C', 1);
+$pdf->SetY($yy);
+$pdf->Cell(26);
+$pdf->Cell(45, 5, 'Nombre de la Cuenta', 0, 0, 'C', 1);
+$pdf->SetY($yy);
+$pdf->Cell(72);
+$pdf->SetFont('helvetica', 'B', 6);
+$pdf->Cell(40, 5, 'Saldo Inicial Balance ' . $arrper[$_POST['nperiodo']] . ' ' . $_POST['vigencias'], 0, 0, 'C', 1);
+$pdf->SetY($yy);
+$pdf->Cell(113);
+$pdf->Cell(40, 5, 'Saldo Final CHIP ' . $_POST['nomperi'] . ' ' . $_POST['vigeperi'], 0, 0, 'C', 1);
+$pdf->SetY($yy);
+$pdf->SetFont('helvetica', 'B', 7);
+$pdf->Cell(154);
+$pdf->MultiCell(36, 5, 'Diferencia', 0, 'C', 1, 1, '', '', true, '', false, true, 0, 'M', true);
+$pdf->SetFont('helvetica', '', 6);
+$pdf->ln(1);
+
+$con = 0;
+while ($con < count($_POST['dcuentas'])) {
+    if ($con % 2 == 0) {
+        $pdf->SetFillColor(255, 255, 255);
+    } else {
+        $pdf->SetFillColor(245, 245, 245);
+    }
+    $val = $_POST['dncuentas'][$con];
+    $lineasnombres = $pdf->getNumLines($val, 46);
+    $alturas = $lineasnombres * 3;
+    $vv = $pdf->GetY();
+    if ($vv >= 274) {
+        $pdf->AddPage();
+        $vv = $pdf->gety();
+    }
+    $miles = $_POST['dsaldoant'][$con];
+    $pdf->MultiCell(26, $alturas, $_POST['dcuentas'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(46, $alturas, $_POST['dncuentas'][$con], 0, 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(41, $alturas, '$' . number_format($miles, 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(41, $alturas, '$' . number_format($_POST['dsaldochip'][$con], 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(36, $alturas, '$' . number_format($_POST['dsaldif'][$con], 0, ',', '.'), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
+    $con++;
 }
-else
-{
-	$trimchip=4;
-	$vigchip=$_POST[vigencias]-1;
-}
-//FIN CHIP
-$pdf->SetFont('Times','',10);
-$pdf->SetAutoPageBreak(true,20);
-$pdf->SetY(54);
-$con=0;
-while ($con<count($_POST[dcuentas]))
-{
-	$miles=$_POST[dsaldoant][$con];
-	$pdf->SetFillColor(255,255,255);
-	$pdf->Cell(22,4,''.$_POST[dcuentas][$con],0,0,'L',1);
-	$pdf->Cell(58,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);
-	$pdf->Cell(40,4,''.number_format($miles,0,',','.'),0,0,'R',1);
-	$pdf->Cell(40,4,''.number_format($_POST[dsaldochip][$con],0,',','.'),0,0,'R',1);
-	$pdf->Cell(40,4,''.number_format($_POST[dsaldif][$con],0,',','.'),0,1,'R',1);
-	$con=$con+1;
-}
-$pdf->ln(6);
 $pdf->Output();
-?>

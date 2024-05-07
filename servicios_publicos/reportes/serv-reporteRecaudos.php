@@ -45,7 +45,7 @@
         $recaudos = [];
 
         //Busca facturas con recaudo
-        $sqlRecaudo = "SELECT RF.codigo_recaudo, RF.numero_factura, RF.fecha_recaudo, RF.medio_pago, RF.valor_pago FROM srv_recaudo_factura AS RF, srvcortes_detalle AS CD WHERE CD.id_corte = $periodoId AND CD.estado_pago = 'P' AND CD.numero_facturacion = RF.numero_factura ORDER BY RF.fecha_recaudo ASC";
+        $sqlRecaudo = "SELECT RF.codigo_recaudo, RF.numero_factura, RF.fecha_recaudo, RF.medio_pago, RF.valor_pago, RF.cod_usuario, RF.suscriptor FROM srv_recaudo_factura AS RF, srvcortes_detalle AS CD WHERE CD.id_corte = $periodoId AND CD.estado_pago = 'P' AND CD.numero_facturacion = RF.numero_factura ORDER BY RF.fecha_recaudo ASC";
         $resRecaudo = mysqli_query($linkbd, $sqlRecaudo);
         while ($rowRecaudo = mysqli_fetch_row($resRecaudo)) {
             $data = [];
@@ -70,10 +70,12 @@
             $data[] = $valorMes;
             $data[] = $deuda;
             $data[] = $rowRecaudo[4];
+            $data[] = $rowRecaudo[5];
+            $data[] = $rowRecaudo[6];
             array_push($recaudos, $data);
         }
 
-        $sqlAcuerdo = "SELECT AP.codigo_acuerdo, AP.codigo_factura, AP.fecha_acuerdo, AP.medio_pago, AP.valor_abonado FROM srv_acuerdo_cab AS AP, srvcortes_detalle AS CD WHERE CD.id_corte = $periodoId AND CD.estado_pago = 'A' AND CD.numero_facturacion = AP.codigo_factura ORDER BY AP.fecha_acuerdo ASC";
+        $sqlAcuerdo = "SELECT AP.codigo_acuerdo, AP.codigo_factura, AP.fecha_acuerdo, AP.medio_pago, AP.valor_abonado, AP.cod_usuario, AP.nombre_suscriptor FROM srv_acuerdo_cab AS AP, srvcortes_detalle AS CD WHERE CD.id_corte = $periodoId AND CD.estado_pago = 'A' AND CD.numero_facturacion = AP.codigo_factura ORDER BY AP.fecha_acuerdo ASC";
         $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
         while ($rowAcuerdo = mysqli_fetch_row($resAcuerdo)) {
 
@@ -87,7 +89,8 @@
             $data[] = 0;
             $data[] = $rowAcuerdo[4];
             $data[] = $rowAcuerdo[4];
-
+            $data[] = $rowAcuerdo[5];
+            $data[] = $rowAcuerdo[6];
             array_push($recaudos, $data);
         }
 

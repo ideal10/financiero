@@ -83,31 +83,34 @@
 						</tr>
 					</table>
 
-					<div class='subpantalla' style='height:66vh; width:99.2%; margin-top:0px; overflow:hidden'>
-						<table class='tablamv'>
+					<div class='subpantalla' style='height:66vh; width:99.2%; margin-top:0px;'>
+						<table class=''>
 							<thead>
 								<tr style="text-align:center;">
-									<th class="titulosnew00" style="width: 10%;">Tipo</th>
-									<th class="titulosnew00" style="width: 10%;">Consecutivo</th>
-									<th class="titulosnew00" style="width: 10%;">Numero de factura</th>
-									<th class="titulosnew00" style="width: 10%;">Fecha de recaudo</th>
-									<th class="titulosnew00" style="width: 10%;">Medio de pago</th>
-									<th class="titulosnew00" style="width: 16%;">Valor consumo mes</th>
-                                    <th class="titulosnew00" style="width: 16%;">Valor deuda</th>
-                                    <th class="titulosnew00" style="width: 16%;">Valor pagado</th>
-                                    <th class="titulosnew00" style="width: 1%;"></th>
+									<th class="titulosnew00">Tipo</th>
+									<th class="titulosnew00">Consecutivo</th>
+									<th class="titulosnew00">Numero de factura</th>
+									<th class="titulosnew00">Fecha de recaudo</th>
+									<th class="titulosnew00">Medio de pago</th>
+									<th class="titulosnew00">Valor consumo mes</th>
+                                    <th class="titulosnew00">Valor deuda</th>
+                                    <th class="titulosnew00">Valor pagado</th>
+									<th class="titulosnew00">Cod usuario</th>
+									<th class="titulosnew00">Nombre</th>
 								</tr>
 							</thead>
 							<tbody>
 								<tr v-for="(recaudo,index) in recaudos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                    <td style="text-align:center; width: 10%;"> {{ recaudo[0] }} </td>
-                                    <td style="text-align:center; width: 10%;"> {{ recaudo[1] }} </td>
-                                    <td style="text-align:center; width: 10%;"> {{ recaudo[2] }} </td>
-                                    <td style="text-align:center; width: 10%;"> {{ recaudo[3] }} </td>
-                                    <td style="text-align:center; width: 10%;"> {{ recaudo[4] }} </td>
-                                    <td style="text-align:center; width: 16%;"> {{ formatonumero(recaudo[5]) }} </td>
-                                    <td style="text-align:center; width: 16%;"> {{ formatonumero(recaudo[6]) }} </td>
-                                    <td style="text-align:center; width: 16%;"> {{ formatonumero(recaudo[7]) }} </td>
+                                    <td style="text-align:center;"> {{ recaudo[0] }} </td>
+                                    <td style="text-align:center;"> {{ recaudo[1] }} </td>
+                                    <td style="text-align:center;"> {{ recaudo[2] }} </td>
+                                    <td style="text-align:center;"> {{ recaudo[3] }} </td>
+                                    <td style="text-align:center;"> {{ recaudo[4] }} </td>
+                                    <td style="text-align:center;"> {{ formatonumero(recaudo[5]) }} </td>
+                                    <td style="text-align:center;"> {{ formatonumero(recaudo[6]) }} </td>
+                                    <td style="text-align:center;"> {{ formatonumero(recaudo[7]) }} </td>
+									<td style="text-align:center;"> {{ recaudo[8] }} </td>
+									<td style="text-align:center;"> {{ recaudo[9] }} </td>
 
                                     <input type='hidden' name='tipo[]' v-model="recaudo[0]">	
                                     <input type='hidden' name='consecutivo[]' v-model="recaudo[1]">	
@@ -117,6 +120,8 @@
                                     <input type='hidden' name='valorMes[]' v-model="recaudo[5]">	
                                     <input type='hidden' name='valorDeuda[]' v-model="recaudo[6]">	
                                     <input type='hidden' name='valorPagado[]' v-model="recaudo[7]">	
+									<input type='hidden' name='codUsuario[]' v-model="recaudo[8]">	
+									<input type='hidden' name='nombre[]' v-model="recaudo[9]">	
 								</tr>
 							</tbody>
 						</table>
