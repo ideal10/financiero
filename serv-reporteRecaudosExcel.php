@@ -18,7 +18,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:J1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Recaudo periodo liquidado $_POST[descripcionPeriodo]");
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:H2")
+		-> getStyle ("A2:J2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -49,7 +49,7 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Tipo')
         ->setCellValue('B2', 'Consecutivo')
@@ -58,7 +58,9 @@
         ->setCellValue('E2', 'Medio de pago')
         ->setCellValue('F2', 'Valor consumo mes')
 		->setCellValue('G2', 'Valor deuda')
-		->setCellValue('H2', 'Valor pagado');     
+		->setCellValue('H2', 'Valor pagado')
+		->setCellValue('I2', 'Cod usuario')
+		->setCellValue('J2', 'Nombre');     
 	$i=3;
     
 	for($ii=0;$ii<count ($_POST['consecutivo']);$ii++)
@@ -71,9 +73,11 @@
         ->setCellValueExplicit ("E$i", $_POST['medio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("F$i", $_POST['valorMes'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("G$i", $_POST['valorDeuda'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", $_POST['valorPagado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("H$i", $_POST['valorPagado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", $_POST['codUsuario'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J$i", $_POST['nombre'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
 
         $i++;
 	}
@@ -86,6 +90,8 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('SP');
 	//header('Content-Type: application/vnd.ms-excel');
