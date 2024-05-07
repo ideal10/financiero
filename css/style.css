@@ -429,6 +429,9 @@ tbody, td, tfoot, th, thead, tr {
 .text-black{
     color:var(--color-black) !important;
 }
+.text-black-light{
+    color:var(--color-black-light) !important;
+}
 .text-white{
     color:var(--color-white) !important;
 }
