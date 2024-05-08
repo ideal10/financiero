@@ -9,6 +9,7 @@ var app = new Vue({
             txtSearch:"",
             txtResults:0,
             txtConsecutivo:0,
+            txtMax:0,
             arrCuentas:[],
             arrCuentasCopy:[],
             arrFormatos:[],
@@ -35,24 +36,28 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrFormatos = objData.formatos;
-            this.arrConceptos = objData.conceptos;
-            this.arrCuentas = objData.cuentas.data;
-            this.arrCuentasCopy = objData.cuentas.data;
-            this.txtResults = objData.cuentas.total;
+            if(objData.status){
+                this.arrFormatos = objData.data.formatos;
+                this.arrConceptos = objData.data.conceptos;
+                this.arrCuentas = objData.data.cuentas.data;
+                this.arrCuentasCopy = objData.data.cuentas.data;
+                this.txtResults = objData.data.cuentas.total;
+                this.txtMax = objData.data.max;
+                const cabecera = objData.data.concepto.cabecera;
+                const detalle = objData.data.concepto.detalle;
+                this.txtConsecutivo = cabecera.id;
+                this.selectFormato = cabecera.formato;
+                this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
+                this.selectConcepto = cabecera.codigo;
+                this.objConcepto = this.arrConceptosFormato.filter(e => e.codigo == this.selectConcepto)[0];
 
-            const cabecera = objData.concepto.cabecera;
-            const detalle = objData.concepto.detalle;
-            this.txtConsecutivo = cabecera.id;
-            this.selectFormato = cabecera.formato;
-            this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
-            this.selectConcepto = cabecera.codigo;
-            this.objConcepto = this.arrConceptosFormato.filter(e => e.codigo == this.selectConcepto)[0];
-
-            detalle.forEach(e => {
-                e['tipo'] = this.arrTipoNombre[e.tipo_id];
-                this.arrCuentasDetalle.push(e);
-            });
+                detalle.forEach(e => {
+                    e['tipo'] = this.arrTipoNombre[e.tipo_id];
+                    this.arrCuentasDetalle.push(e);
+                });
+            }else{
+                window.location.href='cont-conceptosExogenaEditar.php?id='+obj.data;
+            }
         },
         getConceptos:function(){
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
@@ -114,6 +119,9 @@ var app = new Vue({
                     }
                 }
             });
+        },
+        editItem:function(id){
+            window.location.href='cont-conceptosExogenaEditar.php?id='+id;
         },
         selectItem:function({...item}){
             this.objCuenta = item;

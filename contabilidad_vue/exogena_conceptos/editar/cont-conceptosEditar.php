@@ -27,11 +27,19 @@
         public function getData(){
             if(!empty($_SESSION)){
                 $data = $this->selectConceptos();
-                $request['conceptos'] = $data['conceptos'];
-                $request['formatos'] = $data['formatos'];
-                $request['cuentas'] = $this->selectCuentas();
-                $request['concepto'] = $this->selectConcepto($_POST['codigo']);
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                $concepto = $this->selectConcepto($_POST['codigo']);
+                $max = mysqli_query($this->linkbd,"SELECT MAX(id) as max FROM contexogenaconce_cab")->fetch_assoc()['id'];
+                if(!empty($concepto)){
+                    $request['conceptos'] = $data['conceptos'];
+                    $request['formatos'] = $data['formatos'];
+                    $request['cuentas'] = $this->selectCuentas();
+                    $request['concepto'] = $concepto;
+                    $request['max'] = $max;
+                    $arrResponse = array("status"=>true,"data"=>$request);
+                }else{
+                    $arrResponse = array("status"=>false,"data"=>$max);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

@@ -64,9 +64,17 @@
                     <div class="inicio">
                         <div>
                             <h2 class="titulos m-0">.: Editar conceptos exógena</h2>
-                            <div class="d-flex">
+                            <div class="d-flex align-items-center">
                                 <div class="form-control w-25">
-                                    <label for="form-label">.: Formato <span class="text-danger fw-bolder">*</span></label>
+                                    <label class="form-label">.: Consecutivo:</label>
+                                    <div class="d-flex">
+                                        <button v-show="txtConsecutivo > 1" type="button" class="btn btn-primary" @click="editItem(--txtConsecutivo)"><</button>
+                                        <input type="text"  style="text-align:center;" v-model="txtConsecutivo" @change="editItem(txtConsecutivo)">
+                                        <button v-show="txtConsecutivo < txtMax" type="button" class="btn btn-primary" @click="editItem(++txtConsecutivo)">></button>
+                                    </div>
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label">.: Formato <span class="text-danger fw-bolder">*</span></label>
                                     <select @change="getConceptos" v-model="selectFormato">
                                         <option selected value="0">Seleccione</option>
                                         <option v-for="(data,index) in arrFormatos" :key="index" :value="data.formato">
@@ -76,7 +84,7 @@
                                     </select>
                                 </div>
                                 <div class="form-control w-50">
-                                    <label for="form-label">.: Concepto <span class="text-danger fw-bolder">*</span></label>
+                                    <label class="form-label">.: Concepto <span class="text-danger fw-bolder">*</span></label>
                                     <div class="d-flex">
                                         <select class="w-25" @change="getConceptoNombre" v-model="selectConcepto">
                                             <option selected value="0">Seleccione</option>
