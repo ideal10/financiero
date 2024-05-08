@@ -27,7 +27,6 @@ var app = new Vue({
             this.arrDataCopy = objData.data;
             this.txtResults = objData.total;
             this.isLoading=false;
-            console.log(objData);
         },
         search:function(){
             let search = this.txtSearch.toLowerCase();
@@ -53,7 +52,6 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    console.log(item);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){

@@ -53,7 +53,6 @@ var app = new Vue({
                 e['tipo'] = this.arrTipoNombre[e.tipo_id];
                 this.arrCuentasDetalle.push(e);
             });
-            console.log(objData);
         },
         getConceptos:function(){
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
