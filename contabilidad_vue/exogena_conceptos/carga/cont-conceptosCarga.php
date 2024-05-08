@@ -27,10 +27,20 @@
                 $tmpfname = $_FILES['file']['tmp_name'];
                 $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
-                $hojaConceptos = $excelObj->getSheet(0);
-                $hojaColumnas = $excelObj->getSheet(1);
+
+                $hojaFormatos = $excelObj->getSheet(0);
+                $hojaConceptos = $excelObj->getSheet(1);
+                $hojaColumnas = $excelObj->getSheet(2);
+
+                $lastRowFormatos = $hojaFormatos->getHighestRow();
                 $lastRowConceptos = $hojaConceptos->getHighestRow();
                 $lastRowColumnas = $hojaColumnas->getHighestRow();
+
+                for ($i=4; $i <= $lastRowFormatos ; $i++) {
+                    $formato = $hojaFormatos->getCell("A$i")->getValue();
+                    $nombre = $hojaFormatos->getCell("B$i")->getValue();
+                    $this->insertFormatoExogena($formato,$nombre);
+                }
                 for ($i=4; $i <= $lastRowConceptos ; $i++) {
                     $codigo = $hojaConceptos->getCell("A$i")->getValue();
                     $concepto = $hojaConceptos->getCell("B$i")->getValue();
@@ -38,8 +48,8 @@
                     $this->insertConceptoExogena($codigo,$formato,$concepto);
                 }
                 for ($i=4; $i <= $lastRowColumnas ; $i++) {
-                    $nombre = $hojaColumnas->getCell("A$i")->getValue();
-                    $formato = $hojaColumnas->getCell("B$i")->getValue();
+                    $formato = $hojaColumnas->getCell("A$i")->getValue();
+                    $nombre = $hojaColumnas->getCell("B$i")->getValue();
                     $tipo = $hojaColumnas->getCell("C$i")->getValue();
                     $this->insertColumnaExogena($formato,$nombre,$tipo);
                 }
@@ -67,6 +77,17 @@
             if(empty($request)){
                 $sql = "INSERT INTO contexogenacolumnas(formato,nombre,tipo)
                 VALUES('$formato','$nombre',$tipo)";
+                $request = mysqli_query($this->linkbd,$sql);
+            }
+            return $request;
+        }
+        public function insertFormatoExogena($formato,$nombre){
+            $sql = "SELECT * FROM contexogenaformatos WHERE nombre = '$nombre'
+            AND formato = '$formato'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            if(empty($request)){
+                $sql = "INSERT INTO contexogenaformatos(formato,nombre)
+                VALUES('$formato','$nombre')";
                 $request = mysqli_query($this->linkbd,$sql);
             }
             return $request;
