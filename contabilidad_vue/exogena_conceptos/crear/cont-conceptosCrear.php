@@ -42,7 +42,7 @@
                 }else{
                     $request = $this->insertConcepto($arrData['cabecera']);
                     if(is_numeric($request) && $request > 0){
-                        $request = $this->insertConceptoDet($request,$arrData['detalle']);
+                        $request = $this->insertConceptoDet($arrData['detalle']);
                         if(is_numeric($request) && $request > 0){
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
                         }else{
@@ -62,15 +62,16 @@
             $sql = "SELECT * FROM contexogenaconce_cab WHERE codigo = '$data[codigo]' AND formato = '$data[formato]'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
-                $sql ="INSERT INTO contexogenaconce_cab(codigo,formato,usuario)
-                VALUES('$data[codigo]','$data[formato]','$_SESSION[usuario]')";
+                $sql ="INSERT INTO contexogenaconce_cab(codigo,formato,usuario,estado)
+                VALUES('$data[codigo]','$data[formato]','$_SESSION[usuario]','S')";
                 $request = intval(mysqli_query($this->linkbd,$sql));
             }else{
                 $request = "existe";
             }
             return $request;
         }
-        public function insertConceptoDet($id,$data){
+        public function insertConceptoDet($data){
+            $id = mysqli_query($this->linkbd,"SELECT MAX(id) as id FROM contexogenaconce_cab")->fetch_assoc()['id'];
             foreach ($data as $d) {
                 $sql ="INSERT INTO contexogenaconce_det(codigo,cuenta,nombre,tipo)
                 VALUES($id,'$d[cuenta]','$d[nombre]','$d[tipo_id]')";

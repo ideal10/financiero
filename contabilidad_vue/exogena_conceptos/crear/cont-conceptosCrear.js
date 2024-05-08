@@ -78,7 +78,7 @@ var app = new Vue({
             formData.append("action","save");
             formData.append("data",JSON.stringify(data));
             Swal.fire({
-                title:"¿Estás segur@ de cargar?",
+                title:"¿Estás segur@ de guardar?",
                 text:"",
                 icon: 'warning',
                 showCancelButton:true,
