@@ -61,7 +61,7 @@
 				<article>
                     <div class="inicio">
                         <div>
-                            <h2 class="titulos m-0">.: Carga de conceptos para exógena</h2>
+                            <h2 class="titulos m-0">.: Carga de parámetros exógena</h2>
                             <div class="d-flex flex-column w-50">
                                 <div class="form-control">
                                     <label class="form-label">.: Paso 1 Descargue la plantilla de excel</label>

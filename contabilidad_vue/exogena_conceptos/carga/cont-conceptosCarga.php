@@ -27,15 +27,23 @@
                 $tmpfname = $_FILES['file']['tmp_name'];
                 $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
-                $worksheet = $excelObj->getSheet(0);
-                $lastRow = $worksheet->getHighestRow();
-                for ($i=4; $i <= $lastRow ; $i++) {
-                    $codigo = $worksheet->getCell("A$i")->getValue();
-                    $concepto = $worksheet->getCell("B$i")->getValue();
-                    $formato = $worksheet->getCell("C$i")->getValue();
-                    $request = $this->insertConceptoExogena($codigo,$formato,$concepto);
+                $hojaConceptos = $excelObj->getSheet(0);
+                $hojaColumnas = $excelObj->getSheet(1);
+                $lastRowConceptos = $hojaConceptos->getHighestRow();
+                $lastRowColumnas = $hojaColumnas->getHighestRow();
+                for ($i=4; $i <= $lastRowConceptos ; $i++) {
+                    $codigo = $hojaConceptos->getCell("A$i")->getValue();
+                    $concepto = $hojaConceptos->getCell("B$i")->getValue();
+                    $formato = $hojaConceptos->getCell("C$i")->getValue();
+                    $this->insertConceptoExogena($codigo,$formato,$concepto);
                 }
-                $arrResponse = array("status"=>true,"msg"=>"Los conceptos han sido cargados correctamente.");
+                for ($i=4; $i <= $lastRowColumnas ; $i++) {
+                    $nombre = $hojaColumnas->getCell("A$i")->getValue();
+                    $formato = $hojaColumnas->getCell("B$i")->getValue();
+                    $tipo = $hojaColumnas->getCell("C$i")->getValue();
+                    $this->insertColumnaExogena($formato,$nombre,$tipo);
+                }
+                $arrResponse = array("status"=>true,"msg"=>"El archivo ha sido cargado correctamente correctamente.");
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -43,11 +51,22 @@
         public function insertConceptoExogena($codigo,$formato,$concepto){
             $año = date('Y');
             $sql = "SELECT * FROM contexogenaconceptos WHERE codigo = '$codigo'
-            AND formato = '$formato' AND vigencia = '$año'";
+            AND formato = '$formato'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(empty($request)){
                 $sql = "INSERT INTO contexogenaconceptos(nombre,estado,vigencia,formato,codigo)
                 VALUES('$concepto','S','$año','$formato','$codigo')";
+                $request = mysqli_query($this->linkbd,$sql);
+            }
+            return $request;
+        }
+        public function insertColumnaExogena($formato,$nombre,$tipo){
+            $sql = "SELECT * FROM contexogenacolumnas WHERE nombre = '$nombre'
+            AND formato = '$formato' AND tipo = $tipo";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            if(empty($request)){
+                $sql = "INSERT INTO contexogenacolumnas(formato,nombre,tipo)
+                VALUES('$formato','$nombre',$tipo)";
                 $request = mysqli_query($this->linkbd,$sql);
             }
             return $request;
