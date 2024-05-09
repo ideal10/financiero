@@ -93,6 +93,7 @@
             ON cab.codigo = co.codigo
             INNER JOIN contexogenaformatos f
             ON f.formato = cab.formato
+            WHERE cab.estado = 'S'
             GROUP BY cab.codigo";
             $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrDetalle = [];
