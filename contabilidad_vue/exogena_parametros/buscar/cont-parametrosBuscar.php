@@ -11,8 +11,6 @@
         $obj = new Plantilla();
         if($_POST['action']=="get"){
             $obj->getData();
-        }else if($_POST['action']=="change"){
-            $obj->delData();
         }
     }
 
@@ -30,32 +28,15 @@
             }
             die();
         }
-        public function delData(){
-            if(!empty($_SESSION)){
-                $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $sql = "UPDATE contexogenaconce_cab SET estado = '$estado' WHERE id = $id";
-                $request = mysqli_query($this->linkbd,$sql);
-                if($request == 1){
-                    $arrResponse = array("status"=>true);
-                }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error al eliminar");
-                }
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
+
         public function selectData(){
-            $sql = "SELECT DISTINCT cc.codigo,cc.formato,co.nombre,cc.id,cc.estado,DATE_FORMAT(cc.fecha,'%d/%m/%Y') as fecha
-            FROM contexogenaconce_cab cc
-            INNER JOIN contexogenaconceptos co
-            ON cc.codigo = co.codigo
-            WHERE cc.formato = co.formato
-            ORDER BY cc.id DESC";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($arrData);
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
-            return $arrResponse;
+            $sql = "SELECT f.formato,f.nombre
+            FROM contexogenaparametros_cab cab
+            INNER JOIN contexogenaformatos f
+            ON f.formato = cab.formato
+            GROUP BY cab.formato ORDER BY cab.id";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
         }
     }
 ?>

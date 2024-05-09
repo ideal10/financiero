@@ -35,9 +35,46 @@
         }
         public function save(){
             if(!empty($_SESSION)){
+                $arrData = json_decode($_POST['data'],true);
+                if(empty($arrData)){
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }else{
+                    $request = $this->insertParametros($arrData);
+                    if($request > 0){
+                        $arrResponse = array("status"=>true,"msg"=>"Parámetros configurados para el formato ".$arrData[0]['formato']);
+                    }else if($request =="existe"){
+                        $arrResponse = array("status"=>false,"msg"=>"La configuración del formato ".$arrData[0]['formato']." ya fue creada, pruebe con otro");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Hubo un error, intente de nuevo");
+                    }
 
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+        public function insertParametros(array $arrData){
+            $totalCab = count($arrData);
+            $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '{$arrData[0]['formato']}'";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            if(empty($request)){
+                for ($i=0; $i < $totalCab; $i++) {
+                    $cab = $arrData[$i];
+                    $sql = "INSERT INTO contexogenaparametros_cab(formato,columna,valor) VALUES('$cab[formato]',$cab[id],$cab[valor])";
+                    $request= mysqli_query($this->linkbd,$sql);
+                    $detalle = $cab['detalle'];
+                    $totalDet = count($detalle);
+                    for ($j=0; $j < $totalDet ; $j++) {
+                        $det = $detalle[$j];
+                        $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta)
+                        VALUES('$cab[formato]','$det[concepto]',$det[columna],'$det[cuenta]')";
+                        mysqli_query($this->linkbd,$sql);
+                    }
+                }
+            }else{
+                $request = "existe";
+            }
+            return $request;
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos ORDER BY id";
@@ -53,18 +90,26 @@
             $sql = "SELECT DISTINCT cab.formato,cab.id,cab.codigo,co.nombre
             FROM contexogenaconce_cab cab
             INNER JOIN contexogenaconceptos co
-            ON cab.codigo = co.codigo";
+            ON cab.codigo = co.codigo
+            INNER JOIN contexogenaformatos f
+            ON f.formato = cab.formato
+            GROUP BY cab.codigo";
             $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrDetalle = [];
             if(!empty($arrConceptos)){
                 $total = count($arrConceptos);
                 for ($i=0; $i < $total ; $i++) {
-                    $sql = "SELECT cuenta,nombre FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']}";
-                    $det = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    $det['codigo_concepto'] = $arrConceptos[$i]['codigo'];
-                    $det['nombre_concepto'] = $arrConceptos[$i]['nombre'];
-                    $det['formato'] = $arrConceptos[$i]['formato'];
-                    array_push($arrDetalle,$det);
+                    $sql = "SELECT cuenta,nombre FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY codigo";
+                    $detalles = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                    $totalDet = count($detalles);
+                    for ($j=0; $j < $totalDet ; $j++) {
+                        $det['codigo_concepto'] = $arrConceptos[$i]['codigo'];
+                        $det['nombre_concepto'] = $arrConceptos[$i]['nombre'];
+                        $det['formato'] = $arrConceptos[$i]['formato'];
+                        $det['nombre'] = $detalles[$j]['nombre'];
+                        $det['cuenta'] = $detalles[$j]['cuenta'];
+                        array_push($arrDetalle,$det);
+                    }
                 }
             }
             return $arrDetalle;

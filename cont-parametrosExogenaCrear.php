@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Tesorería</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -52,27 +52,25 @@
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add.png"  @click="window.location.reload()" class="mgbt" title="Nuevo">
 								<img @click="save()" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.href='teso-inscripcionIndustriaBuscar.php'"   class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="teso-inscripcionIndustriaBuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+								<img src="imagenes/busca.png" @click="window.location.href='cont-parametrosExogenaBuscar.php'"   class="mgbt" title="Buscar">
+								<img src="imagenes/nv.png" @click="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a href="cont-parametrosExogenaBuscar.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
 					</table>
 				</nav>
 				<article>
                     <!--TABS-->
-                    <h2 class="titulos m-1">.: Configuración de parámetros exógena</h2>
+                    <h2 class="titulos m-1">.: Configuración de formatos exógena</h2>
                     <div ref="rTabs" class="nav-tabs inicio">
                         <div class="nav-item active" @click="showTab(1)">Formato</div>
-                        <div class="nav-item" @click="showTab(2)">Columnas fijas</div>
-                        <div class="nav-item" @click="showTab(3)">Columnas calculadas</div>
-                        <div class="nav-item" @click="showTab(4)">Conceptos</div>
+                        <div class="nav-item" @click="showTab(2)">Conceptos</div>
                     </div>
                     <!--CONTENIDO TABS-->
                     <div ref="rTabsContent" class="nav-tabs-content">
                         <div class="nav-content active">
                             <div class="inicio">
-                                <div class="form-control w-75">
+                                <div class="form-control w-50">
                                     <label for="form-label">.: Formato <span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="selectFormato" @change="getColumnas()">
                                         <option selected value="0">Seleccione</option>
@@ -82,47 +80,43 @@
 
                                     </select>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="nav-content">
-                            <div class="inicio">
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
-                                    <table class="table fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th>Nombre</th>
-                                                <th>Visiblidad</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(data,index) in arrColumnasFijas" :key="index">
-                                                <td>{{ data.nombre}}</td>
-                                                <td><input type="checkbox" v-model="data.visible"></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="nav-content">
-                            <div class="inicio">
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
-                                    <table class="table fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th>Nombre</th>
-                                                <th>Valor límite</th>
-                                                <th>Visiblidad</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(data,index) in arrColumnasCalculadas" :key="index">
-                                                <td>{{ data.nombre}}</td>
-                                                <td><input type="number" v-model="data.valor"></td>
-                                                <td><input type="checkbox" v-model="data.visible"></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                <div class="d-flex">
+                                    <div class="w-100">
+                                        <h2 class="titulos m-1">.: Columnas fijas</h2>
+                                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                                            <table class="table fw-normal">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Nombre</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(data,index) in arrColumnasFijas" :key="index">
+                                                        <td>{{ data.nombre}}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="w-100">
+                                        <h2 class="titulos m-1">.: Columnas calculadas</h2>
+                                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                                            <table class="table fw-normal">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Nombre</th>
+                                                        <th>Valor límite</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(data,index) in arrColumnasCalculadas" :key="index">
+                                                        <td>{{ data.nombre}}</td>
+                                                        <td><input type="number" v-model="data.valor"></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -140,12 +134,19 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(data,index) in arrConceptosFormato" :key="index">
+                                            <tr v-for="(data,i) in arrConceptosFormato" :key="i">
                                                 <td>{{ data.codigo_concepto}}</td>
                                                 <td>{{ data.nombre_concepto}}</td>
                                                 <td>{{ data.cuenta}}</td>
                                                 <td>{{ data.nombre}}</td>
-                                                <td></td>
+                                                <td>
+                                                    <select v-model="data.selected_col">
+                                                        <option selected value="0">Seleccione</option>
+                                                        <option v-for="(col,j) in data.columnas" :key="j" :value="col.id">
+                                                            {{col.nombre}}
+                                                        </option>
+                                                    </select>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
