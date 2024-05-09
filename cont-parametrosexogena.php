@@ -50,6 +50,7 @@
                 <tr>
 					<td class='saludo1' width='70%'>
 						<ol id="lista2">
+                            <li onClick="location.href='cont-conceptosExogenaCarga.php'" style="cursor:pointer;">Carga de parámetros exógena</li>
 							<li onClick="location.href='cont-conceptosExogenaBuscar.php'" style="cursor:pointer;">Conceptos Ex&oacute;gena</li>
 							<li onClick="location.href='cont-parametrosExogenaBuscar.php'" style="cursor:pointer;">Formatos Ex&oacute;gena</li>
 						</ol>
