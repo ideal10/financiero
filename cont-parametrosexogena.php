@@ -28,7 +28,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
     		<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
@@ -50,13 +50,13 @@
                 <tr>
 					<td class='saludo1' width='70%'>
 						<ol id="lista2">
-							<li onClick="location.href='cont-conceptosexogena.php'" style="cursor:pointer;">Conceptos Ex&oacute;gena</li>
-							<li onClick="location.href='cont-formatosexogena.php'" style="cursor:pointer;">Formatos Ex&oacute;gena</li>
+							<li onClick="location.href='cont-conceptosExogenaBuscar.php'" style="cursor:pointer;">Conceptos Ex&oacute;gena</li>
+							<li onClick="location.href='cont-parametrosExogenaBuscar.php'" style="cursor:pointer;">Formatos Ex&oacute;gena</li>
 						</ol>
 					</td>
 					<td colspan="2" rowspan="1" style="background:url(imagenes/dian.png); background-repeat:no-repeat; background-position:center; background-size: 100% 100%"></td>
-				</tr>	
-				
+				</tr>
+
             </table>
         </form>
 	</body>
