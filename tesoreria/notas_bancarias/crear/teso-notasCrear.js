@@ -144,27 +144,24 @@ var app = new Vue({
                     Swal.fire("Error","Todos los campos con (*) Son obligatorios","error");
                     return false;
                 }
-                if(this.txtType == 2){
-                    clasificador = this.objBienes.codigo;
-                    tipoNombre = "Bien transportable";
-                    nombreClasificador = this.objBienes.nombre;
-                }else if(this.txtType == 3){
-                    clasificador = this.objServicio.codigo;
-                    tipoNombre = "Servicio";
-                    nombreClasificador = this.objServicio.nombre;
-                }else if(this.txtType == 4){
-                    clasificador = this.objComplemento.codigo;
-                    tipoNombre = "Complemento de ingreso";
-                    nombreClasificador = this.objComplemento.nombre;
-                }else{
-                    tipoNombre = "clasificador";
-                }
-                if( nombreClasificador == null){
-                    nombreClasificador ="";
-                }
-                if(this.txtType !=null && (clasificador ==""  || nombreClasificador == "No existe" || nombreClasificador == "")){
-                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                    return false;
+                if(this.txtType > 0){
+                    if(this.txtType == 2){
+                        clasificador = this.objBienes.codigo;
+                        tipoNombre = "Bien transportable";
+                        nombreClasificador = this.objBienes.nombre;
+                    }else if(this.txtType == 3){
+                        clasificador = this.objServicio.codigo;
+                        tipoNombre = "Servicio";
+                        nombreClasificador = this.objServicio.nombre;
+                    }else if(this.txtType == 4){
+                        clasificador = this.objComplemento.codigo;
+                        tipoNombre = "Complemento de ingreso";
+                        nombreClasificador = this.objComplemento.nombre;
+                    }
+                    if(clasificador == ""){
+                        Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
+                        return false;
+                    }
                 }
             }else{
                 if(this.txtNombre == "" || this.selectConcepto ==""){
