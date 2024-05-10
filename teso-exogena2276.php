@@ -343,9 +343,9 @@
 							$row = mysqli_fetch_row($res);
 							return $row[0];
 						}
-						while ($row2 =mysqli_fetch_row($resp2)){
+						while ($row2 = mysqli_fetch_row($resp2)){
 							$valorExogena = '';
-							$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[18]' AND CT.idnum = C.idnum ";
+							$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[20]' AND CT.idnum = C.idnum ";
 							$respCod = mysqli_query($linkbd, $sqlrCod);
 							$rowCod = mysqli_fetch_row($respCod);
 							
