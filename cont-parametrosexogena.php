@@ -53,6 +53,7 @@
                             <li onClick="location.href='cont-conceptosExogenaCarga.php'" style="cursor:pointer;">Carga de parámetros exógena</li>
 							<li onClick="location.href='cont-conceptosExogenaBuscar.php'" style="cursor:pointer;">Conceptos Ex&oacute;gena</li>
 							<li onClick="location.href='cont-parametrosExogenaBuscar.php'" style="cursor:pointer;">Formatos Ex&oacute;gena</li>
+                            <li onClick="location.href='cont-generarExogena.php'" style="cursor:pointer;">Generar exógena</li>
 						</ol>
 					</td>
 					<td colspan="2" rowspan="1" style="background:url(imagenes/dian.png); background-repeat:no-repeat; background-position:center; background-size: 100% 100%"></td>

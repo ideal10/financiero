@@ -16,7 +16,7 @@
 	date_default_timezone_set("America/Bogota");
 
 ?>
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
@@ -37,7 +37,7 @@
 			{
 				document.form2.action="pdfauxiliarcuentacon.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -46,7 +46,7 @@
 			{
 				document.form2.action="cont-auxiliartercerocuentaexcel.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -56,7 +56,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
+				else
 				{
 					switch(_nomve)
 					{
@@ -124,7 +124,7 @@
 		</script>
 	</head>
 	<body>
-		<?php 
+		<?php
 		if(isset($_GET['cuenta']) && isset($_GET['tercero'])){
 			if($_GET['cuenta']!='' && $_GET['tercero']!=''){
 				$_POST['tercero']=$_GET['tercero'];
@@ -144,7 +144,7 @@
 		<table>
     		<tr>
 				<script>barra_imagenes("cont");</script><?php cuadro_titulos();?>
-			</tr>	 
+			</tr>
     		<tr><?php menu_desplegable("cont");?></tr>
    			<tr class="cinta">
   				<td colspan="3" class="cinta">
@@ -162,7 +162,7 @@
    		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -179,7 +179,7 @@
       			<tr>
         			<td style='width:10%'class="saludo1">Tercero:</td>
         			<td style='width:11%' ><input type="text" id="tercero" name="tercero" style='width:70%'onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscatercero(event)" value="<?php echo $_POST['tercero']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();">&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/find02.png" style="width:20px"></a></td>
-        			<td style='width:25%' colspan="2"><input style='text-transform:uppercase;width:98%' name="ntercero" type="text" id="ntercero" value="<?php echo $_POST['ntercero']?>" readonly></td>       
+        			<td style='width:25%' colspan="2"><input style='text-transform:uppercase;width:98%' name="ntercero" type="text" id="ntercero" value="<?php echo $_POST['ntercero']?>" readonly></td>
           			<td class="saludo1" style='width:10%'>Centro Costo:</td>
 	  	  			<td colspan="3">
             			<select name="cc" id="cc" onKeyUp="return tabular(event,this)">
@@ -187,25 +187,25 @@
 							<?php
 								$sqlr="select *from centrocosto where estado='S'";
 								$res = mysqli_query($linkbd_v7, $sqlr);
-								while ($row = mysqli_fetch_row($res)) 
+								while ($row = mysqli_fetch_row($res))
 								{
 									if($row[0]==$_POST['cc']){echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";}
 									else {echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
-								}	 	
+								}
            					?>
    						</select>
-            		</td>      
+            		</td>
           		</tr>
           		<tr>
        	  			<td class="saludo1">Cuenta inicial:</td>
-         		 	<td ><input type="text" id="cuenta" name="cuenta" style='width:70%'  onKeyPress="javascript:return solonumeros(event)" 
+         		 	<td ><input type="text" id="cuenta" name="cuenta" style='width:70%'  onKeyPress="javascript:return solonumeros(event)"
 		  			onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/find02.png" style="width:20px"></a></td>
-          			<td colspan="2"><input id="ncuenta" name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style='width:98%;text-transform:uppercase' readonly></td> 
+          			<td colspan="2"><input id="ncuenta" name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style='width:98%;text-transform:uppercase' readonly></td>
           			<td class="saludo1">Cuenta final:</td>
           			<td><input type="text" id="cuenta2" name="cuenta2" style='width:80%' onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event)" value="<?php echo $_POST['cuenta2']?>" onClick="document.getElementById('cuenta2').focus();document.getElementById('cuenta2').select();">&nbsp;<a href="#" onClick="despliegamodal2('visible','3');"><img src="imagenes/find02.png" style="width:20px"></a></td>
-          			<td style="width:25%;"><input id="ncuenta2" name="ncuenta2" type="text" value="<?php echo $_POST['ncuenta2']?>" style='width:98%;text-transform:uppercase'  readonly></td> 
-              	</tr> 
-         		<tr>   
+          			<td style="width:25%;"><input id="ncuenta2" name="ncuenta2" type="text" value="<?php echo $_POST['ncuenta2']?>" style='width:98%;text-transform:uppercase'  readonly></td>
+              	</tr>
+         		<tr>
         			<td  class="saludo1" >Fecha Inicial:</td>
         			<td style="width:10%">
 						<input name="fecha" type="text" id="fc_1198971545" title="YYYY-MM-DD"  value="<?php echo $_POST['fecha']; ?>" onchange="" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" style="width:70%" maxlength="10">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
@@ -214,13 +214,13 @@
 					</td>
         			<td style="width:10%" class="saludo1">Fecha Final: </td>
         			<td style="width:10%"><input name="fecha2" type="text" id="fc_1198971546" title="YYYY-MM-DD"  value="<?php echo $_POST['fecha2']; ?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width:70%" maxlength="10">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td><td><input type="button" name="generar" value="Generar" onClick="generarbal();"></td>
-             	</tr>                 
+             	</tr>
     		</table>
             <input type="hidden" name="bt" id="bt" value="0">
             <input type="hidden" name="bc" id="bc" value="0">
             <input type="hidden" name="bc2" id="bc2" value="0">
             <input type="hidden" name="oculto" id="oculto" value="3">
-    		<?php 
+    		<?php
 			if($_POST['bc']=='1')
 			{
 				$nresul=buscacuenta($_POST['cuenta']);
@@ -236,7 +236,7 @@
 			if($_POST['bc2']=='1')
 			{
 				$nresul=buscacuenta($_POST['cuenta2']);
-				
+
 				if($nresul!='')
 				{
 					echo "<script>document.getElementById('ncuenta2').value='$nresul';</script>";
@@ -263,12 +263,12 @@
 			<div class="subpantallac5" style="height:56%; width:99.6%; overflow-x:hidden;">
 				<?php
                     //**** para sacar la consulta del balance se necesitan estos datos ********
-                    //**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+                    //**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
                     $oculto=$_POST['oculto'];
                     if($_POST['oculto']=="3")
                     {
                         $sumad=0;
-                        $sumac=0;	
+                        $sumac=0;
                         /* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
                         $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$agetra=$fecha[0]; */
@@ -277,9 +277,9 @@
 						$agetra=$fecha[0];
 
 						$fechafa2=mktime(0,0,0,$fecha[1],$fecha[2],$fecha[0]);
-						$f1=$fechafa2;	
+						$f1=$fechafa2;
 						$fecha=explode ("-" ,$_POST['fecha2']);
-						$fechaf2=$fecha[0]."-".$fecha[1]."-".$fecha[2];	
+						$fechaf2=$fecha[0]."-".$fecha[1]."-".$fecha[2];
 						$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 
 						$fechafa=$agetra."-01-01";
@@ -288,7 +288,7 @@
 
                         /* $fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
                         ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
-                        $fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+                        $fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
                         $fechafa=$vigusu."-01-01";
                         $fechafa2=date('Y-m-d',$fechafa2-((24*60*60))); */
 
@@ -306,12 +306,12 @@
 						$compini = 0;
 						if((substr($fechaf,0,4)==$agetra))
 						{
-							$condicioninic= "  and YEAR(comprobante_cab.fecha)= '".substr($fechaf,0,4)."'";	
-							$condicioninic2= "  and comprobante_cab.tipo_comp <> '7'";	
+							$condicioninic= "  and YEAR(comprobante_cab.fecha)= '".substr($fechaf,0,4)."'";
+							$condicioninic2= "  and comprobante_cab.tipo_comp <> '7'";
 						}
 
 						if(($fechaf <= $fechafa and $fechaf2 > $fechafa) && (substr($fechaf,0,4)==$agetra))
-						{ 
+						{
 							if(strlen($_POST['cuenta']) > 8){
 								$sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$_POST[tercero]' and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7' ".$condicioninic." ".$critcons." AND comprobante_det.centrocosto like '%$_POST[cc]%'  group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
 								$res = mysqli_query($linkbd_v7, $sqlr);
@@ -341,7 +341,7 @@
 							<td class='titulos2'>Nuevo Saldo</td>
 						</tr>";
 						$namearch="archivos/".$_SESSION['usuario']."tercerocuenta$_POST[nivel].csv";
-						$Descriptor1 = fopen($namearch,"w+"); 
+						$Descriptor1 = fopen($namearch,"w+");
 						$lista = array ('FECHA','TIPO COMP','No COMP','CC','CUENTA','NOM CUENTA','TERCERO','DETALLE','SALDO ANT','DEBITO','CREDITO','SALDO');
 						fputcsv($Descriptor1, $lista,";");
                         $sqlr="SELECT distinct * FROM comprobante_cab, comprobante_det WHERE comprobante_det.tercero LIKE '%$_POST[tercero]%' and  comprobante_cab.fecha between 	'".$_POST['fecha']."' and '".$_POST['fecha2']."' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]'  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' AND comprobante_det.centrocosto like '%$_POST[cc]%' GROUP BY comprobante_det.id_det order by comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
@@ -419,24 +419,24 @@
                         echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='totiniciales' value='$compinicial'>$".number_format($compinicial,2)."</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$".number_format($sumad,2)."</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$".number_format($sumac,2)."</td><td class='saludo1'><input type='hidden' name='totnuevosaldos' value='$ns'>$".number_format($ns,2)."</td></tr>";
                         echo "</table>";
                     }
-                ?> 
+                ?>
 			</div>
             <div id="bgventanamodal2">
                 <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
                     </IFRAME>
                 </div>
        	 	</div>
-		</form>  
+		</form>
 		<script>
 			jQuery(function($){
 				var cuenta="<?php echo $_GET['cuenta']; ?>";
 				if(cuenta!='' && cuenta!=null){
 					$('input[name=generar]').click();
 				}
-				
+
 
 			});
-		</script> 
+		</script>
 	</body>
 </html>
