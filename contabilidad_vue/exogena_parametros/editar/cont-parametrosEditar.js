@@ -86,7 +86,8 @@ var app = new Vue({
                 arrDetalle.push({
                     "concepto":concepto.codigo_concepto,
                     "cuenta":concepto.cuenta,
-                    "columna":concepto.selected_col
+                    "columna":concepto.selected_col,
+                    "tipo":concepto.tipo
                 });
             }
             for (let i = 0; i < totalColumnas; i++) {

@@ -70,8 +70,8 @@
                 for ($j=0; $j < $totalDet ; $j++) {
                     $formato = $arrCab[0]['formato'];
                     $det = $arrDet[$j];
-                    $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta)
-                    VALUES('$formato','$det[concepto]',$det[columna],'$det[cuenta]')";
+                    $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta,tipo)
+                    VALUES('$formato','$det[concepto]',$det[columna],'$det[cuenta]',$det[tipo])";
                     mysqli_query($this->linkbd,$sql);
                 }
             }else{
@@ -103,7 +103,7 @@
             if(!empty($arrConceptos)){
                 $total = count($arrConceptos);
                 for ($i=0; $i < $total ; $i++) {
-                    $sql = "SELECT cuenta,nombre FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY codigo";
+                    $sql = "SELECT cuenta,nombre,tipo FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY codigo";
                     $detalles = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
                     $totalDet = count($detalles);
                     for ($j=0; $j < $totalDet ; $j++) {
@@ -112,6 +112,7 @@
                         $det['formato'] = $arrConceptos[$i]['formato'];
                         $det['nombre'] = $detalles[$j]['nombre'];
                         $det['cuenta'] = $detalles[$j]['cuenta'];
+                        $det['tipo'] = $detalles[$j]['tipo'];
                         array_push($arrDetalle,$det);
                     }
                 }
