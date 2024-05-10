@@ -46,7 +46,6 @@ var app = new Vue({
                 Swal.fire("Error","Debe seleccionar un formato","error");
                 return false;
             }
-            let arrData = []
             let arrDetalle = [];
             let totalConceptos = this.arrConceptosFormato.length;
             let totalColumnas = this.arrColumnasCalculadas.length;
@@ -73,16 +72,14 @@ var app = new Vue({
                     Swal.fire("Error","Ninguna columna calculada puede quedar sin cuentas","error");
                     return false;
                 }
-                arrData.push({
-                    "id":columna.id,
-                    "formato":columna.formato,
-                    "valor":columna.valor,
-                    "detalle":detalle
-                });
+            }
+            let obj = {
+                "cabecera":this.arrColumnasCalculadas,
+                "detalle":arrDetalle
             }
             const formData = new FormData();
             formData.append("action","save");
-            formData.append("data",JSON.stringify(arrData));
+            formData.append("data",JSON.stringify(obj));
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){

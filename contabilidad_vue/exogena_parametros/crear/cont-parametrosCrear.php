@@ -54,22 +54,25 @@
             die();
         }
         public function insertParametros(array $arrData){
+            $arrCab = $arrData['cabecera'];
+            $arrDet = $arrData['detalle'];
             $totalCab = count($arrData);
-            $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '{$arrData[0]['formato']}'";
+            $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '{$arrCab[0]['formato']}'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
+                $totalCab = count($arrCab);
                 for ($i=0; $i < $totalCab; $i++) {
-                    $cab = $arrData[$i];
+                    $cab = $arrCab[$i];
                     $sql = "INSERT INTO contexogenaparametros_cab(formato,columna,valor) VALUES('$cab[formato]',$cab[id],$cab[valor])";
                     $request= mysqli_query($this->linkbd,$sql);
-                    $detalle = $cab['detalle'];
-                    $totalDet = count($detalle);
-                    for ($j=0; $j < $totalDet ; $j++) {
-                        $det = $detalle[$j];
-                        $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta)
-                        VALUES('$cab[formato]','$det[concepto]',$det[columna],'$det[cuenta]')";
-                        mysqli_query($this->linkbd,$sql);
-                    }
+                }
+                $totalDet = count($arrDet);
+                for ($j=0; $j < $totalDet ; $j++) {
+                    $formato = $arrCab[0]['formato'];
+                    $det = $arrDet[$j];
+                    $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta)
+                    VALUES('$formato','$det[concepto]',$det[columna],'$det[cuenta]')";
+                    mysqli_query($this->linkbd,$sql);
                 }
             }else{
                 $request = "existe";
@@ -77,7 +80,7 @@
             return $request;
         }
         public function selectFormatos(){
-            $sql = "SELECT * FROM contexogenaformatos ORDER BY id";
+            $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }

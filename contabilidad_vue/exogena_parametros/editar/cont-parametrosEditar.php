@@ -26,113 +26,110 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $data = $this->selectConceptos();
-                $concepto = $this->selectConcepto($_POST['codigo']);
-                $max = mysqli_query($this->linkbd,"SELECT MAX(id) as max FROM contexogenaconce_cab")->fetch_assoc()['id'];
-                if(!empty($concepto)){
-                    $request['conceptos'] = $data['conceptos'];
-                    $request['formatos'] = $data['formatos'];
-                    $request['cuentas'] = $this->selectCuentas();
-                    $request['concepto'] = $concepto;
-                    $request['max'] = $max;
-                    $arrResponse = array("status"=>true,"data"=>$request);
-                }else{
-                    $arrResponse = array("status"=>false,"data"=>$max);
+                $formato = $this->selectFormato($_POST['codigo']);
+                if(!empty($formato)){
+                    $request['cabecera'] = $formato['cabecera'];
+                    $request['detalle'] = $formato['detalle'];
+                    $request['formatos'] = $this->selectFormatos();
+                    $request['columnas'] = $this->selectColumnas();
+                    $request['conceptos'] = $this->selectConceptos();
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function save(){
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
+                //dep($arrData);exit;
                 if(empty($arrData)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    $request = $this->updateConcepto($arrData['cabecera']);
-                    if(is_numeric($request) && $request > 0){
-                        $request = $this->insertConceptoDet($arrData['cabecera']['id'],$arrData['detalle']);
-                        if(is_numeric($request) && $request > 0){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en detalle");
-                        }
-                    }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El concepto ya existe, pruebe con otro.");
+                    $request = $this->insertParametros($arrData);
+                    if($request > 0){
+                        $arrResponse = array("status"=>true,"msg"=>"Parámetros actualizados para el formato ".$arrData['cabecera'][0]['formato']);
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en cabecera");
+                        $arrResponse = array("status"=>false,"msg"=>"Hubo un error, intente de nuevo");
                     }
+
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        public function updateConcepto($data){
-            $sql = "SELECT * FROM contexogenaconce_cab WHERE codigo = '$data[codigo]' AND formato = '$data[formato]' AND id!=$data[id]";
+        public function selectFormato($codigo){
+            $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '$codigo'";
+            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrDetalle = [];
+            if(!empty($arrData)){
+                $sql = "SELECT * FROM contexogenaparametros_det WHERE formato = '$codigo'";
+                $arrDetalle = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            }
+            return array("cabecera"=>$arrData,"detalle"=>$arrDetalle);
+        }
+        public function insertParametros(array $arrData){
+            $arrCab = $arrData['cabecera'];
+            $arrDet = $arrData['detalle'];
+            $sql = "DELETE FROM contexogenaparametros_cab WHERE formato = '{$arrCab[0]['formato']}'";
+            mysqli_query($this->linkbd, $sql);
+
+            $sql = "DELETE FROM contexogenaparametros_det WHERE formato = '{$arrCab[0]['formato']}'";
+            mysqli_query($this->linkbd, $sql);
+
+            $totalCab = count($arrCab);
+            for ($i=0; $i < $totalCab; $i++) {
+                $cab = $arrCab[$i];
+                $sql = "INSERT INTO contexogenaparametros_cab(formato,columna,valor) VALUES('$cab[formato]',$cab[id],$cab[valor])";
+                $request= mysqli_query($this->linkbd,$sql);
+            }
+            $totalDet = count($arrDet);
+            for ($j=0; $j < $totalDet ; $j++) {
+                $formato = $arrCab[0]['formato'];
+                $det = $arrDet[$j];
+                $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta)
+                VALUES('$formato','$det[concepto]',$det[columna],'$det[cuenta]')";
+                mysqli_query($this->linkbd,$sql);
+            }
+            return $request;
+        }
+        public function selectFormatos(){
+            $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            if(empty($request)){
-                $sql ="UPDATE contexogenaconce_cab SET codigo ='$data[codigo]',formato='$data[formato]'
-                WHERE id = $data[id]";
-                $request = intval(mysqli_query($this->linkbd,$sql));
-            }else{
-                $request = "existe";
-            }
             return $request;
         }
-        public function insertConceptoDet($id,$data){
-            mysqli_query($this->linkbd,"DELETE FROM contexogenaconce_det WHERE codigo = $id");
-            foreach ($data as $d) {
-                $sql ="INSERT INTO contexogenaconce_det(codigo,cuenta,nombre,tipo)
-                VALUES($id,'$d[cuenta]','$d[nombre]','$d[tipo_id]')";
-                $request = intval(mysqli_query($this->linkbd,$sql));
-            }
-            return $request;
-        }
-        public function selectConcepto($codigo){
-            $sqlCab = "SELECT * FROM contexogenaconce_cab WHERE id = $codigo";
-            $sqlDet = "SELECT *,tipo as tipo_id FROM contexogenaconce_det WHERE codigo = $codigo";
-            $request['cabecera'] = mysqli_query($this->linkbd,$sqlCab)->fetch_assoc();
-            $request['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
+        public function selectColumnas(){
+            $sql = "SELECT * FROM contexogenacolumnas ORDER BY id";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
         public function selectConceptos(){
-            $año = date('Y');
-            $arrNombreFormatos = array(
-                "1001"=>"PAGOS O ABONOS EN CUENTA Y RETENCIONES PRACTICADAS",
-                "1003"=>"RETENCIONES EN LA FUENTE QUE LE PRACTICARON",
-                "1004"=>"DESCUENTOS TRIBUTARIOS",
-                "1007"=>"INGRESOS RECIBIDOS",
-                "1008"=>"SALDO DE CUENTAS POR COBRAR",
-                "1009"=>"SALDO DE CUENTAS POR PAGAR",
-                "1011"=>"INFORMACIÓN DE LAS DECLARACIONES TRIBUTARIAS",
-                "1012"=>"INFORMACIÓN DECLARACIONES TRIBUTARIAS, ACCIONES, INVERSIONES",
-                "1034"=>"INFORMACION DE ESTADOS FINANCIEROS CONSOLIDADAS GRUPOS ECONÓMICOS",
-                "1056"=>"PAGOS O ABONOS EN CUENTA Y RETENCIONES POR SECRETARIOS GENERALES QUE ADMINISTRAN RECURSOS DEL TESORO",
-                "1647"=>"INGRESOS RECIBIDOS PARA TERCEROS",
-                "2275"=>" INGRESOS NO CONSTITUTIVOS DE RENTA NI GANANCIA"
-            );
-            $sql = "SELECT * FROM contexogenaconceptos WHERE vigencia = '$año'";
-            $conceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $formatos = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT formato FROM contexogenaconceptos WHERE vigencia = '$año' GROUP BY formato"),MYSQLI_ASSOC);
-            $lastRow = count($formatos);
-            for ($i=0; $i < $lastRow ; $i++) {
-                $formatos[$i]['nombre'] = $arrNombreFormatos[$formatos[$i]['formato']];
+            $sql = "SELECT DISTINCT cab.formato,cab.id,cab.codigo,co.nombre
+            FROM contexogenaconce_cab cab
+            INNER JOIN contexogenaconceptos co
+            ON cab.codigo = co.codigo
+            INNER JOIN contexogenaformatos f
+            ON f.formato = cab.formato
+            WHERE cab.estado = 'S'
+            GROUP BY cab.codigo";
+            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrDetalle = [];
+            if(!empty($arrConceptos)){
+                $total = count($arrConceptos);
+                for ($i=0; $i < $total ; $i++) {
+                    $sql = "SELECT cuenta,nombre FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY codigo";
+                    $detalles = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                    $totalDet = count($detalles);
+                    for ($j=0; $j < $totalDet ; $j++) {
+                        $det['codigo_concepto'] = $arrConceptos[$i]['codigo'];
+                        $det['nombre_concepto'] = $arrConceptos[$i]['nombre'];
+                        $det['formato'] = $arrConceptos[$i]['formato'];
+                        $det['nombre'] = $detalles[$j]['nombre'];
+                        $det['cuenta'] = $detalles[$j]['cuenta'];
+                        array_push($arrDetalle,$det);
+                    }
+                }
             }
-            return array("conceptos"=>$conceptos,"formatos"=>$formatos);
-        }
-        public function selectCuentas(){
-            $sql="SELECT * FROM
-            (
-            SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado
-            FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'
-            AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' )
-            WHERE cn1.tipo='Mayor'
-            GROUP BY cn1.cuenta
-            UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado
-            FROM cuentasnicsp WHERE tipo='Auxiliar'
-            ) AS tabla ORDER BY 1";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return array("data"=>$request,"total"=>count($request));
+            return $arrDetalle;
         }
     }
 ?>
