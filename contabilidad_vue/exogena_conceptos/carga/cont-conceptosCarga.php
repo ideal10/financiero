@@ -36,6 +36,15 @@
                 $lastRowConceptos = $hojaConceptos->getHighestRow();
                 $lastRowColumnas = $hojaColumnas->getHighestRow();
 
+                $sql = "TRUNCATE TABLE contexogenaconceptos";
+                mysqli_query($this->linkbd, $sql);
+
+                $sql = "TRUNCATE TABLE contexogenacolumnas";
+                mysqli_query($this->linkbd, $sql);
+
+                $sql = "TRUNCATE TABLE contexogenaformatos";
+                mysqli_query($this->linkbd, $sql);
+
                 for ($i=4; $i <= $lastRowFormatos ; $i++) {
                     $formato = $hojaFormatos->getCell("A$i")->getValue();
                     $nombre = $hojaFormatos->getCell("B$i")->getValue();
@@ -60,36 +69,21 @@
         }
         public function insertConceptoExogena($codigo,$formato,$concepto){
             $año = date('Y');
-            $sql = "SELECT * FROM contexogenaconceptos WHERE codigo = '$codigo'
-            AND formato = '$formato'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            if(empty($request)){
-                $sql = "INSERT INTO contexogenaconceptos(nombre,estado,vigencia,formato,codigo)
-                VALUES('$concepto','S','$año','$formato','$codigo')";
-                $request = mysqli_query($this->linkbd,$sql);
-            }
+            $sql = "INSERT INTO contexogenaconceptos(nombre,estado,vigencia,formato,codigo)
+            VALUES('$concepto','S','$año','$formato','$codigo')";
+            $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
         public function insertColumnaExogena($formato,$nombre,$tipo){
-            $sql = "SELECT * FROM contexogenacolumnas WHERE nombre = '$nombre'
-            AND formato = '$formato' AND tipo = $tipo";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            if(empty($request)){
-                $sql = "INSERT INTO contexogenacolumnas(formato,nombre,tipo)
-                VALUES('$formato','$nombre',$tipo)";
-                $request = mysqli_query($this->linkbd,$sql);
-            }
+            $sql = "INSERT INTO contexogenacolumnas(formato,nombre,tipo)
+            VALUES('$formato','$nombre',$tipo)";
+            $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
         public function insertFormatoExogena($formato,$nombre){
-            $sql = "SELECT * FROM contexogenaformatos WHERE nombre = '$nombre'
-            AND formato = '$formato'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            if(empty($request)){
-                $sql = "INSERT INTO contexogenaformatos(formato,nombre)
-                VALUES('$formato','$nombre')";
-                $request = mysqli_query($this->linkbd,$sql);
-            }
+            $sql = "INSERT INTO contexogenaformatos(formato,nombre)
+            VALUES('$formato','$nombre')";
+            $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
 

@@ -34,6 +34,7 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","get");
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
@@ -55,9 +56,11 @@ var app = new Vue({
                     e['tipo'] = this.arrTipoNombre[e.tipo_id];
                     this.arrCuentasDetalle.push(e);
                 });
+                this.isLoading = false;
             }else{
                 window.location.href='cont-conceptosExogenaEditar.php?id='+obj.data;
             }
+
         },
         getConceptos:function(){
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];

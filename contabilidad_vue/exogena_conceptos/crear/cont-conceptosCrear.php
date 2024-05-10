@@ -26,9 +26,8 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $data = $this->selectConceptos();
-                $request['conceptos'] = $data['conceptos'];
-                $request['formatos'] = $data['formatos'];
+                $request['conceptos'] = $this->selectConceptos();
+                $request['formatos'] = $this->selectFormatos();
                 $request['cuentas'] = $this->selectCuentas();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -79,30 +78,15 @@
             }
             return $request;
         }
+        public function selectFormatos(){
+            $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
         public function selectConceptos(){
-            $año = date('Y');
-            $arrNombreFormatos = array(
-                "1001"=>"PAGOS O ABONOS EN CUENTA Y RETENCIONES PRACTICADAS",
-                "1003"=>"RETENCIONES EN LA FUENTE QUE LE PRACTICARON",
-                "1004"=>"DESCUENTOS TRIBUTARIOS",
-                "1007"=>"INGRESOS RECIBIDOS",
-                "1008"=>"SALDO DE CUENTAS POR COBRAR",
-                "1009"=>"SALDO DE CUENTAS POR PAGAR",
-                "1011"=>"INFORMACIÓN DE LAS DECLARACIONES TRIBUTARIAS",
-                "1012"=>"INFORMACIÓN DECLARACIONES TRIBUTARIAS, ACCIONES, INVERSIONES",
-                "1034"=>"INFORMACION DE ESTADOS FINANCIEROS CONSOLIDADAS GRUPOS ECONÓMICOS",
-                "1056"=>"PAGOS O ABONOS EN CUENTA Y RETENCIONES POR SECRETARIOS GENERALES QUE ADMINISTRAN RECURSOS DEL TESORO",
-                "1647"=>"INGRESOS RECIBIDOS PARA TERCEROS",
-                "2275"=>" INGRESOS NO CONSTITUTIVOS DE RENTA NI GANANCIA"
-            );
-            $sql = "SELECT * FROM contexogenaconceptos WHERE vigencia = '$año'";
-            $conceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $formatos = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT formato FROM contexogenaconceptos WHERE vigencia = '$año' GROUP BY formato"),MYSQLI_ASSOC);
-            $lastRow = count($formatos);
-            for ($i=0; $i < $lastRow ; $i++) {
-                $formatos[$i]['nombre'] = $arrNombreFormatos[$formatos[$i]['formato']];
-            }
-            return array("conceptos"=>$conceptos,"formatos"=>$formatos);
+            $sql = "SELECT * FROM contexogenaconceptos ORDER BY codigo";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
         }
         public function selectCuentas(){
             $sql="SELECT * FROM

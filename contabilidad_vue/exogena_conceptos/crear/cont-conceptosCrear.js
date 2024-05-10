@@ -30,6 +30,7 @@ var app = new Vue({
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrFormatos = objData.formatos;
@@ -37,6 +38,7 @@ var app = new Vue({
             this.arrCuentas = objData.cuentas.data;
             this.arrCuentasCopy = objData.cuentas.data;
             this.txtResults = objData.cuentas.total;
+            this.isLoading = false;
         },
         getConceptos:function(){
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
