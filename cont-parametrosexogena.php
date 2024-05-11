@@ -50,9 +50,12 @@
                 <tr>
 					<td class='saludo1' width='70%'>
 						<ol id="lista2">
-                            <li onClick="location.href='cont-conceptosExogenaCarga.php'" style="cursor:pointer;">Carga de parámetros exógena</li>
-							<li onClick="location.href='cont-conceptosExogenaBuscar.php'" style="cursor:pointer;">Conceptos Ex&oacute;gena</li>
-							<li onClick="location.href='cont-parametrosExogenaBuscar.php'" style="cursor:pointer;">Formatos Ex&oacute;gena</li>
+                            <li onClick="location.href='cont-conceptosExogenaCarga.php'" style="cursor:pointer;">Carga de información base</li>
+                            <li onClick="location.href='cont-formatosExogenaBuscar.php'" style="cursor:pointer;">Crear Formatos</li>
+                            <li onClick="location.href='cont-conceptosExogenaCBuscar.php'" style="cursor:pointer;">Crear Conceptos</li>
+                            <li onClick="location.href='cont-columnasExogenaBuscar.php'" style="cursor:pointer;">Crear Columnas calculadas</li>
+							<li onClick="location.href='cont-conceptosExogenaBuscar.php'" style="cursor:pointer;">Configurar conceptos creados</li>
+							<li onClick="location.href='cont-parametrosExogenaBuscar.php'" style="cursor:pointer;">Configurar formatos creados</li>
                             <li onClick="location.href='cont-generarExogena.php'" style="cursor:pointer;">Generar exógena</li>
 						</ol>
 					</td>

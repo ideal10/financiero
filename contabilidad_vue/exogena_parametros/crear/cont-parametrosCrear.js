@@ -29,15 +29,18 @@ var app = new Vue({
             this.arrFormatos = objData.formatos;
             this.arrColumnas = objData.columnas;
             this.arrConceptos = objData.conceptos;
-            this.arrColumnas.forEach(e => {if(e.tipo==2)e['valor']=0;});
+            this.arrColumnas.forEach(e => {
+                e['check'] = false;
+                e['valor']=0;
+            });
+            this.arrColumnasFijas = this.arrColumnas.filter(e =>e.tipo == 1);
+            this.arrColumnasCalculadas = this.arrColumnas.filter(e => e.tipo == 2);
             console.log(objData);
         },
-        getColumnas:function(){
-            this.arrColumnasFijas = [...this.arrColumnas.filter(e =>e.formato == this.selectFormato && e.tipo == 1)];
-            this.arrColumnasCalculadas = [...this.arrColumnas.filter(e => e.formato == this.selectFormato && e.tipo == 2)];
+        getConceptos:function(){
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
             this.arrConceptosFormato.forEach(e=>{
-                e['columnas'] = this.arrColumnasCalculadas
+                e['columnas'] = [...this.arrColumnasCalculadas.filter(e => e.check == true)];
                 e['selected_col'] = 0
             });
         },
@@ -47,8 +50,9 @@ var app = new Vue({
                 return false;
             }
             let arrDetalle = [];
+            let arrColumnasCalculadas = [...this.arrColumnasCalculadas.filter(e=>e.check)];
             let totalConceptos = this.arrConceptosFormato.length;
-            let totalColumnas = this.arrColumnasCalculadas.length;
+            let totalColumnas = arrColumnasCalculadas.length;
             for (let i = 0; i < totalConceptos; i++) {
                 let concepto = this.arrConceptosFormato[i];
                 if(concepto.selected_col == 0){
@@ -65,17 +69,14 @@ var app = new Vue({
             for (let i = 0; i < totalColumnas; i++) {
                 let columna = this.arrColumnasCalculadas[i];
                 let detalle = arrDetalle.filter(d=>d.columna == columna.id);
-                if(columna.valor <= 0){
-                    Swal.fire("Error","Las columnas calculadas debe tener un valor límite","error");
-                    return false;
-                }
                 if(detalle.length == 0){
                     Swal.fire("Error","Ninguna columna calculada puede quedar sin cuentas","error");
                     return false;
                 }
             }
             let obj = {
-                "cabecera":this.arrColumnasCalculadas,
+                "formato":this.selectFormato,
+                "cabecera":this.arrColumnas,
                 "detalle":arrDetalle
             }
             const formData = new FormData();
