@@ -35,7 +35,7 @@
                     }else if($request =="existe"){
                         $arrResponse = array("status"=>false,"msg"=>"El formato ya existe, pruebe con otro.");
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en cabecera");
+                        $arrResponse = array("status"=>false,"msg"=>"Error");
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
