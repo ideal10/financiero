@@ -71,7 +71,7 @@
             return $request;
         }
         public function selectFormatos(){
-            $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
+            $sql = "SELECT * FROM contexogenaformatos WHERE estado = 'S' ORDER BY formato";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $arrData;
         }

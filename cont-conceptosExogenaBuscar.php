@@ -62,7 +62,7 @@
 				<article>
                     <div class="inicio">
                         <div>
-                            <h2 class="titulos m-0">.: Buscar conceptos exógena</h2>
+                            <h2 class="titulos m-0">.: Buscar conceptos exógena configurados</h2>
                             <div class="form-control w-50">
                                 <div class="d-flex">
                                     <input type="search" placeholder="Buscar por código, formato o nombre" @keyup="search()" v-model="txtSearch">

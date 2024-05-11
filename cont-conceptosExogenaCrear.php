@@ -63,7 +63,7 @@
 				<article>
                     <div class="inicio">
                         <div>
-                            <h2 class="titulos m-0">.: Conceptos exógena</h2>
+                            <h2 class="titulos m-0">.: Configurar conceptos exógena</h2>
                             <div class="d-flex">
                                 <div class="form-control w-25">
                                     <label for="form-label">.: Formato <span class="text-danger fw-bolder">*</span></label>
