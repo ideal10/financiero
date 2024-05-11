@@ -1,0 +1,50 @@
+const URL ='contabilidad_vue/exogena_columnas/crear/cont-columnasCrear.php';
+
+var app = new Vue({
+    el:"#myapp",
+    data() {
+        return {
+            isLoading:false,
+            txtNombre:"",
+        }
+    },
+    mounted() {
+    },
+    methods: {
+        save: async function(){
+            const vueContext = this;
+            if(this.txtNombre ==""){
+                Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
+                return false;
+            }
+            let formData = new FormData();
+            formData.append("action","save");
+            formData.append("nombre",this.txtNombre);
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    let response = await fetch(URL,{method:"POST",body:formData});
+                    let objData = await response.json();
+                    if(objData.status){
+                        vueContext.txtNombre = "";
+                        Swal.fire("Guardado",objData.msg,"success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+        },
+    },
+    computed:{
+
+    }
+})
