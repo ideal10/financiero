@@ -53,6 +53,9 @@
             )
         )
     );
+    $objPHPExcel->getSheet(0)->setTitle("Formatos");
+    $objPHPExcel->getSheet(1)->setTitle("Conceptos");
+    $objPHPExcel->getSheet(2)->setTitle("Columnas");
     $objPHPExcel->getProperties()
     ->setCreator("IDEAL 10")
     ->setLastModifiedBy("IDEAL 10")
@@ -173,9 +176,9 @@
         ),
     );
     $objPHPExcel->getSheet(1)
-    ->setCellValue('A3', 'Codigo de concepto')
-    ->setCellValue('C3', "Codigo de formato")
-    ->setCellValue('B3', "Concepto");
+    ->setCellValue('A3', 'formato')
+    ->setCellValue('B3', "codigo")
+    ->setCellValue('C3', "Concepto");
     $objPHPExcel->getSheet(1)
         -> getStyle ("A3:C3")
         -> getFill ()
@@ -235,25 +238,24 @@
         ),
     );
     $objPHPExcel->getSheet(2)
-    ->setCellValue('A3', 'Formato')
-    ->setCellValue('B3', "Nombre")
-    ->setCellValue('C3', "Tipo");
+    ->setCellValue('A3', 'Tipo')
+    ->setCellValue('B3', "Nombre");
     $objPHPExcel-> getSheet(2)
-        -> getStyle ("A3:C3")
+        -> getStyle ("A3:B3")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
-    $objPHPExcel->getSheet(2)->getStyle("A3:C3")->getFont()->setBold(true);
-    $objPHPExcel->getSheet(2)->getStyle('A1:C1')->applyFromArray($borders);
-    $objPHPExcel->getSheet(2)->getStyle('A2:C2')->applyFromArray($borders);
-    $objPHPExcel->getSheet(2)->getStyle('A3:C3')->applyFromArray($borders);
+    $objPHPExcel->getSheet(2)->getStyle("A3:B3")->getFont()->setBold(true);
+    $objPHPExcel->getSheet(2)->getStyle('A1:B1')->applyFromArray($borders);
+    $objPHPExcel->getSheet(2)->getStyle('A2:B2')->applyFromArray($borders);
+    $objPHPExcel->getSheet(2)->getStyle('A3:B3')->applyFromArray($borders);
 
 
     $objPHPExcel->getSheet(2)->getColumnDimension('A')->setAutoSize(true);
     $objPHPExcel->getSheet(2)->getColumnDimension('B')->setAutoSize(true);
-    $objPHPExcel->getSheet(2)->getColumnDimension('C')->setAutoSize(true);
 
+    //Formatos
     if(!empty($requestForm)){
         $total = count($requestForm);
         $row = 4;
@@ -264,25 +266,26 @@
             $row++;
         }
     }
+    //Conceptos
     if(!empty($request)){
         $total = count($request);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
-            ->setCellValue("A$row", $request[$i]['codigo'])
-            ->setCellValue("B$row", $request[$i]['nombre'])
-            ->setCellValue("C$row", $request[$i]['formato']);
+            ->setCellValue("A$row", $request[$i]['formato'])
+            ->setCellValue("B$row", $request[$i]['codigo'])
+            ->setCellValue("C$row", $request[$i]['nombre']);
             $row++;
         }
     }
+    //Columnas
     if(!empty($requestCol)){
         $total = count($requestCol);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)
-            ->setCellValue("A$row", $requestCol[$i]['formato'])
-            ->setCellValue("B$row", $requestCol[$i]['nombre'])
-            ->setCellValue("C$row", $requestCol[$i]['tipo']);
+            ->setCellValue("A$row", $requestCol[$i]['tipo'])
+            ->setCellValue("B$row", $requestCol[$i]['nombre']);
             $row++;
         }
     }

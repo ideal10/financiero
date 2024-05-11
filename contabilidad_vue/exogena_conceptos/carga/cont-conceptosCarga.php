@@ -45,22 +45,24 @@
                 $sql = "TRUNCATE TABLE contexogenaformatos";
                 mysqli_query($this->linkbd, $sql);
 
+                //Formatos
                 for ($i=4; $i <= $lastRowFormatos ; $i++) {
                     $formato = $hojaFormatos->getCell("A$i")->getValue();
                     $nombre = $hojaFormatos->getCell("B$i")->getValue();
                     $this->insertFormatoExogena($formato,$nombre);
                 }
+                //Conceptos
                 for ($i=4; $i <= $lastRowConceptos ; $i++) {
-                    $codigo = $hojaConceptos->getCell("A$i")->getValue();
-                    $concepto = $hojaConceptos->getCell("B$i")->getValue();
-                    $formato = $hojaConceptos->getCell("C$i")->getValue();
+                    $codigo = $hojaConceptos->getCell("B$i")->getValue();
+                    $concepto = $hojaConceptos->getCell("C$i")->getValue();
+                    $formato = $hojaConceptos->getCell("A$i")->getValue();
                     $this->insertConceptoExogena($codigo,$formato,$concepto);
                 }
+                //Columnas
                 for ($i=4; $i <= $lastRowColumnas ; $i++) {
-                    $formato = $hojaColumnas->getCell("A$i")->getValue();
                     $nombre = $hojaColumnas->getCell("B$i")->getValue();
-                    $tipo = $hojaColumnas->getCell("C$i")->getValue();
-                    $this->insertColumnaExogena($formato,$nombre,$tipo);
+                    $tipo = $hojaColumnas->getCell("A$i")->getValue();
+                    $this->insertColumnaExogena($nombre,$tipo);
                 }
                 $arrResponse = array("status"=>true,"msg"=>"El archivo ha sido cargado correctamente correctamente.");
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -74,9 +76,9 @@
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
-        public function insertColumnaExogena($formato,$nombre,$tipo){
-            $sql = "INSERT INTO contexogenacolumnas(formato,nombre,tipo)
-            VALUES('$formato','$nombre',$tipo)";
+        public function insertColumnaExogena($nombre,$tipo){
+            $sql = "INSERT INTO contexogenacolumnas(nombre,tipo)
+            VALUES('$nombre',$tipo)";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
