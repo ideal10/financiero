@@ -94,7 +94,7 @@
                                                 <tbody>
                                                     <tr v-for="(data,index) in arrColumnasFijas" :key="index">
                                                         <td>{{ data.nombre}}</td>
-                                                        <td><input type="checkbox" v-model="data.check" @change="getConceptos"></td>
+                                                        <td><input type="checkbox" v-model="data.check"></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

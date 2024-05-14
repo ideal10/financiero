@@ -35,7 +35,6 @@ var app = new Vue({
             });
             this.arrColumnasFijas = this.arrColumnas.filter(e =>e.tipo == 1);
             this.arrColumnasCalculadas = this.arrColumnas.filter(e => e.tipo == 2);
-            console.log(objData);
         },
         getConceptos:function(){
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
@@ -82,13 +81,30 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","save");
             formData.append("data",JSON.stringify(obj));
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            if(objData.status){
-                Swal.fire("Guardado",objData.msg,"success");
-            }else{
-                Swal.fire("Error",objData.msg,"error");
-            }
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    let response = await fetch(URL,{method:"POST",body:formData});
+                    let objData = await response.json();
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        setTimeout(function(){
+                            windows.location.reload();
+                        },1500)
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
         },
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;

@@ -47,7 +47,7 @@
                 }else{
                     $request = $this->insertParametros($arrData);
                     if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Parámetros actualizados para el formato ".$arrData['cabecera'][0]['formato']);
+                        $arrResponse = array("status"=>true,"msg"=>"Parámetros actualizados para el formato ".$arrData['formato']);
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Hubo un error, intente de nuevo");
                     }
@@ -58,6 +58,7 @@
             die();
         }
         public function selectFormato($codigo){
+
             $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '$codigo'";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrDetalle = [];
@@ -68,23 +69,26 @@
             return array("cabecera"=>$arrData,"detalle"=>$arrDetalle);
         }
         public function insertParametros(array $arrData){
+            $formato = $arrData['formato'];
             $arrCab = $arrData['cabecera'];
             $arrDet = $arrData['detalle'];
-            $sql = "DELETE FROM contexogenaparametros_cab WHERE formato = '{$arrCab[0]['formato']}'";
+            $sql = "DELETE FROM contexogenaparametros_cab WHERE formato = '$formato'";
             mysqli_query($this->linkbd, $sql);
 
-            $sql = "DELETE FROM contexogenaparametros_det WHERE formato = '{$arrCab[0]['formato']}'";
+            $sql = "DELETE FROM contexogenaparametros_det WHERE formato = '$formato'";
             mysqli_query($this->linkbd, $sql);
 
             $totalCab = count($arrCab);
+            $totalDet = count($arrDet);
             for ($i=0; $i < $totalCab; $i++) {
                 $cab = $arrCab[$i];
-                $sql = "INSERT INTO contexogenaparametros_cab(formato,columna,valor) VALUES('$cab[formato]',$cab[id],$cab[valor])";
+                $cab['check'] = $cab['check'] == "" ? 0 : 1;
+                $cab['valor'] = $cab['check'] == 1 ? $cab['valor']:0;
+                $sql = "INSERT INTO contexogenaparametros_cab(formato,columna,valor,tipo,visible)
+                VALUES('$formato',$cab[id],$cab[valor],$cab[tipo],$cab[check])";
                 $request= mysqli_query($this->linkbd,$sql);
             }
-            $totalDet = count($arrDet);
             for ($j=0; $j < $totalDet ; $j++) {
-                $formato = $arrCab[0]['formato'];
                 $det = $arrDet[$j];
                 $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta,tipo)
                 VALUES('$formato','$det[concepto]',$det[columna],'$det[cuenta]',$det[tipo])";
