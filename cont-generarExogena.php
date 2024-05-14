@@ -83,29 +83,30 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                        <div class="overflow-auto max-vh-50 p-2" >
                             <table class="table table-hover fw-normal">
                                 <thead>
                                     <tr>
-                                        <th v-for="(col,i) in arrColumnas" :key="i">{{col.nombre}}</th>
+                                        <th v-for="(col,i) in arrTotalColumnas" :key="i">{{col.nombre}}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="(row,i) in arrFilas" :key="i">
-                                        <td>{{row.concepto}}</td>
-                                        <td>{{row.tercero != null ? row.tercero.tipodoc : ""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.cedulanit:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.apellido1:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.apellido2:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.nombre1:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.nombre2:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.razonsocial:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.direccion:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.depto:""}}</td>
-                                        <td>{{row.tercero != null ?row.tercero.mnpio:""}}</td>
-                                        <td>167</td>
+                                        <td v-show="arrColumnas[0].check">{{row.concepto}}</td>
+                                        <td v-show="arrColumnas[1].check">{{row.tercero != null ? row.tercero.tipodoc : ""}}</td>
+                                        <td v-show="arrColumnas[2].check">{{row.tercero != null ?row.tercero.cedulanit:""}}</td>
+                                        <td v-show="arrColumnas[3].check">{{row.tercero != null ? "":""}}</td>
+                                        <td v-show="arrColumnas[4].check">{{row.tercero != null ?row.tercero.apellido1:""}}</td>
+                                        <td v-show="arrColumnas[5].check">{{row.tercero != null ?row.tercero.apellido2:""}}</td>
+                                        <td v-show="arrColumnas[6].check">{{row.tercero != null ?row.tercero.nombre1:""}}</td>
+                                        <td v-show="arrColumnas[7].check">{{row.tercero != null ?row.tercero.nombre2:""}}</td>
+                                        <td v-show="arrColumnas[8].check">{{row.tercero != null ?row.tercero.razonsocial:""}}</td>
+                                        <td v-show="arrColumnas[9].check">{{row.tercero != null ?row.tercero.direccion:""}}</td>
+                                        <td v-show="arrColumnas[10].check">{{row.tercero != null ?row.tercero.depto:""}}</td>
+                                        <td v-show="arrColumnas[11].check">{{row.tercero != null ?row.tercero.mnpio:""}}</td>
+                                        <td v-show="arrColumnas[12].check">167</td>
                                         <td v-for="(row_col,j) in row.columnas" :key="j">
-                                            {{row_col.valor_cuenta? formatNumero(row_col.valor_cuenta) : formatNumero(0)}}
+                                            {{row_col.valor_cuenta ? formatNumero(row_col.valor_cuenta) : formatNumero(0)}}
                                         </td>
                                     </tr>
                                 </tbody>

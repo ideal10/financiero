@@ -9,7 +9,8 @@ var app = new Vue({
             txtAnio:new Date().getFullYear(),
             selectFormato:0,
             arrColumnas:[],
-            arrFilas:[]
+            arrFilas:[],
+            arrTotalColumnas:[]
         }
     },
     mounted() {
@@ -23,7 +24,6 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
             this.arrData = objData;
-            console.log(this.arrData);
             this.isLoading=false;
         },
         getExogena: async function(){
@@ -32,6 +32,7 @@ var app = new Vue({
                 return false;
             }
             const formData = new FormData();
+            const vueContext = this;
             formData.append("action","exogena");
             formData.append("formato",this.selectFormato);
             formData.append("fecha",this.txtAnio);
@@ -42,6 +43,13 @@ var app = new Vue({
             if(objData.status){
                 this.arrColumnas = objData.columnas;
                 this.arrFilas = objData.filas;
+                for (let i = 0; i < vueContext.arrFilas.length; i++) {
+                    let columnas = this.arrFilas[i].columnas;
+                    this.arrFilas[i].columnas = columnas.filter(e=>e.check);
+                }
+                let arrColumnasFijas = [...this.arrColumnas.filter(e=>e.check && e.tipo==1)];
+                let arrColumnasCalculadas = [...this.arrColumnas.filter(e=>e.check && e.tipo==2)];
+                this.arrTotalColumnas = arrColumnasFijas.concat(arrColumnasCalculadas);
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }

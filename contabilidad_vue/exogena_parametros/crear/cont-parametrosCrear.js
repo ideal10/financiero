@@ -65,13 +65,19 @@ var app = new Vue({
                     "tipo":concepto.tipo
                 });
             }
+            let arrDetalleTotal = [];
             for (let i = 0; i < totalColumnas; i++) {
-                let columna = this.arrColumnasCalculadas[i];
-                let detalle = arrDetalle.filter(d=>d.columna == columna.id);
-                if(detalle.length == 0){
-                    Swal.fire("Error","Ninguna columna calculada puede quedar sin cuentas","error");
-                    return false;
+                let columna = arrColumnasCalculadas[i];
+                for (let j = 0; j < arrDetalle.length; j++) {
+                    if(arrDetalle[i].columna == columna.id){
+                        arrDetalleTotal.push(arrDetalle[i]);
+                        break;
+                    }
                 }
+            }
+            if(arrDetalleTotal.length == 0){
+                Swal.fire("Error","Ninguna columna calculada puede quedar sin cuentas","error");
+                return false;
             }
             let obj = {
                 "formato":this.selectFormato,

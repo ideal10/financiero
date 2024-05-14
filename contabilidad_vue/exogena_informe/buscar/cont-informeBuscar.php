@@ -49,18 +49,20 @@
         }
         public function selectFilas($formato,$fecha,$columnas){
             $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
-            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM contexogenaparametros_det WHERE formato = '$formato'"),MYSQLI_ASSOC);
+            $arrCuentas = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM contexogenaparametros_det WHERE formato = '$formato'"),MYSQLI_ASSOC);
             $arrMovimientosCuenta = [];
-            $totalConceptos = count($arrConceptos);
+            $totalConceptos = count($arrCuentas);
             $totalColumnas = count($arrColumnas);
+            //Itero cuentas configuradas
             for ($i=0; $i < $totalConceptos ; $i++) {
+                //Movimientos de cuentas
                 $sql = "SELECT distinct
                 comprobante_det.cuenta,
                 comprobante_det.tercero,
                 sum(comprobante_det.valdebito) as debito,
                 sum(comprobante_det.valcredito) as credito
                 from comprobante_cab,comprobante_det
-                where comprobante_det.cuenta = '{$arrConceptos[$i]['cuenta']}'
+                where comprobante_det.cuenta = '{$arrCuentas[$i]['cuenta']}'
                 and comprobante_cab.fecha between '{$fecha}-01-01' and '{$fecha}-12-31' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
                 and comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
                 and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101'
@@ -69,20 +71,53 @@
                 comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det;";
                 $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
                 $totalMov = count($movimientos);
+                //Itero movimientos de las cuentas configuradas
                 for ($j=0; $j < $totalMov; $j++) {
+                    $tercero = $this->selectTercero($movimientos[$j]['tercero']);
                     $valor = 0;
-                    $movimientos[$j]['tercero'] = $this->selectTercero($movimientos[$j]['tercero']);
-                    $movimientos[$j]['concepto'] = $arrConceptos[$i]['concepto'];
-                    if($arrConceptos[$i]['tipo'] == 1){
+                    //Saldo anterior
+                    $sqlPeriodoAnterior = "SELECT
+                    comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
+                    from comprobante_cab,comprobante_det
+                    where comprobante_det.cuenta =	'{$arrCuentas[$i]['cuenta']}' and  comprobante_cab.fecha
+                    between '{$fecha}-01-01' and '{$fecha}-12-31'
+                    and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
+                    and comprobante_det.numerotipo=comprobante_cab.numerotipo
+                    and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
+                    group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+
+                    $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
+                    $saldoAnterior = $periodoAnterior['saldof'];
+
+                    //Busco saldo comprobante inicial
+                    $sqlComprobanteInicial = "SELECT distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
+                    from comprobante_cab,comprobante_det
+                    where comprobante_det.tercero='{$tercero['cedulanit']}' and comprobante_det.cuenta = '{$saldoAnterior['cuenta']}'
+                    and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo
+                    and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7'
+                    AND YEAR(comprobante_cab.fecha) = '$fecha' AND comprobante_cab.tipo_comp <> '7'
+                    group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+
+                    $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc()['saldof'];
+                    $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
+
+                    $movimientos[$j]['tercero'] = $tercero;
+                    $movimientos[$j]['concepto'] = $arrCuentas[$i]['concepto'];
+                    //Filtro el valor por tipo de cuenta, si es debito,crédito,saldo, debito/credito
+                    if($arrCuentas[$i]['tipo'] == 1){
                         $valor = $movimientos[$j]['debito'];
-                    }else if($arrConceptos[$i]['tipo'] == 2){
+                    }else if($arrCuentas[$i]['tipo'] == 2){
                         $valor = $movimientos[$j]['credito'];
-                    }else if($arrConceptos[$i]['tipo'] == 4){
+                    }else if($arrCuentas[$i]['tipo'] == 3){
+                        $valor = $saldoAnterior+$movimientos[$j]['debito']-$movimientos[$j]['credito'];
+                    }else if($arrCuentas[$i]['tipo'] == 4){
                         $valor = $movimientos[$j]['debito']-$movimientos[$j]['credito'];
                     }
+
+                    //Itero las columnas para asignar el valor a la columna calculada correspondiente
                     for ($k=0; $k <  $totalColumnas; $k++) {
-                        if($arrConceptos[$i]['columna_id'] == $arrColumnas[$k]['id']){
-                            $arrColumnas[$k]['valor_cuenta'] += $valor;
+                        if($arrCuentas[$i]['columna_id'] == $arrColumnas[$k]['columna'] && $valor >= $arrColumnas[$k]['valor']){
+                            $arrColumnas[$k]['valor_cuenta'] = $valor;
                             break;
                         }
                     }
@@ -98,21 +133,15 @@
             return $request;
         }
         public function selectColumnas($formato){
-            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM contexogenacolumnas WHERE formato = '$formato'"),MYSQLI_ASSOC);
-            $colxValor = mysqli_fetch_all(
-                mysqli_query($this->linkbd,"SELECT valor,columna FROM contexogenaparametros_cab WHERE formato = '$formato'"),MYSQLI_ASSOC
-            );
+            $sql ="SELECT cab.valor,cab.columna,cab.visible,cab.tipo,col.nombre
+            FROM contexogenaparametros_cab cab
+            INNER JOIN contexogenacolumnas col
+            ON cab.columna = col.id
+            WHERE formato = '$formato'";
+            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalCol = count($columnas);
-            $totalValor = count($colxValor);
             for ($i=0; $i < $totalCol ; $i++) {
-                if($columnas[$i]['tipo'] == 2){
-                    for ($j=0; $j < $totalValor; $j++) {
-                        if($columnas[$i]['id'] == $colxValor[$j]['columna']){
-                            $columnas[$i]['valor'] = $colxValor[$j]['valor'];
-                            break;
-                        }
-                    }
-                }
+                $columnas[$i]['check'] = boolval($columnas[$i]['visible']);
             }
             return $columnas;
         }
@@ -122,7 +151,7 @@
             FROM contexogenaparametros_cab cab
             INNER JOIN contexogenaformatos f
             ON f.formato = cab.formato
-            GROUP BY cab.formato ORDER BY cab.id";
+            GROUP BY cab.formato ORDER BY cab.formato";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
