@@ -95,7 +95,7 @@
                                         <td v-show="arrColumnas[0].check">{{row.concepto}}</td>
                                         <td v-show="arrColumnas[1].check">{{row.tercero != null ? row.tercero.tipodoc : ""}}</td>
                                         <td v-show="arrColumnas[2].check">{{row.tercero != null ?row.tercero.cedulanit:""}}</td>
-                                        <td v-show="arrColumnas[3].check">{{row.tercero != null ? "":""}}</td>
+                                        <td v-show="arrColumnas[3].check">{{row.tercero != null ? row.tercero.codver:""}}</td>
                                         <td v-show="arrColumnas[4].check">{{row.tercero != null ?row.tercero.apellido1:""}}</td>
                                         <td v-show="arrColumnas[5].check">{{row.tercero != null ?row.tercero.apellido2:""}}</td>
                                         <td v-show="arrColumnas[6].check">{{row.tercero != null ?row.tercero.nombre1:""}}</td>

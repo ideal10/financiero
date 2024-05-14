@@ -100,12 +100,13 @@ var app = new Vue({
             for (let i = 0; i < totalColumnas; i++) {
                 let columna = arrColumnasCalculadas[i];
                 for (let j = 0; j < arrDetalle.length; j++) {
-                    if(arrDetalle[i].columna == columna.id){
+                    if(arrDetalle[j].columna == columna.id){
                         arrDetalleTotal.push(arrDetalle[i]);
                         break;
                     }
                 }
             }
+            console.log(arrDetalleTotal);
             if(arrDetalleTotal.length == 0){
                 Swal.fire("Error","Ninguna columna calculada puede quedar sin cuentas","error");
                 return false;

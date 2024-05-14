@@ -49,9 +49,9 @@
         }
         public function selectFilas($formato,$fecha,$columnas){
             $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
-            $arrCuentas = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM contexogenaparametros_det WHERE formato = '$formato'"),MYSQLI_ASSOC);
+            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM contexogenaparametros_det WHERE formato = '$formato'"),MYSQLI_ASSOC);
             $arrMovimientosCuenta = [];
-            $totalConceptos = count($arrCuentas);
+            $totalConceptos = count($arrConceptos);
             $totalColumnas = count($arrColumnas);
             //Itero cuentas configuradas
             for ($i=0; $i < $totalConceptos ; $i++) {
@@ -62,7 +62,7 @@
                 sum(comprobante_det.valdebito) as debito,
                 sum(comprobante_det.valcredito) as credito
                 from comprobante_cab,comprobante_det
-                where comprobante_det.cuenta = '{$arrCuentas[$i]['cuenta']}'
+                where comprobante_det.cuenta = '{$arrConceptos[$i]['cuenta']}'
                 and comprobante_cab.fecha between '{$fecha}-01-01' and '{$fecha}-12-31' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
                 and comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
                 and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101'
@@ -73,13 +73,14 @@
                 $totalMov = count($movimientos);
                 //Itero movimientos de las cuentas configuradas
                 for ($j=0; $j < $totalMov; $j++) {
+
                     $tercero = $this->selectTercero($movimientos[$j]['tercero']);
                     $valor = 0;
                     //Saldo anterior
                     $sqlPeriodoAnterior = "SELECT
                     comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
                     from comprobante_cab,comprobante_det
-                    where comprobante_det.cuenta =	'{$arrCuentas[$i]['cuenta']}' and  comprobante_cab.fecha
+                    where comprobante_det.cuenta =	'{$arrConceptos[$i]['cuenta']}' and  comprobante_cab.fecha
                     between '{$fecha}-01-01' and '{$fecha}-12-31'
                     and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
                     and comprobante_det.numerotipo=comprobante_cab.numerotipo
@@ -100,32 +101,109 @@
 
                     $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc()['saldof'];
                     $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
-
+                    $movimientos[$j]['cedulanit'] = $movimientos[$j]['tercero'];
                     $movimientos[$j]['tercero'] = $tercero;
-                    $movimientos[$j]['concepto'] = $arrCuentas[$i]['concepto'];
+                    $movimientos[$j]['concepto'] = $arrConceptos[$i]['concepto'];
+                    $movimientos[$j]['saldo_anterior'] = $saldoAnterior;
+                    $movimientos[$j]['columnas_valores'] = [array(
+                        "columna"=>$arrConceptos[$i]['columna_id'],
+                        "tipo"=>$arrConceptos[$i]['tipo']
+                    )];
+
+
                     //Filtro el valor por tipo de cuenta, si es debito,crédito,saldo, debito/credito
-                    if($arrCuentas[$i]['tipo'] == 1){
+                    /*if($arrConceptos[$i]['tipo'] == 1 && $movimientos[$j]['cuenta'] == $arrConceptos[$i]['cuenta']){
                         $valor = $movimientos[$j]['debito'];
-                    }else if($arrCuentas[$i]['tipo'] == 2){
+                    }else if($arrConceptos[$i]['tipo'] == 2 && $movimientos[$j]['cuenta'] == $arrConceptos[$i]['cuenta']){
                         $valor = $movimientos[$j]['credito'];
-                    }else if($arrCuentas[$i]['tipo'] == 3){
+                    }else if($arrConceptos[$i]['tipo'] == 3 && $movimientos[$j]['cuenta'] == $arrConceptos[$i]['cuenta']){
                         $valor = $saldoAnterior+$movimientos[$j]['debito']-$movimientos[$j]['credito'];
-                    }else if($arrCuentas[$i]['tipo'] == 4){
+                    }else if($arrConceptos[$i]['tipo'] == 4 && $movimientos[$j]['cuenta'] == $arrConceptos[$i]['cuenta']){
                         $valor = $movimientos[$j]['debito']-$movimientos[$j]['credito'];
                     }
 
                     //Itero las columnas para asignar el valor a la columna calculada correspondiente
                     for ($k=0; $k <  $totalColumnas; $k++) {
-                        if($arrCuentas[$i]['columna_id'] == $arrColumnas[$k]['columna'] && $valor >= $arrColumnas[$k]['valor']){
+                        if($arrConceptos[$i]['columna_id'] == $arrColumnas[$k]['columna'] && $valor >= $arrColumnas[$k]['valor']){
+                            $arrColumnas[$k]['valor_cuenta'] = $valor;
+                            break;
+                        }
+                    }*/
+                    //$movimientos[$j]['columnas'] = $arrColumnas;
+                    array_push($arrMovimientosCuenta,$movimientos[$j]);
+                }
+            }
+            $totalMovimientos = count($arrMovimientosCuenta);
+            $arrFilas = [];
+            //Filtro los movimientos por tercero y los agrego a un nuevo array
+            for ($i=0; $i < $totalMovimientos; $i++) {
+                $totalFilas = count($arrFilas);
+                if($totalFilas>0){
+                    $flag = true;
+                    for ($j=0; $j < $totalFilas; $j++) {
+                        //Si el tercero ya existe, se deben sumar los valores
+                        if($arrFilas[$j]['cedulanit'] == $arrMovimientosCuenta[$i]['cedulanit']){
+                            $arrFilas[$j]['debito']+=$arrFilas[$j]['debito'];
+                            $arrFilas[$j]['credito']+=$arrFilas[$j]['credito'];
+                            $arrFilas[$j]['saldo_anterior']+=$arrFilas[$j]['saldo_anterior'];
+                            $columnasValores = $arrFilas[$j]['columnas_valores'];
+                            $totalColumnasValores = count($columnasValores);
+                            for ($k=0; $k < $totalColumnasValores; $k++) {
+                                if($columnasValores[$k]['columna']!== $arrMovimientosCuenta[$i]['columnas_valores'][0]['columna']){
+                                    array_push($columnasValores,$arrMovimientosCuenta[$i]['columnas_valores'][0]);
+                                    break;
+                                }
+
+                            }
+                            $arrFilas[$j]['columnas_valores'] = $columnasValores;
+                            $flag = false;
+                            break;
+                        }
+                    }
+                    if($flag){
+                        array_push($arrFilas,$arrMovimientosCuenta[$i]);
+                    }
+                }else{
+                    array_push($arrFilas,$arrMovimientosCuenta[$i]);
+                }
+            }
+            //dep($arrFilas);exit;
+            $totalFilas = count($arrFilas);
+            //Itero filas a mostrar
+            for ($i=0; $i < $totalFilas; $i++) {
+                //Itero las columnas para asignar el valor a la columna calculada correspondiente
+                for ($k=0; $k <  $totalColumnas; $k++) {
+                    //$columnas = $arrFilas[$i]['columnas'];
+                    $columnasValores = $arrFilas[$i]['columnas_valores'];
+                    //dep($columnasValores);exit;
+                    $totalColumnasValores = count($columnasValores);
+                    $totalColumnas = count($columnas);
+                    for ($m=0; $m < $totalColumnasValores; $m++) {
+                        //Filtro el valor por tipo de cuenta, si es debito,crédito,saldo, debito/credito
+                        if($columnasValores[$m]['tipo'] == 1){
+                            $valor = $arrFilas[$i]['debito'];
+                        }else if($columnasValores[$m]['tipo'] == 2 ){
+                            $valor = $arrFilas[$i]['credito'];
+                        }else if($columnasValores[$m]['tipo'] == 3){
+                            $valor = $arrFilas[$i]['saldo_anterior']+$arrFilas[$i]['debito']-$arrFilas[$i]['credito'];
+                        }else if($columnasValores[$m]['tipo'] == 4){
+                            $valor = $arrFilas[$i]['debito']-$arrFilas[$i]['credito'];
+                        }
+
+                        if($columnasValores[$m]['columna'] == $arrColumnas[$k]['columna'] && $valor >= $arrColumnas[$k]['valor']){
                             $arrColumnas[$k]['valor_cuenta'] = $valor;
                             break;
                         }
                     }
-                    $movimientos[$j]['columnas'] = $arrColumnas;
-                    array_push($arrMovimientosCuenta,$movimientos[$j]);
                 }
+                $arrFilas[$i]['columnas'] = $arrColumnas;
             }
-            return $arrMovimientosCuenta;
+            usort($arrFilas,function($a,$b){
+                return strcmp($a['cedulanit'],$b['cedulanit']);
+            });
+            //dep($arrMovimientosCuenta);
+            //dep($arrFilas);exit;
+            return $arrFilas;
         }
         public function selectTercero($tercero){
             $sql="SELECT * FROM terceros WHERE cedulanit = '$tercero'";

@@ -69,7 +69,7 @@ var app = new Vue({
             for (let i = 0; i < totalColumnas; i++) {
                 let columna = arrColumnasCalculadas[i];
                 for (let j = 0; j < arrDetalle.length; j++) {
-                    if(arrDetalle[i].columna == columna.id){
+                    if(arrDetalle[j].columna == columna.id){
                         arrDetalleTotal.push(arrDetalle[i]);
                         break;
                     }
