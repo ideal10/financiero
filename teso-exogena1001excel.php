@@ -1,5 +1,5 @@
-<?php 	
-	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
+<?php
+	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel
 	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
@@ -18,10 +18,10 @@
       ),
     );
 	// Agregar Informacion
-	$sqlr="select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
+	$sqlr="select distinct concepto,tercero,sum(valor), sum(reteiva), sum(retefte) from exogena_det where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
 	$res=mysqli_query($linkbd, $sqlr);
 	$xy=4;
-	while ($row = mysqli_fetch_row($res)) 
+	while ($row = mysqli_fetch_row($res))
 	{
 		$sqlrCodigo = "SELECT codigo FROM contcodigosinternos WHERE codigo='$row[0]'";
 		$resCodigo=mysqli_query($linkbd, $sqlrCodigo);
@@ -35,9 +35,9 @@
 			$objPHPExcel-> getActiveSheet ()
 					-> getStyle ($filbor)
 			-> getFont ()
-			-> setBold ( false ) 
-					-> setName ('Arial') 
-					-> setSize ( 10 ) 
+			-> setBold ( false )
+					-> setName ('Arial')
+					-> setSize ( 10 )
 			-> getColor ()
 			-> setRGB ('000000');
 			$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
@@ -64,8 +64,8 @@
 			->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 			$xy++;
 		}
-		
-			
+
+
 	}
 	// Renombrar Hoja
 	//$objPHPExcel->getActiveSheet()->setTitle('Listado Asistencia');
