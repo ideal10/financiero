@@ -77,14 +77,14 @@
             return $request;
         }
         public function insertColumnaExogena($nombre,$tipo){
-            $sql = "INSERT INTO contexogenacolumnas(nombre,tipo)
-            VALUES('$nombre',$tipo)";
+            $sql = "INSERT INTO contexogenacolumnas(nombre,tipo,estado)
+            VALUES('$nombre',$tipo,'S')";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
         public function insertFormatoExogena($formato,$nombre){
-            $sql = "INSERT INTO contexogenaformatos(formato,nombre)
-            VALUES('$formato','$nombre')";
+            $sql = "INSERT INTO contexogenaformatos(formato,nombre,estado)
+            VALUES('$formato','$nombre','S')";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
