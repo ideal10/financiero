@@ -39,7 +39,6 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 this.arrColumnas = objData.columnas;
                 this.arrFilas = objData.filas;
@@ -54,6 +53,13 @@ var app = new Vue({
                 Swal.fire("Error",objData.msg,"error");
             }
             this.isLoading = false;
+        },
+        printExcel:function(){
+            if(this.selectFormato == 0 || this.txtAnio == "" || this.txtAnio <= 0){
+                Swal.fire("Error","Todos los campos con (*) son obligatorios.","error");
+                return false;
+            }
+            window.open("cont-generarExogenaExcel.php?formato="+this.selectFormato+"&fecha="+this.txtAnio,"__blank");
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

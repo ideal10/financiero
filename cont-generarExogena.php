@@ -54,6 +54,7 @@
 								<img src="imagenes/guardad.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
                                 <a href="cont-parametrosexogena.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
