@@ -81,6 +81,13 @@ tbody, td, tfoot, th, thead, tr {
 .table tbody tr:nth-child(odd) {background: var(--color-gray)}
 .table tbody tr:nth-child(even) {background: var(--color-white)}
 
+/***********************EXOGENA**********************/
+.table.exogena thead tr th{
+    background-color: #008080;
+    color: #fff;
+    border: 3px solid var(--color-white) !important;
+}
+
 /***********************FORMS**********************/
 .form-label{
     margin-bottom: 0.5rem;

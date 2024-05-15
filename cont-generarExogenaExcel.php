@@ -167,6 +167,7 @@
                 and comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
                 and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101'
                 and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and comprobante_det.tipo_comp <> 19
+                and comprobante_det.tipo_comp <> 13
                 group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha,
                 comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det;";
                 $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -293,12 +294,7 @@
             for ($i=0; $i < $totalColumnas; $i++) {
 
                 $objPHPExcel->getSheet(0)->setCellValue($colChar."3", $arrColumnas[$i]['nombre']);
-                $objPHPExcel->getSheet(0)
-                -> getStyle ("A3:".$colChar."3")
-                -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-                -> getStartColor ()
-                -> setRGB ('99ddff');
+
                 $objPHPExcel->getSheet(0)->getStyle("A3:".$colChar."3")->getFont()->setBold(true);
                 $objPHPExcel->getSheet(0)->getStyle("A1:".$colChar."1")->applyFromArray($borders);
                 $objPHPExcel->getSheet(0)->getStyle("A2:".$colChar."2")->applyFromArray($borders);
@@ -316,49 +312,26 @@
 
                 $colChar++;
             }
-            /*
-            //Filas
-            $totalFilas = count($arrFilas);
-            $row = 4;
-            for ($i=0; $i < $totalFilas; $i++) {
-                $tercero = $arrFilas[$i]['tercero'] != null ? $arrFilas[$i]['tercero'] : "";
-                $columnas = $arrFilas[$i]['columnas'];
-                $totalColumnas = count($columnas);
-                if($arrColumnas[0]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("A$row", $arrFilas[$i]['concepto']);
-                if($arrColumnas[1]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("B$row", $tercero != "" ? $tercero['tipodoc'] : "");
-                if($arrColumnas[2]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("C$row", $tercero != "" ? $tercero['cedulanit'] : "");
-                if($arrColumnas[3]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("D$row", $tercero != "" ? $tercero['codver'] : "");
-                if($arrColumnas[4]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("E$row", $tercero != "" ? $tercero['apellido1'] : "");
-                if($arrColumnas[5]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("F$row", $tercero != "" ? $tercero['apellido2'] : "");
-                if($arrColumnas[6]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("G$row", $tercero != "" ? $tercero['nombre1'] : "");
-                if($arrColumnas[7]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("H$row", $tercero != "" ? $tercero['nombre2'] : "");
-                if($arrColumnas[8]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("I$row", $tercero != "" ? $tercero['razonsocial'] : "");
-                if($arrColumnas[9]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("J$row", $tercero != "" ? $tercero['direccion'] : "");
-                if($arrColumnas[10]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("K$row", $tercero != "" ? $tercero['depto'] : "");
-                if($arrColumnas[11]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("L$row", $tercero != "" ? $tercero['mnpio'] : "");
-                if($arrColumnas[12]['visible']==1)$objPHPExcel->getSheet(0)->setCellValue("M$row", 167);
-                //$objPHPExcel->getSheet(0)->setCellValue($colChar."3", $arrColumnasAct[$i]['nombre']);
-                $row++;
-            }*/
+            $colChar = chr(ord($colChar) - 1);
+            $objPHPExcel->getSheet(0)
+                -> getStyle ("A3:".$colChar."3")
+                -> getFill ()
+                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> getStartColor ()
+                -> setRGB ('008080');
+            $objPHPExcel->getActiveSheet()->getStyle("A3:".$colChar."3")->getFont()->getColor()->setRGB("ffffff");
+            $objPHPExcel->getActiveSheet()->getStyle("A3:".$colChar."3")->getFont()->setBold(true);
 
-            $objPHPExcel->getSheet(0)->getStyle('A:'.$colChar)->applyFromArray(
-                array(
-                    'alignment' => array(
-                        'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                        'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                    )
-                )
-            );
+            $objPHPExcel-> getActiveSheet ()
+            -> getStyle ('A3:'.$colChar."3")
+            -> getAlignment ()
+            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
+
             $objPHPExcel->getSheet(0)
             ->mergeCells('A1:'.$colChar."1")
             ->mergeCells('A2:'.$colChar."2")
             ->setCellValue('A1', 'CONTABILIDAD')
-            ->setCellValue('A2', 'INFORME EXÓGENA FORMATO '.$formato." AÑO ".$fecha);
-
-            $objPHPExcel->getSheet(0)
-            -> getStyle ('A3:'.$colChar."3")
-            -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+            ->setCellValue('A2', 'EXÓGENA FORMATO '.$formato." AÑO ".$fecha);
 
             $objPHPExcel->setActiveSheetIndex(0);
             //----Guardar documento----

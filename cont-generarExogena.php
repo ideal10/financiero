@@ -85,10 +85,10 @@
                             </div>
                         </div>
                         <div class="overflow-auto max-vh-50 p-2" >
-                            <table class="table table-hover fw-normal">
+                            <table class="table exogena fw-normal">
                                 <thead>
                                     <tr>
-                                        <th v-for="(col,i) in arrTotalColumnas" :key="i">{{col.nombre}}</th>
+                                        <th class="text-center" v-for="(col,i) in arrTotalColumnas" :key="i">{{col.nombre}}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
