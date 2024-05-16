@@ -212,9 +212,9 @@
                                                             $co ='zebra1';
                                                             $co2='zebra2';
                                                         ?>
-                                                        <tr v-for="fuentediari in fuentesdiari" v-on:click="seleccionarFuentediari(fuentediari)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuentediari[0] }}</td>
-                                                            <td  style="font: 120% sans-serif; padding-left:10px">{{ fuentediari[1] }}</td>
+                                                        <tr v-for="fuentediari in fuentesdiari" v-on:click="seleccionarFuenteDiari(fuentediari)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuentediari[1] }}</td>
+                                                            <td  style="font: 120% sans-serif; padding-left:10px">{{ fuentediari[2] }}</td>
                                                             <?php
                                                             $aux=$co;
                                                             $co=$co2;

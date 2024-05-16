@@ -2,6 +2,7 @@
 
     require_once '../../comun.inc';
     require '../../funciones.inc';
+    require '../../funcionesSP.inc.php';
 
     session_start();
 
@@ -40,7 +41,7 @@
             array_push($fuentesUsadas, $rowRps[0]);
         }
 
-        $sqlrFuenteHomologar = "SELECT fuenteCuipo, fuentediari FROM ccpet_homologarfuentesdiari";
+        $sqlrFuenteHomologar = "SELECT fuente_cuipo, fuente_diari FROM ccpet_homologarfuentesdiari";
         $respFuenteHomologar = mysqli_query($linkbd, $sqlrFuenteHomologar);
         while($rowFuenteHomologar = mysqli_fetch_row($respFuenteHomologar)){
             $selFuenteHomologar[$rowFuenteHomologar[0]] = $rowFuenteHomologar[1];
@@ -84,7 +85,6 @@
 
 
     if($action == 'guardarFuentesDiari'){
-
         $user = $_SESSION['nickusu'];
 
         $sqlrVaciar = "TRUNCATE TABLE ccpet_homologarfuentesdiari";
@@ -94,7 +94,7 @@
 
         for($x = 0; $x < $tam; $x++){
 
-            $sqlrInsert = "INSERT INTO ccpet_homologarfuentesdiari(fuenteCuipo, fuentediari) VALUES ('".trim($_POST["fuentes"][$x])."', '".trim($_POST["fuentesdiari"][$x])."')";
+            $sqlrInsert = "INSERT INTO ccpet_homologarfuentesdiari(fuente_cuipo, fuente_diari) VALUES ('".trim($_POST["fuentes"][$x])."', '".trim($_POST["fuentesdiari"][$x])."')";
             mysqli_query($linkbd, $sqlrInsert);
 
         }
