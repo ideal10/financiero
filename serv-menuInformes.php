@@ -41,33 +41,36 @@ date_default_timezone_set('America/Bogota')
             </td>
         </tr>
     </table>
-    <form name="form2" method="post" action="">
-        <table class="inicio">
-            <tr>
-                <td class="titulos" colspan="2">.: Parametros Facturación </td>
-                <td class="cerrar" style="width:7%;"><a href="serv-principal.php">Cerrar</a></td>
-            </tr>
+        <div class="subpantalla" style="height:70%; overflow-x: hidden; float:left;">
+            <table class="inicio">
+                <tr>
+                    <td class="titulos" colspan="2">.: Parametros Facturación </td>
+                    <td class="cerrar" style="width:7%;"><a href="serv-principal.php">Cerrar</a></td>
+                </tr>
 
-            <tr>
-                <td>
-                    <ol id="lista2">
-                        <li onClick="location.href='serv-informeUsuarios'" style="cursor:pointer;">Informe de usuarios</li>
-                        <li onClick="location.href='serv-informeIngresosNew'" style="cursor:pointer;">Informe de recaudo generalizado por servicio</li>
-                        <li onClick="location.href='serv-reporte_facturacion'" style="cursor:pointer;">Informe de Facturación</li>
-                        <li onClick="location.href='serv-informeSubsidios'" style="cursor:pointer;">Informe de subsidios</li>
-                        <li onClick="location.href='serv-reporte-suspensiones'" style="cursor:pointer;">Informe suspensiones</li>
-                        <li onClick="location.href='serv-reporte_cartera'" style="cursor:pointer;">Informe cartera por usuario</li>
-                        <li onClick="location.href='serv-reporteCarteraIntereses'" style="cursor:pointer;">Informe cartera por usuario capital e intereses</li>
-                        <li onClick="location.href='serv-menuSUI'" style="cursor:pointer;">Informes SUI</li>
-                        <li onClick="location.href='serv-historicoConsumos'" style="cursor:pointer;">Historico de lecturas</li>
-                        <li onClick="location.href='serv-verEstadoCartera'" style="cursor:pointer;">Estado de cartera</li>
-                        <li onClick="location.href='serv-reporteRecaudos.php'" style="cursor:pointer;">Reporte de recaudos por periodo</li>
-                        <li onClick="location.href='serv-reporteRecaudosPorServicio.php'" style="cursor:pointer;">Reporte de recaudo por servicio y periodo</li>
-                    </ol>
-                </td>
-            </tr>
-        </table>
-    </form>
+                <tr>
+                    <td>
+                        <ol id="lista2">
+                            <li onClick="location.href='serv-informeUsuarios'" style="cursor:pointer;">Informe de usuarios</li>
+                            <li onClick="location.href='serv-informeIngresosNew'" style="cursor:pointer;">Informe de recaudo generalizado por servicio</li>
+                            <li onClick="location.href='serv-reporte_facturacion'" style="cursor:pointer;">Informe de Facturación</li>
+                            <li onClick="location.href='serv-informeSubsidios'" style="cursor:pointer;">Informe de subsidios</li>
+                            <li onClick="location.href='serv-reporte-suspensiones'" style="cursor:pointer;">Informe suspensiones</li>
+                            <li onClick="location.href='serv-reporte_cartera'" style="cursor:pointer;">Informe cartera por usuario</li>
+                            <li onClick="location.href='serv-reporteCarteraIntereses'" style="cursor:pointer;">Informe cartera por usuario capital e intereses</li>
+                            <li onClick="location.href='serv-menuSUI'" style="cursor:pointer;">Informes SUI</li>
+                            <li onClick="location.href='serv-historicoConsumos'" style="cursor:pointer;">Historico de lecturas</li>
+                            <li onClick="location.href='serv-verEstadoCartera'" style="cursor:pointer;">Estado de cartera</li>
+                            <li onClick="location.href='serv-reporteRecaudos'" style="cursor:pointer;">Reporte de recaudos por periodo</li>
+                            <li onClick="location.href='serv-reporteRecaudosPorServicio'" style="cursor:pointer;">Reporte de recaudo por servicio y periodo</li>
+                            <li onClick="location.href='serv-reporteDesincentivoAcueducto'" style="cursor:pointer;">Reporte de facturado y recaudado por desincentivo en acueducto</li>
+                            <li onClick="location.href=''" style="cursor:pointer;">2</li>
+                        </ol>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    
 </body>
 
 </html>
