@@ -57,7 +57,7 @@ var app = new Vue({
                     if(objData.status){
                         let index = vueThis.arrData.findIndex(e => e.id == item.id);
                         vueThis.arrData[index].estado = item.estado =='S' ? 'N' : 'S';
-                        vueThis.arrDataCopy = vueThis.arrData;
+                        vueThis.search();
                         Swal.fire("Estado actualizado","","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
