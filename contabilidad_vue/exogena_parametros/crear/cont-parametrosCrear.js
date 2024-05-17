@@ -54,10 +54,6 @@ var app = new Vue({
             let totalColumnas = arrColumnasCalculadas.length;
             for (let i = 0; i < totalConceptos; i++) {
                 let concepto = this.arrConceptosFormato[i];
-                if(concepto.selected_col == 0){
-                    Swal.fire("Error","Ninguna cuenta puede quedar sin columna calculada","error");
-                    return false;
-                }
                 arrDetalle.push({
                     "concepto":concepto.codigo_concepto,
                     "cuenta":concepto.cuenta,
@@ -76,7 +72,7 @@ var app = new Vue({
                 }
             }
             if(arrDetalleTotal.length == 0){
-                Swal.fire("Error","Ninguna columna calculada puede quedar sin cuentas","error");
+                Swal.fire("Error","Al menos una columna calculada debe tener una cuenta","error");
                 return false;
             }
             let obj = {
