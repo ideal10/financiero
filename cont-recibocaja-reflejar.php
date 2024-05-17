@@ -1846,7 +1846,7 @@
 									$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='".$_POST['idrecaudo']."'";
 									$res = mysqli_query($linkbd,$sqlr);
 									$row = mysqli_fetch_row($res);
-									$industria = $row[1];
+									$industria = $row[1] + $row[31];
 									$avisos = $row[2];
 									$bomberil = $row[3];
 									$retenciones = $row[4];
@@ -1879,7 +1879,7 @@
 											$descuenbombe = $row[24];//descuento bomberil
 										} else {
 											if(substr($descunidos, -3, 1)=='S'){//descuento industria
-												$descuenindus = $row[1]*($row[13]/100);
+												$descuenindus = ($row[1] + $row[31])*($row[13]/100);
 											} else {
 												$descuenindus = 0;
 											}
