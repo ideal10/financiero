@@ -72,7 +72,7 @@
                             <div class="inicio">
                                 <div class="form-control w-50">
                                     <label for="form-label">.: Formato <span class="text-danger fw-bolder">*</span></label>
-                                    <select v-model="selectFormato" @change="getColumnas()">
+                                    <select v-model="selectFormato" @change="getConceptos()">
                                         <option selected value="0">Seleccione</option>
                                         <option v-for="(data,index) in arrFormatos" :key="index" :value="data.formato">
                                             {{ data.formato+" - "+data.nombre}}
@@ -88,11 +88,13 @@
                                                 <thead>
                                                     <tr>
                                                         <th>Nombre</th>
+                                                        <th>Visible</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <tr v-for="(data,index) in arrColumnasFijas" :key="index">
                                                         <td>{{ data.nombre}}</td>
+                                                        <td><input type="checkbox" v-model="data.check"></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -106,12 +108,14 @@
                                                     <tr>
                                                         <th>Nombre</th>
                                                         <th>Valor límite</th>
+                                                        <th>Visible</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <tr v-for="(data,index) in arrColumnasCalculadas" :key="index">
                                                         <td>{{ data.nombre}}</td>
                                                         <td><input type="number" v-model="data.valor"></td>
+                                                        <td><input type="checkbox" v-model="data.check" @change="getConceptos"></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

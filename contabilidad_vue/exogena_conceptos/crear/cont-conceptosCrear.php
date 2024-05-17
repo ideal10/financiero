@@ -79,12 +79,12 @@
             return $request;
         }
         public function selectFormatos(){
-            $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
+            $sql = "SELECT * FROM contexogenaformatos WHERE estado ='S' ORDER BY formato";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
         public function selectConceptos(){
-            $sql = "SELECT * FROM contexogenaconceptos ORDER BY codigo";
+            $sql = "SELECT * FROM contexogenaconceptos WHERE estado ='S' ORDER BY codigo";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }

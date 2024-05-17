@@ -54,21 +54,24 @@
             die();
         }
         public function insertParametros(array $arrData){
+            $formato = $arrData['formato'];
             $arrCab = $arrData['cabecera'];
             $arrDet = $arrData['detalle'];
-            $totalCab = count($arrData);
-            $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '{$arrCab[0]['formato']}'";
+
+            $totalCab = count($arrCab);
+            $totalDet = count($arrDet);
+
+            $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '$formato'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
-                $totalCab = count($arrCab);
                 for ($i=0; $i < $totalCab; $i++) {
                     $cab = $arrCab[$i];
-                    $sql = "INSERT INTO contexogenaparametros_cab(formato,columna,valor) VALUES('$cab[formato]',$cab[id],$cab[valor])";
+                    $cab['check'] = $cab['check'] == "" ? 0 : 1;
+                    $sql = "INSERT INTO contexogenaparametros_cab(formato,columna,valor,tipo,visible)
+                    VALUES('$formato',$cab[id],$cab[valor],$cab[tipo],$cab[check])";
                     $request= mysqli_query($this->linkbd,$sql);
                 }
-                $totalDet = count($arrDet);
                 for ($j=0; $j < $totalDet ; $j++) {
-                    $formato = $arrCab[0]['formato'];
                     $det = $arrDet[$j];
                     $sql ="INSERT INTO contexogenaparametros_det(formato,concepto,columna_id,cuenta,tipo)
                     VALUES('$formato','$det[concepto]',$det[columna],'$det[cuenta]',$det[tipo])";
@@ -80,12 +83,12 @@
             return $request;
         }
         public function selectFormatos(){
-            $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
+            $sql = "SELECT * FROM contexogenaformatos WHERE estado = 'S' ORDER BY formato";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
         public function selectColumnas(){
-            $sql = "SELECT * FROM contexogenacolumnas ORDER BY id";
+            $sql = "SELECT * FROM contexogenacolumnas WHERE estado = 'S' ORDER BY id";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
