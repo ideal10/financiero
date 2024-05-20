@@ -120,7 +120,7 @@
             if(!empty($arrConceptos)){
                 $total = count($arrConceptos);
                 for ($i=0; $i < $total ; $i++) {
-                    $sql = "SELECT cuenta,nombre,tipo FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY codigo";
+                    $sql = "SELECT cuenta,nombre,tipo FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY id";
                     $detalles = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
                     $totalDet = count($detalles);
                     for ($j=0; $j < $totalDet ; $j++) {
