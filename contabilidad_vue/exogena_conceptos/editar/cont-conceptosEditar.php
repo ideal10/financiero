@@ -89,7 +89,7 @@
         }
         public function selectConcepto($codigo){
             $sqlCab = "SELECT * FROM contexogenaconce_cab WHERE id = $codigo";
-            $sqlDet = "SELECT *,tipo as tipo_id FROM contexogenaconce_det WHERE codigo = $codigo";
+            $sqlDet = "SELECT *,tipo as tipo_id FROM contexogenaconce_det WHERE codigo = $codigo ORDER BY id";
             $request['cabecera'] = mysqli_query($this->linkbd,$sqlCab)->fetch_assoc();
             $request['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
             return $request;

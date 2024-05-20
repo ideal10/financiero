@@ -103,7 +103,8 @@
                     $flag = true;
                     for ($j=0; $j < $totalFilas; $j++) {
                         //Si el tercero ya existe, se deben sumar los valores
-                        if($arrFilas[$j]['cedulanit'] == $arrMovimientosCuenta[$i]['cedulanit']){
+                        if($arrFilas[$j]['cedulanit'] == $arrMovimientosCuenta[$i]['cedulanit'] &&
+                            $arrMovimientosCuenta[$i]['concepto'] == $arrFilas[$j]['concepto']){
                             $arrFilas[$j]['debito']+=$arrFilas[$j]['debito'];
                             $arrFilas[$j]['credito']+=$arrFilas[$j]['credito'];
                             $arrFilas[$j]['saldo_anterior']+=$arrFilas[$j]['saldo_anterior'];
