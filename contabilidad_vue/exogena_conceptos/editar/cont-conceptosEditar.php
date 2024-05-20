@@ -105,16 +105,7 @@
             return $request;
         }
         public function selectCuentas(){
-            $sql="SELECT * FROM
-            (
-            SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado
-            FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'
-            AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' )
-            WHERE cn1.tipo='Mayor'
-            GROUP BY cn1.cuenta
-            UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado
-            FROM cuentasnicsp WHERE tipo='Auxiliar'
-            ) AS tabla ORDER BY 1";
+            $sql ="SELECT * FROM cuentasnicsp WHERE tipo = 'Mayor' AND LENGTH(cuenta) = 6 AND estado = 'S'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return array("data"=>$request,"total"=>count($request));
         }

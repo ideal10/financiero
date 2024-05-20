@@ -137,7 +137,7 @@
                 sum(comprobante_det.valdebito) as debito,
                 sum(comprobante_det.valcredito) as credito
                 from comprobante_cab,comprobante_det
-                where comprobante_det.cuenta = '{$arrConceptos[$i]['cuenta']}'
+                where comprobante_det.cuenta LIKE '{$arrConceptos[$i]['cuenta']}%'
                 and comprobante_cab.fecha between '{$fecha}-01-01' and '{$fecha}-12-31' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
                 and comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
                 and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101'
@@ -152,40 +152,43 @@
                 for ($j=0; $j < $totalMov; $j++) {
 
                     $tercero = $this->selectTercero($movimientos[$j]['tercero']);
-                    //Saldo anterior
-                    $sqlPeriodoAnterior = "SELECT
-                    comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
-                    from comprobante_cab,comprobante_det
-                    where comprobante_det.cuenta =	'{$arrConceptos[$i]['cuenta']}' and  comprobante_cab.fecha
-                    between '{$fecha}-01-01' and '{$fecha}-12-31'
-                    and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
-                    and comprobante_det.numerotipo=comprobante_cab.numerotipo
-                    and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
-                    group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                    if(!empty($tercero)){
+                        //Saldo anterior
+                        $sqlPeriodoAnterior = "SELECT
+                        comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
+                        from comprobante_cab,comprobante_det
+                        where comprobante_det.cuenta = '{$movimientos[$j]['cuenta']}' and  comprobante_cab.fecha
+                        between '{$fecha}-01-01' and '{$fecha}-12-31'
+                        and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
+                        and comprobante_det.numerotipo=comprobante_cab.numerotipo
+                        and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
+                        group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                        $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
 
-                    $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
-                    $saldoAnterior = $periodoAnterior['saldof'];
+                        $saldoAnterior = !empty($periodoAnterior) ? $periodoAnterior['saldof'] : 0;
 
-                    //Busco saldo comprobante inicial
-                    $sqlComprobanteInicial = "SELECT distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
-                    from comprobante_cab,comprobante_det
-                    where comprobante_det.tercero='{$tercero['cedulanit']}' and comprobante_det.cuenta = '{$saldoAnterior['cuenta']}'
-                    and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo
-                    and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7'
-                    AND YEAR(comprobante_cab.fecha) = '$fecha' AND comprobante_cab.tipo_comp <> '7'
-                    group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                        //Busco saldo comprobante inicial
+                        $sqlComprobanteInicial = "SELECT distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
+                        from comprobante_cab,comprobante_det
+                        where comprobante_det.tercero='{$tercero['cedulanit']}' and comprobante_det.cuenta = '{$saldoAnterior['cuenta']}'
+                        and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo
+                        and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7'
+                        AND YEAR(comprobante_cab.fecha) = '$fecha' AND comprobante_cab.tipo_comp <> '7'
+                        group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 
-                    $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc()['saldof'];
-                    $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
-                    $movimientos[$j]['cedulanit'] = $movimientos[$j]['tercero'];
-                    $movimientos[$j]['tercero'] = $tercero;
-                    $movimientos[$j]['concepto'] = $arrConceptos[$i]['concepto'];
-                    $movimientos[$j]['saldo_anterior'] = $saldoAnterior;
-                    $movimientos[$j]['columnas_info'] = [array(
-                        "columna"=>$arrConceptos[$i]['columna_id'],
-                        "tipo"=>$arrConceptos[$i]['tipo']
-                    )];
-                    array_push($arrMovimientosCuenta,$movimientos[$j]);
+                        $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc();
+                        $saldoComprobanteInicial = !empty($saldoComprobanteInicial) ? $saldoComprobanteInicial['saldof'] : 0;
+                        $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
+                        $movimientos[$j]['cedulanit'] = $movimientos[$j]['tercero'];
+                        $movimientos[$j]['tercero'] = $tercero;
+                        $movimientos[$j]['concepto'] = $arrConceptos[$i]['concepto'];
+                        $movimientos[$j]['saldo_anterior'] = $saldoAnterior;
+                        $movimientos[$j]['columnas_info'] = [array(
+                            "columna"=>$arrConceptos[$i]['columna_id'],
+                            "tipo"=>$arrConceptos[$i]['tipo']
+                        )];
+                        array_push($arrMovimientosCuenta,$movimientos[$j]);
+                    }
                 }
             }
             return $arrMovimientosCuenta;
