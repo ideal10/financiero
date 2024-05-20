@@ -54,7 +54,7 @@
 								<img src="imagenes/guardad.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="#"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                                <a @click="printExcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 							</td>
 						</tr>
 					</table>
@@ -100,8 +100,8 @@
                                         <td>{{data.vigencia}}</td>
                                         <td>2</td>
                                         <td>{{data.rubro}}</td>
-                                        <td>{{data.nombre}}</td>
                                         <td>{{data.fuente}}</td>
+                                        <td>{{data.nombre}}</td>
                                         <td>{{data.fecha}}</td>
                                         <td>{{formatNumero(data.valor)}}</td>
                                     </tr>

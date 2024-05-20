@@ -13,6 +13,12 @@ var app = new Vue({
     },
     methods: {
         getData: async function(){
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value;
+            if(fechaFinal == "" || fechaInicial){
+                Swal.fire("Error","Las fechas no pueden estar vacias","error");
+                return false;
+            }
             const formData = new FormData();
             formData.append("action","get");
             formData.append("fecha_inicial",document.querySelector("#fechaInicial").value);
@@ -21,6 +27,15 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             this.arrData = await response.json();
             this.isLoading = false;
+        },
+        printExcel: function(){
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value;
+            if(fechaFinal == "" || fechaInicial){
+                Swal.fire("Error","Las fechas no pueden estar vacias","error");
+                return false;
+            }
+            window.open("ccp-informeCDPAppUIExcel.php?fecha_inicial="+fechaInicial+"&fecha_final="+fechaFinal,"__blank");
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
