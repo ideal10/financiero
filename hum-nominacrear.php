@@ -2952,7 +2952,7 @@
 									mysqli_query($linkbd,$sqlrins);
 								}
 								if($listaretenciones[$x]>0){//********RETENCIONES *****
-									$sqlrxre="SELECT * FROM hum_retencionesfun WHERE docfuncionario = '$listadocumentos[$x]' AND estadopago = 'N' AND estado = 'S' AND mes = '".$_POST['mesnomina']."'";
+									$sqlrxre = "SELECT * FROM hum_retencionesfun WHERE docfuncionario = '$listadocumentos[$x]' AND estadopago = 'N' AND estado = 'S' AND mes = '".$rowcn[0]."'";
 									$respli = mysqli_query($linkbd,$sqlrxre);
 									while ($rowh = mysqli_fetch_row($respli)){
 										$iddescu = selconsecutivo('humnominaretenemp','id_des');
@@ -2964,7 +2964,7 @@
 									}
 								}
 								if($listaotrasdeducciones[$x]>0){//********OTROS DESCUENTOS EMPLEADO *****
-									$sqlrxde = "SELECT T1.* FROM humretenempleados T1 WHERE T1.empleado = '$listadocumentos[$x]' AND T1.habilitado = 'H' AND T1.estado = 'S' AND ncuotas > (SELECT COUNT(T2.id) FROM humnominaretenemp T2 WHERE T2.cedulanit = '$listaempleados[$x]' AND T2.id = T1.id )";
+									$sqlrxde = "SELECT T1.* FROM humretenempleados T1 WHERE T1.empleado = '$listadocumentos[$x]' AND T1.habilitado = 'H' AND T1.estado = 'S' AND ncuotas > (SELECT COUNT(T2.id) FROM humnominaretenemp T2 WHERE T2.cedulanit = '$listaempleados[$x]' AND T2.id = T1.id )"; 
 									$respli = mysqli_query($linkbd,$sqlrxde);
 									while ($rowh = mysqli_fetch_row($respli)){
 										$iddescu = selconsecutivo('humnominaretenemp','id_des');
