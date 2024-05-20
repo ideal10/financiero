@@ -63,8 +63,8 @@ date_default_timezone_set('America/Bogota')
                             <li onClick="location.href='serv-verEstadoCartera'" style="cursor:pointer;">Estado de cartera</li>
                             <li onClick="location.href='serv-reporteRecaudos'" style="cursor:pointer;">Reporte de recaudos por periodo</li>
                             <li onClick="location.href='serv-reporteRecaudosPorServicio'" style="cursor:pointer;">Reporte de recaudo por servicio y periodo</li>
-                            <li onClick="location.href='serv-reporteDesincentivoAcueducto'" style="cursor:pointer;">Reporte de facturado y recaudado por desincentivo en acueducto</li>
-                            <li onClick="location.href=''" style="cursor:pointer;">2</li>
+                            <li onClick="location.href='serv-reporteDesincentivoAcueducto'" style="cursor:pointer;">Reporte de desincentivo en acueducto por periodo liquidado</li>
+                            <li onClick="location.href='serv-reporteVIATAseo'" style="cursor:pointer;">Reporte de VIAT en aseo por periodo liquidado</li>
                         </ol>
                     </td>
                 </tr>

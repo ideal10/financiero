@@ -81,7 +81,7 @@ var app = new Vue({
         },
 
         printPDF:function(){
-            window.open('serv-reporteDesincentivoAcPDF.php?datos='+this.datos,'_blank');
+            window.open('serv-reporteDesincentivoAcPDF.php?datos='+this.datos+'&corte='+this.descripcionPeriodo,'_blank');
         },
     },
 });

@@ -44,7 +44,7 @@
 			$this->SetFont('helvetica','B',9);			 
 			$this->SetY(23);
 			$this->SetX(36);
-			$this->Cell(251,12,"REPORTE DE RECAUDO",'T',0,'C'); 
+			$this->Cell(251,12,"REPORTE DESINCENTIVO ACUEDUCTO $_GET[corte]",'T',0,'C'); 
 			$mov='';
 			if(isset($_POST['movimiento']))
 			{
@@ -118,15 +118,15 @@
             $this->SetTextColor(000);
             $this->SetDrawColor(128, 0, 0);
             $this->SetLineWidth(0.3);
-            $this->SetFont('helvetica','',6);
+            $this->SetFont('helvetica','',8);
             // Header
-            $w = array(25, 20, 50,20,20,20,20,50,20,32);
+            $w = array(50,75,50,50,50);
             $header =array(
                 "Codigo servicio",
                 "Nombre servicio",
                 "Valor facturado por desincentivo",
-                "Valor recaudado",
-                "Valor por recaudar"
+                "Valor recaudado por desincentivo",
+                "Valor por recaudar por desincentivo"
             );
             $num_headers = count($header);
             for ($i=0; $i < $num_headers; $i++) { 
@@ -140,27 +140,19 @@
             // Data
             $fill = 0;
             $total = 0;
-            foreach($data as $row) {
-                // $this->Cell($w[0], 6, $row['consecutivo'], '', 0, 'C', $fill);
-                // $this->Cell($w[1], 6, $row['cod_usuario'], '', 0, 'C', $fill);
-                // $this->Cell($w[2], 6, strtoupper($row['nombre']), '', 0, 'C', $fill);
-                // $this->Cell($w[3], 6, $row['numero_factura'], '', 0, 'C', $fill);
-                // $this->Cell($w[4], 6, $row['fecha_recaudo'], '', 0, 'C', $fill);
-                // $this->Cell($w[5], 6, $row['descuento'], '', 0, 'C', $fill);
-                // $this->Cell($w[6], 6, $row['medio_pago'], '', 0, 'C', $fill);
-                // $this->Cell($w[7], 6, strtoupper($row['realiza']), '', 0, 'C', $fill);
-                // $this->Cell($w[8], 6, $row['estado'], '', 0, 'C', $fill);
-                // $this->Cell($w[9], 6, '$'.number_format($row['valor_pago']), '', 0, 'R', $fill);
-                // $this->Ln();
-                // $total += $row['valor_pago'];
-                // $fill=!$fill;
-            }
+    
+			$this->Cell($w[0], 12, $data[0], '', 0, 'C', $fill);
+			$this->Cell($w[1], 12, strtoupper($data[1]), '', 0, 'C', $fill);
+			$this->Cell($w[2], 12, '$'.number_format($data[2]), '', 0, 'C', $fill);
+			$this->Cell($w[3], 12, '$'.number_format($data[3]), '', 0, 'C', $fill);
+			$this->Cell($w[4], 12, '$'.number_format($data[4]), '', 0, 'C', $fill);
+			$this->Ln();
+			$fill=!$fill;
+            
             $this->Cell(array_sum($w), 0, '', '');
             $this->Ln();
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
-            $this->Cell(array_sum($w)-$w[9], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
         }
     }
     
@@ -200,36 +192,10 @@
     
     // data loading
     $linkbd=conectar_v7();
-    dep($_GET["datos"]);
+	//Trae datos string y lo vuelve array
     $datos = explode(",", $_GET["datos"]);
-    dep($datos);
-    if($dateInicio !="" && $dateFinal !=""){
-		$arrFechaInicio = explode("/",$dateInicio);
-		$arrFechaFinal = explode("/",$dateFinal);
-		$dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-		$dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
-		$dateRange = " AND fecha_recaudo >= '$dateInicio' AND fecha_recaudo <= '$dateFinal'";
-	}
-	$sql = "SELECT 
-			codigo_recaudo as consecutivo,
-			DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo,
-			cod_usuario, 
-			suscriptor as nombre,
-			numero_factura,
-			descuento_intereses as descuento,
-			medio_pago,
-			valor_pago,
-			usuario as realiza,
-			estado 
-			FROM srv_recaudo_factura
-			WHERE estado='ACTIVO' AND cod_usuario LIKE '$intCodigoUsuario%' AND numero_factura LIKE '$intNumeroFactura%'
-			AND codigo_recaudo LIKE '$intConsecutivo%' $dateRange ORDER BY id ASC
-	";
-	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
-    // print colored table
-    $pdf->ColoredTable($request);
     
-    // ---------------------------------------------------------
+    $pdf->ColoredTable($datos);
     
     // close and output PDF document
     $pdf->Output('reporte_recaudo.pdf', 'I');
