@@ -66,9 +66,9 @@
                     }else if($columnasInfo[$j]['tipo'] == 2 ){
                         $valor = $arrFilas[$i]['credito'];
                     }else if($columnasInfo[$j]['tipo'] == 3){
-                        $valor = $arrFilas[$i]['saldo_anterior']+$arrFilas[$i]['debito']-$arrFilas[$i]['credito'];
+                        $valor = $arrFilas[$i]['saldo_anterior']+abs($arrFilas[$i]['debito']-$arrFilas[$i]['credito']);
                     }else if($columnasInfo[$j]['tipo'] == 4){
-                        $valor = $arrFilas[$i]['debito']-$arrFilas[$i]['credito'];
+                        $valor = abs($arrFilas[$i]['debito']-$arrFilas[$i]['credito']);
                     }
                     //Asigno el valor a su respectiva columna
                     $columnasInfo[$j]['valor'] = $valor;
@@ -99,12 +99,19 @@
             //Filtro los movimientos por tercero y los agrego a un nuevo array
             for ($i=0; $i < $totalMovimientos; $i++) {
                 $totalFilas = count($arrFilas);
+                /*
+                if($arrMovimientosCuenta[$i]['cedulanit'] =='1120570912' && ($arrMovimientosCuenta[$i]['concepto'] =="5002"
+                || $arrMovimientosCuenta[$i]['concepto'] =="5004")){
+                    dep($arrMovimientosCuenta[$i]);
+                }*/
                 if($totalFilas>0){
                     $flag = true;
                     for ($j=0; $j < $totalFilas; $j++) {
                         //Si el tercero ya existe, se deben sumar los valores
                         if($arrFilas[$j]['cedulanit'] == $arrMovimientosCuenta[$i]['cedulanit'] &&
-                            $arrMovimientosCuenta[$i]['concepto'] == $arrFilas[$j]['concepto']){
+                            $arrFilas[$j]['concepto'] == $arrMovimientosCuenta[$i]['concepto'] &&
+                            $arrFilas[$j]['cuenta'] == $arrMovimientosCuenta[$i]['cuenta']){
+
                             $arrFilas[$j]['debito']+=$arrFilas[$j]['debito'];
                             $arrFilas[$j]['credito']+=$arrFilas[$j]['credito'];
                             $arrFilas[$j]['saldo_anterior']+=$arrFilas[$j]['saldo_anterior'];
