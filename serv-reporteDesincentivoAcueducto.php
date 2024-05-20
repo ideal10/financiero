@@ -59,7 +59,7 @@
 								<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 								<a @click="printPDF" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
-								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
+								<!-- <img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel"> -->
 								<a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
@@ -68,7 +68,7 @@
 				<article>
 					<table class="inicio ancho">
 						<tr>
-							<td class="titulos" colspan="6">Reporte de recaudo por periodo liquidado general por servicio</td>
+							<td class="titulos" colspan="6">Reporte de desincentivo en acueducto por periodo</td>
 							<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 						</tr>
 
@@ -104,11 +104,11 @@
                                     <td style="text-align:center; width: 16%;"> {{ formatonumero(dato[3]) }} </td>
                                     <td style="text-align:center; width: 16%;"> {{ formatonumero(dato[4]) }} </td>
 
-                                    <input type='hidden' name='idServicio[]' v-model="dato[0]">	
+                                    <!-- <input type='hidden' name='idServicio[]' v-model="dato[0]">	
                                     <input type='hidden' name='servicio[]' v-model="dato[1]">	
                                     <input type='hidden' name='totalMes[]' v-model="dato[2]">	
                                     <input type='hidden' name='totalDeuda[]' v-model="dato[3]">	
-                                    <input type='hidden' name='total[]' v-model="dato[4]">	
+                                    <input type='hidden' name='total[]' v-model="dato[4]">	 -->
 								</tr>
 							</tbody>
 						</table>
