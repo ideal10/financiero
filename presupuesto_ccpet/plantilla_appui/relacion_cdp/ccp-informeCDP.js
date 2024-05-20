@@ -15,7 +15,7 @@ var app = new Vue({
         getData: async function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
             let fechaFinal = document.querySelector("#fechaFinal").value;
-            if(fechaFinal == "" || fechaInicial){
+            if(fechaFinal == "" || fechaInicial ==""){
                 Swal.fire("Error","Las fechas no pueden estar vacias","error");
                 return false;
             }
@@ -31,7 +31,7 @@ var app = new Vue({
         printExcel: function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
             let fechaFinal = document.querySelector("#fechaFinal").value;
-            if(fechaFinal == "" || fechaInicial){
+            if(fechaFinal == "" || fechaInicial==""){
                 Swal.fire("Error","Las fechas no pueden estar vacias","error");
                 return false;
             }

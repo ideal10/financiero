@@ -46,7 +46,7 @@
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
                             <li onClick="location.href='ccp-homologar_fuentes_diari.php'" style="cursor:pointer;">Homologar fuentes DIARI</li>
-
+                            <li onClick="location.href='ccp-informeCDPAppUI.php'" style="cursor:pointer;">Relación de CDP</li>
 						</ol>
 					</td>
 				</table>

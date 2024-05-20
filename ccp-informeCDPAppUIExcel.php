@@ -82,7 +82,6 @@
                 $request[$i]['rubro'],
                 $request[$i]['fuente'],
                 replaceChar($request[$i]['nombre']),
-                $request[$i]['id'],
                 $request[$i]['fecha'],
                 $request[$i]['valor']
             );
