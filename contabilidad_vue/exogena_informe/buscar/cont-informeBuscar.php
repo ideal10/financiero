@@ -49,8 +49,6 @@
         }
         public function selectFilas($formato,$fecha,$columnas){
             $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
-
-            //dep($arrMainColumnas);exit;
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
             $totalColumnas = count($arrColumnas);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
@@ -89,6 +87,18 @@
                 }
                 $arrFilas[$i]['columnas'] = $arrNewColumnas;
             }
+            //Filtro las columnas que no están en ceros
+            $arrNewFilas=[];
+            foreach ($arrFilas as $fila) {
+                $totalValores = 0;
+                foreach ($fila['columnas'] as $columna) {
+                    $totalValores+=$columna['valor_cuenta'];
+                }
+                if($totalValores > 0){
+                    array_push($arrNewFilas,$fila);
+                }
+            }
+            $arrFilas = $arrNewFilas;
             usort($arrFilas,function($a,$b){
                 return strcmp($a['cedulanit'],$b['cedulanit']);
             });
