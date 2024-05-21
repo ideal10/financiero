@@ -35,7 +35,7 @@ var app = new Vue({
                 Swal.fire("Error","Las fechas no pueden estar vacias","error");
                 return false;
             }
-            window.open("ccp-informeCDPAppUIExcel.php?fecha_inicial="+fechaInicial+"&fecha_final="+fechaFinal,"__blank");
+            window.open("ccp-informeCDPDiariExcel.php?fecha_inicial="+fechaInicial+"&fecha_final="+fechaFinal,"__blank");
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

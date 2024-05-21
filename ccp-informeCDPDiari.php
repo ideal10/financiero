@@ -54,6 +54,7 @@
 								<img src="imagenes/guardad.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a href="ccp-informesdiari.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                                 <a @click="printExcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 							</td>
 						</tr>
@@ -79,7 +80,7 @@
                             </div>
                         </div>
                         <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
-                            <table class="table table-hover fw-normal">
+                            <table class="table fw-normal">
                                 <thead>
                                     <tr>
                                         <th>ID</th>
