@@ -74,17 +74,20 @@
         }
         public function selectFilas($formato,$fecha,$columnas){
             $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
+
+            //dep($arrMainColumnas);exit;
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
             $totalColumnas = count($arrColumnas);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
             $totalFilas = count($arrFilas);
+
 
             //Itero filas a mostrar
             for ($i=0; $i < $totalFilas; $i++) {
                 $arrNewColumnas = $arrColumnas;
                 $columnasInfo = $arrFilas[$i]['columnas_info'];
                 $totalColumnasInfo = count($columnasInfo);
-                //Ahora, recorro las columnas originales.
+                //Ahora, itero las columnas que tiene cada fila.
                 for ($k=0; $k < $totalColumnasInfo; $k++) {
                     for ($j=0; $j< $totalColumnas; $j++) {
                         /*
@@ -95,6 +98,18 @@
                             $arrNewColumnas[$j]['valor_cuenta'] += $columnasInfo[$k]['valor'];
                             break;
                         }
+                    }
+                }
+                //filtro las columnas que tiene valor mínimo que actuarán como principales
+                $arrMainColumnas = array_values(array_filter($arrNewColumnas,function($e){return $e['valor']>0;}));
+                $totalValorColumna = 0;
+                foreach ($arrMainColumnas as $col) {
+                    $totalValorColumna+=$col['valor_cuenta'];
+                }
+                //Si la suma del valor_cuenta asignado a las columnas principales es igual a cero, entonces toda la fila queda en ceros.
+                if($totalValorColumna == 0){
+                    for ($j=0; $j < count($arrNewColumnas) ; $j++) {
+                        $arrNewColumnas[$j]['valor_cuenta'] = 0;
                     }
                 }
                 $arrFilas[$i]['columnas'] = $arrNewColumnas;
