@@ -76,7 +76,7 @@ class MYPDF extends TCPDF
         $sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
         $resp = mysqli_query($linkbd, $sqlr);
         $user = $_SESSION['nickusu'];
-        $ = date("Y-m-d H:i:s");
+        $fecha = date("Y-m-d H:i:s");
         $ip = $_SERVER['REMOTE_ADDR'];
         $useri = $_POST['user'];
         while ($row = mysqli_fetch_row($resp)) {
@@ -118,7 +118,7 @@ class MYPDF extends TCPDF
         $this->Cell(100, 10, 'Impreso por: ' . $user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
         $this->Cell(30, 10, 'IP: ' . $ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
         /* $this->Cell(102, 10, 'Fecha: ' . $fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M'); */
-        $this->Cell(102, 10, ' ' , 0, false, 'C', 0, '', 0, false, 'T', 'M');
+        $this->Cell(102, 10, ' ', 0, false, 'C', 0, '', 0, false, 'T', 'M');
         $this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina ' . $this->getAliasNumPage() . '/' . $this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 
     }
