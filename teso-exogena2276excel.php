@@ -1986,8 +1986,8 @@
 			$pension = $pension + $rowtNomina[1] + $rowtNomina[2];
 
 		}
-		$row[14] = $row[14] + $salud;
-		$row[15] = $row[15] + $pension;
+		$row[19] = $row[19] + $salud;
+		$row[20] = $row[20] + $pension;
 		$sqlrt="select * from terceros where cedulanit='$row[0]'";
 		//echo $sqlrt." - ".$_POST[terceros1][$x];
 		$rest=mysqli_query($linkbd, $sqlrt);
