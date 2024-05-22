@@ -105,7 +105,7 @@
             return $request;
         }
         public function selectCuentas(){
-            $sql ="SELECT * FROM cuentasnicsp WHERE tipo = 'Mayor' AND LENGTH(cuenta) = 6 AND estado = 'S'";
+            $sql ="SELECT * FROM cuentasnicsp WHERE tipo = 'Mayor' AND LENGTH(cuenta) < 9 AND estado = 'S'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return array("data"=>$request,"total"=>count($request));
         }
