@@ -11,7 +11,7 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
@@ -33,7 +33,7 @@
 				{
 					document.form2.action="teso-exogena1476excel.php";
 					document.form2.target="_BLANK";
-					document.form2.submit(); 
+					document.form2.submit();
 					document.form2.action="";
 					document.form2.target="";
 				}
@@ -47,7 +47,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
@@ -60,12 +60,12 @@
 					<a class="mgbt" onClick="excell();"><img src="imagenes/excel.png"  title="Excel - Exogena 1476"></a>
 					<a href='teso-formatoexogena.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
-       		</tr>	
+       		</tr>
 		</table>
-		<tr><td colspan="3" class="tablaprin"> 
+		<tr><td colspan="3" class="tablaprin">
 <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -73,7 +73,7 @@
 			<?php
                 $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
                 $vigencia=$vigusu;
-                $vact=$vigusu; 
+                $vact=$vigusu;
             ?>
 			<table  class="inicio" align="center" >
       			<tr>
@@ -82,33 +82,33 @@
       			</tr>
  				<tr>
                     <td class="saludo1" style="width:3cm;">Vigencia Exogena:</td>
-                    <td style="width:10%;">    
+                    <td style="width:10%;">
                     	<select name="vigencias" id="vigencias" onChange=""  style="width:100%;">
       						<option value="">Sel..</option>
-	  						<?php	 
+	  						<?php
 							  $sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 							  $res = mysqli_query($linkbd,$sqlr);
 							  while($row=mysqli_fetch_row($res))
 							  {
 								if($row[0]==$_POST['vigencias']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
 								else {echo "<option value='$row[0]'>$row[0]</option>";}
-								  
-							  }   
-     							
+
+							  }
+
 	  						?>
-      					</select>     
+      					</select>
                 	</td>
-					<td>        
-         				<input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> 
+					<td>
+         				<input type="button" name="generar" value="Generar" onClick="document.form2.submit()">
                     	<input type="hidden" name="oculto" id="oculto" value="1"/>
                     </td>
-             	</tr>                    
-			</table>  
+             	</tr>
+			</table>
     		<div class="subpantallap" style="height:65%; width:99.7%;">
-				<?php	  
+				<?php
                     if($_POST['oculto'])
                     {
-                     	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' ";
+                     	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' AND TB1.vigencia = TB2.vigencia ";
 						$res=mysqli_query($linkbd, $sqlr);
 						$talbus=mysqli_num_rows($res);
 						echo"
@@ -142,7 +142,7 @@
 							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
-						while ($row = mysqli_fetch_row($res)) 
+						while ($row = mysqli_fetch_row($res))
 						{
 							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='$row[0]'";
 							$rest=mysqli_query($linkbd, $sqlrt);
@@ -203,7 +203,7 @@
 							$iter2=$aux;
 						}
                     }
-					
+
                 ?>
 			</div>
 		</form>
