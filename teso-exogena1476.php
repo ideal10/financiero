@@ -167,7 +167,7 @@
 							$resPredialAnt=mysqli_query($linkbd, $sqlrPredialAnt);
 							$rowPredialAnt = mysqli_fetch_row($resPredialAnt);
 
-							$npm = $rowf[0]."".$rowf[1]."0000000000".$rowPredialAnt[0];
+							$npm = $rowf[0]."".$rowf[1]."".$row[5];
 							$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
 
 							echo"

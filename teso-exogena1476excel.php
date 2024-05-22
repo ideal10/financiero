@@ -1,6 +1,6 @@
-<?php 
-	
-	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
+<?php
+
+	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel
 	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
@@ -19,11 +19,11 @@
       ),
     );
 	// Agregar Informacion
-	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral,TB1.tot FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]'  GROUP BY TB2.codigocatastral";  
+	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral,TB1.tot FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' AND TB1.vigencia = TB2.vigencia";
 	$res=mysqli_query($linkbd, $sqlr);
 	$xy=3;
 	ini_set('max_execution_time', 7200);
-	while ($row = mysqli_fetch_row($res)) 
+	while ($row = mysqli_fetch_row($res))
 	{
 		$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='$row[0]'";
 		$rest=mysqli_query($linkbd, $sqlrt);
@@ -48,16 +48,16 @@
 		$resPredialAnt=mysqli_query($linkbd, $sqlrPredialAnt);
 		$rowPredialAnt = mysqli_fetch_row($resPredialAnt);
 
-		$npm = $rowf[0]."".$rowf[1]."0000000000".$rowPredialAnt[0];
+		$npm = $rowf[0]."".$rowf[1]."".$row[5];
 		$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
 
 		$filbor="A".$xy.":U".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
 		-> getFont ()
-		-> setBold ( false ) 
-      	-> setName ('Arial') 
-      	-> setSize ( 10 ) 
+		-> setBold ( false )
+      	-> setName ('Arial')
+      	-> setSize ( 10 )
 		-> getColor ()
 		-> setRGB ('000000');
 		$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
