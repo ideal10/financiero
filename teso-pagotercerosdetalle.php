@@ -935,7 +935,7 @@
 										// echo "$row2[1] - ".$sqlr;
 										while($row3 =mysqli_fetch_row($res3))
 										{
-											if(substr($row3[4],0,1)=='2')
+											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 											{
 												$vpor=$row2[5];
 												$_POST['mtdescuentos'][]='I';
