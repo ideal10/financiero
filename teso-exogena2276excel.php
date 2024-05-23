@@ -1884,7 +1884,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=$row[2];
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
