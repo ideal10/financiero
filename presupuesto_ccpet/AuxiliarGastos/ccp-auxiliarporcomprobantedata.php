@@ -2,7 +2,7 @@
 
     require_once '../../comun.inc';
     require '../../funciones.inc';
- 
+
     session_start();
 
 	$linkbd = conectar_v7();
@@ -15,13 +15,13 @@
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
-    
+
     if($action == 'show'){
 
         $detalles = array();
 
         $critFecha = '';
-        
+
         if($_POST['fechaIni'] != '' && $_POST['fechaFin'] != ''){
             $critFecha = " AND TB1.fecha BETWEEN '".$_POST['fechaIni']."' AND '".$_POST['fechaFin']."'";
         }
@@ -48,7 +48,7 @@
 
         if($tipo_comprobante == 'disponibilidad'){
 
-            $slqrCdp = "SELECT TB1.consvigencia, TB1.fecha, TB1.objeto, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, TB2.valor, LEFT(TB2.productoservicio, 1) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov";/* echo $slqrCdp."<br>"; */
+            $slqrCdp = "SELECT TB1.consvigencia, TB1.fecha, TB1.objeto, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, SUM(TB2.valor), LEFT(TB2.productoservicio, 1) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov";/* echo $slqrCdp."<br>"; */
             $resCdp = mysqli_query($linkbd, $slqrCdp);
             while($rowCdp = mysqli_fetch_row($resCdp)){
 
@@ -134,14 +134,14 @@
                 array_push($detalles_cdp, $cxpsN);
                 array_push($detalles_cdp, $egresos);
                 array_push($detalles_cdp, $egresosN);
-                
+
                 array_push($detalles, $detalles_cdp);
             }
         }
 
         if($tipo_comprobante == 'compromiso'){
 
-            $slqrRp = "SELECT TB1.consvigencia, TB1.fecha, TB1.detalle, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, TB2.valor, TB1.idcdp FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov";/* echo $slqrRp."\ln"; */
+            $slqrRp = "SELECT TB1.consvigencia, TB1.fecha, TB1.detalle, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, SUM(TB2.valor), TB1.idcdp FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov";/* echo $slqrRp."\ln"; */
             $resRp = mysqli_query($linkbd, $slqrRp);
             while($rowRp = mysqli_fetch_row($resRp)){
                 $detalles_rp = [];
@@ -152,7 +152,7 @@
                 $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 
                 $nombreCuenta = $rowRp[4] . " - " . $row[0];
-                
+
 
                 array_push($detalles_rp, $rowRp[0]);
                 array_push($detalles_rp, $rowRp[1]);
@@ -179,7 +179,7 @@
                 $cxpsN = [];
                 $egresos = [];
                 $egresosN = [];
-                
+
                 array_push($rps, $rowRp[0]);
 
                 $sqlrCxp = "SELECT id_orden FROM tesoordenpago WHERE id_rp = $rowRp[0] AND vigencia = '$vigencia_fiscal'";
@@ -205,20 +205,20 @@
                         array_push($egresosN, $rowEgresoN[0]);
                     }
                 }
-                
+
                 array_push($detalles_rp, $rps);
                 array_push($detalles_rp, $cxps);
                 array_push($detalles_rp, $cxpsN);
                 array_push($detalles_rp, $egresos);
                 array_push($detalles_rp, $egresosN);
-                
+
                 array_push($detalles, $detalles_rp);
             }
         }
 
         if($tipo_comprobante == 'obligacion'){
 
-            $sqlrCxp = "SELECT TB1.id_orden, TB1.fecha, TB1.conceptorden, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, TB2.valor, TB1.id_rp, LEFT(TB2.productoservicio, 1) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_orden, TB1.tipo_mov";/* echo $slqrRp."\ln"; */
+            $sqlrCxp = "SELECT TB1.id_orden, TB1.fecha, TB1.conceptorden, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, SUM(TB2.valor), TB1.id_rp, LEFT(TB2.productoservicio, 1) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_orden, TB1.tipo_mov";/* echo $slqrRp."\ln"; */
             $resCxp = mysqli_query($linkbd, $sqlrCxp);
             while($rowCxp = mysqli_fetch_row($resCxp)){
                 $detalles_cxp = [];
@@ -267,15 +267,15 @@
                 while($rowCdp = mysqli_fetch_row($resCdp)){
                     array_push($cdps, $rowCdp[0]);
                 }
-                
+
                 array_push($detalles_cxp, $cdps);
-                
+
                 $rps = [];
                 $cxps = [];
                 $cxpsN = [];
                 $egresos = [];
                 $egresosN = [];
-                
+
                 array_push($rps, $rowCxp[7]);
 
                 array_push($cxps, $rowCxp[0]);
@@ -285,17 +285,17 @@
                 while($rowEgreso = mysqli_fetch_row($resEgreso)){
                     array_push($egresos, $rowEgreso[0]);
                 }
-                
+
                 array_push($detalles_cxp, $rps);
                 array_push($detalles_cxp, $cxps);
                 array_push($detalles_cxp, $cxpsN);
                 array_push($detalles_cxp, $egresos);
                 array_push($detalles_cxp, $egresosN);
-                
+
                 array_push($detalles, $detalles_cxp);
             }
 
-            $sqlrCxpN = "SELECT TB1.id_nom, TB1.fecha, TB2.cuenta, TB2.valor, TB3.rp FROM humnomina AS TB1, humnom_presupuestal AS TB2, hum_nom_cdp_rp AS TB3 WHERE TB1.id_nom = TB2.id_nom AND TB1.id_nom = TB3.nomina AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.vigencia_gasto LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpin = '$bpim_inv' AND TB2.indicador = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' AND TB1.estado != 'N' $critFecha GROUP BY TB1.id_nom ";
+            $sqlrCxpN = "SELECT TB1.id_nom, TB1.fecha, TB2.cuenta, SUM(TB2.valor), TB3.rp FROM humnomina AS TB1, humnom_presupuestal AS TB2, hum_nom_cdp_rp AS TB3 WHERE TB1.id_nom = TB2.id_nom AND TB1.id_nom = TB3.nomina AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.vigencia_gasto LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpin = '$bpim_inv' AND TB2.indicador = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' AND TB1.estado != 'N' $critFecha GROUP BY TB1.id_nom ";
             $resCxpN = mysqli_query($linkbd, $sqlrCxpN);
             while($rowCxpN = mysqli_fetch_row($resCxpN)){
 
@@ -323,7 +323,7 @@
                 array_push($detalles_cxp_n, '');
 
                 array_push($cdps, $rowCdp[0]);
-                
+
                 array_push($detalles_cxp_n, $cdps);
 
                 $rps = [];
@@ -331,7 +331,7 @@
                 $cxpsN = [];
                 $egresos = [];
                 $egresosN = [];
-                
+
                 array_push($rps, $rowCxpN[4]);
 
                 array_push($cxpsN, $rowCxpN[0]);
@@ -341,20 +341,20 @@
                 while($rowEgresoN = mysqli_fetch_row($resEgresoN)){
                     array_push($egresosN, $rowEgresoN[0]);
                 }
-                
+
                 array_push($detalles_cxp_n, $rps);
                 array_push($detalles_cxp_n, $cxps);
                 array_push($detalles_cxp_n, $cxpsN);
                 array_push($detalles_cxp_n, $egresos);
                 array_push($detalles_cxp_n, $egresosN);
-                
+
                 array_push($detalles, $detalles_cxp_n);
             }
         }
 
         if($tipo_comprobante == 'egreso'){
 
-            $sqlrEgreso = "SELECT TB1.id_egreso, TB1.fecha, TB1.concepto, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, TB2.valor, TB3.id_rp, TB3.vigencia, TB1.id_orden, LEFT(TB2.productoservicio, 1) FROM tesoegresos AS TB1, tesoordenpago_det AS TB2, tesoordenpago AS TB3 WHERE TB1.id_orden = TB3.id_orden AND TB3.id_orden = TB2.id_orden AND TB3.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
+            $sqlrEgreso = "SELECT TB1.id_egreso, TB1.fecha, TB1.concepto, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, SUM(TB2.valor), TB3.id_rp, TB3.vigencia, TB1.id_orden, LEFT(TB2.productoservicio, 1) FROM tesoegresos AS TB1, tesoordenpago_det AS TB2, tesoordenpago AS TB3 WHERE TB1.id_orden = TB3.id_orden AND TB3.id_orden = TB2.id_orden AND TB3.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
             $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
             while($rowEgreso = mysqli_fetch_row($resEgreso)){
                 $detalles_egreso = [];
@@ -403,33 +403,33 @@
                 while($rowCdp = mysqli_fetch_row($resCdp)){
                     array_push($cdps, $rowCdp[0]);
                 }
-                
+
                 array_push($detalles_egreso, $cdps);
-                
+
                 $rps = [];
                 $cxps = [];
                 $cxpsN = [];
                 $egresos = [];
                 $egresosN = [];
-                
+
                 array_push($rps, $rowEgreso[7]);
 
                 array_push($cxps, $rowEgreso[9]);
 
                 array_push($egresos, $rowEgreso[0]);
 
-                
+
                 array_push($detalles_egreso, $rps);
                 array_push($detalles_egreso, $cxps);
                 array_push($detalles_egreso, $cxpsN);
                 array_push($detalles_egreso, $egresos);
                 array_push($detalles_egreso, $egresosN);
-                
+
                 array_push($detalles, $detalles_egreso);
             }
 
 
-            $sqlrEgresoN = "SELECT TB1.id_egreso, TB1.fecha, 'Egreso nomina', TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, TB2.valordevengado, TB1.id_orden, LEFT(TB2.productoservicio, 1) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE TB1.id_egreso = TB2.id_egreso AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.vigencia_gasto LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpin = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
+            $sqlrEgresoN = "SELECT TB1.id_egreso, TB1.fecha, 'Egreso nomina', TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, SUM(TB2.valordevengado), TB1.id_orden, LEFT(TB2.productoservicio, 1) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE TB1.id_egreso = TB2.id_egreso AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.vigencia_gasto LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpin = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
             $resEgresoN = mysqli_query($linkbd, $sqlrEgresoN);
             while($rowEgresoN = mysqli_fetch_row($resEgresoN)){
 
@@ -482,10 +482,10 @@
                     array_push($cdps, $rowCdp[0]);
                     array_push($rps, $rowCdp[1]);
                 }
-                
+
                 array_push($detalles_egreso_n, $cdps);
-                
-                
+
+
                 $cxps = [];
                 $cxpsN = [];
                 $egresos = [];
@@ -495,13 +495,13 @@
 
                 array_push($egresosN, $rowEgresoN[0]);
 
-                
+
                 array_push($detalles_egreso_n, $rps);
                 array_push($detalles_egreso_n, $cxps);
                 array_push($detalles_egreso_n, $cxpsN);
                 array_push($detalles_egreso_n, $egresos);
                 array_push($detalles_egreso_n, $egresosN);
-                
+
                 array_push($detalles, $detalles_egreso_n);
             }
         }
@@ -509,7 +509,7 @@
         $out['detalles'] = $detalles;
     }
 
-   
+
     header("Content-type: application/json");
     echo json_encode($out);
     die();
