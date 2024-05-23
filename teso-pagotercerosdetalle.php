@@ -860,6 +860,8 @@
 								}
 							}
 							// echo "<br>cccc".count($_POST[mddescuentos]);
+                            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 							//****** INGRESOS *******
 							if(substr($_POST['ddescuentos'][$x],0,1)=='I')
 							{
@@ -874,8 +876,19 @@
 									//echo "$row[0] - ".$sqlr;
 									while($row2 =mysqli_fetch_row($res2))
 									{
-										$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
-										$res3=mysqli_query($linkbd,$sqlr);
+                                        $sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
+                                        //echo $sq;
+                                        $re=mysqli_query($linkbd, $sq);
+                                        while($ro=mysqli_fetch_assoc($re))
+                                        {
+                                            $_POST['fechacausa']=$ro["fechainicial"];
+                                        }
+                                        $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."' group by cuenta";
+                                        $res3=mysqli_query($linkbd, $sqlr);
+
+
+										/* $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
+										$res3=mysqli_query($linkbd,$sqlr); */
 										// echo "$row2[1] - ".$sqlr;
 										while($row3 =mysqli_fetch_row($res3))
 										{
@@ -908,8 +921,17 @@
 									//echo "$row[0] - ".$sqlr;
 									while($row2 =mysqli_fetch_row($res2))
 									{
-										$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
-										$res3=mysqli_query($linkbd,$sqlr);
+                                        $sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
+                                        //echo $sq;
+                                        $re=mysqli_query($linkbd, $sq);
+                                        while($ro=mysqli_fetch_assoc($re))
+                                        {
+                                            $_POST['fechacausa']=$ro["fechainicial"];
+                                        }
+                                        $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."' group by cuenta";
+                                        $res3=mysqli_query($linkbd, $sqlr);
+										/* $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
+										$res3=mysqli_query($linkbd,$sqlr); */
 										// echo "$row2[1] - ".$sqlr;
 										while($row3 =mysqli_fetch_row($res3))
 										{
@@ -942,8 +964,17 @@
 									//echo "$row[0] - ".$sqlr;
 									while($row2 =mysqli_fetch_row($res2))
 									{
-										$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
-										$res3=mysqli_query($linkbd,$sqlr);
+                                        $sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
+                                        //echo $sq;
+                                        $re=mysqli_query($linkbd, $sq);
+                                        while($ro=mysqli_fetch_assoc($re))
+                                        {
+                                            $_POST['fechacausa']=$ro["fechainicial"];
+                                        }
+                                        $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."' group by cuenta";
+                                        $res3=mysqli_query($linkbd, $sqlr);
+										/* $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
+										$res3=mysqli_query($linkbd,$sqlr); */
 										// echo "$row2[1] - ".$sqlr;
 										while($row3 =mysqli_fetch_row($res3))
 										{
