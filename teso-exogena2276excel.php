@@ -1022,7 +1022,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1055,7 +1055,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1088,7 +1088,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1123,7 +1123,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1158,7 +1158,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1191,7 +1191,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1224,7 +1224,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1257,7 +1257,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1290,7 +1290,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1323,7 +1323,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1356,7 +1356,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1389,7 +1389,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1422,7 +1422,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1455,7 +1455,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1488,7 +1488,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1521,7 +1521,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1554,7 +1554,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1587,7 +1587,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1620,7 +1620,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1653,7 +1653,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1686,7 +1686,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1719,7 +1719,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1752,7 +1752,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1785,7 +1785,7 @@
 			$_POST['cuentasAVC'][]=$row[2];
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1818,7 +1818,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=$row[2];
 			$_POST['iva'][]=0;
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
@@ -1851,7 +1851,7 @@
 			$_POST['cuentasAVC'][]=0;
 			$_POST['retencionesFuenteRentas'][]=0;
 			$_POST['iva'][]=$row[2];
-			$_POST['retencionIva'][]=0;
+			$_POST['retencionIva'][]=$row[4];
 			$_POST['pagoAlimentacion'][]=0;
 			$_POST['ingresoLaboralPromedio'][]=0;
 			$_POST['terceros1'][] = $row[1];
