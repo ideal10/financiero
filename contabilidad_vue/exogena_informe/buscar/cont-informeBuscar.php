@@ -151,11 +151,14 @@
                     if($columnas[$j]['is_main']){//Las que son principales
                         $flag = true;
                         array_push($newColumnas,$col);
-                    //Las que son secundarias y no coincide con el comprobante columna y comprobante fila pero se mantienen en la misma fila
-                    }else if(!$columnas[$j]['is_main'] && $columnas[$j]['comprobante'] != $arrFilas[$i]['numerotipo']){
-                        $col = $columnas[$j];
-                        $flag = true;
-                        array_push($newColumnas,$col);
+                    }
+                    if($arrFilas[$i]['is_main']){
+                        //Las que son secundarias y no coincide con el comprobante columna y comprobante fila pero se mantienen en la misma fila
+                        if(!$columnas[$j]['is_main'] && $columnas[$j]['comprobante'] != $arrFilas[$i]['numerotipo']){
+                            $col = $columnas[$j];
+                            $flag = true;
+                            array_push($newColumnas,$col);
+                        }
                     }
                     //Las restantes son las que deben ir en otra fila.
                     if(!$flag){
@@ -166,7 +169,11 @@
 
 
                 //Identifico la cuenta padre donde deben ir las filas que no corresponden a la fila original
-                $cuentaPadre = array_values(array_filter($newColumnas,function($e){return !$e['is_main'];}))[0]['cuenta_padre'];
+                if(!empty($newColumnas)){
+                    $cuentaPadre = array_values(array_filter($newColumnas,function($e){return !$e['is_main'];}))[0]['cuenta_padre'];
+                }else if(!empty($moverColumnas)){
+                    $cuentaPadre = $moverColumnas[0]['cuenta_padre'];
+                }
                  /*
                     Itero nuevamente las filas para buscar y encontrar la fila donde corresponden las columnas que se deben reasignar
                     a la fila correspondiente y esto se logra con la cuenta padre y cedula del tercero.
