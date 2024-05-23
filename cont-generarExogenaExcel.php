@@ -77,9 +77,8 @@
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
             $totalColumnas = count($arrColumnas);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
+            //dep($arrFilas);exit;
             $totalFilas = count($arrFilas);
-
-
             //Itero filas a mostrar
             for ($i=0; $i < $totalFilas; $i++) {
                 $arrNewColumnas = $arrColumnas;
@@ -158,90 +157,212 @@
                     array_push($arrFilas,$arrMovimientosCuenta[$i]);
                 }
             }
+            //Iteración para reasignar columnas a la fila correspondiente
+            for ($i=0; $i < count($arrFilas); $i++) {
+                //ordeno las columnas por id de columna que va en cada fila o movimiento
+                usort($arrFilas[$i]['columnas_info'],function($a,$b){
+                    return strcmp($a['columna'],$b['columna']);
+                });
+                $columnas = $arrFilas[$i]['columnas_info'];
+                $newColumnas = [];
+                $moverColumnas = [];
+                $moverAtercero = "";
+                $cuentaPadre ="";
+                for ($j=0; $j < count($columnas) ; $j++) {
+                    $flag = false;
+                    $col = $columnas[$j];
+                    //Filtro las columnas que siguen en la misma fila y las que deben ir en otra.
+                    //Las que son principales
+                    if($columnas[$j]['is_main']){//Las que son principales
+                        $flag = true;
+                        array_push($newColumnas,$col);
+                    //Las que son secundarias y no coincide con el comprobante columna y comprobante fila pero se mantienen en la misma fila
+                    }else if(!$columnas[$j]['is_main'] && $columnas[$j]['comprobante'] != $arrFilas[$i]['numerotipo']){
+                        $col = $columnas[$j];
+                        $flag = true;
+                        array_push($newColumnas,$col);
+                    }
+                    //Las restantes son las que deben ir en otra fila.
+                    if(!$flag){
+                        $moverAtercero = $arrFilas[$i]['cedulanit'];
+                        array_push($moverColumnas,$col);
+                    }
+                }
+
+
+                //Identifico la cuenta padre donde deben ir las filas que no corresponden a la fila original
+                $cuentaPadre = array_values(array_filter($newColumnas,function($e){return !$e['is_main'];}))[0]['cuenta_padre'];
+                 /*
+                    Itero nuevamente las filas para buscar y encontrar la fila donde corresponden las columnas que se deben reasignar
+                    a la fila correspondiente y esto se logra con la cuenta padre y cedula del tercero.
+                */
+                if($cuentaPadre!=""){
+                    for ($j=0; $j < count($arrFilas) ; $j++) {
+                        if($arrFilas[$j]['cuenta'] == $cuentaPadre && $moverAtercero == $arrFilas[$j]['cedulanit']){
+                            $updateColumnas = array_merge($arrFilas[$j]['columnas_info'],$moverColumnas);
+                            $arrFilas[$j]['columnas_info'] = $updateColumnas;
+                            break;
+                        }
+                    }
+                }
+                $arrFilas[$i]['columnas_info'] = $newColumnas;
+            }
             return $arrFilas;
         }
         public function selectMovimientosCuenta($fecha,$formato){
-            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM contexogenaparametros_det WHERE formato = '$formato'"),MYSQLI_ASSOC);
+            $sqlConceptos = "SELECT  det.concepto,det.formato,
+            det.columna_id,det.cuenta,det.tipo, cab.valor
+            FROM contexogenaparametros_det det
+            INNER JOIN contexogenaparametros_cab cab
+            ON cab.columna = det.columna_id
+            WHERE det.formato = '$formato'";
+            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlConceptos),MYSQLI_ASSOC);
             $arrMovimientosCuenta = [];
             $totalConceptos = count($arrConceptos);
             //Itero conceptos configurados
             for ($i=0; $i < $totalConceptos ; $i++) {
-                //Movimientos de cuentas
-                $sql = "SELECT distinct
-                comprobante_det.cuenta,
-                comprobante_det.tercero,
-                sum(comprobante_det.valdebito) as debito,
-                sum(comprobante_det.valcredito) as credito
-                from comprobante_cab,comprobante_det
-                where comprobante_det.cuenta LIKE '{$arrConceptos[$i]['cuenta']}%'
-                and comprobante_cab.fecha between '{$fecha}-01-01' and '{$fecha}-12-31' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
-                and comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
-                and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101'
-                and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and comprobante_det.tipo_comp <> 19
-                and comprobante_det.tipo_comp <> 13
-                group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha,
-                comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det;";
-                $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                /*
+                Obtengo los movimientos por cada cuenta asignada en cada concepto teniendo en cuenta los valores configurados en cada
+                columna para identificar a qué columnas principales están configuradas las cuentas.
+                */
+                $movimientos= $this->selectMovimientos($arrConceptos[$i]['cuenta'],$fecha,$arrConceptos[$i]['valor']);
                 $totalMov = count($movimientos);
+                /*
+                Itero todos los movimientos de cada cuenta configurada en su respectivo concepto para almacenarlos todos juntos
+                en un solo arreglo
+                */
+                for ($j=0; $j < $totalMov ; $j++) {
+                    array_push($arrMovimientosCuenta,$movimientos[$j]);
+                }
+            }
+            //En esta parte, discrimino los movimientos principales y secundarios con el estado "is_main"
+            $arrMovPrincipal = array_values(array_filter($arrMovimientosCuenta,function($e){return $e['is_main'];}));
+            $arrMovSecundarios = array_values(array_filter($arrMovimientosCuenta,function($e){return !$e['is_main'];}));
+            $arrMovimientosCuenta = [];
+            /*
+                En esta iteración anidada comparo los comprobantes principales y secundarios con el propósito
+                de decirle a cada movimiento que si el principal y secundario coincide con el mismo comprobante,
+                entonces, el movimiento secundario se agrega al arreglo donde se almacenan todos los movimientos. Además,
+                al movimiento secundario se le asigna un campo cuenta_padre que servirá en otro proceso.
+            */
+            for ($i=0; $i < count($arrMovPrincipal) ; $i++) {
+                $comprobanteP = $arrMovPrincipal[$i]['numerotipo'];//Comprobante principal
+                for ($j=0; $j < count($arrMovSecundarios); $j++) {
+                    $comprobanteS = $arrMovSecundarios[$j]['numerotipo']; // Comprobante secundario
+                    if($comprobanteS ==$comprobanteP){
+                        $arrMovSecundarios[$j]['cuenta_padre'] = $arrMovPrincipal[$i]['cuenta'];
+                        array_push($arrMovimientosCuenta,$arrMovSecundarios[$j]);
+                        break;
+                    }
+                }
+                array_push($arrMovimientosCuenta,$arrMovPrincipal[$i]);
+            }
 
+            $movimientos = $arrMovimientosCuenta;
+            $arrMovimientosCuenta = [];
+            /*
+                En esta iteración anidada, lo que hace es iterar nuevamente los conceptos y movimientos para asignar
+                los terceros de cada movimiento, el valor según el tipo de cuenta, y las columnas que maneja cada movimiento
+            */
+            for ($i=0; $i < count($arrConceptos); $i++) {
+                $lengthConceptoCuenta = strlen($arrConceptos[$i]['cuenta']);
                 //Itero movimientos de las cuentas configuradas
-                for ($j=0; $j < $totalMov; $j++) {
+                for ($j=0; $j < count($movimientos); $j++) {
+                    $cuentaMov = substr($movimientos[$j]['cuenta'],0,$lengthConceptoCuenta);
+                    if($cuentaMov == $arrConceptos[$i]['cuenta']){
+                        $tercero = $this->selectTercero($movimientos[$j]['tercero']);
+                        if(!empty($tercero)){
+                            $movimientos[$j]['cedulanit'] = $movimientos[$j]['tercero'];
+                            $movimientos[$j]['tercero'] = $tercero;
+                            $movimientos[$j]['concepto'] = $arrConceptos[$i]['concepto'];
+                            $movimientos[$j]['saldo_anterior'] = $this->selectSaldoAnterior($fecha,$movimientos[$j]['cuenta'],$tercero['cedulanit']);
 
-                    $tercero = $this->selectTercero($movimientos[$j]['tercero']);
-                    if(!empty($tercero)){
-                        //Saldo anterior
-                        $sqlPeriodoAnterior = "SELECT
-                        comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
-                        from comprobante_cab,comprobante_det
-                        where comprobante_det.cuenta = '{$movimientos[$j]['cuenta']}' and  comprobante_cab.fecha
-                        between '{$fecha}-01-01' and '{$fecha}-12-31'
-                        and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
-                        and comprobante_det.numerotipo=comprobante_cab.numerotipo
-                        and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
-                        group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
-                        $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
-
-                        $saldoAnterior = !empty($periodoAnterior) ? $periodoAnterior['saldof'] : 0;
-
-                        //Busco saldo comprobante inicial
-                        $sqlComprobanteInicial = "SELECT distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
-                        from comprobante_cab,comprobante_det
-                        where comprobante_det.tercero='{$tercero['cedulanit']}' and comprobante_det.cuenta = '{$saldoAnterior['cuenta']}'
-                        and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo
-                        and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7'
-                        AND YEAR(comprobante_cab.fecha) = '$fecha' AND comprobante_cab.tipo_comp <> '7'
-                        group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
-
-                        $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc();
-                        $saldoComprobanteInicial = !empty($saldoComprobanteInicial) ? $saldoComprobanteInicial['saldof'] : 0;
-                        $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
-                        $movimientos[$j]['cedulanit'] = $movimientos[$j]['tercero'];
-                        $movimientos[$j]['tercero'] = $tercero;
-                        $movimientos[$j]['concepto'] = $arrConceptos[$i]['concepto'];
-                        $movimientos[$j]['saldo_anterior'] = $saldoAnterior;
-
-                        $valor = 0;
-                        //Filtro el valor según el tipo de la cuenta, si es debito,creidto, saldo o debito-credito
-                        if($arrConceptos[$i]['tipo'] == 1){
-                            $valor = $movimientos[$j]['debito'];
-                        }else if($arrConceptos[$i]['tipo'] == 2 ){
-                            $valor = $movimientos[$j]['credito'];
-                        }else if($arrConceptos[$i]['tipo'] == 3){
-                            $valor = $movimientos[$j]['saldo_anterior']+abs($movimientos[$j]['debito']-$movimientos[$j]['credito']);
-                        }else if($arrConceptos[$i]['tipo'] == 4){
-                            $valor = abs($movimientos[$j]['debito']-$movimientos[$j]['credito']);
+                            $valor = 0;
+                            //Filtro el valor según el tipo de la cuenta, si es debito,creidto, saldo o debito-credito
+                            if($arrConceptos[$i]['tipo'] == 1){
+                                $valor = $movimientos[$j]['debito'];
+                            }else if($arrConceptos[$i]['tipo'] == 2 ){
+                                $valor = $movimientos[$j]['credito'];
+                            }else if($arrConceptos[$i]['tipo'] == 3){
+                                $valor = $movimientos[$j]['saldo_anterior']+abs($movimientos[$j]['debito']-$movimientos[$j]['credito']);
+                            }else if($arrConceptos[$i]['tipo'] == 4){
+                                $valor = abs($movimientos[$j]['debito']-$movimientos[$j]['credito']);
+                            }
+                            //Asigno el valor, tipo y la columna correspondiente
+                            $movimientos[$j]['columnas_info'] = [array(
+                                "columna"=>$arrConceptos[$i]['columna_id'],
+                                "tipo"=>$arrConceptos[$i]['tipo'],
+                                "valor"=>$valor,
+                                "comprobante"=>$movimientos[$j]['numerotipo'],
+                                "cuenta"=>$movimientos[$j]['cuenta'],
+                                "cuenta_padre"=>$movimientos[$j]['cuenta_padre'],
+                                "is_main"=>$movimientos[$j]['is_main']
+                            )];
+                            array_push($arrMovimientosCuenta,$movimientos[$j]);
                         }
-                        //Asigno el valor, tipo y la columna correspondiente
-                        $movimientos[$j]['columnas_info'] = [array(
-                            "columna"=>$arrConceptos[$i]['columna_id'],
-                            "tipo"=>$arrConceptos[$i]['tipo'],
-                            "valor"=>$valor
-                        )];
-                        array_push($arrMovimientosCuenta,$movimientos[$j]);
                     }
                 }
             }
             return $arrMovimientosCuenta;
+        }
+        public function selectMovimientos($cuenta,$fecha,$valor){
+            $sql = "SELECT distinct
+            comprobante_det.cuenta,
+            comprobante_det.tercero,
+            sum(comprobante_det.valdebito) as debito,
+            sum(comprobante_det.valcredito) as credito,
+            comprobante_det.numerotipo
+            from comprobante_cab,comprobante_det
+            where comprobante_det.cuenta LIKE '$cuenta%'
+            and comprobante_cab.fecha between '{$fecha}-01-01' and '{$fecha}-12-31' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
+            and comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
+            and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101'
+            and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and comprobante_det.tipo_comp <> 19
+            and comprobante_det.tipo_comp <> 13
+            group by comprobante_det.cuenta, comprobante_det.tercero,comprobante_det.numerotipo
+            order by comprobante_det.cuenta, comprobante_cab.fecha,
+            comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det;";
+            $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = count($movimientos);
+            for ($i=0; $i < $total ; $i++) {
+                /*
+                    Agrego dos estados a cada movimiento, "is_main" si la cuenta que tiene este movimiento pertenece a una
+                    cuenta que está asignada a una columna principal; es columna principal cuando el valor > 0.
+                */
+                $movimientos[$i]['is_main'] = 0;
+                if($valor > 0){
+                    $movimientos[$i]['is_main'] = 1;
+                }
+            }
+            return $movimientos;
+        }
+        public function selectSaldoAnterior($fecha,$cuenta,$cedula){
+            //Saldo anterior
+            $sqlPeriodoAnterior = "SELECT
+            comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
+            from comprobante_cab,comprobante_det
+            where comprobante_det.cuenta = '$cuenta' and  comprobante_cab.fecha
+            between '{$fecha}-01-01' and '{$fecha}-12-31'
+            and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
+            and comprobante_det.numerotipo=comprobante_cab.numerotipo
+            and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
+            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+            $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
+            $saldoAnterior = !empty($periodoAnterior) ? $periodoAnterior['saldof'] : 0;
+
+            //Busco saldo comprobante inicial
+            $sqlComprobanteInicial = "SELECT distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
+            from comprobante_cab,comprobante_det
+            where comprobante_det.tercero='$cedula' and comprobante_det.cuenta = '{$saldoAnterior['cuenta']}'
+            and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo
+            and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7'
+            AND YEAR(comprobante_cab.fecha) = '$fecha' AND comprobante_cab.tipo_comp <> '7'
+            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+
+            $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc();
+            $saldoComprobanteInicial = !empty($saldoComprobanteInicial) ? $saldoComprobanteInicial['saldof'] : 0;
+            $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
+            return $saldoAnterior;
         }
         public function selectTercero($tercero){
             $sql="SELECT * FROM terceros WHERE cedulanit = '$tercero'";
