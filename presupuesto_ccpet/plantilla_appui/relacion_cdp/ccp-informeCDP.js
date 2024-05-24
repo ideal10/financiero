@@ -72,7 +72,7 @@ var app = new Vue({
             const anchor = document.createElement('a');
             anchor.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
             anchor.target = '_blank';
-            anchor.download = `RELACION_DE_COMPROMISOS_${new Date().toISOString().slice(0, 10)}.csv`;
+            anchor.download = `RELACION_DE_CDP_${new Date().toISOString().slice(0, 10)}.csv`;
             anchor.click();
         },
         printExcel: function(){
