@@ -109,7 +109,8 @@
                 2,
                 replaceChar($request[$i]['nombre']),
             );
-            fwrite($filePointer, implode($delimiter, $row) . "\n");
+            //fwrite($filePointer, implode($delimiter, $row) . "\n");
+            fputcsv($filePointer,$row,$delimiter);
         }
 
         //Cierro el archivo
