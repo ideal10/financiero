@@ -28,6 +28,53 @@ var app = new Vue({
             this.arrData = await response.json();
             this.isLoading = false;
         },
+        printCsv:function(){
+            let totalRows = this.arrData.length;
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value;
+            if(fechaFinal == "" || fechaInicial==""){
+                Swal.fire("Error","Las fechas no pueden estar vacias","error");
+                return false;
+            }
+            if(totalRows == 0){
+                Swal.fire("Error","Debe generar datos antes de exportar a csv.","error");
+                return false;
+            }
+            const delimiter = "|";
+            const headers = [
+                "idCdp",
+                "detalleCdpObjeto",
+                "vigencia",
+                "macroCampo",
+                "codigoPresupuestal",
+                "fuente",
+                "nombreRubro",
+                "fechaCdp",
+                "valorCdp"
+            ];
+            let csvContent = headers.join(delimiter)+"\n";
+            for (let i = 0; i < totalRows; i++) {
+                const e = this.arrData[i];
+                const row = [
+                    e.id,
+                    e.detalle,
+                    e.vigencia,
+                    2,
+                    e.rubro,
+                    e.fuente,
+                    e.nombre,
+                    e.fecha_csv,
+                    e.valor,
+                ];
+                csvContent+=row.join(delimiter)+"\n";
+
+            }
+            const anchor = document.createElement('a');
+            anchor.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+            anchor.target = '_blank';
+            anchor.download = `RELACION_DE_COMPROMISOS_${new Date().toISOString().slice(0, 10)}.csv`;
+            anchor.click();
+        },
         printExcel: function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
             let fechaFinal = document.querySelector("#fechaFinal").value;

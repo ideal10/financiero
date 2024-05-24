@@ -29,6 +29,17 @@ var app = new Vue({
             this.isLoading = false;
         },
         printCsv:function(){
+            let totalRows = this.arrData.length
+            let fechaInicial = document.querySelector("#fechaInicial").value;
+            let fechaFinal = document.querySelector("#fechaFinal").value;
+            if(fechaFinal == "" || fechaInicial==""){
+                Swal.fire("Error","Las fechas no pueden estar vacias","error");
+                return false;
+            }
+            if(totalRows == 0){
+                Swal.fire("Error","Debe generar datos antes de exportar a csv.","error");
+                return false;
+            }
             const delimiter = "|";
             const headers = [
                 "idCompromiso",
@@ -46,7 +57,7 @@ var app = new Vue({
                 "nombreRubro"
             ];
             let csvContent = headers.join(delimiter)+"\n";
-            let totalRows = this.arrData.length
+
             for (let i = 0; i < totalRows; i++) {
                 const e = this.arrData[i];
                 const row = [
