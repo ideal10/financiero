@@ -42,7 +42,7 @@
             det.tipo_gasto,
             CONCAT(t.razonsocial,' ',t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2) as nombre_tercero,
             CASE
-                    WHEN SUBSTRING(det.cuenta, 1, 3) = '2.3' THEN CONCAT(det.indicador_producto,' - ',det.bpim)
+                    WHEN SUBSTRING(det.cuenta, 1, 3) = '2.3' THEN CONCAT(det.indicador_producto,'-',det.bpim)
                     ELSE det.cuenta
             END AS rubro,
             CASE

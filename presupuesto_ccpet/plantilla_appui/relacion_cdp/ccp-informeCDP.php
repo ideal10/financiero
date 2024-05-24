@@ -42,7 +42,7 @@
                 ELSE det.fuente
             END AS fuente,
             CASE
-                    WHEN SUBSTRING(det.cuenta, 1, 3) = '2.3' THEN CONCAT(det.indicador_producto,' - ',det.bpim)
+                    WHEN SUBSTRING(det.cuenta, 1, 3) = '2.3' THEN CONCAT(det.indicador_producto,'-',det.bpim)
                     ELSE det.cuenta
             END AS rubro,
             CASE
