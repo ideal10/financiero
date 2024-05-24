@@ -74,10 +74,10 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $dataMov2 = array_values(array_filter($request,function($e){return $e['tipo_mov'] == "201";}));
             $dataMov4 = array_values(array_filter($request,function($e){return $e['tipo_mov'] != "201";}));
-            $arrData = $this->filtrarDatos($request,$dataMov2,$dataMov4);
+            $arrData = $this->filtrarDatos($dataMov2,$dataMov4);
             return $arrData;
         }
-        public function filtrarDatos($request,$dataMov2,$dataMov4){
+        public function filtrarDatos($dataMov2,$dataMov4){
             $totalMov2 = count($dataMov2);
             $totalMov4 = count($dataMov4);
             $arrData = [];
@@ -90,7 +90,7 @@
                     $flag = false;
                     for ($j=0; $j < $totalData ; $j++) {
                         $data = $arrData[$j];
-                        if($mov2['id'] == $data['id']){
+                        if($mov2['id'] == $data['id'] && $mov2['rubro'] == $data['rubro']){
                             $data['valor']+=$mov2['valor'];
                             $flag = true;
                             break;
@@ -107,7 +107,8 @@
             for ($i=0; $i < $totalData; $i++) {
                 for ($j=0; $j < $totalMov4 ; $j++) {
                     if($arrData[$i]['id'] == $dataMov4[$j]['id']){
-                        $arrData[$i]['valor']-= $dataMov4[$j]['valor'];
+                        $valor = $arrData[$i]['valor'] -$dataMov4[$j]['valor'];
+                        $arrData[$i]['valor'] = abs($valor);
                         break;
                     }
                 }
