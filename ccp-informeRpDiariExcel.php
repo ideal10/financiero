@@ -69,8 +69,8 @@
         $delimiter = "|";
         $fileName = "RELACION_DE_COMPROMISOS_".date("Y-m-d").".csv";
         //Encabezados para exportar a csv
-        header("Content-type:text/csv");
-        header('Content-Disposition:attachment;filename="'.$fileName.'"');
+        //header("Content-type:text/csv");
+        //header('Content-Disposition:attachment;filename="'.$fileName.'"');
         //Abro puntero para escribir archivo
         $filePointer = fopen('php://output',"w");
         //Agrego encabezados
@@ -109,8 +109,7 @@
                 2,
                 replaceChar($request[$i]['nombre']),
             );
-            //fwrite($filePointer, implode($delimiter, $row) . "\n");
-            fputcsv($filePointer,$row,$delimiter);
+            fwrite($filePointer, implode($delimiter, $row) . "\n");
         }
 
         //Cierro el archivo
