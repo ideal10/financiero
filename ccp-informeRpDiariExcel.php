@@ -68,8 +68,11 @@
         $request = $obj->getData();
         $delimiter = "|";
         $fileName = "RELACION_DE_COMPROMISOS_".date("Y-m-d").".csv";
-        //Abro archivo en memoria para escritura
-        $filePointer = fopen('php://memory',"w");
+        //Encabezados para exportar a csv
+        header("Content-type:text/csv");
+        header('Content-Disposition:attachment;filename="'.$fileName.'"');
+        //Abro puntero para escribir archivo
+        $filePointer = fopen('php://output',"w");
         //Agrego encabezados
         $headers = array(
             "idCompromiso",
@@ -108,15 +111,6 @@
             );
             fwrite($filePointer, implode($delimiter, $row) . "\n");
         }
-        //Reinicio el puntero que estaba usando para escribir un archivo
-        fseek($filePointer, 0);
-
-        //Encabezados para exportar a csv
-        header("Content-type:text/csv");
-        header('Content-Disposition:attachment;filename="'.$fileName.'"');
-
-        //Agrego toda la información escrita al archivo que se acaba de abrir
-        fpassthru($filePointer);
 
         //Cierro el archivo
         fclose($filePointer);
