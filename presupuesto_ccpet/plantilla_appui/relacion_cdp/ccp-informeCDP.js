@@ -69,11 +69,13 @@ var app = new Vue({
                 csvContent+=row.join(delimiter)+"\n";
 
             }
-            const anchor = document.createElement('a');
-            anchor.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
-            anchor.target = '_blank';
-            anchor.download = `RELACION_DE_CDP_${new Date().toISOString().slice(0, 10)}.csv`;
-            anchor.click();
+            const link = document.createElement('a');
+            const fechaActual = new Date().toISOString().slice(0, 10);
+            const arrFecha = fechaActual.split("-");
+            link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+            link.target = '_blank';
+            link.download = `RELACION_DE_CDP_${arrFecha[0]+""+arrFecha[1]+""+arrFecha[2]}.csv`;
+            link.click();
         },
         printExcel: function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
