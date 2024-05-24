@@ -28,6 +28,51 @@ var app = new Vue({
             this.arrData = await response.json();
             this.isLoading = false;
         },
+        printCsv:function(){
+            const delimiter = "|";
+            const headers = [
+                "idCompromiso",
+                "detalleCompromiso",
+                "vigencia",
+                "macroCampo",
+                "codigoPresupuestal",
+                "fechaCompromiso",
+                "idCdp",
+                "valorCompromiso",
+                "nitTercero",
+                "nombreTercero",
+                "tipoCompromiso",
+                "tipoGasto",
+                "nombreRubro"
+            ];
+            let csvContent = headers.join(delimiter)+"\n";
+            let totalRows = this.arrData.length
+            for (let i = 0; i < totalRows; i++) {
+                const e = this.arrData[i];
+                const row = [
+                    e.id,
+                    e.detalle,
+                    e.vigencia,
+                    2,
+                    e.rubro,
+                    e.fecha_csv,
+                    e.idcdp,
+                    e.valor,
+                    e.cedulanit,
+                    e.nombre_tercero,
+                    2,
+                    2,
+                    e.nombre,
+                ];
+                csvContent+=row.join(delimiter)+"\n";
+
+            }
+            const anchor = document.createElement('a');
+            anchor.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+            anchor.target = '_blank';
+            anchor.download = `RELACION_DE_COMPROMISOS_${new Date().toISOString().slice(0, 10)}.csv`;
+            anchor.click();
+        },
         printExcel: function(){
             let fechaInicial = document.querySelector("#fechaInicial").value;
             let fechaFinal = document.querySelector("#fechaFinal").value;

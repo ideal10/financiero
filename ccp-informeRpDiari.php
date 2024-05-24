@@ -55,7 +55,7 @@
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="ccp-informesdiari.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                                <a @click="printExcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+                                <a @click="printCsv()" class="mgbt"><img src="imagenes/csv.png" title="CSV"></a>
 							</td>
 						</tr>
 					</table>
@@ -110,8 +110,8 @@
                                         <td>{{formatNumero(data.valor)}}</td>
                                         <td>{{data.cedulanit}}</td>
                                         <td>{{data.nombre_tercero}}</td>
-                                        <td>Contrato</td>
-                                        <td>Inversión</td>
+                                        <td>2</td>
+                                        <td>2</td>
                                         <td>{{data.nombre}}</td>
                                     </tr>
                                 </tbody>

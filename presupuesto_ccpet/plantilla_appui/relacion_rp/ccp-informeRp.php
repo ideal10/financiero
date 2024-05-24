@@ -33,6 +33,7 @@
         }
         public function selectData($fechaInicial,$fechaFinal){
             $sql = "SELECT cab.consvigencia as id,cab.detalle,
+            DATE_FORMAT(cab.fecha,'%Y-%m-d') as fecha_csv,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.idcdp,
             det.codigo_vigenciag as vigencia,
@@ -67,8 +68,13 @@
             WHERE (SUBSTRING(det.cuenta, 1, 3) = '2.1' OR SUBSTRING(det.cuenta, 1, 3) = '2.2' OR SUBSTRING(det.cuenta, 1, 3) = '2.3')
             AND cab.estado = 'S' AND det.estado = 'S' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY det.id_cdpdetalle ORDER BY DATE(cab.fecha) DESC;";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return $arrData;
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $totalRows = count($request);
+            for ($i=0; $i < $totalRows; $i++) {
+                $request[$i]['detalle'] = replaceChar($request[$i]['detalle']);
+                $request[$i]['nombre'] = replaceChar($request[$i]['nombre']);
+            }
+            return $request;
         }
     }
 ?>
