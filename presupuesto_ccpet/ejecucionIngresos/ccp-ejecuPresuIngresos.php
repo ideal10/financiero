@@ -15,6 +15,45 @@
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
+    function validarTotales($detalles){
+        $arrCPC = array_values(array_filter($detalles,function($e){return $e[7]!="";}));
+        $arrDet = [];
+        for ($i=0; $i < count($arrCPC); $i++) {
+            $cpc = $arrCPC[$i];
+            $totalDet = count($arrDet);
+            if($totalDet > 0){
+                $flag = false;
+                for ($j=0; $j < $totalDet ; $j++) {
+                    $det = $arrDet[$j];
+                    if($det['cuenta'] == $cpc[3] && $det['id'] == $cpc[2]){
+                        $arrDet[$j]['total']+=$cpc[14];
+                        $flag = true;
+                        break;
+                    }
+                }
+                if(!$flag){
+                    array_push($arrDet,array("id"=>$cpc[2],"cuenta"=>$cpc[3],"total"=>$cpc[14]));
+                }
+            }else{
+                array_push($arrDet,array("id"=>$cpc[2],"cuenta"=>$cpc[3],"total"=>$cpc[14]));
+            }
+        }
+        $total = count($detalles);
+        $totalArrDet = count($arrDet);
+        for ($i=0; $i < $total; $i++) {
+            $cpc = substr($detalles[$i][7],0,1);
+            for ($j=0; $j < $totalArrDet ; $j++) {
+                if($detalles[$i][3] == $arrDet[$j]['cuenta'] && $detalles[$i][2] == $arrDet[$j]['id']
+                && !is_numeric($detalles[$i][7])){
+                    $detalles[$i][14] = $arrDet[$j]['total'];
+                    $detalles[$i][15] = $detalles[$i][11] - $detalles[$i][14];
+                    $detalles[$i][16] = round((($detalles[$i][14]/$detalles[$i][11]) * 100),2);
+                    break;
+                }
+            }
+        }
+        return $detalles;
+    }
     function selectNombreClasificador(string $codigo){
         $linkbd = conectar_v7();
         $linkbd -> set_charset("utf8");
@@ -1083,7 +1122,6 @@
 
                     ////Salida
                     for ($i=0; $i < count($datosBase); $i++){
-
                         $datosBase[$i][14] = $datosBase[$i][12] + $datosBase[$i][13];
                         $datosBase[$i][15] = $datosBase[$i][11] - $datosBase[$i][14];
 
@@ -1147,8 +1185,7 @@
         }
         mysqli_close($linkbd);
 
-        $out['detalles'] = $detalles;
-        //dep($detalles);exit;
+        $out['detalles'] = validarTotales($detalles);
     }
 
     header("Content-type: application/json");
