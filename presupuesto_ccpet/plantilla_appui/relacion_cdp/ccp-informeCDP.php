@@ -36,8 +36,11 @@
             DATE_FORMAT(cab.fecha,'%Y-%m-%d') as fecha_csv,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             det.codigo_vigenciag as vigencia,
-            ho.fuente_diari as fuente,
             det.valor,
+            CASE
+                WHEN ho.fuente_diari IS NOT NULL THEN ho.fuente_diari
+                ELSE det.fuente
+            END AS fuente,
             CASE
                     WHEN SUBSTRING(det.cuenta, 1, 3) = '2.3' THEN CONCAT(det.indicador_producto,' - ',det.bpim)
                     ELSE det.cuenta
@@ -60,7 +63,7 @@
             FROM ccpetcdp_detalle det
             INNER JOIN ccpetcdp cab
             ON cab.consvigencia = det.consvigencia
-            INNER JOIN ccpet_homologarfuentesdiari ho
+            LEFT JOIN ccpet_homologarfuentesdiari ho
             ON det.fuente = ho.fuente_cuipo
             WHERE (SUBSTRING(det.cuenta, 1, 3) = '2.1' OR SUBSTRING(det.cuenta, 1, 3) = '2.2' OR SUBSTRING(det.cuenta, 1, 3) = '2.3')
             AND cab.estado = 'S' AND det.estado = 'S' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
