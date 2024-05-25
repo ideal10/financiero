@@ -40,6 +40,7 @@
             det.valor,
             t.cedulanit,
             det.tipo_gasto,
+            det.tipo_mov,
             CONCAT(t.razonsocial,' ',t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2) as nombre_tercero,
             CASE
                     WHEN SUBSTRING(det.cuenta, 1, 3) = '2.3' THEN CONCAT(det.indicador_producto,'-',det.bpim)
@@ -67,14 +68,50 @@
             ON cab.tercero = t.cedulanit
             WHERE (SUBSTRING(det.cuenta, 1, 3) = '2.1' OR SUBSTRING(det.cuenta, 1, 3) = '2.2' OR SUBSTRING(det.cuenta, 1, 3) = '2.3')
             AND cab.estado = 'S' AND det.estado = 'S' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
-            GROUP BY det.id_cdpdetalle ORDER BY DATE(cab.fecha) DESC;";
+            ORDER BY DATE(cab.fecha) DESC;";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $totalRows = count($request);
-            for ($i=0; $i < $totalRows; $i++) {
-                $request[$i]['detalle'] = replaceChar($request[$i]['detalle']);
-                $request[$i]['nombre'] = replaceChar($request[$i]['nombre']);
+            $dataMov2 = array_values(array_filter($request,function($e){return $e['tipo_mov'] == "201";}));
+            $dataMov4 = array_values(array_filter($request,function($e){return $e['tipo_mov'] != "201";}));
+            $arrData = $this->filtrarDatos($dataMov2,$dataMov4);
+            return $arrData;
+        }
+        public function filtrarDatos($dataMov2,$dataMov4){
+            $totalMov2 = count($dataMov2);
+            $totalMov4 = count($dataMov4);
+            $arrData = [];
+            for ($i=0; $i < $totalMov2; $i++) {
+                $mov2 = $dataMov2[$i];
+                $mov2['detalle'] = replaceChar($mov2['detalle']);
+                $mov2['nombre'] = replaceChar($mov2['nombre']);
+                $totalData = count($arrData);
+                if($totalData > 0){
+                    $flag = false;
+                    for ($j=0; $j < $totalData ; $j++) {
+                        $data = $arrData[$j];
+                        if($mov2['id'] == $data['id'] && $mov2['rubro'] == $data['rubro']){
+                            $data['valor']+=$mov2['valor'];
+                            $flag = true;
+                            break;
+                        }
+                    }
+                    if(!$flag){
+                        array_push($arrData,$mov2);
+                    }
+                }else{
+                    array_push($arrData,$mov2);
+                }
             }
-            return $request;
+            $totalData = count($arrData);
+            for ($i=0; $i < $totalData; $i++) {
+                for ($j=0; $j < $totalMov4 ; $j++) {
+                    if($arrData[$i]['id'] == $dataMov4[$j]['id']){
+                        $valor = $arrData[$i]['valor'] -$dataMov4[$j]['valor'];
+                        $arrData[$i]['valor'] = abs($valor);
+                        break;
+                    }
+                }
+            }
+            return $arrData;
         }
     }
 ?>
