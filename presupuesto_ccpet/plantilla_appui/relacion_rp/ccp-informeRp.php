@@ -67,7 +67,8 @@
             INNER JOIN terceros t
             ON cab.tercero = t.cedulanit
             WHERE (SUBSTRING(det.cuenta, 1, 3) = '2.1' OR SUBSTRING(det.cuenta, 1, 3) = '2.2' OR SUBSTRING(det.cuenta, 1, 3) = '2.3')
-            AND cab.estado = 'S' AND det.estado = 'S' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+            AND ((cab.tipo_mov = '201' AND det.tipo_mov = '201') OR (cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%'))
+            AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             ORDER BY DATE(cab.fecha) DESC;";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $dataMov2 = array_values(array_filter($request,function($e){return $e['tipo_mov'] == "201";}));
