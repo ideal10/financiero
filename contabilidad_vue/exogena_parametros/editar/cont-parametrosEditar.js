@@ -64,14 +64,23 @@ var app = new Vue({
             //Asigno las columnas calculadas a cada cuenta
             this.getConceptos();
             for (let i = 0; i < vueContext.arrConceptosFormato.length; i++) {
-                this.arrConceptosFormato[i]['selected_col'] = this.arrFormatoDetalle[i]['columna_id'];
+                this.arrConceptosFormato[i]['selected_col'] = this.arrFormatoDetalle[i].columna_id;
             }
         },
         getConceptos:function(){
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
             this.arrConceptosFormato.forEach(e=>{
                 e['columnas'] = [...this.arrColumnasCalculadas.filter(e => e.check == true)];
-                e['selected_col'] = 0
+                if(e.selected_col){
+                    let objCol = e.columnas.filter(col=> col.id == e.selected_col)[0];
+                    if(typeof objCol != "undefined"){
+                        e.selected_col = objCol.id;
+                    }else{
+                        e.selected_col = 0;
+                    }
+                }else{
+                    e['selected_col'] = 0;
+                }
             });
         },
         save:async function(){

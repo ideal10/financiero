@@ -40,7 +40,16 @@ var app = new Vue({
             this.arrConceptosFormato = [...this.arrConceptos.filter(e => e.formato == this.selectFormato)];
             this.arrConceptosFormato.forEach(e=>{
                 e['columnas'] = [...this.arrColumnasCalculadas.filter(e => e.check == true)];
-                e['selected_col'] = 0
+                if(e.selected_col){
+                    let objCol = e.columnas.filter(col=> col.id == e.selected_col)[0];
+                    if(typeof objCol != "undefined"){
+                        e.selected_col = objCol.id;
+                    }else{
+                        e.selected_col = 0;
+                    }
+                }else{
+                    e['selected_col'] = 0;
+                }
             });
         },
         save:async function(){

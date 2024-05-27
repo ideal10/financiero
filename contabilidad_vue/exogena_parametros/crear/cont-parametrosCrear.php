@@ -41,9 +41,9 @@
                 }else{
                     $request = $this->insertParametros($arrData);
                     if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Parámetros configurados para el formato ".$arrData[0]['formato']);
+                        $arrResponse = array("status"=>true,"msg"=>"Parámetros configurados para el formato ".$arrData['formato']);
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La configuración del formato ".$arrData[0]['formato']." ya fue creada, pruebe con otro");
+                        $arrResponse = array("status"=>false,"msg"=>"La configuración del formato ".$arrData['formato']." ya fue creada, pruebe con otro");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Hubo un error, intente de nuevo");
                     }
