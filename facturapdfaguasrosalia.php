@@ -357,6 +357,13 @@
 
 			//total Factura
 			$total_factura = $total_servicios + $saldosOtrosPagos + $valor_ap;
+			$valorAproximado = ceil ($total_factura / 100) * 100;
+			$ajustePeso = $valorAproximado - $total_factura;
+
+			$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
+			$valor_otros[$zyx] = $ajustePeso;
+			$saldosOtrosPagos += $ajustePeso;
+			$zyx++;
 
 			//consumos
 			$consumo7 = $consumo6 = $consumo5 = $consumo4 = $consumo3 = $consumo2 = $consumo1 = 0;
