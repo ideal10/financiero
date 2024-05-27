@@ -49,6 +49,7 @@
                             <li onClick="location.href='ccp-informeCDPDiari.php'" style="cursor:pointer;">Relación de CDP</li>
                             <li onClick="location.href='ccp-informeRpDiari.php'" style="cursor:pointer;">Relación de compromisos</li>
                             <li onClick="location.href='ccp-informeObligacionesDiari.php'" style="cursor:pointer;">Relación de obligaciones</li>
+                            <li onClick="location.href='ccp-informePagosDiari.php'" style="cursor:pointer;">Relación de pagos</li>
 						</ol>
 					</td>
 				</table>
