@@ -33,7 +33,7 @@
         }
         public function selectData($fechaInicial,$fechaFinal){
             $sql = "SELECT cab.consvigencia as id,cab.detalle,
-            DATE_FORMAT(cab.fecha,'%Y-%m-d') as fecha_csv,
+            DATE_FORMAT(cab.fecha,'%Y-%m-%d') as fecha_csv,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.idcdp,
             det.codigo_vigenciag as vigencia,
