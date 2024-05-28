@@ -47,6 +47,7 @@
 								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 								<a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+								<a @click="printPDF" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
 								<a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>

@@ -67,5 +67,12 @@ var app = new Vue({
          
             window.open('serv-informeSubsidiosExcel.php?text='+text,'_blank');
         },
+
+        printPDF:function(){
+
+            var text = JSON.stringify(this.principal);
+
+            window.open('serv-reporteSubsidiosPDF.php?datos='+text+'&corte='+this.periodo,'_blank');
+        },
     },
 });
