@@ -87,7 +87,39 @@ tbody, td, tfoot, th, thead, tr {
     color: #fff;
     border: 3px solid var(--color-white) !important;
 }
+/***********************Certificado**********************/
+table.table.table-base{
+    border: 1px solid rgb(101,125,150) !important;
+}
+.table.table-base > thead > tr > th{
+    background-color: var(--color-white)!important;
+    color: var(--color-black) !important;
+    border: 2px solid rgb(101,125,150) !important;
+}
 
+.table.table-base tbody tr td{
+    border: 2px solid rgb(101,125,150) !important;
+}
+.table.table-base thead tr,.table.table-base tbody tr{
+    border: 2px solid rgb(101,125,150) !important;
+}
+
+.table.table-base tbody tr td.custom-cell-1{
+    border-top: 2px solid transparent !important;
+    border-bottom: 2px solid transparent !important;
+    background-color: #fff;
+}
+.table.table-base tbody tr td.custom-cell-2{
+    border-top: 2px solid transparent !important;
+    border-bottom: 2px solid transparent !important;
+    background-color: rgb(241,244,247);
+}
+.table.table-base tbody tr.row-custom{
+    border-top: 2px solid rgb(101,125,150) !important;
+    border-bottom: 2px solid rgb(101,125,150) !important;
+}
+.table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
+.table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
 /***********************FORMS**********************/
 .form-label{
     margin-bottom: 0.5rem;

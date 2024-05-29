@@ -63,6 +63,9 @@
 					<li onClick="location.href='teso-exogena2276.php'" style="cursor:pointer">Formato Ex&oacute;gena 2276</li>
 					<li onClick="location.href='teso-exogena1476.php'" style="cursor:pointer">Formato Ex&oacute;gena Predial 1476</li>
 					<li onClick="location.href='teso-exogena1481.php'" style="cursor:pointer">Formato Ex&oacute;gena Industria y Comercio 1481</li>
+                    <li onClick="location.href='cont-certificadoIngresosRet220.php'" style="cursor:pointer">
+                        Certificado de ingresos y retenciones por rentas de trabajo y pensiones
+                    </li>
 				</ol>
 				</td>  <td colspan="2" rowspan="1" style="background:url(imagenes/dian.png); background-repeat:no-repeat; background-position:center; background-size: 100% 100%"></td>
 				</tr>
