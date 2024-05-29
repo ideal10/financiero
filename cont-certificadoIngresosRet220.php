@@ -32,6 +32,8 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
         <style>
             .ultimo-aporte{
                 background-color: rgb(56,100,146) !important;
@@ -39,6 +41,9 @@
             }
             .nota-220{
                 font-size: 8pt;
+            }
+            #printSection{
+                page-break-inside: avoid;
             }
             #printSection p{
                 margin: 0;
@@ -67,6 +72,7 @@
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" @click="printPDF()" class="mgbt">
+                                <!--<img src="imagenes/print.png" title="Imprimir" @click="printPDF2()" class="mgbt">-->
                                 <a href="teso-formatoexogena.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
@@ -365,7 +371,7 @@
                                         <tr v-for="(data,index) in objTercero.columnas_ingresos" :key="index">
                                             <td :class="[index%2==0 ? 'custom-cell-2' : 'custom-cell-1']"colspan="5">{{data.nombre}}</td>
                                             <td class="text-center" :class="[index%2==0 ? 'custom-cell-2' : 'custom-cell-1']">{{data.renglon}}</td>
-                                            <td :class="[index%2==0 ? 'custom-cell-2' : 'custom-cell-1']">{{formatNumero(data.valor)}}</td>
+                                            <td class="text-right" :class="[index%2==0 ? 'custom-cell-2' : 'custom-cell-1']">{{formatNumero(data.valor)}}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="5" class="fw-bold">
@@ -375,7 +381,7 @@
                                                 }})
                                             </td>
                                             <td class="text-center">{{objTercero.renglon_ingreso}}</td>
-                                            <td >{{formatNumero(objTercero.total_ingresos)}}</td>
+                                            <td class="text-right">{{formatNumero(objTercero.total_ingresos)}}</td>
                                         </tr>
                                         <!-- Concepto de aportes -->
                                         <tr style="background-color:#fff">
@@ -386,7 +392,7 @@
                                             <td :class="[(data.renglon == objTercero.renglon_aporte ? 'ultimo-aporte custom-cell-3' :''),
                                             index%2==0 ? 'custom-cell-2' : 'custom-cell-1']" colspan="5">{{data.nombre}}</td>
                                             <td class="text-center" :class="[index%2==0 ? 'custom-cell-2' : 'custom-cell-1']">{{data.renglon}}</td>
-                                            <td :class="[index%2==0 ? 'custom-cell-2' : 'custom-cell-1']">{{formatNumero(data.valor)}}</td>
+                                            <td class="text-right" :class="[index%2==0 ? 'custom-cell-2' : 'custom-cell-1']">{{formatNumero(data.valor)}}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="7" class="custom-cell-3">Nombre del pagador o agente retenedor:</td>

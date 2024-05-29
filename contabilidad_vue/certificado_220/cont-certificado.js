@@ -40,6 +40,7 @@ var app = new Vue({
             this.txtResults = this.arrTercerosCopy.length;
         },
         selectItem:function({...item}){
+            this.arrCamposEmpleado = [];
             this.objTercero = item;
             this.isModal = false;
             this.isTable = true;
@@ -107,8 +108,7 @@ var app = new Vue({
             });
 
             printWindow.document.write('<style>');
-            printWindow.document.write('@page { size: auto; margin: 0; }');
-            printWindow.document.write('body { font-family: Arial, sans-serif;transform:scale(0.9) }');
+            printWindow.document.write('body { font-family: Arial, sans-serif;}');
             printWindow.document.write('table { font-family: Arial, sans-serif; font-size: 8pt; }');
             // Puedes agregar más estilos aquí según tus necesidades
             printWindow.document.write('</style>');
@@ -122,6 +122,35 @@ var app = new Vue({
                 printWindow.print();
                 printWindow.close();
             };
+        },
+        printPDF2:function(){
+            var element = document.getElementById('printSection');
+            var opt = {
+                margin:       1,
+                filename:     'myfile.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+              };
+
+              // New Promise-based usage:
+              html2pdf().set(opt).from(element).save();
+
+              // Old monolithic-style usage:
+              html2pdf(element, opt);
+            /*if(this.objTercero.documento == "" || this.selectExogena == 0){
+                Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
+                return false;
+            }
+            const data = {
+                vigencia:this.txtVigencia,
+                retenedor:this.objRetenedor,
+                tercero:this.objTercero,
+                empleado:this.arrCamposEmpleado
+            }
+            window.open('cont-certificadoIngresosRet220Pdf?data='
+            +JSON.stringify(data),"_blank");*/
+
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

@@ -42,6 +42,7 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
+
                 $sql_det = "SELECT
                 det.tercero as documento,
                 t.nombre1 as primer_nombre,
@@ -55,6 +56,7 @@
                 FROM exogena_det_2276 det
                 INNER JOIN terceros t
                 ON t.cedulanit = det.tercero
+                WHERE det.id_exo = '{$request[$i]['id']}'
                 GROUP BY det.tercero";
                 $terceros =mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
                 $totalTerceros = count($terceros);
@@ -66,6 +68,7 @@
                     INNER JOIN contcodigosinternos con
                     ON con.codigo = det.concepto
                     WHERE det.tercero = '{$terceros[$j]['documento']}' AND con.estado = 'S'
+                    AND det.id_exo = '{$request[$i]['id']}'
                     GROUP BY det.concepto";
                     $detalle = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
                     $totalDet = count($detalle);
