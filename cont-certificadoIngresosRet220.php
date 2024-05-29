@@ -255,7 +255,7 @@
                                                 </div>
                                             </th>
                                             <th colspan="4" class="text-center">
-                                                <p class="m-0" style="font-size:15px">Certificado de Ingresos y Retenciones por Rentas de Trabajo y de Pensiones
+                                                <p class="m-0" style="font-size:14px">Certificado de Ingresos y Retenciones por Rentas de Trabajo y de Pensiones
                                                 Año gravable {{ txtVigencia}}</p>
                                             </th>
                                             <th >
@@ -467,7 +467,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td colspan="6">
+                                            <td colspan="6" class="nota-220">
                                                 Certifico que durante el año gravable {{ txtVigencia}}:
                                                 <ol>
                                                     <li>Mi patrimonio bruto no excedió de 4.500 UVT ($171.018.000)</li>

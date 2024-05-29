@@ -118,8 +118,10 @@ var app = new Vue({
 
             // Esperar a que el contenido esté completamente cargado antes de imprimir
             printWindow.onload = function () {
-                printWindow.print();
-                printWindow.close();
+                setTimeout(() => {
+                    printWindow.print();
+                    printWindow.close();
+                  }, 500);
             };
         },
         formatNumero: function(valor){
