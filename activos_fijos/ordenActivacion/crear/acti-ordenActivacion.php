@@ -178,7 +178,7 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
         $fecha = $f[3]."-".$f[2]."-".$f[1];
 
-        $sqlDocumentos = "SELECT documento, SUM(valor) FROM acticrearact WHERE origen = 4 GROUP BY documento";
+        $sqlDocumentos = "SELECT documento, SUM(valor) FROM acticrearact WHERE origen = 4 AND estado = 'S' GROUP BY documento";
         $resDocumentos = mysqli_query($linkbd, $sqlDocumentos);
         while ($rowDocumentos = mysqli_fetch_row($resDocumentos)) {
             array_push($documentos, $rowDocumentos);
