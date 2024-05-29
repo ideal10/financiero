@@ -40,6 +40,9 @@
             .nota-220{
                 font-size: 8pt;
             }
+            #printSection p{
+                margin: 0;
+            }
         </style>
 	</head>
 	<body>
@@ -267,90 +270,90 @@
                                         <tr>
                                             <td rowspan="2" class="text-center fw-bold"style="transform:rotate(270deg);height:70px; width:20px;">Retenedor</td>
                                             <td>
-                                                <p class="fw-bold">5. Número de Identificación Tributaria (NIT)</p>
+                                                <p class="fw-bold">5. Número de Identificación Tributaria (NIT)</p><br>
                                                 <p>{{objRetenedor.nit}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">6. DV</p>
+                                                <p class="fw-bold">6. DV</p><br>
                                                 <p>{{objRetenedor.sigla}}</p>
                                             <td>
-                                                <p class="fw-bold">7. Primer apellido</p>
+                                                <p class="fw-bold">7. Primer apellido</p><br>
                                                 <p></p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">8. Segundo apellido</p>
+                                                <p class="fw-bold">8. Segundo apellido</p><br>
                                                 <p></p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">9. Primer nombre</p>
+                                                <p class="fw-bold">9. Primer nombre</p><br>
                                                 <p></p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">10. Otros nombres</p>
+                                                <p class="fw-bold">10. Otros nombres</p><br>
                                                 <p></p>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td colspan="6">
-                                                <p class="fw-bold">11. Razón social</p>
+                                                <p class="fw-bold">11. Razón social</p><br>
                                                 <p>{{objRetenedor.razonsocial}}</p>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td class="text-center fw-bold" style="transform:rotate(270deg);height:70px">Empleado</td>
                                             <td>
-                                                <p class="fw-bold">24. Tipo de documento </p>
+                                                <p class="fw-bold">24. Tipo de documento </p><br>
                                                 <p>{{objTercero.tipo_documento}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">25. Número de Identificación </p>
+                                                <p class="fw-bold">25. Número de Identificación </p><br>
                                                 <p>{{objTercero.documento}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">26. Primer apellido </p>
+                                                <p class="fw-bold">26. Primer apellido </p><br>
                                                 <p>{{objTercero.primer_apellido}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">27. Segundo apellido </p>
+                                                <p class="fw-bold">27. Segundo apellido </p><br>
                                                 <p>{{objTercero.segundo_apellido}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">28. Primer nombre </p>
+                                                <p class="fw-bold">28. Primer nombre </p><br>
                                                 <p>{{objTercero.primer_nombre}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">29. Otros nombres </p>
+                                                <p class="fw-bold">29. Otros nombres </p><br>
                                                 <p>{{objTercero.segundo_nombre}}</p>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td colspan="3">
-                                                <p class="text-center fw-bold">Periodo de certificación </p>
+                                                <p class="text-center fw-bold">Periodo de certificación </p><br>
                                                 <div class="d-flex justify-center">
                                                     <div class="d-flex me-2">
                                                         <p class="fw-bold me-2">30. DE:</p>
                                                         <p>{{txtVigencia}}-01-01</p>
                                                     </div>
                                                     <div class="d-flex">
-                                                        <p class="fw-bold me-2">31. A:</p>
+                                                        <p class="fw-bold me-2">31. A:</p><br>
                                                         <p>{{txtVigencia}}-12-31</p>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td>
-                                                <p class="text-center fw-bold">32. Fecha de expedición </p>
+                                                <p class="text-center fw-bold">32. Fecha de expedición </p><br>
                                                 <p class="text-center">{{txtFechaAct}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">33. Lugar donde se practicó la retención </p>
+                                                <p class="fw-bold">33. Lugar donde se practicó la retención </p><br>
                                                 <p>{{objRetenedor.razonsocial}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">34. Cód.Dpto </p>
+                                                <p class="fw-bold">34. Cód.Dpto </p><br>
                                                 <p>{{objRetenedor.depto}}</p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">35. Cód. Ciudad/Municipio </p>
+                                                <p class="fw-bold">35. Cód. Ciudad/Municipio </p><br>
                                                 <p>{{objRetenedor.mnpio}}</p>
                                             </td>
                                         </tr>
@@ -450,19 +453,19 @@
                                         </tr>
                                         <tr>
                                             <td>
-                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+4}}. Tipo documento </p>
+                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+4}}. Tipo documento </p><br>
                                                 <p></p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+5}}. No. documento </p>
+                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+5}}. No. documento </p><br>
                                                 <p></p>
                                             </td>
                                             <td colspan="4">
-                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+6}}. Apellidos y nombres </p>
+                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+6}}. Apellidos y nombres </p><br>
                                                 <p></p>
                                             </td>
                                             <td>
-                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+7}}. Parentesco </p>
+                                                <p class="fw-bold">{{arrCamposEmpleado[7].renglon2+7}}. Parentesco </p><br>
                                                 <p></p>
                                             </td>
                                         </tr>

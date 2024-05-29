@@ -107,7 +107,8 @@ var app = new Vue({
             });
 
             printWindow.document.write('<style>');
-            printWindow.document.write('body { font-family: Arial, sans-serif; }');
+            printWindow.document.write('@page { size: auto; margin: 0; }');
+            printWindow.document.write('body { font-family: Arial, sans-serif;transform:scale(0.9) }');
             printWindow.document.write('table { font-family: Arial, sans-serif; font-size: 8pt; }');
             // Puedes agregar más estilos aquí según tus necesidades
             printWindow.document.write('</style>');
@@ -118,10 +119,8 @@ var app = new Vue({
 
             // Esperar a que el contenido esté completamente cargado antes de imprimir
             printWindow.onload = function () {
-                setTimeout(() => {
-                    printWindow.print();
-                    printWindow.close();
-                  }, 500);
+                printWindow.print();
+                printWindow.close();
             };
         },
         formatNumero: function(valor){
