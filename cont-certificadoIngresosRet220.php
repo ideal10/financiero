@@ -108,8 +108,8 @@
                                                         xmlns:xlink="http://www.w3.org/1999/xlink"
                                                         xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
                                                         xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-                                                        width="300"
-                                                        height="51"
+                                                        width="250"
+                                                        height="42.5"
                                                         viewBox="0 0 80 13.6"
                                                         version="1.1"
                                                         id="svg2"
@@ -259,7 +259,7 @@
                                                 Año gravable {{ txtVigencia}}</p>
                                             </th>
                                             <th >
-                                                <div class="ultimo-aporte text-center" style="border-radius:5px;font-size:50px;width:100%;height:100%;">220</div>
+                                                <div class="ultimo-aporte text-center" style="border-radius:5px;font-size:35px;width:100%;height:100%;">220</div>
                                             </th>
                                         </tr>
                                     </thead>
