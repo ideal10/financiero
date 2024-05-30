@@ -22,7 +22,7 @@
 			}
 
             $this->SetLineStyle(array('color' => array(101,125,150)));
-			$this->Image('imagenes/NuevosLogos/logodian.png',  14, 11, 30, 8, 'PNG', '', 'C', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image('contabilidad_vue/certificado_220/logodian.png',  14, 11, 30, 8, 'PNG', '', 'C', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 10, 1,'');
