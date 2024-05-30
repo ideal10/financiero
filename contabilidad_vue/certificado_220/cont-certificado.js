@@ -27,10 +27,12 @@ var app = new Vue({
         getData: async function(){
             const formData = new FormData();
             formData.append("action","get");
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrExogenas = objData.exogenas;
             this.objRetenedor = objData.retenedor;
+            this.isLoading = false;
             console.log(objData);
         },
         getTerceros:function(){

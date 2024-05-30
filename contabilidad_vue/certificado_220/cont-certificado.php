@@ -35,15 +35,12 @@
             return $request;
         }
         public function selectExogenas(){
-            $arrNeedles = ["aporte","aportes","valor","tipo","identificacion","apoyo","apoyos"];
-            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S'"),MYSQLI_ASSOC);
-            $totalColumnas = count($columnas);
-            $sql = "SELECT id_exo as id, vigencia,descripcion FROM exogena_cab_2276 WHERE estado='S'";
+            $sql = "SELECT id_exo as id, vigencia,descripcion FROM exogena_cab_2276 WHERE estado='S' ORDER BY id_exo DESC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
-
                 $sql_det = "SELECT
+                det.concepto,
                 det.tercero as documento,
                 t.nombre1 as primer_nombre,
                 t.nombre2 as segundo_nombre,
@@ -52,72 +49,144 @@
                 t.tipodoc as tipo_documento,
                 t.depto as cod_dpto,
                 t.mnpio as cod_mnpo,
+                SUM(det.valor) as valor,
                 CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2) as nombre
                 FROM exogena_det_2276 det
                 INNER JOIN terceros t
                 ON t.cedulanit = det.tercero
                 WHERE det.id_exo = '{$request[$i]['id']}'
-                GROUP BY det.tercero";
+                GROUP BY det.tercero,det.concepto";
                 $terceros =mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
-                $totalTerceros = count($terceros);
-                for ($j=0; $j < $totalTerceros ; $j++) {
-                    $sql_det = "SELECT
-                    det.concepto,
-                    SUM(det.valor) as valor
-                    FROM exogena_det_2276 det
-                    INNER JOIN contcodigosinternos con
-                    ON con.codigo = det.concepto
-                    WHERE det.tercero = '{$terceros[$j]['documento']}' AND con.estado = 'S'
-                    AND det.id_exo = '{$request[$i]['id']}'
-                    GROUP BY det.concepto";
-                    $detalle = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
-                    $totalDet = count($detalle);
-                    $renglones = 36;
-                    for ($l=0; $l < $totalColumnas ; $l++) {
-                        $nombre = $columnas[$l]['nombre'];
-                        $hayStack = strtolower(replaceChar($nombre));
-                        $columnas[$l]['valor'] = 0;
-                        $columnas[$l]['nombre'] = ucfirst(strtolower(replaceChar($nombre)));
-                        $columnas[$l]['tipo'] = 1;
-                        $columnas[$l]['renglon'] = $renglones++;
-                        for ($k=0; $k < count($arrNeedles); $k++) {
-                            $flag = strstr($hayStack,$arrNeedles[$k]) != "" ? true : false;
-                            if($flag){
-                                $columnas[$l]['tipo'] = 2;
-                                break;
-                            }
-                        }
-                        for ($k=0; $k < $totalDet; $k++) {
-                            if($columnas[$l]['codigo'] == $detalle[$k]['concepto']){
-                                $columnas[$l]['valor'] =$detalle[$k]['valor'];
-                                break;
-                            }
-                        }
-                    }
-                    $totalIngresos = 0;
-                    $arrIngresos = array_values(array_filter($columnas,function($e){return $e['tipo']==1;}));
-                    $arrAportes = array_values(array_filter($columnas,function($e){return $e['tipo']==2;}));
-                    usort($arrAportes,function($a,$b){
-                        return strcmp($a['nombre'],$b['nombre']);
-                    });
-                    $renglonIngreso =  $arrIngresos[count($arrIngresos)-1]['renglon']+1;
-                    foreach ($arrIngresos as $col) {
-                        $totalIngresos+= $col['valor'];
-                    }
-                    $renglonAporte = $renglonIngreso+1;
-                    for ($l=0; $l < count($arrAportes) ; $l++) {
-                        $arrAportes[$l]['renglon'] = $renglonAporte;
-                        $renglonAporte++;
-                    }
-                    $terceros[$j]['columnas_ingresos'] = $arrIngresos;
-                    $terceros[$j]['columnas_aportes'] = $arrAportes;
-                    $terceros[$j]['total_ingresos'] = $totalIngresos;
-                    $terceros[$j]['renglon_ingreso'] = $renglonIngreso;
-                    $terceros[$j]['renglon_aporte'] = $renglonAporte-1;
-                }
-                $request[$i]['terceros'] = $terceros;
+                $request[$i]['terceros'] = $this->configTerceros($terceros,$request[$i]['vigencia']);
             }
             return $request;
+        }
+        public function configTerceros($terceros,$vigencia){
+            $arrNewTerceros = [];
+            $arrNeedles = ["aporte","aportes","valor","tipo","identificacion","apoyo","apoyos","salud","obligatorios","fondos","pensiones"];
+            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S'"),MYSQLI_ASSOC);
+            $totalColumnas = count($columnas);
+            $totalTerceros = count($terceros);
+            //Aquí se asigna las columnas que pertenece a cada tercero
+            for ($i=0; $i < $totalTerceros ; $i++) {
+                $terceros[$i]['columnas'] = [];
+                $totalNewTerceros = count($arrNewTerceros);
+                if($totalNewTerceros > 0){
+                    $flag = false;
+                    for ($j=0; $j < $totalNewTerceros; $j++) {
+                        if($arrNewTerceros[$j]['documento'] == $terceros[$i]['documento']){
+                            $arrCols = $arrNewTerceros[$j]['columnas'];
+                            $arrNewCol = array("concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']);
+                            array_push($arrCols,$arrNewCol);
+                            $arrNewTerceros[$j]['columnas'] = $arrCols;
+                            $flag = true;
+                            break;
+                        }
+                    }
+                    if(!$flag){
+                        $arrNewCol = array("concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']);
+                        $arrCols = $terceros[$i]['columnas'];
+                        array_push($arrCols,$arrNewCol);
+                        $terceros[$i]['columnas'] = $arrCols;
+                        array_push($arrNewTerceros,$terceros[$i]);
+                    }
+                }else{
+                    $arrNewCol = array("concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']);
+                    $arrCols = $terceros[$i]['columnas'];
+                    array_push($arrCols,$arrNewCol);
+                    $terceros[$i]['columnas'] = $arrCols;
+                    array_push($arrNewTerceros,$terceros[$i]);
+                }
+            }
+            /*
+                Se itera el nuevo arreglo de los terceros para llenar las columnas originales con las
+                columnas que ya estan asignadas a cada tercero en el proceso anterior
+
+            */
+            $totalNewTerceros = count($arrNewTerceros);
+            for ($i=0; $i < $totalNewTerceros ; $i++) {
+                $arrAportes = $this->selectSaludPensionTercero($vigencia,$arrNewTerceros[$i]['documento']);
+                $salud = $arrAportes['salud'];
+                $pension = $arrAportes['pension'];
+                $renglones = 36;
+                $columnasTercero = $arrNewTerceros[$i]['columnas'];
+                for ($l=0; $l < $totalColumnas ; $l++) {
+                    $nombre = $columnas[$l]['nombre'];
+                    $hayStack = strtolower(replaceChar($nombre));
+                    $columnas[$l]['valor'] = 0;
+                    $columnas[$l]['nombre'] = ucfirst(strtolower(replaceChar($nombre)));
+                    $columnas[$l]['tipo'] = 1;
+                    $columnas[$l]['renglon'] = $renglones++;
+                    for ($k=0; $k < count($arrNeedles); $k++) {
+                        $flag = strstr($hayStack,$arrNeedles[$k]) != "" ? true : false;
+                        if($flag){
+                            $columnas[$l]['tipo'] = 2;
+                            break;
+                        }
+                    }
+                    for ($k=0; $k < count($columnasTercero); $k++) {
+                        $is_salud = strstr($hayStack,"salud") != "" ? true : false;
+                        $is_pension = strstr($hayStack,"pensiones") && strstr($hayStack,"obligatorios") != "" ? true : false;
+                        if($columnas[$l]['codigo'] == $columnasTercero[$k]['concepto']){
+                            $columnas[$l]['valor'] = $columnasTercero[$k]['valor'];
+                            if($is_salud){
+                                $columnas[$l]['valor'] = $salud;
+                            }else if($is_pension){
+                                $columnas[$l]['valor'] = $pension;
+                            }
+                            break;
+                        }else if($is_salud){
+                            $columnas[$l]['valor'] = $salud;
+                            break;
+                        }else if($is_pension){
+                            $columnas[$l]['valor'] = $pension;
+                            break;
+                        }
+                    }
+                }
+                $filtroColumnas = $this->filtrarColumnas($columnas);
+                $arrNewTerceros[$i]['columnas_ingresos'] = $filtroColumnas['columnas_ingresos'];
+                $arrNewTerceros[$i]['columnas_aportes'] = $filtroColumnas['columnas_aportes'];
+                $arrNewTerceros[$i]['total_ingresos'] = $filtroColumnas['total_ingresos'];
+                $arrNewTerceros[$i]['renglon_ingreso'] = $filtroColumnas['renglon_ingreso'];
+                $arrNewTerceros[$i]['renglon_aporte'] = $filtroColumnas['renglon_aporte'];
+            }
+            return $arrNewTerceros;
+        }
+        public function selectSaludPensionTercero($vigencia,$tercero){
+            $sql = "SELECT
+            SUM(det.salud) as salud,
+            (SUM(det.pension)+ SUM(det.fondosolid)) as pension
+            FROM humnomina_det det
+            INNER JOIN humnomina cab
+            ON cab.id_nom = det.id_nom AND cab.vigencia = '$vigencia'
+            WHERE det.cedulanit = '$tercero'";
+            return mysqli_query($this->linkbd,$sql)->fetch_assoc();
+        }
+        public function filtrarColumnas($columnas){
+
+            $totalIngresos = 0;
+            $arrIngresos = array_values(array_filter($columnas,function($e){return $e['tipo']==1;}));
+            $arrAportes = array_values(array_filter($columnas,function($e){return $e['tipo']==2;}));
+            usort($arrAportes,function($a,$b){
+                return strcmp($a['nombre'],$b['nombre']);
+            });
+            $renglonIngreso =  $arrIngresos[count($arrIngresos)-1]['renglon']+1;
+            foreach ($arrIngresos as $col) {
+                $totalIngresos+= $col['valor'];
+            }
+            $renglonAporte = $renglonIngreso+1;
+            for ($l=0; $l < count($arrAportes) ; $l++) {
+                $arrAportes[$l]['renglon'] = $renglonAporte;
+                $renglonAporte++;
+            }
+            return array(
+                "columnas_ingresos"=>$arrIngresos,
+                "columnas_aportes"=>$arrAportes,
+                "total_ingresos"=>$totalIngresos,
+                "renglon_ingreso"=>$renglonIngreso,
+                "renglon_aporte"=>$renglonAporte-1
+            );
         }
     }
 ?>
