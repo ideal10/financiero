@@ -83,67 +83,6 @@ var app = new Vue({
                 Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
                 return false;
             }
-            const screenWidth = window.screen.width;
-            const screenHeight = window.screen.height;
-            const printContents = this.$refs.printSection.innerHTML;
-            const printWindow = window.open('', '_blank', `height=${screenHeight},width=${screenWidth}`);
-
-            document.querySelector("html").style.backgroundColor="#fff";
-            document.querySelector("body").style.backgroundColor="#fff";
-
-            // Escribir el contenido inicial del documento de impresión
-            const title = "Formulario_220_"+this.txtVigencia;
-            printWindow.document.write('<html><head><title>'+title+'</title>');
-
-            // Copiar todos los estilos del documento principal
-            const styles = document.querySelectorAll('style, link[rel="stylesheet"]');
-            styles.forEach(style => {
-                if(style.getAttribute("href")){
-                    const styleRute = style.getAttribute("href");
-                    const flag = styleRute.includes("style.css");
-                    if(flag){
-                        printWindow.document.write(style.outerHTML);
-                    }
-                }else{
-                    printWindow.document.write(style.outerHTML);
-                }
-            });
-
-            printWindow.document.write('<style>');
-            printWindow.document.write('body { font-family: Arial, sans-serif;}');
-            printWindow.document.write('table { font-family: Arial, sans-serif; font-size: 8pt; }');
-            // Puedes agregar más estilos aquí según tus necesidades
-            printWindow.document.write('</style>');
-            printWindow.document.write('</head><body>');
-            printWindow.document.write(printContents);
-            printWindow.document.write('</body></html>');
-            printWindow.document.close();
-
-            // Esperar a que el contenido esté completamente cargado antes de imprimir
-            printWindow.onload = function () {
-                printWindow.print();
-                printWindow.close();
-            };
-        },
-        printPDF2:function(){
-            var element = document.getElementById('printSection');
-            var opt = {
-                margin:       1,
-                filename:     'myfile.pdf',
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2 },
-                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
-              };
-
-              // New Promise-based usage:
-              html2pdf().set(opt).from(element).save();
-
-              // Old monolithic-style usage:
-              html2pdf(element, opt);
-            /*if(this.objTercero.documento == "" || this.selectExogena == 0){
-                Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
-                return false;
-            }
             const data = {
                 vigencia:this.txtVigencia,
                 retenedor:this.objRetenedor,
@@ -151,7 +90,7 @@ var app = new Vue({
                 empleado:this.arrCamposEmpleado
             }
             window.open('cont-certificadoIngresosRet220Pdf?data='
-            +JSON.stringify(data),"_blank");*/
+            +JSON.stringify(data),"_blank");
 
         },
         formatNumero: function(valor){

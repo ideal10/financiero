@@ -72,7 +72,6 @@
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" @click="printPDF()" class="mgbt">
-                                <!--<img src="imagenes/print.png" title="Imprimir" @click="printPDF2()" class="mgbt">-->
                                 <a href="teso-formatoexogena.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
