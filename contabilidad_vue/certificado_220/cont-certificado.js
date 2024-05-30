@@ -36,7 +36,7 @@ var app = new Vue({
             console.log(objData);
         },
         getTerceros:function(){
-            this.arrTerceros = this.arrExogenas.filter(e => e.id_ex == this.selectConcepto)[0].terceros;
+            this.arrTerceros = this.arrExogenas.filter(e => e.id == this.selectExogena)[0].terceros;
             this.arrTercerosCopy = [...this.arrTerceros];
             this.txtVigencia = [...this.arrExogenas.filter(e=>e.id == this.selectExogena)][0].vigencia;
             this.txtResults = this.arrTercerosCopy.length;
