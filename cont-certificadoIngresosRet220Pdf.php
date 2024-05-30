@@ -312,7 +312,7 @@
 
         $strNota = "Nota: Este certificado sustituye para todos los efectos legales la declaración de Renta y";
         $strNota.=" complementario para el trabajador o pensionado que lo firme.";
-        $strNota.=" Para aquellos trabajadores independientes contribuyentes del impuesto unificado deberán presentar la declara.";
+        $strNota.=" Para aquellos trabajadores independientes contribuyentes del impuesto unificado deberán presentar la declaración anual consolidada del Régimen Simple de Tributación (SIMPLE)";
         $linesCertifico = $pdf->getNumLines($strCertifico,30)-8;
         $pdf->MultiCell(150, $linesCertifico,$strCertifico, 'LRB', 'L', 0, 0);
         $pdf->SetFont('helvetica','',7);
