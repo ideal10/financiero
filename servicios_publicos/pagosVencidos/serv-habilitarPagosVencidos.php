@@ -109,7 +109,7 @@
                     if ($cantAcuerdo == 0) {
 
                         //para borrar la deuda y los intereses de una factura deben verse afectadas dos tablas, la primera srvdetalles_facturacion donde los tipos de cobro 8 que es de deuda y tipo de cobro 10 que es de intereses se deben colocar en 0 el valor en credito
-                        $sqlDetallesUpdate = "UPDATE srvdetalles_facturacion SET credito = 0 WHERE numero_facturacion = $factura AND tipo_movimiento = '101' AND id_tipo_cobro = 8 OR id_tipo_cobro = 10";
+                        $sqlDetallesUpdate = "UPDATE srvdetalles_facturacion SET credito = 0 WHERE numero_facturacion = $factura AND tipo_movimiento = '101' AND (id_tipo_cobro = 8 OR id_tipo_cobro = 10)";
                         mysqli_query($linkbd, $sqlDetallesUpdate);
 
                         //la otra tabla a afectar es la srvfacturas donde ahí afectaremos los campos deuda_anterior y interes_mora donde los dejaremos en 0 cuando sea el numero de factura indicada
