@@ -546,7 +546,7 @@
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
 								$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 							}
-							$sqlr = "SELECT * FROM tesoindustria WHERE id_industria=".$_POST['idrecaudo']." AND estado ='S' AND 2=".$_POST['tiporec'];
+							$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = ".$_POST['idrecaudo']." AND estado = 'S' AND 2=".$_POST['tiporec'];
 							$res = mysqli_query($linkbd,$sqlr);
 							while ($row = mysqli_fetch_row($res)){
 								$sqlr2 = "SELECT * FROM tesoingresos_ica WHERE codigo = '".$_POST['tipo_impuesto']."' ";
@@ -2129,7 +2129,7 @@
 											while($row = mysqli_fetch_row($res)){
 												switch($row[0]){
 													case '04': {//*****industria
-														if ($totalica > 0){
+														if (($totalica > 0) || ($industria == 0 && $saldopagar == 0)){
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
@@ -2138,12 +2138,12 @@
 																		$valorcred = $totalica;
 																		$cuentaica = $row2[4];
 																		$cuentaindustria = $row2[4];
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]', '$codtercero', '$row2[5]', 'Industria y Comercio $codanoliqu', '', 0, '$valorcred', '1', '$codvigenci')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]', '$codtercero', '$row2[5]', 'Industria y Comercio $codanoliqu', '', 0, '$valorcred', '1', '$codvigenci')";echo $sqlr."<->";
 																		mysqli_query($linkbd,$sqlr);
 																		//********** CAJA O BANCO
 																		$valordeb =  $totalica;
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";echo $sqlr."<->";
 																		mysqli_query($linkbd,$sqlr);
 
 																		$sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo, ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]','$concecc','$industria','$vigusu','N','04', '$row[2]', '16', 'CSF', '1')";
@@ -2162,12 +2162,12 @@
 																	if($row2[6]=='S'){
 																		$valordeb = 0;
 																		$valorcred = $totalavisos;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[ageliquida]','','0', '$valorcred','1', '$_POST[vigencia]')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[ageliquida]','','0', '$valorcred','1', '$_POST[vigencia]')";echo $sqlr."<->";
 																		mysqli_query($linkbd,$sqlr);
 																		//********** CAJA O BANCO
 																		$valordeb = $totalavisos;
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";echo $sqlr."<->";
 																		mysqli_query($linkbd,$sqlr);
 
 																		$sqlr="INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]',$concecc,$avisos, '$vigusu','N','05', '$row[2]', '16', 'CSF', '1')";
@@ -2186,12 +2186,12 @@
 																	if($row2[6]=='S'){
 																		$valordeb = 0;
 																		$valorcred = $totalbombe;
-																		$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Bomberil $_POST[ageliquida]', '','$valordeb', '$valorcred','1', '$_POST[vigencia]')";
+																		$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Bomberil $_POST[ageliquida]', '','$valordeb', '$valorcred','1', '$_POST[vigencia]')";echo $sqlr."<->";
 																		mysqli_query($linkbd,$sqlr);
 																		//********** CAJA O BANCO
 																		$valordeb = $totalbombe;
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Bomberil $_POST[modorec]', '','$valordeb','0', '1','$_POST[vigencia]' )";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Bomberil $_POST[modorec]', '','$valordeb','0', '1','$_POST[vigencia]' )";echo $sqlr."<->";
 																		mysqli_query($linkbd,$sqlr);
 
 																		$sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$row[1]','$concecc','$bomberil','$vigusu','N','06', '$row[2]', '16', 'CSF', '1')";
