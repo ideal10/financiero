@@ -1927,10 +1927,10 @@
 									while($row = mysqli_fetch_row($res)){
 										switch($row[2]){
 											case '04': {//*****industria
-												if($totalica > 0){
+												if(($totalica > 0) || ($industria == 0 && $saldopagar == 0)){
 													$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
-													$res2=mysqli_query($linkbd,$sqlr2);
-													while($row2=mysqli_fetch_row($res2)){
+													$res2 = mysqli_query($linkbd,$sqlr2);
+													while($row2 = mysqli_fetch_row($res2)){
 														if($numcc==''){$numcc=$row2[5];}
 														$valorcred = $totalica;
 														$cuentaica = $row2[4];
@@ -1953,7 +1953,7 @@
 												}
 											}break;
 											case '05':{//************avisos
-												if($totalavisos>0){
+												if($totalavisos > 0){
 													$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 													$res2 = mysqli_query($linkbd,$sqlr2);
 													while($row2 = mysqli_fetch_row($res2)){
@@ -1984,7 +1984,7 @@
 												}
 											}break;
 											case '06': {//*********bomberil ********
-												if($totalbombe>0){
+												if($totalbombe > 0){
 													$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 													$res2 = mysqli_query($linkbd,$sqlr2);
 													while($row2 = mysqli_fetch_row($res2)){

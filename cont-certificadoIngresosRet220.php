@@ -485,7 +485,7 @@
                                                     <li>Que el total de mis compras y consumos no superaron la suma de 1.400 UVT ($53.206.000)</li>
                                                     <li>Que el valor total de mis consignaciones bancarias, depósitos o inversiones financieras no excedieron los 1.400 UVT ($53.206.000)</li>
                                                 </ol>
-                                                Por lo tanto, manifiesto que no estoy obligado a presentar declaración de renta y complementario por el año gravable 2022.
+                                                Por lo tanto, manifiesto que no estoy obligado a presentar declaración de renta y complementario por el año gravable {{ txtVigencia}}.
                                             </td>
                                             <td style="vertical-align:top">Firma del Trabajador o Pensionado</td>
                                         </tr>
@@ -493,7 +493,7 @@
                                 </table>
                                 <div class="p-3 nota-220">
                                     <span class="fw-bold">Nota:</span>: este certificado sustituye para todos los efectos legales la declaración de Renta y Complementario para el trabajador o pensionado que lo firme.
-                                    Para aquellos trabajadores independientes contribuyentes del impuesto unificado deberán presentar la declara
+                                    Para aquellos trabajadores independientes contribuyentes del impuesto unificado deberán presentar la declaración anual consolidada del Régimen Simple de Tributación (SIMPLE)
                                 </div>
                             </div>
                         </div>

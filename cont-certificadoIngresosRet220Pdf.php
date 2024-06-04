@@ -22,7 +22,7 @@
 			}
 
             $this->SetLineStyle(array('color' => array(101,125,150)));
-			$this->Image('imagenes/NuevosLogos/logodian.png',  14, 11, 30, 8, 'PNG', '', 'C', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image('contabilidad_vue/certificado_220/logodian.png',  14, 11, 30, 8, 'PNG', '', 'C', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 10, 1,'');
@@ -312,7 +312,7 @@
 
         $strNota = "Nota: Este certificado sustituye para todos los efectos legales la declaración de Renta y";
         $strNota.=" complementario para el trabajador o pensionado que lo firme.";
-        $strNota.=" Para aquellos trabajadores independientes contribuyentes del impuesto unificado deberán presentar la declara.";
+        $strNota.=" Para aquellos trabajadores independientes contribuyentes del impuesto unificado deberán presentar la declaración anual consolidada del Régimen Simple de Tributación (SIMPLE)";
         $linesCertifico = $pdf->getNumLines($strCertifico,30)-8;
         $pdf->MultiCell(150, $linesCertifico,$strCertifico, 'LRB', 'L', 0, 0);
         $pdf->SetFont('helvetica','',7);
