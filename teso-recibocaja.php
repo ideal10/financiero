@@ -546,7 +546,7 @@
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
 								$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 							}
-							$sqlr = "SELECT * FROM tesoindustria WHERE id_industria=".$_POST['idrecaudo']." AND estado ='S' AND 2=".$_POST['tiporec'];
+							$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = ".$_POST['idrecaudo']." AND estado = 'S' AND 2=".$_POST['tiporec'];
 							$res = mysqli_query($linkbd,$sqlr);
 							while ($row = mysqli_fetch_row($res)){
 								$sqlr2 = "SELECT * FROM tesoingresos_ica WHERE codigo = '".$_POST['tipo_impuesto']."' ";
@@ -2104,7 +2104,7 @@
 											$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion;
 
 											if($totalantivigact < 0){
-												$totalica = $industria + $sanciones - $descuenindus - $totalantivigact;
+												$totalica = $industria + $sanciones - $descuenindus + $totalantivigact;
 											}else {
 												$totalica = $industria + $sanciones - $descuenindus;
 											}
@@ -2129,7 +2129,7 @@
 											while($row = mysqli_fetch_row($res)){
 												switch($row[0]){
 													case '04': {//*****industria
-														if ($totalica > 0){
+														if (($totalica > 0) || ($industria == 0 && $saldopagar == 0)){
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
