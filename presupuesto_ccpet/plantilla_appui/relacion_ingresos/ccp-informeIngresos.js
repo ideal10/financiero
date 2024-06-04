@@ -25,7 +25,9 @@ var app = new Vue({
             formData.append("fecha_final",document.querySelector("#fechaFinal").value);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
-            this.arrData = await response.json();
+            const objData = await response.json();
+            this.arrData = objData.data;
+            console.log(this.formatNumero(objData.total));
             this.isLoading = false;
         },
         printCsv:function(){
@@ -41,35 +43,44 @@ var app = new Vue({
                 return false;
             }
             const delimiter = "|";
+
             const headers = [
-                "idPago",
-                "detallePago",
+                "id",
+                "codigoPresupuestal",
                 "vigencia",
                 "macroCampo",
-                "codigoPresupuestal",
-                "fechaPago",
-                "valorPago",
-                "descuentos",
-                "nitTercero",
-                "nombreRubro",
-                "obligacion"
+                "fechaRecaudo",
+                "numeroRecibo",
+                "nombreBanco",
+                "cuentaBancariaOrig",
+                "cuentaContable",
+                "numeroReconocimiento",
+                "nit",
+                "nombre",
+                "conceptoRecaudo",
+                "valor",
+                "cuentaBancariaDest"
             ];
             let csvContent = headers.join(delimiter)+"\n";
 
             for (let i = 0; i < totalRows; i++) {
                 const e = this.arrData[i];
                 const row = [
-                    e.id,
-                    e.detalle,
+                    i+1,
+                    e.cuenta,
                     e.vigencia,
                     2,
-                    e.rubro,
                     e.fecha_csv,
-                    e.valor,
-                    e.retenciones,
+                    e.id,
+                    e.nombre_banco,
+                    "",
+                    e.cuenta_contable,
+                    e.numero_reconocimiento,
                     e.cedulanit,
-                    e.nombre,
-                    e.obligacion
+                    e.nombre_tercero,
+                    e.concepto,
+                    e.valor.replace(".",","),
+                    e.cuenta_banco,
                 ];
                 csvContent+=row.join(delimiter)+"\n";
 

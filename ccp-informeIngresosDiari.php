@@ -84,31 +84,39 @@
                                 <thead>
                                     <tr>
                                         <th>ID</th>
-                                        <th>Detalle</th>
+                                        <th>Código presupuestal</th>
                                         <th>Vigencia</th>
                                         <th>Macro campo valor</th>
-                                        <th>Código presupuestal</th>
-                                        <th>Fecha</th>
-                                        <th>Valor</th>
-                                        <th>Descuentos</th>
-                                        <th>NIT</th>
+                                        <th>Fecha recaudo</th>
+                                        <th>Número recibo</th>
+                                        <th>Nombre banco</th>
+                                        <th>Cuenta bancaria origen</th>
+                                        <th>Cuenta contable</th>
+                                        <th>Número reconocimiento</th>
+                                        <th>Nit</th>
                                         <th>Nombre</th>
-                                        <th>Obligación</th>
+                                        <th>Concepto</th>
+                                        <th>Valor</th>
+                                        <th>Cuenta bancaria destino</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="(data,index) in arrData" :key="index">
-                                        <td>{{data.id}}</td>
-                                        <td>{{data.detalle}}</td>
+                                        <td>{{index+1}}</td>
+                                        <td>{{data.cuenta}}</td>
                                         <td>{{data.vigencia}}</td>
                                         <td>2</td>
-                                        <td>{{data.rubro}}</td>
                                         <td>{{data.fecha}}</td>
-                                        <td>{{formatNumero(data.valor)}}</td>
-                                        <td>{{formatNumero(data.retenciones)}}</td>
+                                        <td>{{data.id}}</td>
+                                        <td>{{data.nombre_banco}}</td>
+                                        <td></td>
+                                        <td>{{data.cuenta_contable}}</td>
+                                        <td>{{data.numero_reconocimiento}}</td>
                                         <td>{{data.cedulanit}}</td>
-                                        <td>{{data.nombre}}</td>
-                                        <td>{{data.obligacion}}</td>
+                                        <td>{{data.nombre_tercero}}</td>
+                                        <td>{{data.concepto}}</td>
+                                        <td>{{formatNumero(data.valor)}}</td>
+                                        <td>{{data.cuenta_banco}}</td>
                                     </tr>
                                 </tbody>
                             </table>
