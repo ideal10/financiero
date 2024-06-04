@@ -58,7 +58,7 @@
 										<td>
 											<li><a href='cont-recibocaja-reflejar.php'>Recibos de Caja</a></li>
 											<li><a href='cont-sinrecibocaja-refleja.php'>Ingresos Internos</a></li>
-											<li><a href='cont-pagonominaver-reflejar.php'>Pagar N&oacute;mina</a></li>
+											<!--<li><a href='cont-pagonominaver-reflejar.php'>Pagar N&oacute;mina</a></li> -->
 											<!-- <li><a href='cont-girarcheques-reflejar.php'>Egresos</a></li> -->
 											<li><a href='cont-pagotercerosvigant-reflejar.php'>Otros Egresos</a></li>
 											<li><a href='cont-recaudos-reflejar.php'>Otros Recaudos</a></li> 
