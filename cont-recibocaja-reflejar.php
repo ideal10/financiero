@@ -1913,7 +1913,7 @@
 										$totalbombe = $bomberil + $interesesbom - $descuenbombe;
 									}
 
-									if($ncuotas>1){
+									if($ncuotas > 1){
 										$totalica = $totalica/$ncuotas;
 										$totalbombe = $totalbombe/$ncuotas;
 										$totalavisos = $totalavisos/$ncuotas;
@@ -2068,7 +2068,7 @@
 									}
 								}
 								//**************Ajuste de redondeo******************
-								$diferenciatotal = $_POST['valorecaudo'] - $valorcuentabanco;
+								$diferenciatotal = ($_POST['valorecaudo']/$ncuotas) - $valorcuentabanco;
 								if($diferenciatotal!=0){
 									$sqlr = "SELECT valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 									$res = mysqli_query($linkbd,$sqlr);
