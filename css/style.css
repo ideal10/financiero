@@ -8,7 +8,8 @@
     --color-white:#fff;
     --color-black:#000;
     --color-black-light:#444;
-    --color-gray:#eee;
+    --color-gray:#ccc;
+    --color-gray-light:#eee;
     --btn-color-primary:#26ABD7;
     --btn-color-danger:#dc3545;
     --btn-color-success:#198754;
@@ -78,7 +79,7 @@ tbody, td, tfoot, th, thead, tr {
     cursor: pointer;
 }
 
-.table tbody tr:nth-child(odd) {background: var(--color-gray)}
+.table tbody tr:nth-child(odd) {background: var(--color-gray-light)}
 .table tbody tr:nth-child(even) {background: var(--color-white)}
 
 /***********************EXOGENA**********************/
@@ -120,6 +121,8 @@ table.table.table-base{
 }
 .table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
 .table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
+/***********************CONTAINERS**********************/
+
 /***********************FORMS**********************/
 .form-label{
     margin-bottom: 0.5rem;
@@ -130,6 +133,7 @@ table.table.table-base{
     margin: 0.5rem;
     width: 100%;
     gap: 0.3rem;
+    position: relative;
 }
 .form-control input, .form-control select{
     height: 2rem;
@@ -138,6 +142,19 @@ table.table.table-base{
     padding-left: 1rem;
     padding-right: 1rem;
     width: 100%;
+    box-shadow: none;
+    background-color: var(--color-white);
+}
+.form-control input:focus{
+    outline: none;
+    transition: none;
+    -webkit-transition: none;
+    -moz-transition: none;
+    border: 1px solid rgba(0,0,0, 0.2);
+    background-color: var(--color-white);
+}
+.form-control input:disabled{
+    background-color: var(--color-gray-light);
 }
 .form-control textarea{
     border-radius: 5px;
@@ -158,6 +175,18 @@ table.table.table-base{
     border: none;
     border-radius: 5px;
 }
+.form-control select{
+    background-color: var(--color-white) !important;
+    font-weight: normal !important;
+}
+.form-control select > option{
+    background-color: var(--color-white);
+    font-size: 0.8rem;
+}
+.form-control select:disabled{
+    background-color: var(--color-gray-light) !important;
+}
+
 .form-checkbox{
     display: flex;
     align-items: center;
@@ -166,10 +195,53 @@ table.table.table-base{
 .form-checkbox input[type="checkbox"]{
     width: 1rem;
 }
+.form-switch{
+    position: relative;
+    height: 1.5rem;
+    width: 1.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    border-radius: 20px;
+    border: 1px solid var(--color-gray);
+    cursor: pointer;
+}
+.form-switch input{
+    display: none;
+}
+.form-switch span{
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    background-color: var(--color-white);
+    transition: 0.4s;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+}
+.form-switch span::before{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: var(--color-gray);
+    border-radius: 50%;
+    transition: 0.4s;
+}
+.form-switch input:checked + span{
+    background-color: var(--color-primary);
+}
+.form-switch input:checked + span::before{
+    transform: translateX(2rem);
+    background-color: var(--color-white);
+}
 /***********************BUTTONS**********************/
 .btn {
     --bs-btn-padding-x: 0.75rem;
-    --bs-btn-padding-y: 0.375rem;
+    --bs-btn-padding-y: 0.32rem;
     --bs-btn-font-family: ;
     --bs-btn-font-size: 0.815rem;
     --bs-btn-font-weight: 400;
@@ -263,7 +335,15 @@ table.table.table-base{
     --bs-badge-bg: var(--color-warning);
 }
 /***********************UTILITIES**********************/
-
+.relative{
+    position: relative;
+}
+.absolute{
+    position: absolute;
+}
+.fixed{
+    position: fixed;
+}
 .d-flex{
     display: flex !important;
 }
@@ -474,6 +554,9 @@ table.table.table-base{
 .text-white{
     color:var(--color-white) !important;
 }
+.text-secondary{
+    color:var(--color-gray) !important;
+}
 .text-danger{
     color:var(--color-danger) !important;
 }
@@ -491,6 +574,24 @@ table.table.table-base{
 }
 .fw-bolder{
     font-weight: bolder!important;
+}
+.fs-0{
+    font-size: calc(0 * var(--spacer)) !important;
+}
+.fs-1{
+    font-size: calc(0.25 * var(--spacer)) !important;
+}
+.fs-2{
+    font-size: calc(0.5 * var(--spacer)) !important;
+}
+.fs-3{
+    font-size: var(--spacer) !important;
+}
+.fs-4{
+    font-size: calc(1.5 * var(--spacer)) !important;
+}
+.fs-5{
+    font-size: calc(3 * var(--spacer)) !important;
 }
 
 
