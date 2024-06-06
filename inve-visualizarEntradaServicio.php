@@ -74,6 +74,65 @@
             .tamano01 {
                 text-align: center !important;
             }
+
+            .checkbox-wrapper-31:hover .check {
+                stroke-dashoffset: 0;
+            }
+        
+            .checkbox-wrapper-31 {
+                position: relative;
+                display: inline-block;
+                width: 40px;
+                height: 40px;
+            }
+            .checkbox-wrapper-31 .background {
+                fill: #ccc;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 .stroke {
+                fill: none;
+                stroke: #fff;
+                stroke-miterlimit: 10;
+                stroke-width: 2px;
+                stroke-dashoffset: 100;
+                stroke-dasharray: 100;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 .check {
+                fill: none;
+                stroke: #fff;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                stroke-width: 2px;
+                stroke-dashoffset: 22;
+                stroke-dasharray: 22;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 input[type=checkbox] {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                left: 0;
+                top: 0;
+                margin: 0;
+                opacity: 0;
+                -appearance: none;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:hover {
+                cursor: pointer;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .background {
+                fill: #6cbe45;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .stroke {
+                stroke-dashoffset: 0;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .check {
+                stroke-dashoffset: 0;
+            }
 		</style>
 	</head>
 	<body>
@@ -109,64 +168,77 @@
                             <label for="tab-1">Entrada servicio</label>
                             <div class="content" style="overflow:hidden;">
 
-                                <table class="inicio grande">
+                                <table class="inicio">
                                     <tr>
                                         <td class="titulos" colspan="8">.: Crear Entrada Por Servicio</td>
                                         <td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
                                     </tr>
 
                                     <tr>
-                                        <td class="tamano01" style="width: 8%;">Consecutivo entrada servicio:</td>
+                                        <td class="textonew01" style="width: 8%;">Consecutivo entrada servicio:</td>
                                         <td style="width: 10%;">
                                             <input type="text" name='consecutivo' v-model="consecutivo" style="width: 100%; height: 30px; text-align:center;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 10%;">Fecha: </td>
+                                        <td class="textonew01" style="width: 10%;">Fecha: </td>
                                         <td style="width: 10%;">
                                             <input type="text" v-model="fecha" style="text-align: center;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Descripción: </td>
-                                        <td colspan="5">
+                                        <td class="textonew01" style="width: 8%;">Descripción: </td>
+                                        <td>
                                             <textarea name='descripcion' v-model="descripcion" placeholder="Detalle entrada de servicio" style="width: 100%;" readonly></textarea>
                                         </td>
+
+                                        <td class="textonew01" style="width: 8%;">Certifica almacenista: </td>
+										
+										<td style="text-align:center;">    
+											<div class="checkbox-wrapper-31">
+												<input type="checkbox" v-model="certificaAlm"/>
+												<svg viewBox="0 0 35.6 35.6">
+													<circle class="background" cx="17.8" cy="17.8" r="17.8"></circle>
+													<circle class="stroke" cx="17.8" cy="17.8" r="14.37"></circle>
+													<polyline class="check" points="11.78 18.12 15.55 22.23 25.17 12.87"></polyline>
+												</svg>
+											</div>        
+										</td>
                                     </tr>
                                 </table>
 
-                                <table class="inicio grande">
+                                <table class="inicio">
                                     <tr>
                                         <td class="titulos" colspan="20">.: Gestión RP</td>
                                     </tr>
 
                                     <tr>
-                                        <td class="tamano01" style="width: 8%;">RP: </td>
+                                        <td class="textonew01" style="width: 8%;">RP: </td>
                                         <td style="width: 10%;">
                                             <input type="text" name='rp' v-model="rp" style="text-align: center;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Descripción: </td>
+                                        <td class="textonew01" style="width: 8%;">Descripción: </td>
                                         <td colspan="6">
                                             <textarea v-model="descripcionRP" placeholder="Detalle RP" style="width: 100%;" readonly></textarea>
                                         </td>
                                     </tr>
 
                                     <tr>
-                                        <td class="tamano01" style="width: 8%;">Fecha RP: </td>
+                                        <td class="textonew01" style="width: 8%;">Fecha RP: </td>
                                         <td>
                                             <input type="text" name='fechaRP' v-model="fechaRP" style="text-align: center;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Valor RP: </td>
+                                        <td class="textonew01" style="width: 8%;">Valor RP: </td>
                                         <td style="width: 10%;">
                                             <input type="text" v-model="formatonumero(valorRP)" style="text-align: right;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Valor usado: </td>
+                                        <td class="textonew01" style="width: 8%;">Valor usado: </td>
                                         <td >
                                             <input type="text" v-model="formatonumero(valorGuardado)" style="text-align: right;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Estado: </td>
+                                        <td class="textonew01" style="width: 8%;">Estado: </td>
                                         <td >
                                             <input type="text" v-model="estado" style="text-align: center;" v-bind:style="estilo" readonly>
                                         </td>

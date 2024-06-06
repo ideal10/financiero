@@ -89,6 +89,13 @@
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
     $res=mysqli_query($linkbd,$sqlr);
     $rowCargo=mysqli_fetch_row($res);
+
+	$vigencia = $_SESSION["vigencia"];
+
+	$sqlr="SELECT UPPER(descripcion) FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' AND vigencia = '$_POST[vigencia]'";
+	$resp = mysqli_query($linkbd,$sqlr);
+	$row =mysqli_fetch_row($resp);
+
 	$pdf->SetFont('times','B',12);
 	$pdf->SetY(47);
 	$pdf->MultiCell(280,5,"El $rowCargo[1]",'','C');
@@ -96,7 +103,7 @@
 	$pdf->SetY(64);
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
-	$pdf->MultiCell(280,8,'Que en el Plan Anual de Adquisición Municipal vigencia '.$_POST['vigencia'].', se encuentran incluidos los servicios y/o elementos que se detallan a continuación, mencionando sus características.',0,'C',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->MultiCell(280,8,"Que en el Plan Anual de Adquisición Municipal con código $_POST[codadquisicion] vigencia $_POST[vigencia] cuyo objeto es $row[0], se encuentran incluidos los servicios y/o elementos que se detallan a continuación, mencionando sus características.",0,'C',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',10);
 	$margeny=$pdf->GetY();	
@@ -154,7 +161,10 @@
 	for($i=0;$i<count($arreglocodigos);$i++ ){
 		$sql = "SET lc_time_names = 'es_ES'";
 		mysqli_query($linkbd,$sql);
-		$sqlr="SELECT duracionest,modalidad,UPPER(MONTHNAME(fechaestinicio)), contacto_respon FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' ";
+
+		$vigencia = $_SESSION["vigencia"];
+
+		$sqlr="SELECT duracionest,modalidad,UPPER(MONTHNAME(fechaestinicio)), contacto_respon FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' AND vigencia = '$_POST[vigencia]'";
 		$resp = mysqli_query($linkbd,$sqlr);
 		$row =mysqli_fetch_row($resp);
 		

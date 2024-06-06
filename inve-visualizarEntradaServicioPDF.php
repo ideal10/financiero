@@ -178,7 +178,7 @@
 
 	//Información entrada servicio
 	$consecutivo = $_POST['consecutivo'];
-	$sql1 = "SELECT fecha, user FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
+	$sql1 = "SELECT fecha, user, certifica_alm FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
 	$res1 = mysqli_query($linkbd,$sql1);
 	$row1 = mysqli_fetch_row($res1);
 	$dia1 = date('d',strtotime($row1[0]));
@@ -225,13 +225,25 @@
 		$infoadicional = '';
 	}
 	$pdf->ln();
-	$html = "
-	<table>
-		<tr>
-			<td  style=\"width: 100%; font-size:9px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$funAlm</label><label> como </label><label style=\"font-weight:bold;\">$cargoAlm</label><label> y el supervisor $fulanito1 del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
-			</td>
-		</tr>
-	</table>";
+	if ($row1[2] == 1) {
+		$html = "
+		<table>
+			<tr>
+				<td  style=\"width: 100%; font-size:9px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$funAlm</label><label> como </label><label style=\"font-weight:bold;\">$cargoAlm</label><label> y el supervisor $fulanito1 del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
+				</td>
+			</tr>
+		</table>";
+	}
+	else {
+		$html = "
+		<table>
+			<tr>
+				<td  style=\"width: 100%; font-size:9px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">supervisor</label><label> del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con el nit $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
+				</td>
+			</tr>
+		</table>";
+	}
+	
 	$pdf->writeHTML($html, true, false, true, false,'');
 
 	if($totalarticulos > 0){
@@ -275,28 +287,30 @@
 	$pdf->SetX(150);
 	$pdf->Cell(80,5,$documento2,0,1,'C',0,'',0);
 	if($totalarticulos > 0){
-		$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
-		$res=mysqli_query($linkbd,$sqlr);
-		$row=mysqli_fetch_row($res);
-		$fulanito3 = $row[0];
-		$cargof3 = $row[1];
-		$pdf->ln(16);
-		$v = $pdf->gety();
-		if($v>=251){
-			$pdf->AddPage();
+		if ($row1[2] == 1) {
+			$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+			$res=mysqli_query($linkbd,$sqlr);
+			$row=mysqli_fetch_row($res);
+			$fulanito3 = $row[0];
+			$cargof3 = $row[1];
+			$pdf->ln(16);
+			$v = $pdf->gety();
+			if($v>=251){
+				$pdf->AddPage();
+				$pdf->ln(20);
+				$v=$pdf->gety();
+			}
+			$pdf->SetFont('helvetica','',8);
+			$pdf->Cell(250,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
 			$pdf->ln(20);
-			$v=$pdf->gety();
+			$v = $pdf->gety();
+			$pdf->Line(85,$v,180,$v);
+	
+			$pdf->SetFont('helvetica','B',8);
+			$pdf->Cell(250,4,$fulanito3,0,1,'C',false,0,0,false,'T','C');
+			$pdf->SetFont('helvetica','',8);
+			$pdf->Cell(250,4,$cargof3,0,0,'C',false,0,0,false,'T','C');
 		}
-		$pdf->SetFont('helvetica','',8);
-		$pdf->Cell(250,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
-		$pdf->ln(20);
-		$v = $pdf->gety();
-		$pdf->Line(85,$v,180,$v);
-
-		$pdf->SetFont('helvetica','B',8);
-		$pdf->Cell(250,4,$fulanito3,0,1,'C',false,0,0,false,'T','C');
-		$pdf->SetFont('helvetica','',8);
-		$pdf->Cell(250,4,$cargof3,0,0,'C',false,0,0,false,'T','C');
 	}
 
 

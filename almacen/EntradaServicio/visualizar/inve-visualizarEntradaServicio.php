@@ -23,8 +23,10 @@ use Illuminate\Contracts\Auth\Guard;
 
 
         //Cabecera
-        $sqlCab = "SELECT fecha, descripcion, rp, valor, estado, user, YEAR(fecha) FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
+        $sqlCab = "SELECT fecha, descripcion, rp, valor, estado, user, YEAR(fecha), certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
         $rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
+
+        $certificaAlm = (int) $rowCab[7];
 
         $sqlrp="SELECT fecha,detalle,valor FROM ccpetrp WHERE consvigencia='$rowCab[2]' AND vigencia='$rowCab[6]'";
         $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
@@ -37,6 +39,7 @@ use Illuminate\Contracts\Auth\Guard;
         array_push($datosCab, $rowrp[0]);
         array_push($datosCab, $rowrp[1]);
         array_push($datosCab, $rowrp[2]);
+        array_push($datosCab, $certificaAlm);
         
         $out['datosCab'] = $datosCab;
 
