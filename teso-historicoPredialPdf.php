@@ -25,14 +25,38 @@
             }
         }
         public function selectData($search){
-            $sql="SELECT p.codigo_catastro,tp.ord,tp.tot,tp.d as destino,
-            tp.documento,tp.nombrepropietario,tp.direccion,tp.ha,tp.met2,
-            tp.areacon,tp.avaluo,tp.vigencia,tp.tipopredio
+            $sql="SELECT
+            p.id,p.codigo_catastro,
+            p.main_propietario as ord,p.total as tot,
+            CONCAT(de.nombre,' ( Código: ',cd.codigo,')') as destino,
+            pp.documento,
+            pp.nombre_propietario as nombrepropietario,
+            tp.direccion,tp.hectareas as ha,
+            tp.metros_cuadrados as met2,
+            tp.area_construida as areacon,
+            pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
+            pa.vigencia,CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio
             FROM predios p
-            INNER JOIN tesopredios tp
-            ON p.codigo_catastro = tp.cedulacatastral
-            WHERE p.codigo_catastro like '$search%' OR tp.documento like '$search%'
-            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%'";
+            INNER JOIN (
+            	SELECT * FROM predio_informacions
+                WHERE (created_at) IN (
+                    SELECT  MAX(created_at)
+                    FROM predio_informacions
+                )
+            )tp ON p.id = tp.predio_id
+            INNER JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
+            INNER JOIN (
+            	SELECT * FROM predio_avaluos
+                WHERE (vigencia) IN (
+                    SELECT MAX(vigencia) FROM predio_avaluos
+                    )
+            ) pa ON p.id = pa.predio_id
+            INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
+            INNER JOIN destino_economicos de ON de.id = tp.codigo_destino_economico_id
+            INNER JOIN codigo_destino_economicos cd ON cd.destino_economico_id = de.id
+
+            WHERE (p.codigo_catastro like '$search%' OR pp.documento like '$search%'
+            OR pp.nombre_propietario like '$search%' OR tp.direccion like '$search%') GROUP BY p.id;";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
@@ -302,12 +326,15 @@
         $pdf->cell(47,4,'Destino económico:','LRT',0,'L',1);
         $pdf->ln(4);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(40,4,$cabecera['tot'],'LRB',0,'L',1);
-        $pdf->cell(50,4,$cabecera['ord'],'LRB',0,'L',1);
-        $pdf->cell(50,4,"$".number_format($cabecera['avaluo'],0,",","."),'LRB',0,'L',1);
-        $pdf->cell(50,4,$cabecera['vigencia'],'LRB',0,'L',1);
-        $pdf->cell(40,4,$cabecera['tipopredio'],'LRB',0,'L',1);
-        $pdf->cell(47,4,$cabecera['destino'],'LRB',0,'L',1);
+
+
+        $pdf->MultiCell(40,4,$cabecera['tot'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,4,$cabecera['ord'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,4,"$".number_format($cabecera['avaluo'],0,",","."),"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,4,$cabecera['vigencia'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,4,$cabecera['tipopredio'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(47,4,$cabecera['destino'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+
         $pdf->ln(4);
         $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',9);
