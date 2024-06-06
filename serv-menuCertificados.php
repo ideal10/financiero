@@ -51,7 +51,7 @@ date_default_timezone_set('America/Bogota')
                 <tr>
                     <td>
                         <ol id="lista2">
-                            <li onClick="location.href='serv-informeUsuarios'" style="cursor:pointer;">Certificado de paz y salvo</li>
+                            <li onClick="location.href='serv-certificadoPazySalvo'" style="cursor:pointer;">Certificado de paz y salvo</li>
                         </ol>
                     </td>
                 </tr>
