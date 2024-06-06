@@ -52,8 +52,8 @@
                     )
             ) pa ON p.id = pa.predio_id
             INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
-            INNER JOIN destino_economicos de ON de.id = tp.codigo_destino_economico_id
-            INNER JOIN codigo_destino_economicos cd ON cd.destino_economico_id = de.id
+            INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
+            INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
 
             WHERE (p.codigo_catastro like '$search%' OR pp.documento like '$search%'
             OR pp.nombre_propietario like '$search%' OR tp.direccion like '$search%') GROUP BY p.id;";

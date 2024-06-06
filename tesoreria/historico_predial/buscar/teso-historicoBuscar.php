@@ -26,7 +26,7 @@
                 $request = $this->selectData($search);
                 if(!empty($request)){
                     $detalle = $this->selectDetalle($request['codigo_catastro']);
-                    $propietarios = $this->selectPropietarios($request['id']);
+                    $propietarios = $this->selectPropietarios($request['id'],$request['created_at']);
                     $arrResponse = array("status"=>true,"data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
                 }else{
                     $arrResponse = array("status"=>false);
@@ -46,7 +46,8 @@
             tp.metros_cuadrados as met2,
             tp.area_construida as areacon,
             pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
-            pa.vigencia,CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio
+            pa.vigencia,CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio,
+            tp.created_at
             FROM predios p
             INNER JOIN (
             	SELECT * FROM predio_informacions
@@ -63,16 +64,17 @@
                     )
             ) pa ON p.id = pa.predio_id
             INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
-            INNER JOIN destino_economicos de ON de.id = tp.codigo_destino_economico_id
-            INNER JOIN codigo_destino_economicos cd ON cd.destino_economico_id = de.id
+            INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
+            INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
 
             WHERE (p.codigo_catastro like '$search%' OR pp.documento like '$search%'
             OR pp.nombre_propietario like '$search%' OR tp.direccion like '$search%') GROUP BY p.id;";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
-        public function selectPropietarios($id){
-            $sql = "SELECT nombre_propietario as nombre, documento, orden FROM predio_propietarios WHERE predio_id = $id ORDER BY orden ASC";
+        public function selectPropietarios($id,$fecha){
+            $sql = "SELECT nombre_propietario as nombre, documento, orden
+            FROM predio_propietarios WHERE predio_id = $id AND created_at = '$fecha' ORDER BY orden ASC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
