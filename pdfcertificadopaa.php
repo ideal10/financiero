@@ -92,7 +92,7 @@
 
 	$vigencia = $_SESSION["vigencia"];
 
-	$sqlr="SELECT UPPER(descripcion) FROM contraplancompras WHERE codplan='$_POST[codadquisicion]'";
+	$sqlr="SELECT UPPER(descripcion) FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' AND vigencia = '$_POST[vigencia]'";
 	$resp = mysqli_query($linkbd,$sqlr);
 	$row =mysqli_fetch_row($resp);
 
@@ -164,7 +164,7 @@
 
 		$vigencia = $_SESSION["vigencia"];
 
-		$sqlr="SELECT duracionest,modalidad,UPPER(MONTHNAME(fechaestinicio)), contacto_respon FROM contraplancompras WHERE codplan='$_POST[codadquisicion]'";
+		$sqlr="SELECT duracionest,modalidad,UPPER(MONTHNAME(fechaestinicio)), contacto_respon FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' AND vigencia = '$_POST[vigencia]'";
 		$resp = mysqli_query($linkbd,$sqlr);
 		$row =mysqli_fetch_row($resp);
 		
