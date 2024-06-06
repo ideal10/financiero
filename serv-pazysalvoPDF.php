@@ -160,7 +160,7 @@
 	$nombre = buscaNombreTerceroConId($rowUsuario["id_tercero"]);
 	$direccion = $rowDireccion["direccion"];
 
-	$sqlNameAlm = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='1' AND estado ='S'";
+	$sqlNameAlm = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='7' AND estado ='S'";
 	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
 	$funcionario = $rowNameAlm["funcionario"];
 	$cargo = $rowNameAlm["nomcargo"];
