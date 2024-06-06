@@ -29,15 +29,23 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $arrData = json_decode($_POST['data'],true);
-                    if($arrData['nombre'] == "" || $arrData['consecutivo'] ==""){
+                    //dep($arrData );exit;
+                    if($arrData['nombre'] == "" || $arrData['consecutivo'] =="" || $arrData['porcentaje'] == ""
+                    || $arrData['tipo'] == "0"){
                         $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios.");
+                    }else if(empty($arrData['variables'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Debe agregar al menos una variable parametrizada.");
                     }else{
                         $arrData['nombre'] = ucwords(replaceChar(strClean($arrData['nombre'])));
+                        $arrData['tipo'] = strtoupper(replaceChar(strClean($arrData['tipo'])));
+                        $arrData['porcentaje'] = doubleval($arrData['porcentaje']);
+                        $arrData['consecutivo'] = strtoupper(replaceChar(strClean($arrData['consecutivo'])));
+
                         $request = $this->insertData($arrData);
                         if(is_numeric($request) && $request> 0 ){
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"El nombre de la variable ya existe, pruebe con otro.");
+                            $arrResponse = array("status"=>false,"msg"=>"El nombre del parafiscal ya existe, pruebe con otro.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
                         }
@@ -60,37 +68,48 @@
         }
         public function insertData(array $arrData){
             $arrVariables = $arrData['variables'];
-            $sql = "SELECT * FROM ccpethumvariables WHERE nombre = '{$arrData['nombre']}'";
+            $sql = "SELECT * FROM humparafiscalesccpet WHERE nombre = '{$arrData['nombre']}'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-
             if(empty($request)){
-                $sql = "INSERT INTO ccpethumvariables (codigo, nombre, pparafiscal, estado, provision, psalud, ppension, parl,
-                funcionamiento, funtemporal, inversion, invtemporal, gastoscomerc, gastoscomerctemporal)
+                $sql_max = "SELECT MAX(id) as id FROM humparafiscalesccpet";
+                $id = mysqli_query($this->linkbd,$sql_max)->fetch_assoc()['id']+1;
+                $sql = "INSERT INTO humparafiscalesccpet (id,codigo, nombre, tipo,porcentaje, estado)
                 VALUES(
+                    $id,
                     '{$arrData['consecutivo']}',
                     '{$arrData['nombre']}',
-                    '{$arrData['is_fiscales']}',
-                    'S',
-                    '{$arrData['is_provisiona']}',
-                    '{$arrData['is_salud']}',
-                    '{$arrData['is_pension']}',
-                    '{$arrData['is_arl']}',
-                    '{$arrData['cod_funcionamiento']}',
-                    '{$arrData['cod_temp_funcionamiento']}',
-                    '{$arrData['cod_inversion']}',
-                    '{$arrData['cod_temp_inversion']}',
-                    '{$arrData['cod_comercio']}',
-                    '{$arrData['cod_temp_comercio']}'
+                    '{$arrData['tipo']}',
+                    {$arrData['porcentaje']},
+                    'S'
                 )";
                 $request = intval(mysqli_query($this->linkbd,$sql));
-                if(count($arrVariables)>0){
                     //mysqli_query($this->linkbd,"DELETE FROM ccpethumvariables_pro WHERE codigo1 = '{$arrData['consecutivo']}'");
-                    $totalVariables = count($arrVariables);
-                    for ($i=0; $i < $totalVariables ; $i++) {
-                        $sql_var = "INSERT INTO ccpethumvariables_pro (codigo1, codigo2, estado)
-                        VALUES('{$arrData['consecutivo']}','{$arrVariables[$i]['codigo']}','S')";
-                        mysqli_query($this->linkbd,$sql_var);
-                    }
+                $totalVariables = count($arrVariables);
+                for ($i=0; $i < $totalVariables ; $i++) {
+                    $sql_max = "SELECT MAX(id_det) as id FROM humparafiscalesccpet_det";
+                    $id_det = mysqli_query($this->linkbd,$sql_max)->fetch_assoc()['id']+1;
+
+                    $funcionamiento = $arrVariables[$i]['funcionamiento']['codigo'];
+                    $temp_funcionamiento = $arrVariables[$i]['temp_funcionamiento']['codigo'];
+                    $inversion = $arrVariables[$i]['inversion']['codigo'];
+                    $temp_inversion = $arrVariables[$i]['temp_inversion']['codigo'];
+                    $comercio = $arrVariables[$i]['comercio'] ? $arrVariables[$i]['comercio']['codigo'] : "";
+                    $temp_comercio = $arrVariables[$i]['temp_comercio'] ? $arrVariables[$i]['temp_comercio']['codigo'] : "";
+                    $sector = $arrVariables[$i]['sector'];
+                    $sql_var = "INSERT INTO humparafiscalesccpet_det (id_det,codigo, funcionamiento, funcionamientotemp,
+                    inversion,inversiontemp,gastoscomerc,gastoscomerctemp,sector,estado)
+                    VALUES(
+                    $id_det,
+                    '{$arrData['consecutivo']}',
+                    '$funcionamiento',
+                    '$temp_funcionamiento',
+                    '$inversion',
+                    '$temp_inversion',
+                    '$comercio',
+                    '$temp_comercio',
+                    '$sector',
+                    'S')";
+                    mysqli_query($this->linkbd,$sql_var);
                 }
             }else{
                 $request = "existe";
@@ -117,7 +136,7 @@
             return $request;
         }
         public function selectConsecutivo(){
-            $sql = "SELECT MAX(RIGHT(codigo,2)) as codigo FROM ccpethumvariables";
+            $sql = "SELECT MAX(RIGHT(codigo,2)) as codigo FROM humparafiscalesccpet";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['codigo']+1;
             return $request;
         }

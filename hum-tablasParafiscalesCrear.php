@@ -61,7 +61,7 @@
 				</nav>
 				<article>
                     <div class="bg-white">
-                        <h2 class="titulos m-0">Variables de pago</h2>
+                        <h2 class="titulos m-0">Parafiscal</h2>
                         <div>
                             <p class="m-2 mb-0">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                             <div class="d-flex w-100">
@@ -75,17 +75,20 @@
                                 </div>
                                 <div class="form-control w-25">
                                     <label class="form-label mb-0" for="">Porcentaje<span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="number" v-model="txtNombre">
+                                    <input type="number" v-model="txtPorcentaje">
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label mb-0" for="labelSelectName2">Tipo<span class="text-danger fw-bolder">*</span>:</label>
-                                    <select id="labelSelectName2" >
+                                    <select id="labelSelectName2" v-model="selectTipo">
                                         <option value="0" selected>Seleccione</option>
                                         <option value="D" >Descuento</option>
                                         <option value="A" >Aporte</option>
                                     </select>
                                 </div>
                             </div>
+                        </div>
+                        <div>
+                            <h2 class="titulos m-0">Detalle variable de pago</h2>
                             <div>
                                 <div class="d-flex">
                                     <div class="form-control">
@@ -145,7 +148,7 @@
                                         </select>
                                     </div>
                                     <div class="form-control">
-                                        <label class="form-label m-0" for="labelSelectName2">Seleccionar variables:</label>
+                                        <label class="form-label m-0" for="labelSelectName2">Seleccionar sector:</label>
                                         <div class="d-flex">
                                             <select v-model="selectVariable" id="labelSelectName2" class="w-50">
                                                 <option value="N/A" selected>N/A</option>
@@ -158,19 +161,30 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                        <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                            <h2 class="titulos m-0">Detalle variable - Parametrización</h2>
                             <table class="table fw-normal">
                                 <thead>
                                     <tr>
-                                        <th>Código</th>
-                                        <th>Nombre</th>
+                                        <th>Funcionamiento</th>
+                                        <th>Funcionamiento Temporal</th>
+                                        <th>Inversión</th>
+                                        <th>Inversión Temporal</th>
+                                        <th>Gastos Comercialización</th>
+                                        <th>Gastos Comercialización Temporal</th>
+                                        <th>Sector</th>
                                         <th>Opciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="(data,index) in arrSelVariables" :key="index">
-                                        <td>{{data.codigo}}</td>
-                                        <td>{{data.nombre}}</td>
+                                        <td>{{data.funcionamiento.codigo+"-"+data.funcionamiento.nombre}}</td>
+                                        <td>{{data.temp_funcionamiento.codigo+"-"+data.temp_funcionamiento.nombre}}</td>
+                                        <td>{{data.inversion.codigo+"-"+data.inversion.nombre}}</td>
+                                        <td>{{data.temp_inversion.codigo+"-"+data.temp_inversion.nombre}}</td>
+                                        <td>{{data.comercio ? data.comercio.codigo+"-"+data.comercio.nombre : ""}}</td>
+                                        <td>{{data.temp_comercio ? data.temp_comercio.codigo+"-"+data.temp_comercio.nombre : ""}}</td>
+                                        <td>{{data.sector}}</td>
                                         <td>
                                             <button type="button" class="btn btn-danger m-1" @click="delVariable(index)">Eliminar</button>
                                         </td>

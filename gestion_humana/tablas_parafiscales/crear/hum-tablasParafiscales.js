@@ -12,6 +12,7 @@ var app = new Vue({
             isFiscales:false,
             txtConsecutivo:0,
             txtNombre:"",
+            txtPorcentaje:"",
             arrFuncionamiento:[],
             arrTempFuncionamiento:[],
             arrInversion:[],
@@ -20,13 +21,15 @@ var app = new Vue({
             arrTempComercio:[],
             arrVariables:[],
             arrSelVariables:[],
-            selectVariable:0,
+            selectVariable:"N/A",
+            selectTipo:0,
             selectFuncionamiento:0,
             selectTempFuncionamiento:0,
             selectInversion:0,
             selectTempInversion:0,
             selectComercio:0,
-            selectTempComercio:0
+            selectTempComercio:0,
+            txtPorcentaje:"",
         }
     },
     mounted() {
@@ -51,50 +54,74 @@ var app = new Vue({
         },
         addVariable:function(){
             const vueContext = this;
-            if(vueContext.selectVariable == 0){
-                Swal.fire("Error","Debe seleccionar una variable","error");
+            if(vueContext.selectFuncionamiento == 0 || vueContext.selectTempFuncionamiento == 0
+                || vueContext.selectInversion == 0 || vueContext.selectTempInversion == 0
+             ){
+                Swal.fire("Error","Debe asignar variables de pago","error");
                 return false;
             }
             if(vueContext.arrSelVariables.length > 0){
                 let flag = false;
                 for (let i = 0; i < vueContext.arrSelVariables.length; i++) {
                     const e = vueContext.arrSelVariables[i];
-                    if(e.codigo == vueContext.selectVariable){
+                    if(e.funcionamiento.codigo == vueContext.selectFuncionamiento && e.temp_funcionamiento.codigo ==vueContext.selectTempFuncionamiento
+                        && e.inversion.codigo == vueContext.selectInversion && e.temp_inversion.codigo == vueContext.selectTempInversion
+                        && e.sector == vueContext.selectVariable
+                     ){
+                        let flagComercio = e.comercio ? true : false;
+                        let flagTempComercio = e.temp_comercio ? true : false;
+                        if(flagComercio){
+                            if(e.comercio.codigo == vueContext.selectComercio){
+                                flag = true;
+                                break;
+                            }
+                        }
+                        if(flagTempComercio){
+                            if(e.temp_comercio.codigo == vueContext.selectTempComercio){
+                                flag = true;
+                                break;
+                            }
+                        }
                         flag = true;
                         break;
                     }
                 }
                 if(flag){
-                    Swal.fire("Error","La variable ya fue agregada, intente con otra.","error");
+                    Swal.fire("Error","Esta parametrización ya fue agregada, intente con otra.","error");
                     return false;
                 }
             }
-            this.arrSelVariables.push([...this.arrVariables.filter(function(e){return e.codigo == vueContext.selectVariable})][0]);
+            this.arrSelVariables.push(
+                {
+                    funcionamiento:this.arrFuncionamiento.filter(function(e){return e.codigo == vueContext.selectFuncionamiento})[0],
+                    temp_funcionamiento:this.arrTempFuncionamiento.filter(function(e){return e.codigo == vueContext.selectTempFuncionamiento})[0],
+                    inversion:this.arrInversion.filter(function(e){return e.codigo == vueContext.selectInversion})[0],
+                    temp_inversion:this.arrTempInversion.filter(function(e){return e.codigo == vueContext.selectTempInversion})[0],
+                    comercio:this.arrComercio.filter(function(e){return e.codigo == vueContext.selectComercio})[0],
+                    temp_comercio:this.arrTempComercio.filter(function(e){return e.codigo == vueContext.selectTempComercio})[0],
+                    sector:vueContext.selectVariable
+                }
+            );
         },
         delVariable:function(index){
             this.arrSelVariables.splice(index,1);
         },
         save: function(){
-            if(this.txtNombre ==""){
+            const vueContext = this;
+            if(this.txtNombre =="" || this.selectTipo == 0 ||  this.txtPorcentaje == ""){
                 Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
                 return false;
             }
-            const vueContext = this;
+            if(vueContext.arrSelVariables.length == 0){
+                Swal.fire("Error","Debe agregar al menos una variable parametrizada","error");
+                return false;
+            }
             const data = {
                 nombre:this.txtNombre,
                 consecutivo:this.txtConsecutivo,
-                is_provisiona: this.isProvisiona ==true ? "S" : "N",
-                is_salud:this.isSalud ==true ? "S" : "N",
-                is_pension:this.isPension ==true ? "S" : "N",
-                is_arl:this.isArl ==true ? "S" : "N",
-                is_fiscales:this.isFiscales ==true ? "S" : "N",
-                variables:this.arrSelVariables,
-                cod_funcionamiento:this.selectFuncionamiento,
-                cod_temp_funcionamiento:this.selectTempFuncionamiento,
-                cod_inversion:this.selectInversion,
-                cod_temp_inversion:this.selectTempInversion,
-                cod_comercio:this.selectComercio,
-                cod_temp_comercio:this.selectTempComercio
+                porcentaje:this.txtPorcentaje,
+                tipo:this.selectTipo,
+                variables:this.arrSelVariables
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
