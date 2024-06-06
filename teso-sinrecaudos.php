@@ -22,22 +22,22 @@
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-	
+
 		<script>
 			function validar() {
 				document.form2.submit();
 			}
 
-			function buscater(e) {	
+			function buscater(e) {
 				if (document.form2.tercero.value!="") {
 					document.form2.bt.value='1';
 					document.form2.submit();
 				}
 			}
-			
+
 			function agregardetalle() {
 
-				if(document.form2.codingreso.value!="" &&  parseFloat(document.form2.valor.value)>0 && document.form2.cc.value!="") { 
+				if(document.form2.codingreso.value!="" &&  parseFloat(document.form2.valor.value)>0 && document.form2.cc.value!="") {
 
 					document.form2.agregadet.value=1;
 					document.form2.submit();
@@ -46,7 +46,7 @@
 					despliegamodalm('visible','2','Falta informacion para poder Agregar')
 				}
 			}
-			
+
 			/* function eliminar(variable)
 			{
 				if (confirm("Esta Seguro de Eliminar")) {
@@ -64,7 +64,7 @@
 				vvend.value=variable;
 				document.form2.submit();
 			}
-			
+
 			function guardar() {
 
 				ingresos2=document.getElementsByName('dcoding[]');
@@ -72,30 +72,30 @@
 				if (document.form2.fecha.value!='' && ingresos2.length>0) {
 
 					despliegamodalm('visible','4','Esta Seguro de Guardar','2');
-					
+
 					/* if (confirm("Esta Seguro de Guardar")) {
-				
+
 						document.form2.oculto.value=2;
 						document.form2.submit();
 					} */
 				}
 				else {
-					
+
 					despliegamodalm('visible','2','Faltan datos para completar el registro');
 					document.form2.fecha.focus();
 					document.form2.fecha.select();
 				}
 			}
-			
+
 			function pdf() {
 
 				document.form2.action="teso-pdfrecaudos.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
-			
+
 			function buscater(e)
 			{
 				if (document.form2.tercero.value!="") {
@@ -103,11 +103,11 @@
 					document.form2.submit();
 				}
 			}
-			
+
 			function buscaing(e)
 			{
 				if (document.form2.codingreso.value!="") {
-					
+
 					document.form2.bin.value='1';
 					document.form2.submit();
 				}
@@ -117,7 +117,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
+				else
 				{
 					if(_tip=='1')
 					{document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=codingreso";}
@@ -134,17 +134,17 @@
 
 					document.getElementById("bgventanamodal2").style.visibility=_valor;
 					if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-					else 
+					else
 					{
-						
+
 
 						if (codigo != "") {
 							document.getElementById('ventana2').src="teso-ventana-fuentes.php?codigo="+codigo;
 						}
 						else {
-							
+
 							despliegamodalm('visible','2','Seleccione primero el código de ingreso');
-							
+
 						}
 					}
 				}
@@ -176,7 +176,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -214,30 +214,30 @@
 
 		<tr>
 			<td colspan="3" class="cinta">
-				<a href="teso-sinrecaudos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+				<a href="teso-sinrecaudos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 				<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
 				<a href="teso-buscasinrecaudos.php" class="mgbt"> <img src="imagenes/busca.png"  title="Buscar" /></a>
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-				<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
+				<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				<a <?php if($_POST['oculto']==2) { ?> onClick="pdf()"  <?php } ?> class="mgbt"> <img src="imagenes/printd.png"  title="Buscar" /></a>
 			</td>
-		</tr>		  
+		</tr>
 	</table>
-	
+
 	<div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
 	<?php
 		$vigencia=date('Y');
 		$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
- 	
+
 		if($_POST['oculto']=="") {
- 			$_POST['dcoding']= array(); 		 
-		 	$_POST['dncoding']= array(); 		 
+ 			$_POST['dcoding']= array();
+		 	$_POST['dncoding']= array();
 			$_POST['dfuente']= array();
 		 	$_POST['dvalores']= array();
 			$check1="checked";
@@ -249,20 +249,20 @@
 			while ($row =mysqli_fetch_row($res)) {
 	 			$_POST['cuentacaja']=$row[1];
 			}
-	
+
 	 		$sqlr="select max(id_recaudo) from tesosinrecaudos ";
 			$res=mysqli_query($linkbd,$sqlr);
 			$consec=0;
 
 			while($r=mysqli_fetch_row($res)) {
-	  			$consec=$r[0];	  
+	  			$consec=$r[0];
 	 		}
 
 	 		$consec+=1;
-	 		$_POST['idcomp']=$consec;	
+	 		$_POST['idcomp']=$consec;
 			$fec=date("d/m/Y");
-			$_POST['fecha']=$fec; 		 		  			 
-			$_POST['valor']=0;		 
+			$_POST['fecha']=$fec;
+			$_POST['valor']=0;
 		}
 
 		switch($_POST['tabgroup1']) {
@@ -279,11 +279,11 @@
 		}
 	?>
 
-	<form name="form2" method="post" action=""> 
+	<form name="form2" method="post" action="">
  		<?php
  			//***** busca tercero
 			if($_POST['bt']=='1') {
-			
+
 				$nresul=buscatercero($_POST['tercero']);
 
 			  	if($nresul!='') {
@@ -296,7 +296,7 @@
 
 			//******** busca ingreso *****
 			if($_POST['bin']=='1') {
-		
+
 				$sql = "SELECT * FROM tesoingresos WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
 				$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 
@@ -321,9 +321,9 @@
 
 				$_POST['conFuente'] = ($row[4] == '') ? true : false;
 			}
-			
+
  		?>
- 
+
 
     	<table class="inicio" align="center" >
       		<tr>
@@ -351,21 +351,21 @@
 							<td>
 								<select name="causacion" id="causacion" onKeyUp="return tabular(event,this)"  >
 									<option value="1" <?php if($_POST['causacion']=='1') echo "SELECTED"; ?>>Si</option>
-									<option value="2" <?php if($_POST['causacion']=='2') echo "SELECTED"; ?>>No</option>         
+									<option value="2" <?php if($_POST['causacion']=='2') echo "SELECTED"; ?>>No</option>
 								</select>
-							</td> 	
-								
+							</td>
+
 						</tr>
 						<tr>
 							<td class="saludo1">Concepto Liquidacion:</td>
 							<td colspan="9" >
 								<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; " class="estilos-scroll"><?php echo $_POST['concepto']?></textarea>
 							</td>
-						</tr>  
+						</tr>
 						<tr>
 							<td class="saludo1">Contribuyente: </td>
 							<td>
-								<input name="tercero" type="text" value="<?php echo $_POST['tercero']?>" style="width:80%;" onKeyUp="return tabular(event,this)" onchange="buscater(event)"> 
+								<input name="tercero" type="text" value="<?php echo $_POST['tercero']?>" style="width:80%;" onKeyUp="return tabular(event,this)" onchange="buscater(event)">
 								<a href="#" onClick="mypop=window.open('terceros-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 									<img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/>
 								</a>
@@ -378,9 +378,9 @@
 								<input type="hidden" value="1" name="oculto" id="oculto">
 								<input name="cobrorecibo" type="hidden" value="<?php echo $_POST['cobrorecibo']?>" >
 								<input name="vcobrorecibo" type="hidden" value="<?php echo $_POST['vcobrorecibo']?>" >
-								<input name="tcobrorecibo" type="hidden" value="<?php echo $_POST['tcobrorecibo']?>" > 
+								<input name="tcobrorecibo" type="hidden" value="<?php echo $_POST['tcobrorecibo']?>" >
 							</td>
-					
+
 						</tr>
 						<tr>
 							<td style="width:95%;" class="titulos" colspan="9">Determinaci&oacute;n de c&oacute;digos de ingresos</td>
@@ -388,9 +388,9 @@
 						<tr>
 							<td class="saludo1">Cod Ingreso:</td>
 							<td>
-								<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST['codingreso']?>" style="width:80%;" onKeyUp="return tabular(event,this)" onchange="buscaing(event)" > 
+								<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST['codingreso']?>" style="width:80%;" onKeyUp="return tabular(event,this)" onchange="buscaing(event)" >
 								<a href="#" onClick="despliegamodal2('visible','2');">
-									<img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/> 
+									<img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/>
 								</a>
 							</td>
 							<td colspan="8">
@@ -427,11 +427,11 @@
 									<?php
 										$sqlr="select *from centrocosto where estado='S' order by id_cc	";
 										$res=mysqli_query($linkbd,$sqlr);
-										while ($row =mysqli_fetch_row($res)) 
+										while ($row =mysqli_fetch_row($res))
 										{
 											if("$row[0]"==$_POST['cc']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 											else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-										}	 	
+										}
 									?>
 								</select>
 							</td>
@@ -465,23 +465,23 @@
 			  		$_POST['ntercero']="";
 		?>
 			  		<script>
-						
-						despliegamodalm('visible','2','Tercero Incorrecto o no Existe');			   		  	
-						document.form2.tercero.focus();	
+
+						despliegamodalm('visible','2','Tercero Incorrecto o no Existe');
+						document.form2.tercero.focus();
 			  		</script>
 		<?php
 			  	}
 			}
 
 			//*** ingreso
-			
+
 		?>
-      
+
      	<div class="subpantallac7 estilos-scroll" style="resize: vertical;">
 	   		<table class="inicio">
 	   	   		<tr>
 					<td colspan="6" class="titulos">Detalle Reconocimiento Recaudos internos</td>
-				</tr>                  
+				</tr>
 				<tr>
 					<td class="titulos2" width="10%">C&oacute;digo</td>
 					<td class="titulos2">Ingreso</td>
@@ -494,22 +494,22 @@
 					</td>
 				</tr>
 
-				<?php 		
+				<?php
 					if ($_POST['elimina']!=''){
 
 						$posi=$_POST['elimina'];
-				
-						unset($_POST['dcoding'][$posi]);	
-						unset($_POST['dncoding'][$posi]);
-						unset($_POST['dncc'][$posi]);			
-						unset($_POST['dfuente'][$posi]); 
-						unset($_POST['dvalores'][$posi]);			  		 
 
-						$_POST['dcoding']= array_values($_POST['dcoding']); 		 
+						unset($_POST['dcoding'][$posi]);
+						unset($_POST['dncoding'][$posi]);
+						unset($_POST['dncc'][$posi]);
+						unset($_POST['dfuente'][$posi]);
+						unset($_POST['dvalores'][$posi]);
+
+						$_POST['dcoding']= array_values($_POST['dcoding']);
 						$_POST['dncoding']= array_values($_POST['dncoding']);
 						$_POST['dncc']= array_values($_POST['dncc']);
 						$_POST['dfuente']= array_values($_POST['dfuente']);
-						$_POST['dvalores']= array_values($_POST['dvalores']); 		 		 		 		 		 
+						$_POST['dvalores']= array_values($_POST['dvalores']);
 					}
 
 					if ($_POST['agregadet']=='1'){
@@ -521,13 +521,13 @@
 						$resi = mysqli_query($linkbd,$sqlri);
 						$rowi = mysqli_fetch_row($resi);
 
-						$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo=".$rowi[0]." AND modulo='4' and tipo='C' AND fechainicial<'$fechaf' AND cc='".$_POST['cc']."' AND cuenta!='' order by fechainicial asc";
+						$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='".$rowi[0]."' AND modulo='4' and tipo='C' AND fechainicial<'$fechaf' AND cc='".$_POST['cc']."' AND cuenta!='' order by fechainicial asc";
 						$re = mysqli_query($linkbd,$sq);
 						while($ro = mysqli_fetch_assoc($re))
 						{
 							$_POST['fechacausa']=$ro["fechainicial"];
 						}
-						$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo=".$rowi[0]." AND tipo='C' AND cc='".$_POST['cc']."' AND fechainicial='".$_POST['fechacausa']."'";
+						$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='".$rowi[0]."' AND tipo='C' AND cc='".$_POST['cc']."' AND fechainicial='".$_POST['fechacausa']."'";
 						$resc = mysqli_query($linkbd,$sqlrc);
 						$rowc = mysqli_fetch_row($resc);
 
@@ -556,8 +556,8 @@
 							echo "<script>despliegamodalm('visible','2','No hay parametrizacion contable para este codigo de ingreso y centro de costo');</script>";
 							$_POST['agregadet']=0;
 						}
-						
-						
+
+
 					}
 
 					$_POST['totalc']=0;
@@ -626,7 +626,7 @@
 					$res=mysqli_query($linkbd,$sqlr);
 					while($r=mysqli_fetch_row($res))
 					{
-						$consec=$r[0];	  
+						$consec=$r[0];
 					}
 
 					$consec+=1;
@@ -662,8 +662,8 @@
 									$_POST['fechacausa']=$ro["fechainicial"];
 								}
 								$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and cc='".$_POST['dncc'][$x]."' and fechainicial='".$_POST['fechacausa']."'";
-								$resc=mysqli_query($linkbd,$sqlrc);	  
-								//	echo "con: $sqlrc <br>";	      
+								$resc=mysqli_query($linkbd,$sqlrc);
+								//	echo "con: $sqlrc <br>";
 								while($rowc=mysqli_fetch_row($resc))
 								{
 									$porce=$rowi[5];
@@ -675,9 +675,9 @@
 									else
 									{
 										$valorcred=$_POST['dvalores'][$x]*($porce/100);
-										$valordeb=0;				   
+										$valordeb=0;
 									}
-						
+
 									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('26 $consec','".$rowc[4]."','".$_POST['tercero']."','".$rowc[5]."','Causacion ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 									//echo "Conc: $sqlr <br>";
@@ -688,14 +688,14 @@
 
 					//************ insercion de cabecera recaudos ************
 
-					$sqlr="insert into tesosinrecaudos (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($idcomp,'$fechaf',".$vigusu.",'$_POST[tercero]','$_POST[totalc]','".strtoupper($_POST['concepto'])."','S','".$_POST['cc']."')";	  
+					$sqlr="insert into tesosinrecaudos (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($idcomp,'$fechaf',".$vigusu.",'$_POST[tercero]','$_POST[totalc]','".strtoupper($_POST['concepto'])."','S','".$_POST['cc']."')";
 					mysqli_query($linkbd,$sqlr);
-			
-					$idrec=mysqli_insert_id($linkbd); 
+
+					$idrec=mysqli_insert_id($linkbd);
 					//************** insercion de consignaciones **************
 					for($x=0;$x<count($_POST['dcoding']);$x++)
 					{
-						$sqlr="insert into tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."','".$_POST['dfuente'][$x]."')";	  
+						$sqlr="insert into tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."','".$_POST['dfuente'][$x]."')";
 						if (!mysqli_query($linkbd,$sqlr))
 						{
 							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -725,9 +725,9 @@
 				else
 				{
 					echo "<div class='inicio'><img src='imagenes\alert.png'> No Tiene los Permisos para Modificar este Documento</div>";
-				} 
+				}
 			}
-		?>	
+		?>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
@@ -736,4 +736,4 @@
 		</div>
 	</form>
 </body>
-</html> 		
+</html>
