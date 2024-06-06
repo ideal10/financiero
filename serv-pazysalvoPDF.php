@@ -1,4 +1,5 @@
 <?php
+	date_default_timezone_set("America/Bogota");
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -119,7 +120,7 @@
             $rowcc=mysqli_fetch_row($respcc);
             //echo $rowcc[1];
 
-			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 10, 'Hecho por: '.$user, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(60, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(50, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
 			$this->Cell(40, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -159,6 +160,11 @@
 	$nombre = buscaNombreTerceroConId($rowUsuario["id_tercero"]);
 	$direccion = $rowDireccion["direccion"];
 
+	$sqlNameAlm = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='1' AND estado ='S'";
+	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
+	$funcionario = $rowNameAlm["funcionario"];
+	$cargo = $rowNameAlm["nomcargo"];
+
 	// ---------------------------------------------------------
 	$pdf->AddPage();
     $pdf->Cell(254,2,"LA ENTIDAD DE SERVICIOS PÚBLICOS CERTIFICA",'U',0,'C');
@@ -166,7 +172,7 @@
 	$html = "
 	<table>
 		<tr>
-			<td  style=\"width: 100%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Que, revisada la base de datos de servicios púbicos de este Municipio, La persona $nombre, identificado con el número de documento No.$documento y con el predio ubicado en la dirección $direccion se encuentra a paz y salvo por concepto del servicio de acueducto, alcantarillado y aseo.</label>
+			<td  style=\"width: 100%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Que, revisada la base de datos de servicios púbicos de este Municipio, La persona $nombre, identificado con el número de documento No.$documento, con el predio ubicado en la dirección $direccion se encuentra a paz y salvo por concepto del servicio de acueducto, alcantarillado y aseo.</label>
 			</td>
 		</tr>
 	</table>";
@@ -194,9 +200,9 @@
     $pdf->Line(85,$v,180,$v);
 
     $pdf->SetFont('helvetica','B',8);
-    $pdf->Cell(250,4,"LUZ OMAIRA",0,1,'C',false,0,0,false,'T','C');
+    $pdf->Cell(250,4,$funcionario,0,1,'C',false,0,0,false,'T','C');
     $pdf->SetFont('helvetica','',8);
-    $pdf->Cell(250,4,"SEC HACIENDA",0,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(250,4,$cargo,0,0,'C',false,0,0,false,'T','C');
 
 
 	$pdf->Output('Acta de Recibo.pdf', 'I');

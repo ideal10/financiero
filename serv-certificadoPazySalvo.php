@@ -9,6 +9,9 @@
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	titlepag();
+	if(empty($_SESSION)){
+        header("location: index.php");
+    }
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -67,7 +70,7 @@
 				<article>
 					<table class="inicio ancho">
 						<tr>
-							<td class="titulos" colspan="6" >Reporte de recaudo por periodo liquidado general por servicio</td>
+							<td class="titulos" colspan="6" >Certificado de paz y salvo</td>
 							<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 						</tr>
 
