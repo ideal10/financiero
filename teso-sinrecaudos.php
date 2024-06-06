@@ -655,13 +655,13 @@
 							while($rowi=mysqli_fetch_row($resi))
 							{
 								//**** busqueda concepto contable*****
-								$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cc='".$_POST['dncc'][$x]."' and cuenta!='' order by fechainicial asc";
+								$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cc='".$_POST['dncc'][$x]."' and cuenta!='' order by fechainicial asc";
 								$re=mysqli_query($linkbd,$sq);
 								while($ro=mysqli_fetch_assoc($re))
 								{
 									$_POST['fechacausa']=$ro["fechainicial"];
 								}
-								$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and cc='".$_POST['dncc'][$x]."' and fechainicial='".$_POST['fechacausa']."'";
+								$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C' and cc='".$_POST['dncc'][$x]."' and fechainicial='".$_POST['fechacausa']."'";
 								$resc=mysqli_query($linkbd,$sqlrc);
 								//	echo "con: $sqlrc <br>";
 								while($rowc=mysqli_fetch_row($resc))
