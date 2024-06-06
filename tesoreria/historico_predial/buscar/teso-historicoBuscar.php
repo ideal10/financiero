@@ -26,7 +26,8 @@
                 $request = $this->selectData($search);
                 if(!empty($request)){
                     $detalle = $this->selectDetalle($request['codigo_catastro']);
-                    $arrResponse = array("status"=>true,"data"=>$request,"detalle"=>$detalle);
+                    $propietarios = $this->selectPropietarios($request['id']);
+                    $arrResponse = array("status"=>true,"data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
                 }else{
                     $arrResponse = array("status"=>false);
                 }
@@ -35,21 +36,62 @@
             die();
         }
         public function selectData($search){
-            $sql="SELECT p.codigo_catastro,tp.ord,tp.tot,tp.d as destino,
-            tp.documento,tp.nombrepropietario,tp.direccion,tp.ha,tp.met2,
-            tp.areacon,tp.avaluo,tp.vigencia,tp.tipopredio
+            $sql="SELECT
+            p.id,p.codigo_catastro,
+            p.main_propietario as ord,p.total as tot,
+            CONCAT(de.nombre,' ( Código: ',cd.codigo,')') as destino,
+            pp.documento,
+            pp.nombre_propietario as nombrepropietario,
+            tp.direccion,tp.hectareas as ha,
+            tp.metros_cuadrados as met2,
+            tp.area_construida as areacon,
+            pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
+            pa.vigencia,CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio
             FROM predios p
-            INNER JOIN tesopredios tp
-            ON p.codigo_catastro = tp.cedulacatastral
-            WHERE p.codigo_catastro like '$search%' OR tp.documento like '$search%'
-            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%'";
+            INNER JOIN (
+            	SELECT * FROM predio_informacions
+                WHERE (created_at) IN (
+                    SELECT  MAX(created_at)
+                    FROM predio_informacions
+                )
+            )tp ON p.id = tp.predio_id
+            INNER JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
+            INNER JOIN (
+            	SELECT * FROM predio_avaluos
+                WHERE (vigencia) IN (
+                    SELECT MAX(vigencia) FROM predio_avaluos
+                    )
+            ) pa ON p.id = pa.predio_id
+            INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
+            INNER JOIN destino_economicos de ON de.id = tp.codigo_destino_economico_id
+            INNER JOIN codigo_destino_economicos cd ON cd.destino_economico_id = de.id
+
+            WHERE (p.codigo_catastro like '$search%' OR pp.documento like '$search%'
+            OR pp.nombre_propietario like '$search%' OR tp.direccion like '$search%') GROUP BY p.id;";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
+        public function selectPropietarios($id){
+            $sql = "SELECT nombre_propietario as nombre, documento, orden FROM predio_propietarios WHERE predio_id = $id ORDER BY orden ASC";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
         public function selectDetalle($cedula){
-            $sql = "SELECT t.idpredial,t.estado,td.vigliquidada,DATE_FORMAT(t.fecha,'%d/%m/%Y') as fechali,
-            td.avaluo,td.tasav,td.predial,td.intpredial,td.bomberil,td.intbomb,
-            td.medioambiente,td.intmedioambiente,td.descuentos,td.totaliquidavig
+            $sql = "SELECT
+            t.idpredial,
+            t.estado,
+            td.vigliquidada,
+            DATE_FORMAT(t.fecha,'%d/%m/%Y') as fechali,
+            td.avaluo,
+            td.tasav,
+            td.predial,
+            td.intpredial,
+            td.bomberil,
+            td.intbomb,
+            td.medioambiente,
+            td.intmedioambiente,
+            td.descuentos,
+            td.totaliquidavig
             FROM tesoliquidapredial t
             INNER JOIN tesoliquidapredial_det td
             ON t.idpredial = td.idpredial
@@ -77,6 +119,5 @@
             }
             return $request;
         }
-
     }
 ?>

@@ -61,123 +61,149 @@
 					</table>
 				</nav>
 				<article>
-                    <div class="inicio">
-                        <h2 class="titulos m-0">.: Buscar predio</h2>
-                        <div class="form-control w-50">
-                            <div class="d-flex">
-                                <input type="search" placeholder="Buscar por código catastral, documento, nombre o dirección" @keyup="search()" v-model="txtSearch">
+                    <!--TABS-->
+                    <div ref="rTabs" class="nav-tabs bg-white p-1">
+                        <div class="nav-item active" @click="showTab(1)">Información general</div>
+                        <div class="nav-item" @click="showTab(2)">Propietarios</div>
+                    </div>
+                     <!--CONTENIDO TABS-->
+                     <div ref="rTabsContent" class="nav-tabs-content bg-white">
+                        <div class="nav-content active">
+                            <h2 class="titulos m-0">Buscar predio</h2>
+                            <div class="form-control w-50">
+                                <div class="d-flex">
+                                    <input type="search" placeholder="Buscar por código catastral, documento, nombre o dirección" @keyup="search()" v-model="txtSearch">
+                                </div>
                             </div>
-                        </div>
-                        <div>
+                            <div>
 
-                            <h2 class="titulos m-0">.: Información general:  </h2>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">.: Código catastral:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtCodigo" disabled readonly>
+                                <h2 class="titulos m-0">Información general:  </h2>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Código catastral:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtCodigo" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Nro Documento:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtDocumento" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Nombre propietario:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtNombre" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Área del terreno:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtArea" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Área construida:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtConstruida" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Dirección:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtDireccion" disabled readonly>
+                                    </div>
                                 </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Nro Documento:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtDocumento" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Nombre propietario:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtNombre" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Área del terreno:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtArea" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Área construida:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtConstruida" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Dirección:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtDireccion" disabled readonly>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Total:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtTotal" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Orden:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtOrden" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Vigencia:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtVigencia" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Avaluo vigente:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtAvaluo" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Tipo predio:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtTipo" disabled readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Destino económico:</label>
+                                        <input type="text"  style="text-align:center;" v-model="txtDestino" disabled readonly>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">.: Total:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtTotal" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Orden:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtOrden" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Vigencia:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtVigencia" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Avaluo vigente:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtAvaluo" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Tipo predio:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtTipo" disabled readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">.: Destino económico:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtDestino" disabled readonly>
-                                </div>
+                            <h2 class="titulos m-0">Histórico:  </h2>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                                <table v-show="arrData.length > 0" class="table fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th>No Liquidación</th>
+                                            <th>Fecha liquidación</th>
+                                            <th>Recibo</th>
+                                            <th>Fecha recibo</th>
+                                            <th>Cuenta</th>
+                                            <th>Periodo</th>
+                                            <th>Avaluo</th>
+                                            <th>Tasa x mil</th>
+                                            <th>Predial</th>
+                                            <th>Interés predial</th>
+                                            <th>Bomberil</th>
+                                            <th>Interés bomberil</th>
+                                            <th>Ambiente</th>
+                                            <th>Interés ambiente</th>
+                                            <th>Descuentos</th>
+                                            <th>Total liquidado</th>
+                                            <th class="text-center">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrData" :key="index">
+                                            <td>{{data.idpredial}}</td>
+                                            <td>{{data.fechali}}</td>
+                                            <td>{{data.estado == 'P' ? data.recibo.id_recibos : " - " }}</td>
+                                            <td>{{data.estado == 'P' ? data.recibo.fecha : " - " }}</td>
+                                            <td>{{data.estado == 'P' ? data.recibo.cuenta : " - " }}</td>
+                                            <td>{{data.vigliquidada}}</td>
+                                            <td>{{formatNumero(data.avaluo)}}</td>
+                                            <td>{{data.tasav}}</td>
+                                            <td>{{formatNumero(data.predial)}}</td>
+                                            <td>{{formatNumero(data.intpredial)}}</td>
+                                            <td>{{formatNumero(data.bomberil)}}</td>
+                                            <td>{{formatNumero(data.intbomb)}}</td>
+                                            <td>{{formatNumero(data.medioambiente)}}</td>
+                                            <td>{{formatNumero(data.intmedioambiente)}}</td>
+                                            <td>{{formatNumero(data.descuentos)}}</td>
+                                            <td>{{formatNumero(data.totaliquidavig)}}</td>
+                                            <td class="text-center">
+                                                <span class="badge badge-success" v-show="data.estado == 'P'">Pago</span>
+                                                <span class="badge badge-danger" v-show="data.estado == 'N'">Anulado</span>
+                                                <span class="badge badge-warning" v-show="data.estado == 'S'">Por pagar</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table v-show="arrData.length == 0"class="table fw-normal">
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bolder text-center">No hay información =( </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
-                        <h2 class="titulos m-0">.: Histórico:  </h2>
-                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
-                            <table v-show="arrData.length > 0" class="table fw-normal">
+                        <div class="nav-content">
+                            <table class="table fw-normal">
                                 <thead>
                                     <tr>
-                                        <th>No Liquidación</th>
-                                        <th>Fecha liquidación</th>
-                                        <th>Recibo</th>
-                                        <th>Fecha recibo</th>
-                                        <th>Cuenta</th>
-                                        <th>Periodo</th>
-                                        <th>Avaluo</th>
-                                        <th>Tasa x mil</th>
-                                        <th>Predial</th>
-                                        <th>Interés predial</th>
-                                        <th>Bomberil</th>
-                                        <th>Interés bomberil</th>
-                                        <th>Ambiente</th>
-                                        <th>Interés ambiente</th>
-                                        <th>Descuentos</th>
-                                        <th>Total liquidado</th>
-                                        <th class="text-center">Estado</th>
+                                        <th>Nombre</th>
+                                        <th>Documento</th>
+                                        <th class="text-center">Orden</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrData" :key="index">
-                                        <td>{{data.idpredial}}</td>
-                                        <td>{{data.fechali}}</td>
-                                        <td>{{data.estado == 'P' ? data.recibo.id_recibos : " - " }}</td>
-                                        <td>{{data.estado == 'P' ? data.recibo.fecha : " - " }}</td>
-                                        <td>{{data.estado == 'P' ? data.recibo.cuenta : " - " }}</td>
-                                        <td>{{data.vigliquidada}}</td>
-                                        <td>{{formatNumero(data.avaluo)}}</td>
-                                        <td>{{data.tasav}}</td>
-                                        <td>{{formatNumero(data.predial)}}</td>
-                                        <td>{{formatNumero(data.intpredial)}}</td>
-                                        <td>{{formatNumero(data.bomberil)}}</td>
-                                        <td>{{formatNumero(data.intbomb)}}</td>
-                                        <td>{{formatNumero(data.medioambiente)}}</td>
-                                        <td>{{formatNumero(data.intmedioambiente)}}</td>
-                                        <td>{{formatNumero(data.descuentos)}}</td>
-                                        <td>{{formatNumero(data.totaliquidavig)}}</td>
-                                        <td class="text-center">
-                                            <span class="badge badge-success" v-show="data.estado == 'P'">Pago</span>
-                                            <span class="badge badge-danger" v-show="data.estado == 'N'">Anulado</span>
-                                            <span class="badge badge-warning" v-show="data.estado == 'S'">Por pagar</span>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <table v-show="arrData.length == 0"class="table fw-normal">
-                                <tbody>
-                                    <tr>
-                                        <td class="fw-bolder text-center">No hay información =( </td>
+                                    <tr v-for="(data,index) in arrPropietarios" :key="index">
+                                        <td>{{data.nombre}}</td>
+                                        <td>{{data.documento}}</td>
+                                        <td class="text-center">{{data.orden}}</td>
                                     </tr>
                                 </tbody>
                             </table>

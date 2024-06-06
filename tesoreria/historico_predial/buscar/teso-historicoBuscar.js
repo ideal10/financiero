@@ -22,6 +22,7 @@ var app = new Vue({
             txtTipo:"",
             txtDestino:"",
             txtVigencia:"",
+            arrPropietarios:[],
         }
     },
     mounted() {
@@ -51,6 +52,7 @@ var app = new Vue({
                 this.txtDestino = data.destino;
                 this.txtVigencia = data.vigencia;
                 this.arrData = objData.detalle;
+                this.arrPropietarios = objData.propietarios;
             }else{
                 this.txtCodigo = "";
                 this.txtDocumento = "";
@@ -79,6 +81,16 @@ var app = new Vue({
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        }
     },
     computed:{
 
