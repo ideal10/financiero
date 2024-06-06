@@ -23,6 +23,7 @@ var app = new Vue({
         valorEntrada: [],
         posicionActual: '',
         tercero: '',
+        certificaAlm: 1,
 
         //articulos
         detalleArticulo: [],
@@ -291,6 +292,7 @@ var app = new Vue({
                             formData.append("fecha", fecha);
                             formData.append("descripcion", this.descripcion);
                             formData.append("tercero", this.tercero);
+                            formData.append("certificaAlm", this.certificaAlm);
                             
                             axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
                             .then((response) => {

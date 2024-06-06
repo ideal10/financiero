@@ -360,6 +360,7 @@
         $rp = $_POST['rp'];
         $user = $_SESSION['cedulausu'];
         $tercero = $_POST['tercero'];
+        $certificaAlm = $_POST["certificaAlm"];
         $sumaTotal = 0;
 
         for ($i=0; $i < count($_POST["valorEntrada"]); $i++) { 
@@ -367,7 +368,7 @@
             $sumaTotal += $_POST['valorEntrada'][$i];
         }
 
-        $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab (consecutivo, fecha, descripcion, tipo_mov, rp, valor, estado, user) VALUES ($consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
+        $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab (consecutivo, fecha, descripcion, tipo_mov, rp, valor, estado, user, certifica_alm) VALUES ($consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user', $certificaAlm)";
         mysqli_query($linkbd, $sqlEntradaServicioCab);
 
         for ($i=0; $i < count($_POST['detallesRP']); $i++) { 

@@ -11,6 +11,7 @@ var app = new Vue({
         descripcion: '',
         fecha: '',
         estilo: '',
+        certificaAlm: 0,
 
         //gestion rp
         rp: '',
@@ -77,7 +78,7 @@ var app = new Vue({
             
             await axios.post('almacen/EntradaServicio/visualizar/inve-visualizarEntradaServicio.php?action=datosFormulario&conse='+consecutivo)
             .then((response) => {
-                
+                console.log(response.data.datosCab);
                 app.datosCab = response.data.datosCab;
                 app.detallesRP = response.data.datosDet;
                 app.detalleArticulo = response.data.articulos;
@@ -95,6 +96,7 @@ var app = new Vue({
                 this.fechaRP = this.datosCab[5];
                 this.valorRP = this.datosCab[7];
                 this.valorGuardado = this.datosCab[3];
+                this.certificaAlm = this.datosCab[8];
 
                 if (this.datosCab[4] == 'S') {
                     this.estado = 'ACTIVO';

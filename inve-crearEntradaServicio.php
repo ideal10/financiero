@@ -1,16 +1,16 @@
 <?php
-	header("Expires: Tue, 03 Jul 2001 06:00:00 GMT");
-	header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
-	header("Cache-Control: no-store, no-cache, must-revalidate");
-	header("Cache-Control: post-check=0, pre-check=0", false);
-	header("Pragma: no-cache");
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+	 header("Cache-control: no-cache, no-store, must-revalidate");
+	 header("Content-Type: text/html;charset=utf8");
+	 require 'comun.inc';
+	 require 'funciones.inc';
+	 session_start();
+	 if(empty($_SESSION)){
+		 header("location: index.php");
+	 }
+	 $linkbd = conectar_v7();
+	 $linkbd -> set_charset("utf8");
+	 cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -24,6 +24,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -58,6 +59,65 @@
 
             .tamano01 {
                 text-align: center !important;
+            }
+
+			.checkbox-wrapper-31:hover .check {
+                stroke-dashoffset: 0;
+            }
+        
+            .checkbox-wrapper-31 {
+                position: relative;
+                display: inline-block;
+                width: 40px;
+                height: 40px;
+            }
+            .checkbox-wrapper-31 .background {
+                fill: #ccc;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 .stroke {
+                fill: none;
+                stroke: #fff;
+                stroke-miterlimit: 10;
+                stroke-width: 2px;
+                stroke-dashoffset: 100;
+                stroke-dasharray: 100;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 .check {
+                fill: none;
+                stroke: #fff;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                stroke-width: 2px;
+                stroke-dashoffset: 22;
+                stroke-dasharray: 22;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 input[type=checkbox] {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                left: 0;
+                top: 0;
+                margin: 0;
+                opacity: 0;
+                -appearance: none;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:hover {
+                cursor: pointer;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .background {
+                fill: #6cbe45;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .stroke {
+                stroke-dashoffset: 0;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .check {
+                stroke-dashoffset: 0;
             }
 		</style>
 	</head>
@@ -100,58 +160,74 @@
                             <label for="tab-1">Entrada servicio</label>
                             <div class="content" style="overflow:hidden;">
 
-                                <table class="inicio grande">
+                                <table class="inicio">
                                     <tr>
                                         <td class="titulos" colspan="8">.: Crear Entrada Por Servicio</td>
                                     </tr>
 
                                     <tr>
-                                        <td class="tamano01" style="width: 8%;">Consecutivo entrada servicio:</td>
+                                        <td class="textonew01" style="width: 8%;">Consecutivo entrada servicio:</td>
                                         <td style="width: 10%;">
                                             <input type="text" v-model="consecutivo" style="width: 100%; height: 30px; text-align:center;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 10%;">Fecha: </td>
+                                        <td class="textonew01" style="width: 10%;">Fecha: </td>
                                         <td style="width: 10%;">
                                             <input type="text" name="fecha" id="fecha" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="text-align:center;" autocomplete="off" class="colordobleclik" ondblclick="displayCalendarFor('fecha');">
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Descripción: </td>
-                                        <td colspan="5">
+                                        <td class="textonew01" style="width: 8%;">Descripción: </td>
+                                        <td>
                                             <textarea v-model="descripcion" placeholder="Detalle entrada de servicio" style="width: 100%;"></textarea>
                                         </td>
+
+										<td class="textonew01" style="width: 8%;">Certifica almacenista: </td>
+										
+										<td style="text-align:center;">    
+											<div class="checkbox-wrapper-31">
+												<input type="checkbox" v-model="certificaAlm"/>
+												<svg viewBox="0 0 35.6 35.6">
+													<circle class="background" cx="17.8" cy="17.8" r="17.8"></circle>
+													<circle class="stroke" cx="17.8" cy="17.8" r="14.37"></circle>
+													<polyline class="check" points="11.78 18.12 15.55 22.23 25.17 12.87"></polyline>
+												</svg>
+											</div>        
+										</td>
+										
+                                    </div>
+										
                                     </tr>
                                 </table>
 
-                                <table class="inicio grande">
+                                <table class="inicio">
                                     <tr>
                                         <td class="titulos" colspan="6">.: Gestión RP</td>
                                     </tr>
 
                                     <tr>
-                                        <td class="tamano01" style="width: 8%;">RP: </td>
+                                        <td class="textonew01" style="width: 8%;">RP: </td>
                                         <td style="width: 10%;">
                                             <input type="text" v-model="rp" v-on:dblclick="despliegaModalRP" class="colordobleclik" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Descripción: </td>
+                                        <td class="textonew01" style="width: 8%;">Descripción: </td>
                                         <td colspan="6">
                                             <textarea v-model="descripcionRP" placeholder="Detalle RP" style="width: 100%;" readonly></textarea>
                                         </td>
                                     </tr>
 
                                     <tr>
-                                        <td class="tamano01" style="width: 8%;">Fecha RP: </td>
+                                        <td class="textonew01" style="width: 8%;">Fecha RP: </td>
                                         <td>
                                             <input type="text" v-model="fechaRP" style="text-align: center;" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Valor RP: </td>
+                                        <td class="textonew01" style="width: 8%;">Valor RP: </td>
                                         <td style="width: 10%;">
                                             <input type="text" v-model="formatonumero(valorRP)" readonly>
                                         </td>
 
-                                        <td class="tamano01" style="width: 8%;">Saldo RP: </td>
+                                        <td class="textonew01" style="width: 8%;">Saldo RP: </td>
                                         <td >
                                             <input type="text" v-model="formatonumero(saldoRP)" readonly>
                                         </td>
