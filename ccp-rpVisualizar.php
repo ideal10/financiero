@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:20%;'>" . $_POST['dproductoservicio'][$x] . ' - ' . $_POST['nomCpc'][$x] . "</td>
 								<td style='width:20%;'>" . $_POST['ddivipola'][$x] . "</td>
 								<td style='width:20%;'>" . $_POST['dchip'][$x] . "</td>
-								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalor'][$x], 3, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 							</tr>";
                     $gas = $_POST['dvalor'][$x];
                     $aux = $iter1;
