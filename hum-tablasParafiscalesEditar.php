@@ -50,7 +50,7 @@
 						<tr><?php menu_desplegable("hum");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png" @click="window.location.reload()"class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png" @click="window.location.href='hum-tablasParafiscalesCrear'"class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="save()" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='hum-tablasParafiscalesBuscar'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
