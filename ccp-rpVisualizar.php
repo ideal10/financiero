@@ -512,7 +512,7 @@ date_default_timezone_set("America/Bogota");
                     $gas = $gas;
                     $cuentagas = $cuentagas + $gas;
                     $_POST['cuentagas2'] = $cuentagas;
-                    $total = number_format($total, 2, $_SESSION["spdecimal"], "");
+                    $total = number_format($total, 3, $_SESSION["spdecimal"], "");
                     $_POST['cuentagas'] = number_format($cuentagas, 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);
                     $resultado = convertir($_POST['cuentagas2']);
                     $_POST['letras'] = $resultado . " Pesos";
