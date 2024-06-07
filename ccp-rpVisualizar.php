@@ -515,7 +515,7 @@ date_default_timezone_set("America/Bogota");
                     $total = number_format($total, 3, $_SESSION["spdecimal"], "");
                     $_POST['cuentagas'] = number_format($cuentagas, 3, $_SESSION["spdecimal"], $_SESSION["spmillares"]);
                     $resultado = convertirdecimal($_POST['cuentagas2'], '.');
-                    $_POST['letras'] = $resultado . " Pesos";
+                    $_POST['letras'] = $resultado;
                 }
                 echo "
 						<input type='hidden' name='cuentagas' id='cuentagas' value='" . $_POST['cuentagas'] . "'/>
