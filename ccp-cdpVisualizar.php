@@ -489,7 +489,7 @@
 								<td style='width:20%;'>".$_POST['dproductoservicio'][$x]." - ".$_POST['nomCpc'][$x]."</td>
 								<td style='width:20%;'>".$_POST['ddivipola'][$x]."</td>
 								<td style='width:20%;'>".$_POST['dchip'][$x]."</td>
-								<td style='width:10%;text-align:right;'>".number_format($_POST['dvalor'][$x],3,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
+								<td style='width:10%;text-align:right;'>".number_format($_POST['dvalor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 							</tr>";
 							$gas=$_POST['dvalor'][$x];
 							$aux=$iter1;
@@ -499,8 +499,8 @@
 							$cuentagas=$cuentagas+$gas;
 							$_POST['cuentagas2']=$cuentagas;
 							$total=number_format($total,2,$_SESSION["spdecimal"],"");
-							$_POST['cuentagas']=number_format($cuentagas,3,$_SESSION["spdecimal"],$_SESSION["spmillares"]);
-							$resultado = convertirdecimal($_POST['cuentagas2'], ".");
+							$_POST['cuentagas']=number_format($cuentagas,2,$_SESSION["spdecimal"],$_SESSION["spmillares"]);
+							$resultado = convertir($_POST['cuentagas2']);
 							$_POST['letras']=$resultado." Pesos";
 						}
 						echo "
