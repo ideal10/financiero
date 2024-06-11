@@ -66,16 +66,16 @@ tbody, td, tfoot, th, thead, tr {
     padding: 0.2rem;
 }
 .table thead tr th{
-    background-color: var(--color-secondary);
-    color: var(--color-black-light);
+    background-color: var(--color-primary);
+    color: var(--color-white);
     border: 3px solid var(--color-white) !important;
 }
 .table tbody tr td{
     border: 3px solid var(--color-white) !important;
 }
 .table.table-hover tbody tr:hover td{
-    background-color: var(--color-secondary);
-    color: var(--color-black-light);
+    background-color: var(--color-primary);
+    color: var(--color-white);
     cursor: pointer;
 }
 
@@ -121,7 +121,128 @@ table.table.table-base{
 }
 .table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
 .table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
-/***********************CONTAINERS**********************/
+/***********************MODAL**********************/
+.modal{
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: rgba(0,0,0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.modal-dialog{
+    margin: 1.75rem auto;
+    width: 500px;
+    background-color: var(--color-white);
+    border-radius: 5px;
+}
+.modal-header{
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-body{
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+.modal-title{
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin: 0;
+}
+.btn-close{
+    height: 2rem;
+    width: 2rem;
+    padding: 0 !important;
+    margin: 0;
+    position: relative;
+}
+.btn-close div{
+    position:absolute;
+    width: 20px !important;
+    height: 3px !important;
+    border-radius: 5px;
+    top: 50%;
+    left: 5px;
+    transform: translate(0,-50%);
+    background-color: var(--color-black-light);
+    margin: auto;
+}
+.btn-close div:nth-child(1){
+    transform: rotate(45deg);
+}
+.btn-close div:nth-child(2){
+    transform: rotate(-45deg);
+}
+.modal-sm{
+    width: 300px;
+}
+.modal-lg{
+    width: 800px;
+}
+.modal-xl{
+    width: 1140px;
+}
+/***********************LOADING**********************/
+.loading-container{
+    position: absolute;
+    z-index: 100000;
+    width: 100vw;
+    height: 100vh;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.text-loading{
+    font-size: 4rem;
+    font-weight: bold;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke-width: 1px;
+    -webkit-text-stroke-color: #00A859;
+    margin: 0;
+    position: relative;
+    overflow: hidden;
+}
+.text-loading::before{
+    content: attr(data-loading);
+    z-index: 1;
+    position: absolute;
+    -webkit-text-fill-color: #00A859;
+    color: #00A859;
+    width: 100%;
+    overflow: hidden;
+    transition: 0.4s ease-out width;
+    animation-name: loading;
+    animation-duration: 2s;
+    animation-timing-function: ease-in;
+    animation-iteration-count: infinite;
+}
+@keyframes loading {
+    0%{
+        width: 0%;
+    }
+    25%{
+        width: 50%;
+    }50%{
+        width: 80%;
+    }75%{
+        width: 100%;
+    }100%{
+        width: 100%;
+    }
+}
 
 /***********************FORMS**********************/
 .form-label{
