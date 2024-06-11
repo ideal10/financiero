@@ -30,7 +30,7 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">	
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
 			function guardar(){
 				if (document.form2.vigencia.value != '' && document.form2.fecha.value != '' && document.form2.solicita.value != ''){
@@ -70,7 +70,7 @@
 			function pdf(){
 				document.form2.action="ccp-cdpPdf";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -130,7 +130,7 @@
 							`La descripción debe contener por lo menos 10 caracteres`
 							)
 						}
-						
+
 					},
 				});
 			}
@@ -200,27 +200,27 @@
 				$_POST['objeto']="";
 				$_POST['estadoc']="";
 				$sqlr = "SELECT DISTINCT * FROM ccpetcdp WHERE ccpetcdp.vigencia = '$vigusu' AND ccpetcdp.consvigencia = ".$_POST['ncomp']." AND ccpetcdp.tipo_mov = '$codMovimiento' ";
-				$res = mysqli_query($linkbd,$sqlr); 
+				$res = mysqli_query($linkbd,$sqlr);
 				$_POST['agregadet']='';
 				$cont=0;
 				while ($row = mysqli_fetch_row($res)){
 					$_POST['vigencia'] = $row[1];
 					$_POST['estado'] = $row[5];
 					switch($row[5]){
-						case 'S':	
+						case 'S':
 							$_POST['estadoc'] = 'ACTIVO';
-							$color=" style='background-color:#0CD02A ;color:#fff'";    
+							$color=" style='background-color:#0CD02A ;color:#fff'";
 							break;
-						case 'C':	
-							$_POST['estadoc'] = 'COMPLETO'; 	 				
-							$color=" style='background-color:#00CCFF ; color:#fff'"; 
+						case 'C':
+							$_POST['estadoc'] = 'COMPLETO';
+							$color=" style='background-color:#00CCFF ; color:#fff'";
 							break;
-						case 'N':	
-							$_POST['estadoc'] = 'ANULADO'; 
+						case 'N':
+							$_POST['estadoc'] = 'ANULADO';
 							$color=" style='background-color:#aa0000 ; color:#fff'";
 							break;
-						case 'R':	
-							$_POST['estadoc'] = 'REVERSADO'; 
+						case 'R':
+							$_POST['estadoc'] = 'REVERSADO';
 							$color=" style='background-color:#aa0000 ; color:#fff'";
 							break;
 					}
@@ -240,7 +240,7 @@
 				$_POST['dmedioPago'] = array();
 				$_POST['dvigGasto'] = array();
 				$_POST['dcuenta'] = array();
-				$_POST['dprogramatico'] = array(); 
+				$_POST['dprogramatico'] = array();
 				$_POST['dfuente'] = array();
 				$_POST['dproductoservicio'] = array();
 				$_POST['ddivipola'] = array();
@@ -272,7 +272,7 @@
 					$respNomProy = mysqli_query($linkbd, $sqlrNomProy);
 					$rowNomProy = mysqli_fetch_row($respNomProy);
 					$_POST['nombreProyecto'][$cont] = $rowNomProy[0];
-					
+
 					$sqlrIndPro = "SELECT producto FROM ccpetproductos WHERE codigo_indicador = '".$row['indicador_producto']."'";
 					$respIndPro = mysqli_query($linkbd, $sqlrIndPro);
 					$rowNomIndPro = mysqli_fetch_row($respIndPro);
@@ -282,12 +282,12 @@
 
 					$primerDigitoCpc = substr($row['productoservicio'], 0, 1);
 					if($primerDigitoCpc < 5){
-						$sqlrBienesT = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[productoservicio]'"; 
+						$sqlrBienesT = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[productoservicio]'";
 						$respBienesT = mysqli_query($linkbd,  $sqlrBienesT);
 						$rowBienesT = mysqli_fetch_row($respBienesT);
 						$nomCpc = $rowBienesT[0];
 					}else{
-						$sqlrServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[productoservicio]'"; 
+						$sqlrServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[productoservicio]'";
 						$respServicio = mysqli_query($linkbd,  $sqlrServicio);
 						$rowServicio = mysqli_fetch_row($respServicio);
 						$nomCpc = $rowServicio[0];
@@ -295,7 +295,7 @@
 
 
 					/* if ($_POST['dproductoservicio'][0] < 4){
-						
+
 						$sqlcp = "SELECT * FROM `ccpetbienestransportables`";
 						$rescp = mysqli_query($linkbd,$sqlcp);
 						$rowcp = mysqli_fetch_row($rescp);
@@ -346,7 +346,7 @@
 					<td style="width:10%;"><input style="width:100%;" type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" readonly></td>
 					<td class="saludo1" style="width:9%;">Fecha:</td>
 					<td style="width:12%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:80%;" readonly>&nbsp;</a></td>
-					<input type="hidden" name="chacuerdo" value="1">		  
+					<input type="hidden" name="chacuerdo" value="1">
 					<td class="saludo1">Estado</td>
 					<td>
 						<input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST['estadoc'] ?>" <?php echo $color; ?> readonly>
@@ -377,19 +377,19 @@
 								}
 								$movimientos[$codMovimiento]["estado"]="";
 								echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[movimiento]' />";
-							?>  
+							?>
 						</select>
 						<input name="estado" type="hidden" id="estado" value="<?php echo $_POST['estado'] ?>" >
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1"><input type="hidden" value="1" name="oculto">Solicita:</td>
-					<?php 
+					<?php
 						if(($_POST['numrp'] == 0 ) && ($_POST['estadoc'] == 'ACTIVO')){
 							echo "
 							<td colspan='7'><input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='".$_POST['solicita']."'></td>
 							<td><em class='botonflecharoja' onClick='anular();'>Anular</em></td>";
-							
+
 						}else{
 							echo "
 							<td colspan='8'><input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='".$_POST['solicita']."'></td>";
@@ -411,7 +411,7 @@
 					<td>
 						<input type="text" name="codigoTRD"  id="codigoTRD" value="<?php echo $_POST['codigoTRD'] ?>" >
 					</td>
-					
+
 				</tr>
 			</table>
 			<?php
@@ -438,7 +438,7 @@
 			<!-- TABLA CDP -->
 			<div class="subpantalla" style="height:50%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
-					<tr> 
+					<tr>
 						<td class="titulos" colspan="12">Detalle CDP</td>
 					</tr>
 					<tr style="text-align: center;">
@@ -455,7 +455,7 @@
 						<td class="titulos2">CHIP</td>
 						<td class="titulos2">Valor</td>
 					</tr>
-					<?php 
+					<?php
 						$iter1='saludo1a';
 						$iter2='saludo2';
 						for ($x=0;$x<count($_POST['dcuenta']);$x++)
