@@ -51,7 +51,7 @@
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png" class="mgbt" title="Nuevo">
-								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt">
+								<img src="imagenes/guarda.png" @click="save" title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
@@ -64,10 +64,11 @@
                             <h2 class="titulos m-0">Parámetros nómina</h2>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <label class="form-label" for="">Aprueba nómina:</label>
+                                    <p >Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+                                    <label class="form-label" for="">Aprueba nómina <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true"  readonly>
-                                        <input type="text" disabled readonly >
+                                        <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true" @change="search('documento')" v-model="objTercero.documento">
+                                        <input type="text" v-model="objTercero.nombre" disabled readonly >
                                     </div>
                                 </div>
                             </div>
@@ -206,8 +207,7 @@
                             <div class="modal-body">
                                 <div class="d-flex flex-column">
                                     <div class="form-control m-0 mb-3">
-                                        <label class="form-label" for="labelInputName">Buscar tercero:</label>
-                                        <input type="search" placeholder="" v-model="txtBuscar" @keyup="search" id="labelInputName">
+                                        <input type="search" placeholder="Buscar" v-model="txtBuscar" @keyup="search()" id="labelInputName">
                                     </div>
                                     <div class="form-control m-0 mb-3">
                                         <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultados}}</span></label>
@@ -223,7 +223,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(data,index) in arrTercerosCopy" :key="index">
+                                            <tr v-for="(data,index) in arrTercerosCopy" @dblclick="selectItem(data)" :key="index">
                                                 <td>{{index+1}}</td>
                                                 <td>{{data.nombre}}</td>
                                                 <td>{{data.documento}}</td>

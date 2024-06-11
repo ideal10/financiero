@@ -27,6 +27,7 @@ var app = new Vue({
             selectInteresesCesantias:0,
             txtResultados:0,
             txtBuscar:"",
+            objTercero:{nombre:"",documento:""},
         }
     },
     mounted() {
@@ -44,21 +45,71 @@ var app = new Vue({
             this.arrTerceros = objData.terceros;
             this.arrTercerosCopy = objData.terceros;
             this.txtResultados = this.arrTerceros.length;
+
+            if(objData.data.tercero != null){
+                this.objTercero = objData.data.tercero;
+            }
+            //Parámetros pago
+            this.selectSueldo=objData.data.sueldo == -1 ? 0 : objData.data.sueldo;
+            this.selectAlimentacion=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
+            this.selectTransporte=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
+            //Parámetros para fiscales
+            this.selectCaja= objData.data.cajacompensacion == -1 ? 0 : objData.data.cajacompensacion;
+            this.selectIcbf= objData.data.icbf == -1 ? 0 : objData.data.icbf;
+            this.selectSena= objData.data.sena == -1 ? 0 : objData.data.sena;
+            this.selectInstituto= objData.data.iti == -1 ? 0 : objData.data.iti;
+            this.selectEsap= objData.data.esap == -1 ? 0 : objData.data.esap;
+            this.selectArl= objData.data.arp == -1 ? 0 : objData.data.arp;
+            this.selectSaludEmpleador= objData.data.salud_empleador == -1 ? 0 : objData.data.salud_empleador;
+            this.selectSaludEmpleado= objData.data.salud_empleado == -1 ? 0 : objData.data.salud_empleado;
+            this.selectPensionEmpleado= objData.data.pension_empleado == -1 ? 0 : objData.data.pension_empleado;
+            this.selectPensionEmpleador= objData.data.pension_empleador == -1 ? 0 : objData.data.pension_empleador;
+            this.selectCesantias= objData.data.provi_cesantias == -1 ? 0 : objData.data.provi_cesantias;
+            this.selectInteresesCesantias= objData.data.int_cesantiaspara == -1 ? 0 : objData.data.int_cesantiaspara;
             this.isLoading = false;
         },
-        search:function(){
-            let search = this.txtBuscar.toLowerCase();
-            this.arrTercerosCopy = [...this.arrTerceros.filter(e=>e.nombre.toLowerCase().includes(search)
-                || e.documento.toLowerCase().includes(search))];
-            this.txtResultados = this.arrTercerosCopy.length;
+        search:function(type=""){
+
+            if(type=="documento"){
+                let obj = [...this.arrTerceros.filter(e=>e.documento == this.objTercero.documento)][0];
+                if(typeof obj != "undefined"){
+                    this.objTercero = obj;
+                }
+            }else{
+                let search = this.txtBuscar.toLowerCase();
+                this.arrTercerosCopy = [...this.arrTerceros.filter(e=>e.nombre.toLowerCase().includes(search)
+                    || e.documento.toLowerCase().includes(search))];
+                this.txtResultados = this.arrTercerosCopy.length;
+            }
+        },
+        selectItem:function({...item}){
+            this.objTercero = item;
+            this.isModal = false;
         },
         save: function(){
-            if(this.txtNombre ==""){
+            if(this.objTercero.nombre ==""){
                 Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
                 return false;
             }
             const vueContext = this;
-            const data = {}
+            const data = {
+                caja:this.selectCaja,
+                icbf:this.selectIcbf,
+                sena:this.selectSena,
+                instituto:this.selectInstituto,
+                esap:this.selectEsap,
+                arl:this.selectArl,
+                salud_empleador:this.selectSaludEmpleador,
+                salud_empleado:this.selectSaludEmpleado,
+                pension_empleador:this.selectPensionEmpleador,
+                pension_empleado:this.selectPensionEmpleado,
+                cesantias:this.selectCesantias,
+                interes_cesantias:this.selectInteresesCesantias,
+                sueldo:this.selectSueldo,
+                alimentacion:this.selectAlimentacion,
+                transporte:this.selectTransporte,
+                aprueba:this.objTercero.documento
+            }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -78,9 +129,6 @@ var app = new Vue({
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        setTimeout(function(){
-                            window.location.reload();
-                        },2000);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }

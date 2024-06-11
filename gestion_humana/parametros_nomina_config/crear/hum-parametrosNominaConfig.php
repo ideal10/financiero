@@ -29,15 +29,12 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $arrData = json_decode($_POST['data'],true);
-                    if($arrData['nombre'] == "" || $arrData['consecutivo'] ==""){
+                    if(!is_array($arrData) || $arrData['aprueba'] == ""){
                         $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios.");
                     }else{
-                        $arrData['nombre'] = ucwords(replaceChar(strClean($arrData['nombre'])));
                         $request = $this->insertData($arrData);
                         if(is_numeric($request) && $request> 0 ){
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
-                        }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"El nombre de la variable ya existe, pruebe con otro.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
                         }
@@ -52,11 +49,46 @@
                 $arrData = array(
                     "variables_pago"=>$this->selectVariables(),
                     "variables_parafiscales"=>$this->selectParafiscales(),
-                    "terceros" =>$this->selectTerceros()
+                    "terceros" =>$this->selectTerceros(),
+                    "data"=>$this->selectData()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+        public function insertData(array $data){
+            $sqlr = "DELETE FROM humparametrosliquida";
+			mysqli_query($this->linkbd,$sqlr);
+            $sql = "INSERT INTO humparametrosliquida(sueldo,sub_alimentacion,aux_transporte,cajacompensacion,icbf,sena,iti,esap,arp,
+            salud_empleador,salud_empleado,pension_empleado,pension_empleador,provi_cesantias,int_cesantiaspara,aprueba)
+            VALUES(
+                '{$data['sueldo']}',
+                '{$data['alimentacion']}',
+                '{$data['transporte']}',
+                '{$data['caja']}',
+                '{$data['icbf']}',
+                '{$data['sena']}',
+                '{$data['instituto']}',
+                '{$data['esap']}',
+                '{$data['arl']}',
+                '{$data['salud_empleador']}',
+                '{$data['salud_empleado']}',
+                '{$data['pension_empleado']}',
+                '{$data['pension_empleador']}',
+                '{$data['cesantias']}',
+                '{$data['interes_cesantias']}',
+                '{$data['aprueba']}'
+            )";
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            return $request;
+        }
+        public function selectData(){
+            $sql = "SELECT * FROM humparametrosliquida";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC)[0];
+            $sql_tercero="SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre, cedulanit as documento
+            FROM terceros WHERE cedulanit = '{$request['aprueba']}'";
+            $request['tercero'] = mysqli_query($this->linkbd,$sql_tercero)->fetch_assoc();
+            return $request;
         }
         public function selectVariables(){
             $sql = "SELECT codigo, nombre,estado FROM ccpethumvariables WHERE estado = 'S'";
