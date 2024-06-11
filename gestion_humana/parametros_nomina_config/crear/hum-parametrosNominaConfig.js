@@ -87,10 +87,6 @@ var app = new Vue({
             this.isModal = false;
         },
         save: function(){
-            if(this.objTercero.nombre ==""){
-                Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
-                return false;
-            }
             const vueContext = this;
             const data = {
                 caja:this.selectCaja,

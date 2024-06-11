@@ -29,7 +29,7 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $arrData = json_decode($_POST['data'],true);
-                    if(!is_array($arrData) || $arrData['aprueba'] == ""){
+                    if(!is_array($arrData)){
                         $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios.");
                     }else{
                         $request = $this->insertData($arrData);

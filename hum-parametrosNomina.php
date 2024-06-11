@@ -64,8 +64,7 @@
                             <h2 class="titulos m-0">Parámetros nómina</h2>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <p >Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-                                    <label class="form-label" for="">Aprueba nómina <span class="text-danger fw-bolder">*</span>:</label>
+                                    <label class="form-label" for="">Aprueba nómina:</label>
                                     <div class="d-flex">
                                         <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true" @change="search('documento')" v-model="objTercero.documento">
                                         <input type="text" v-model="objTercero.nombre" disabled readonly >
