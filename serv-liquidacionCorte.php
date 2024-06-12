@@ -933,23 +933,17 @@
 										$corteAnterior = $corte - 1;
 										$facturaAnt = '';
 
-										$sqlConsultaFacturaAnterior = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
+										$sqlConsultaFacturaAnterior = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior AND estado_pago = 'V'";
 										$resConsultaFacturaAnterior = mysqli_query($linkbd,$sqlConsultaFacturaAnterior);
 										$rowConsultaFacturaAnterior = mysqli_fetch_row($resConsultaFacturaAnterior);
-									
-										$facturaAnt = $rowConsultaFacturaAnterior[1];
+										$resultados = mysqli_num_rows($resConsultaFacturaAnterior);
+										if ($resultados > 0) {
 
-										switch ($rowConsultaFacturaAnterior[0]) 
-										{
-											case 'V':
-												$saldoAnterior = consultaValorServicio($facturaAnt, $rowAsignacionServicio[0]);
-											break;
+											$facturaAnt = $rowConsultaFacturaAnterior[1];
 
-											default:
-												$saldoAnterior = 0;
-											break;
+											$saldoAnterior = consultaValorServicio($facturaAnt, $rowAsignacionServicio[0]);
 										}
-
+										
 										$deuda = 0;
 										$deuda = $saldoAnterior + $saldoInicial;
 
