@@ -48,23 +48,26 @@
 				$dirweb = strtoupper($row[3]);
 				$coemail = strtoupper($row[2]);
 			}
-			if($direcc!=''){
-				$vardirec="$direcc, ";
+			if($direcc != ''){
+				$vardirec = "$direcc, ";
 			} else {
-				$vardirec="";
+				$vardirec = "";
 			}
-			if($telefonos!=''){
-				$vartelef="Telefonos: $telefonos";
+			if($telefonos != ''){
+				$vartelef = "Telefonos: $telefonos";
 			} else {
-				$vartelef="";
+				$vartelef = "";
 			}
-			if($dirweb!=''){
-				$varemail="Email: $dirweb, ";
+			if($dirweb != ''){
+				$varemail = "Email: $dirweb, ";
 			} else {
-				$varemail="";
+				$varemail = "";
 			}
-			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
-			else{$varpagiw="";}
+			if($coemail != ''){
+				$varpagiw = "Pagina Web: $coemail";
+			} else {
+				$varpagiw = "";
+			}
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
 $vardirec $vartelef
@@ -82,8 +85,7 @@ EOD;
 	$pdf->SetHeaderMargin(43);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
-	{
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')){
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
@@ -118,109 +120,149 @@ EOD;
 		$pdf->Cell(119,5,'DETALLES',1,0,'C',0); 
 		$pdf->Cell(40,5,'PAGOS',1,0,'C',0);
 		$pdf->Cell(40,5,'DESCUENTOS',1,1,'C',0);
-		$x = $tsalud=$tpension=$tfondosol=$suming=$sumegr=$auxalim=$auxtran=$retefte=0;
-		//$sqlr="SELECT tipopago,SUM(devendias),SUM(salud),SUM(pension),SUM(fondosolid),SUM(auxalim),SUM(auxtran),SUM(retefte) FROM humnomina_det WHERE id_nom='".$_POST['pdfidnom'][$xy]."' AND idfuncionario='".$_POST['idusuario']."' GROUP BY tipopago ORDER BY id_nom DESC, tipopago";
-		$sqlr="SELECT tipopago,SUM(devendias),SUM(salud),SUM(pension),SUM(fondosolid),SUM(auxalim),SUM(auxtran),SUM(retefte) FROM humnomina_det WHERE id_nom='".$_POST['pdfidnom'][$xy]."' AND cedulanit='".$_POST['tercero']."' GROUP BY tipopago ORDER BY id_nom DESC, tipopago";
+		$x = $tsalud = $tpension = $tfondosol = $suming = $sumegr = $auxalim = $auxtran = $retefte = 0;
+
+		$sqlr="SELECT tipopago, SUM(devendias), SUM(salud), SUM(pension), SUM(fondosolid), SUM(auxalim), SUM(auxtran), SUM(retefte) FROM humnomina_det WHERE id_nom='".$_POST['pdfidnom'][$xy]."' AND cedulanit='".$_POST['tercero']."' GROUP BY tipopago ORDER BY id_nom DESC, tipopago";
 		$resp = mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($resp))
-		{
-			$sqlfe="SELECT YEAR(fecha) FROM humnomina WHERE id_nom = '".$_POST['pdfidnom'][$xy]."'";
+		while ($row =mysqli_fetch_row($resp)){
+			$sqlfe = "SELECT YEAR(fecha) FROM humnomina WHERE id_nom = '".$_POST['pdfidnom'][$xy]."'";
 			$resfe = mysqli_query($linkbd,$sqlfe);
-			$rowfe =mysqli_fetch_row($resfe);
-			if($rowfe[0]<= 2020){$tipopago=buscavariblespagonomina($row[0]);}
-			else {$tipopago=nombrevariblespagonomina($row[0]);}
-			$tsalud=$tsalud+$row[2];
-			$tpension=$tpension+$row[3];
-			$tfondosol=$tfondosol+$row[4];
-			$auxalim=$auxalim+$row[5];
-			$auxtran=$auxtran+$row[6];
-			$retefte=$retefte+$row[7];
-			$suming=$suming+$row[1];
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
+			$rowfe = mysqli_fetch_row($resfe);
+			if($rowfe[0]<= 2020){
+				$tipopago = buscavariblespagonomina($row[0]);
+			} else {
+				$tipopago = nombrevariblespagonomina($row[0]);
+			}
+			$tsalud = $tsalud + $row[2];
+			$tpension = $tpension + $row[3];
+			$tfondosol = $tfondosol + $row[4];
+			$auxalim = $auxalim + $row[5];
+			$auxtran = $auxtran + $row[6];
+			$retefte = $retefte + $row[7];
+			$suming = $suming + $row[1];
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
 			$pdf->SetFont('helvetica','',10);
 			$pdf->Cell(119,5,$tipopago,'L',0,'L',1); 
 			$pdf->Cell(40,5,'$'.number_format($row[1],2),0,0,'R',1);
 			$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
 		}
-		if($auxalim>0)
-		{
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
+		if($auxalim>0){
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
 			$pdf->Cell(119,5,'SUBSIDIO DE ALIMENTACION','L',0, 'L',1); 
 			$pdf->Cell(40,5,'$'.number_format($auxalim,2),0,0,'R',1);
 			$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
-			$suming=$suming+$auxalim;
+			$suming = $suming + $auxalim;
 		}
-		if($auxtran>0)
-		{
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
+		if($auxtran>0){
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
 			$pdf->Cell(119,5,'Auxilio de Transporte','L',0,'L',1); 
 			$pdf->Cell(40,5,'$'.number_format($auxtran,2),0,0,'R',1);
 			$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
-			$suming=$suming+$auxtran;
+			$suming = $suming + $auxtran;
 		}
-		if($retefte>0)
-		{
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
+		if($retefte>0){
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
 			$pdf->Cell(119,5,'Retención en la Fuente','L',0, 'L',1); 
 			$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
 			$pdf->Cell(40,5,'$'.number_format($retefte,2),'R',1,'R',1);
-			$sumegr=$sumegr+$retefte;
+			$sumegr = $sumegr + $retefte;
 		}
-		if($tsalud>0)
-		{
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
+		if($tsalud>0){
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
 			$pdf->Cell(119,5,'Aporte Salud Funcionario 4%','L',0,'L',1); 
 			$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
 			$pdf->Cell(40,5,'$'.number_format($tsalud,2),'R',1,'R',1);
-			$sumegr=$sumegr+$tsalud;
+			$sumegr = $sumegr + $tsalud;
 		}
-		if($tpension>0)
-		{
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
+		if($tpension>0){
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
 			$pdf->Cell(119,5,'Aporte Pension Funcionario 4%','L',0,'L',1); 
 			$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
 			$pdf->Cell(40,5,'$'.number_format($tpension,2),'R',1,'R',1);
-			$sumegr=$sumegr+$tpension;
+			$sumegr = $sumegr + $tpension;
 		}
-		if($tfondosol>0)
-		{
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
+		if($tfondosol>0){
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
 			$pdf->Cell(119,5,'Aporte Fondo de Solidaridad','L',0,'L',1); 
 			$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
 			$pdf->Cell(40,5,'$'.number_format($tfondosol,2),'R',1,'R',1);
 			$sumegr=$sumegr+$tfondosol;
 		}
-		$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='".$_POST['pdfidnom'][$xy]."' AND hp.cedulanit='".$_POST['tercero']."' AND hr.id=hp.id AND hp.tipo_des='DS' ORDER BY hr.id";
+		$sqlr = "SELECT hp.descripcion, hp.ncta, hr.ncuotas, hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='".$_POST['pdfidnom'][$xy]."' AND hp.cedulanit='".$_POST['tercero']."' AND hr.id=hp.id AND hp.tipo_des='DS' ORDER BY hr.id";
 		$resp = mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($resp))
-		{
-			if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-			else {$pdf->SetFillColor(245,245,245);$x=0;}
-			$nomdescuento=$row[0];
+		while ($row =mysqli_fetch_row($resp)){
+			if($x==0){
+				$pdf->SetFillColor(255,255,255);
+				$x++;
+			} else {
+				$pdf->SetFillColor(245,245,245);
+				$x=0;
+			}
+			$nomdescuento = $row[0];
 			$lineas = $pdf->getNumLines($nomdescuento, 121);
-			$altura=(4*$lineas1);
+			$altura = (4*$lineas1);
 			$pdf->Cell(121,$altura,$nomdescuento.' '.$row[1].' de '.$row[2],'L',0,'L',1); 
 			$pdf->Cell(38,$altura,'$'.number_format(0,2),0,0,'R',1);
 			$pdf->Cell(40,$altura,'$'.number_format($row[3],2),'R',1,'R',1);
-			$sumegr+=$row[3];
+			$sumegr+= $row[3];
 		}
-		if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
-		else {$pdf->SetFillColor(245,245,245);$x=0;}
+		if($x==0){
+			$pdf->SetFillColor(255,255,255);
+			$x++;
+		} else {
+			$pdf->SetFillColor(245,245,245);
+			$x=0;
+		}
 		$pdf->Cell(119,5,'Totales:',1,0,'L',1); 
 		$pdf->Cell(40,5,'$'.number_format($suming,2),1,0,'R',1);
 		$pdf->Cell(40,5,'$'.number_format($sumegr,2),1,1,'R',1);
 		$pdf->Cell(119,5,'Total Nomina '.$_POST['pdfidnom'][$xy],1,0,'L',1); 
 		$pdf->Cell(80,5,'$'.number_format($suming-$sumegr,2),1,1,'C',1);
-		$sumingtotal+=$suming;
-		$sumegrtotal+=$sumegr;
-		$totalgeneral=$totalgeneral+$suming-$sumegr;
+		$sumingtotal+= $suming;
+		$sumegrtotal+= $sumegr;
+		$totalgeneral= $totalgeneral + $suming - $sumegr;
 	}
 	$pdf->ln(5);
 	$pdf->SetFont('Times','',10);
@@ -233,17 +275,15 @@ EOD;
 	$pdf->cell(27,8,'TOTAL CANCELADO: ',0,0,'R');
 	$pdf->cell(47,8,'$'.number_format($totalgeneral,2),1,0,'C',0);
 	$pdf->ln(10);
-	$fechafirmas=date('Y-m-d');
-	$linkbd=conectar_v7();
-	$sqlr="SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='3' AND estado ='S' AND fecha < '$fechafirmas' ORDER BY orden";
-	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
-	{
-		$_POST['ppto'][]=$row[0];
-		$_POST['nomcargo'][]=$row[1];
+	$fechafirmas = date('Y-m-d');
+	$linkbd = conectar_v7();
+	$sqlr = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='3' AND estado ='S' AND fecha < '$fechafirmas' ORDER BY orden";
+	$res = mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($res)){
+		$_POST['ppto'][] = $row[0];
+		$_POST['nomcargo'][] = $row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
-	{
+	for($x=0;$x<count($_POST['ppto']);$x++){
 		$pdf->ln(14);
 		$v=$pdf->gety();
 		if($v>=251){ 
@@ -252,10 +292,8 @@ EOD;
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('times','B',8);
-		if (($x%2)==0) 
-		{
-			if(isset($_POST['ppto'][$x+1]))
-			{
+		if (($x%2)==0){
+			if(isset($_POST['ppto'][$x+1])){
 				$pdf->Line(17,$v,107,$v);
 				$pdf->Line(112,$v,202,$v);
 				$v2=$pdf->gety();
@@ -264,9 +302,7 @@ EOD;
 				$pdf->SetY($v2);
 				$pdf->Cell(295,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(295,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-			}
-			else
-			{
+			} else {
 				$pdf->Line(50,$v,160,$v);
 				$pdf->Cell(190,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(190,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
