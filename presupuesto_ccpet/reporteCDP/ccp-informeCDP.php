@@ -75,9 +75,10 @@
 
                 $vigenciaGasto = $rowVigenciaGasto[0];
 
-                $sqlRpSaldo = "SELECT saldo FROM ccpetrp WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]'";
-                $saldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpSaldo))[0];
-
+                $sqlRpSaldo = "SELECT valor FROM ccpetrp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND estado = 'S'";
+                $valorRp = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpSaldo))[0];
+                $valorCdp = $rowCdpDet[7];
+                $saldo = $valorRp -$valorCdp;
                 if ($cont == 0){
 
                     array_push($detalles, $rowCdpCab[0]);
