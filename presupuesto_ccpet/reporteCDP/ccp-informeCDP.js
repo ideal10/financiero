@@ -4,9 +4,8 @@ var app = new Vue({
 
         error: '',
         loading: false,
-        
-       
         detalles: [],
+        selectFiltro:0,
     },
 
     mounted: function(){
@@ -14,7 +13,7 @@ var app = new Vue({
 
     },
 
-    methods: 
+    methods:
     {
         //Desglosar array
         toFormData: function(obj){
@@ -38,29 +37,25 @@ var app = new Vue({
         },
 
         traeDatosFormulario: async function() {
-            
-            var fechaIni = document.getElementById('fechaIni').value;
-            var fechaFin = document.getElementById('fechaFin').value;
 
-            if (fechaIni != '' && fechaFin != '') {
+            const fechaIni = document.getElementById('fechaIni').value;
+            const fechaFin = document.getElementById('fechaFin').value;
 
-                this.loading = true;
+            if (fechaIni == '' || fechaFin == '') {
+                Swal.fire("Error", "Las fechas no pueden estar vacias", "warning");
+                return false;
 
-                await axios.post('presupuesto_ccpet/reporteCDP/ccp-informeCDP.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin)
-                .then((response) => {
-                    
-                    app.detalles = response.data.cdps;
-                }).catch((error) => {
-                    this.error = true;
-                    console.log(error)
-                }).finally(() => {
-                    this.loading = false;
-                   
-                });
             }
-            else {
-                Swal.fire("Error", "Las fechas no pueden estar vacias", "warning")
-            }
+            this.loading = true;
+            const formData = new FormData();
+            formData.append("action","datosFormulario");
+            formData.append("fechaIni",fechaIni);
+            formData.append("fechaFin",fechaFin);
+            formData.append("filtro",app.selectFiltro);
+            const response = await fetch('presupuesto_ccpet/reporteCDP/ccp-informeCDP.php',{method:"POST",body:formData});
+            const objData = await response.json();
+            app.detalles = objData.cdps;
+            this.loading = false;
         },
 
         excel: function() {
@@ -69,7 +64,7 @@ var app = new Vue({
 
                 document.form2.action="ccp-excelInformeCDP.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
             }
             else {
                 Swal.fire("Faltan datos", "Genera el informe primero", "warning");

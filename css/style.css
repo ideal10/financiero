@@ -89,8 +89,8 @@ tbody, td, tfoot, th, thead, tr {
     padding: 0.2rem;
 }
 .table thead tr th{
-    background-color: var(--color-gray);
-    color: var(--color-black);
+    background-color: var(--color-secondary);
+    color: var(--color-black-light);
     border: 3px solid var(--color-white) !important;
 }
 .table tbody tr td{
@@ -709,6 +709,9 @@ table.table.table-base{
 }
 .text-primary{
     color:var(--color-primary) !important;
+}
+.text-nowrap{
+    text-wrap: nowrap;
 }
 .fw-normal{
     font-weight: normal!important;

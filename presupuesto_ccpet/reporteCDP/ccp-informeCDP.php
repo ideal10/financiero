@@ -2,6 +2,7 @@
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../conversor.php';
+    require '../../funcionesSP.inc.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -10,31 +11,41 @@
     $out = array('error' => false);
 
     $action = "show";
-
-    if(isset($_GET['action'])){
-        $action = $_GET['action'];
+    if(isset($_POST['action'])){
+        $action = $_POST['action'];
     }
 
     if ($action == "datosFormulario") {
-
         $maxVersion = ultimaVersionGastosCCPET();
         $maxVersionIngresos = ultimaVersionIngresosCCPET();
 
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET["fechaIni"], $fecha);
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaIni"], $fecha);
         $fechaIni = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET["fechaFin"], $fecha);
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaFin"], $fecha);
         $fechaFin = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        $intFiltro = intval($_POST['filtro']);
 
         $cdps = array();
+        $filtroCondicion = "";
+        if($intFiltro == 1){
+            $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.3'";
+        }else if($intFiltro == 2){
+            $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.1'";
+        }else if($intFiltro == 3){
+            $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.2'";
+        }
+        $sqlCdpCab = "SELECT vigencia, consvigencia, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha, objeto
+        FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' ORDER BY fecha ASC";
 
-        $sqlCdpCab = "SELECT vigencia, consvigencia, fecha, objeto FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' ORDER BY fecha ASC";
         $resCdpCab = mysqli_query($linkbd, $sqlCdpCab);
         while ($rowCdpCab = mysqli_fetch_row($resCdpCab)) {
 
             $cont = 0;
 
-            $sqlCdpDet = "SELECT cuenta, productoservicio, fuente, bpim, indicador_producto, medio_pago, codigo_vigenciag, valor FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND estado = 'S'";
+            $sqlCdpDet = "SELECT cuenta, productoservicio, fuente, bpim, indicador_producto, medio_pago, codigo_vigenciag, valor
+            FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND estado = 'S' $filtroCondicion";
+
             $resCdpDet = mysqli_query($linkbd, $sqlCdpDet);
             $cantidadRegistros = mysqli_num_rows($resCdpDet);
             while ($rowCdpDet = mysqli_fetch_row($resCdpDet)) {
@@ -49,7 +60,7 @@
 
                 $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowCdpDet[2]'";
                 $rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
-                
+
                 $fuente = $rowCdpDet[2] . " - " . $rowFuente[0];
 
                 $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$rowCdpDet[3]'";
@@ -63,6 +74,9 @@
                 $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
 
                 $vigenciaGasto = $rowVigenciaGasto[0];
+
+                $sqlRpSaldo = "SELECT saldo FROM ccpetrp WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]'";
+                $saldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpSaldo))[0];
 
                 if ($cont == 0){
 
@@ -78,6 +92,7 @@
                     array_push($detalles, $rowCdpDet[5]);
                     array_push($detalles, $vigenciaGasto);
                     array_push($detalles, $rowCdpDet[7]);
+                    array_push($detalles, $saldo);
                 }
                 else {
                     array_push($detalles, ' ');
@@ -92,10 +107,11 @@
                     array_push($detalles, $rowCdpDet[5]);
                     array_push($detalles, $vigenciaGasto);
                     array_push($detalles, $rowCdpDet[7]);
+                    array_push($detalles, $saldo);
                 }
-                
+
                 array_push($cdps, $detalles);
-                
+
                 $cont++;
             }
         }

@@ -21,47 +21,15 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
-            
+
         </script>
-		<style>
-			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
-			}
-			input[type=number]{
-				text-align:right;
-				box-sizing: border-box;
-				font: 120% sans-serif;
-				/* width: 100% !important; */
-			}
-			[v-cloak]{display : none;}
-
-			.centrarSelect {
-
-				height: 30px !important;
-				text-align-last:center !important;
-			}
-
-			.aumentarTamaño {
-
-				font-size:15px;
-			}
-
-            .tamano01 {
-                text-align: center !important;
-            }
-
-            td {
-				font-family: "Courier New", monospace;
-            }
-		</style>
 	</head>
 	<body>
 		<header>
@@ -87,92 +55,91 @@
 					</table>
 				</nav>
 
-				<article>
+				<article class="bg-white">
+                    <h2 class="titulos m-0">Reporte CDP</h2>
                     <div>
-                        <table class="inicio grande">
-                            <tr>
-                                <td class="titulos" colspan="9">.: Reporte CDP</td>
-                            	<td class="cerrar" style="width:4%" onClick="location.href='ccp-principal.php'">Cerrar</td>
-                            </tr>
-
-                            <tr>
-                                <td style="width:3cm;">Fecha Inicial:</td>
-                                <td style="width:10%;">
-                                    <input type="text" name="fecha"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
-                                </td>
-                                <td style="width:3cm;">Fecha Final:</td>
-                                <td style="width:10%;">
-                                    <input type="text" name="fechaFin" value="<?php echo $_POST['fecha2']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
-                                </td>
-                                <td colspan="2" style="padding-bottom:0px">
-                                    <em class="botonflechaverde" v-on:click="traeDatosFormulario">Buscar</em>
-                                </td>
-                            </tr>
-
-                          
-                        </table>
-
-						<div class='subpantalla' style='height:65vh; width:99.2%; margin-top:0px; overflow: hidden;'>
-							<table>
-								<tr>
-									<td class="titulos" colspan="10">.: Detalles informe</td>
-								</tr>
-							</table>
-
-                            <table class='tablamv'>
-                                <thead>
-                                    <tr style="text-align:Center;">
-                                        <th class="titulosnew00" style="width:4%;">Vigencia</th>
-                                        <th class="titulosnew00" style="width:6%;">Consvigencia</th>
-                                        <th class="titulosnew00" style="width:6%;">Fecha</th>
-                                        <th class="titulosnew00" style="width:10%;">Objeto</th>
-                                        <th class="titulosnew00" style="width:10%;">Cuenta</th>
-										<th class="titulosnew00" style="width:10%;">producto servicio</th>
-										<th class="titulosnew00" style="width:10%;">fuente</th>
-										<th class="titulosnew00" style="width:10%;">bpim</th>
-										<th class="titulosnew00" style="width:10%;">indicador producto</th>
-										<th class="titulosnew00" style="width:6%;">medio pago</th>
-										<th class="titulosnew00" style="width:7%;">Vigencia gasto</th>
-                                        <th class="titulosnew00" style="width:10%;">Valor</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(det,index) in detalles" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-                                        <td style="width:4%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[0] }}</td>
-                                        <td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[1] }}</td>
-                                        <td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[2] }}</td>
-                                        <td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[3] }}</td>
-                                        <td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[4] }}</td>
-                                        <td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[5] }}</td>
-                                        <td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[6] }}</td>
-                                        <td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[7] }}</td>
-                                        <td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[8] }}</td>
-                                        <td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[9] }}</td>
-                                        <td style="width:7%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[10] }}</td>
-                                        <td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;"> {{ formatonumero(det[11]) }}</td>
-
-
-                                        <input type='hidden' name='vigencia[]' v-model="det[0]">	
-                                        <input type='hidden' name='consvigencia[]' v-model="det[1]">	
-                                        <input type='hidden' name='fecha[]' v-model="det[2]">	
-                                        <input type='hidden' name='objeto[]' v-model="det[3]">	
-                                        <input type='hidden' name='cuenta[]' v-model="det[4]">	
-                                        <input type='hidden' name='productoServicio[]' v-model="det[5]">	
-                                        <input type='hidden' name='fuente[]' v-model="det[6]">	
-                                        <input type='hidden' name='bpim[]' v-model="det[7]">	
-                                        <input type='hidden' name='indicadorProducto[]' v-model="det[8]">	
-                                        <input type='hidden' name='medioPago[]' v-model="det[9]">	
-                                        <input type='hidden' name='vigenciaGasto[]' v-model="det[10]">
-                                        <input type='hidden' name='valor[]' v-model="det[11]">		
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="d-flex w-75">
+                            <div class="form-control w-25">
+                                <label class="form-label">Fecha inicial:</label>
+                                <input type="text" name="fecha"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                            </div>
+                            <div class="form-control w-25">
+                                <label class="form-label">Fecha final:</label>
+                                <input type="text" name="fechaFin" value="<?php echo $_POST['fecha2']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label" for="">Filtro:</label>
+                                    <div class="d-flex">
+                                        <select id="labelSelectName2" v-model="selectFiltro">
+                                            <option value="0" selected>Todo</option>
+                                            <option value="1">Inversión</option>
+                                            <option value="2">Servicio</option>
+                                            <option value="3">Funcionamiento</option>
+                                        </select>
+                                        <button type="button" class="btn btn-primary" v-on:click="traeDatosFormulario">Buscar</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                    <h2 class="titulos m-0">Detalles informe</h2>
+                    <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                        <table class="table fw-normal">
+                            <thead>
+                                <tr>
+                                    <th >Vigencia</th>
+                                    <th >Consvigencia</th>
+                                    <th >Fecha</th>
+                                    <th >Objeto</th>
+                                    <th >Cuenta</th>
+                                    <th >producto servicio</th>
+                                    <th >fuente</th>
+                                    <th >bpim</th>
+                                    <th >indicador producto</th>
+                                    <th >medio pago</th>
+                                    <th >Vigencia gasto</th>
+                                    <th >Valor</th>
+                                    <th >Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(det,index) in detalles">
+                                    <td >{{ det[0] }}</td>
+                                    <td >{{ det[1] }}</td>
+                                    <td class="text-nowrap">{{ det[2] }}</td>
+                                    <td >{{ det[3] }}</td>
+                                    <td >{{ det[4] }}</td>
+                                    <td >{{ det[5] }}</td>
+                                    <td >{{ det[6] }}</td>
+                                    <td >{{ det[7] }}</td>
+                                    <td >{{ det[8] }}</td>
+                                    <td >{{ det[9] }}</td>
+                                    <td >{{ det[10] }}</td>
+                                    <td > {{ formatonumero(det[11]) }}</td>
+                                    <td > {{ formatonumero(det[12]) }}</td>
 
-					<div id="cargando" v-if="loading" class="loading">
-						<span>Cargando...</span>
-					</div>
+                                    <input type='hidden' name='vigencia[]' v-model="det[0]">
+                                    <input type='hidden' name='consvigencia[]' v-model="det[1]">
+                                    <input type='hidden' name='fecha[]' v-model="det[2]">
+                                    <input type='hidden' name='objeto[]' v-model="det[3]">
+                                    <input type='hidden' name='cuenta[]' v-model="det[4]">
+                                    <input type='hidden' name='productoServicio[]' v-model="det[5]">
+                                    <input type='hidden' name='fuente[]' v-model="det[6]">
+                                    <input type='hidden' name='bpim[]' v-model="det[7]">
+                                    <input type='hidden' name='indicadorProducto[]' v-model="det[8]">
+                                    <input type='hidden' name='medioPago[]' v-model="det[9]">
+                                    <input type='hidden' name='vigenciaGasto[]' v-model="det[10]">
+                                    <input type='hidden' name='valor[]' v-model="det[11]">
+                                    <input type='hidden' name='saldo[]' v-model="det[12]">
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+					<div class="loading-container" v-show="loading" >
+                        <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+                    </div>
 				</article>
 			</section>
 		</form>
@@ -182,6 +149,6 @@
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="presupuesto_ccpet/reporteCDP/ccp-informeCDP.js?"></script>
-        
+
 	</body>
 </html>
