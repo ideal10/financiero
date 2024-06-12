@@ -5,16 +5,13 @@
 	require 'funcionesnomima.inc';
 	sesion();
 	date_default_timezone_set("America/Bogota");
-	class MYPDF extends TCPDF 
-	{
-		public function Header() 
-		{
+	class MYPDF extends TCPDF {
+		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
-			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
-			{
+			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
+			$res = mysqli_query($linkbd,$sqlr);
+			while($row = mysqli_fetch_row($res)){
 				$nit = $row[0];
 				$rs = $row[1];
 			}
@@ -36,29 +33,36 @@
 			$this->SetFont('helvetica','B',14);
 			$this->SetY(27);
 			$this->Cell(50.2);
-			$descrip="Desprendible de global de nómina periodos laborados del ".$_POST['fecha']." al ".$_POST['fecha2'];
+			$descrip = "Desprendible de global de nómina periodos laborados del ".$_POST['fecha']." al ".$_POST['fecha2'];
 			$this->multiCell(148.8,14,$descrip,'T','C');
 			$this->ln(12);
 		}
-		public function Footer() 
-		{
-			$linkbd=conectar_v7();
+		public function Footer() {
+			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
-			{
-				$direcc="Dirección: ".strtoupper($row[0]);
-				$telefonos=$row[1];
-				$dirweb=strtoupper($row[3]);
-				$coemail=strtoupper($row[2]);
+			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp = mysqli_query($linkbd,$sqlr);
+			while($row = mysqli_fetch_row($resp)){
+				$direcc = "Dirección: ".strtoupper($row[0]);
+				$telefonos = $row[1];
+				$dirweb = strtoupper($row[3]);
+				$coemail = strtoupper($row[2]);
 			}
-			if($direcc!=''){$vardirec="$direcc, ";}
-			else {$vardirec="";}
-			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
-			else{$vartelef="";}
-			if($dirweb!=''){$varemail="Email: $dirweb, ";}
-			else {$varemail="";}
+			if($direcc!=''){
+				$vardirec="$direcc, ";
+			} else {
+				$vardirec="";
+			}
+			if($telefonos!=''){
+				$vartelef="Telefonos: $telefonos";
+			} else {
+				$vartelef="";
+			}
+			if($dirweb!=''){
+				$varemail="Email: $dirweb, ";
+			} else {
+				$varemail="";
+			}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
 			$this->SetFont('helvetica', 'I', 8);
@@ -97,23 +101,24 @@ EOD;
 	$pdf->cell(40,5,''.$_POST['tercero'],'TR',1,'L',1);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(26,5,'Cargo: ','LB',0,'L',1);
-	$cargofun=cargofuncionario($_POST['idusuario']);
+	$cargofun = cargofuncionario($_POST['idusuario']);
 	$pdf->SetFont('helvetica','',10);
 	$pdf->cell(98,5,''.$cargofun,'B',0,'L',1);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(35,5,"Días Laborales".': ','B',0,'L',1);
 	$pdf->SetFont('helvetica','',10);
 	$pdf->cell(40,5,''.array_sum ($_POST['pdfdiaslab']),'BR',1,'L',1);
-	$totalgeneral=$sumingtotal=$sumegrtotal=0;
+	$totalgeneral = $sumingtotal = $sumegrtotal = 0;
 	for ($xy=0;$xy<count($_POST['pdfidnom']);$xy++)
 	{
 		$pdf->ln(5);	
 		$pdf->SetFont('helvetica','B',10);
-		$pdf->Cell(199,5,'NOMINA No '.$_POST['pdfidnom'][$xy],1,1,'C',0);
+		$mesfr = strtoupper(mesletras($_POST['pdfmes'][$xy]));
+		$pdf->Cell(199,5,'NOMINA No '.$_POST['pdfidnom'][$xy]." MES $mesfr ".$_POST['pdfvigen'][$xy],1,1,'C',0);
 		$pdf->Cell(119,5,'DETALLES',1,0,'C',0); 
 		$pdf->Cell(40,5,'PAGOS',1,0,'C',0);
 		$pdf->Cell(40,5,'DESCUENTOS',1,1,'C',0);
-		$x=$tsalud=$tpension=$tfondosol=$suming=$sumegr=$auxalim=$auxtran=$retefte=0;
+		$x = $tsalud=$tpension=$tfondosol=$suming=$sumegr=$auxalim=$auxtran=$retefte=0;
 		//$sqlr="SELECT tipopago,SUM(devendias),SUM(salud),SUM(pension),SUM(fondosolid),SUM(auxalim),SUM(auxtran),SUM(retefte) FROM humnomina_det WHERE id_nom='".$_POST['pdfidnom'][$xy]."' AND idfuncionario='".$_POST['idusuario']."' GROUP BY tipopago ORDER BY id_nom DESC, tipopago";
 		$sqlr="SELECT tipopago,SUM(devendias),SUM(salud),SUM(pension),SUM(fondosolid),SUM(auxalim),SUM(auxtran),SUM(retefte) FROM humnomina_det WHERE id_nom='".$_POST['pdfidnom'][$xy]."' AND cedulanit='".$_POST['tercero']."' GROUP BY tipopago ORDER BY id_nom DESC, tipopago";
 		$resp = mysqli_query($linkbd,$sqlr);
