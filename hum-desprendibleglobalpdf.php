@@ -114,7 +114,7 @@ EOD;
 		$pdf->ln(5);	
 		$pdf->SetFont('helvetica','B',10);
 		$mesfr = strtoupper(mesletras($_POST['pdfmes'][$xy]));
-		$pdf->Cell(199,5,'NOMINA No '.$_POST['pdfidnom'][$xy]." MES $mesfr ".$_POST['pdfvigen'][$xy],1,1,'C',0);
+		$pdf->Cell(199,5,'NOMINA No '.$_POST['pdfidnom'][$xy]." $mesfr ".$_POST['pdfvigen'][$xy],1,1,'C',0);
 		$pdf->Cell(119,5,'DETALLES',1,0,'C',0); 
 		$pdf->Cell(40,5,'PAGOS',1,0,'C',0);
 		$pdf->Cell(40,5,'DESCUENTOS',1,1,'C',0);
