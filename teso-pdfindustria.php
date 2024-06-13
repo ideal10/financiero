@@ -282,7 +282,7 @@
 	// EAN 13
 	$pdf->ln(4);
 	//$pdf->Cell(0, 0, 'EAN 13', 0, 1);
-	$pdf->write1DBarcode($codtot, 'C128', '', '', 160, 18, 0.25, $style, 'N');
+	$pdf->write1DBarcode($codtot, 'C128', '', '', 160, 17, 0.25, $style, 'N');
 	$pdf->Cell(190,2,$codtotn,0,1,'C',FALSE);
 	$pdf->SetFont('dejavusans','',6);
 	$pdf->Cell(190,2,('Señor Cajero: Por favor no colocar el sello en el código de barras'),0,1,'C');
@@ -328,9 +328,9 @@
 	// EAN 13
 	$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
 	$pdf->Line(10,215,200,215);
-	$pdf->ln(3);
+	$pdf->ln(5);
 	//$pdf->Cell(0, 0, 'EAN 13', 0, 1);
-	$pdf->write1DBarcode($codtot, 'C128', '', '', 160, 18, 0.25, $style, 'N');
+	$pdf->write1DBarcode($codtot, 'C128', '', '', 160, 17, 0.25, $style, 'N');
 	$pdf->Cell(190,2,$codtotn,0,1,'C',FALSE);
 	$pdf->SetFont('dejavusans','',6);
 	$pdf->Cell(190,2,('Señor Cajero: Por favor no colocar el sello en el código de barras'),0,1,'C');
