@@ -113,7 +113,7 @@
 		$nit=$row[0];
 		$rs=$row[1];
 	}
-	$tam=strlen($_POST['idcomp']);
+	$tam = strlen($_POST['idcomp']);
 	$ceros='';
 	for($i=$tam;$i<9;$i++){
 		$ceros.='0';
@@ -330,7 +330,7 @@
 	$pdf->Line(10,215,200,215);
 	$pdf->ln(5);
 	//$pdf->Cell(0, 0, 'EAN 13', 0, 1);
-	$pdf->write1DBarcode($codtot, 'C128', '', '', 110, 18, 0.25, $style, 'N');
+	$pdf->write1DBarcode($codtot, 'C128', '', '', 160, 18, 0.25, $style, 'N');
 	$pdf->Cell(190,2,$codtotn,0,1,'C',FALSE);
 	$pdf->SetFont('dejavusans','',6);
 	$pdf->Cell(190,2,('Señor Cajero: Por favor no colocar el sello en el código de barras'),0,1,'C');
