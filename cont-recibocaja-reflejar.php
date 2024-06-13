@@ -1860,6 +1860,7 @@
 									$antivigant = $row[10];
 									$saldopagar = $row[8];
 									$exoneracion = $row[18];
+									$autoretencion = $row[19];
 									if((float)$intereses>0){//intereses
 										$intetodos = (float)$interesesind + (float)$interesesavi + (float)$interesesbom;
 										if($intetodos > 0){
@@ -1895,7 +1896,7 @@
 											}
 										}
 									}
-									$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion;
+									$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion -$autoretencion;
 									
 									if($totalantivigact < 0){
 										$totalica = $industria + $sanciones - $descuenindus + $totalantivigact;
@@ -2006,7 +2007,6 @@
 																if($_POST['cuentabanco']==$cuentacbr){
 																	$valorcuentabanco = $valorcuentabanco + ($valordeb-0); 
 																}
-																
 															}
 														}
 													}
