@@ -2072,6 +2072,7 @@
 											$antivigant = $row[10];
 											$saldopagar = $row[8];
 											$exoneracion = $row[18];
+											$autoretencion = $row[19];
 
 											if((float)$intereses > 0){
 												$intetodos = (float)$interesesind + (float)$interesesavi + (float)$interesesbom;
@@ -2107,7 +2108,7 @@
 												}
 											}
 
-											$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion;
+											$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion - $autoretencion;
 
 											if($totalantivigact < 0){
 												$totalica = $industria + $sanciones - $descuenindus + $totalantivigact;
