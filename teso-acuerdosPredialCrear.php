@@ -63,7 +63,7 @@
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs bg-white p-1">
                         <div class="nav-item active" @click="showTab(1)">Acuerdo predial</div>
-                        <div class="nav-item" @click="showTab(2)">Información predial</div>
+                        <div class="nav-item" v-show="objData.codigo_catastro" @click="showTab(2)">Información predial</div>
                     </div>
                      <!--CONTENIDO TABS-->
                      <div ref="rTabsContent" class="nav-tabs-content bg-white">
@@ -72,19 +72,24 @@
                             <div class="d-flex w-75">
                                 <div class="form-control">
                                     <div class="d-flex">
-                                        <input type="search" placeholder="Buscar por código catastral, documento, nombre o dirección">
+                                        <input type="search" v-model="txtSearch"  placeholder="Buscar por código catastral, documento, nombre o dirección">
+                                        <button type="button" @click="search()" class="btn btn-primary">Buscar</button>
                                     </div>
                                 </div>
                             </div>
                             <div>
                                 <div class="d-flex w-75">
                                     <div class="form-control w-25">
+                                        <label class="form-label">Id predio:</label>
+                                        <input type="text" v-model="objData.id_predio" disabled readonly>
+                                    </div>
+                                    <div class="form-control w-25">
                                         <label class="form-label">Nro de acuerdo:</label>
                                         <input type="text" disabled readonly>
                                     </div>
                                     <div class="form-control w-50">
                                         <label class="form-label">Fecha de acuerdo:</label>
-                                        <input type="text"  style="text-align:center;" v-model="txtDocumento" disabled readonly>
+                                        <input type="text"  style="text-align:center;" disabled readonly>
                                     </div>
                                     <div class="d-flex align-items-end w-25">
                                         <div class="form-control">
@@ -96,59 +101,67 @@
                             </div>
                             <h2 class="titulos m-0">Periodos a liquidar:  </h2>
                             <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
-                                <table v-show="arrData.length > 0" class="table fw-normal">
+                                <table v-show="objData.codigo_catastro" class="table fw-normal">
                                     <thead>
                                         <tr>
                                             <th class="d-flex justify-center">
                                                 <div class="d-flex align-items-center ">
                                                     <label for="labelCheckAll" class="form-switch">
-                                                        <input type="checkbox" id="labelCheckAll" checked>
+                                                        <input type="checkbox" id="labelCheckAll" v-model="isCheckAll" checked @change="changeAll()">
                                                         <span></span>
                                                     </label>
                                                 </div>
                                             </th>
                                             <th>Vigencia</th>
                                             <th>Avaluo</th>
-                                            <th>Tasa</th>
+                                            <th>Tasa x mil</th>
                                             <th>Valor predial</th>
                                             <th>Descuento incentivo</th>
                                             <th>Recaudo predial</th>
                                             <th>Intereses predial</th>
+                                            <th>Descuento intereses predial</th>
                                             <th>Bomberil</th>
                                             <th>Intereses bomberil</th>
+                                            <th>Descuento intereses bomberil</th>
                                             <th>Ambiental</th>
                                             <th>Intereses ambiental</th>
+                                            <th>Descuento intereses ambiental</th>
+                                            <th>Alumbrado</th>
                                             <th>Liquidación</th>
                                             <th>Dias de mora</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(data,index) in arrData" :key="index">
+                                        <tr v-for="(data,index) in arrVigencias" :key="index">
                                             <td class="d-flex justify-center">
                                                 <div class="d-flex align-items-center ">
                                                     <label :for="'labelCheckName'+index" class="form-switch">
-                                                        <input type="checkbox" :id="'labelCheckName'+index" :checked="true">
+                                                        <input type="checkbox" :id="'labelCheckName'+index" @change="changeStatus(index)" :checked="data.is_checked">
                                                         <span></span>
                                                     </label>
                                                 </div>
                                             </td>
-                                            <td>{{data.idpredial}}</td>
-                                            <td>{{data.fechali}}</td>
-                                            <td>{{data.estado == 'P' ? data.recibo.id_recibos : " - " }}</td>
-                                            <td>{{data.estado == 'P' ? data.recibo.fecha : " - " }}</td>
-                                            <td>{{data.estado == 'P' ? data.recibo.cuenta : " - " }}</td>
-                                            <td>{{data.vigliquidada}}</td>
-                                            <td>{{formatNumero(data.avaluo)}}</td>
-                                            <td>{{data.tasav}}</td>
+                                            <td>{{data.vigencia}}</td>
+                                            <td>{{formatNumero(data.valor_avaluo)}}</td>
+                                            <td>{{data.tasa_por_mil}}</td>
+                                            <td>{{formatNumero(data.predial+data.predial_descuento)}}</td>
+                                            <td>{{formatNumero(data.predial_descuento)}}</td>
                                             <td>{{formatNumero(data.predial)}}</td>
-                                            <td>{{formatNumero(data.intpredial)}}</td>
+                                            <td>{{formatNumero(data.predial_intereses)}}</td>
+                                            <td>{{formatNumero(data.predial_descuento_intereses)}}</td>
                                             <td>{{formatNumero(data.bomberil)}}</td>
-                                            <td>{{formatNumero(data.intbomb)}}</td>
-                                            <td>{{formatNumero(data.medioambiente)}}</td>
+                                            <td>{{formatNumero(data.bomberil_intereses)}}</td>
+                                            <td>{{formatNumero(data.bomberil_descuento_intereses)}}</td>
+                                            <td>{{formatNumero(data.ambiental)}}</td>
+                                            <td>{{formatNumero(data.ambiental_intereses)}}</td>
+                                            <td>{{formatNumero(data.ambiental_descuento_intereses)}}</td>
+                                            <td>{{formatNumero(data.alumbrado)}}</td>
+                                            <td>{{formatNumero(data.total_liquidacion)}}</td>
+                                            <td>{{data.dias_mora}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table v-show="arrData.length == 0"class="table fw-normal">
+                                <table v-show="!objData.codigo_catastro"class="table fw-normal">
                                     <tbody>
                                         <tr>
                                             <td class="fw-bolder text-center">No hay información =( </td>
@@ -158,57 +171,60 @@
                             </div>
                         </div>
                         <div class="nav-content">
-                            <h2 class="titulos m-0">Información general:  </h2>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <label class="form-label">Código catastral:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtCodigo" disabled readonly>
+                                    <label class="form-label fw-bold">Código catastral:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.codigo_catastro : ""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Nro Documento:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtDocumento" disabled readonly>
+                                    <label class="form-label fw-bold">Nro Documento:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.documento :""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Nombre propietario:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtNombre" disabled readonly>
+                                    <label class="form-label fw-bold">Nombre propietario:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.nombre_propietario :""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Área del terreno:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtArea" disabled readonly>
+                                    <label class="form-label fw-bold">Área del terreno:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.hectareas+" ha "+objData.metros_cuadrados+" m²" : ""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Área construida:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtConstruida" disabled readonly>
+                                    <label class="form-label fw-bold">Área construida:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.area_construida+" m²" : ""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Dirección:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtDireccion" disabled readonly>
+                                    <label class="form-label fw-bold">Dirección:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.direccion : ""}}</p>
                                 </div>
                             </div>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <label class="form-label">Total:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtTotal" disabled readonly>
+                                    <label class="form-label fw-bold">Descuento incentivo vigente:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.descuento_vigente+"%" :""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Orden:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtOrden" disabled readonly>
+                                    <label class="form-label fw-bold">Total:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.total :""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Vigencia:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtVigencia" disabled readonly>
+                                    <label class="form-label fw-bold">Orden:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.orden : ""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Avaluo vigente:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtAvaluo" disabled readonly>
+                                    <label class="form-label fw-bold">Vigencia:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? arrVigencias[0].vigencia : ""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Tipo predio:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtTipo" disabled readonly>
+                                    <label class="form-label fw-bold">Avaluo vigente:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? formatNumero(objData.valor_avaluo) : ""}}</p>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Destino económico:</label>
-                                    <input type="text"  style="text-align:center;" v-model="txtDestino" disabled readonly>
+                                    <label class="form-label fw-bold">Tipo predio:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.predio_tipo+" ( Codigo: "+objData.predio_tipo_codigo+")" : ""}}</p>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label fw-bold">Destino económico:</label>
+                                    <p class="m-0">{{objData.codigo_catastro ? objData.destino_economico+" ( Codigo: "+objData.codigo_destino_economico+")" : ""}}</p>
                                 </div>
                             </div>
                         </div>
@@ -221,7 +237,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="tesoreria/predial_acuerdos/crear/teso-predialAcuerdosCrear.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>
