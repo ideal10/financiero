@@ -3,6 +3,7 @@
     require '../../funciones.inc';
     require '../../conversor.php';
     require '../../funcionesSP.inc.php';
+
     session_start();
 
 	$linkbd = conectar_v7();
@@ -11,11 +12,23 @@
     $out = array('error' => false);
 
     $action = "show";
+
+    function getSaldo($idCdp,$vigencia){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
+        FROM ccpetrp cab
+        INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
+        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND cab.estado = 'S'";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
+        return $request;
+    }
     if(isset($_POST['action'])){
         $action = $_POST['action'];
     }
 
     if ($action == "datosFormulario") {
+
         $maxVersion = ultimaVersionGastosCCPET();
         $maxVersionIngresos = ultimaVersionIngresosCCPET();
 
@@ -27,6 +40,8 @@
         $intFiltro = intval($_POST['filtro']);
 
         $cdps = array();
+
+
         $filtroCondicion = "";
         if($intFiltro == 1){
             $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.3'";
@@ -36,7 +51,7 @@
             $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.2'";
         }
         $sqlCdpCab = "SELECT vigencia, consvigencia, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha, objeto
-        FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' ORDER BY fecha ASC";
+        FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' AND estado = 'S' ORDER BY fecha ASC";
 
         $resCdpCab = mysqli_query($linkbd, $sqlCdpCab);
         while ($rowCdpCab = mysqli_fetch_row($resCdpCab)) {
@@ -75,10 +90,10 @@
 
                 $vigenciaGasto = $rowVigenciaGasto[0];
 
-                $sqlRpSaldo = "SELECT valor FROM ccpetrp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND estado = 'S'";
-                $valorRp = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpSaldo))[0];
+                $idCdp= $rowCdpCab[1];
                 $valorCdp = $rowCdpDet[7];
-                $saldo = $valorRp -$valorCdp;
+                $valorRp = getSaldo($idCdp,$rowCdpCab[0]);
+                $saldo = abs($valorRp-$valorCdp);
                 if ($cont == 0){
 
                     array_push($detalles, $rowCdpCab[0]);
