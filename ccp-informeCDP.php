@@ -92,7 +92,8 @@
                                     <th >Consvigencia</th>
                                     <th >Fecha</th>
                                     <th >Objeto</th>
-                                    <th >Cuenta</th>
+                                    <th >Rubro</th>
+                                    <th >Cuenta CCPET</th>
                                     <th >producto servicio</th>
                                     <th >fuente</th>
                                     <th >bpim</th>
@@ -108,6 +109,7 @@
                                     <td >{{ det[0] }}</td>
                                     <td >{{ det[1] }}</td>
                                     <td class="text-nowrap">{{ det[2] }}</td>
+                                    <td >{{ det[13] }}</td>
                                     <td >{{ det[3] }}</td>
                                     <td >{{ det[4] }}</td>
                                     <td >{{ det[5] }}</td>
@@ -123,6 +125,7 @@
                                     <input type='hidden' name='consvigencia[]' v-model="det[1]">
                                     <input type='hidden' name='fecha[]' v-model="det[2]">
                                     <input type='hidden' name='objeto[]' v-model="det[3]">
+                                    <input type='hidden' name='rubro[]' v-model="det[13]">
                                     <input type='hidden' name='cuenta[]' v-model="det[4]">
                                     <input type='hidden' name='productoServicio[]' v-model="det[5]">
                                     <input type='hidden' name='fuente[]' v-model="det[6]">

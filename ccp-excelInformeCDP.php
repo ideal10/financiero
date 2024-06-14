@@ -18,7 +18,7 @@
 		->setDescription("CCP")
 		->setKeywords("CCP")
 		->setCategory("PRESUPUESTO CCP");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:M1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:N1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'INFORME CDPS PRESUPUESTO');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:M2")
+		-> getStyle ("A2:N2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -49,21 +49,22 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:M2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:N2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Vigencia')
         ->setCellValue('B2', 'Consvigencia')
         ->setCellValue('C2', 'Fecha')
         ->setCellValue('D2', 'Objeto')
-        ->setCellValue('E2', 'Cuenta')
-        ->setCellValue('F2', 'Producto servicio')
-        ->setCellValue('G2', 'Fuente')
-        ->setCellValue('H2', 'Bpim')
-        ->setCellValue('I2', 'Indicador producto')
-        ->setCellValue('J2', 'Medio de pago')
-        ->setCellValue('K2', 'Vigencia del gasto')
-        ->setCellValue('L2', 'Valor')
-        ->setCellValue('M2', 'Saldo');
+        ->setCellValue('E2', 'Rubro')
+        ->setCellValue('F2', 'Cuenta CCPET')
+        ->setCellValue('G2', 'Producto servicio')
+        ->setCellValue('H2', 'Fuente')
+        ->setCellValue('I2', 'Bpim')
+        ->setCellValue('J2', 'Indicador producto')
+        ->setCellValue('K2', 'Medio de pago')
+        ->setCellValue('L2', 'Vigencia del gasto')
+        ->setCellValue('M2', 'Valor')
+        ->setCellValue('N2', 'Saldo');
 	$i=3;
 
 	for($ii=0;$ii<count ($_POST['vigencia']);$ii++)
@@ -73,17 +74,18 @@
 		->setCellValueExplicit ("B$i", $_POST['consvigencia'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['fecha'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['objeto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $_POST['cuenta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $_POST['productoServicio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $_POST['fuente'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("H$i", $_POST['bpim'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("I$i", $_POST['indicadorProducto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("J$i", $_POST['medioPago'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("K$i", $_POST['vigenciaGasto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("L$i", $_POST['valor'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("M$i", $_POST['saldo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("E$i", $_POST['rubro'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $_POST['cuenta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $_POST['productoServicio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("H$i", $_POST['fuente'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("I$i", $_POST['bpim'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("J$i", $_POST['indicadorProducto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("K$i", $_POST['medioPago'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("L$i", $_POST['vigenciaGasto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("M$i", $_POST['valor'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("N$i", $_POST['saldo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:M$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:N$i")->applyFromArray($borders);
 
         $i++;
 	}
@@ -92,15 +94,16 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth('20');
-    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setWidth('15');
-    $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setWidth('15');
+    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setWidth('15');
+    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setWidth('15');
-    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setWidth('15');
     $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('CCP');
 	//header('Content-Type: application/vnd.ms-excel');
