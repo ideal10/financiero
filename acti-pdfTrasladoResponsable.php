@@ -64,7 +64,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(27);
 			$this->SetX(243);
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaRegistro'],$f);
             $vigencia = "$f[3]";              // Posicion Fecha
 			$this->Cell(35,6," FECHA: ".$_POST['fechaRegistro'],0,0,'L');
 			$this->SetY(33);
