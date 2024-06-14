@@ -13,15 +13,24 @@
 
     $action = "show";
 
-    function getSaldo($idCdp,$vigencia){
+    function getSaldo($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $medio_pago, $codigo_vigenciag){
         $linkbd = conectar_v7();
         $linkbd -> set_charset("utf8");
         $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
         FROM ccpetrp cab
         INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
-        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND cab.estado = 'S'";
+        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND cab.tipo_mov = '201' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago' AND det.codigo_vigenciag = '$codigo_vigenciag'";
         $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
-        return $request;
+
+        $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
+        FROM ccpetrp cab
+        INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
+        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND det.tipo_mov LIKE '4%' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago' AND det.codigo_vigenciag = '$codigo_vigenciag'";
+        $requestRev= mysqli_query($linkbd, $sqlReversado)->fetch_assoc()['valor'];
+
+        $saldoRp = round($request - $requestRev, 2);
+
+        return $saldoRp;
     }
     if(isset($_POST['action'])){
         $action = $_POST['action'];
@@ -51,7 +60,7 @@
             $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.2'";
         }
         $sqlCdpCab = "SELECT vigencia, consvigencia, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha, objeto
-        FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' AND estado = 'S' ORDER BY fecha ASC";
+        FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo_mov = '201' ORDER BY fecha ASC";
 
         $resCdpCab = mysqli_query($linkbd, $sqlCdpCab);
         while ($rowCdpCab = mysqli_fetch_row($resCdpCab)) {
@@ -59,7 +68,7 @@
             $cont = 0;
 
             $sqlCdpDet = "SELECT cuenta, productoservicio, fuente, bpim, indicador_producto, medio_pago, codigo_vigenciag, valor
-            FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND estado = 'S' $filtroCondicion";
+            FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND tipo_mov = '201' $filtroCondicion";
 
             $resCdpDet = mysqli_query($linkbd, $sqlCdpDet);
             $cantidadRegistros = mysqli_num_rows($resCdpDet);
@@ -90,10 +99,14 @@
 
                 $vigenciaGasto = $rowVigenciaGasto[0];
 
+                $sqlCdpReversado = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND tipo_mov LIKE '4%' AND cuenta = '$rowCdpDet[0]' AND fuente = '$rowCdpDet[2]' AND bpim = '$rowCdpDet[3]' AND indicador_producto = '$rowCdpDet[4]' AND medio_pago = '$rowCdpDet[5]' AND codigo_vigenciag = '$rowCdpDet[6]'";
+                $resCdpReversado = mysqli_query($linkbd, $sqlCdpReversado);
+                $rowCdpReversado = mysqli_fetch_row($resCdpReversado);
+
                 $idCdp= $rowCdpCab[1];
-                $valorCdp = $rowCdpDet[7];
-                $valorRp = getSaldo($idCdp,$rowCdpCab[0]);
-                $saldo = abs($valorRp-$valorCdp);
+                $valorCdp = round($rowCdpDet[7]-$rowCdpReversado[0], 2);
+                $valorRp = getSaldo($idCdp,$rowCdpCab[0], $rowCdpDet[0], $rowCdpDet[2], $rowCdpDet[3], $rowCdpDet[4], $rowCdpDet[5], $rowCdpDet[6]);
+                $saldo = round($valorCdp-$valorRp, 2);
                 if ($cont == 0){
 
                     array_push($detalles, $rowCdpCab[0]);
