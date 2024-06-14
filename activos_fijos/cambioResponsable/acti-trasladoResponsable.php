@@ -23,7 +23,7 @@
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
         while ($rowTerceros = mysqli_fetch_row($resTercero)) {
-            
+
             $temporal = array();
 
             if ($rowTerceros[6] == "31") {
@@ -47,7 +47,7 @@
         $sqlActivos = "SELECT placa, nombre FROM acticrearact_det WHERE estado = 'S'";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos)) {
-    
+
             array_push($activos, $rowActivos);
         }
 
@@ -59,10 +59,10 @@
         $placa = $_POST['placa'];
         $historialResponsables = [];
 
-        $sqlTerceroPlaca = "SELECT tercero, estado, fecha_cambio, motivo FROM acticrearact_det_responsable WHERE placa = '$placa' ORDER BY id DESC"; 
+        $sqlTerceroPlaca = "SELECT tercero, estado, fecha_cambio, motivo FROM acticrearact_det_responsable WHERE placa = '$placa' ORDER BY id DESC";
         $resTerceroPlaca = mysqli_query($linkbd, $sqlTerceroPlaca);
         while ($rowTerceroPlaca = mysqli_fetch_row($resTerceroPlaca)) {
-    
+
             $datosTemp = [];
 
             if ($rowTerceroPlaca[1] == 'S') {
@@ -86,8 +86,8 @@
         $placa = $_POST['placa'];
         $tercero = $_POST['responsable'];
         $motivo = $_POST['motivo'];
-        $fechaComoEntero = strtotime($_POST['fecha']);      
-        $fecha = date("Y-m-d", $fechaComoEntero); 
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
+		$fecha="$f[3]-$f[2]-$f[1]";
         $usuario = $_SESSION['cedulausu'];
 
         //paso a estado N
