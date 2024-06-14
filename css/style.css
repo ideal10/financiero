@@ -18,6 +18,11 @@
     --btn-hover-color-success: #096339;
 }
 /***********************RESET**********************/
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
 table {
     caption-side: bottom;
     border-collapse: collapse;
@@ -147,6 +152,7 @@ table.table.table-base{
 /***********************MODAL**********************/
 .modal{
     position: fixed;
+    z-index: 20;
     top: 0;
     left: 0;
     height: 100%;

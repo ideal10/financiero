@@ -5,9 +5,28 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
+            isModal:false,
             arrData:[],
-            txtSearch:"",
             arrVigencias:[],
+            arrCuotas:[],
+            txtSearch:"",
+            objTotales:{
+                total_avaluo: 0,
+                total_predial: 0,
+                total_incentivo: 0,
+                total_recaudo: 0,
+                total_predial_intereses: 0,
+                total_predial_descuento_intereses:0,
+                total_bomberil: 0,
+                total_intereses_bomberil: 0,
+                total_descuento_intereses_bomberil: 0,
+                total_ambiental: 0,
+                total_intereses_ambiental: 0,
+                total_descuento_intereses_ambiental: 0,
+                total_alumbrado:0,
+                total_liquidacion:0
+            },
+            txtCuotas:1,
             objData:{},
             isCheckAll:true
         }
@@ -26,20 +45,115 @@ var app = new Vue({
             console.log(objData);
             this.isLoading = false;
         },
+        save: async function(){
+            const vueContext = this;
+            if(vueContext.objTotales.total_liquidacion == 0){
+                Swal.fire("Error","Debe seleccionar al menos una vigencia","error");
+                return false;
+            }
+            if(vueContext.arrCuotas.length == 0){
+                Swal.fire("Error","Debe generar las cuotas del acuerdo","error");
+                return false;
+            }
+            if(vueContext.arrCuotas[vueContext.arrCuotas.length-1] <=0){
+                Swal.fire("Error","Las cuotas no pueden ser menores o iguales a cero","error");
+                return false;
+            }
+            const periodos = this.arrVigencias.filter(e=>e.is_checked);
+            const obj = {
+                codigo:this.objData.codigo_catastro,
+                vigencia:periodos[0].vigencia,
+                total_cuotas:this.txtCuotas,
+                fecha: new Date().toISOString().split("T")[0],
+                total:this.objTotales.total_liquidacion,
+                documento:this.objData.documento,
+                periodos:periodos,
+                cuotas:this.arrCuotas
+            }
+            console.log(obj);
+        },
         search:function(){
+            this.arrCuotas = [];
             let search = this.txtSearch.toLowerCase();
             this.objData = this.arrData.filter(e=>e.nombre_propietario.toLowerCase().includes(search)
-            || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search))[0];
+            || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search)
+            || e.documento.toLowerCase().includes(search))[0];
             console.log(this.objData);
             if(typeof this.objData !="undefined"){
                 this.arrVigencias = this.objData.liquidacion.vigencias;
-                if(!this.objData.is_fecha_actual){
-                    Swal.fire("Error","Debe generar el estado de cuenta actual del predio","error");
-                }
+                this.getTotales();
+                this.getCuotas();
             }else{
-                Swal.fire("Error","El predio no existe!","error");
+                this.objData = {}
+                Swal.fire("","El predio que busca no existe o no se ha generado un estado de cuenta al dia","warning");
             }
 
+        },
+        getCuotas:function(){
+            this.arrCuotas = [];
+            let intLiquidacion = this.objTotales.total_liquidacion;
+            let intCuota = intLiquidacion/this.txtCuotas;
+            let fechaInicial = new Date();
+            for (let i = 0; i < this.txtCuotas; i++) {
+                let fechaCuota = i > 0 ? new Date(fechaInicial.setMonth(fechaInicial.getMonth()+1)) : fechaInicial;
+                let fechaFormat = fechaCuota.toISOString().split("T")[0];
+                this.arrCuotas.push({fecha:fechaFormat,valor:intCuota});
+            }
+        },
+        updateCuotas:function(){
+            let lastCuota = 0;
+            let totalCuotas = 0;
+            for (let i = 0; i < this.txtCuotas; i++) {
+
+                if(i < this.txtCuotas-1){
+                    if(this.arrCuotas[i].valor <=0){
+                        Swal.fire("Error","La cuota no puede ser menor o igual a cero, debe corregir.","error");
+                        return false;
+                    }
+                    totalCuotas += parseFloat(this.arrCuotas[i].valor);
+                }
+            }
+            lastCuota = parseFloat(this.objTotales.total_liquidacion) - totalCuotas;
+            if(lastCuota < 0){
+                Swal.fire("Error","La última cuota no puede ser menor o igual a cero, debe corregir.","error");
+            }
+            this.arrCuotas[this.txtCuotas-1].valor = lastCuota;
+        },
+        getTotales:function(){
+            this.objTotales ={
+                total_avaluo: 0,
+                total_predial: 0,
+                total_incentivo: 0,
+                total_recaudo: 0,
+                total_predial_intereses: 0,
+                total_predial_descuento_intereses:0,
+                total_bomberil: 0,
+                total_intereses_bomberil: 0,
+                total_descuento_intereses_bomberil: 0,
+                total_ambiental: 0,
+                total_intereses_ambiental: 0,
+                total_descuento_intereses_ambiental: 0,
+                total_alumbrado:0,
+                total_liquidacion:0
+            }
+            this.arrVigencias.forEach(e => {
+                if(e.is_checked){
+                    this.objTotales.total_avaluo += e.valor_avaluo;
+                    this.objTotales.total_predial += e.predial_descuento;
+                    this.objTotales.total_incentivo += e.predial_descuento;
+                    this.objTotales.total_recaudo += e.predial;
+                    this.objTotales.total_predial_intereses += e.predial_intereses;
+                    this.objTotales.total_predial_descuento_intereses += e.predial_descuento_intereses;
+                    this.objTotales.total_bomberil += e.bomberil;
+                    this.objTotales.total_intereses_bomberil += e.bomberil_intereses;
+                    this.objTotales.total_descuento_intereses_bomberil += e.bomberil_descuento_intereses;
+                    this.objTotales.total_ambiental += e.ambiental;
+                    this.objTotales.total_intereses_ambiental += e.ambiental_intereses;
+                    this.objTotales.total_descuento_intereses_ambiental += e.ambiental_descuento_intereses;
+                    this.objTotales.total_alumbrado += e.alumbrado;
+                    this.objTotales.total_liquidacion += e.total_liquidacion;
+                }
+            });
         },
         changeStatus:function(index){
             const vigencia = this.arrVigencias[index];
@@ -47,11 +161,15 @@ var app = new Vue({
             this.arrVigencias[index] = vigencia;
             const flag = this.arrVigencias.every((e)=>e.is_checked == true);
             this.isCheckAll = flag;
+            this.getTotales();
+            this.getCuotas();
         },
         changeAll:function(){
             this.arrVigencias.forEach(e => {
                 e.is_checked = this.isCheckAll
             });
+            this.getTotales();
+            this.getCuotas();
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
@@ -60,8 +178,10 @@ var app = new Vue({
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
             for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
+                if(!tabs[i].classList.contains("exclude")){
+                    tabs[i].classList.remove("active");
+                    tabsContent[i].classList.remove("active")
+                }
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")

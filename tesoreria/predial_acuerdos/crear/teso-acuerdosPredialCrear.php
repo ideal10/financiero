@@ -33,7 +33,8 @@
             $arrGrupoCuentas = [];
             $arrIdCuentas = [];
             $arrData = [];
-            $sql = "SELECT id,data,created_at FROM estado_cuentas";
+            $fecha_actual = date("Y-m-d");
+            $sql = "SELECT id,data,created_at FROM estado_cuentas WHERE DATE(created_at) = '$fecha_actual' ";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
@@ -74,16 +75,6 @@
             $total = count($data);
             for ($i=0; $i < $total; $i++) {
                 $cuenta = $data[$i][0];
-                $fecha_cuenta = date("d-m-Y",strtotime($cuenta['fecha']));
-                $fecha_actual = date("d-m-Y");
-
-                $time_fecha_cuenta = strtotime($fecha_cuenta);
-                $time_fecha_actual = strtotime($fecha_actual);
-
-                $isActual = $time_fecha_actual == $time_fecha_cuenta ? true : false;
-                $cuenta['fecha'] = $fecha_cuenta;
-                $cuenta['fecha_actual'] = $fecha_actual;
-                $cuenta['is_fecha_actual'] = $isActual;
                 $sql = "SELECT id FROM predios WHERE codigo_catastro= '$cuenta[codigo_catastro]'";
                 $cuenta['id_predio'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
                 $vigencias = $cuenta['liquidacion']['vigencias'];
