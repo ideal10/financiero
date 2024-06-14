@@ -72,7 +72,7 @@
                     array_push($det, $row['consvigencia']);
                     array_push($det, $row['vigencia']);
                     array_push($det, $row['idcdp']);
-                    array_push($det, $row['detalle']);
+                    array_push($det, "'".$row['detalle']."'");
                     array_push($det, $row['fecha']);
                     array_push($det, $row['tercero']);
                     array_push($det, buscatercero($row['tercero']));
