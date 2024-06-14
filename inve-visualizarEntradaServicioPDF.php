@@ -243,7 +243,7 @@
 			</tr>
 		</table>";
 	}
-	
+
 	$pdf->writeHTML($html, true, false, true, false,'');
 
 	if($totalarticulos > 0){
@@ -286,8 +286,13 @@
 	$pdf->Cell(138,5,$cargof1,0,0,'C',0,'',0);
 	$pdf->SetX(150);
 	$pdf->Cell(80,5,$documento2,0,1,'C',0,'',0);
+
+    $sql1 = "SELECT certifica_alm FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
+	$res1 = mysqli_query($linkbd,$sql1);
+	$row1 = mysqli_fetch_row($res1);
+
 	if($totalarticulos > 0){
-		if ($row1[2] == 1) {
+		if ($row1[0] == 1) {
 			$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 			$res=mysqli_query($linkbd,$sqlr);
 			$row=mysqli_fetch_row($res);
@@ -305,7 +310,7 @@
 			$pdf->ln(20);
 			$v = $pdf->gety();
 			$pdf->Line(85,$v,180,$v);
-	
+
 			$pdf->SetFont('helvetica','B',8);
 			$pdf->Cell(250,4,$fulanito3,0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica','',8);
