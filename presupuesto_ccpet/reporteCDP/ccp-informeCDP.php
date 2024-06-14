@@ -67,7 +67,7 @@
 
             $cont = 0;
 
-            $sqlCdpDet = "SELECT cuenta, productoservicio, fuente, bpim, indicador_producto, medio_pago, codigo_vigenciag, valor, productoservicio
+            $sqlCdpDet = "SELECT cuenta, productoservicio, fuente, bpim, indicador_producto, medio_pago, codigo_vigenciag, valor
             FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND tipo_mov = '201' $filtroCondicion";
 
             $resCdpDet = mysqli_query($linkbd, $sqlCdpDet);
@@ -99,13 +99,13 @@
 
                 $vigenciaGasto = $rowVigenciaGasto[0];
 
-                $sqlCdpReversado = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND tipo_mov LIKE '4%' AND cuenta = '$rowCdpDet[0]' AND fuente = '$rowCdpDet[2]' AND bpim = '$rowCdpDet[3]' AND indicador_producto = '$rowCdpDet[4]' AND medio_pago = '$rowCdpDet[5]' AND codigo_vigenciag = '$rowCdpDet[6]' AND productoservicio = '$rowCdpDet[7]'";
+                $sqlCdpReversado = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE vigencia = '$rowCdpCab[0]' AND consvigencia = '$rowCdpCab[1]' AND tipo_mov LIKE '4%' AND cuenta = '$rowCdpDet[0]' AND fuente = '$rowCdpDet[2]' AND bpim = '$rowCdpDet[3]' AND indicador_producto = '$rowCdpDet[4]' AND medio_pago = '$rowCdpDet[5]' AND codigo_vigenciag = '$rowCdpDet[6]' AND productoservicio = '$rowCdpDet[1]'";
                 $resCdpReversado = mysqli_query($linkbd, $sqlCdpReversado);
                 $rowCdpReversado = mysqli_fetch_row($resCdpReversado);
 
                 $idCdp= $rowCdpCab[1];
                 $valorCdp = round($rowCdpDet[7]-$rowCdpReversado[0], 2);
-                $valorRp = getSaldo($idCdp,$rowCdpCab[0], $rowCdpDet[0], $rowCdpDet[2], $rowCdpDet[3], $rowCdpDet[4], $rowCdpDet[5], $rowCdpDet[6], $rowCdpDet[7]);
+                $valorRp = getSaldo($idCdp,$rowCdpCab[0], $rowCdpDet[0], $rowCdpDet[2], $rowCdpDet[3], $rowCdpDet[4], $rowCdpDet[5], $rowCdpDet[6], $rowCdpDet[1]);
                 $saldo = round($valorCdp-$valorRp, 2);
                 if ($cont == 0){
 
