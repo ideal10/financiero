@@ -109,8 +109,8 @@
                                     <td >{{ det[0] }}</td>
                                     <td >{{ det[1] }}</td>
                                     <td class="text-nowrap">{{ det[2] }}</td>
-                                    <td >{{ det[13] }}</td>
                                     <td >{{ det[3] }}</td>
+                                    <td >{{ det[13] }}</td>
                                     <td >{{ det[4] }}</td>
                                     <td >{{ det[5] }}</td>
                                     <td >{{ det[6] }}</td>

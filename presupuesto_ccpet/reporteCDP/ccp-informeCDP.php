@@ -96,7 +96,7 @@
                 $rubro = '';
 
                 if($rowCdpDet[3] != ''){
-                    $rubro = $rowCdpDet[4]."-".$rowCdpDet[3]."-".$rowCdepDet[2]."-".$rowCdpDet[8]."-".$rowCdpDet[6]."-".$rowCdpDet[5];
+                    $rubro = $rowCdpDet[4]."-".$rowCdpDet[3]."-".$rowCdpDet[2]."-".$rowCdpDet[8]."-".$rowCdpDet[6]."-".$rowCdpDet[5];
                 }else{
                     $rubro = $rowCdpDet[0];
                 }
