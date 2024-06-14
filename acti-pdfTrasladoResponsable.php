@@ -1,5 +1,5 @@
 <?php
-//V 1000 12/12/16  
+//V 1000 12/12/16
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -14,10 +14,10 @@
 
     $_POST['ppto'][] = $rowCargo[0];
     $_POST['nomcargo'][] = $rowCargo[1];
-	
-	class MYPDF extends TCPDF 
+
+	class MYPDF extends TCPDF
 	{
-		public function Header() 
+		public function Header()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -46,7 +46,7 @@
 				$this->MultiCell(200,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
 				$this->SetY(18);
 			}
-			
+
             //--------------------- CONTENIDO DENTRO DEL RECUADRO DEL ENCABEZADO -----------------------------------------
 
 			$this->SetX(40);  //Posicion Numero Nit
@@ -60,25 +60,25 @@
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->SetFont('helvetica','B',10);
-			$this->Cell(228,7,"",'T',0,'C',false,0,1); 
+			$this->Cell(228,7,"",'T',0,'C',false,0,1);
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(27);
 			$this->SetX(243);
-            $fechaComoEntero = strtotime($_POST['fecha']);      
-            $vigencia = date("Y", $fechaComoEntero);                // Posicion Fecha     
-			$this->Cell(35,6," FECHA: ".$_POST['fecha'],0,0,'L');
+            $fechaComoEntero = strtotime($_POST['fechaRegistro']);
+            $vigencia = date("Y", $fechaComoEntero);                // Posicion Fecha
+			$this->Cell(35,6," FECHA: ".$_POST['fechaRegistro'],0,0,'L');
 			$this->SetY(33);
-			$this->SetX(243);                                      //  Posicion Vigencia 
+			$this->SetX(243);                                      //  Posicion Vigencia
 			$this->Cell(35,5," VIGENCIA: ".$vigencia,0,0,'L');
 		}
 
-		public function Footer() 
+		public function Footer()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			$user = $_SESSION['nickusu'];	
+			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
@@ -111,14 +111,14 @@
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-	
+
     //----------------------------------------------------------------------
 
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetDocInfoUnicode (true);
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('Ideal10sas');
@@ -130,7 +130,7 @@
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
@@ -139,7 +139,7 @@
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-    
+
     $infoinicio=strtoupper("Se realiaza el traslado de responsable del numero de activo $_POST[numeroActivo] - $_POST[nomActivo]");
 
 	$pdf->SetFont('times','B',12);
@@ -168,13 +168,13 @@
     //-------------------  Nombre/ Cargo / Valor total ----------------
 	$pdf->ln(15);
 	$v=$pdf->gety();
-	if($v>=180){ 
+	if($v>=180){
 		$pdf->AddPage();
 		$v=$pdf->gety();
 	}
 
     $pdf->setFont('times','B',8);
-    
+
     $pdf->Line(37,$v,137,$v);
 	$pdf->Line(142,$v,232,$v);
 
@@ -183,7 +183,7 @@
     $pdf->SetY($v);
     $pdf->Cell(350,4,''.$_POST['responsable'],0,1,'C',false,0,0,false,'T','C');
     $pdf->Cell(350,4,''.$_POST['nomResponsable'],0,1,'C',false,0,0,false,'T','C');
-	
+
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
