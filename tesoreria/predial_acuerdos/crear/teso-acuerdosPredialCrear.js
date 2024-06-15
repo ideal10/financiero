@@ -42,7 +42,6 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
-            console.log(objData);
             this.isLoading = false;
         },
         save: async function(){
@@ -70,7 +69,35 @@ var app = new Vue({
                 periodos:periodos,
                 cuotas:this.arrCuotas
             }
-            console.log(obj);
+            const formData = new FormData();
+            formData.append("data",JSON.stringify(obj));
+            formData.append("action","save");
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData =  await response.json();
+                    vueContext.isLoading = true;
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        vueContext.isLoading = false;
+                        setTimeout(function(){
+                            window.location.reload();
+                        },1500);
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
         },
         search:function(){
             this.arrCuotas = [];
@@ -78,7 +105,6 @@ var app = new Vue({
             this.objData = this.arrData.filter(e=>e.nombre_propietario.toLowerCase().includes(search)
             || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search)
             || e.documento.toLowerCase().includes(search))[0];
-            console.log(this.objData);
             if(typeof this.objData !="undefined"){
                 this.arrVigencias = this.objData.liquidacion.vigencias;
                 this.getTotales();
@@ -97,7 +123,7 @@ var app = new Vue({
             for (let i = 0; i < this.txtCuotas; i++) {
                 let fechaCuota = i > 0 ? new Date(fechaInicial.setMonth(fechaInicial.getMonth()+1)) : fechaInicial;
                 let fechaFormat = fechaCuota.toISOString().split("T")[0];
-                this.arrCuotas.push({fecha:fechaFormat,valor:intCuota});
+                this.arrCuotas.push({fecha:fechaFormat,valor:intCuota,cuota:i+1});
             }
         },
         updateCuotas:function(){

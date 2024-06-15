@@ -11,6 +11,8 @@
         $obj = new Plantilla();
         if($_POST['action']=="get"){
             $obj->getData();
+        }else if($_POST['action'] =="save"){
+            $obj->save();
         }
     }
 
@@ -21,12 +23,95 @@
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
         }
+        public function save(){
+            if(!empty($_SESSION)){
+                if(empty($_POST['data'])){
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }else{
+                    $arrData = json_decode($_POST['data'],true);
+                    $request = $this->insertData($arrData);
+                    if($request > 0){
+                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                    }else{
+
+                    }
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+
+        }
         public function getData(){
             if(!empty($_SESSION)){
                 $arrResponse = $this->selectEstadosCuentas();
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+        public function insertData(array $data){
+            $arrCuotas = $data['cuotas'];
+            $arrVigencias = $data['periodos'];
+            //dep($data);exit;
+            $date = date("Y-m-d");
+            $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero)
+            VALUES(
+                '{$data['codigo']}',
+                '{$data['vigencia']}',
+                'C',
+                {$data['total_cuotas']},
+                '{$date}',
+                {$data['total']},
+                'S',
+                '{$data['documento']}'
+            )";
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            $id = $this->selectConsecutivo();
+            $this->insertCuotas($id,$arrCuotas);
+            $this->insertVigencias($id,$arrVigencias);
+            return $request;
+        }
+        public function insertVigencias($id,$data){
+            foreach ($data as $c) {
+                $predial = $c['predial']+$c['predial_descuento'];
+                $sql = "INSERT INTO tesoacuerdopredial_det(idacuerdo,predial,intpredial,descuenint,bomberil,intbomberil,
+                ambiente,intambiente,descuento,valtotal,tasa,vigencia,estado)
+                VALUES(
+                    $id,
+                    $predial,
+                    {$c['predial_intereses']},
+                    {$c['predial_descuento_intereses']},
+                    {$c['bomberil']},
+                    {$c['bomberil_intereses']},
+                    {$c['ambiental']},
+                    {$c['ambiental_intereses']},
+                    {$c['predial_descuento']},
+                    {$c['predial']},
+                    {$c['tasa_por_mil']},
+                    '{$c['vigencia']}',
+                    'S'
+                )";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+        public function insertCuotas($id,$data){
+            foreach ($data as $c) {
+                $sql = "INSERT INTO tesoacuerdopredial_pagos(cuota,idacuerdo,fecha_pago,valor_pago,porcentaje_valor,estado)
+                VALUES(
+                    {$c['cuota']},
+                    $id,
+                    '{$c['fecha']}',
+                    {$c['valor']},
+                    1,
+                    'S'
+                )";
+                mysqli_query($this->linkbd,$sql);
+            }
+        }
+
+        public function selectConsecutivo(){
+            $sql = "SELECT MAX(idacuerdo) as id FROM tesoacuerdopredial";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            return $request;
         }
         public function selectEstadosCuentas(){
             $arrCuentas = [];

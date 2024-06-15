@@ -50,11 +50,11 @@
 						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png" @click="window.location.href='teso-acuerdosPredialCrear'"  class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="save()"  title="Guardar"  class="mgbt">
-								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" @click="window.location.href='teso-acuerdosPredialBuscar'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a @click="mypop=window.open('teso-historicoPredial.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                                <a href="teso-acuerdosPredialBuscar" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                             </td>
 						</tr>
 					</table>
