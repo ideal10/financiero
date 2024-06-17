@@ -49,7 +49,7 @@
 			function selpdf(){
 				tipocdp = document.form2.tabgroup1.value;
 				switch(tipocdp){
-					case "1":	document.form2.action="ccp-buscacdppdf.php";break;
+					case "1":	document.form2.action="ccp-pdfbuscacdp.php";break;
 					case "2":	document.form2.action="ccp-buscacdppdfr.php";break;
 					case "3":	document.form2.action="ccp-buscacdppdfpr.php";break;
 				}
@@ -59,7 +59,7 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php 
+		<?php
 			titlepag();
 			$scrtop=$_GET['scrtop'];
 			if($scrtop=="") $scrtop=0;
@@ -126,7 +126,7 @@
 					<td class="saludo1" >Fecha Final: </td>
 					<td>
 						<input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="">
-					</td> 
+					</td>
 					<td><em class="botonflechaverde" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
 			</table>
@@ -137,8 +137,8 @@
                     if($_POST['vigencia'] != ''){
                         $vigusu = $_POST['vigencia'];
                     }
-                    
-                    
+
+
 					$sqlr="SELECT * FROM ccpetcdp WHERE idcdp='".$_POST['iddesh']."' AND vigencia='$vigusu'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp);
@@ -193,7 +193,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">CDP General</label>
-					<div class="content" style="overflow:hidden;">        
+					<div class="content" style="overflow:hidden;">
 						<?php
 							$sqlr = "SELECT * FROM ccpetcdp WHERE tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY consvigencia DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
@@ -214,7 +214,7 @@
 										<th class='titulosnew00' style='width:4%'>Estado</th>
 									</tr>
 								</thead>
-								<tbody style='max-height: 49vh;'>";	
+								<tbody style='max-height: 49vh;'>";
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$filas = 1;
@@ -230,15 +230,15 @@
 									else {$estilo = "";}
 								}
 								else{$estilo = "";}
-								$idcta = "'$row[0]'";				
+								$idcta = "'$row[0]'";
 								$is = "'$row[2]'";
 								$numfil = "'$filas'";
 
-								
+
 								$saldoCdp = 0;
-								
+
 								$saldoCdp = saldoCdp($row[2], $row[1]);
-								
+
 								echo "
 								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
 										<td style='width:5%'>$row[1]</td>
@@ -263,7 +263,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
 					<label for="tab-2">CDP Reversados</label>
-					<div class="content" style="overflow-x:hidden;">       
+					<div class="content" style="overflow-x:hidden;">
 						<?php
 							$sqlr = "SELECT TB1.*, (SELECT TB2.valor FROM ccpet_cdp TB2 WHERE TB2.consvigencia = TB1.consvigencia AND TB2.estado <> 'R' AND TB2.tipo_mov = '201' AND TB2.vigencia = TB1.vigencia) FROM ccpet_cdp TB1 WHERE TB1.estado = 'R' AND TB1.tipo_mov = '401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
@@ -310,13 +310,13 @@
 							echo"
 								</tbody>
 							</table>";
-						?> 
+						?>
 					</div>
 				</div>
 				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 					<label for="tab-3">CDP Reversados Parciales</label>
-					<div class="content" style="overflow:hidden;">    
+					<div class="content" style="overflow:hidden;">
 						<?php
 							$sqlr="SELECT TB1.*,(SELECT TB2.valor FROM ccpet_cdp TB2 WHERE TB2.consvigencia=TB1.consvigencia AND TB2.estado<>'R' AND TB2.tipo_mov='201' AND TB2.vigencia=TB1.vigencia) FROM ccpet_cdp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
@@ -337,7 +337,7 @@
 										<th class='titulosnew00' style='width:4%'>Estado</th>
 									</tr>
 								</thead>
-								<tbody style='max-height: 49vh;'>";	
+								<tbody style='max-height: 49vh;'>";
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							while ($row = mysqli_fetch_row($resp)){
@@ -363,11 +363,11 @@
 							echo"
 								</tbody>
 							</table>";
-						?>   
+						?>
 					</div>
 				</div>
-				
-			</div> 
+
+			</div>
 		</form>
 	</body>
 </html>
