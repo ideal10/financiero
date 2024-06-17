@@ -91,9 +91,10 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         vueContext.isLoading = false;
                         setTimeout(function(){
-                            window.location.reload();
+                            window.location.href='teso-acuerdosPredialEditar.php?id='+objData.consecutivo;
                         },1500);
                     }else{
+                        vueContext.isLoading = false;
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
@@ -118,7 +119,7 @@ var app = new Vue({
         getCuotas:function(){
             this.arrCuotas = [];
             let intLiquidacion = this.objTotales.total_liquidacion;
-            let intCuota = intLiquidacion/this.txtCuotas;
+            let intCuota = Math.round(intLiquidacion/this.txtCuotas);
             let fechaInicial = new Date();
             for (let i = 0; i < this.txtCuotas; i++) {
                 let fechaCuota = i > 0 ? new Date(fechaInicial.setMonth(fechaInicial.getMonth()+1)) : fechaInicial;
@@ -165,7 +166,7 @@ var app = new Vue({
             this.arrVigencias.forEach(e => {
                 if(e.is_checked){
                     this.objTotales.total_avaluo += e.valor_avaluo;
-                    this.objTotales.total_predial += e.predial_descuento;
+                    this.objTotales.total_predial += e.predial_descuento+e.predial;
                     this.objTotales.total_incentivo += e.predial_descuento;
                     this.objTotales.total_recaudo += e.predial;
                     this.objTotales.total_predial_intereses += e.predial_intereses;

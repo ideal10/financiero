@@ -88,10 +88,11 @@ tbody, td, tfoot, th, thead, tr {
     padding: 0.5rem;
 }
 .table thead tr,.table tbody tr{
-    height: 0.5rem;
+    min-height: 1.5rem;
 }
 .table thead tr th,.table tbody tr td{
     padding: 0.2rem;
+    min-height: 1.5rem;
 }
 .table thead tr th{
     background-color: var(--color-secondary);
@@ -447,6 +448,14 @@ table.table.table-base{
 .btn-danger:hover{--bs-btn-bg: var(--btn-hover-color-danger);}
 .btn-success:hover{--bs-btn-bg: var(--btn-hover-color-success);}
 
+.btn-sm{
+    --bs-btn-padding-x: 0.35rem;
+    --bs-btn-padding-y: 0.12rem;
+}
+.btn-md{
+    --bs-btn-padding-x: 0.55rem;
+    --bs-btn-padding-y: 0.22rem;
+}
 /***********************TAGS**********************/
 .badge {
     --bs-badge-padding-x: 0.65em;
@@ -493,6 +502,30 @@ table.table.table-base{
 }
 .fixed{
     position: fixed;
+}
+.top-50 {
+    right: 50% !important;
+}
+.bottom-50 {
+    right: 50% !important;
+}
+.start-50 {
+    right: 50% !important;
+}
+.end-50 {
+    right: 50% !important;
+}
+.top-0 {
+    right: 50% !important;
+}
+.bottom-0 {
+    right: 50% !important;
+}
+.start-0 {
+    right: 50% !important;
+}
+.end-0 {
+    right: 50% !important;
 }
 .d-flex{
     display: flex !important;
@@ -675,6 +708,18 @@ table.table.table-base{
     width: 75%!important;
 }
 .w-100{
+    width: 100%!important;
+}
+.h-25{
+    width: 25%!important;
+}
+.h-50{
+    width: 50%!important;
+}
+.h-75{
+    width: 75%!important;
+}
+.h-100{
     width: 100%!important;
 }
 .max-vh-15{

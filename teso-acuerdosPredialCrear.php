@@ -54,7 +54,7 @@
 								<img src="imagenes/guarda.png" @click="save()"  title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='teso-acuerdosPredialBuscar'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="teso-acuerdosPredialBuscar" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                                <a href="teso-acuerdosPredialBuscar"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
 						</tr>
 					</table>
@@ -63,7 +63,7 @@
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs bg-white p-1">
                         <div class="nav-item active" @click="showTab(1)">Acuerdo predial</div>
-                        <div class="nav-item bg-success text-white exclude"  @click="isModal=true" v-show="objData.codigo_catastro || objTotales.total_liquidacion > 0">Asignar cuotas</div>
+                        <div class="nav-item exclude"  @click="isModal=true" v-show="objData.codigo_catastro || objTotales.total_liquidacion > 0">Asignar cuotas</div>
                     </div>
                      <!--CONTENIDO TABS-->
                      <div ref="rTabsContent" class="nav-tabs-content bg-white">
@@ -106,10 +106,6 @@
                                     </div>
                                 </div>
                                 <div class="d-flex">
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Descuento incentivo vigente:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.descuento_vigente+"%" :""}}</p>
-                                    </div>
                                     <div class="form-control">
                                         <label class="form-label fw-bold">Total:</label>
                                         <p class="m-0">{{objData.codigo_catastro ? objData.total :""}}</p>

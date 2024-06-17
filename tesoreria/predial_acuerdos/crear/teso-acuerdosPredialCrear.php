@@ -30,10 +30,12 @@
                 }else{
                     $arrData = json_decode($_POST['data'],true);
                     $request = $this->insertData($arrData);
-                    if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                    if(is_numeric($request) && $request > 0){
+                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
+                    }else if($request == "existe" ){
+                        $arrResponse = array("status"=>false,"msg"=>"Este predio ya tiene un acuerdo de pago. Anular el anterior si debe generar uno nuevo.");
                     }else{
-
+                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -51,30 +53,36 @@
         public function insertData(array $data){
             $arrCuotas = $data['cuotas'];
             $arrVigencias = $data['periodos'];
-            //dep($data);exit;
-            $date = date("Y-m-d");
-            $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero)
-            VALUES(
-                '{$data['codigo']}',
-                '{$data['vigencia']}',
-                'C',
-                {$data['total_cuotas']},
-                '{$date}',
-                {$data['total']},
-                'S',
-                '{$data['documento']}'
-            )";
-            $request = intval(mysqli_query($this->linkbd,$sql));
-            $id = $this->selectConsecutivo();
-            $this->insertCuotas($id,$arrCuotas);
-            $this->insertVigencias($id,$arrVigencias);
+
+            $sql = "SELECT * FROM tesoacuerdopredial WHERE codcatastral = '{$data['codigo']}' AND estado = 'S'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            if(empty($request)){
+                $date = date("Y-m-d");
+                $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero)
+                VALUES(
+                    '{$data['codigo']}',
+                    '{$data['vigencia']}',
+                    'C',
+                    {$data['total_cuotas']},
+                    '{$date}',
+                    {$data['total']},
+                    'S',
+                    '{$data['documento']}'
+                )";
+                $request = intval(mysqli_query($this->linkbd,$sql));
+                $id = $this->selectConsecutivo();
+                $this->insertCuotas($id,$arrCuotas);
+                $this->insertVigencias($id,$arrVigencias);
+            }else{
+                $request = "existe";
+            }
             return $request;
         }
         public function insertVigencias($id,$data){
             foreach ($data as $c) {
                 $predial = $c['predial']+$c['predial_descuento'];
                 $sql = "INSERT INTO tesoacuerdopredial_det(idacuerdo,predial,intpredial,descuenint,bomberil,intbomberil,
-                ambiente,intambiente,descuento,valtotal,tasa,vigencia,estado)
+                ambiente,intambiente,descuento,valtotal,tasa,vigencia,estado,diasmora,alumbrado)
                 VALUES(
                     $id,
                     $predial,
@@ -85,10 +93,12 @@
                     {$c['ambiental']},
                     {$c['ambiental_intereses']},
                     {$c['predial_descuento']},
-                    {$c['predial']},
+                    {$c['total_liquidacion']},
                     {$c['tasa_por_mil']},
                     '{$c['vigencia']}',
-                    'S'
+                    'S',
+                    '{$c['dias_mora']}',
+                    '{$c['alumbrado']}'
                 )";
                 mysqli_query($this->linkbd,$sql);
             }
