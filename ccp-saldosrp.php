@@ -43,9 +43,9 @@
             }
 
             input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -131,7 +131,7 @@
         </style>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        
+
     </head>
     <body>
         <!-- <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME> -->
@@ -156,7 +156,7 @@
 					</tr>
 				</table>
 			</nav>
-        
+
             <article>
 
                 <table class="inicio ancho">
@@ -202,6 +202,7 @@
                                 <th class="titulosnew00" >Fecha rp</th>
                                 <th class="titulosnew00" >Tercero</th>
                                 <th class="titulosnew00" >Rubro</th>
+                                <th class="titulosnew00" >Cuenta CCPET</th>
                                 <th class="titulosnew00" >Fuente</th>
                                 <th class="titulosnew00" >CPC</th>
                                 <th class="titulosnew00" >Medio pago</th>
@@ -229,7 +230,7 @@
                             </tr>
                         </thead>
                         <tbody v-if="!checked">
-                            
+
                             <tr v-if="!existeInformacion">
                                 <td colspan="18">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
@@ -245,6 +246,7 @@
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[4] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[5] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[6] }} - {{ detalle[7] }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[19] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[8] }} - {{ detalle[9] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[10] }} - {{ detalle[11] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[12] }}</td>
@@ -254,12 +256,12 @@
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[16] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[17] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[18]) }}</td>
-                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[19]) }}</td>
-                                <td style=" font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[20]) }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[20]) }}</td>
+                                <td style=" font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[21]) }}</td>
                             </tr>
                         </tbody>
                         <tbody v-else>
-                            
+
                             <tr v-show="!existeInformacion">
                                 <td colspan="18">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
