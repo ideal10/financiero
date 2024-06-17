@@ -53,6 +53,7 @@
 	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
 	$periodofac = $fechainicial.' al '.$fechafinal;
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
+	$corteAnterior = $numcorte - 1;
 
 	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
 		$pdf->AddPage();
@@ -231,15 +232,17 @@
 					break;
 				}
 			}
+
+			
 			//ACUEDUCTO
 			{
-				$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '1'";
+				$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = $idcliente AND id_servicio = 1";
 				$reslecturas2 = mysqli_query($linkbd,$sqllecturas2);
 				$rowlecturas2 = mysqli_fetch_row($reslecturas2);
 		
 				$lectura2 = $rowlecturas2[0];
 
-				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '1'";
+				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = $numcorte AND id_cliente = $idcliente AND id_servicio = 1";
 				$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
 				$rowlecturas1 = mysqli_fetch_row($reslecturas1);
 				$valconsumo1 = $rowlecturas1[0];
@@ -359,7 +362,7 @@
 			}
 			//ALCANTARILLADO
 			{
-				$sqllecturas1b = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '2'";
+				$sqllecturas1b = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = $numcorte AND id_cliente = $idcliente AND id_servicio = 2";
 				$reslecturas1b = mysqli_query($linkbd,$sqllecturas1b);
 				$rowlecturas1b = mysqli_fetch_row($reslecturas1b);
 				$valconsumo1b = $rowlecturas1b[0];
@@ -367,7 +370,7 @@
 				$contari = 0;
 				$i = 1;
 
-				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '2' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
+				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = 2 AND id_estrato = $idestrato AND version = $rowcorte[4] ORDER BY rango_final ASC";
 				$restarifas1b = mysqli_query($linkbd,$sqltarifas1b);
 				while ($rowtarifas1b = mysqli_fetch_row($restarifas1b)){
 				
@@ -513,7 +516,7 @@
 
 			//consumos
 			$consumo7 = $consumo6 = $consumo5 = $consumo4 = $consumo3 = $consumo2 = $consumo1 = 0;
-			$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$idcliente' AND corte <= '$numcorte'";
+			$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = 1 AND id_cliente = $idcliente AND corte <= $numcorte";
 			$resconsumo = mysqli_query($linkbd,$sqlconsumo);
 			$rowconsumo = mysqli_fetch_row($resconsumo);
 
