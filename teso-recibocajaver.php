@@ -771,7 +771,7 @@
 								$res = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($res)) {
 									
-									$sqlr2 = "SELECT codigo, nombre FROM tesoingresos_ica WHERE estado = 'S' AND codigo = '$row[0]";
+									$sqlr2 = "SELECT codigo, nombre FROM tesoingresos_ica WHERE estado = 'S' AND codigo = '$row[0]'";
 									$res2 = mysqli_query($linkbd,$sqlr2);
 									$row2 = mysqli_fetch_row($res2);
 									$_POST['dcoding'][] = $row2[0];
