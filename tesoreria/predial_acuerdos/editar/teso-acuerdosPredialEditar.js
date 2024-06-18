@@ -78,9 +78,9 @@ var app = new Vue({
             }
             this.arrVigencias.forEach(e => {
                 this.objTotales.total_avaluo += e.valor_avaluo;
-                this.objTotales.total_predial += e.predial;
+                this.objTotales.total_predial += e.predial + e.predial_descuento;
                 this.objTotales.total_incentivo += e.predial_descuento;
-                this.objTotales.total_recaudo += e.predial - e.predial_descuento;
+                this.objTotales.total_recaudo += e.predial;
                 this.objTotales.total_predial_intereses += e.predial_intereses;
                 this.objTotales.total_predial_descuento_intereses += e.predial_descuento_intereses;
                 this.objTotales.total_bomberil += e.bomberil;
