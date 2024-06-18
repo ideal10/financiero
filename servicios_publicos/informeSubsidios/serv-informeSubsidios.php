@@ -92,7 +92,7 @@
                 $cargoFijo += $rowCargoFijo[1];
                 $consumo += $rowConsumo[0];
                 $subsidio += $rowSubsidiado[0];
-                $contribucion = $rowContribucion[0];
+                $contribucion += $rowContribucion[0];
                 $subtotal += $rowSubsidiado[0] - $rowContribucion[0];
         
                 $datosTemp[0] = "$rowEstratos[0] - $rowEstratos[1]";
