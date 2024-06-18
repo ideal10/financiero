@@ -122,8 +122,9 @@
             INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
             INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
             INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE p.codigo_catastro = '$codcatastral' AND pp.documento = '$tercero'
-            AND pa.vigencia = '$vigencia' AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions)
+            WHERE p.codigo_catastro = '$codcatastral' AND (pp.documento = '$tercero' OR pp.predio_id = p.id)
+            AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = p.id)
+            AND pa.vigencia = (SELECT MAX(vigencia) FROM predio_avaluos WHERE predio_id = p.id)
             GROUP BY p.id";
             //dep($sql);exit;
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
