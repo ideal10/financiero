@@ -119,12 +119,21 @@ var app = new Vue({
         getCuotas:function(){
             this.arrCuotas = [];
             let intLiquidacion = this.objTotales.total_liquidacion;
-            let intCuota = Math.round(intLiquidacion/this.txtCuotas);
             let fechaInicial = new Date();
-            for (let i = 0; i < this.txtCuotas; i++) {
+            let intCuota = Math.round(intLiquidacion/this.txtCuotas);
+            let totalCuotas = 0;
+            const cuotas = this.txtCuotas > 1 ? (this.txtCuotas-1) : 1;
+            for (let i = 0; i < cuotas; i++) {
                 let fechaCuota = i > 0 ? new Date(fechaInicial.setMonth(fechaInicial.getMonth()+1)) : fechaInicial;
                 let fechaFormat = fechaCuota.toISOString().split("T")[0];
                 this.arrCuotas.push({fecha:fechaFormat,valor:intCuota,cuota:i+1});
+            }
+            if(this.txtCuotas > 1){
+                let fechaCuota = new Date(fechaInicial.setMonth(fechaInicial.getMonth()+1));
+                let fechaFormat = fechaCuota.toISOString().split("T")[0];
+                this.arrCuotas.forEach(e=>{ totalCuotas+=e.valor});
+                let lastCuota = intLiquidacion-totalCuotas;
+                this.arrCuotas.push({fecha:fechaFormat,valor:lastCuota,cuota:this.arrCuotas.length+1});
             }
         },
         updateCuotas:function(){
@@ -140,7 +149,7 @@ var app = new Vue({
                     totalCuotas += parseFloat(this.arrCuotas[i].valor);
                 }
             }
-            lastCuota = parseFloat(this.objTotales.total_liquidacion) - totalCuotas;
+            lastCuota = this.objTotales.total_liquidacion - totalCuotas;
             if(lastCuota < 0){
                 Swal.fire("Error","La última cuota no puede ser menor o igual a cero, debe corregir.","error");
             }
