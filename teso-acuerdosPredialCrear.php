@@ -63,12 +63,13 @@
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs bg-white p-1">
                         <div class="nav-item active" @click="showTab(1)">Acuerdo predial</div>
-                        <div class="nav-item exclude"  @click="isModal=true" v-show="objData.codigo_catastro || objTotales.total_liquidacion > 0">Asignar cuotas</div>
+                        <div class="nav-item exclude btn btn-success"  @click="isModal=true" v-show="objData.codigo_catastro || objTotales.total_liquidacion > 0">Asignar cuotas</div>
+                        <div class="nav-item exclude" @click="isModalCuenta=true">Estados de cuenta</div>
                     </div>
                      <!--CONTENIDO TABS-->
                      <div ref="rTabsContent" class="nav-tabs-content bg-white">
                         <div class="nav-content active">
-
+                            <p class="ms-2 m-0">Para realizar un acuerdo predial, debe generar un estado de cuenta al día. Si no lo ha realizado, de click <a href="teso-ams-estadocuentas" class="fs-3 fw-normal text-primary">aquí</a></p>
                             <div class="d-flex">
                                 <div class="form-control">
                                     <div class="d-flex">
@@ -248,6 +249,46 @@
                                                     <td><div class="d-flex"><div class="form-control"><input type="date" v-model="data.fecha"></div></div></td>
                                                     <td v-if="index < arrCuotas.length-1"><div class="d-flex"><div class="form-control"><input type="number" v-model="data.valor" @keyup="updateCuotas()"></div></div></td>
                                                     <td v-else><div class="d-flex"><div class="form-control"><input type="number" v-model="data.valor" disabled></div></div></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-show="isModalCuenta" class="modal">
+                        <div class="modal-dialog modal-lg" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Estados de cuenta</h5>
+                                    <button type="button" @click="isModalCuenta=false;" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearch" @keyup="search('modal')" placeholder="Buscar por código catastral, documento, nombre o dirección">
+                                        </div>
+                                        <div class="form-control m-0 p-2">
+                                            <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultados}}</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Código catastral</th>
+                                                    <th>Nombre</th>
+                                                    <th>Documento</th>
+                                                    <th>Dirección</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="selectItem(data)">
+                                                    <td>{{ data.codigo_catastro}}</td>
+                                                    <td>{{ data.nombre_propietario}}</td>
+                                                    <td>{{ data.documento}}</td>
+                                                    <td>{{ data.direccion}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

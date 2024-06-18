@@ -6,7 +6,9 @@ var app = new Vue({
         return {
             isLoading:false,
             isModal:false,
+            isModalCuenta:false,
             arrData:[],
+            arrDataCopy:[],
             arrVigencias:[],
             arrCuotas:[],
             txtSearch:"",
@@ -27,6 +29,7 @@ var app = new Vue({
                 total_liquidacion:0
             },
             txtCuotas:1,
+            txtResultados:0,
             objData:{},
             isCheckAll:true
         }
@@ -42,6 +45,8 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
+            this.arrDataCopy = objData;
+            this.txtResultados = this.arrDataCopy.length;
             this.isLoading = false;
         },
         save: async function(){
@@ -100,21 +105,35 @@ var app = new Vue({
                 }
             });
         },
-        search:function(){
+        search:function(type=""){
             this.arrCuotas = [];
             let search = this.txtSearch.toLowerCase();
-            this.objData = this.arrData.filter(e=>e.nombre_propietario.toLowerCase().includes(search)
-            || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search)
-            || e.documento.toLowerCase().includes(search))[0];
-            if(typeof this.objData !="undefined"){
-                this.arrVigencias = this.objData.liquidacion.vigencias;
-                this.getTotales();
-                this.getCuotas();
+            if(type == ""){
+                this.objData = this.arrData.filter(e=>e.nombre_propietario.toLowerCase().includes(search)
+                || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search)
+                || e.documento.toLowerCase().includes(search))[0];
+                if(typeof this.objData !="undefined"){
+                    this.arrVigencias = this.objData.liquidacion.vigencias;
+                    this.getTotales();
+                    this.getCuotas();
+                }else{
+                    this.objData = {}
+                    Swal.fire("","El predio que busca no existe o no se ha generado un estado de cuenta al dia","warning");
+                }
             }else{
-                this.objData = {}
-                Swal.fire("","El predio que busca no existe o no se ha generado un estado de cuenta al dia","warning");
+                this.arrDataCopy = [...this.arrData.filter(e=>e.nombre_propietario.toLowerCase().includes(search)
+                    || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search)
+                    || e.documento.toLowerCase().includes(search))];
+                this.txtResultados = this.arrDataCopy.length;
             }
 
+        },
+        selectItem:function({...item}){
+            this.objData = item;
+            this.arrVigencias = this.objData.liquidacion.vigencias;
+            this.getTotales();
+            this.getCuotas();
+            this.isModalCuenta = false;
         },
         getCuotas:function(){
             this.arrCuotas = [];
