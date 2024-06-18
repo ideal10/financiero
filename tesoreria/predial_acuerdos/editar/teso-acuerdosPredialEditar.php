@@ -73,8 +73,9 @@
             estado,
             alumbrado
             FROM tesoacuerdopredial_det
-            WHERE idacuerdo = $id";
+            WHERE idacuerdo = $id ORDER BY vigencia DESC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $sql = "SELECT valor_avaluo FROM predio_avaluos WHERE predio_id = $idPredio AND vigencia = '{$request[$i]['vigencia']}'";
@@ -98,7 +99,8 @@
         }
         public function selectInfoPredio($codcatastral,$tercero,$vigencia){
             $sql="SELECT
-            p.id,p.codigo_catastro,
+            p.id,
+            p.codigo_catastro,
             p.total,
             pp.documento,
             pp.nombre_propietario as nombre_propietario,
@@ -108,7 +110,7 @@
             tp.direccion,tp.hectareas,
             tp.metros_cuadrados,
             tp.area_construida,
-            MAX(tp.created_at) as created_at,
+            tp.created_at,
             de.nombre as destino_economico,
             cd.codigo as codigo_destino_economico,
             pt.nombre as predio_tipo,
@@ -120,7 +122,10 @@
             INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
             INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
             INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE p.codigo_catastro = '$codcatastral' AND pp.documento = '$tercero' AND pa.vigencia = '$vigencia' GROUP BY p.id";
+            WHERE p.codigo_catastro = '$codcatastral' AND pp.documento = '$tercero'
+            AND pa.vigencia = '$vigencia' AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions)
+            GROUP BY p.id";
+            //dep($sql);exit;
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
