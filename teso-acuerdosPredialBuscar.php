@@ -36,7 +36,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -47,7 +47,7 @@
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("cont");?></tr>
+						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add.png"  @click="window.location.href='teso-acuerdosPredialCrear.php'" class="mgbt" title="Nuevo">

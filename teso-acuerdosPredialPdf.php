@@ -45,7 +45,7 @@
             $this->SetFont('helvetica','B',7);
 			$this->SetY(10);
 			$this->SetX(167);
-			$this->Cell(30,7," FECHA: ". date("d/m/Y"),"L",0,'L');
+			$this->Cell(30,7," FECHA: ". FECHA,"L",0,'L');
 			$this->SetY(17);
 			$this->SetX(167);
 			$this->Cell(35,6," NO. ACUERDO: ".CONSECUTIVO,"L",0,'L');
@@ -112,7 +112,7 @@
         $arrPredio = $arrData['predio'];
         $arrCuotas = $arrData['cuotas'];
         define("CONSECUTIVO",$arrCabecera['idacuerdo']);
-        //dep($arrData);exit;
+        define("FECHA",$arrCabecera['fecha']);
 
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);

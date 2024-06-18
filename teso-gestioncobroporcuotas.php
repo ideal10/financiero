@@ -13,7 +13,7 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
@@ -29,7 +29,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("teso");?></tr>
         	<tr>
           		<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/buscad.png" class="mgbt1"/><img src="imagenes/nv.png" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" title="Nueva Ventana" class="mgbt"></td>
@@ -41,14 +41,14 @@
         			<td class="titulos" colspan="2">.: Cobro Predial Masivo </td>
         			<td class="cerrar" style="width:7%;" ><a href="teso-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
-				<tr>	
+				<tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='teso-acuerdopredial.php'" style="cursor:pointer;">Liquidacion del acuerdo predial</li>
+							<li onClick="location.href='teso-acuerdosPredialBuscar'" style="cursor:pointer;">Liquidacion del acuerdo predial</li>
 							<li onClick="location.href='teso-abonoacuerdopredial.php'" style="cursor:pointer;">Abono por acuerdo </li>
                         </ol>
-				</td>                 
-				</tr>							
+				</td>
+				</tr>
     		</table>
 		</form>
 	</body>
