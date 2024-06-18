@@ -20,7 +20,6 @@
 				$rs=$row[1];
 
 			}
-            define("MUNICIPIO",$rs);
 			//Parte Izquierda
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -29,28 +28,27 @@
 			$this->Cell(0.1);
 			$this->Cell(26,25,'','R',0,'L');
 			$this->SetY(8);
-			$this->SetX(80);
+			$this->SetX(40);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(50,15,strtoupper("$rs"),0,0,'C');
+			$this->Cell(140,15,strtoupper("$rs"),0,0,'C');
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(12);
-			$this->SetX(80);
-			$this->Cell(50,15,'NIT: '.$nit,0,0,'C');
+			$this->SetX(40);
+			$this->Cell(140,15,'NIT: '.$nit,0,0,'C');
 			//*****************************************************************************************************************************
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"CERTIFICADO DE INSCRIPCIÓN DE INDUSTRIA Y COMERCIO",'T',0,'C');
+            $this->Cell(164,12,"ACUERDO DE PAGO PREDIAL",'T',0,'C');
 
 
             $this->SetFont('helvetica','B',7);
 			$this->SetY(10);
-			$this->SetX(170);
-			$this->Cell(30,7,"FECHA","L",0,'C');
+			$this->SetX(167);
+			$this->Cell(30,7," FECHA: ". date("d/m/Y"),"L",0,'L');
 			$this->SetY(17);
-			$this->SetX(170);
-            $this->SetFont('helvetica','B',9);
-            $this->Cell(30,6,date("d/m/Y"),"L",0,'C');
+			$this->SetX(167);
+			$this->Cell(35,6," NO. ACUERDO: ".CONSECUTIVO,"L",0,'L');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
@@ -111,16 +109,18 @@
         $arrData = json_decode($_GET['data'],true);
         $arrCabecera = $arrData['cabecera'];
         $arrDetalle = $arrData['detalle'];
+        $arrPredio = $arrData['predio'];
         $arrCuotas = $arrData['cuotas'];
+        define("CONSECUTIVO",$arrCabecera['idacuerdo']);
         //dep($arrData);exit;
 
-        $pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
+        $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
         $pdf->SetAuthor('IDEALSAS');
-        $pdf->SetTitle('CERTIFICADO DE INSCRIPCIÓN DE INDUSTRIA Y COMERCIO');
-        $pdf->SetSubject('CERTIFICADO DE INSCRIPCIÓN DE INDUSTRIA Y COMERCIO');
+        $pdf->SetTitle('ACUERDO DE PAGO PREDIAL');
+        $pdf->SetSubject('ACUERDO DE PAGO PREDIAL');
         $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
         $pdf->SetMargins(10, 38, 10);// set margins
         $pdf->SetHeaderMargin(38);// set margins
@@ -133,17 +133,17 @@
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();
-        $pdf->SetFont('Helvetica','B',11);
-        $pdf->MultiCell(190,5,'EL SUSCRITO SECRETARIO DE HACIENDA','','C');
-        $pdf->Cell(190,7,'ACUERDA:',0,1,'C');
+        $pdf->SetFont('Helvetica','B',9);
+        $pdf->MultiCell(190,4,'EL SUSCRITO SECRETARIO DE HACIENDA','','C');
+        $pdf->Cell(190,4,'ACUERDA:',0,1,'C');
         $pdf->SetFont('Helvetica','',9);
-        $pdf ->ln(1);
+        $pdf ->ln();
 
         $descripcion = "Realizar el pago del predio con código catastral No. ".$arrCabecera['codcatastral']." de las vigencias desde ";
         $descripcion.=$arrDetalle[count($arrDetalle)-1]['vigencia']." hasta ".$arrDetalle[0]['vigencia']." por la suma total de $".number_format($arrCabecera['valor_pago']);
         $descripcion.=" dividido de la siguiente manera:";
-        $pdf->MultiCell(190,10,$descripcion,0,'L');
-        $pdf->ln();
+        $pdf->MultiCell(190,8,$descripcion,0,'L');
+        $pdf ->ln();
         $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',8);
         $pdf->cell(20,4,"Cuota",'LTRB',0,'C',1);
@@ -152,6 +152,7 @@
         $pdf->ln();
         $pdf->SetFillColor(245,245,245);
         $fill = true;
+        $pdf->SetFont('Helvetica','',7);
         foreach ($arrCuotas as $data) {
             $pdf->cell(20,4,$data['cuota'],'',0,'C',$fill);
             $pdf->cell(85,4,$data['fecha'],'',0,'C',$fill);
@@ -165,46 +166,84 @@
         $pdf->ln();
         $pdf->ln();
         $pdf->SetFillColor(153,221,255);
-        $pdf->SetFont('helvetica','B',8);
-        $pdf->MultiCell(15,10,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,10,"Avaluo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,10,"Tasa x mil","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,10,"Predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,10,"Descuento incentivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,10,"Recaudo predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(16,10,"Intereses predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,10,"Descuento intereses predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(15,10,"Bomberil","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(16,10,"Intereses bomberil","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(16,10,"Ambiental","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(16,10,"Intereses ambiental","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(17,10,"Alumbrado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,10,"Liquidación","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(16,10,"Dias de mora","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','B',6);
+        $pdf->MultiCell(11,10,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(13,10,"Avaluo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(8,10,"Tasa x mil","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(12,10,"Predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,10,"Descuento incentivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(13,10,"Recaudo predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(13,10,"Intereses predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,10,"Descuento intereses predial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(12,10,"Bomberil","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(13,10,"Intereses bomberil","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(13,10,"Ambiental","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(13,10,"Intereses ambiental","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(14,10,"Alumbrado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(14,10,"Liquidación","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(11,10,"Dias de mora","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(245,245,245);
         $pdf->SetFont('helvetica','',6);
         $fill = true;
         foreach ($arrDetalle as $data) {
-            $pdf->cell(15,4,$data['vigencia'],'',0,'C',$fill);
-            $pdf->cell(20,4,"$".number_format($data['valor_avaluo']),'',0,'R',$fill);
-            $pdf->cell(20,4,$data['tasa_por_mil'],'',0,'C',$fill);
-            $pdf->cell(20,4,"$".number_format($data['predial']),'',0,'R',$fill);
-            $pdf->cell(20,4,"$".number_format($data['predial_descuento']),'',0,'R',$fill);
-            $pdf->cell(20,4,"$".number_format($data['predial']-$data['predial_descuento']),'',0,'R',$fill);
-            $pdf->cell(16,4,"$".number_format($data['predial_intereses']),'',0,'R',$fill);
-            $pdf->cell(30,4,"$".number_format($data['predial_descuento_intereses']),'',0,'R',$fill);
-            $pdf->cell(15,4,"$".number_format($data['bomberil']),'',0,'R',$fill);
-            $pdf->cell(16,4,"$".number_format($data['bomberil_intereses']),'',0,'R',$fill);
-            $pdf->cell(16,4,"$".number_format($data['ambiental']),'',0,'R',$fill);
-            $pdf->cell(16,4,"$".number_format($data['ambiental_intereses']),'',0,'R',$fill);
-            $pdf->cell(17,4,"$".number_format($data['alumbrado']),'',0,'R',$fill);
-            $pdf->cell(20,4,"$".number_format($data['total_liquidacion']),'',0,'R',$fill);
-            $pdf->cell(16,4,$data['dias_mora'],'',0,'R',$fill);
+            $pdf->cell(11,4,$data['vigencia'],'',0,'C',$fill);
+            $pdf->cell(13,4,"$".number_format($data['valor_avaluo']),'',0,'R',$fill);
+            $pdf->cell(8,4,$data['tasa_por_mil'],'',0,'C',$fill);
+            $pdf->cell(12,4,"$".number_format($data['predial']),'',0,'R',$fill);
+            $pdf->cell(15,4,"$".number_format($data['predial_descuento']),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format($data['predial']-$data['predial_descuento']),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format($data['predial_intereses']),'',0,'R',$fill);
+            $pdf->cell(15,4,"$".number_format($data['predial_descuento_intereses']),'',0,'R',$fill);
+            $pdf->cell(12,4,"$".number_format($data['bomberil']),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format($data['bomberil_intereses']),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format($data['ambiental']),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format($data['ambiental_intereses']),'',0,'R',$fill);
+            $pdf->cell(14,4,"$".number_format($data['alumbrado']),'',0,'R',$fill);
+            $pdf->cell(14,4,"$".number_format($data['total_liquidacion']),'',0,'R',$fill);
+            $pdf->cell(11,4,$data['dias_mora'],'',0,'R',$fill);
             $pdf->ln();
             $fill = !$fill;
         }
         $pdf->ln();
-        $pdf->Output('certificado_industria_y_comercio'.'.pdf', 'I');
+        $pdf->ln();
+        $pdf->ln();
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql="SELECT nombreteso FROM tesoparametros WHERE estado='S'";
+        $tesorero = mysqli_query($linkbd,$sql)->fetch_assoc()['nombreteso'];
+        //Firma funcionario
+        $getY = $pdf->getY();
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->cell(95,4,'Firma del funcionario','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','',7);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->cell(95,20,'','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->cell(95,4,'Nombre: '.$tesorero,'LRT',0,'L',1);
+        $pdf->ln();
+        $pdf->cell(95,4,'SECRETARIO DE HACIENDA','LRB',0,'L',1);
+
+        //Firma contribuyente
+        $pdf->setY($getY);
+        $pdf->setX(105);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->cell(95,4,'Firma del propietario','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','',7);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->setX(105);
+        $pdf->cell(95,20,'','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(105);
+        $pdf->cell(95,4,'Nombre: '.$arrPredio['nombre_propietario'],'LRT',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(105);
+        $pdf->cell(95,4,'No. Documento: '.$arrPredio['documento'],'LRB',0,'L',1);
+        $pdf->ln();
+        $pdf->Output('acuerdo_predial_'.CONSECUTIVO.'.pdf', 'I');
     }
 ?>
