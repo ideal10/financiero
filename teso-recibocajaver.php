@@ -766,15 +766,17 @@
 									$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
 									$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 								}
-								$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = '".$_POST['idrecaudo']."' AND  2 = '".$_POST['tiporec']."'";
+								//$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = '".$_POST['idrecaudo']."' AND  2 = '".$_POST['tiporec']."'";
+								$sqlr= "SELECT ingreso, valor FROM tesoreciboscaja_det WHERE id_recibos = '".$_POST['idcomp']."'";
 								$res = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res)) {
-									$sqlr2 = "SELECT * FROM tesoingresos WHERE codigo = '02'";
+								while ($row = mysqli_fetch_row($res)) {
+									
+									$sqlr2 = "SELECT codigo, nombre FROM tesoingresos_ica WHERE estado = 'S' AND codigo = '$row[0]";
 									$res2 = mysqli_query($linkbd,$sqlr2);
 									$row2 = mysqli_fetch_row($res2);
 									$_POST['dcoding'][] = $row2[0];
 									$_POST['dncoding'][] = $row2[1];
-									$_POST['dvalores'][] = $row[6]/$_POST['tcuotas'];
+									$_POST['dvalores'][] = $row[1];
 								}
 							}break;
 							case 3:{//*****************otros recaudos *******************
