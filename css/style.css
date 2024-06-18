@@ -150,6 +150,10 @@ table.table.table-base{
 }
 .table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
 .table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
+.table-responsive{
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
 /***********************MODAL**********************/
 .modal{
     position: fixed;
@@ -793,3 +797,9 @@ table.table.table-base{
 }
 
 
+/***********************MEDIA QUERIES**********************/
+@media only screen and (max-width:1270px) {
+    .table-responsive{
+        max-height: 15vh!important;
+    }
+}

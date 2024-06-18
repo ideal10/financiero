@@ -81,7 +81,7 @@
                             <div v-show="objData.codigo_catastro">
                                 <h2 class="titulos m-0">Información predial</h2>
                                 <div class="d-flex">
-                                    <div class="form-control">
+                                    <div class="form-control d-flex flex-row">
                                         <label class="form-label fw-bold">Código catastral:</label>
                                         <p class="m-0">{{objData.codigo_catastro ? objData.codigo_catastro : ""}}</p>
                                     </div>
@@ -135,7 +135,7 @@
                             </div>
                             <div v-show="objData.codigo_catastro">
                                 <h2 class="titulos m-0">Periodos a liquidar:  </h2>
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                                <div class="table-responsive" >
                                     <table  class="table fw-normal">
                                         <thead>
                                             <tr>

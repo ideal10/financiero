@@ -98,62 +98,64 @@
                                     </div>
                                 </div>
                                 <h2 class="titulos m-0">Información predial</h2>
-                                <div class="d-flex">
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Código catastral:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.codigo_catastro : ""}}</p>
+                                <div>
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Código catastral:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.codigo_catastro : ""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Nro Documento:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.documento :""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Nombre propietario:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.nombre_propietario :""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Área del terreno:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.hectareas+" ha "+objData.metros_cuadrados+" m²" : ""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Área construida:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.area_construida+" m²" : ""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Dirección:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.direccion : ""}}</p>
+                                        </div>
                                     </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Nro Documento:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.documento :""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Nombre propietario:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.nombre_propietario :""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Área del terreno:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.hectareas+" ha "+objData.metros_cuadrados+" m²" : ""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Área construida:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.area_construida+" m²" : ""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Dirección:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.direccion : ""}}</p>
-                                    </div>
-                                </div>
-                                <div class="d-flex">
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Total:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.total :""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Orden:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.orden : ""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Vigencia:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? arrVigencias[0].vigencia : ""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Avaluo vigente:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? formatNumero(arrVigencias[0].valor_avaluo) : ""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Tipo predio:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.predio_tipo+" ( Codigo: "+objData.predio_tipo_codigo+")" : ""}}</p>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label fw-bold">Destino económico:</label>
-                                        <p class="m-0">{{objData.codigo_catastro ? objData.destino_economico+" ( Codigo: "+objData.codigo_destino_economico+")" : ""}}</p>
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Total:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.total :""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Orden:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.orden : ""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Vigencia:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? arrVigencias[0].vigencia : ""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Avaluo vigente:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? formatNumero(arrVigencias[0].valor_avaluo) : ""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Tipo predio:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.predio_tipo+" ( Codigo: "+objData.predio_tipo_codigo+")" : ""}}</p>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label fw-bold">Destino económico:</label>
+                                            <p class="m-0">{{objData.codigo_catastro ? objData.destino_economico+" ( Codigo: "+objData.codigo_destino_economico+")" : ""}}</p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                             <div v-show="objData.codigo_catastro">
                                 <h2 class="titulos m-0">Periodos liquidados:  </h2>
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                                <div class="table-responsive" >
                                     <table  class="table fw-normal">
                                         <thead>
                                             <tr>
