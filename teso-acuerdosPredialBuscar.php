@@ -42,8 +42,8 @@
 
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
-                <div id="cargando" v-show="isLoading" class="loading" style="z-index: 10000;">
-                    <span>Cargando...</span>
+                <div class="loading-container" v-show="isLoading" >
+                    <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
 				<nav>
 					<table>
