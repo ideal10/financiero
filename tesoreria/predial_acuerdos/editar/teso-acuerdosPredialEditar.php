@@ -29,7 +29,7 @@
                 $request = $this->selectCabecera($id);
                 if(!empty($request)){
                     $cabecera = $request;
-                    $predio = $this->selectInfoPredio($cabecera['codcatastral'],$cabecera['tercero']);
+                    $predio = $this->selectInfoPredio($cabecera['codcatastral'],$cabecera['tercero'],$cabecera['vigencia']);
                     $detalle = $this->selectDetalle($cabecera['idacuerdo'],$predio['id']);
                     $cuotas = $this->selectCuotas($cabecera['idacuerdo']);
                     $arrData = array(
@@ -96,39 +96,31 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
-        public function selectInfoPredio($codcatastral,$tercero){
+        public function selectInfoPredio($codcatastral,$tercero,$vigencia){
             $sql="SELECT
             p.id,p.codigo_catastro,
-            p.main_propietario as orden,p.total,
-            de.nombre as destino_economico,
-            cd.codigo as codigo_destino_economico,
+            p.total,
             pp.documento,
             pp.nombre_propietario as nombre_propietario,
+            pp.orden,
+            pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
+            pa.vigencia,
             tp.direccion,tp.hectareas,
             tp.metros_cuadrados,
             tp.area_construida,
-            pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
-            pa.vigencia,pt.nombre as predio_tipo,pt.codigo as predio_tipo_codigo,
-            tp.created_at
+            MAX(tp.created_at) as created_at,
+            de.nombre as destino_economico,
+            cd.codigo as codigo_destino_economico,
+            pt.nombre as predio_tipo,
+            pt.codigo as predio_tipo_codigo
             FROM predios p
-            INNER JOIN (
-            	SELECT * FROM predio_informacions
-                WHERE (created_at) IN (
-                    SELECT  MAX(created_at)
-                    FROM predio_informacions
-                )
-            )tp ON p.id = tp.predio_id
-            INNER JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
-            INNER JOIN (
-            	SELECT * FROM predio_avaluos
-                WHERE (vigencia) IN (
-                    SELECT MAX(vigencia) FROM predio_avaluos
-                    )
-            ) pa ON p.id = pa.predio_id
+            INNER JOIN predio_propietarios pp ON p.id = pp.predio_id
+            INNER JOIN predio_avaluos pa ON p.id = pa.predio_id
+            INNER JOIN predio_informacions tp ON p.id = tp.predio_id
             INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
             INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
             INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE p.codigo_catastro = '$codcatastral' AND pp.documento = '$tercero' GROUP BY p.id;";
+            WHERE p.codigo_catastro = '$codcatastral' AND pp.documento = '$tercero' AND pa.vigencia = '$vigencia' GROUP BY p.id";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
