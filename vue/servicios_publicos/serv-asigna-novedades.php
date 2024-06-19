@@ -65,6 +65,7 @@ use Illuminate\Support\Arr;
         }
 
         $corte = $_GET['corte'];
+        $corteAnt = $corte - 1;
 
         $datosUsuarios = array();
 
@@ -86,6 +87,22 @@ use Illuminate\Support\Arr;
 
             $nombre = Quitar_Espacios($nombre);
 
+            //novedad anterior
+            $sqlNovedadAnt = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowUsuarios[id]' AND corte = $corteAnt AND estado = 'S'";
+            $rowNovedadAnt = mysqli_fetch_assoc(mysqli_query($linkbd ,$sqlNovedadAnt));
+
+            if ($rowNovedadAnt['codigo_observacion'] == '') {
+                $codigoNovedadAnt = 0;
+            } else {
+                $codigoNovedadAnt = $rowNovedadAnt['codigo_observacion'];
+            }
+
+            $sqlNombreNovedadAnt = "SELECT descripcion FROM srv_tipo_observacion WHERE codigo_observacion = $codigoNovedadAnt";
+            $rowNombreAnt = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNombreNovedadAnt));
+
+            $novedadAnt = $codigoNovedadAnt." - ".$rowNombreAnt['descripcion'];
+
+            //novedad actual
             $sqlNovedades = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowUsuarios[id]' AND corte = $corte AND estado = 'S'";
             $rowNovedades = mysqli_fetch_assoc(mysqli_query($linkbd ,$sqlNovedades));
 
@@ -106,6 +123,7 @@ use Illuminate\Support\Arr;
             array_push($datos, $codigoNovedad);
             array_push($datos, $novedad);
             array_push($datos, $rowUsuarios['id']);
+            array_push($datos, $novedadAnt);
             array_push($datosUsuarios, $datos);
         }
 
