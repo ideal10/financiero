@@ -187,7 +187,8 @@
 								<td style="text-align: center; width: 4%">Codigo de usuario</td>
 								<td style="text-align: center; width: 4%">Nombre Suscriptor</td>
                                 <td style="text-align: center; width: 4%">Dirección</td>
-                                <td style="text-align: center; width: 4%">Novedad</td>
+								<td style="text-align: center; width: 4%">Novedad Anterior</td>
+                                <td style="text-align: center; width: 4%">Novedad Actual</td>
 							</tr>
 						</thead>
 						
@@ -202,6 +203,7 @@
                                 <td style="font: 110% sans-serif; padding-left:10px">{{ usuario[0] }}</td>
                                 <td style="font: 110% sans-serif; padding-left:10px">{{ usuario[1] }}</td>
                                 <td style="font: 110% sans-serif; padding-left:10px">{{ usuario[2] }}</td>
+								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[6] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:10px;">
 									<input type="text" id="novedad" v-model="novedad[index]" class="form-control colordobleclik" style="text-align: center; width: 100%;" v-on:dblclick="ventanaCuenta(index);" readonly>
                                     <input type="hidden" id="codigoNovedad" v-model="codigoNovedad[index]">
