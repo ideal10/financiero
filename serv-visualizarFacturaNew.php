@@ -149,7 +149,7 @@
                             break;
                     }
 
-                    $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO'";
+                    $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio, desincentivo FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO'";
                     $resFacturas = mysqli_query($linkbd,$sqlFacturas);
                     while($rowFacturas = mysqli_fetch_row($resFacturas))
                     {
@@ -169,8 +169,9 @@
                         $acuero_p = number_format($rowFacturas[14], 2, '.', '');
                         $venta_m = number_format($rowFacturas[15], 2, '.', '');
                         $interes_m = number_format($rowFacturas[16], 2, '.', '');
+                        $desincentivo = number_format($rowFacturas[20], 2, '.', '');
 
-                        $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
+                        $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos + $desincentivo;
                         $total += $subTotal;
                     }
                     $total = ($total / 100);
@@ -311,6 +312,7 @@
                         <td>Contribución Consumo</td>
                         <td>Acuerdo de Pago</td>
                         <td>Venta Medidor</td>
+                        <td>Desincentivo</td>
                         <td>Deuda Anterior</td>
                         <td>Interes mora</td>
                         <td>Abono</td>
@@ -326,7 +328,7 @@
                         $corteActual = $rowCorteDet[0];
                         $corteAnterior = $corteActual - 1;
 
-                        $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO' ORDER BY id_servicio ASC";
+                        $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio, desincentivo FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO' ORDER BY id_servicio ASC";
                         $resFacturas = mysqli_query($linkbd,$sqlFacturas);
                         while($rowFacturas = mysqli_fetch_row($resFacturas))
                         {
@@ -348,13 +350,14 @@
                             $acuero_p = $rowFacturas[14];
                             $venta_m = $rowFacturas[15];
                             $interes_m = $rowFacturas[16];
+                            $desincentivo = $rowFacturas[20];
 
                             $sqlServicio = "SELECT nombre FROM srvservicios WHERE id = $rowFacturas[19]";
                             $rowServicio = mysqli_fetch_row(mysqli_query($linkbd,$sqlServicio));
 
                             $servicio = $rowServicio[0];
 
-                            $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
+                            $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos + $desincentivo;
                     ?>
                         <tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase; height: 30px;'>
                             
@@ -374,6 +377,7 @@
                             <td><?php echo number_format($cb_cb,2,".",",") ?></td>
                             <td><?php echo number_format($acuero_p,2,".",",") ?></td>
                             <td><?php echo number_format($venta_m,2,".",",") ?></td>
+                            <td><?php echo number_format($desincentivo,2,".",",") ?></td>
                             <td><?php echo number_format($deuda_anterior,2,".",",") ?></td>
                             <td><?php echo number_format($interes_m,2,".",",") ?></td>
                             <td><?php echo number_format($abonos,2,".",",") ?></td>
