@@ -62,7 +62,7 @@
 				<article>
                     <div class="bg-white">
                         <div>
-                            <h2 class="titulos m-0">Buscar parafiscales</h2>
+                            <h2 class="titulos m-0">Buscar acuerdos prediales</h2>
                             <div class="form-control w-50">
                                 <div class="d-flex">
                                     <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search">
