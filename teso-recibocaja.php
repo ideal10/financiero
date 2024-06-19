@@ -2285,9 +2285,12 @@
 												Swal.fire({
 													icon: 'success',
 													title: 'Se ha almacenado el Recibo de Caja con Exito',
+													showConfirmButton: true,
 													confirmButtonText: 'Continuar',
-													confirmButtonColor: '#FF121A',
-													timer: 3000
+													confirmButtonColor: '#01CC42',
+													timer: 3500
+												}).then((response) => {
+													location.href='teso-recibocajaver.php?idrecibo=$concecc';
 												});
 											</script>";
 										}
