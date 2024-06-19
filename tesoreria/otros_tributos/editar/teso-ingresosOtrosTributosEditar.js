@@ -60,7 +60,7 @@ var app = new Vue({
             const objData = await response.json();
             const ingreso = objData.ingreso;
             const detalles = objData.ingreso.detalles;
-            console.log(objData);
+
             this.intIdConsecutivo = objData.consecutivo;
             this.arrConceptos = objData.conceptos;
             this.arrModalCuentas = objData.modal_cuentas.data;
@@ -205,26 +205,25 @@ var app = new Vue({
                 return false;
             }
             if(this.selectTerceros == 2){
-                if(this.intType == 1){
-                    clasificador = this.objCuin.codigo;
-                    tipoNombre = "CUIN";
-                }else if(this.intType == 2){
-                    clasificador = this.objBienes.codigo;
-                    tipoNombre = "Bienes transportables";
-                }else if(this.intType == 3){
-                    clasificador = this.objServicio.codigo;
-                    tipoNombre = "Servicio";
-                }
-                if(this.intType !=null && clasificador ==""){
-                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                    return false;
-                }
-
-                if(this.selectTerceros == 2){
-                    if(cuentaCodigo == ""){
-                        Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
+                if(this.intType > 0){
+                    if(this.intType == 1){
+                        clasificador = this.objCuin.codigo;
+                        tipoNombre = "CUIN";
+                    }else if(this.intType == 2){
+                        clasificador = this.objBienes.codigo;
+                        tipoNombre = "Bienes transportables";
+                    }else if(this.intType == 3){
+                        clasificador = this.objServicio.codigo;
+                        tipoNombre = "Servicio";
+                    }
+                    if(clasificador ==""){
+                        Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
                         return false;
                     }
+                }
+                if(cuentaCodigo == ""){
+                    Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
+                    return false;
                 }
             }
             if(this.intPorcentaje <= 0 || this.intPorcentaje > 100 || this.intPorcentaje ==""){
@@ -277,21 +276,22 @@ var app = new Vue({
                     Swal.fire("Error","Debe elegir la cuenta presupuestal","error");
                     return false;
                 }
-
-                let tipoNombre = "";
-                if(this.intType == 1){
-                    clasificador = this.objCuin.codigo;
-                    tipoNombre = "CUIN";
-                }else if(this.intType == 2){
-                    clasificador = this.objBienes.codigo;
-                    tipoNombre = "Bienes transportables";
-                }else if(this.intType == 3){
-                    clasificador = this.objServicio.codigo;
-                    tipoNombre = "Servicio";
-                }
-                if(this.intType !=null && clasificador ==""){
-                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                    return false;
+                if(this.intType > 0){
+                    let tipoNombre = "";
+                    if(this.intType == 1){
+                        clasificador = this.objCuin.codigo;
+                        tipoNombre = "CUIN";
+                    }else if(this.intType == 2){
+                        clasificador = this.objBienes.codigo;
+                        tipoNombre = "Bienes transportables";
+                    }else if(this.intType == 3){
+                        clasificador = this.objServicio.codigo;
+                        tipoNombre = "Servicio";
+                    }
+                    if(this.intType !=null && clasificador ==""){
+                        Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
+                        return false;
+                    }
                 }
                 fuentes = this.arrDetalleFuentes;
                 cuenta = this.objCuenta.codigo;

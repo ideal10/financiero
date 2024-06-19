@@ -163,32 +163,30 @@ var app = new Vue({
             let tipoNombre = "";
             let arrDetalleCuentas = this.arrDetalleIngreso;
             let porcentaje = parseFloat(this.intPorcentaje);
-
             if(concepto == ""){
                 Swal.fire("Error","Debe elegir un concepto contable","error");
                 return false;
             }
             if(this.selectTerceros == 2){
-                if(this.intType == 1){
-                    clasificador = this.objCuin.codigo;
-                    tipoNombre = "CUIN";
-                }else if(this.intType == 2){
-                    clasificador = this.objBienes.codigo;
-                    tipoNombre = "Bienes transportables";
-                }else if(this.intType == 3){
-                    clasificador = this.objServicio.codigo;
-                    tipoNombre = "Servicio";
-                }
-                if(this.intType !=null && clasificador ==""){
-                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                    return false;
-                }
-
-                if(this.selectTerceros == 2){
-                    if(cuentaCodigo == ""){
-                        Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
+                if(this.intType > 0){
+                    if(this.intType == 1){
+                        clasificador = this.objCuin.codigo;
+                        tipoNombre = "CUIN";
+                    }else if(this.intType == 2){
+                        clasificador = this.objBienes.codigo;
+                        tipoNombre = "Bienes transportables";
+                    }else if(this.intType == 3){
+                        clasificador = this.objServicio.codigo;
+                        tipoNombre = "Servicio";
+                    }
+                    if(clasificador ==""){
+                        Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
                         return false;
                     }
+                }
+                if(cuentaCodigo == ""){
+                    Swal.fire("Error","Debe elegir una cuenta presupuestal.","error");
+                    return false;
                 }
             }
             let totalPorcentaje = porcentaje;
@@ -242,19 +240,21 @@ var app = new Vue({
                 }
 
                 let tipoNombre = "";
-                if(this.intType == 1){
-                    clasificador = this.objCuin.codigo;
-                    tipoNombre = "CUIN";
-                }else if(this.intType == 2){
-                    clasificador = this.objBienes.codigo;
-                    tipoNombre = "Bienes transportables";
-                }else if(this.intType == 3){
-                    clasificador = this.objServicio.codigo;
-                    tipoNombre = "Servicio";
-                }
-                if(this.intType !=null && clasificador ==""){
-                    Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
-                    return false;
+                if(this.intType > 0){
+                    if(this.intType == 1){
+                        clasificador = this.objCuin.codigo;
+                        tipoNombre = "CUIN";
+                    }else if(this.intType == 2){
+                        clasificador = this.objBienes.codigo;
+                        tipoNombre = "Bienes transportables";
+                    }else if(this.intType == 3){
+                        clasificador = this.objServicio.codigo;
+                        tipoNombre = "Servicio";
+                    }
+                    if(clasificador ==""){
+                        Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
+                        return false;
+                    }
                 }
                 fuentes = this.arrDetalleFuentes;
                 cuenta = this.objCuenta.codigo;
@@ -315,7 +315,6 @@ var app = new Vue({
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
-            console.log(objData);
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
