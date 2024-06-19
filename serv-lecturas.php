@@ -206,11 +206,13 @@
 								</tr>
 
 								<tr class="titulos2">
-									<td style="text-align: center; width: 4%">Orden de ruta</td>
 									<td style="text-align: center; width: 4%">Cod Usuario</td>
 									<td style="text-align: center; width: 7%">Suscriptor</td>
 									<td style="text-align: center; width: 7%">Dirección</td>
 									<td style="text-align: center; width: 7%">Seral Medidor</td>
+									<td style="text-align: center; width: 3%">Consumo 3</td>
+									<td style="text-align: center; width: 3%">Consumo 2</td>
+									<td style="text-align: center; width: 3%">Consumo Anterior</td>
 									<td style="text-align: center; width: 3%">Lectura Anterior</td>
 									<td style="text-align: center; width: 3%">Lectura Actual</td>
 									<td style="text-align: center; width: 3%">Consumo</td>
@@ -225,11 +227,13 @@
 									$x = 0;
 								?>
 								<tr v-for="(usuario,index) in usuariosLecturas" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; text-align:center;'>
-									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[0] }}</td>
 									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[1] }}</td>
 									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[2] }}</td>
 									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[3] }}</td>
 									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[4] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[11] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[10] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[9] }}</td>
 									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[5] }}</td>
 									<td style="font: 120% sans-serif; padding-left:10px;">
 										<input type="number" id="lecturaActual" v-model="lecturaActual[index]" v-on:change="calcularConsumo(index)" style="text-align: center; width: 100%;">
@@ -247,6 +251,9 @@
 									<input type='hidden' name='lecturaAnterior[]' v-model="usuario[5]">
 									<input type='hidden' name='lecturaActual[]' v-model="lecturaActual[index]">
 									<input type='hidden' name='consumo[]' v-model="consumo[index]">
+									<input type='hidden' name='consumoAnterior[]' v-model="usuario[9]">
+									<input type='hidden' name='consumo2[]' v-model="usuario[10]">
+									<input type='hidden' name='consumo3[]' v-model="usuario[11]">
 								</tr>
 							</tbody>
 						</table>
