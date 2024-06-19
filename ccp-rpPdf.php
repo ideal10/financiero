@@ -13,7 +13,6 @@ class MYPDF extends TCPDF
         $linkbd = conectar_v7();
         $linkbd->set_charset("utf8");
         $sqlr = "select *from configbasica where estado='S' ";
-        //echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
         while ($row = mysqli_fetch_row($res)) {
             $nit = $row[0];
@@ -21,6 +20,10 @@ class MYPDF extends TCPDF
             $nalca = $row[6];
         }
         $detallegreso = $_POST['detallegreso'];
+
+        if ($_POST['estadoc'] == 'ANULADO') {
+            $this->Image('imagenes/reversado02.png', 220, 25, 40, 10);
+        }
         //Parte Izquierda
         $this->Image('imagenes/escudo.jpg', 13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
         $this->SetFont('helvetica', 'B', 8);
@@ -154,13 +157,15 @@ $pdf->Cell(25, 7, "CEDULA/NIT:", 'RBT', 0, 'L', true);
 $pdf->SetFont('helvetica', '', 7);
 $pdf->Cell(252, 7, $_POST['tercero'], 'T', 1, 'L', false, 0, 0, false, '', 'C');
 $pdf->SetFont('helvetica', 'B', 8);
-$contobj = $pdf->getNumLines($_POST['objeto'], 148);
-$altobj = $contobj * 2;
+$contobj = $pdf->getNumLines($_POST['objeto'], 252);
+$obj = $pdf->getNumLines('OBJETO:', 25);
+$maxaltobj = max($contobj, $obj);
+$altobj = $maxaltobj * 3;
 $pdf->SetFillColor(245, 245, 245);
 $pdf->Cell(25, $altobj, "OBJETO:", 'R', 0, 'L', true);
 $pdf->SetFont('helvetica', '', 7);
-$pdf->MultiCell(252, $altobj, $_POST['objeto'], 'T', 'L', false, 1, '', '', true, 0, false, true, '', 'T', false);
-$pdf->RoundedRect(10, $y, 277, $altobj + 14, 1, '1111');
+$pdf->MultiCell(252, $altobj, $_POST['objeto'], 'T', 'L', false, 1, '', '', true, '', false, true, '', 'M', false);
+$pdf->RoundedRect(10, $y, 277, $altobj + 14.5, 1, '1111');
 
 $pdf->ln(2);
 $y = $pdf->GetY();
