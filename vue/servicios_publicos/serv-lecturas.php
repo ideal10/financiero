@@ -62,6 +62,8 @@
         $idRuta = $_GET['ruta'];
         $corteActual = $_GET['corte'];
         $corteAnterior = $corteActual - 1;
+        $corte2 = $corteActual - 2;
+        $corte3 = $corteActual - 3;
         $datosUsuarios = array();
 
         $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ACUEDUCTO'";
@@ -99,6 +101,8 @@
                 $lecturaActual = 0;
                 $lecturaAnterior = 0;
                 $consumoActual = 0;
+                $consumoAnterior = 0;
+                $consumo2 = $consumo3 = 0;
 
                 //Concateno nombre o razonsocial
                 if ($rowClientes[7] == '') {
@@ -110,17 +114,25 @@
                     $nombre = $rowClientes[7];
                 }
 
-                $sqlLecturaAnt = "SELECT lectura_medidor FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corteAnterior AND estado = 'S'";
+                $sqlLectura2 = "SELECT consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corte2 AND estado = 'S' LIMIT 1";
+                $rowLectura2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlLectura2));
+
+                $consumo2 = $rowLectura2[0];
+
+                $sqlLectura3 = "SELECT consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corte3 AND estado = 'S' LIMIT 1";
+                $rowLectura3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlLectura3));
+
+                $consumo3 = $rowLectura3[0];
+
+                $sqlLecturaAnt = "SELECT lectura_medidor, consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corteAnterior AND estado = 'S' LIMIT 1";
                 $rowLecturaAnt = mysqli_fetch_row(mysqli_query($linkbd, $sqlLecturaAnt));
 
-                if ($rowLecturaAnt[0] == '') {
-                    $lecturaAnterior = 0;
-                }
-                else {
+                if ($rowLecturaAnt[0] != '') {
                     $lecturaAnterior = $rowLecturaAnt[0];
+                    $consumoAnterior = $rowLecturaAnt[1];
                 }
 
-                $sqlLecturaAct = "SELECT lectura_medidor, consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corteActual AND estado = 'S'";
+                $sqlLecturaAct = "SELECT lectura_medidor, consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corteActual AND estado = 'S' LIMIT 1";
                 $rowLecturaAct = mysqli_fetch_row(mysqli_query($linkbd, $sqlLecturaAct));
 
                 if ($rowLecturaAct[0] == '') {
@@ -141,6 +153,9 @@
                 array_push($datos, $rowClientes[0]);
                 array_push($datos, $lecturaActual);
                 array_push($datos, $consumoActual);
+                array_push($datos, $consumoAnterior);
+                array_push($datos, $consumo2);
+                array_push($datos, $consumo3);
                 array_push($datosUsuarios, $datos);
             }
 

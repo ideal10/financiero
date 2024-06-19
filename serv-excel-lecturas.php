@@ -18,7 +18,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:K1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:J1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'LECTURAS ACUEDUCTO Y ALCANTARILLADO');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:H2")
+		-> getStyle ("A2:J2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -49,31 +49,35 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A2', 'Orden ruta')
-        ->setCellValue('B2', 'Codigo usuario')
-        ->setCellValue('C2', 'Suscriptor')
-        ->setCellValue('D2', 'Dirección')
-        ->setCellValue('E2', 'Serial medidor')
-        ->setCellValue('F2', 'Lectura anterior')
-        ->setCellValue('G2', 'Lectura actual')
-        ->setCellValue('H2', 'Consumo');     
+        ->setCellValue('A2', 'Codigo usuario')
+        ->setCellValue('B2', 'Suscriptor')
+        ->setCellValue('C2', 'Dirección')
+        ->setCellValue('D2', 'Serial medidor')
+		->setCellValue('E2', 'Consumo 3')
+		->setCellValue('F2', 'Consumo 2')
+		->setCellValue('G2', 'Consumo anterior')
+        ->setCellValue('H2', 'Lectura anterior')
+        ->setCellValue('I2', 'Lectura actual')
+        ->setCellValue('J2', 'Consumo');     
 	$i=3;
     
 	for($ii=0;$ii<count ($_POST['codUsuario']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST['ordenRuta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $_POST['codUsuario'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['suscriptor'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['direccion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $_POST['medidor'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $_POST['lecturaAnterior'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $_POST['lecturaActual'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("H$i", $_POST['consumo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", $_POST['codUsuario'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $_POST['suscriptor'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['direccion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("D$i", $_POST['medidor'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['consumo3'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['consumo2'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $_POST['consumoAnterior'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("H$i", $_POST['lecturaAnterior'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("I$i", $_POST['lecturaActual'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("J$i", $_POST['consumo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
 
         $i++;
 	}
@@ -86,6 +90,8 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('SP');
 	//header('Content-Type: application/vnd.ms-excel');
