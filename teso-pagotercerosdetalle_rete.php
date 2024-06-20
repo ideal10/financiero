@@ -957,21 +957,26 @@
 							$iter2="zebra2";
 							$retencion = $_POST['mdndescuentos'][0];
 							$acumulador = 0;
+                            $baseTotalRete = 0;
 							for ($x=0;$x<count($_POST['mddescuentos']);$x++)
 		 					{
 								// echo "<br>".count($_POST[mddescuentos]);
 								if($retencion != $_POST['mdndescuentos'][$x]){
 									$ncheck='check'.$x;
 									echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
-											<td colspan = '4' >
+											<td colspan = '3' >
 												Total de retencion/ingreso ".$retencion."
 											</td>
+                                            <td>
+                                                ".number_format(round($baseTotalRete,0),0)."
+                                            </td>
 											<td>
 												".number_format(round($acumulador,0),0)."
 											</td>
 											<td></td>
 										</tr>";
 										$acumulador = 0;
+                                        $baseTotalRete = 0;
 								}
 								echo "
 									<tr class=$iter>
@@ -994,18 +999,23 @@
 									</tr>";
                                 $retencion = $_POST['mdndescuentos'][$x];
 								$acumulador += round($_POST['mddesvalores'][$x],0);
+                                $baseTotalRete += round($_POST['mdctas'][$x],0);
 								if($x == count($_POST['mdndescuentos']) - 1){
 									$ncheck='check'.$x;
 									echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
-											<td colspan = '4' >
+											<td colspan = '3' >
 												Total de retencion/ingreso ".$retencion."
 											</td>
+                                            <td>
+                                                ".number_format(round($baseTotalRete,0),0)."
+                                            </td>
 											<td>
 												".number_format(round($acumulador,0),0)."
 											</td>
 											<td></td>
 										</tr>";
 										$acumulador = 0;
+                                        $baseTotalRete = 0;
 								}
 
 								$aux=$iter;
