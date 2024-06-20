@@ -1153,7 +1153,7 @@
 							SELECT T1.pagar_ibc, T1.pagar_arl, T1.pagar_para, SUM(T1.valor_total), SUM(T1.dias_inca), T1.tipo_inca FROM hum_incapacidades_det AS T1
 							INNER JOIN hum_incapacidades AS T2
 							ON T1.num_inca = T2.num_inca
-							WHERE T2.estado <> 'N' AND T1.mes = '$row[2]' AND T1.vigencia = '$row[3]' AND T1.estado = 'S' AND T1.tipo_inca = 'LNR' AND T2.cod_fun = '$row[4]";
+							WHERE T2.estado <> 'N' AND T1.mes = '$row[2]' AND T1.vigencia = '$row[3]' AND T1.estado = 'S' AND T1.tipo_inca = 'LNR' AND T2.cod_fun = '$row[4]'";
 							$respic = mysqli_query($linkbd,$sqlric);
 							while ($rowic =mysqli_fetch_row($respic)){
 								if($rowic[4] != NULL){
