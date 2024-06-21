@@ -164,7 +164,11 @@
 			function para_admfiscales2($vigencia){ //carga parametros admfiscales
 				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
-				$sqlr="SELECT * FROM admfiscales WHERE vigencia = '$vigencia'";
+				if($vigencia != ''){
+					$sqlr = "SELECT * FROM admfiscales WHERE vigencia = '$vigencia'";
+				}else{
+					$sqlr = "SELECT * FROM admfiscales WHERE vigencia = (SELECT MAX(vigencia) FROM admfiscales)";
+				}
 				$resp = mysqli_query($linkbd,$sqlr);
 				$row = mysqli_fetch_row($resp);
 				$_POST['salmin'] = $row[3];
@@ -521,25 +525,26 @@
 							$listaproyectoFS[] = $listaproyectoPE[] = $listaproyectoSE[] = $listaproyecto[] = '';
 							$listabpinFS[] = $listabpinPE[] = $listabpinSE[] = $listabpin[] = '';
 						}
-						if($row[24] == 'S'){
+						// calcular ibc salud ($veribc01) y pension ($veribc02)
+						if($row[24] == 'S'){ 	
 							$totaldevengado = $listadevengados[] = $devengadocal;
 							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
 							$pfcp[$cuentafuente] += $totaldevengado;
 							if(($datosnovedad[3] == 'S' || $datosnovedad[4] == 'S') && ($datosnovedad[5] == 'S' || $datosnovedad[6] == 'S')){
-								$listaibceps[] = $veribc01 = aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
-								$listaibcfdp[] = $veribc02 = aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'02'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibceps[] = $veribc01 = aplicaredondeo($devengadocal + calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibcfdp[] = $veribc02 = aplicaredondeo($devengadocal + calcularibc($_POST['idpreli'],$row[4],'02'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 							}elseif(($datosnovedad[3] == 'S' || $datosnovedad[4] == 'S')){
-								$listaibceps[] = $veribc01 = aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
-								$listaibcfdp[]  = $veribc02 = aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'02'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibceps[] = $veribc01 = aplicaredondeo($devengadocal + calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibcfdp[]  = $veribc02 = aplicaredondeo(0 + calcularibc($_POST['idpreli'],$row[4],'02'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 							}elseif(($datosnovedad[5] == 'S' || $datosnovedad[6] == 'S')){
-								$listaibceps[] = $veribc01 = aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibceps[] = $veribc01 = aplicaredondeo(0 + calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 								$listaibcfdp[] = $veribc02 = aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'02'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 							}else{
-								$listaibceps[] = $veribc01 = aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
-								$listaibcfdp[] = $veribc02 = aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'02'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibceps[] = $veribc01 = aplicaredondeo(0 + calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibcfdp[] = $veribc02 = aplicaredondeo(0 + calcularibc($_POST['idpreli'],$row[4],'02'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 							}
 						}else{
-							$totaldevengado=$listadevengados[]=0;
+							$totaldevengado = $listadevengados[]=0;
 							if(($datosnovedad[3] == 'S' || $datosnovedad[4] == 'S') && ($datosnovedad[5] == 'S' || $datosnovedad[6] == 'S') ){
 								$listaibceps[] = $veribc01 = aplicaredondeo((($row[6]/30)*$row[15]) + calcularibc($_POST['idpreli'],$row[4], '01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 								$listaibcfdp[] = $veribc02 = aplicaredondeo((($row[6]/30)*$row[15]) + calcularibc($_POST['idpreli'],$row[4], '02'),$_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
@@ -1148,7 +1153,7 @@
 							SELECT T1.pagar_ibc, T1.pagar_arl, T1.pagar_para, SUM(T1.valor_total), SUM(T1.dias_inca), T1.tipo_inca FROM hum_incapacidades_det AS T1
 							INNER JOIN hum_incapacidades AS T2
 							ON T1.num_inca = T2.num_inca
-							WHERE T2.estado <> 'N' AND T1.doc_funcionario = '$row[7]' AND T1.mes = '$row[2]' AND T1.vigencia = '$row[3]' AND T1.estado = 'S' AND T1.tipo_inca = 'LNR' AND T2.cod_fun = '$row[4]";
+							WHERE T2.estado <> 'N' AND T1.mes = '$row[2]' AND T1.vigencia = '$row[3]' AND T1.estado = 'S' AND T1.tipo_inca = 'LNR' AND T2.cod_fun = '$row[4]'";
 							$respic = mysqli_query($linkbd,$sqlric);
 							while ($rowic =mysqli_fetch_row($respic)){
 								if($rowic[4] != NULL){

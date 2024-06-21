@@ -20,8 +20,8 @@
 
     if($action == 'show'){
 
-        
-        
+
+
     }
 
     if($action == 'fuentes'){
@@ -65,12 +65,12 @@
     }
 
     if($action == 'presupuestoInicial'){
-        
+
         //echo $_POST['seccionPresupuestal'];
         $seccionPresupuestal = $_POST['seccionPresupuestal'];
         $medioDePago = $_POST['medioDePago'];
         $vigenciaDelGasto = $_POST['vigenciaDelGasto'];
-        
+
         $vigencia = $_POST['vigencia'];
         $vigencia_ini = $_POST['vigencia_ini'];
         $vigencia_fin = $_POST['vigencia_fin'];
@@ -90,7 +90,7 @@
         $crit1_egresp_Nom = '';
 
         $cuentaMaxLargo = '';
-        
+
         $crit3 = '';
 
         if($seccionPresupuestal != '-1'){
@@ -103,7 +103,7 @@
             $crit1_Ad = "AND CA.seccion_presupuestal = '$seccionPresupuestal'";
             $crit1_Nom = "AND HD.seccion_presupuestal = '$seccionPresupuestal'";
             $crit1_egresp_Nom = "AND TD.seccion_presupuestal = '$seccionPresupuestal'";
-            
+
         }
 
         $crit2 = '';
@@ -113,7 +113,7 @@
         $crit2_Ad = '';
         $crit2_Nom = '';
         $crit2_egreso_Nom = '';
-        
+
 
         if($medioDePago != '-1'){
 
@@ -174,7 +174,7 @@
                 $crit_vig_gasto_tras_inv = "AND P9.bpim != ''";
                 $crit_vig_gasto_ad_inv_ca = "AND CA.bpim != ''";
             }
-            
+
         }
 
         $cuentasCcpet = array();
@@ -212,7 +212,7 @@
         //var_dump($_POST["basesApp"]);
 
         for($xy = 0; $xy < count($_POST["basesApp"]); $xy++){
-            
+
             $partConectBase = explode(",", $_POST["basesApp"][$xy][0]);
             $base = $partConectBase[0];
             $usuarioBase = $partConectBase[1];
@@ -295,7 +295,7 @@
                             array_push($cuentasCcpetUsadasIniInv, $rowIniInv);
                         }
                     }
-                    
+
                 }else{
                     $sqlrProy = "SELECT P2.*, P1.codigo, P1.nombre, P3.id_fuente, P1.idunidadej, P3.vigencia_gasto, P3.medio_pago FROM ccpproyectospresupuesto AS P1, ccpproyectospresupuesto_productos AS P2, ccpproyectospresupuesto_presupuesto AS P3 WHERE (P1.vigencia = '$vigencia_ini' OR P1.vigencia = '$vigencia_fin') AND P1.id = P2.codproyecto AND P1.id=P3.codproyecto AND  P2.indicador = P3.indicador_producto AND P3.id_fuente LIKE '%$critFuenteInv%' $crit1_inv $crit2_inv $crit3_inv UNION SELECT P4.*, P5.codigo, P5.nombre, P6.fuente, P5.idunidadej, P6.codigo_vigenciag, P6.medio_pago FROM ccpproyectospresupuesto AS P5, ccpproyectospresupuesto_productos AS P4, ccpet_adiciones AS P6 WHERE (P5.vigencia = '$vigencia_ini' OR P5.vigencia = '$vigencia_fin') AND P5.id = P4.codproyecto AND P5.codigo=P6.bpim AND P4.indicador = P6.programatico AND P6.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND P6.fuente LIKE '%$critFuenteInv%' $crit1_inv_P5 $crit2_inv_P6 $crit3_inv_P6 UNION SELECT P7.*, P8.codigo, P8.nombre, P9.fuente, P8.idunidadej, P9.codigo_vigenciag, P9.medio_pago FROM ccpproyectospresupuesto AS P8, ccpproyectospresupuesto_productos AS P7, ccpet_traslados AS P9 WHERE (P8.vigencia = '$vigencia_ini' OR P8.vigencia = '$vigencia_fin') AND P8.id = P7.codproyecto AND P8.codigo=P9.bpim AND P7.indicador = P9.programatico AND P9.fuente LIKE '%$critFuenteInv%' $crit1_inv_P8 $crit2_inv_P9 $crit3_inv_P9 ORDER BY indicador ASC";
 
@@ -315,7 +315,7 @@
                         array_push($cuentasCcpetUsadasIniInv, $rowIniInv);
                     }
                 }
-                
+
 
                 //Adicional inversion
                 $sqlrAdInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_adiciones AS CA WHERE (CA.vigencia = '$vigencia_ini' OR CA.vigencia = '$vigencia_fin') $crit1_Ad $crit2_Ad $crit3_Ad $crit_vig_gasto_ad_inv_ca AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CA.fuente LIKE '%$critFuenteInv%' GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, CA.codigo_vigenciag";
@@ -369,13 +369,13 @@
                     $cdps = [];
                     $totalCdp = 0;
 
-                    $totalCdp = $rowCdp[5] - $rowCdpRev[0];
+                    $totalCdp = round($rowCdp[5], 2) - round($rowCdpRev[0], 2);
                     array_push($cdps, $rowCdp[0]);
                     array_push($cdps, $rowCdp[1]);
                     array_push($cdps, $rowCdp[2]);
                     array_push($cdps, $rowCdp[3]);
                     array_push($cdps, $rowCdp[4]);
-                    array_push($cdps, $totalCdp);
+                    array_push($cdps, round($totalCdp, 2));
                     array_push($cdps, $unidad);
                     array_push($cdps, $nombre);
 
@@ -394,13 +394,13 @@
                     $cdpsInv = [];
                     $totalCdpInv = 0;
 
-                    $totalCdpInv = $rowCdpInv[5] - $rowCdpInvRev[0];
+                    $totalCdpInv = round($rowCdpInv[5], 2) - round($rowCdpInvRev[0], 2);
                     array_push($cdpsInv, $rowCdpInv[0]);
                     array_push($cdpsInv, $rowCdpInv[1]);
                     array_push($cdpsInv, $rowCdpInv[2]);
                     array_push($cdpsInv, $rowCdpInv[3]);
                     array_push($cdpsInv, $rowCdpInv[4]);
-                    array_push($cdpsInv, $totalCdpInv);
+                    array_push($cdpsInv, round($totalCdpInv, 2));
                     array_push($cdpsInv, $rowCdpInv[6]);
                     array_push($cdpsInv, $unidad);
                     array_push($cdpsInv, $nombre);
@@ -461,7 +461,7 @@
                     array_push($cuentasCcpetUsadasRp, $rps);
                 }
 
-                //cxp funcionamiento 
+                //cxp funcionamiento
                 $sqlrCxp = "SELECT DISTINCT DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuentap, 1, 3) = '2.1' OR SUBSTRING(DET.cuentap, 1, 3) = '2.2' OR SUBSTRING(DET.cuentap, 1, 3) = '2.4') AND CAB.estado != 'R' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det_p GROUP BY DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago ORDER BY DET.cuentap ASC ";
 
                 $respCxp = mysqli_query($linkmulti, $sqlrCxp);
@@ -587,7 +587,7 @@
         $rowProducto = mysqli_fetch_row($resProducto);
         array_push($productoTam, strlen($rowProducto[0]));
         array_push($productoTam, strlen($rowProducto[1]));
-        
+
 
         $out['cuentasCcpet'] = $cuentasCcpet;
         $out['cuentasCcpetUsadas'] = $cuentasCcpetUsadas;
@@ -616,7 +616,7 @@
         $out['cuentasCcpetUsadasTrasladoContraCredInv'] = $cuentasCcpetUsadasTrasladoContraCredInv;
         $out['productoTam'] = $productoTam;
         $out['cuentaMaxLargo'] = $cuentaMaxLargo;
-        
+
 
     }
 

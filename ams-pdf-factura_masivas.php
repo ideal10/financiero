@@ -219,6 +219,8 @@ $row = mysqli_fetch_row($result);
 
 $nit = $row[0];
 $razon_social = $row[1];
+$art_liquidacion = $row[17];
+$art_notificacion = $row[18];
 
 $number_formatter = NumberFormatter::create('es', NumberFormatter::SPELLOUT);
 $actual = '';
@@ -265,7 +267,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->MultiCell(195, 7, 'FACTURA No. ' . $resoluciones[$v] . ' - ' . date('Y'), 0, 'C');
         $pdf->MultiCell(195, 8, mb_convert_encoding('DETERMINACIÓN DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACIÓN OFICIAL SECRETARÍA DE HACIENDA ' . mb_strtoupper($razon_social), 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Arial', '', 10);
-        $pdf->MultiCell(195, 4, mb_convert_encoding('La Secretaría de Hacienda del ' . $razon_social . ' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Art. 24 Acuerdo 015 de diciembre 10 de 2020, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.' . $codigo_catastros[$v] . ' denominado y/o ubicado en ' . mb_strtoupper($direccion) . ' zona '.$tipoPredio.', del ' . $razon_social . ', y con cargo al contribuyente ' . $ntercero . ' identificado con la C.C./Nit. No.' . $tercero . ' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de ' . $number_formatter->format($total_liquidacion) . ' PESOS ($ ' . number_format($total_liquidacion, 2) . '), discriminados en los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:', 'ISO-8859-1'), 0, 'J');
+        $pdf->MultiCell(195, 4, mb_convert_encoding('La Secretaría de Hacienda del ' . $razon_social . ' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; ' . $art_liquidacion . ' Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.' . $codigo_catastros[$v] . ' denominado y/o ubicado en ' . mb_strtoupper($direccion) . ' zona '.$tipoPredio.', del ' . $razon_social . ', y con cargo al contribuyente ' . $ntercero . ' identificado con la C.C./Nit. No.' . $tercero . ' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de ' . $number_formatter->format($total_liquidacion) . ' PESOS ($ ' . number_format($total_liquidacion, 2) . '), discriminados en los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:', 'ISO-8859-1'), 0, 'J');
 
         //1º cuadro
 
@@ -364,7 +366,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(195, 8, 'RECURSOS', 0, 'C');
         $pdf->SetFont('Arial', '', 10);
-        $pdf->MultiCell(195, 4, mb_convert_encoding('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los Artículos 329 y siguientes del Acuerdo Municipal No.015 de 2020. Una vez en firme el presente acto administrativo presta merito ejecutivo.', 'ISO-8859-1'), 0, 'J');
+        $pdf->MultiCell(195, 4, mb_convert_encoding('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los ' . $art_notificacion . ' . Una vez en firme el presente acto administrativo presta merito ejecutivo.', 'ISO-8859-1'), 0, 'J');
         $pdf->SetFont('Arial', 'B', 10);
         $pdf->MultiCell(195, 8, mb_convert_encoding('CONSTANCIA DE NOTIFICACIÓN', 'ISO-8859-1'), 0, 'C');
         $pdf->SetFont('Arial', '', 10);
