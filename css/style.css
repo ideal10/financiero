@@ -798,7 +798,7 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media only screen and (max-width:1750px) {
+@media only screen and (max-width:2000px) {
     .table-responsive{
         max-height: 25vh!important;
     }
