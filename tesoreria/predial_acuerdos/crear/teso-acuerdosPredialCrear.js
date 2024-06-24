@@ -72,7 +72,9 @@ var app = new Vue({
                 total:this.objTotales.total_liquidacion,
                 documento:this.objData.documento,
                 periodos:periodos,
-                cuotas:this.arrCuotas
+                estado_cuenta:this.objData.id_estado_cuenta,
+                cuotas:this.arrCuotas,
+                id_predio:this.objData.id
             }
             const formData = new FormData();
             formData.append("data",JSON.stringify(obj));

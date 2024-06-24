@@ -57,8 +57,10 @@
             $sql = "SELECT * FROM tesoacuerdopredial WHERE codcatastral = '{$data['codigo']}' AND estado = 'S'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(empty($request)){
+                $sql = "SELECT documento FROM predio_propietarios WHERE predio_id = $data[id_predio] AND orden = 1";
+                $data['documento'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['documento'];
                 $date = date("Y-m-d");
-                $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero)
+                $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero,recibo)
                 VALUES(
                     '{$data['codigo']}',
                     '{$data['vigencia']}',
@@ -67,7 +69,8 @@
                     '{$date}',
                     {$data['total']},
                     'S',
-                    '{$data['documento']}'
+                    '{$data['documento']}',
+                    '{$data['estado_cuenta']}'
                 )";
                 $request = intval(mysqli_query($this->linkbd,$sql));
                 $id = $this->selectConsecutivo();
