@@ -236,71 +236,77 @@
 			}
 			//ACUEDUCTO
 			{
-				$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '1'";
+				$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = $idcliente AND id_servicio = 1";
 				$reslecturas2 = mysqli_query($linkbd,$sqllecturas2);
 				$rowlecturas2 = mysqli_fetch_row($reslecturas2);
 		
 				$lectura2 = $rowlecturas2[0];
 
-				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '1'";
+				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = $numcorte AND id_cliente = $idcliente AND id_servicio = 1";
 				$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
 				$rowlecturas1 = mysqli_fetch_row($reslecturas1);
 				$valconsumo1 = $rowlecturas1[0];
 				$lectura1 = $rowlecturas1[1];
 				$contari = 0;
+				$i = 1;
+
 				$sqltarifas1 = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '1' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
 				$restarifas1 = mysqli_query($linkbd,$sqltarifas1);
 				while ($rowtarifas1 = mysqli_fetch_row($restarifas1)){
-					$rangoc[$contari] = $rowtarifas1[0];
-					$costouni[$contari] = $rowtarifas1[1];
-					$porsub[$contari] = $rowtarifas1[2];
-					$porcont[$contari] = $rowtarifas1[3];
-					$contari++;
-				}
+					
+					if ($i == 1) {
 
-				switch (true){
-					case ($valconsumo1 <= $rangoc[0]): {
-						$cantidad_cb = $valconsumo1;
-						$cantidad_cc = 0;
-						$cantidad_cs = 0;
-						$tarifa_cb = $costouni[0];
-						$tarifa_cc = 0;
-						$tarifa_cs = 0;
-						$subsidio_cb = $porsub[0];
-						$subsidio_cc = 0;
-						$subsidio_cs = 0;
-						$contribu_cb = $porcont[0];
-						$contribu_cc = 0;
-						$contribu_cs = 0;
-					}break;
-					case ($valconsumo1 <= $rangoc[1]): {
-						$cantidad_cb = $rangoc[0];
-						$cantidad_cc = $valconsumo1 - $rangoc[0];
-						$cantidad_cs = 0;
-						$tarifa_cb = $costouni[0];
-						$tarifa_cc = $costouni[1];
-						$tarifa_cs = 0;
-						$subsidio_cb = $porsub[0];
-						$subsidio_cc = $porsub[1];
-						$subsidio_cs = 0;
-						$contribu_cb = $porcont[0];
-						$contribu_cc = $porcont[1];
-						$contribu_cs = 0;
-					}break;
-					default:{
-						$cantidad_cb = $rangoc[0];
-						$cantidad_cc = $rangoc[1] - $rangoc[0];
-						$cantidad_cs = $valconsumo1 - $rangoc[1];
-						$tarifa_cb = $costouni[0];
-						$tarifa_cc = $costouni[1];
-						$tarifa_cs = $costouni[2];
-						$subsidio_cb = $porsub[0];
-						$subsidio_cc = $porsub[1];
-						$subsidio_cs = $porsub[2];
-						$contribu_cb = $porcont[0];
-						$contribu_cc = $porcont[1];
-						$contribu_cs = $porcont[2];
+						if ($valconsumo1 > $rowtarifas1[0]) {
+							
+							$cantidad_cb = 16;
+							$tarifa_cb = $rowtarifas1[1];
+							$subsidio_cb = $rowtarifas1[2];
+							$contribu_cb = $rowtarifas1[3];
+						}
+						else {
+							
+							$cantidad_cb = $valconsumo1;
+							$tarifa_cb = $rowtarifas1[1];
+							$subsidio_cb = $rowtarifas1[2];
+							$contribu_cb = $rowtarifas1[3];
+
+							$cantidad_cc = $cantidad_cs = $tarifa_cc = $tarifa_cs = $subsidio_cc = $subsidio_cs = $contribu_cc = $contribu_cs = 0;
+
+							break;
+						}
 					}
+
+					if ($i == 2) {
+
+						if ($valconsumo1 > $rowtarifas1[0]) {
+
+							$cantidad_cc = 16;
+							$tarifa_cc = $rowtarifas1[1];
+							$subsidio_cc = $rowtarifas1[2];
+							$contribu_cc = $rowtarifas1[3];
+						}
+						else {
+							
+							$cantidad_cc = $valconsumo1 - 16;
+							$tarifa_cc = $rowtarifas1[1];
+							$subsidio_cc = $rowtarifas1[2];
+							$contribu_cc = $rowtarifas1[3];
+
+							$cantidad_cs = $tarifa_cs = $subsidio_cs = $contribu_cs = 0;
+
+							break;
+						}
+					}
+
+					if ($i == 3) {
+						
+						$cantidad_cs = $valconsumo1 - 32;
+						$tarifa_cs = $rowtarifas1[1];
+						$subsidio_cs = $rowtarifas1[2];
+						$contribu_cs = $rowtarifas1[3];
+					}
+
+					$i++;
 				}
 
 				$sqlservicio1 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
@@ -356,72 +362,72 @@
 			}
 			//ALCANTARILLADO
 			{
-				$sqllecturas2b = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '2'";
-				$reslecturas2b = mysqli_query($linkbd,$sqllecturas2b);
-				$rowlecturas2b = mysqli_fetch_row($reslecturas2b);
-		
-				$lectura2b = $rowlecturas2b[0];
-
-				$sqllecturas1b = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '2'";
+				$sqllecturas1b = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = $numcorte AND id_cliente = $idcliente AND id_servicio = 2";
 				$reslecturas1b = mysqli_query($linkbd,$sqllecturas1b);
 				$rowlecturas1b = mysqli_fetch_row($reslecturas1b);
 				$valconsumo1b = $rowlecturas1b[0];
 				$lectura1b = $rowlecturas1b[1];
 				$contari = 0;
-				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '2' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
+				$i = 1;
+
+				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = 2 AND id_estrato = $idestrato AND version = $rowcorte[4] ORDER BY rango_final ASC";
 				$restarifas1b = mysqli_query($linkbd,$sqltarifas1b);
 				while ($rowtarifas1b = mysqli_fetch_row($restarifas1b)){
-					$rangocb[$contari] = $rowtarifas1b[0];
-					$costounib[$contari] = $rowtarifas1b[1];
-					$porsubb[$contari] = $rowtarifas1b[2];
-					$porcontb[$contari] = $rowtarifas1b[3];
-					$contari++;
-				}
-				switch (true){
-					case ($valconsumo1b <= $rangocb[0]): {
-						$cantidad_cb2 = $valconsumo1b;
-						$cantidad_cc2 = 0;
-						$cantidad_cs2 = 0;
-						$tarifa_cb2 = $costounib[0];
-						$tarifa_cc2 = 0;
-						$tarifa_cs2 = 0;
-						$subsidio_cb2 = $porsubb[0];
-						$subsidio_cc2 = 0;
-						$subsidio_cs2 = 0;
-						$contribu_cb2 = $porcontb[0];
-						$contribu_cc2 = 0;
-						$contribu_cs2 = 0;
-					}break;
-					case ($valconsumo1b <= $rangocb[1]): {
-						$cantidad_cb2 = $rangocb[0];
-						$cantidad_cc2 = $valconsumo1b - $rangocb[0];
-						$cantidad_cs2 = 0;
-						$tarifa_cb2 = $costounib[0];
-						$tarifa_cc2 = $costounib[1];
-						$tarifa_cs2 = 0;
-						$subsidio_cb2 = $porsubb[0];
-						$subsidio_cc2 = $porsubb[1];
-						$subsidio_cs2 = 0;
-						$contribu_cb2 = $porcontb[0];
-						$contribu_cc2 = $porcontb[1];
-						$contribu_cs2 = 0;
-					}break;
-					default:{
-						$cantidad_cb2 = $rangocb[0];
-						$cantidad_cc2 = $rangocb[1] - $rangocb[0];
-						$cantidad_cs2 = $valconsumo1b - $rangocb[1];
-						$tarifa_cb2 = $costounib[0];
-						$tarifa_cc2 = $costounib[1];
-						$tarifa_cs2 = $costounib[2];
-						$subsidio_cb2 = $porsubb[0];
-						$subsidio_cc2 = $porsubb[1];
-						$subsidio_cs2 = $porsubb[2];
-						$contribu_cb2 = $porcontb[0];
-						$contribu_cc2 = $porcontb[1];
-						$contribu_cs2 = $porcontb[2];
-					}
-				}
+				
+					if ($i == 1) {
 
+						if ($valconsumo1b > $rowtarifas1b[0]) {
+							
+							$cantidad_cb2 = 16;
+							$tarifa_cb2 = $rowtarifas1b[1];
+							$subsidio_cb2 = $rowtarifas1b[2];
+							$contribu_cb2 = $rowtarifas1b[3];
+						}
+						else {
+							
+							$cantidad_cb2 = $valconsumo1b;
+							$tarifa_cb2 = $rowtarifas1b[1];
+							$subsidio_cb2 = $rowtarifas1b[2];
+							$contribu_cb2 = $rowtarifas1b[3];
+
+							$cantidad_cc2 = $cantidad_cs2 = $tarifa_cc2 = $tarifa_cs2 = $subsidio_cc2 = $subsidio_cs2 = $contribu_cc2 = $contribu_cs2 = 0;
+
+							break;
+						}
+					}
+
+					if ($i == 2) {
+
+						if ($valconsumo1b > $rowtarifas1[0]) {
+
+							$cantidad_cc2 = 16;
+							$tarifa_cc2 = $rowtarifas1b[1];
+							$subsidio_cc2 = $rowtarifas1b[2];
+							$contribu_cc2 = $rowtarifas1b[3];
+						}
+						else {
+							
+							$cantidad_cc2 = $valconsumo1b - 16;
+							$tarifa_cc2 = $rowtarifas1b[1];
+							$subsidio_cc2 = $rowtarifas1b[2];
+							$contribu_cc2 = $rowtarifas1b[3];
+
+							$cantidad_cs2 = $tarifa_cs2 = $subsidio_cs2 = $contribu_cs2 = 0;
+
+							break;
+						}
+					}
+
+					if ($i == 3) {
+						
+						$cantidad_cs2 = $valconsumo1b - 32;
+						$tarifa_cs2 = $rowtarifas1b[1];
+						$subsidio_cs2 = $rowtarifas1b[2];
+						$contribu_cs2 = $rowtarifas1b[3];
+					}
+
+					$i++;
+				}
 				
 				$sqlservicio2 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
 				$resservicio2 = mysqli_query($linkbd,$sqlservicio2);
