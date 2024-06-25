@@ -53,6 +53,7 @@
 	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
 	$periodofac = $fechainicial.' al '.$fechafinal;
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
+	$corteAnterior = $numcorte - 1;
 
 	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
 		$pdf->AddPage();
@@ -239,13 +240,8 @@
 				$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = $idcliente AND id_servicio = 1";
 				$reslecturas2 = mysqli_query($linkbd,$sqllecturas2);
 				$rowlecturas2 = mysqli_fetch_row($reslecturas2);
-		
-				if ($rowlecturas2[0] == "") {
-					$lectura2 = 0;
-				}
-				else {
-					$lectura2 = $rowlecturas2[0];
-				}
+			
+				$lectura2 = $rowlecturas2[0];
 
 				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = $numcorte AND id_cliente = $idcliente AND id_servicio = 1";
 				$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
