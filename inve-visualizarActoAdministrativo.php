@@ -29,7 +29,7 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
             function pdf(){
-				document.form2.action = "inve-ActoAdministrativopdf";
+				document.form2.action = "inve-actoadministrativopdf.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
