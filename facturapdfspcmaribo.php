@@ -240,7 +240,12 @@
 				$reslecturas2 = mysqli_query($linkbd,$sqllecturas2);
 				$rowlecturas2 = mysqli_fetch_row($reslecturas2);
 		
-				$lectura2 = $rowlecturas2[0];
+				if ($rowlecturas2[0] == "") {
+					$lectura2 = 0;
+				}
+				else {
+					$lectura2 = $rowlecturas2[0];
+				}
 
 				$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = $numcorte AND id_cliente = $idcliente AND id_servicio = 1";
 				$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
