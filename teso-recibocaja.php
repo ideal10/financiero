@@ -2159,7 +2159,10 @@
 											while($row = mysqli_fetch_row($res)){
 												switch($row[0]){
 													case '04': {//*****industria
-														if (($totalica > 0) || ($industria == 0 && $saldopagar == 0)){
+														if (($totalica > 0) || ($_POST['valorecaudo'] == 0) ){
+															if($_POST['valorecaudo'] == 0){
+																$totalica = 0;
+															}
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
