@@ -328,7 +328,7 @@
                                 <?php
 								//PARA LA PARTE CONTABLE SE TOMA DEL DETALLE DE LA PARAMETRIZACION LAS CUENTAS QUE INICIAN EN 2**********************
 
-								$sqlr="select *from tesoretenciones where estado='S' order by codigo";
+								$sqlr="select *from tesoretenciones where estado='S' AND destino!='' order by codigo";
 								$res=mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($res))
 								{

@@ -193,6 +193,7 @@
                                             <td style="width:10%;">.: Tipo ingreso:</td>
                                             <td>
                                                 <select style="width:100%" v-model="selectTipoIngreso">
+                                                    <option value="" selected>Otro</option>
                                                     <option value="normal" selected>Normal</option>
                                                     <option value="sgr">SGR</option>
                                                     <option value="sgp">SGP</option>

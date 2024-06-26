@@ -257,7 +257,7 @@
                 }
 
                 //Traslado credito funcionamiento
-                $sqlrCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND tipo='C' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
+                $sqlrCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo='C' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
                 $respCred = mysqli_query($linkmulti, $sqlrCred);
                 while($rowCred = mysqli_fetch_row($respCred)){
                     array_push($rowCred, $unidad);
@@ -266,7 +266,7 @@
                 }
 
                 //Traslado contracredito funcionamiento
-                $sqlrContraCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND tipo='R' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
+                $sqlrContraCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo='R' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
                 $respContraCred = mysqli_query($linkmulti, $sqlrContraCred);
                 while($rowContraCred = mysqli_fetch_row($respContraCred)){
                     array_push($rowContraCred, $unidad);
@@ -338,7 +338,7 @@
                 }
 
                 //Traslados credito inversion
-                $sqlrTrasladoInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_traslados AS CA WHERE (CA.vigencia = '$vigencia_ini' OR CA.vigencia = '$vigencia_fin') AND CA.bpim!='' AND CA.tipo = 'C' AND CA.fuente LIKE '%$critFuenteInv%' $crit1_Ad $crit2_Ad $crit3_Ad $crit_vig_gasto_ad_inv_ca GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, CA.codigo_vigenciag";
+                $sqlrTrasladoInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_traslados AS CA WHERE (CA.vigencia = '$vigencia_ini' OR CA.vigencia = '$vigencia_fin') AND CA.bpim!='' AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CA.tipo = 'C' AND CA.fuente LIKE '%$critFuenteInv%' $crit1_Ad $crit2_Ad $crit3_Ad $crit_vig_gasto_ad_inv_ca GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, CA.codigo_vigenciag";
                 //$sqlrIniInv = "SELECT CP.idunidadej, CP.codigo, CPD.id_fuente, CPD.medio_pago, CPD.indicador_producto, CPD.valorcsf, CPD.valorssf, CPD.vigencia_gasto FROM ccpproyectospresupuesto AS CP, ccpproyectospresupuesto_presupuesto AS CPD WHERE CP.vigencia = '$vigencia' AND CP.id=CPD.codproyecto";
                 $respTrasladoInv = mysqli_query($linkmulti, $sqlrTrasladoInv);
                 while($rowTrasladoInv = mysqli_fetch_row($respTrasladoInv)){
@@ -348,7 +348,7 @@
                 }
 
                 //Traslados contra credito inversion
-                $sqlrTrasladoContraInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_traslados AS CA WHERE (CA.vigencia = '$vigencia_ini' OR CA.vigencia = '$vigencia_fin') AND CA.bpim!='' AND CA.tipo = 'R' AND CA.fuente LIKE '%$critFuenteInv%' $crit1_Ad $crit2_Ad $crit3_Ad $crit_vig_gasto_ad_inv_ca GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, CA.codigo_vigenciag";
+                $sqlrTrasladoContraInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_traslados AS CA WHERE (CA.vigencia = '$vigencia_ini' OR CA.vigencia = '$vigencia_fin') AND CA.bpim!='' AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CA.tipo = 'R' AND CA.fuente LIKE '%$critFuenteInv%' $crit1_Ad $crit2_Ad $crit3_Ad $crit_vig_gasto_ad_inv_ca GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, CA.codigo_vigenciag";
                 //$sqlrIniInv = "SELECT CP.idunidadej, CP.codigo, CPD.id_fuente, CPD.medio_pago, CPD.indicador_producto, CPD.valorcsf, CPD.valorssf, CPD.vigencia_gasto FROM ccpproyectospresupuesto AS CP, ccpproyectospresupuesto_presupuesto AS CPD WHERE CP.vigencia = '$vigencia' AND CP.id=CPD.codproyecto";
                 $respTrasladoContraInv = mysqli_query($linkmulti, $sqlrTrasladoContraInv);
                 while($rowTrasladoContraInv = mysqli_fetch_row($respTrasladoContraInv)){
