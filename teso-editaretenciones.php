@@ -153,9 +153,9 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
+					document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -219,7 +219,7 @@
 			$vigusu = $vigencia = date('Y');
 		?>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 	 
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -231,9 +231,9 @@
 					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt">
 				</td>
-			</tr>		  
-		</tr>		  
-			</tr>		  
+			</tr>
+		</tr>
+			</tr>
 		</table>
 		<form name="form2" method="post" action="">
 			<?php
@@ -258,7 +258,7 @@
 					$res = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($res);
 					$_POST['ids'] = $row[0];
-				}	
+				}
 				function buscaDestino($destino){
 					switch($destino){
 						case "N":{
@@ -273,9 +273,9 @@
 					}
 				}
 				if(($_POST['oculto']!="2") && ($_POST['oculto']!="6") && ($_POST['oculto']!="7")){
-					unset($_POST['dconceptos']);	 		 		 		 		 
-					unset($_POST['dnconceptos']);	
-					$_POST['dconceptos']=array();		 		 		 		 		 
+					unset($_POST['dconceptos']);
+					unset($_POST['dnconceptos']);
+					$_POST['dconceptos']=array();
 					$_POST['dnconceptos']=array();
 					$_POST['conceptocausa']="";
 					$_POST['nconceptocausa']="";
@@ -293,9 +293,9 @@
 						$res3 = mysqli_query($linkbd,$sqlr3);
 						$row3 = mysqli_fetch_assoc($res3);
 						$_POST['codigo'] = $row["codigo"];
-						$_POST['nombre'] = $row["nombre"]; 	
-						$_POST['nombre'] = $row["nombre"]; 	
-						$_POST['nombre'] = $row["nombre"]; 	
+						$_POST['nombre'] = $row["nombre"];
+						$_POST['nombre'] = $row["nombre"];
+						$_POST['nombre'] = $row["nombre"];
 						$_POST['tipo'] = $row["tipo"];
 						$_POST['retencion'] = $row["retencion"];
 						$_POST['terceros'] = $row["terceros"];
@@ -330,7 +330,7 @@
 							$_POST['nconceptocausa']=$row1["codigo"]." ".$row1["nombre"];
 							$_POST['conceptoingreso']=$row["conceptoingreso"];
 							$_POST['nconceptoingreso']=$row2["codigo"]." ".$row2["nombre"];
-							$_POST['cuentap']=$row3["cuentapres"];	 		  			  		  			 
+							$_POST['cuentap']=$row3["cuentapres"];
 							$_POST['ncuentap']=buscaNombreCuentaCCPET($row3["cuentapres"],1);
 							$_POST['conceptosgr']=$row["conceptosgr"];
 							$_POST['nconceptosgr']=$row4["codigo"]." ".$row4["nombre"];
@@ -342,11 +342,11 @@
 					$resp = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($resp)){
 						$_POST['codigo'] = $row[1];
-						$_POST['nombre'] = $row[2]; 		
+						$_POST['nombre'] = $row[2];
 						$_POST['tipo'] = $row[3];
-						$_POST['retencion'] = $row[5];	 	 
-						$_POST['terceros'] = $row[6];	 
-						$_POST['iva'] = $row[7];	 	 
+						$_POST['retencion'] = $row[5];
+						$_POST['terceros'] = $row[6];
+						$_POST['iva'] = $row[7];
 						$_POST['tiporet'] = $row[8];
 						$_POST['nomina'] = $row[9];
 						$_POST['rec_participa'] = $row[10];
@@ -365,13 +365,13 @@
 			?>
 			<div id="bgventanamodalm" class="bgventanamodalm">
 				<div id="ventanamodalm" class="ventanamodalm">
-					<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+					<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 					</IFRAME>
 				</div>
 			</div>
 			<?php //**** busca cuentas
 				if($_POST['bcp']!=''){
-					$nresul = buscaNombreCuentaCCPET($_POST['cuentap'],1);		
+					$nresul = buscaNombreCuentaCCPET($_POST['cuentap'],1);
 					if($nresul!=''){
 						$_POST['ncuentap']=$nresul;
 					}else{
@@ -383,7 +383,7 @@
 					$_POST['cuentap']="";
 				}
 				if($_POST['bc']!=''){
-					$nresul=buscacuenta($_POST['cuenta']);			
+					$nresul=buscacuenta($_POST['cuenta']);
 					if($nresul!=''){
 						$_POST['ncuenta']=$nresul;
 					}else{
@@ -391,7 +391,7 @@
 					}
 				}
 				if($_POST['bcc']!=''){
-					$nresul=buscacuenta($_POST['cuentac']);			
+					$nresul=buscacuenta($_POST['cuentac']);
 					if($nresul!='')	{
 						$_POST['ncuentac']=$nresul;
 					}else{
@@ -427,7 +427,7 @@
 							<option value="S" <?php if($_POST['tipo']=='S') echo "SELECTED"?>>Simple</option>
 							<option value="C" <?php if($_POST['tipo']=='C') echo "SELECTED"?>>Compuesto</option>
 						</select>
-						<input name="oculto" id="oculto" type="hidden" value="1">		  
+						<input name="oculto" id="oculto" type="hidden" value="1">
 					</td>
 					<td class="textonew01">&nbsp;&nbsp;Terceros:</td>
 					<td>
@@ -435,15 +435,15 @@
 							if ($_POST['terceros']=='1'){$chk='checked';}
 							else {$chk='';}
 						?>
-						<input name="terceros" type="checkbox" value="1" onClick="validar();" <?php echo $chk ?> >		  
-					</td> 
+						<input name="terceros" type="checkbox" value="1" onClick="validar();" <?php echo $chk ?> >
+					</td>
 					<td class="textonew01" style="width:1cm">IVA:</td>
 					<td>
 						<?php
 							if ($_POST['iva']=='1'){$chk2='checked';}
 							else {$chk2='';}
 						?>
-						<input name="iva" type="checkbox" value="1" <?php echo $chk2 ?>>		  
+						<input name="iva" type="checkbox" value="1" <?php echo $chk2 ?>>
 					</td>
 					<td class="textonew01" style="width:1.7cm">N&oacute;mina:</td>
 					<td>
@@ -451,16 +451,16 @@
 							if ($_POST['nomina']=='1'){$chk3='checked';}
 							else {$chk3='';}
 						?>
-						<input type="checkbox" name="nomina" value="1" <?php echo $chk3 ?>>		  
+						<input type="checkbox" name="nomina" value="1" <?php echo $chk3 ?>>
 					</td>
 					<td class="textonew01" style="width:1.7cm">Destino:</td>
 					<td style="width: 10%;">
 						<select name="tiporet" id="tiporet" onChange="validar()" style="width: 100%;">
-							<option value="" >Seleccione...</option>
+							<option value="" >otros</option>
 							<option value="N" <?php if($_POST['tiporet']=='N') echo "SELECTED"?>>Nacional</option>
 							<option value="D" <?php if($_POST['tiporet']=='D') echo "SELECTED"?>>Departamental</option>
-							<option value="M" <?php if($_POST['tiporet']=='M') echo "SELECTED"?>>Municipal</option>            
-						</select>        
+							<option value="M" <?php if($_POST['tiporet']=='M') echo "SELECTED"?>>Municipal</option>
+						</select>
 					</td>
 					<?php
 						if($_POST['tiporet']=='D') {
@@ -471,7 +471,7 @@
 									<option value='' >Seleccione...</option>
 									<option value='S'"; if($_POST['rec_participa']=='S') echo "SELECTED"; echo ">SI</option>
 									<option value='N'"; if($_POST['rec_participa']=='N') echo "SELECTED"; echo ">NO</option>
-								</select>        
+								</select>
 							</td>";
 						}else{
 							echo "
@@ -479,7 +479,7 @@
 							<td></td>";
 						}
 					?>
-				</tr> 
+				</tr>
 			</table>
 			<?php
 				if($_POST['tipo']=='S') //***** SIMPLE
@@ -502,14 +502,14 @@
 											}else{
 												echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
 											}
-										}			
+										}
 									?>
 								</select>
 								<input type="hidden" id="nconceptocausa" name="nconceptocausa" value="<?php echo $_POST['nconceptocausa']?>">
 							</td>
 							<td></td>
 							<td></td>
-						</tr>                 
+						</tr>
 						<tr>
 							<td class="textonew01">Concepto Contable Ingresos:</td>
 							<td colspan="2">
@@ -524,8 +524,8 @@
 												$_POST['nconceptoingreso']=$row[0]." - ".$row[3]." - ".$row[1];
 											}else{
 												echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
-											} 
-										}			
+											}
+										}
 									?>
 								</select>
 								<input type="hidden" id="nconceptoingreso" name="nconceptoingreso" value="<?php echo $_POST['nconceptoingreso']?>" >
@@ -548,7 +548,7 @@
 												}else{
 													echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
 												}
-											}			
+											}
 										?>
 								</select>
 								<input id="nconceptosgr" name="nconceptosgr" type="hidden" value="<?php echo $_POST['nconceptosgr']?>" >
@@ -557,15 +557,15 @@
 							<td></td>
 						</tr>
 						<tr>
-							<td style="width:10%;" class='textonew01'>Cuenta presupuestal: </td> 
+							<td style="width:10%;" class='textonew01'>Cuenta presupuestal: </td>
 							<td style="width:10%;" >
 								<input type="text" id="cuentap" name="cuentap" style="width:100%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscactap(event)" value="<?php echo $_POST['cuentap']?>" class='colordobleclik' autocomplete='off' onDblClick="despliegamodal2('visible');" title="Cuentas presupuestales">
 							</td>
 							<input type="hidden" value="" name="bcp" id="bcp">
 							<input type="hidden" value="" name="bcp1" id="bcp1">
 							<td ><input name="ncuentap" type="text" style="width:100%;" value="<?php echo $_POST['ncuentap']?>" readonly></td>
-							<td></td>		
-						</tr> 
+							<td></td>
+						</tr>
 					</table>
 					<?php
 				}
@@ -573,7 +573,7 @@
 				{
 					?>
 					<table class='inicio ancho'>
-						<tr><td colspan="4" class="titulos">Agregar Detalle Retencion Pago</td></tr> 
+						<tr><td colspan="4" class="titulos">Agregar Detalle Retencion Pago</td></tr>
 						<tr>
 							<td style="width:18%;" class="textonew01">Concepto Contable Causacion:</td>
 							<td style="width:40%;" colspan="2">
@@ -582,7 +582,7 @@
 										<?php
 											$sqlr="Select * from conceptoscontables where modulo='4' and tipo='RE' order by codigo";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
+											while ($row = mysqli_fetch_row($resp))
 											{
 												echo "";
 												if($row[0]==$_POST['conceptocausa'])
@@ -592,7 +592,7 @@
 												}else{
 													echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
 												}
-											}			
+											}
 										?>
 								</select>
 								<input id="nconceptocausa" name="nconceptocausa" type="hidden" value="<?php echo $_POST['nconceptocausa']?>" >
@@ -615,7 +615,7 @@
 												}else{
 													echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
 												}
-											}			
+											}
 										?>
 								</select>
 								<input id="nconceptoingreso" name="nconceptoingreso" type="hidden" value="<?php echo $_POST['nconceptoingreso']?>">
@@ -636,8 +636,8 @@
 													$_POST['nconceptosgr']=$row[0]." - ".$row[3]." - ".$row[1];
 												}else{
 													echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
-												} 
-											}			
+												}
+											}
 										?>
 								</select>
 								<input id="nconceptosgr" name="nconceptosgr" type="hidden" value="<?php echo $_POST['nconceptosgr']?>" >
@@ -658,22 +658,22 @@
 						<tr>
 							<td class="textonew01">Division Retencion:</td>
 							<td style="width:10%;">
-								<input id="valor" style="width:80%;" name="valor" type="text" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" > % 
-								
+								<input id="valor" style="width:80%;" name="valor" type="text" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" > %
+
 								<input type="hidden" value="0" name="agregadet">
 								<input type="hidden" value="<?php echo $_POST['id']?>" name="id">
 								<input type="hidden" value="0" name="buscap">
 							</td>
 							<td>
 								<select name="tiporet2" id="tiporet2" onChange="validar()" >
-									<option value="" >Seleccione...</option>        
+									<option value="" >Seleccione...</option>
 									<option value="N" <?php if($_POST['tiporet2']=='N') echo "SELECTED"?>>Nacional</option>
 									<option value="D" <?php if($_POST['tiporet2']=='D') echo "SELECTED"?>>Departamental</option>
-									<option value="M" <?php if($_POST['tiporet2']=='M') echo "SELECTED"?>>Municipal</option>            
+									<option value="M" <?php if($_POST['tiporet2']=='M') echo "SELECTED"?>>Municipal</option>
 								</select>
 								<em class="botonflechaverde" onClick="agregardetalle();">Agregar</em>
 							</td>
-						</tr> 
+						</tr>
 					</table>
 					<?php
 						//**** busca cuenta
@@ -706,7 +706,7 @@
 								$_POST['ncuentac']="";
 								echo"<script>alert('Cuenta Incorrecta');document.form2.cuentac.focus();</script>";
 							}
-						} 
+						}
 						//**** busca cuenta
 						if($_POST['bcp']!=''){
 							$nresul=buscaNombreCuentaCCPET($_POST['cuentap'],1);
@@ -751,29 +751,29 @@
 						<tbody style="max-height: 17vh;">
 							<?php
 								if ($_POST['elimina']!=''){
-									$posi=$_POST['elimina'];	
+									$posi=$_POST['elimina'];
 									unset($_POST['tcuentas'][$posi]);
 									unset($_POST['dconceptocausa'][$posi]);
 									unset($_POST['dnconceptocausa'][$posi]);
 									unset($_POST['dconceptoingreso'][$posi]);
 									unset($_POST['dnconceptoingreso'][$posi]);
 									unset($_POST['dconceptosgr'][$posi]);
-									unset($_POST['dnconceptosgr'][$posi]);	 
+									unset($_POST['dnconceptosgr'][$posi]);
 									unset($_POST['dcuentasp'][$posi]);
-									unset($_POST['dncuentasp'][$posi]);		 
+									unset($_POST['dncuentasp'][$posi]);
 									unset($_POST['dvalores'][$posi]);
 									unset($_POST['destinoRetencion'][$posi]);
-									$_POST['tcuentas']= array_values($_POST['tcuentas']); 
-									$_POST['dconceptocausa']= array_values($_POST['dconceptocausa']); 
-									$_POST['dnconceptocausa']= array_values($_POST['dnconceptocausa']); 		 		 
-									$_POST['dconceptoingreso']= array_values($_POST['dconceptoingreso']); 
+									$_POST['tcuentas']= array_values($_POST['tcuentas']);
+									$_POST['dconceptocausa']= array_values($_POST['dconceptocausa']);
+									$_POST['dnconceptocausa']= array_values($_POST['dnconceptocausa']);
+									$_POST['dconceptoingreso']= array_values($_POST['dconceptoingreso']);
 									$_POST['dnconceptoingreso']= array_values($_POST['dnconceptoingreso']);
-									$_POST['dconceptosgr']= array_values($_POST['dconceptosgr']); 
-									$_POST['dnconceptosgr']= array_values($_POST['dnconceptosgr']); 	 		 
-									$_POST['dcuentasp']= array_values($_POST['dcuentasp']); 
-									$_POST['dncuentasp']= array_values($_POST['dncuentasp']); 		 		 
+									$_POST['dconceptosgr']= array_values($_POST['dconceptosgr']);
+									$_POST['dnconceptosgr']= array_values($_POST['dnconceptosgr']);
+									$_POST['dcuentasp']= array_values($_POST['dcuentasp']);
+									$_POST['dncuentasp']= array_values($_POST['dncuentasp']);
 									$_POST['dvalores']= array_values($_POST['dvalores']);
-									$_POST['destinoRetencion']= array_values($_POST['destinoRetencion']); 		 		 		 
+									$_POST['destinoRetencion']= array_values($_POST['destinoRetencion']);
 								}
 								if ($_POST['agregadet']=='1'){
 									$cuentacred=0;
@@ -787,7 +787,7 @@
 									$_POST['dconceptosgr'][] = $_POST['conceptosgr'];
 									$_POST['dnconceptosgr'][]= $_POST['nconceptosgr'];
 									$_POST['dcuentasp'][] = $_POST['cuentap'];
-									$_POST['dncuentasp'][] = $_POST['ncuentap'];		 
+									$_POST['dncuentasp'][] = $_POST['ncuentap'];
 									$_POST['dvalores'][] = $_POST['valor'];
 									$_POST['destinoRetencion'][] = buscaDestino($_POST['tiporet2']);
 									$_POST['agregadet'] = 0;
@@ -799,7 +799,7 @@
 										document.form2.nconceptoingreso.value='';
 										document.form2.conceptosgr.value='';
 										document.form2.nconceptosgr.value='';
-										document.form2.ncuentac.value='';				
+										document.form2.ncuentac.value='';
 										document.form2.ncuentap.value='';
 										document.form2.valor.value='';
 										document.form2.tiporet.value='';
@@ -840,10 +840,10 @@
 												</a>
 											</td>
 										</tr>";
-								}	 
+								}
 							?>
 						</tbody>
-					</table>	
+					</table>
 					<?php
 				}
 				if($_POST['oculto'] == '2'){
@@ -876,7 +876,7 @@
 						$sumaTotal='100';
 						$sumaT='100';
 					}
-					
+
 					$nr="1";
 					$errores = 0;
 					if($_POST['tiporet']=='D'){
@@ -884,6 +884,9 @@
 					}else{
 						$siparticipacion = "";
 					}
+                    if($_POST['nomina'] == ''){
+                        $_POST['nomina'] = '0';
+                    }
 					$sqlr = "UPDATE tesoretenciones set codigo = '".$_POST['codigo']."', nombre = '".$_POST['nombre']."', tipo = '".$_POST['tipo']."', estado = 'S', retencion = '".$_POST['retencion']."', terceros = '".$_POST['terceros']."', iva = '".$_POST['iva']."',destino = '".$_POST['tiporet']."', nomina = '".$_POST['nomina']."', participacion = '$siparticipacion' WHERE id = '".$_POST['ids']."'";
 					if (!mysqli_query($linkbd,$sqlr)){
 						echo"
@@ -904,7 +907,7 @@
 						//**** simple
 						if($_POST['tipo']=='S'){
 							$rw[0]+=1;
-							$sqlr="delete from tesoretenciones_det where tesoretenciones_det.codigo='$_POST[ids]'"; 
+							$sqlr="delete from tesoretenciones_det where tesoretenciones_det.codigo='$_POST[ids]'";
 							mysqli_query($linkbd,$sqlr);
 							$sqlr="delete from tesoretenciones_det_presu where tesoretenciones_det_presu.codigo='$_POST[ids]' and vigencia='$vigusu'";
 							mysqli_query($linkbd,$sqlr);
@@ -920,7 +923,7 @@
 								}
 							}
 						}
-						//****COMPUESTO	
+						//****COMPUESTO
 						if($_POST['tipo']=='C'){
 							$sqlr="delete from tesoretenciones_det where tesoretenciones_det.codigo='$_POST[ids]'";
 							if (!mysqli_query($linkbd,$sqlr)){
@@ -944,7 +947,7 @@
 											$errores++;
 										}
 									}
-								}//***** fin del for	
+								}//***** fin del for
 							}
 						}
 						if ($errores == 1){
@@ -964,10 +967,10 @@
 						</script>";
 					}
 				}
-			?> 
+			?>
 			<div id="bgventanamodal2">
 				<div id="ventanamodal2">
-					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
 					</IFRAME>
 				</div>
 			</div>
