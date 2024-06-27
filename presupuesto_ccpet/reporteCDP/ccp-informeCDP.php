@@ -55,9 +55,9 @@
         if($intFiltro == 1){
             $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.3'";
         }else if($intFiltro == 2){
-            $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.1'";
-        }else if($intFiltro == 3){
             $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.2'";
+        }else if($intFiltro == 3){
+            $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.1'";
         }
         $sqlCdpCab = "SELECT vigencia, consvigencia, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha, objeto
         FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo_mov = '201' ORDER BY fecha ASC";
