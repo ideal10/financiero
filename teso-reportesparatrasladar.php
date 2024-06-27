@@ -27,19 +27,19 @@
 
     </head>
 	<style>
-	
+
 	</style>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("teso");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
-				<a class="mgbt"><img src="imagenes/add2.png" /></a> 
-				<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a> 
-				<a class="mgbt"><img src="imagenes/buscad.png"/></a> 
+				<a class="mgbt"><img src="imagenes/add2.png" /></a>
+				<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a>
+				<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
                 <a href="teso-declaracionretenciones.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
             </td>
@@ -54,11 +54,12 @@
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
                             <li onClick="location.href='teso-pagotercerosbancos.php'" style="cursor:pointer;">Reporte Bancos </li>
+                            <li onClick="location.href='teso-pagotercerosdetalleacumulado.php'" style="cursor:pointer;">Reporte Bancos - Acumulado por destino </li>
 							<li onClick="location.href='teso-pagotercerosdetalle.php'" style="cursor:pointer;">Reporte Retenciones</li>
-							
+
                         </ol>
-				</td>                 
-				</tr>							
+				</td>
+				</tr>
     		</table>
 		</form>
 	</body>
