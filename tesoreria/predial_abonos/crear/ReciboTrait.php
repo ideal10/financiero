@@ -6,7 +6,7 @@
             $sql = "INSERT INTO tesoreciboscaja (fecha,vigencia,id_recaudo,recaudado,cuentabanco, valor,estado,tipo,descripcion,usuario)
             VALUES(NOW(),'$anio','$id','$recaudado','$cuenta','$total','S',1,'$concepto','$user')";
             mysqli_query($con,$sql);
-            $idRecibo = mysqli_query($con,"SELECT MAX(id_recibos) as id FROM tesoreciboscaja")->fetch_assoc()['id'];
+            $idRecibo = mysqli_insert_id($con);
             $sqlAbono = "UPDATE tesoabono SET recibo = $idRecibo WHERE id_abono = $idAbono";
             mysqli_query($con,$sqlAbono);
             $this->updatePrediosAvaluos($con,$arrAcuerdo);

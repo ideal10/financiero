@@ -141,10 +141,10 @@
             //dep($arrLiquidacion);exit;
             $data = json_encode($arrLiquidacion,JSON_UNESCAPED_UNICODE);
             $idLiquidacion = $this->insertFactura($con,$data,$this->selectConsecutivo());
-            $strConcepto = $this->insertLiquidaPredial($con,$arrLiquidacion);
+            $strConcepto = $this->insertLiquidaPredial($con,$arrLiquidacion,$idLiquidacion);
             return array("liquidacion"=>$idLiquidacion,"concepto"=>$strConcepto);
         }
-        public function insertLiquidaPredial($con,array $data){
+        public function insertLiquidaPredial($con,array $data,int $idLiquidacion){
             $arrLiquidacion = $data['liquidacion'];
             $arrVigencias = $arrLiquidacion['vigencias'];
             usort($arrVigencias,function($a,$b){return $a['vigencia'] > $b['vigencia']; });
@@ -154,20 +154,35 @@
             }
             //Cabecera
             $strConcepto = "Años liquidados: ".$strPeriodos;
-            $sql = "INSERT INTO tesoliquidapredial(codigocatastral,fecha,vigencia,tercero,tasamora,descuento,tasapredial,totaliquida,totalpredial,totalbomb,
+            $sql = "INSERT INTO tesoliquidapredial(idpredial,codigocatastral,fecha,vigencia,tercero,tasamora,descuento,tasapredial,totaliquida,totalpredial,totalbomb,
             totalmedio,totalinteres,intpredial,intbomb,intmedio,totaldescuentos,concepto,estado,ord,tot)
-            VALUES ('{$data['codigo_catastro']}',NOW(),'{$data['vigencia']}','{$data['documento']}','{$data['interes_vigente']}','{$data['descuento_vigente']}',
-            '{$data['tasa']}','{$arrLiquidacion['total_liquidacion']}','{$arrLiquidacion['total_predial']}','{$arrLiquidacion['total_bomberil']}',
-            '{$arrLiquidacion['total_ambiental']}','{$arrLiquidacion['total_intereses']}','{$arrLiquidacion['total_predial_intereses']}',
-            '{$arrLiquidacion['total_bomberil_intereses']}','{$arrLiquidacion['total_ambiental_intereses']}','{$arrLiquidacion['total_predial_descuento']}',
-            '$strConcepto','P','{$data['orden']}','{$data['total']}')";
+            VALUES ('$idLiquidacion',
+            '{$data['codigo_catastro']}',
+            NOW(),
+            '{$data['vigencia']}',
+            '{$data['documento']}',
+            '{$data['interes_vigente']}',
+            '{$data['descuento_vigente']}',
+            '{$data['tasa']}',
+            '{$arrLiquidacion['total_liquidacion']}',
+            '{$arrLiquidacion['total_predial']}',
+            '{$arrLiquidacion['total_bomberil']}',
+            '{$arrLiquidacion['total_ambiental']}',
+            '{$arrLiquidacion['total_intereses']}',
+            '{$arrLiquidacion['total_predial_intereses']}',
+            '{$arrLiquidacion['total_bomberil_intereses']}',
+            '{$arrLiquidacion['total_ambiental_intereses']}',
+            '{$arrLiquidacion['total_predial_descuento']}',
+            '$strConcepto',
+            'P',
+            '{$data['orden']}',
+            '{$data['total']}')";
             mysqli_query($con,$sql);
-            $idLiquidaPredial = mysqli_query($con,"SELECT MAX(idpredial) AS id FROM tesoliquidapredial")->fetch_assoc()['id'];
             //Detalle
             foreach ($arrVigencias as $e) {
                 $sql_det = "INSERT INTO tesoliquidapredial_det(idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil,
                 intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado)
-                VALUES('$idLiquidaPredial','{$e['vigencia']}','{$e['valor_avaluo']}','{$e['tasa_por_mil']}','{$e['predial']}',
+                VALUES('$idLiquidacion','{$e['vigencia']}','{$e['valor_avaluo']}','{$e['tasa_por_mil']}','{$e['predial']}',
                 '{$e['predial_intereses']}','{$e['bomberil']}','{$e['bomberil_intereses']}','{$e['ambiental']}','{$e['ambiental_intereses']}',
                 '{$e['predial_descuento']}','{$e['total_liquidacion']}','S')";
                 mysqli_query($con,$sql_det);
@@ -179,7 +194,7 @@
             $idUsuario = $_SESSION['idusuario'];
             $sqlFactura = "INSERT INTO factura_predials(ip,data,user_id,created_at,updated_at) VALUES('$ip','$data','$idUsuario',NOW(),NOW())";
             mysqli_query($con,$sqlFactura);
-            $idLiquidacion = mysqli_query($con,"SELECT MAX(id) AS id FROM factura_predials")->fetch_assoc()['id'];
+            $idLiquidacion = mysqli_insert_id($con);
 
             //Agrego numero de liquidación al abono
             $sqlAbono = "UPDATE tesoabono SET cierre = $idLiquidacion WHERE id_abono = $idAbono";

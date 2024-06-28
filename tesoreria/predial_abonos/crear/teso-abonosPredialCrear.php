@@ -78,14 +78,15 @@
             $arrCuentasPuente = $this->selectCuentaPuente();
             $arrCuenta = $arrData['cuenta'];
             $arrAcuerdo = $arrData['acuerdo'];
-            dep($arrAcuerdo);exit;
+            //dep($arrAcuerdo);exit;
             $arrAcuerdo['concepto'] = ucfirst($arrAcuerdo['concepto']);
             $intAbono = $arrData['abono'];
             $strRecaudado = $arrData['recaudado'];
             $strCodCatastral = $arrAcuerdo['codigo'];
             $strCuenta = $strRecaudado == "banco" ? $arrCuenta['cuenta'] : $arrCuentasPuente['cuentacaja'];
+            $strCuentaPuente = $arrCuentasPuente['cuentapuente'];
             $intConsecutivo = $this->selectConsecutivo()+1;
-            $arrAcuerdoDetalle = array_filter($arrAcuerdo['detalle'],function($e){return $e['estado'] == "P" && $e['is_pago'] !=1;});
+            $arrAcuerdoDetalle = array_values(array_filter($arrAcuerdo['detalle'],function($e){return $e['estado'] == "P" && $e['is_pago'] !=1;}));
             $arrAcuerdo['detalle'] = $arrAcuerdoDetalle;
             //GUARDA EN ABONO
             $sql = "INSERT INTO tesoabono(id_abono,idacuerdo,fecha,tercero,valortotal,concepto,estado,tipomovimiento,recaudado,cuentabanco,usuario)
@@ -117,6 +118,10 @@
                 "centro_costo"=>$this->chrCentroCosto
             );
             if(count($arrAcuerdoDetalle)>0){
+                $totalValorCaja = 0;
+                foreach ($arrAcuerdoDetalle as $k) {
+                    $totalValorCaja+=$k['total_liquidacion'];
+                }
                 $this->insertAbonoDet($intConsecutivo,$strCodCatastral,$arrAcuerdoDetalle,$arrAcuerdo['id']);
                 //GUARDA LIQUIDACIÓN
                 $arrLiquidacion = $this->insertLiquidacion($this->linkbd,$arrAcuerdo);
@@ -126,7 +131,7 @@
                     $arrLiquidacion['liquidacion'],
                     $arrLiquidacion['concepto'],
                     $strCuenta,
-                    $intAbono,
+                    $totalValorCaja,
                     $strRecaudado,
                     $arrAcuerdo
                 );
@@ -135,12 +140,13 @@
                     $this->linkbd,
                     $idRecibo,
                     $arrLiquidacion['concepto'],
-                    $intAbono,
+                    $totalValorCaja,
                     $arrLiquidacion['liquidacion'],
                     $arrAcuerdo['codigo'],
                     $arrCuentasPuente,
-                    $strCuenta,
-                    $arrAcuerdo['documento']
+                    $strCuentaPuente,
+                    $arrAcuerdo['documento'],
+                    $arrAcuerdo['detalle']
                 );
             }
             //GUARDA ABONO EN CONTABILIDAD
