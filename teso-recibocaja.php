@@ -2,11 +2,15 @@
 
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	session_start();
 
 	require 'comun.inc';
 	require 'funciones.inc';
 	require "conversor.php";
+
+	session_start();
+	if(empty($_SESSION)){
+		header("location: index.php");
+	}
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -32,42 +36,60 @@
 		<script>
 			function validar(){document.form2.submit();}
 			function guardar(){
-				var vg="<?php
-					$sqlr="SELECT * FROM tesoreciboscaja WHERE id_recibos='$_POST[idcomp]'";
-					$res=mysqli_query($linkbd,$sqlr);
-					$r=mysqli_fetch_row($res);
-					if($r[0]==""){echo "S";}
-					else{echo "N";}
-					?>";
-				if(vg=="S"){
-					if(!document.form2.modorec){var banco = '';}
-					else {var banco = document.form2.modorec.value;}
+				let locali = "<?php echo $_SESSION;?>";
+				if(!locali){
+					Swal.fire({
+						icon: 'success',
+						title: 'Se ha cerrado sesión. Serás redirigido a la página de inicio.',
+						showConfirmButton: true,
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#01CC42',
+						timer: 3500
+					}).then((response) => {
+						location.href='index.php';
+						//document.location.href = "index.php";
+					});
+				} else {
+					var vg="<?php
+						$sqlr = "SELECT * FROM tesoreciboscaja WHERE id_recibos='$_POST[idcomp]'";
+						$res = mysqli_query($linkbd,$sqlr);
+						$r = mysqli_fetch_row($res);
+						if($r[0]==""){
+							echo "S";
+						}else{
+							echo "N";
+						}
+						?>";
+					if(vg=="S"){
+						if(!document.form2.modorec){var banco = '';}
+						else {var banco = document.form2.modorec.value;}
 
-					if(!document.form2.cuentaPuente){var CPuente = '';}
-					else {var CPuente = document.form2.cuentaPuente.value;}
-					if(banco == 'banco'){
-						var cuentaBancoCaja = document.form2.cb.value;
-					}else if(banco == 'caja'){
-						var cuentaBancoCaja = 'cuentaCaja';
+						if(!document.form2.cuentaPuente){var CPuente = '';}
+						else {var CPuente = document.form2.cuentaPuente.value;}
+						if(banco == 'banco'){
+							var cuentaBancoCaja = document.form2.cb.value;
+						}else if(banco == 'caja'){
+							var cuentaBancoCaja = 'cuentaCaja';
+						}else{
+							var cuentaBancoCaja = 'cuentaPuente';
+						}
+						if (document.form2.fecha.value!='' && (banco!='' || CPuente!='') && cuentaBancoCaja !='' && document.form2.tiporec.value!='' )
+						{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+						else{
+							despliegamodalm('visible','2','Faltan datos para completar el registro');
+							document.form2.fecha.focus();
+							document.form2.fecha.select();
+						}
 					}else{
-						var cuentaBancoCaja = 'cuentaPuente';
+						var id="<?php
+							$sqlr="select id_recibos from tesoreciboscaja order by id_recibos desc";
+							$res=mysqli_query($linkbd,$sqlr);
+							$r=mysqli_fetch_row($res);
+							$_POST['idcomp']=$r[0]+1;
+							echo $r[0];
+							?>"
+						document.form2.idcomp.value=id;
 					}
-					if (document.form2.fecha.value!='' && (banco!='' || CPuente!='') && cuentaBancoCaja !='' && document.form2.tiporec.value!='' )
-					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-					else{
-						despliegamodalm('visible','2','Faltan datos para completar el registro');
-						document.form2.fecha.focus();
-						document.form2.fecha.select();
-					}
-				}else{
-					var id="<?php
-						$sqlr="select id_recibos from tesoreciboscaja order by id_recibos desc";
-						$res=mysqli_query($linkbd,$sqlr);
-						$r=mysqli_fetch_row($res);
-						$_POST['idcomp']=$r[0]+1;
-						echo $r[0];
-						?>"
-					document.form2.idcomp.value=id;
 				}
 			}
 			function pdf(){
