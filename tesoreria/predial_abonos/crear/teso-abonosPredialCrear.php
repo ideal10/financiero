@@ -49,8 +49,10 @@
                         $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                     }
                     $strUsuario = strClean($_SESSION['cedulausu']);
+                    $strMovimiento = strClean($arrData['movimiento']);
+                    $strEstado = $strMovimiento == "201" ? "S" : "N";
                     //dep($arrData);exit;
-                    $request = $this->insertAbono($strUsuario,$arrData);
+                    $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado);
                     if(is_numeric($request) && $request > 0){
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
                     }else if($request == "existe" ){
@@ -68,13 +70,14 @@
             if(!empty($_SESSION)){
                 $arrResponse = array(
                     "acuerdos" =>$this->selectAcuerdos(),
-                    "cuentas"=>$this->selectCuentas()
+                    "cuentas"=>$this->selectCuentas(),
+                    "abonos"=>$this->selectAbonos()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        public function insertAbono(string $strUsuario,array $arrData){
+        public function insertAbono(string $strUsuario,array $arrData,string $strMovimiento,string $strEstado){
             $arrCuentasPuente = $this->selectCuentaPuente();
             $arrCuenta = $arrData['cuenta'];
             $arrAcuerdo = $arrData['acuerdo'];
@@ -97,8 +100,8 @@
                 '{$arrAcuerdo['documento']}',
                 $intAbono,
                 '{$arrAcuerdo['concepto']}',
-                'S',
-                '201',
+                '$strEstado',
+                '$strMovimiento',
                 '$strRecaudado',
                 '$strCuenta',
                 '$strUsuario'
@@ -197,7 +200,7 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
-                $abono = $this->selectAbonos($request[$i]['id']);
+                $abono = $this->selectTotalAbonos($request[$i]['id']);
                 $arrCuotas = $this->selectCuotas($request[$i]['id'],$abono);
                 $arrDetalle = $this->selectDetalleAcuerdo($request[$i]['id']);
                 $strFecha = date("Y");
@@ -253,7 +256,12 @@
             }
             return $request;
         }
-        public function selectAbonos($id){
+        public function selectAbonos(){
+            $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento FROM tesoabono WHERE tipomovimiento = '201' ORDER BY id_abono DESC";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
+        public function selectTotalAbonos($id){
             $sql = "SELECT COALESCE(sum(valortotal),0) as total FROM tesoabono WHERE idacuerdo=$id AND tipomovimiento = '201'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
             return $request;

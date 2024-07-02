@@ -45,7 +45,7 @@
             $request = intval(mysqli_query($con,$sql));
             $intValorCredito = 0;
             $intValorDebito = 0;
-            $intValorPptto = 0;
+
             $strCuentaDebito =$strCuenta;
             $strDetalle = "";
             $arrDetalleCaja = [];
@@ -78,6 +78,7 @@
                 //Ingreso el detalle contable del recibo caja según el tipo de concepto de los ingresos
                 foreach ($arrIngresos as $k) {
                     $arrCuentasContables = $this->selectCuentasContables($con,$k['concepto']);
+                    $intValorPptto = 0;
                     if($k['concepto'] == "21" || $k['concepto'] == "20" || $k['concepto'] == "22" || $k['concepto'] == "23"){//Impuesto Predial
                         $intValorCredito = $intPredial+$intDescuento;
                         $intValorDebito = $intPredial;
@@ -261,8 +262,10 @@
                         }
 
                     }
-                    if($k['concepto'] != "31" && $intValorPptto > 0){
-                        $this->insertPresupuesto($con,$k['cuentapres'],$idRecibo,$intValorPptto,$this->intVigenciaActual,$strCodigo,$k['fuente']);
+                    if($k['concepto'] != "31"){
+                        if($intValorPptto > 0){
+                            $this->insertPresupuesto($con,$k['cuentapres'],$idRecibo,$intValorPptto,$this->intVigenciaActual,$strCodigo,$k['fuente']);
+                        }
                     }
                 }
             }

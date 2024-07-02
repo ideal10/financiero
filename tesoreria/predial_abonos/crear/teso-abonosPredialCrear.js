@@ -8,16 +8,21 @@ var app = new Vue({
             isModal:false,
             isModalCuenta:false,
             isModalCuotas:false,
+            isModalAbono:false,
             isCheckAll:false,
             arrAcuerdos:[],
             arrAcuerdosCopy:[],
+            arrAbonos:[],
+            arrAbonosCopy:[],
             arrCuentas:[],
             arrCuentasCopy:[],
             arrCuotas:[],
             txtSearch:"",
             txtSearchCuentas:"",
+            txtSearchAbono:"",
             txtResultados:0,
             txtResultadosCuentas:0,
+            txtResultadosAbono:0,
             txtAbono:0,
             txtTotalCuotas:0,
             txtTotalPendiente:0,
@@ -26,7 +31,9 @@ var app = new Vue({
             txtPagoTemp:0,
             objAcuerdo: {id:"",codigo:"",documento:"",cuotas:[],concepto:""},
             objCuenta: {cuenta:"",banco:""},
-            selectRecaudado:"banco"
+            objAbono: {idabono:"",idacuerdo:"",documento:""},
+            selectRecaudado:"banco",
+            selectMovimiento:"201"
         }
     },
     mounted() {
@@ -43,8 +50,11 @@ var app = new Vue({
             this.arrAcuerdosCopy = objData.acuerdos;
             this.arrCuentas = objData.cuentas;
             this.arrCuentasCopy = objData.cuentas;
+            this.arrAbonos = objData.abonos;
+            this.arrAbonosCopy = objData.abonos;
             this.txtResultados = this.arrAcuerdosCopy.length;
             this.txtResultadosCuentas = this.arrCuentasCopy.length;
+            this.txtResultadosAbono = this.arrAbonosCopy.length;
             this.isLoading = false;
         },
         save: async function(){
@@ -68,6 +78,7 @@ var app = new Vue({
 
             const obj ={
                 cuenta:this.objCuenta,
+                movimiento:this.selectMovimiento,
                 acuerdo:this.objAcuerdo,
                 abono:this.txtPagoTotal,
                 recaudado:this.selectRecaudado
@@ -94,7 +105,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         vueContext.isLoading = false;
                         setTimeout(function(){
-                            //window.location.reload();
+                            window.location.reload();
                             //window.location.href='teso-acuerdosPredialEditar.php?id='+objData.consecutivo;
                         },1500);
                     }else{
@@ -109,8 +120,10 @@ var app = new Vue({
             let search = "";
             if(type == "modal")search = this.txtSearch.toLowerCase();
             if(type == "modal_cuenta")search = this.txtSearchCuentas.toLowerCase();
+            if(type == "modal_abono")search = this.txtSearchAbono.toLowerCase();
             if(type == "cod_acuerdo") search = this.objAcuerdo.id;
             if(type == "cod_cuenta") search = this.objCuenta.banco;
+            if(type == "cod_abono") search = this.objAbono.idabono;
 
             if(type=="modal"){
                 this.arrAcuerdosCopy = [...this.arrAcuerdos.filter(e=>e.documento.toLowerCase().includes(search)
@@ -120,12 +133,19 @@ var app = new Vue({
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.cuenta.toLowerCase().includes(search)
                     || e.banco.toLowerCase().includes(search) || e.razonsocial.toLowerCase().includes(search))];
                 this.txtResultadosCuentas = this.arrCuentasCopy.length;
+            }else if(type == "modal_abono"){
+                this.arrAbonosCopy = [...this.arrAbonos.filter(e=>e.idabono.toLowerCase().includes(search)
+                    || e.idacuerdo.toLowerCase().includes(search) || e.documento.toLowerCase().includes(search))];
+                this.txtResultadosAbono = this.arrAbonosCopy.length;
             }else if(type == "cod_acuerdo"){
                 this.objAcuerdo = {};
                 this.objAcuerdo = JSON.parse(JSON.stringify(this.arrAcuerdosCopy.filter(e=>e.id==search)[0]));
             }else if(type == "cod_cuenta"){
                 this.objCuenta = {};
                 this.objCuenta = {...this.arrCuentas.filter(e=>e.banco==search)[0]};
+            }else if(type == "cod_abono"){
+                this.objAbono = {};
+                this.objAbono = {...this.arrAbonos.filter(e=>e.idabono==search)[0]};
             }
         },
         changeStatus:function(index){
@@ -217,6 +237,9 @@ var app = new Vue({
             }else if(type == "modal_cuenta"){
                 this.objCuenta = item;
                 this.isModalCuenta = false;
+            }else if(type == "modal_abono"){
+                this.objAbono = item;
+                this.isModalAbono = false;
             }
         },
         formatNumero: function(valor){
