@@ -128,7 +128,7 @@
                     array_push($detalles, $rowCdpDet[4]);
                     array_push($detalles, $rowCdpDet[5]);
                     array_push($detalles, $vigenciaGasto);
-                    array_push($detalles, $rowCdpDet[7]);
+                    array_push($detalles, $valorCdp);
                     array_push($detalles, $saldo);
                     array_push($detalles, $rubro);
                 }
@@ -144,7 +144,7 @@
                     array_push($detalles, $rowCdpDet[4]);
                     array_push($detalles, $rowCdpDet[5]);
                     array_push($detalles, $vigenciaGasto);
-                    array_push($detalles, $rowCdpDet[7]);
+                    array_push($detalles, $valorCdp);
                     array_push($detalles, $saldo);
                     array_push($detalles, $rubro);
                 }
