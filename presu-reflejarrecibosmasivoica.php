@@ -316,10 +316,18 @@
 									$retenciones = (float)$row[4] + (float)$row[19];
 									$sanciones = $row[5];	
 									$saldoafavor = $row[20];
-									$intereses = $row[25];
-									$saldo_interesesind = $interesesind = $row[26];
-									$saldo_interesesavi = $interesesavi = $row[27];
-									$saldo_interesesbom = $interesesbom = $row[28];	
+									$valida_intereses = (float)$row[26] + (float)$row[27] + (float)$row[28];
+									if($valida_intereses > 0){
+										$intereses = $row[25];
+										$saldo_interesesind = $interesesind = $row[26];
+										$saldo_interesesavi = $interesesavi = $row[27];
+										$saldo_interesesbom = $interesesbom = $row[28];
+									}else{
+										$saldo_interesesind = $interesesind = $intereses = $row[25];
+										$saldo_interesesavi = $interesesavi = $row[27];
+										$saldo_interesesbom = $interesesbom = $row[28];
+									}
+									
 									$antivigact = $row[11];		
 									$antivigant = $row[10];
 									$saldopagar = $row[8];
