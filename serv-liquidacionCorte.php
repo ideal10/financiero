@@ -388,7 +388,7 @@
 						while($rowCliente = mysqli_fetch_row($respCliente))
 						{		
 							//Validaciones	
-							$query = "SELECT * FROM srvasignacion_servicio WHERE id_clientes = $rowCliente[0] AND (cargo_fijo = 'S' OR consumo = 'S')";
+							$query = "SELECT * FROM srvasignacion_servicio WHERE id_clientes = $rowCliente[0]";
 							$resp = mysqli_query($linkbd,$query);
 							$validaServicio = mysqli_num_rows($resp);
 
