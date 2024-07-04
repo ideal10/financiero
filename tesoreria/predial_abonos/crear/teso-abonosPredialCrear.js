@@ -24,6 +24,7 @@ var app = new Vue({
             txtResultadosCuentas:0,
             txtResultadosAbono:0,
             txtAbono:0,
+            txtDescripcion:"",
             txtTotalCuotas:0,
             txtTotalPendiente:0,
             txtTotalFavor:0,
@@ -31,7 +32,7 @@ var app = new Vue({
             txtPagoTemp:0,
             objAcuerdo: {id:"",codigo:"",documento:"",cuotas:[],concepto:""},
             objCuenta: {cuenta:"",banco:""},
-            objAbono: {idabono:"",idacuerdo:"",documento:""},
+            objAbono: {idabono:"",idacuerdo:"",documento:"",total:""},
             selectRecaudado:"banco",
             selectMovimiento:"201"
         }
@@ -59,32 +60,43 @@ var app = new Vue({
         },
         save: async function(){
             const vueContext = this;
-            if(!vueContext.objAcuerdo.id || vueContext.objAcuerdo.id == "" || vueContext.objAcuerdo.concepto == ""){
-                Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
-                return false;
-            }
-            if(vueContext.selectRecaudado=="banco" && vueContext.objCuenta.cuenta == ""){
-                Swal.fire("Error","Si el recaudo es por banco, debe seleccionar una cuenta bancaria","error");
-                return false;
-            }
-            if(vueContext.txtPagoTotal <= 0){
-                Swal.fire("Error","El valor del abono no puede ser menor o igual a cero","error");
-                return false;
-            }
-            if(vueContext.objAcuerdo.debe < vueContext.txtPagoTotal){
-                Swal.fire("Error","El valor del abono no puede superar a la deuda actual.","error");
-                return false;
-            }
-
-            const obj ={
-                cuenta:this.objCuenta,
-                movimiento:this.selectMovimiento,
-                acuerdo:this.objAcuerdo,
-                abono:this.txtPagoTotal,
-                recaudado:this.selectRecaudado
+            let obj ={};
+            if(vueContext.selectMovimiento==201){
+                if(!vueContext.objAcuerdo.id || vueContext.objAcuerdo.id == "" || vueContext.objAcuerdo.concepto == ""){
+                    Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
+                    return false;
+                }
+                if(vueContext.selectRecaudado=="banco" && vueContext.objCuenta.cuenta == ""){
+                    Swal.fire("Error","Si el recaudo es por banco, debe seleccionar una cuenta bancaria","error");
+                    return false;
+                }
+                if(vueContext.txtPagoTotal <= 0){
+                    Swal.fire("Error","El valor del abono no puede ser menor o igual a cero","error");
+                    return false;
+                }
+                if(vueContext.objAcuerdo.debe < vueContext.txtPagoTotal){
+                    Swal.fire("Error","El valor del abono no puede superar a la deuda actual.","error");
+                    return false;
+                }
+                obj ={
+                    cuenta:this.objCuenta,
+                    acuerdo:this.objAcuerdo,
+                    abono:this.txtPagoTotal,
+                    recaudado:this.selectRecaudado
+                }
+            }else{
+                if(vueContext.objAbono.idabono =="" || vueContext.txtDescripcion ==""){
+                    Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
+                    return false;
+                }
+                obj = {
+                    id:this.objAbono.idabono,
+                    descripcion:this.txtDescripcion
+                }
             }
             const formData = new FormData();
             formData.append("data",JSON.stringify(obj));
+            formData.append("movimiento",this.selectMovimiento);
             formData.append("action","save");
 
             Swal.fire({
@@ -105,8 +117,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         vueContext.isLoading = false;
                         setTimeout(function(){
-                            window.location.reload();
-                            //window.location.href='teso-acuerdosPredialEditar.php?id='+objData.consecutivo;
+                            window.location.href='teso-abonosPredialEditar.php?id='+objData.consecutivo;
                         },1500);
                     }else{
                         vueContext.isLoading = false;
@@ -146,6 +157,7 @@ var app = new Vue({
             }else if(type == "cod_abono"){
                 this.objAbono = {};
                 this.objAbono = {...this.arrAbonos.filter(e=>e.idabono==search)[0]};
+                this.txtDescripcion = "Reversión del Abono al acuerdo de pago predial Nro. "+this.objAbono.idacuerdo;
             }
         },
         changeStatus:function(index){
@@ -240,6 +252,7 @@ var app = new Vue({
             }else if(type == "modal_abono"){
                 this.objAbono = item;
                 this.isModalAbono = false;
+                this.txtDescripcion = "Reversión del Abono al acuerdo de pago predial Nro. "+this.objAbono.idacuerdo;
             }
         },
         formatNumero: function(valor){

@@ -171,13 +171,9 @@
                                             <label class="form-label">No. Abono <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" class="colordobleclik"  v-model="objAbono.idabono" @change="search('cod_abono')" @dblclick="isModalAbono=true">
                                         </div>
-                                        <div class="form-control w-25">
-                                            <label class="form-label" for="">Fecha</label>
-                                            <input type="date" >
-                                        </div>
                                         <div class="form-control">
-                                            <label class="form-label" for="">Descripción</label>
-                                            <input type="text" >
+                                            <label class="form-label" for="">Descripción <span class="text-danger fw-bolder">*</span></label>
+                                            <input type="text" v-model="txtDescripcion">
                                         </div>
                                     </div>
                                 </div>

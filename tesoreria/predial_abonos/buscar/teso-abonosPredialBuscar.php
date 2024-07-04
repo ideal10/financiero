@@ -11,8 +11,6 @@
         $obj = new Plantilla();
         if($_POST['action']=="get"){
             $obj->getData();
-        }else if($_POST['action']=="change"){
-            $obj->delData();
         }
     }
 
@@ -30,25 +28,24 @@
             }
             die();
         }
-        public function delData(){
-            if(!empty($_SESSION)){
-                $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $sql = "UPDATE tesoacuerdopredial SET estado = '$estado' WHERE idacuerdo = $id";
-                $request = mysqli_query($this->linkbd,$sql);
-                if($request == 1){
-                    $arrResponse = array("status"=>true);
-                }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
-                }
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
         public function selectData(){
-            $sql = "SELECT *,DATE_FORMAT(fecha_acuerdo,'%d/%m/%Y') as fecha FROM tesoacuerdopredial ORDER BY idacuerdo DESC";
+            $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total,
+            cierre,recibo,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,tipomovimiento
+            FROM tesoabono WHERE estado = 'S' ORDER BY id_abono DESC";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($arrData);
+            if($total>0){
+                for ($i=0; $i < $total ; $i++) {
+                    $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '{$arrData[$i]['documento']}'";
+                    $arrData[$i]['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+                    $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
+                    $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
+                }
+            }
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
             return $arrResponse;
         }

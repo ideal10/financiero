@@ -34,12 +34,14 @@
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
-                $sql = "UPDATE tesoacuerdopredial SET estado = '$estado' WHERE idacuerdo = $id";
-                $request = mysqli_query($this->linkbd,$sql);
-                if($request == 1){
+
+                $request = $this->selectTotalAbonos($id);
+                if($request == 0){
+                    $sql = "UPDATE tesoacuerdopredial SET estado = '$estado' WHERE idacuerdo = $id";
+                    $request = mysqli_query($this->linkbd,$sql);
                     $arrResponse = array("status"=>true);
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = array("status"=>false,"msg"=>"Este acuerdo ya tiene abonos, deberá reversarlos antes de anular este acuerdo.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -51,6 +53,11 @@
             $total = count($arrData);
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
             return $arrResponse;
+        }
+        public function selectTotalAbonos($id){
+            $sql = "SELECT COALESCE(sum(valortotal),0) as total FROM tesoabono WHERE idacuerdo=$id AND tipomovimiento = '201' AND estado = 'S'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
+            return $request;
         }
     }
 ?>
