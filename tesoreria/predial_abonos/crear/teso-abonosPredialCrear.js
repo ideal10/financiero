@@ -117,8 +117,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         vueContext.isLoading = false;
                         setTimeout(function(){
-                            window.location.reload();
-                            //window.location.href='teso-acuerdosPredialEditar.php?id='+objData.consecutivo;
+                            window.location.href='teso-abonosPredialEditar.php?id='+objData.consecutivo;
                         },1500);
                     }else{
                         vueContext.isLoading = false;

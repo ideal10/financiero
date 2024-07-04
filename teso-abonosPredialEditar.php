@@ -115,8 +115,8 @@
                                 </div>
                             </div>
                         </div>
-                        <div v-if="objCab.id_predio!=''">
-                            <h2 class="titulos m-0">Vigencias pagas</h2>
+                        <div v-if="objCab.id_predio!='' && objCab.tipomovimiento == 201">
+                            <h2 class="titulos m-0">Vigencias liberadas</h2>
                             <div class="table-responsive">
                                 <table  class="table fw-normal">
                                     <thead>

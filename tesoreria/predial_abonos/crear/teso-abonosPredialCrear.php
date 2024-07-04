@@ -72,7 +72,7 @@
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
                             $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion);
                             if(is_numeric($request) && $request > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.");
+                                $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$this->selectConsecutivo());
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
                             }
