@@ -1,6 +1,23 @@
 <?php
     require_once '../../../Librerias/vendor/autoload.php';
     trait LiquidacionTrait{
+        public function revertLiquidacion($con,$id){
+            //ANULO FACTURA
+            $sql = "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id =$id),
+            deleted_at=NOW() WHERE id =$id";
+            mysqli_query($con,$sql);
+            //ANULO LIQUIDACIÓN
+            $sql = "UPDATE tesoliquidapredial SET estado = 'N' WHERE idpredial = $id";
+            mysqli_query($con,$sql);
+            $sql = "UPDATE tesoliquidapredial_det SET estado = 'N' WHERE idpredial = $id";
+            mysqli_query($con,$sql);
+
+            $sql = "SELECT data FROM factura_predials WHERE id = $id";
+            $factura = mysqli_query($this->linkbd,$sql)->fetch_assoc()['data'];
+            $factura = json_decode($factura,true);
+            $vigencias = $factura['liquidacion']['vigencias'];
+            return $vigencias;
+        }
         public function insertLiquidacion($con,array $arrData){
             $arrVigencias = $arrData['detalle'];
             usort($arrVigencias,function($a,$b){return $a['vigencia'] < $b['vigencia'];});

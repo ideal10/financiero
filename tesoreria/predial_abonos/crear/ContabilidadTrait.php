@@ -2,10 +2,17 @@
     trait ContabilidadTrait{
         private $intTipoComprobanteCaja = 5;
         private $intVigenciaActual;
-        public function insertContabilidadAbono($con,$data){
+        public function insertContabilidadAbono($con,$data,$movimiento = null){
+            $numerotipo = $data['id'];
+            $flag = true;
+            if($movimiento != null){
+                mysqli_query($this->linkbd,"UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp='$data[tipo_comp_abono]' AND numerotipo = '$data[id]'");
+                $numerotipo = $data['numerotipo'];
+                $flag = false;
+            }
             $sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
             VALUES (
-            '$data[id]',
+            '$numerotipo',
             '$data[tipo_comp]',
             NOW(),
             '$data[concepto]',
@@ -15,17 +22,23 @@
             '$data[diferencia]',
             '$data[estado]')";
             $request = intval(mysqli_query($con,$sql));
-            $this->inserContabilidadAbonoDet($con,$data,"debito");
-            $this->inserContabilidadAbonoDet($con,$data,"credito");
+            $this->inserContabilidadAbonoDet($con,$data,"debito",$numerotipo,$flag);
+            $this->inserContabilidadAbonoDet($con,$data,"credito",$numerotipo,$flag);
             return $request;
         }
-        public function inserContabilidadAbonoDet($con,$data,$type){
-            $debito = $type=="debito" ? $data['abono'] : 0;
-            $credito = $type=="debito" ? 0 : $data['abono'];
+        public function inserContabilidadAbonoDet($con,$data,$type,$numerotipo,$flag=true){
+            $cuenta = $type=="debito" ? $data['cuenta'] : $data['cuenta_puente'];
+            if($flag){
+                $debito = $type=="debito" ? $data['abono'] : 0;
+                $credito = $type=="debito" ? 0 : $data['abono'];
+            }else{
+                $debito = $type=="debito" ? 0 : $data['abono'];
+                $credito = $type=="debito" ? $data['abono'] : 0;
+            }
             $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
             VALUES (
             '$data[str_tipo_comp]',
-            '$data[cuenta]',
+            '$cuenta',
             '$data[tercero]',
             '$data[centro_costo]',
             '$data[concepto]',
@@ -34,11 +47,13 @@
             '$data[estado]',
             '$data[vigencia]',
             '$data[tipo_comp]',
-            '$data[id]')";
+            '$numerotipo')";
             $request = intval(mysqli_query($con,$sql));
             return $request;
         }
-        public function insertContabilidadCaja($con,$idRecibo,$concepto,$total,$idLiquidacion,$cedulaCatastral,$arrTesoParametros,$strCuenta,$strTercero,$arrPredialDet){
+        public function insertContabilidadCaja($con,$idRecibo,$concepto,$total,$idLiquidacion,$cedulaCatastral,
+            $arrTesoParametros,$strCuenta,$strTercero,$arrPredialDet,$flag=true){
+
             $this->intVigenciaActual = date("Y");
             $sql="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito, diferencia,estado)
             values ($idRecibo,$this->intTipoComprobanteCaja,NOW(),'$concepto',0, '$total','$total',0,1)";
@@ -90,10 +105,17 @@
                             }
                             foreach ($arrCuentasContables as $cuenta) {
                                 if($cuenta['debito']=="S"){
-                                    //Crédito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                    //Débito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,$intValorDebito,0);
+                                    if($flag){
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,$intValorDebito,0);
+                                    }else{
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,0,$intValorDebito);
+                                    }
                                 }
 
                             }
@@ -109,22 +131,43 @@
                                 $inicioCuenta = substr($cuenta['cuenta'], 0, 1);
                                 if($inicioCuenta == '2'){
                                     if($cuenta['credito']=="S"){
-                                        //Crédito
-                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                        //Débito
-                                        $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,$intValorDebito,0);
+                                        if($flag){
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,$intValorDebito,0);
+                                        }else{
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,0,$intValorDebito);
+                                        }
                                     }
                                 }else{
                                     if($cuenta['credito']=="S"){
-                                        //Crédito reconocimiento
-                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                        if($flag){
+                                            //Crédito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                        }else{
+                                            //Débito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                        }
                                     }else{
-                                       //Débito reconocimiento
-                                       $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
-                                       //Crédito
-                                       $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                       //Débito
-                                       $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                        if($flag){
+                                            //Débito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                        }else{
+                                            //Crédito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorDebito);
+                                        }
                                     }
                                 }
 
@@ -139,15 +182,29 @@
                         if($intValorCredito>0){
                             foreach ($arrCuentasContables as $cuenta) {
                                 if($cuenta['credito']=="S"){
-                                    //Crédito reconocimiento
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                    if($flag){
+                                        //Crédito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                    }else{
+                                        //Débito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                    }
                                 }else{
-                                    //Débito reconocimiento
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
-                                    //Crédito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                    //Débito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                    if($flag){
+                                        //Débito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                    }else{
+                                        //Crédito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorDebito);
+                                    }
                                 }
                             }
                         }
@@ -157,9 +214,14 @@
                         if($intValorDebito>0){
                             foreach ($arrCuentasContables as $cuenta) {
                                 if($cuenta['credito']=="S"){
-                                    //Crédito
                                     if($intValorDebito > 0){
-                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                        if($flag){
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                        }else{
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorDebito);
+                                        }
                                     }
                                 }
                             }
@@ -173,15 +235,29 @@
                         if($intValorCredito>0){
                             foreach ($arrCuentasContables as $cuenta) {
                                 if($cuenta['credito']=="S"){
-                                    //Crédito reconocimiento
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                    if($flag){
+                                        //Crédito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                    }else{
+                                        //Débito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                    }
                                 }else{
-                                    //Débito reconocimiento
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
-                                    //Crédito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                    //Débito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                    if($flag){
+                                        //Débito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                    }else{
+                                        //Crédito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorDebito);
+                                    }
                                 }
                             }
                         }
@@ -194,15 +270,29 @@
                         if($intValorCredito>0){
                             foreach ($arrCuentasContables as $cuenta) {
                                 if($cuenta['credito']=="S"){
-                                    //Crédito reconocimiento
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                    if($flag){
+                                        //Crédito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                    }else{
+                                        //Débito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                    }
                                 }else{
-                                    //Débito reconocimiento
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
-                                    //Crédito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                    //Débito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                    if($flag){
+                                        //Débito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                    }else{
+                                        //Crédito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                        //Débito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                        //Crédito
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorDebito);
+                                    }
                                 }
                             }
                         }
@@ -217,22 +307,43 @@
                                 $inicioCuenta = substr($cuenta['cuenta'], 0, 1);
                                 if($inicioCuenta == '2'){
                                     if($cuenta['credito']=="S"){
-                                        //Crédito
-                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                        //Débito
-                                        $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,$intValorDebito,0);
+                                        if($flag){
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,$intValorDebito,0);
+                                        }else{
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$strCuentaDebito,$strTercero,$strDetalle,0,$intValorDebito);
+                                        }
                                     }
                                 }else{
                                     if($cuenta['credito']=="S"){
-                                        //Crédito reconocimiento
-                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                        if($flag){
+                                            //Crédito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                        }else{
+                                            //Débito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                        }
                                     }else{
-                                       //Débito reconocimiento
-                                       $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
-                                       //Crédito
-                                       $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
-                                       //Débito
-                                       $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                        if($flag){
+                                            //Débito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                        }else{
+                                            //Crédito reconocimiento
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                            //Débito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                            //Crédito
+                                            $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorDebito);
+                                        }
                                     }
                                 }
 
@@ -248,15 +359,20 @@
                             $strDetalleRec = 'Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Publico '.$intVigencia;
                             foreach ($arrCuentasContables as $cuenta) {
                                 if($cuenta['credito']=="S"){
+                                    if($flag){
+                                        //Crédito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
+                                    }else{
+                                        //Débito reconocimiento
+                                        $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
+                                    }
+                                }else{
                                     //Crédito reconocimiento
                                     $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,0,$intValorCredito);
-                                }else{
-                                    //Débito reconocimiento
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalleRec,$intValorCredito,0);
-                                    //Crédito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorCredito);
                                     //Débito
-                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorDebito,0);
+                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,$intValorCredito,0);
+                                    //Crédito
+                                    $this->insertContabilidadCajaDet($con,$idRecibo,$cuenta['cuenta'],$strTercero,$strDetalle,0,$intValorDebito);
                                 }
                             }
                         }
@@ -264,7 +380,7 @@
                     }
                     if($k['concepto'] != "31"){
                         if($intValorPptto > 0){
-                            $this->insertPresupuesto($con,$k['cuentapres'],$idRecibo,$intValorPptto,$this->intVigenciaActual,$strCodigo,$k['fuente']);
+                            $this->insertPresupuesto($con,$k['cuentapres'],$idRecibo,$intValorPptto,$this->intVigenciaActual,$strCodigo,$k['fuente'],$flag);
                         }
                     }
                 }
@@ -287,9 +403,13 @@
             )";
 		    mysqli_query($con,$sql);
         }
-        public function insertPresupuesto($con,$cuenta,$idRecibo,$valor,$vigencia,$ingreso,$fuente){
-            $sql="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto)
-            values('$cuenta',$idRecibo,'$valor','$vigencia','N','$ingreso', '$fuente', '16', 'CSF', '1')";
+        public function insertPresupuesto($con,$cuenta,$idRecibo,$valor,$vigencia,$ingreso,$fuente,$flag){
+            if($flag){
+                $sql="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto)
+                values('$cuenta',$idRecibo,'$valor','$vigencia','N','$ingreso', '$fuente', '16', 'CSF', '1')";
+            }else{
+                $sql="DELETE FROM pptorecibocajappto WHERE idrecibo = $idRecibo";
+            }
 			mysqli_query($con,$sql);
         }
         public function insertReciboCajaDet($con,$idRecibo,$data){
