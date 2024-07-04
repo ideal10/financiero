@@ -11,8 +11,6 @@
         $obj = new Plantilla();
         if($_POST['action']=="get"){
             $obj->getData();
-        }else if($_POST['action']=="change"){
-            $obj->delData();
         }
     }
 
@@ -30,23 +28,10 @@
             }
             die();
         }
-        public function delData(){
-            if(!empty($_SESSION)){
-                $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $sql = "UPDATE tesoacuerdopredial SET estado = '$estado' WHERE idacuerdo = $id";
-                $request = mysqli_query($this->linkbd,$sql);
-                if($request == 1){
-                    $arrResponse = array("status"=>true);
-                }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
-                }
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
         public function selectData(){
-            $sql = "SELECT *,DATE_FORMAT(fecha_acuerdo,'%d/%m/%Y') as fecha FROM tesoacuerdopredial ORDER BY idacuerdo DESC";
+            $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,tipomovimiento
+            FROM tesoabono WHERE estado = 'S' ORDER BY id_abono DESC";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($arrData);
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
