@@ -76,9 +76,12 @@
                                     <tr>
                                         <th class="text-center">No. Abono</th>
                                         <th class="text-center">No. Acuerdo</th>
+                                        <th class="text-center">No. Liquidacion</th>
+                                        <th class="text-center">No. Recibo de caja</th>
                                         <th>Concepto</th>
                                         <th>Fecha</th>
-                                        <th>Contribuyente</th>
+                                        <th>Documento</th>
+                                        <th>Nombre</th>
                                         <th class="text-right">Valor</th>
                                         <th class="text-center">Estado</th>
                                     </tr>
@@ -87,9 +90,12 @@
                                     <tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="editItem(data.idabono)">
                                         <td class="text-center">{{data.idabono}}</td>
                                         <td class="text-center">{{data.idacuerdo}}</td>
+                                        <td class="text-center">{{data.cierre}}</td>
+                                        <td class="text-center">{{data.recibo}}</td>
                                         <td>{{data.fecha}}</td>
                                         <td>{{data.concepto}}</td>
                                         <td>{{data.documento}}</td>
+                                        <td>{{data.nombre}}</td>
                                         <td class="text-right">{{formatNumero(data.total)}}</td>
                                         <td class="text-center"><span :class="[data.tipomovimiento == '201' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.tipomovimiento == "201" ? "Activo" : "Reversado"}}</span></td>
                                     </tr>
