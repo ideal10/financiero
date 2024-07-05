@@ -17,18 +17,50 @@ require('comun.inc');
 	 $co='saludo1';
 	 $co2='saludo2';
 
-	  echo "<table bordercolor=#333333 border=1 ><tr><td colspan='5' style='color:#000000; font-weight:bold;' align='center' >RETENCIONES E INGRESOS PARA TERCEROS</td></tr>";
+	  echo "
+      <table bordercolor=#333333 border=1 >
+        <tr>
+            <td colspan='7' style='color:#000000; font-weight:bold;' align='center' >
+                RETENCIONES E INGRESOS PARA TERCEROS
+            </td>
+        </tr>";
 	if(substr($_POST['ddescuentos'][0],0,1)!='I')
 	{
-		echo "<tr><td style='color:#000000; font-weight:bold;' >NOMBRE</td><td style='color:#000000; font-weight:bold;'>BANCO</td><td style='color:#000000; font-weight:bold;'>CUENTA BANCARIA</td><td style='color:#000000; font-weight:bold;'>CONTABILIDAD</td><td style='color:#000000; font-weight:bold;'>VALOR</td></tr>";
+		echo "<tr>
+                <td style='color:#000000; font-weight:bold;'>NOMBRE</td>
+                <td style='color:#000000; font-weight:bold;'>TERCERO</td>
+                <td style='color:#000000; font-weight:bold;'>NOMBRE TERCERO</td>
+                <td style='color:#000000; font-weight:bold;'>DOCUMENTO</td>
+                <td style='color:#000000; font-weight:bold;'>TIPO DOCUMENTO</td>
+                <td style='color:#000000; font-weight:bold;'>BASE</td>
+                <td style='color:#000000; font-weight:bold;'>VALOR</td>
+            </tr>";
 	}
 	else
 	{
-		echo "<tr><td style='color:#000000; font-weight:bold;' >NOMBRE</td><td style='color:#000000; font-weight:bold;'>Recibo Caja</td><td style='color:#000000; font-weight:bold;'>Liquidacion</td><td style='color:#000000; font-weight:bold;'>BASE</td><td style='color:#000000; font-weight:bold;'>VALOR</td></tr>";
+		echo "<tr>
+                <td style='color:#000000; font-weight:bold;' >NOMBRE</td>
+                <td style='color:#000000; font-weight:bold;'>TERCERO</td>
+                <td style='color:#000000; font-weight:bold;'>NOMBRE TERCERO</td>
+                <td style='color:#000000; font-weight:bold;'>Recibo Caja</td>
+                <td style='color:#000000; font-weight:bold;'>Liquidacion</td>
+                <td style='color:#000000; font-weight:bold;'>BASE</td>
+                <td style='color:#000000; font-weight:bold;'>VALOR</td>
+            </tr>";
 	}
-  	$ft="<tr><td >%s</td><td>%s</td><td >%s</td><td >%s</td><td>%s</td></tr>";
+  	$ft="<tr>
+            <td >%s</td>
+            <td>%s</td>
+            <td>%s</td>
+            <td>%s</td>
+            <td >%s</td>
+            <td >%s</td>
+            <td>%s</td>
+            </tr>";
 	$ft2="<tr>
             <td  style='color:#000000; font-weight:bold;'>%s</td>
+            <td style='color:#000000; font-weight:bold;'>%s</td>
+            <td style='color:#000000; font-weight:bold;'>%s</td>
             <td style='color:#000000; font-weight:bold;'>%s</td>
             <td  style='color:#000000; font-weight:bold;'>%s</td>
             <td  style='color:#000000; font-weight:bold;'>%s</td>
@@ -44,18 +76,18 @@ require('comun.inc');
 		$row[5]=str_replace(".",",",round($row[5],2));
 		$row[6]=str_replace(".",",",round($row[6],2));*/
 		if($retencion != $_POST['mdndescuentos'][$x]){
-			printf($ft2,'Total de retencion '.$retencion,'','',$baseTotalRete,$acumulador);
+			printf($ft2,'Total de retencion '.$retencion,'','','','',$baseTotalRete,$acumulador);
 			$acumulador = 0;
             $baseTotalRete = 0;
 		}
 
 		if(substr($_POST['ddescuentos'][$x],0,1)!='I')
 		{
-			printf($ft,$_POST['mdndescuentos'][$x],$_POST['mnbancos'][$x],'No. '.$_POST['mctanbancos'][$x],$_POST['mdctas'][$x],$_POST['mddesvalores'][$x]);
+			printf($ft,$_POST['mdndescuentos'][$x],$_POST['mdtercero'][$x],$_POST['mdnomtercero'][$x],$_POST['mnbancos'][$x],'No. '.$_POST['mctanbancos'][$x],$_POST['mdctas'][$x],$_POST['mddesvalores'][$x]);
 		}
 		else
 		{
-			printf($ft,$_POST['mdndescuentos'][$x],$_POST['mnbancos'][$x],$_POST['mctanbancos'][$x],$_POST['mdctas'][$x],$_POST['mddesvalores'][$x]);
+			printf($ft,$_POST['mdndescuentos'][$x],$_POST['mdtercero'][$x],$_POST['mdnomtercero'][$x],$_POST['mnbancos'][$x],$_POST['mctanbancos'][$x],$_POST['mdctas'][$x],$_POST['mddesvalores'][$x]);
 		}
 		$acumulador += round($_POST['mddesvalores'][$x],0);
         $baseTotalRete += round($_POST['mdctas'][$x],0);
@@ -75,4 +107,3 @@ require('comun.inc');
   	}
   $_POST['tsaldofinal']= $_POST['tdebito']-$_POST['tcredito'];
  // echo "<tr class='$co'><td colspan='2'></td><td class='$co'>".number_format($_POST[tsaldoant],2,".",",")."<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co'>".number_format($_POST[tdebito],2,".",",")."<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co'>".number_format($_POST[tcredito],2,".",",")."<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co'>".number_format($_POST[tsaldofinal],2,".",",")."<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
-?>
