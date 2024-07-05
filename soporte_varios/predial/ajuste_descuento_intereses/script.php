@@ -1,7 +1,7 @@
 <?php
-    ini_set('display_errors', '1');
+    /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
+    error_reporting(E_ALL);*/
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
@@ -24,11 +24,12 @@
         public function upload(){
             if(!empty($_SESSION)){
                 $arrData = $this->selectFacturas();
-                if(!empty($arrData)){
-                    $total = count($arrData);
+                if(!empty($arrData['data'])){
+                    $data = $arrData['data'];
+                    $total = count($data);
                     $request = 0;
                     for ($i=0; $i < $total ; $i++) {
-                        $request = $this->insertData($arrData[$i]);
+                        $request = $this->insertData($data[$i],$arrData['desc']);
                     }
                     if($request > 0){
                         $arrResponse = array("status"=>true,"msg"=>"Se ha corregido correctamente.");
@@ -47,6 +48,7 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             $arrData = [];
+
             for ($i=0; $i < $total ; $i++) {
                 $factura = json_decode($request[$i]['data'],true);
                 $arrVigencias = $factura['liquidacion']['vigencias'];
@@ -68,12 +70,14 @@
                     }
                 }
             }
-            return $arrData;
+
+            $sql_desc = "SELECT * FROM tesoliquidapredial_desc";
+            $arrDesc = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_desc),MYSQLI_ASSOC);
+            return array("data"=>$arrData,"desc"=>$arrDesc);
         }
-        public function insertData($data){
-            $sql = "SELECT id_predial FROM tesoliquidapredial_desc WHERE id_predial =$data[id_predial]";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            if(empty($request)){
+        public function insertData($data,$arrDesc){
+            $flag = empty(array_filter($arrDesc,function($e)use($data){return $data['id_predial']== $e['id_predial'];})) ? 1 : 0;
+            if($flag){
                 $sql = "INSERT INTO tesoliquidapredial_desc(id_predial,cod_catastral,vigencia,descuentointpredial,descuentointbomberil,descuentointambiental,
                 val_alumbrado,estado,user) VALUES(
                     '$data[id_predial]',
@@ -94,7 +98,7 @@
                 descuentointbomberil='$data[descuentointbomberil]',
                 descuentointambiental='$data[descuentointambiental]',
                 val_alumbrado='$data[val_alumbrado]',
-                estado='$data[estado]' WHERE id_predial= '$request[id_predial]'";
+                estado='$data[estado]' WHERE id_predial= '$data[id_predial]'";
             }
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
