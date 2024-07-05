@@ -182,8 +182,8 @@
                                                     <option value="C">Compuesto</option>
                                                 </select>
                                             </td>
-                                            <td style="width:10%;" v-show="selectTerceros == 1">.: Destino:</td>
-                                            <td v-show="selectTerceros == 1">
+                                            <td style="width:10%;">.: Destino:</td>
+                                            <td>
                                                 <select style="width:100%" v-model="selectDestino">
                                                     <option value="D" selected>Departamental</option>
                                                     <option value="N">Nacional</option>

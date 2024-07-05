@@ -456,7 +456,7 @@
 					<td class="textonew01" style="width:1.7cm">Destino:</td>
 					<td style="width: 10%;">
 						<select name="tiporet" id="tiporet" onChange="validar()" style="width: 100%;">
-							<option value="" >otros</option>
+							<option value="" >Otros</option>
 							<option value="N" <?php if($_POST['tiporet']=='N') echo "SELECTED"?>>Nacional</option>
 							<option value="D" <?php if($_POST['tiporet']=='D') echo "SELECTED"?>>Departamental</option>
 							<option value="M" <?php if($_POST['tiporet']=='M') echo "SELECTED"?>>Municipal</option>
