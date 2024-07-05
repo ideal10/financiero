@@ -13,7 +13,7 @@ var app = new Vue({
             selectTerceros:2,
             selectSimple:"S",
             selectConcepto:"",
-            selectDestino:"D",
+            selectDestino:"",
             selectTipoIngreso:"normal",
             selectContabilizar:"S",
             intType:0,
@@ -36,6 +36,7 @@ var app = new Vue({
             arrModalFuente:[],
             arrDetalleIngreso:[],
             arrDetalleFuentes:[],
+            arrConsecutivos:[],
             objCuenta:{"codigo":"","nombre":""},
             objServicio:{"codigo":"","nombre":""},
             objBienes:{"codigo":"","nombre":""},
@@ -58,49 +59,55 @@ var app = new Vue({
 
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            const ingreso = objData.ingreso;
-            const detalles = objData.ingreso.detalles;
+            if(objData.status){
+                const ingreso = objData.ingreso;
+                const detalles = objData.ingreso.detalles;
+                this.arrConsecutivos = objData.consecutivos;
+                this.intIdConsecutivo = objData.consecutivo;
+                this.arrConceptos = objData.conceptos;
+                this.arrModalCuentas = objData.modal_cuentas.data;
+                this.arrModalServicios = objData.modal_servicios.data;
+                this.arrModalBienes = objData.modal_bienes.data;
+                this.arrModalCuin = objData.modal_cuin.data;
+                this.arrModalFuente = objData.modal_fuente.data;
+                this.intResults = objData.modal_cuentas.results;
+                this.intResultsServicios = objData.modal_servicios.results;
+                this.intResultsBienes = objData.modal_bienes.results;
+                this.intResultsCuin = objData.modal_cuin.results;
+                this.intResultsFuente = objData.modal_fuente.results;
 
-            this.intIdConsecutivo = objData.consecutivo;
-            this.arrConceptos = objData.conceptos;
-            this.arrModalCuentas = objData.modal_cuentas.data;
-            this.arrModalServicios = objData.modal_servicios.data;
-            this.arrModalBienes = objData.modal_bienes.data;
-            this.arrModalCuin = objData.modal_cuin.data;
-            this.arrModalFuente = objData.modal_fuente.data;
-            this.intResults = objData.modal_cuentas.results;
-            this.intResultsServicios = objData.modal_servicios.results;
-            this.intResultsBienes = objData.modal_bienes.results;
-            this.intResultsCuin = objData.modal_cuin.results;
-            this.intResultsFuente = objData.modal_fuente.results;
+                this.intIdConsecutivo = ingreso.codigo;
+                this.strNombre = ingreso.nombre
+                this.selectSimple = ingreso.tipo;
+                this.selectContabilizar = ingreso.gravado;
+                this.selectTipoIngreso = ingreso.tipoIngreso;
+                this.selectTerceros = ingreso.is_tercero;
+                this.selectDestino = ingreso.terceros;
+                this.intPrecio = ingreso.precio;
+                this.intPorcentaje = ingreso.tipo =="S" ? detalles.porcentaje : "";
+                this.selectConcepto = detalles.concepto;
 
-            this.intIdConsecutivo = ingreso.codigo;
-            this.strNombre = ingreso.nombre
-            this.selectSimple = ingreso.tipo;
-            this.selectContabilizar = ingreso.gravado;
-            this.selectTipoIngreso = ingreso.tipoIngreso;
-            this.selectTerceros = ingreso.terceros == "" ? 2 : 1;
-            this.selectDestino = ingreso.terceros != "" ? ingreso.terceros : "D";
-            this.intPrecio = ingreso.precio;
-            this.intPorcentaje = ingreso.tipo =="S" ? detalles.porcentaje : "";
-            this.selectConcepto = detalles.concepto;
+                if(this.selectTerceros == 2){
+                    this.intType = ingreso.clasificador;
+                    this.arrDetalleFuentes = ingreso.fuentes;
+                    this.objCuenta={"codigo":detalles.cuentapres,"nombre":detalles.nombre}
 
-            if(this.selectTerceros == 2){
-                this.intType = ingreso.clasificador;
-                this.arrDetalleFuentes = ingreso.fuentes;
-                this.objCuenta={"codigo":detalles.cuentapres,"nombre":detalles.nombre}
-
-                if(this.intType == 1){
-                    this.objCuin = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
-                }else if(this.intType == 2){
-                    this.objBienes = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
-                }else if(this.intType == 3){
-                    this.objServicio = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
+                    if(this.intType == 1){
+                        this.objCuin = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
+                    }else if(this.intType == 2){
+                        this.objBienes = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
+                    }else if(this.intType == 3){
+                        this.objServicio = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
+                    }
                 }
-            }
-            if(this.selectSimple == "C"){
-                this.arrDetalleIngreso = detalles
-                this.selectConcepto = "";
+                if(this.selectSimple == "C"){
+                    this.arrDetalleIngreso = detalles
+                    this.selectConcepto = "";
+                }
+            }else{
+
+                let consecutivo = objData.consecutivo;
+                window.location.href='teso-ingresosOtrosTributosEditar.php?id='+consecutivo;
             }
             this.isLoading = false;
         },
@@ -262,7 +269,10 @@ var app = new Vue({
                 Swal.fire("Error","El nombre no puede estar vacio","error");
                 return false;
             }
-
+            if(this.selectTerceros =="" || this.selectTerceros == null){
+                Swal.fire("Error","Debe seleccionar si es con terceros o no","error");
+                return false;
+            }
 
             let arrConcepto = this.selectConcepto.split("-");
             let idConcepto = arrConcepto[0];
@@ -322,7 +332,7 @@ var app = new Vue({
                     "codigo":this.intIdConsecutivo,
                     "nombre":this.strNombre,
                     "precio":this.intPrecio,
-                    "destino":this.selectTerceros == 1 ? this.selectDestino : "",
+                    "destino":this.selectDestino,
                     "tipo":this.selectSimple,
                     "contabilizar":this.selectContabilizar,
                     "tipo_ingreso":this.selectTipoIngreso,
@@ -350,7 +360,6 @@ var app = new Vue({
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
-            console.log(objData);
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
@@ -370,7 +379,18 @@ var app = new Vue({
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
-        }
+        },
+        editItem:function(type){
+            let vueContext = this;
+            let id = this.intIdConsecutivo
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && vueContext.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href='teso-ingresosOtrosTributosEditar.php?id='+id;
+        },
     },
     computed:{
 

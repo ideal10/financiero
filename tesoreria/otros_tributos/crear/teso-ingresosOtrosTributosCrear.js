@@ -13,7 +13,7 @@ var app = new Vue({
             selectTerceros:2,
             selectSimple:"S",
             selectConcepto:"",
-            selectDestino:"D",
+            selectDestino:"",
             selectTipoIngreso:"normal",
             selectContabilizar:"S",
             intType:0,
@@ -219,6 +219,10 @@ var app = new Vue({
                 Swal.fire("Error","El nombre no puede estar vacio","error");
                 return false;
             }
+            if(this.selectTerceros =="" || this.selectTerceros == null){
+                Swal.fire("Error","Debe seleccionar si es con terceros o no","error");
+                return false;
+            }
             if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
                 Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
                 return false;
@@ -276,7 +280,7 @@ var app = new Vue({
                     "codigo":this.intIdConsecutivo,
                     "nombre":this.strNombre,
                     "precio":this.intPrecio,
-                    "destino":this.selectTerceros == 1 ? this.selectDestino : "",
+                    "destino":this.selectDestino,
                     "tipo":this.selectSimple,
                     "contabilizar":this.selectContabilizar,
                     "tipo_ingreso":this.selectTipoIngreso,

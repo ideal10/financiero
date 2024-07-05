@@ -188,15 +188,15 @@
                                         <th class="titulosnew00" >Código</th>
                                         <th class="titulosnew00" >Nombre</th>
                                         <th class="titulosnew00" align="left" >Presupuesto</th>
-                                        <th class="titulosnew00" align="left" >Propio/Tercero</th>
+                                        <th class="titulosnew00" align="left" >Destino/Tercero</th>
                                         <th class="titulosnew00" align="left">Concepto</th>
                                         <th class="titulosnew00" align="left" >Tipo ingreso</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr @dblclick="editItem(data.codigo)" style="height:50px;" v-for="(data,index) in arrData"  :key="index"
-                                    :class="[index % 2 ? 'saludo1a' : 'saludo2',(data.cuentapres == '' && data.terceros=='PROPIO' ? 'yellow' : ''),
-                                    (data.estado_cuenta == 2  && data.terceros=='PROPIO'? 'red' : '')]">
+                                    :class="[index % 2 ? 'saludo1a' : 'saludo2',(data.cuentapres == '' && data.is_tercero==2 ? 'yellow' : ''),
+                                    (data.estado_cuenta == 2  && data.is_tercero== 2 ? 'red' : '')]">
                                         <td >{{ data.codigo}}</td>
                                         <td >{{ data.nombre}}</td>
                                         <td >{{ data.cuentapres}}</td>

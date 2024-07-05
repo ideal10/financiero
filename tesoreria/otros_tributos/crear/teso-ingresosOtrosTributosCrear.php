@@ -149,20 +149,16 @@
             return $request;
         }
         public function insertTesoIngreso($arrCabecera){
-            $tercero ="";
-            if($arrCabecera['terceros'] == 2){
-
-            }else{
-                $tercero =  $arrCabecera['destino'];
-            }
-            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)
+            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado,is_tercero)
                 VALUES('$arrCabecera[codigo]',
                     '$arrCabecera[nombre]',
                     '$arrCabecera[tipo]',
                     'S',
-                    '$tercero',
+                    '$arrCabecera[destino]',
                     '$arrCabecera[tipo_ingreso]',
-                    '$arrCabecera[contabilizar]')
+                    '$arrCabecera[contabilizar]',
+                    $arrCabecera[terceros]
+                )
             ";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;

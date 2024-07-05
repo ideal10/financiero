@@ -160,7 +160,13 @@
                                         </tr>
                                         <tr>
                                             <td style="width:5%">.: Código:</td>
-                                            <td style="width:10%"><input type="text"  style="width:100%;text-align:center" v-model="intIdConsecutivo" disabled readonly></td>
+                                            <td style="width:10%">
+                                                <div style="display:flex" >
+                                                    <button type="button" style="background:#3399cc;color:#fff;cursor:pointer" @click="editItem('prev')"><</button>
+                                                    <input type="text"  style="text-align:center;" v-model="intIdConsecutivo" @change="editItem()">
+                                                    <button type="button" style="background:#3399cc;color:#fff;cursor:pointer" @click="editItem('next')">></button>
+                                                </div>
+                                            </td>
                                             <td style="width:10%">.: Nombre ingreso:</td>
                                             <td style="width:20%"><input style="width:100%;" type="text" v-model="strNombre"></td>
                                             <td style="width:10%">.: Precio Venta:</td>
@@ -185,7 +191,8 @@
                                             <td style="width:10%;">.: Destino:</td>
                                             <td>
                                                 <select style="width:100%" v-model="selectDestino">
-                                                    <option value="D" selected>Departamental</option>
+                                                    <option value="" selected>Otros</option>
+                                                    <option value="D">Departamental</option>
                                                     <option value="N">Nacional</option>
                                                     <option value="M">Municipal</option>
                                                 </select>

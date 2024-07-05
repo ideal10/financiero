@@ -13,7 +13,7 @@
         }
         public function search(string $search){
 
-            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres FROM tesoingresos i
+            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero FROM tesoingresos i
             INNER JOIN tesoingresos_det d
             ON i.codigo = d.codigo
             WHERE i.estado<> '' AND d.modulo = '4'
@@ -24,15 +24,15 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalCount = count($request);
             $opcionTercero = [
-                '' => 'PROPIO',
+                '' => 'OTROS',
                 'D' => 'DEPARTAMENTAL',
                 'M' => 'MUNICIPAL',
                 'N' => 'NACIONAL',
-                '1' => 'TERCEROS',
             ];
 
             for ($i=0; $i < $totalCount ; $i++) {
-                $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']];
+                $isTercero = $request[$i]['is_tercero'] == 1 ? "TERCEROS" : "PROPIO";
+                $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']]."-".$isTercero;
                 $request[$i]['estado_cuenta'] = $this->validCuenta($request[$i]['cuentapres']);
             }
             return $request;
@@ -112,7 +112,7 @@
         ->setCellValue('A4', 'Código:')
         ->setCellValue('B4', "Nombre")
         ->setCellValue('C4', "Presupuesto")
-        ->setCellValue('D4', "Propio/Tercero")
+        ->setCellValue('D4', "Destino/Tercero")
         ->setCellValue('E4', "Concepto")
         ->setCellValue('F4', "Tipo ingreso");
         $objPHPExcel-> getActiveSheet ()
@@ -166,7 +166,7 @@
                 ->setCellValueExplicit ("E$row", $request[$i]['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
                 ->setCellValueExplicit ("F$row", $request[$i]['tipoingreso'], PHPExcel_Cell_DataType :: TYPE_STRING);
 
-            if($request[$i]['cuentapres'] == "" && $request[$i]['terceros'] == "PROPIO"){
+            if($request[$i]['cuentapres'] == "" && $request[$i]['is_tercero'] == 2){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:F$row")
                 -> getFill ()
@@ -174,7 +174,7 @@
                 -> getStartColor ()
                 -> setRGB ('ffeb3b');
                 $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->getFont()->setBold(true);
-            }else if($request[$i]['estado_cuenta'] == 2 && $request[$i]['terceros'] == "PROPIO"){
+            }else if($request[$i]['estado_cuenta'] == 2 && $request[$i]['is_tercero'] == 2){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:F$row")
                 -> getFill ()

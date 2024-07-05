@@ -185,6 +185,7 @@
                                             <td style="width:10%;">.: Destino:</td>
                                             <td>
                                                 <select style="width:100%" v-model="selectDestino">
+                                                    <option value="" selected>Otros</option>
                                                     <option value="D" selected>Departamental</option>
                                                     <option value="N">Nacional</option>
                                                     <option value="M">Municipal</option>

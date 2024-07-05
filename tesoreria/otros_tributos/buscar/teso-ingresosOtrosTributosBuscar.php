@@ -24,7 +24,7 @@
             $perPage = 200;
             $startRows = ($currentPage-1) * $perPage;
             $totalRows = 0;
-            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres FROM tesoingresos i
+            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero FROM tesoingresos i
             INNER JOIN tesoingresos_det d
             ON i.codigo = d.codigo
             WHERE i.estado<> '' AND d.modulo = '4'
@@ -35,15 +35,15 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalCount = count($request);
             $opcionTercero = [
-                '' => 'PROPIO',
+                '' => 'OTROS',
                 'D' => 'DEPARTAMENTAL',
                 'M' => 'MUNICIPAL',
                 'N' => 'NACIONAL',
-                '1' => 'TERCEROS',
             ];
 
             for ($i=0; $i < $totalCount ; $i++) {
-                $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']];
+                $isTercero = $request[$i]['is_tercero'] == 1 ? "TERCEROS" : "PROPIO";
+                $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']]."-".$isTercero;
                 $request[$i]['estado_cuenta'] = $this->validCuenta($request[$i]['cuentapres']);
             }
             $totalRows = intval(mysqli_query($this->linkbd,

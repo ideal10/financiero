@@ -45,56 +45,63 @@
         public function getData($codigo){
             if(!empty($_SESSION)){
                 $arrIngreso = $this->selectIngreso($codigo);
-                $arrIngreso['fuentes'] = $arrIngreso['terceros'] == "" ? $this->selectIngresoFuentes($codigo) : [];
+                if(!empty($arrIngreso)){
+                    $arrIngreso['fuentes'] = $arrIngreso['terceros'] == "" ? $this->selectIngresoFuentes($codigo) : [];
 
-                if($arrIngreso['tipo'] == "S"){
-                    $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros']);
-                    if($arrIngreso['terceros'] == ""){
-                        $cuenta = $arrDetalles['cuentapres'];
-                        $clasificador = $this->selectClasificador($cuenta,true);
-                        if($clasificador != ""){
-                            $cuentaClasificadora = $arrDetalles['cuenta_clasificadora'];
-                            $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
-                            $arrDetalles['nombre_clasificadora'] =$nombreClasificador;
-                        }
-                        $arrIngreso['clasificador'] = $clasificador;
-                    }
-                    $arrDetalles['concepto'] = $this->selectConcepto($arrDetalles['concepto']);
-
-                }
-
-                if($arrIngreso['tipo']=="C"){
-                    $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros'],true);
-                    $rows = count($arrDetalles);
-                    for ($i=0; $i < $rows ; $i++) {
+                    if($arrIngreso['tipo'] == "S"){
+                        $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros']);
                         if($arrIngreso['terceros'] == ""){
-                            $cuenta = $arrDetalles[$i]['cuentapres'];
+                            $cuenta = $arrDetalles['cuentapres'];
                             $clasificador = $this->selectClasificador($cuenta,true);
                             if($clasificador != ""){
-                                $cuentaClasificadora = $arrDetalles[$i]['cuenta_clasificadora'];
+                                $cuentaClasificadora = $arrDetalles['cuenta_clasificadora'];
                                 $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
-                                $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
+                                $arrDetalles['nombre_clasificadora'] =$nombreClasificador;
                             }
+                            $arrIngreso['clasificador'] = $clasificador;
                         }
-                        $arrDetalles[$i]['cuenta'] = $arrDetalles[$i]['cuentapres'];
-                        $arrDetalles[$i]['nombre_cuenta'] = $arrDetalles[$i]['nombre'];
-                        $arrDetalles[$i]['id_concepto'] = $arrDetalles[$i]['concepto'];
-                        $arrDetalles[$i]['tipo_concepto'] = $arrDetalles[$i]['tipoconce'];
-                        $arrDetalles[$i]['concepto'] = $this->selectConcepto($arrDetalles[$i]['concepto']);
+                        $arrDetalles['concepto'] = $this->selectConcepto($arrDetalles['concepto']);
+
                     }
+
+                    if($arrIngreso['tipo']=="C"){
+                        $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros'],true);
+                        $rows = count($arrDetalles);
+                        for ($i=0; $i < $rows ; $i++) {
+                            if($arrIngreso['terceros'] == ""){
+                                $cuenta = $arrDetalles[$i]['cuentapres'];
+                                $clasificador = $this->selectClasificador($cuenta,true);
+                                if($clasificador != ""){
+                                    $cuentaClasificadora = $arrDetalles[$i]['cuenta_clasificadora'];
+                                    $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
+                                    $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
+                                }
+                            }
+                            $arrDetalles[$i]['cuenta'] = $arrDetalles[$i]['cuentapres'];
+                            $arrDetalles[$i]['nombre_cuenta'] = $arrDetalles[$i]['nombre'];
+                            $arrDetalles[$i]['id_concepto'] = $arrDetalles[$i]['concepto'];
+                            $arrDetalles[$i]['tipo_concepto'] = $arrDetalles[$i]['tipoconce'];
+                            $arrDetalles[$i]['concepto'] = $this->selectConcepto($arrDetalles[$i]['concepto']);
+                        }
+                    }
+                    $arrIngreso['precio'] = $this->selectPrecio($codigo);
+                    $arrIngreso['detalles'] = $arrDetalles;
+
+                    $request['ingreso'] = $arrIngreso;
+                    $request['consecutivo'] = $this->selectConsecutivo();
+                    $request['conceptos'] = $this->selectConceptos();
+                    $request['modal_cuentas'] = $this->selectCuentas($_POST['search']);
+                    $request['modal_servicios'] = $this->selectServicios($_POST['search']);
+                    $request['modal_bienes'] = $this->selectBienes($_POST['search']);
+                    $request['modal_cuin'] = $this->selectCuin($_POST['search']);
+                    $request['modal_fuente'] = $this->selectFuentes($_POST['search']);
+                    $request['consecutivos'] = $this->selectConsecutivos();
+                    $request['status']=true;
+                }else{
+                    $data = $this->selectConsecutivos();
+                    $request['status']=false;
+                    $request['consecutivo'] = $data[count($data)-1]['id'];
                 }
-                $arrIngreso['precio'] = $this->selectPrecio($codigo);
-                $arrIngreso['detalles'] = $arrDetalles;
-
-                $request['ingreso'] = $arrIngreso;
-                $request['consecutivo'] = $this->selectConsecutivo();
-                $request['conceptos'] = $this->selectConceptos();
-                $request['modal_cuentas'] = $this->selectCuentas($_POST['search']);
-                $request['modal_servicios'] = $this->selectServicios($_POST['search']);
-                $request['modal_bienes'] = $this->selectBienes($_POST['search']);
-                $request['modal_cuin'] = $this->selectCuin($_POST['search']);
-                $request['modal_fuente'] = $this->selectFuentes($_POST['search']);
-
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -149,7 +156,7 @@
             return $request;
         }
         public function selectIngreso($codigo){
-            $sql = "SELECT codigo,nombre,tipo,terceros,tipoIngreso,gravado FROM tesoingresos WHERE codigo = '$codigo'";
+            $sql = "SELECT codigo,nombre,tipo,terceros,tipoIngreso,gravado,is_tercero FROM tesoingresos WHERE codigo = '$codigo'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
@@ -179,7 +186,7 @@
                 d.cuenta_clasificadora,
                 c.nombre
                 FROM tesoingresos_det d
-                INNER JOIN cuentasingresosccpetseleccionadas c
+                LEFT JOIN cuentasingresosccpetseleccionadas c
                 ON d.cuentapres = c.codigo
                 WHERE d.codigo = '$codigo'";
             }
@@ -266,12 +273,8 @@
             return $request;
         }
         public function updateTesoIngreso($arrCabecera){
-            $tercero ="";
-            if($arrCabecera['terceros'] == 1){
-                $tercero =  $arrCabecera['destino'];
-            }
             $sql = "UPDATE tesoingresos SET codigo='$arrCabecera[codigo]',
-            nombre='$arrCabecera[nombre]',tipo='$arrCabecera[tipo]',estado='S',terceros='$tercero',
+            nombre='$arrCabecera[nombre]',tipo='$arrCabecera[tipo]',estado='S',terceros='$arrCabecera[destino]',is_tercero=$arrCabecera[terceros],
             tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]' WHERE codigo = '$arrCabecera[codigo]'";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
@@ -363,6 +366,11 @@
         public function selectConsecutivo(){
             $sql = "SELECT MAX(CAST(codigo AS INT)) as codigo FROM tesoingresos WHERE codigo NOT REGEXP '^[a-z]' ORDER BY codigo DESC";
             $request = mysqli_query($this->linkbd,$sql,MYSQLI_ASSOC)->fetch_assoc()['codigo']+1;
+            return $request;
+        }
+        public function selectConsecutivos(){
+            $sql = "SELECT codigo as id FROM tesoingresos WHERE estado = 'S'";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
         public function selectConceptos(){
