@@ -989,7 +989,7 @@
 								if($retencion != $_POST['mdndescuentos'][$x]){
 									$ncheck='check'.$x;
 									echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
-											<td colspan = '3' >
+											<td colspan = '5' >
 												Total de retencion/ingreso ".$retencion."
 											</td>
                                             <td>
@@ -1037,7 +1037,7 @@
 								if($x == count($_POST['mdndescuentos']) - 1){
 									$ncheck='check'.$x;
 									echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
-											<td colspan = '3' >
+											<td colspan = '5' >
 												Total de retencion/ingreso ".$retencion."
 											</td>
                                             <td>
