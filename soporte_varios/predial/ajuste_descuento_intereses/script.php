@@ -52,17 +52,19 @@
                 $totalVigencias = count($arrVigencias);
                 for ($j=0; $j < $totalVigencias ; $j++) {
                     $vigencia = $arrVigencias[$j];
-                    array_push($arrData,array(
-                        "id_predial"=>$factura['id'],
-                        "cod_catastral"=>$factura['codigo_catastro'],
-                        "user"=>$factura['nombre_propietario'],
-                        "vigencia"=>$vigencia['vigencia'],
-                        "descuentointpredial"=>$vigencia['predial_descuento_intereses'],
-                        "descuentointbomberil"=>$vigencia['bomberil_descuento_intereses'],
-                        "descuentointambiental"=>$vigencia['ambiental_descuento_intereses'],
-                        "val_alumbrado"=>$vigencia['alumbrado'],
-                        "estado"=>"S"
-                    ));
+                    if(isset($vigencia['predial_descuento_intereses'])){
+                        array_push($arrData,array(
+                            "id_predial"=>$factura['id'],
+                            "cod_catastral"=>$factura['codigo_catastro'],
+                            "user"=>$factura['nombre_propietario'],
+                            "vigencia"=>$vigencia['vigencia'],
+                            "descuentointpredial"=>$vigencia['predial_descuento_intereses'],
+                            "descuentointbomberil"=>$vigencia['bomberil_descuento_intereses'],
+                            "descuentointambiental"=>$vigencia['ambiental_descuento_intereses'],
+                            "val_alumbrado"=>$vigencia['alumbrado'],
+                            "estado"=>"S"
+                        ));
+                    }
                 }
             }
             return $arrData;
