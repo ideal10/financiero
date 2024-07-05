@@ -72,7 +72,7 @@
                             <h2 class="titulos m-0">Buscar predio</h2>
                             <div class="form-control w-50">
                                 <div class="d-flex">
-                                    <input type="search" placeholder="Buscar por código catastral, documento, nombre o dirección" @keyup="search()" v-model="txtSearch">
+                                    <input type="search" placeholder="Buscar por código catastral, documento o nombre" @keyup="search()" v-model="txtSearch">
                                 </div>
                             </div>
                             <div>

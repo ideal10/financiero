@@ -39,37 +39,44 @@
             $sql="SELECT
             p.id,p.codigo_catastro,
             p.main_propietario as ord,p.total as tot,
-            CONCAT(de.nombre,' ( Código: ',cd.codigo,')') as destino,
             pp.documento,
             pp.nombre_propietario as nombrepropietario,
-            tp.direccion,tp.hectareas as ha,
-            tp.metros_cuadrados as met2,
-            tp.area_construida as areacon,
             pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
-            pa.vigencia,CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio,
-            tp.created_at
+            pa.vigencia
             FROM predios p
-            INNER JOIN (
-            	SELECT * FROM predio_informacions
-                WHERE (created_at) IN (
-                    SELECT  MAX(created_at)
-                    FROM predio_informacions
-                )
-            )tp ON p.id = tp.predio_id
-            INNER JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
-            INNER JOIN (
+            LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
+            LEFT JOIN (
             	SELECT * FROM predio_avaluos
                 WHERE (vigencia) IN (
                     SELECT MAX(vigencia) FROM predio_avaluos
                     )
             ) pa ON p.id = pa.predio_id
-            INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
-            INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
-            INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
-
             WHERE (p.codigo_catastro like '$search%' OR pp.documento like '$search%'
-            OR pp.nombre_propietario like '$search%' OR tp.direccion like '$search%') GROUP BY p.id;";
+            OR pp.nombre_propietario like '$search%') GROUP BY p.id;";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+
+            $sql_info = "SELECT
+            tp.direccion,tp.hectareas as ha,
+            tp.metros_cuadrados as met2,
+            tp.area_construida as areacon,
+            tp.created_at,
+            CONCAT(de.nombre,' ( Código: ',cd.codigo,')') as destino,
+            CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio
+            FROM predio_informacions tp
+            LEFT JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
+            LEFT JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
+            LEFT JOIN destino_economicos de ON de.id = cd.destino_economico_id
+            WHERE tp.predio_id = '$request[id]' AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = '$request[id]')
+            GROUP BY tp.predio_id";
+            $request_info = mysqli_query($this->linkbd,$sql_info)->fetch_assoc();
+
+            $request['direccion'] = $request_info['direccion'];
+            $request['ha'] = $request_info['ha'];
+            $request['met2'] = $request_info['met2'];
+            $request['areacon'] = $request_info['areacon'];
+            $request['created_at'] = $request_info['created_at'];
+            $request['destino'] = $request_info['destino'];
+            $request['tipopredio'] = $request_info['tipopredio'];
             return $request;
         }
         public function selectPropietarios($id,$fecha){
