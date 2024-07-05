@@ -44,7 +44,7 @@
             die();
         }
         public function selectFacturas(){
-            $sql="SELECT data FROM factura_predials";
+            $sql="SELECT data FROM factura_predials ORDER BY id DESC LIMIT 0, 50";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             $arrData = [];
@@ -70,7 +70,6 @@
                     }
                 }
             }
-
             $sql_desc = "SELECT * FROM tesoliquidapredial_desc";
             $arrDesc = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_desc),MYSQLI_ASSOC);
             return array("data"=>$arrData,"desc"=>$arrDesc);
