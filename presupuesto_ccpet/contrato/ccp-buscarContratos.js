@@ -1,4 +1,4 @@
-/* 
+/*
 const DIR_ORIGIN = window.location.origin + '/';
 const DIR_PATHNAME = window.location.pathname.split("/", 2)[1] + '/';
 const DIR_FULL = DIR_ORIGIN + '/' + DIR_PATHNAME; */
@@ -33,8 +33,21 @@ const app = Vue.createApp({
     methods: {
 
         downloadExl() {
+            let fechaInicial = document.getElementById('fc_1198971545').value;
+            let fechaFinal = document.getElementById('fc_1198971546').value;
 
-            let wb = XLSX.utils.table_to_book(document.getElementById('tableId')),
+            if(this.numContrato != '' || (fechaInicial && fechaFinal)){
+                if(fechaInicial && fechaFinal){
+                    let arrFechaInicial = fechaInicial.split("/");
+                    fechaInicial = `${arrFechaInicial[2]}-${arrFechaInicial[1]}-${arrFechaInicial[0]}`;
+                    let arrFechaFinal = fechaFinal.split("/");
+                    fechaFinal = `${arrFechaFinal[2]}-${arrFechaFinal[1]}-${arrFechaFinal[0]}`;
+                }else{
+                    fechaInicial = '';
+                    fechaFinal = '';
+                }
+            }
+            /*let wb = XLSX.utils.table_to_book(document.getElementById('tableId')),
                 wopts = {
                     bookType: 'xls',
                     bookSST: false,
@@ -44,7 +57,8 @@ const app = Vue.createApp({
 
                 saveAs(new Blob([this.s2ab(wbout)], {
                 type: "application/octet-stream;charset=utf-8"
-                            }), "Reporte de rps.xls");
+                            }), "Reporte de rps.xls");*/
+            window.open("ccp-buscarContratosExcel.php?fechaInicial="+fechaInicial+"&fechaFinal="+fechaFinal+"&numContrato="+this.numContrato+"&check="+this.checked);
         },
 
         s2ab(s) {
@@ -93,11 +107,11 @@ const app = Vue.createApp({
             .then((response) => {
               console.log(response.data);
               this.detalles = response.data.contratos;
-              
+
             }).finally(() => {
                 this.loading =  false;
             });
-            
+
         }else{
 
           Swal.fire(
@@ -128,5 +142,5 @@ const app = Vue.createApp({
 
     }
 })
-  
+
 app.mount('#myapp')
