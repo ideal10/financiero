@@ -327,16 +327,19 @@
 										$saldo_interesesavi = $interesesavi = $row[27];
 										$saldo_interesesbom = $interesesbom = $row[28];
 									}
-									
-									$antivigact = $row[11];		
+									$antivigact = $row[11];echo "$antivigact - ";
 									$antivigant = $row[10];
 									$saldopagar = $row[8];
 									$descuentotal = $row[21];
 									$descuenindus = $row[22];
 									$descuenavisos = $row[23];
 									$descuenbomberil = $row[24];
+									$exoneracion = $row[18];
+									$autoretencion = $row[19];
 									$validadescuentos = (float)$descuenindus + (float)$descuenavisos + (float)$descuenbomberil;
-									$saldoadescontar = $retenciones + $antivigact + $saldoafavor;
+									//$saldoadescontar = $retenciones + $antivigact + $saldoafavor;
+									$saldoadescontar = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion - $autoretencion;
+
 									if( $descuentotal == $validadescuentos){
 										$saldo_industria = (float)$industria - (float)$descuenindus;
 										if($saldo_industria < 0){
