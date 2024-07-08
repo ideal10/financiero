@@ -59,19 +59,20 @@
                 $totalVigencias = count($arrVigencias);
                 for ($j=0; $j < $totalVigencias ; $j++) {
                     $vigencia = $arrVigencias[$j];
-                    if(isset($vigencia['predial_descuento_intereses'])){
-                        array_push($arrData,array(
-                            "id_predial"=>$idLiquidacion,
-                            "cod_catastral"=>$factura['codigo_catastro'],
-                            "user"=>$factura['nombre_propietario'],
-                            "vigencia"=>$vigencia['vigencia'],
-                            "descuentointpredial"=>$vigencia['predial_descuento_intereses'],
-                            "descuentointbomberil"=>$vigencia['bomberil_descuento_intereses'],
-                            "descuentointambiental"=>$vigencia['ambiental_descuento_intereses'],
-                            "val_alumbrado"=>$vigencia['alumbrado'],
-                            "estado"=>"S"
-                        ));
-                    }
+                    $predialDescuentoInt = isset($vigencia['predial_descuento_intereses']) ? $vigencia['predial_descuento_intereses'] : 0;
+                    $bomberilDescuentoInt = isset($vigencia['bomberil_descuento_intereses']) ? $vigencia['bomberil_descuento_intereses'] : 0;
+                    $ambientalDescuentoInt = isset($vigencia['ambiental_descuento_intereses']) ? $vigencia['ambiental_descuento_intereses'] : 0;
+                    array_push($arrData,array(
+                        "id_predial"=>$idLiquidacion,
+                        "cod_catastral"=>$factura['codigo_catastro'],
+                        "user"=>$factura['nombre_propietario'],
+                        "vigencia"=>$vigencia['vigencia'],
+                        "descuentointpredial"=>$predialDescuentoInt,
+                        "descuentointbomberil"=>$bomberilDescuentoInt,
+                        "descuentointambiental"=>$ambientalDescuentoInt,
+                        "val_alumbrado"=>$vigencia['alumbrado'],
+                        "estado"=>"S"
+                    ));
                 }
             }
             return $arrData;
