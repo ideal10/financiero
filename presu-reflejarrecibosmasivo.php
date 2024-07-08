@@ -810,7 +810,7 @@
 													case '28':
 													{
                                                         $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
-                                                        $rescDescIntPredial = mysqli_query($linkbd, $sqlrDescIntPredial);
+                                                        $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
 														$valorcred=$row[5]-$rowcDescIntPredial[0];
@@ -824,7 +824,7 @@
 													case '30':
 													{
                                                         $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
-                                                        $rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
+                                                        $rescDescIntBomberil = mysqli_query($linkbd_v7, $sqlrDescIntBomberil);
                                                         $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
 														$valorcred=$row[7]-$rowcDescIntBomberil[0];
@@ -838,7 +838,7 @@
 													case '29':
 													{
                                                         $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
-                                                        $rescDescIntAmbiental = mysqli_query($linkbd, $sqlrDescIntAmbiental);
+                                                        $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
 														$valorcred=$row[9]-$rowcDescIntAmbiental[0];
@@ -933,7 +933,7 @@
 													case '28':
 													{
                                                         $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
-                                                        $rescDescIntPredial = mysqli_query($linkbd, $sqlrDescIntPredial);
+                                                        $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
 														$valorcred=$row[5]-$rowcDescIntPredial[0];
@@ -948,7 +948,7 @@
 													case '30':
 													{
                                                         $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
-                                                        $rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
+                                                        $rescDescIntBomberil = mysqli_query($linkbd_v7, $sqlrDescIntBomberil);
                                                         $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
 														$valorcred=$row[7]-$rowcDescIntBomberil[0];
@@ -963,7 +963,7 @@
 													case '29':
 													{
                                                         $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
-                                                        $rescDescIntAmbiental = mysqli_query($linkbd, $sqlrDescIntAmbiental);
+                                                        $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
 														$valorcred=$row[9]-$rowcDescIntAmbiental[0];
