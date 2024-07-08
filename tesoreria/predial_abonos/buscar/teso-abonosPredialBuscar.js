@@ -35,6 +35,9 @@ var app = new Vue({
         editItem:function(id){
             window.location.href='teso-abonosPredialEditar.php?id='+id;
         },
+        printExcel:function(){
+            window.open('teso-abonosPredialExcel.php?data='+JSON.stringify(this.arrDataCopy),"_blank");
+        },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },

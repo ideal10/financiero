@@ -32,6 +32,13 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <style>
+            .marcaRecibo{
+                background-color: #ffc107 !important;
+                color:#000;
+                font-weight: bold;
+            }
+        </style>
 	</head>
 	<body>
 		<header>
@@ -54,6 +61,7 @@
 								<img src="imagenes/guardad.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.reload()"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
                                 <a href="teso-gestioncobroporcuotas.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
@@ -63,9 +71,14 @@
                     <div class="bg-white">
                         <div>
                             <h2 class="titulos m-0">Buscar abonos acuerdo prediales</h2>
-                            <div class="form-control w-50">
-                                <div class="d-flex">
+                            <div class="d-flex">
+                                <div class="form-control w-50">
+                                    <label class="form-label">Buscar:</label>
                                     <input type="search" placeholder="buscar por abono, acuerdo o contribuyente" v-model="txtSearch" @keyup="search">
+                                </div>
+                                <div class="form-control w-50">
+                                    <label class="form-label">Convenciones:</label>
+                                    <span class="badge badge-warning w-25">Liquidaciones sin recibos de caja</span>
                                 </div>
                             </div>
                             <h2 class="titulos m-0">Resultados: {{ txtResults }} </h2>
@@ -78,8 +91,8 @@
                                         <th class="text-center">No. Acuerdo</th>
                                         <th class="text-center">No. Liquidacion</th>
                                         <th class="text-center">No. Recibo de caja</th>
-                                        <th>Concepto</th>
                                         <th>Fecha</th>
+                                        <th>Concepto</th>
                                         <th>Documento</th>
                                         <th>Nombre</th>
                                         <th class="text-right">Valor</th>
@@ -87,7 +100,8 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="editItem(data.idabono)">
+                                    <tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="editItem(data.idabono)"
+                                    :class="[data.cierre > 0 && data.recibo=='N/A' ? 'marcaRecibo' : '']">
                                         <td class="text-center">{{data.idabono}}</td>
                                         <td class="text-center">{{data.idacuerdo}}</td>
                                         <td class="text-center">{{data.cierre}}</td>
