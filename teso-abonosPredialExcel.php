@@ -5,8 +5,45 @@
     require "funciones.inc";
     require 'funcionesSP.inc.php';
     session_start();
-    if($_GET){
-        $request = json_decode($_GET['data'],true);
+
+    class Plantilla{
+        private $linkbd;
+        private $arrData;
+        public function __construct() {
+            $this->linkbd = conectar_v7();
+            $this->linkbd->set_charset("utf8");
+        }
+        public function getData(){
+            if(!empty($_SESSION)){
+                $request = $this->selectData();
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function selectData(){
+            $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total,
+            cierre,recibo,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,tipomovimiento
+            FROM tesoabono WHERE estado = 'S' ORDER BY id_abono DESC";
+            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = count($arrData);
+            if($total>0){
+                for ($i=0; $i < $total ; $i++) {
+                    $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '{$arrData[$i]['documento']}'";
+                    $arrData[$i]['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+                    $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
+                    $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
+                }
+            }
+            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
+            return $arrResponse;
+        }
+    }
+        $obj = new Plantilla();
+        $request = $obj->selectData()['data'];
         $objPHPExcel = new PHPExcel();
         $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
             array(
@@ -97,22 +134,6 @@
         $objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A3:J3')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A4:J4')->applyFromArray($borders);
-        /*$objPHPExcel-> getActiveSheet ()
-        -> getStyle ("C3:J3")
-        -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("C3:D3")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('ffeb3b');
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("E3:J3")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('ff0000');*/
 
         $objPHPExcel->getActiveSheet()->getStyle("E3:J3")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("A3:J3")->getFont()->setBold(true);
@@ -135,7 +156,7 @@
                 ->setCellValueExplicit ("J$row", $request[$i]['tipomovimiento']== 201 ? "Activo" : "Reversado", PHPExcel_Cell_DataType :: TYPE_STRING);
 
 
-            if($request[$i]['cierre'] > 0 && $request[$i]['recibo'] == 0){
+            if($request[$i]['cierre'] > 0 && $request[$i]['recibo'] == "N/A"){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:J$row")
                 -> getFill ()
@@ -177,5 +198,5 @@
         $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
         $objWriter->save('php://output');
         die();
-    }
+
 ?>
