@@ -2204,6 +2204,12 @@
 											$res = mysqli_query($linkbd,$sqlri);
 											while($row = mysqli_fetch_row($res)){
 												switch($row[0]){
+													case '00': {
+														if($sanciones > 0){
+															$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo,ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$sanciones','$vigusu', 'N', '00', '$row[2]', '16', 'CSF', '1')";
+															mysqli_query($linkbd, $sqlt);
+														}
+													}break;
 													case '04': {//*****industria
 														if (($totalica > 0) || ($_POST['valorecaudo'] == 0) ){
 															if($_POST['valorecaudo'] == 0){
