@@ -48,7 +48,7 @@
 			$this->Cell(30,7," FECHA: ". FECHA,"L",0,'L');
 			$this->SetY(17);
 			$this->SetX(167);
-			$this->Cell(35,6," NO. ACUERDO: ".CONSECUTIVO,"L",0,'L');
+			$this->Cell(35,6," NO. ABONO: ".CONSECUTIVO,"L",0,'L');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
