@@ -11,6 +11,8 @@
             mysqli_query($con,$sql);
             $sql = "UPDATE tesoliquidapredial_det SET estado = 'N' WHERE idpredial = $id";
             mysqli_query($con,$sql);
+            $sql = "UPDATE tesoliquidapredial_desc SET estado = 'N' WHERE id_predial = $id";
+            mysqli_query($con,$sql);
 
             $sql = "SELECT data FROM factura_predials WHERE id = $id";
             $factura = mysqli_query($this->linkbd,$sql)->fetch_assoc()['data'];
@@ -202,6 +204,13 @@
                 VALUES('$idLiquidacion','{$e['vigencia']}','{$e['valor_avaluo']}','{$e['tasa_por_mil']}','{$e['predial']}',
                 '{$e['predial_intereses']}','{$e['bomberil']}','{$e['bomberil_intereses']}','{$e['ambiental']}','{$e['ambiental_intereses']}',
                 '{$e['predial_descuento']}','{$e['total_liquidacion']}','S')";
+                mysqli_query($con,$sql_det);
+
+                $sql_det = "INSERT INTO tesoliquidapredial_desc(id_predial,cod_catastral,vigencia,descuentointpredial,descuentointbomberil,
+                descuentointambiental,val_alumbrado,estado,user)
+                VALUES('$idLiquidacion','{$data['codigo_catastro']}','{$e['vigencia']}','{$e['predial_descuento_intereses']}',
+                '{$e['bomberil_descuento_intereses']}','{$e['ambiental_descuento_intereses']}',
+                '{$e['alumbrado']}','S','$_SESSION[cedulausu]')";
                 mysqli_query($con,$sql_det);
             }
             return $strConcepto;

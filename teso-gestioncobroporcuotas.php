@@ -45,7 +45,7 @@
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
 							<li onClick="location.href='teso-acuerdosPredialBuscar'" style="cursor:pointer;">Liquidacion del acuerdo predial</li>
-							<li onClick="location.href='teso-abonoacuerdopredial.php'" style="cursor:pointer;">Abono por acuerdo </li>
+							<li onClick="location.href='teso-abonosPredialBuscar'" style="cursor:pointer;">Abono por acuerdo </li>
                         </ol>
 				</td>
 				</tr>
