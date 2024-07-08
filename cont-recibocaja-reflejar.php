@@ -1232,7 +1232,7 @@
 													$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 													$porce=$rowi[5];
 
-                                                    $sqlrDescIntBomberil = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
+                                                    $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
 													$rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
 													$rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
@@ -1688,7 +1688,7 @@
                                                     $centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
                                                     $porce=$rowi[5];
 
-                                                    $sqlrDescIntBomberil = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
+                                                    $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
 													$rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
 													$rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
