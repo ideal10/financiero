@@ -47,17 +47,6 @@ const app = Vue.createApp({
                     fechaFinal = '';
                 }
             }
-            /*let wb = XLSX.utils.table_to_book(document.getElementById('tableId')),
-                wopts = {
-                    bookType: 'xls',
-                    bookSST: false,
-                    type: 'binary'
-                },
-                wbout = XLSX.write(wb, wopts);
-
-                saveAs(new Blob([this.s2ab(wbout)], {
-                type: "application/octet-stream;charset=utf-8"
-                            }), "Reporte de rps.xls");*/
             window.open("ccp-buscarContratosExcel.php?fechaInicial="+fechaInicial+"&fechaFinal="+fechaFinal+"&numContrato="+this.numContrato+"&check="+this.checked);
         },
 
