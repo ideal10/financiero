@@ -24,12 +24,12 @@
         public function upload(){
             if(!empty($_SESSION)){
                 $arrData = $this->selectFacturas();
-                if(!empty($arrData['data'])){
-                    $data = $arrData['data'];
+                if(!empty($arrData)){
+                    $data = $arrData;
                     $total = count($data);
                     $request = 0;
                     for ($i=0; $i < $total ; $i++) {
-                        $request = $this->insertData($data[$i],$arrData['desc']);
+                        $request = $this->insertData($data[$i]);
                     }
                     if($request > 0){
                         $arrResponse = array("status"=>true,"msg"=>"Se ha corregido correctamente.");
@@ -44,12 +44,16 @@
             die();
         }
         public function selectFacturas(){
-            $sql="SELECT data FROM factura_predials ORDER BY id DESC LIMIT 0, 50";
+            $sql = "TRUNCATE TABLE tesoliquidapredial_desc";
+            mysqli_query($this->linkbd, $sql);
+
+            $sql="SELECT id,data FROM factura_predials ORDER BY id ASC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             $arrData = [];
 
             for ($i=0; $i < $total ; $i++) {
+                $idLiquidacion = $request[$i]['id'];
                 $factura = json_decode($request[$i]['data'],true);
                 $arrVigencias = $factura['liquidacion']['vigencias'];
                 $totalVigencias = count($arrVigencias);
@@ -57,7 +61,7 @@
                     $vigencia = $arrVigencias[$j];
                     if(isset($vigencia['predial_descuento_intereses'])){
                         array_push($arrData,array(
-                            "id_predial"=>$factura['id'],
+                            "id_predial"=>$idLiquidacion,
                             "cod_catastral"=>$factura['codigo_catastro'],
                             "user"=>$factura['nombre_propietario'],
                             "vigencia"=>$vigencia['vigencia'],
@@ -70,35 +74,21 @@
                     }
                 }
             }
-            $sql_desc = "SELECT * FROM tesoliquidapredial_desc";
-            $arrDesc = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_desc),MYSQLI_ASSOC);
-            return array("data"=>$arrData,"desc"=>$arrDesc);
+            return $arrData;
         }
-        public function insertData($data,$arrDesc){
-            $flag = empty(array_filter($arrDesc,function($e)use($data){return $data['id_predial']== $e['id_predial'];})) ? 1 : 0;
-            if($flag){
-                $sql = "INSERT INTO tesoliquidapredial_desc(id_predial,cod_catastral,vigencia,descuentointpredial,descuentointbomberil,descuentointambiental,
-                val_alumbrado,estado,user) VALUES(
-                    '$data[id_predial]',
-                    '$data[cod_catastral]',
-                    '$data[vigencia]',
-                    '$data[descuentointpredial]',
-                    '$data[descuentointbomberil]',
-                    '$data[descuentointambiental]',
-                    '$data[val_alumbrado]',
-                    '$data[estado]',
-                    '$_SESSION[cedulausu]'
-                )";
-            }else{
-                $sql = "UPDATE tesoliquidapredial_desc SET id_predial='$data[id_predial]',
-                cod_catastral='$data[cod_catastral]',
-                vigencia='$data[vigencia]',
-                descuentointpredial='$data[descuentointpredial]',
-                descuentointbomberil='$data[descuentointbomberil]',
-                descuentointambiental='$data[descuentointambiental]',
-                val_alumbrado='$data[val_alumbrado]',
-                estado='$data[estado]' WHERE id_predial= '$data[id_predial]'";
-            }
+        public function insertData($data){
+            $sql = "INSERT INTO tesoliquidapredial_desc(id_predial,cod_catastral,vigencia,descuentointpredial,descuentointbomberil,descuentointambiental,
+            val_alumbrado,estado,user) VALUES(
+                '$data[id_predial]',
+                '$data[cod_catastral]',
+                '$data[vigencia]',
+                '$data[descuentointpredial]',
+                '$data[descuentointbomberil]',
+                '$data[descuentointambiental]',
+                '$data[val_alumbrado]',
+                '$data[estado]',
+                '$_SESSION[cedulausu]'
+            )";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }
