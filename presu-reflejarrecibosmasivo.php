@@ -809,7 +809,7 @@
 													}break;
 													case '28':
 													{
-                                                        $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
                                                         $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
@@ -823,7 +823,7 @@
 													}break;
 													case '30':
 													{
-                                                        $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
                                                         $rescDescIntBomberil = mysqli_query($linkbd_v7, $sqlrDescIntBomberil);
                                                         $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
@@ -837,7 +837,7 @@
 													}break;
 													case '29':
 													{
-                                                        $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
                                                         $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
@@ -853,7 +853,7 @@
 													case '34':
 													{
 														$siAlumbrado=0;
-														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
+														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia=$vig ORDER BY vigencia ASC";
 														$resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
 														while ($rowDesc =mysqli_fetch_assoc($resDesc))
 														{
@@ -932,7 +932,7 @@
 													//IMPUESTO INTERESES PREDIAL
 													case '28':
 													{
-                                                        $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
                                                         $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
@@ -947,7 +947,7 @@
 													//IMPUESTO INTERESES SOBRETASA BOMBERIL
 													case '30':
 													{
-                                                        $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
                                                         $rescDescIntBomberil = mysqli_query($linkbd_v7, $sqlrDescIntBomberil);
                                                         $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
@@ -962,7 +962,7 @@
 													//IMPUESTO INTERESES SOBRETASA AMBIENTAL
 													case '29':
 													{
-                                                        $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
                                                         $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
@@ -977,7 +977,7 @@
 													case '34':
 													{
 														$siAlumbrado=0;
-														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
+														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia=$vig ORDER BY vigencia ASC";
 														$resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
 														while ($rowDesc =mysqli_fetch_assoc($resDesc))
 														{
