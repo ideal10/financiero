@@ -809,7 +809,11 @@
 													}break;
 													case '28':
 													{
-														$valorcred=$row[5];
+                                                        $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $rescDescIntPredial = mysqli_query($linkbd, $sqlrDescIntPredial);
+                                                        $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
+
+														$valorcred=$row[5]-$rowcDescIntPredial[0];
 
 														if($valorcred>0)
 														{
@@ -819,7 +823,11 @@
 													}break;
 													case '30':
 													{
-														$valorcred=$row[7];
+                                                        $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
+                                                        $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
+
+														$valorcred=$row[7]-$rowcDescIntBomberil[0];
 														if($valorcred>0)
 														{
 															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
@@ -829,7 +837,11 @@
 													}break;
 													case '29':
 													{
-														$valorcred=$row[9];
+                                                        $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $rescDescIntAmbiental = mysqli_query($linkbd, $sqlrDescIntAmbiental);
+                                                        $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
+
+														$valorcred=$row[9]-$rowcDescIntAmbiental[0];
 
 														if($valorcred>0)
 														{
@@ -920,7 +932,11 @@
 													//IMPUESTO INTERESES PREDIAL
 													case '28':
 													{
-														$valorcred=$row[5];
+                                                        $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $rescDescIntPredial = mysqli_query($linkbd, $sqlrDescIntPredial);
+                                                        $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
+
+														$valorcred=$row[5]-$rowcDescIntPredial[0];
 
 														if($valorcred>0)
 														{
@@ -931,7 +947,11 @@
 													//IMPUESTO INTERESES SOBRETASA BOMBERIL
 													case '30':
 													{
-														$valorcred=$row[7];
+                                                        $sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
+                                                        $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
+
+														$valorcred=$row[7]-$rowcDescIntBomberil[0];
 														if($valorcred>0)
 														{
 															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
@@ -942,7 +962,11 @@
 													//IMPUESTO INTERESES SOBRETASA AMBIENTAL
 													case '29':
 													{
-														$valorcred=$row[9];
+                                                        $sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='".$row[0]."' AND vigencia = '$vig'";
+                                                        $rescDescIntAmbiental = mysqli_query($linkbd, $sqlrDescIntAmbiental);
+                                                        $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
+
+														$valorcred=$row[9]-$rowcDescIntAmbiental[0];
 														if($valorcred>0)
 														{
 															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
@@ -1347,7 +1371,7 @@
 														{
 															$sq="select fechainicial from conceptoscontables_det where codigo='P17' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 															$re=mysqli_query($linkbd_v7, $sq);
-															while($ro=mysqli_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
+															while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
 															$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P17' and tipo='C' and fechainicial='$_POST[fechacausa]'";
 															$res2=mysqli_query($linkbd_v7, $sqlr2);
 															while($row2=mysqli_fetch_row($res2))
