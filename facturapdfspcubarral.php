@@ -868,7 +868,7 @@
 			$pdf->MultiCell(140,0,'Para la Alcaldía Municipal de Cubarral, Meta, es fundamental que los usuarios de los servicios públicos de ACUEDUCTO, ALCANTARILLADO Y ASEO se encuentren al día con sus obligaciones para prestar un mejor servicio y ampliar la cobertura a más Cubarraleños.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
-			$pdf->SetFont('helvetica', '', 6);
+			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(140,0,'Señor usuario recuerde que el agua no es apta para el consumo humano.',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(140,0,'Vigilada por la Superintendencia de Servicios Publicos Domiciliarios S.S.P.D.',0,1,'C',false,0,0,false,'T','C');
 		}
