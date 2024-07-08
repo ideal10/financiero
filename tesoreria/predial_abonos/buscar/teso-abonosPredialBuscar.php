@@ -23,6 +23,7 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
+                $this->fixRecibos();
                 $request = $this->selectData();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -48,6 +49,22 @@
             }
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
             return $arrResponse;
+        }
+        public function fixRecibos(){
+            $sql = "SELECT * FROM tesoabono WHERE cierre > 0 AND recibo = 0";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = count($request);
+            if($total > 0){
+                for ($i=0; $i < $total ; $i++) {
+                    $idLiquidacion = $request[$i]['cierre'];
+                    $idAbono = $request[$i]['id_abono'];
+                    $sql_recibo = "SELECT id_recibos FROM tesoreciboscaja WHERE id_recaudo=$idLiquidacion";
+                    $idRecibo = mysqli_query($this->linkbd,$sql_recibo)->fetch_assoc()['id_recibos'];
+                    $sql_update = "UPDATE tesoabono SET recibo = $idRecibo WHERE id_abono = $idAbono";
+                    mysqli_query($this->linkbd,$sql_update);
+                }
+            }
+            return $request;
         }
     }
 ?>
