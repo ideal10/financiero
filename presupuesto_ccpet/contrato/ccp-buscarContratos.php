@@ -2,6 +2,7 @@
 
 	require_once '../../comun.inc';
     require '../../funciones.inc';
+    require '../../funcionesSP.inc.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -16,7 +17,7 @@
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
-    
+
     if($action == 'buscarContratos'){
 
         $contratos = array();
@@ -69,7 +70,7 @@
 
                 }else{
                     $valorRp += $row_det['valor'];
-                    
+
                 }
 
                 $valorCxp_det = 0;
@@ -88,12 +89,12 @@
 
                     /* array_push($contratos, $det); */
                 }else{
-                    
+
                     $valorCxp += $row_cxp[0];
                     /* $saldoPorEjecutar = 0;
                     $saldoPorEjecutar = $row_det['valor'] - $row_cxp[0];
                     $saldoPorEjecu += $saldoPorEjecutar; */
-                    
+
                 }
 
                 $sqlr_cxp_nom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '".$row['consvigencia']."' AND TB1.vigencia = '".$row['vigencia']."' AND TB1.nomina = TB2.id_nom AND TB2.estado = 'P' AND TB2.cuenta = '".$row_det['cuenta']."' AND TB2.fuente = '".$row_det['fuente']."' AND TB2.producto = '".$row_det['productoservicio']."' AND TB2.indicador = '".$row_det['indicador_producto']."' AND TB2.medio_pago = '".$row_det['medio_pago']."' AND TB2.vigencia_gasto = '".$row_det['codigo_vigenciag']."' AND TB2.bpin = '".$row_det['bpim']."' AND TB2.seccion_presupuestal = '".$row_det['seccion_presupuestal']."' GROUP BY TB1.rp";
@@ -108,14 +109,14 @@
 
                     array_push($contratos, $det);
                 }else{
-                    
+
                     $valorCxp += $row_cxp_nom[0];
                     /* $saldoPorEjecutar = 0;
                     $saldoPorEjecutar = $row_det['valor'] - $row_cxp_nom[0];
                     $saldoPorEjecu += $saldoPorEjecutar; */
-                    
+
                 }
-                
+
 
             }
             if($_POST['check'] != ''){
@@ -136,13 +137,13 @@
 
                 array_push($contratos, $det);
             }
-            
+
             /* array_push($contratos, $row); */
         }
         $out['contratos'] = $contratos;
     }
 
-   
+
     header("Content-type: application/json");
     echo json_encode($out);
     die();
