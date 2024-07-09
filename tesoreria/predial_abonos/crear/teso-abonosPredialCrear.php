@@ -32,6 +32,7 @@
         private $strVigencia;
         private $intTipoRevertComp;
         private $intEstadoCont;
+        private $strFecha;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
@@ -51,12 +52,13 @@
                     $arrData = json_decode($_POST['data'],true);
                     $strUsuario = strClean($_SESSION['cedulausu']);
                     $strMovimiento = strClean($_POST['movimiento']);
+                    $strFecha = $_POST['fecha'];
                     if($strMovimiento == "201"){
                         if(empty($arrData) || empty($arrData['cuenta']) || empty($arrData['acuerdo']) || empty($arrData['abono'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
                             $strEstado = "S";
-                            $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado);
+                            $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
                             if(is_numeric($request) && $request > 0){
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
                             }else{
@@ -172,7 +174,7 @@
             $this->insertContabilidadAbono($this->linkbd,$arrData,"401");
             return $request;
         }
-        public function insertAbono(string $strUsuario,array $arrData,string $strMovimiento,string $strEstado){
+        public function insertAbono(string $strUsuario,array $arrData,string $strMovimiento,string $strEstado,string $strFecha){
             $arrCuentasPuente = $this->selectCuentaPuente();
             $arrCuenta = $arrData['cuenta'];
             $arrAcuerdo = $arrData['acuerdo'];
@@ -191,7 +193,7 @@
             VALUES(
                 $intConsecutivo,
                 {$arrAcuerdo['id']},
-                NOW(),
+                '$strFecha',
                 '{$arrAcuerdo['documento']}',
                 $intAbono,
                 '{$arrAcuerdo['concepto']}',
@@ -223,7 +225,7 @@
                 }
                 $this->insertAbonoDet($intConsecutivo,$strCodCatastral,$arrAcuerdoDetalle,$arrAcuerdo['id']);
                 //GUARDA LIQUIDACIÓN
-                $arrLiquidacion = $this->insertLiquidacion($this->linkbd,$arrAcuerdo);
+                $arrLiquidacion = $this->insertLiquidacion($this->linkbd,$arrAcuerdo,$strFecha);
                 //GUARDA RECIBO DE CAJA
                 $idRecibo =$this->insertReciboCaja(
                     $this->linkbd,$this->selectConsecutivo(),
@@ -249,7 +251,7 @@
                 );
             }
             //GUARDA ABONO EN CONTABILIDAD
-            $this->insertContabilidadAbono($this->linkbd,$arrData);
+            $this->insertContabilidadAbono($this->linkbd,$arrData,$strFecha);
             return $request;
         }
         public function insertAbonoDet(int $intConsecutivo,string $strCodCatastral,array $arrData,int $intAcuerdo){

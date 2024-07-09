@@ -2,7 +2,7 @@
     trait ContabilidadTrait{
         private $intTipoComprobanteCaja = 5;
         private $intVigenciaActual;
-        public function insertContabilidadAbono($con,$data,$movimiento = null){
+        public function insertContabilidadAbono($con,$data,$strFecha,$movimiento = null){
             $numerotipo = $data['id'];
             $flag = true;
             if($movimiento != null){
@@ -14,7 +14,7 @@
             VALUES (
             '$numerotipo',
             '$data[tipo_comp]',
-            NOW(),
+            '$strFecha',
             '$data[concepto]',
             '$data[abono]',
             '$data[abono]',
