@@ -5,10 +5,10 @@
 
     date_default_timezone_set("America/Bogota");
     session_start();
-    require_once '../../../Librerias/vendor/autoload.php';
-    require_once '../../../comun.inc';
-    require_once '../../../funciones.inc';
-    require_once '../../../funcionesSP.inc.php';
+    require '../../../Librerias/vendor/autoload.php';
+    require '../../../comun.inc';
+    require '../../../funciones.inc';
+    require '../../../funcionesSP.inc.php';
     require_once 'ContabilidadTrait.php';
     require_once 'LiquidacionTrait.php';
     require_once 'ReciboTrait.php';
