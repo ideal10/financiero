@@ -46,11 +46,11 @@
             if(!empty($_SESSION)){
                 $arrIngreso = $this->selectIngreso($codigo);
                 if(!empty($arrIngreso)){
-                    $arrIngreso['fuentes'] = $arrIngreso['terceros'] == "" ? $this->selectIngresoFuentes($codigo) : [];
+                    $arrIngreso['fuentes'] = $arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2 ? $this->selectIngresoFuentes($codigo) : [];
 
                     if($arrIngreso['tipo'] == "S"){
                         $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros']);
-                        if($arrIngreso['terceros'] == ""){
+                        if($arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2){
                             $cuenta = $arrDetalles['cuentapres'];
                             $clasificador = $this->selectClasificador($cuenta,true);
                             if($clasificador != ""){
@@ -120,7 +120,7 @@
                         $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
                         $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
                         if(is_numeric($request) && $request > 0){
-                            if($arrCabecera['terceros'] == 2){
+                            if($arrCabecera['terceros'] == 2 && $arrCabecera['is_presupuesto'] == 2){
                                 $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
                                 if(is_numeric($request) && $request > 0){
                                     $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
@@ -156,7 +156,7 @@
             return $request;
         }
         public function selectIngreso($codigo){
-            $sql = "SELECT codigo,nombre,tipo,terceros,tipoIngreso,gravado,is_tercero FROM tesoingresos WHERE codigo = '$codigo'";
+            $sql = "SELECT codigo,nombre,tipo,terceros,tipoIngreso,gravado,is_tercero,is_cuenta FROM tesoingresos WHERE codigo = '$codigo'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
@@ -208,7 +208,7 @@
         }
         public function selectConcepto($codigo){
             $string = $codigo."-";
-            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='4' AND codigo='$codigo'";
+            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='4' AND tipo='C' AND codigo='$codigo'";
             $string .= mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
             return $string;
         }
@@ -275,7 +275,7 @@
         public function updateTesoIngreso($arrCabecera){
             $sql = "UPDATE tesoingresos SET codigo='$arrCabecera[codigo]',
             nombre='$arrCabecera[nombre]',tipo='$arrCabecera[tipo]',estado='S',terceros='$arrCabecera[destino]',is_tercero=$arrCabecera[terceros],
-            tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]' WHERE codigo = '$arrCabecera[codigo]'";
+            tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]', is_cuenta=$arrCabecera[is_presupuesto] WHERE codigo = '$arrCabecera[codigo]'";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }

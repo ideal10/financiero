@@ -24,6 +24,7 @@ var app = new Vue({
             intResultsCuin:0,
             intPorcentaje:100,
             intResultsFuente:0,
+            selectIsPresupuesto:1,
             intPrecio:0,
             intIdCodigo:0,
             strSearch:"",
@@ -86,8 +87,9 @@ var app = new Vue({
                 this.intPrecio = ingreso.precio;
                 this.intPorcentaje = ingreso.tipo =="S" ? detalles.porcentaje : "";
                 this.selectConcepto = detalles.concepto;
+                this.selectIsPresupuesto = ingreso.is_cuenta;
 
-                if(this.selectTerceros == 2){
+                if(this.selectTerceros == 2 && this.selectIsPresupuesto == 2){
                     this.intType = ingreso.clasificador;
                     this.arrDetalleFuentes = ingreso.fuentes;
                     this.objCuenta={"codigo":detalles.cuentapres,"nombre":detalles.nombre}
@@ -281,7 +283,7 @@ var app = new Vue({
             let fuentes = [];
             let clasificador = "";
             let cuentas = [];
-            if(this.selectTerceros == 2){
+            if(this.selectTerceros == 2 && this.selectIsPresupuesto== 2){
                 if(this.objCuenta.nombre == ""){
                     Swal.fire("Error","Debe elegir la cuenta presupuestal","error");
                     return false;
@@ -338,6 +340,7 @@ var app = new Vue({
                     "tipo_ingreso":this.selectTipoIngreso,
                     "modulo":4,
                     "terceros":this.selectTerceros,
+                    "is_presupuesto":this.selectIsPresupuesto
                 },
                 "detalle":{
                     "concepto":idConcepto,

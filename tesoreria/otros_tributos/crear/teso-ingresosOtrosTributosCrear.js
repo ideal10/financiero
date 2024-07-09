@@ -16,6 +16,7 @@ var app = new Vue({
             selectDestino:"",
             selectTipoIngreso:"normal",
             selectContabilizar:"S",
+            selectIsPresupuesto:1,
             intType:0,
             intIdConsecutivo:0,
             intResults:0,
@@ -237,7 +238,7 @@ var app = new Vue({
             let fuentes = [];
             let clasificador = "";
             let cuentas = [];
-            if(this.selectTerceros == 2){
+            if(this.selectIsPresupuesto == 2 && this.selectTerceros == 2){
                 if(this.objCuenta.nombre == ""){
                     Swal.fire("Error","Debe elegir la cuenta presupuestal","error");
                     return false;
@@ -286,6 +287,7 @@ var app = new Vue({
                     "tipo_ingreso":this.selectTipoIngreso,
                     "modulo":4,
                     "terceros":this.selectTerceros,
+                    "is_presupuesto":this.selectIsPresupuesto
                 },
                 "detalle":{
                     "concepto":idConcepto,
@@ -305,6 +307,7 @@ var app = new Vue({
             if(objData.status){
                 this.intPrecio = 0;
                 this.intPorcentaje = 100;
+                this.selectIsPresupuesto = 1;
                 this.strNombre = "";
                 this.arrDetalleFuentes = [];
                 this.arrDetalleIngreso = [];

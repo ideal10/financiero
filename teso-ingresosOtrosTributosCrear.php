@@ -223,22 +223,29 @@
                                                     </option>
                                                 </select>
                                             </td>
-                                            <td v-show="selectTerceros == 2" style="width:5%;">.: Cuenta presupuestal:</td>
-                                            <td v-show="selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objCuenta.codigo" @dblclick="isModal=true" readonly  style="width:100%"></td>
-                                            <td v-show="selectTerceros == 2" colspan="4" ><input disabled readonly style="width:100%;" v-model="objCuenta.nombre" type="text"></td>
+                                            <td style="width:5%;" v-show="selectTerceros == 2">.: ¿Afecta presupuesto?</td>
+                                            <td style="width:5%;" v-show="selectTerceros == 2">
+                                                <select style="width:100%" v-model="selectIsPresupuesto">
+                                                    <option value="1">No</option>
+                                                    <option value="2">Si</option>
+                                                </select>
+                                            </td>
+                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2" style="width:5%;">.: Cuenta presupuestal:</td>
+                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objCuenta.codigo" @dblclick="isModal=true" readonly  style="width:100%"></td>
+                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2" colspan="4" ><input disabled readonly style="width:100%;" v-model="objCuenta.nombre" type="text"></td>
                                         </tr>
                                         <tr>
-                                            <td v-show="intType == 1 && selectTerceros == 2" style="width:10%;">.: CUIN:</td>
-                                            <td v-show="intType == 1 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objCuin.codigo" @dblclick="isModalCuin=true" readonly  style="width:100%"></td>
-                                            <td v-show="intType == 1 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objCuin.nombre" type="text"></td>
+                                            <td v-show="intType == 1 && selectIsPresupuesto == 2 && selectTerceros == 2" style="width:10%;">.: CUIN:</td>
+                                            <td v-show="intType == 1 && selectIsPresupuesto == 2 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objCuin.codigo" @dblclick="isModalCuin=true" readonly  style="width:100%"></td>
+                                            <td v-show="intType == 1 && selectIsPresupuesto == 2 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objCuin.nombre" type="text"></td>
 
-                                            <td v-show="intType == 2 && selectTerceros == 2" style="width:10%;">.: Bienes transportables:</td>
-                                            <td v-show="intType == 2 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objBienes.codigo" @dblclick="isModalBienes=true" readonly  style="width:100%"></td>
-                                            <td v-show="intType == 2 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objBienes.nombre" type="text"></td>
+                                            <td v-show="intType == 2 && selectIsPresupuesto == 2 && selectTerceros == 2" style="width:10%;">.: Bienes transportables:</td>
+                                            <td v-show="intType == 2 && selectIsPresupuesto == 2 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objBienes.codigo" @dblclick="isModalBienes=true" readonly  style="width:100%"></td>
+                                            <td v-show="intType == 2 && selectIsPresupuesto == 2 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objBienes.nombre" type="text"></td>
 
-                                            <td v-show="intType == 3 && selectTerceros == 2" style="width:10%;">.: Servicios:</td>
-                                            <td v-show="intType == 3 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objServicio.codigo" @dblclick="isModalServicios=true" readonly  style="width:100%"></td>
-                                            <td v-show="intType == 3 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objServicio.nombre" type="text"></td>
+                                            <td v-show="intType == 3 && selectIsPresupuesto == 2 && selectTerceros == 2" style="width:10%;">.: Servicios:</td>
+                                            <td v-show="intType == 3 && selectIsPresupuesto == 2 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objServicio.codigo" @dblclick="isModalServicios=true" readonly  style="width:100%"></td>
+                                            <td v-show="intType == 3 && selectIsPresupuesto == 2 && selectTerceros == 2" colspan="2" ><input disabled readonly style="width:100%;" v-model="objServicio.nombre" type="text"></td>
 
                                             <td style="width:10%;">.: Porcentaje:</td>
 

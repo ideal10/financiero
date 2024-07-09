@@ -70,7 +70,7 @@
                         $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
                         $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
                         if(is_numeric($request) && $request > 0){
-                            if($arrCabecera['terceros'] == 2){
+                            if($arrCabecera['is_presupuesto'] == 2 && $arrCabecera['terceros']==2){
                                 $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
                                 if(is_numeric($request) && $request > 0){
                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
@@ -149,7 +149,7 @@
             return $request;
         }
         public function insertTesoIngreso($arrCabecera){
-            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado,is_tercero)
+            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado,is_tercero,is_cuenta)
                 VALUES('$arrCabecera[codigo]',
                     '$arrCabecera[nombre]',
                     '$arrCabecera[tipo]',
@@ -157,7 +157,8 @@
                     '$arrCabecera[destino]',
                     '$arrCabecera[tipo_ingreso]',
                     '$arrCabecera[contabilizar]',
-                    $arrCabecera[terceros]
+                    $arrCabecera[terceros],
+                    $arrCabecera[is_presupuesto]
                 )
             ";
             $request = intval(mysqli_query($this->linkbd,$sql));

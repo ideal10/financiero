@@ -24,7 +24,7 @@
             $perPage = 200;
             $startRows = ($currentPage-1) * $perPage;
             $totalRows = 0;
-            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero FROM tesoingresos i
+            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero,is_cuenta FROM tesoingresos i
             INNER JOIN tesoingresos_det d
             ON i.codigo = d.codigo
             WHERE i.estado<> '' AND d.modulo = '4'
