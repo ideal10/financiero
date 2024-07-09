@@ -1,4 +1,4 @@
-<?php 
+<?php
 	require_once 'PHPExcel/Classes/PHPExcel.php';
     include '/PHPExcel/Classes/PHPExcel/IOFactory.php';
 	require "comun.inc";
@@ -8,7 +8,7 @@
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	
+
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")
@@ -31,19 +31,19 @@
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1:A2")
 		-> getFont ()
-		-> setBold ( true ) 
-      	-> setName ( 'Verdana' ) 
-      	-> setSize ( 10 ) 
+		-> setBold ( true )
+      	-> setName ( 'Verdana' )
+      	-> setSize ( 10 )
 		-> getColor ()
 		-> setRGB ('000000');
-	$objPHPExcel-> getActiveSheet ()	
+	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
-	$objPHPExcel-> getActiveSheet ()	
+		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('A3:R3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -67,12 +67,12 @@
 	$objPHPExcel->getActiveSheet()->getStyle('A1:R1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:R2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:R3')->applyFromArray($borders);
-	$objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(12); 
+	$objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(12);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(11);
-	$objPHPExcel-> getActiveSheet ()	
+	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('B:C')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(10);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(20);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(55);
@@ -91,13 +91,13 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('R')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_decode('No liquidacion'),utf8_decode('No Recibo caja'),utf8_decode('Vigencia'),utf8_decode('Codigo catastral'),utf8_decode('Tercero'),utf8_decode('Fecha'),utf8_decode('Avaluo'),utf8_decode('Tasa'),utf8_decode('Predial'),utf8_decode('Interes Predial'),utf8_decode('Bomberil'),utf8_decode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_decode('Descuentos'),utf8_decode('Total'),utf8_decode('Estado'),utf8_decode('Fecha recibo caja')),NULL,'A3');
-	
-	
+
+
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	
+
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'],$fecha);
-	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$cont=4;
 
 	$crit3 = '';
@@ -107,10 +107,10 @@
 	if($rowBase[0]=='u657666394_alcaldiarosa'){
 		$crit3=" and tesoliquidapredial.idpredial != 568 ";
 	}
-	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
+	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det, tesoreciboscaja where tesoliquidapredial.estado<>'' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoreciboscaja.id_recaudo=tesoliquidapredial_det.idpredial and tesoreciboscaja.tipo='1' and tesoreciboscaja.estado!='N' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
-	while ($row =mysqli_fetch_assoc($resp)) 
+	while ($row =mysqli_fetch_assoc($resp))
 	{
 		$scrit="";
 		if($_GET['conanulados']!='S')
@@ -156,10 +156,10 @@
 			$objPHPExcel->getActiveSheet()->getStyle('A:R')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
 			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 			$objPHPExcel-> getActiveSheet()-> getStyle ("A3:R3")-> getFont ()-> setBold ( true );
-			
+
 			$cont=$cont+1;
 		}
-			
+
 	}
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja
 	$objPHPExcel->setActiveSheetIndex(0);// Establecer la hoja activa, para que cuando se abra el documento se muestre primero.

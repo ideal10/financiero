@@ -275,7 +275,7 @@
 											$_POST['diferenciacc'][] = $difround;
 											$_POST['liquidaicacc'][] = $row[8];
 										}
-									}else{
+									}elseif($row[1] > 0){
 										$_POST['estado1cc'][] = $row[2];
 										$_POST['estado2cc'][] = 'N';
 										$_POST['fechacc'][] = $row[7];
@@ -327,7 +327,7 @@
 										$saldo_interesesavi = $interesesavi = $row[27];
 										$saldo_interesesbom = $interesesbom = $row[28];
 									}
-									$antivigact = $row[11];echo "$antivigact - ";
+									$antivigact = $row[11];
 									$antivigant = $row[10];
 									$saldopagar = $row[8];
 									$descuentotal = $row[21];
@@ -380,7 +380,7 @@
 										}
 									}
 									if($saldo_industria > 0){
-										$saldo_industria = (float)$saldo_industria - (float)$saldoadescontar;
+										$saldo_industria = (float)$saldo_industria + (float)$saldoadescontar;
 										if($saldo_industria < 0){
 											$saldo_interesesind = (float)$saldo_interesesind + (float)$saldo_industria;
 											$saldo_industria = 0;
@@ -402,7 +402,7 @@
 											}
 										}
 									}else if($saldo_interesesind > 0){
-										$saldo_interesesind = (float)$saldo_interesesind - (float)$saldoadescontar;
+										$saldo_interesesind = (float)$saldo_interesesind + (float)$saldoadescontar;
 										if($saldo_interesesind < 0){
 											$saldo_avisos = (float)$saldo_avisos + (float)$saldo_interesesind;
 											$saldo_interesesind = 0;
@@ -420,7 +420,7 @@
 											}
 										}
 									}else if($saldo_avisos > 0){
-										$saldo_avisos = (float)$saldo_avisos - (float)$saldoadescontar;
+										$saldo_avisos = (float)$saldo_avisos + (float)$saldoadescontar;
 										if($saldo_avisos < 0){
 											$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldo_avisos;
 											$saldo_avisos = 0;
@@ -434,7 +434,7 @@
 											}
 										}
 									}else if($saldo_interesesavi > 0){
-										$saldo_interesesavi = (float)$saldo_interesesavi - (float)$saldoadescontar;
+										$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldoadescontar;
 										if($saldo_interesesavi < 0){
 											$saldo_bomberil = (float)$saldo_bomberil + (float)$saldo_interesesavi;
 											$saldo_interesesavi = 0;
@@ -444,7 +444,7 @@
 											}
 										}
 									}else if($saldo_bomberil > 0){
-										$saldo_bomberil = (float)$saldo_bomberil - (float)$saldoadescontar;
+										$saldo_bomberil = (float)$saldo_bomberil + (float)$saldoadescontar;
 										if($saldo_bomberil < 0){
 											$saldo_interesesbom = (float)$saldo_interesesbom + (float)$saldo_bomberil;
 											$saldo_bomberil = 0;
