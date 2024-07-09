@@ -172,6 +172,10 @@
                                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                                     <div class="d-flex">
                                         <div class="form-control w-25">
+                                            <label class="form-label">Fecha de abono:</label>
+                                            <input type="date"  v-model="txtFechaRev">
+                                        </div>
+                                        <div class="form-control w-25">
                                             <label class="form-label">No. Abono <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" class="colordobleclik"  v-model="objAbono.idabono" @change="search('cod_abono')" @dblclick="isModalAbono=true">
                                         </div>

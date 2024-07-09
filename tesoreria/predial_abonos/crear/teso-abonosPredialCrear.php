@@ -53,6 +53,7 @@
                     $strUsuario = strClean($_SESSION['cedulausu']);
                     $strMovimiento = strClean($_POST['movimiento']);
                     $strFecha = $_POST['fecha'];
+                    $strFechaRev = $_POST['fecha_rev'];
                     if($strMovimiento == "201"){
                         if(empty($arrData) || empty($arrData['cuenta']) || empty($arrData['acuerdo']) || empty($arrData['abono'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
@@ -72,7 +73,7 @@
                             $strEstado = "N";
                             $intIdAbono = intval($arrData['id']);
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
-                            $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion);
+                            $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
                             if(is_numeric($request) && $request > 0){
                                 $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$this->selectConsecutivo());
                             }else{
@@ -99,7 +100,7 @@
             }
             die();
         }
-        public function revertAbono(int $intIdAbono,string $strUsuario,string $strMovimiento,string $strEstado,string $strDescripcion){
+        public function revertAbono(int $intIdAbono,string $strUsuario,string $strMovimiento,string $strEstado,string $strDescripcion,string $strFechaRev){
             $intConsecutivo = $this->selectConsecutivo()+1;
             $arrAbono = $this->selectAbono($intIdAbono);
             $arrCuentasPuente = $this->selectCuentaPuente();
@@ -113,7 +114,7 @@
             VALUES(
                 $intConsecutivo,
                 {$arrAbono['idacuerdo']},
-                NOW(),
+                '$strFechaRev',
                 '{$arrAbono['tercero']}',
                 {$arrAbono['valortotal']},
                 '$strDescripcion',
@@ -171,7 +172,7 @@
                 );
             }
             //REVIERTE ABONO EN CONTABILIDAD
-            $this->insertContabilidadAbono($this->linkbd,$arrData,"401");
+            $this->insertContabilidadAbono($this->linkbd,$arrData,$strFechaRev,"401");
             return $request;
         }
         public function insertAbono(string $strUsuario,array $arrData,string $strMovimiento,string $strEstado,string $strFecha){
