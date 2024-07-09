@@ -302,7 +302,7 @@
                 $pdf->setY(215);
                 $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
-                $pdf->setY(250);
+                $pdf->setY(270);
                 $pdf->setX(50);
                 $pdf->Cell(120, 6, "RECIBIDO Y SELLO", 'T', 0, 'C', 0);
                 if($request['estado']=="REVERSADO"){
