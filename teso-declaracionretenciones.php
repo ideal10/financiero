@@ -27,19 +27,19 @@
 
     </head>
 	<style>
-	
+
 	</style>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("teso");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
-				<a class="mgbt"><img src="imagenes/add2.png" /></a> 
-				<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a> 
-				<a class="mgbt"><img src="imagenes/buscad.png"/></a> 
+				<a class="mgbt"><img src="imagenes/add2.png" /></a>
+				<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a>
+				<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
         	</tr>
         </table>
@@ -53,13 +53,13 @@
 						<ol id="lista2">
 							<li onClick="location.href='teso-reportesparatrasladar.php'" style="cursor:pointer;">Reportes para traslado de recursos</li>
                             <li onClick="location.href='teso-pagotercerosdetalle_rete.php'" style="cursor:pointer;">Declaraci&oacute;n detallado Retenciones - Documento</li>
-                            <li onClick="location.href='teso-ingresospropios.php'" style="cursor:pointer;">Retenciones ingresos internos - Banco</li>
-                            <li onClick="location.href='teso-ingresospropiosdetalle.php'" style="cursor:pointer;">Retenciones detallado de ingresos internos - Documento</li>         
-							<li onClick="location.href='teso-ingresosretenciones.php'" style="cursor:pointer;">Retenciones e ingresos - Documento </li>
+                            <!-- <li onClick="location.href='teso-ingresospropios.php'" style="cursor:pointer;">Retenciones ingresos internos - Banco</li>
+                            <li onClick="location.href='teso-ingresospropiosdetalle.php'" style="cursor:pointer;">Retenciones detallado de ingresos internos - Documento</li>
+							<li onClick="location.href='teso-ingresosretenciones.php'" style="cursor:pointer;">Retenciones e ingresos - Documento </li> -->
 							<li onClick="location.href='teso-pagotercerosbancosfechas.php'" style="cursor:pointer;">Reporte de retenciones - Bancos - Por fechas </li>
                         </ol>
-				</td>                 
-				</tr>							
+				</td>
+				</tr>
     		</table>
 		</form>
 	</body>
