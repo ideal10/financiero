@@ -275,7 +275,7 @@
 											$_POST['diferenciacc'][] = $difround;
 											$_POST['liquidaicacc'][] = $row[8];
 										}
-									}else{
+									}elseif($row[1] > 0){
 										$_POST['estado1cc'][] = $row[2];
 										$_POST['estado2cc'][] = 'N';
 										$_POST['fechacc'][] = $row[7];
