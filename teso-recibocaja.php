@@ -249,13 +249,10 @@
 
 			<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
 			<?php
-				if(@ $_POST['oculto'])
-				{
-					switch(@ $_POST['tiporec'])
-					{
+				if(@ $_POST['oculto']){
+					switch($_POST['tiporec']){
 						case 1:	{ //RECAUDO PREDIAL
-							if($_POST['tipo']=='1')
-							{
+							if($_POST['tipo']=='1'){
 								$sqlr="SELECT T1.vigencia FROM tesoacuerdopredial_det T1,tesoacuerdopredial T2 WHERE T1.idacuerdo = '$_POST[idrecaudo]' AND T2.idacuerdo = T1.idacuerdo AND T2.estado = 'S' ";
 								$res=mysqli_query($linkbd,$sqlr);
 								$vigencias="";
@@ -462,7 +459,8 @@
 									<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='".$_POST['nbanco']."' readonly>
 							</td>
 									<input type='hidden' name='banco' id='banco' value='".$_POST['banco']."'/>
-									<input type='hidden' id='ter' name='ter' value='".$_POST['ter']."'/></td>
+									<input type='hidden' id='ter' name='ter' value='".$_POST['ter']."'/>
+							</td>
 						</tr>";
 					}
 				?>
@@ -2199,6 +2197,12 @@
 											$codtercero = $_POST['tercero'];
 											$codanoliqu = $_POST['ageliquida'];
 											$codvigenci = $_POST['vigencia'];
+
+											$_POST['cuentabanco'] = '';
+											$sql_cuen ="SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '".$_POST['cb']."' AND estado='S' ";
+											$res_cuen = mysqli_query($linkbd,$sql_cuen);
+											$row_cuen = mysqli_fetch_row($res_cuen);
+											$_POST['cuentabanco'] = $row_cuen[0];
 
 											$sqlri = "SELECT concepto, cuentapres, fuente FROM tesoingresos_ica_det WHERE (codigo = '$codingreso' OR codigo = '04') AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codingreso' OR codigo = '04') ORDER BY concepto";
 											$res = mysqli_query($linkbd,$sqlri);
