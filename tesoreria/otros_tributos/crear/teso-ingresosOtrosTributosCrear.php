@@ -6,7 +6,6 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     session_start();
-    //dep($_POST);exit;
     if($_POST){
         $obj = new Articulo();
         if($_POST['action']=="search"){
@@ -149,6 +148,7 @@
             return $request;
         }
         public function insertTesoIngreso($arrCabecera){
+            insertAuditoria(1,"Crear",$arrCabecera['codigo']);
             $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado,is_tercero,is_cuenta)
                 VALUES('$arrCabecera[codigo]',
                     '$arrCabecera[nombre]',
