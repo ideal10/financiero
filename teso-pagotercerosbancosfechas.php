@@ -767,7 +767,7 @@
 											}
 										}
 									}
-									while ($row =mysqli_fetch_row($res))
+									/* while ($row =mysqli_fetch_row($res))
 									{
 										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' ORDER BY porcentaje DESC";
 										$res2=mysqli_query($linkbd,$sqlr);
@@ -811,7 +811,7 @@
 												}
 											}
 										}
-									}
+									} */
 								}
 
 								$sqlr="SELECT DISTINCT tesopagotercerosvigant_retenciones.id_retencion, sum(tesopagotercerosvigant_retenciones.valor), tesopagotercerosvigant.banco FROM tesopagotercerosvigant_retenciones,tesopagotercerosvigant where tesopagotercerosvigant.id_pago = tesopagotercerosvigant_retenciones.id_egreso AND tesopagotercerosvigant.estado='S' AND tesopagotercerosvigant.fecha BETWEEN '$f1' AND '$f2' AND tesopagotercerosvigant_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  GROUP BY tesopagotercerosvigant.banco";
@@ -992,9 +992,12 @@
 						// echo "<br>c...".count($_POST[mddescuentos]);
                         /* var_dump($_POST['mctanbancos']); */
 
-
                         $bancos = [];
-                        $bacosUnicos = array_unique($_POST['mctanbancos']);
+                        $bacosUnicos = [];
+                        $bacosUnicosX = array_unique($_POST['mctanbancos']);
+						foreach($bacosUnicosX as $key=>$value) {
+							$bacosUnicos[] = $value;
+						}
 						unset($banco);
                         for ($x=0;$x<count($bacosUnicos);$x++)
 						{

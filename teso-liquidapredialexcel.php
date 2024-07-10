@@ -135,15 +135,15 @@
 			$respDesc = mysqli_query($linkbd, $sqlrDesc);
 			$rowDesc = mysqli_fetch_row($respDesc);
 
-			$predial = $row['predial']-$rowDesc[0];
-			$bomberil = $row['bomberil']-$rowDesc[1];
-			$ambiental = $row['medioambiente']-$rowDesc[2];
+			$intpredial = $row['intpredial']-$rowDesc[0];
+			$intbomberil = $row['intbomb']-$rowDesc[1];
+			$intambiental = $row['intmedioambiente']-$rowDesc[2];
 			$tasa=$predial*1000/$row2[0];
 			if(round($tasa)=='')
 			{
 				$tasa=$row['tasav'];
 			}
-			$objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],utf8_encode("COD:".$row['codigocatastral']),$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa,2),$predial,$row['intpredial'],$bomberil,$row['intbomb'],$ambiental,$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig'],$row1[1],$row1[2]),NULL,"A$cont");
+			$objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],"COD:".$row['codigocatastral'],$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa,2),$row['predial'],$intpredial,$row['bomberil'],$intbomberil,$row['medioambiente'],$intambiental,$row['descuentos'],$row['totaliquidavig'],$row1[1],$row1[2]),NULL,"A$cont");
 			$objPHPExcel->getActiveSheet()->getStyle("A$cont:R$cont")->applyFromArray($borders);
 			$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 			->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
@@ -174,4 +174,4 @@
 	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 	$objWriter->save('php://output');
 	exit;
-?>
+
