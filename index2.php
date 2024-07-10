@@ -1,15 +1,16 @@
-<?php 
+<?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
+    require 'funcionesSP.inc.php';
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	$archivo = "informacion/listacamposnuevos.xlsx";
 	$inputFileType = PHPExcel_IOFactory::identify($archivo);
 	$objReader = PHPExcel_IOFactory::createReader($inputFileType);
 	$objPHPExcel = $objReader->load($archivo);
-	$sheet = $objPHPExcel->getSheet(0); 
-	$highestRow = $sheet->getHighestRow(); 
+	$sheet = $objPHPExcel->getSheet(0);
+	$highestRow = $sheet->getHighestRow();
 	$highestColumn = $sheet->getHighestColumn();
 	session_start();
 	session_destroy();
@@ -33,7 +34,7 @@
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script type="text/javascript" src="JQuery/jquery.ripples.js"></script>
-		
+
 		<style>
 			#myVideo{
 				position: fixed;
@@ -86,8 +87,8 @@
 		<video autoplay muted loop id="myVideo">
 			<source src="imagenes/acuario.mp4" type="video/mp4">
 		</video>
-		<form name="form1" method="post" action="index2.php"> 
-			<?php 
+		<form name="form1" method="post" action="index2.php">
+			<?php
 				if($_POST['oculto'] == ""){
 					$_POST['vistab'] = 'hidden';
 					$archivo = '.env';
@@ -202,7 +203,7 @@
 											//$sqlrat=$instruccion;
 											//mysqli_query($linkbd,$sqlrat);
 											$dbname = $datin[0];
-											$dbhost = $datin[1]; 
+											$dbhost = $datin[1];
 											$dbuser = $datin[2];
 											$dbpass = $datin[3];
 											$backupFile1 = "funcionesmysql/$instruccion";
@@ -246,11 +247,11 @@
 				<div><img src="imagenes/FONDO-2.png" style="width:100%; margin-bottom:10px; margin-top: 50px;"></div>
 				<table class="inicio"  style=" padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
 					<tr>
-						<td style="border-bottom:#222 thin dotted; background-color:rgba(44, 198, 219); color:#FFFFFF; width:100%;height:60px;" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>	
+						<td style="border-bottom:#222 thin dotted; background-color:rgba(44, 198, 219); color:#FFFFFF; width:100%;height:60px;" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>
 					</tr>
 					<tr>
 						<td style="border-bottom:#222 thin dotted; background-color: rgba(75, 231, 89); text-align:center; width:10%; height:60px" colspan="1"><image src='imagenes/usuario_on.png' style=" height:20%; width:60%;"></td>
-						<td style="border-bottom:#222 thin dotted; background-color: #eeeeee;"> Usuario :.</td> 
+						<td style="border-bottom:#222 thin dotted; background-color: #eeeeee;"> Usuario :.</td>
 						<td style="border-bottom:#222 thin dotted; text-align:center"><input type="text" name="user" id="user" value="<?php echo @$_POST['user'];?>" style="width:65%; height:90%"/></td>
 					</tr>
 					<tr>
@@ -271,7 +272,7 @@
 					</div>
 				</div>
 				<input type="hidden" name="oculto" id="oculto" value="1"/>
-				
+
 				<?php
 					if ($_POST['user'] != "" && $_POST['pass'] != "" && $_POST['oculto']=="1"){
 
@@ -345,6 +346,12 @@
 					fclose($abrir);
 					echo"<script>location.href='index2.php'</script>";
 				}
+                //Funciones auditoria
+                /*
+                Para agregar nuevos registros en la tabla funciones auditoria,
+                debe indicarle el nombre de la tabla y un array con los nuevos registros
+                */
+                insertFuncionesAuditoria("teso_funciones",["Otros tributos"]);
 			?>
 		</form>
 	</body>
