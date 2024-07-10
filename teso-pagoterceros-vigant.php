@@ -427,7 +427,7 @@
 																	echo ">R - ".$row[1]." - ".$row[2]."</option>";
 																}
 
-																$sqlr = "SELECT codigo, nombre FROM tesoingresos WHERE estado = 'S' AND terceros != ''";
+																$sqlr = "SELECT codigo, nombre FROM tesoingresos WHERE estado = 'S' AND (terceros != '' OR is_tercero = 1)";
 																$res = mysqli_query($linkbd, $sqlr);
 																while ($row = mysqli_fetch_row($res))
 																{
