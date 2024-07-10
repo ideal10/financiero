@@ -273,7 +273,7 @@
             return $request;
         }
         public function updateTesoIngreso($arrCabecera){
-            insertAuditoria(1,"Editar",$arrCabecera['codigo']);
+            insertAuditoria("teso_auditoria","teso_funciones_id",1,"Editar",$arrCabecera['codigo']);
             $sql = "UPDATE tesoingresos SET codigo='$arrCabecera[codigo]',
             nombre='$arrCabecera[nombre]',tipo='$arrCabecera[tipo]',estado='S',terceros='$arrCabecera[destino]',is_tercero=$arrCabecera[terceros],
             tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]', is_cuenta='$arrCabecera[is_presupuesto]' WHERE codigo = '$arrCabecera[codigo]'";

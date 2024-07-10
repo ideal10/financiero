@@ -148,7 +148,7 @@
             return $request;
         }
         public function insertTesoIngreso($arrCabecera){
-            insertAuditoria(1,"Crear",$arrCabecera['codigo']);
+            insertAuditoria("teso_auditoria","teso_funciones_id",1,"Crear",$arrCabecera['codigo']);
             $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado,is_tercero,is_cuenta)
                 VALUES('$arrCabecera[codigo]',
                     '$arrCabecera[nombre]',

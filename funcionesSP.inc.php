@@ -969,18 +969,18 @@
                 }
             }else{
                 $strFuncion = ucwords(strtolower($funciones[0]));
-                $sql = "INSERT INTO teso_funciones(nombre) VALUES('$strFuncion')";
+                $sql = "INSERT INTO $tabla(nombre) VALUES('$strFuncion')";
                 mysqli_query($linkbd,$sql);
             }
         }
     }
-    function insertAuditoria(int $intFuncion,string $strAccion,string $strConsecutivo){
+    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo){
         $linkbd = conectar_v7();
         $strAccion = strClean(ucwords(strtolower($strAccion)));
         $strUsuario = $_SESSION['usuario'];
         $strCedula = $_SESSION['cedulausu'];
-        $strIp = getIp();
-        $sql = "INSERT INTO teso_auditoria(teso_funciones_id,accion,cedula,usuario,ip,fecha_hora,consecutivo)
+        $strIp = getRealIP();
+        $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,fecha_hora,consecutivo)
         VALUES('$intFuncion','$strAccion','$strCedula','$strUsuario','$strIp',NOW(),'$strConsecutivo')";
         mysqli_query($linkbd,$sql);
     }
