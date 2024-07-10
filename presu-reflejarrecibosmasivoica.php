@@ -476,7 +476,7 @@
 											$saldo_bomberil = 0;
 										}
 									}
-									$totalglobal = (float)$saldo_industria + (float)$saldo_avisos + (float)$saldo_bomberil + (float)$saldo_interesesind + (float)$saldo_interesesavi + (float)$saldo_interesesbom + (float)$sanciones;
+									$totalglobal = (float)$saldo_industria + (float)$saldo_avisos + (float)$saldo_bomberil + (float)$saldo_interesesind + (float)$saldo_interesesavi + (float)$saldo_interesesbom + (float)$saldo_sanciones;
 									$valredondeo = (float)$valtesoreria - (float)$totalglobal;
 									if($saldo_industria > 0){
 										$saldo_industria = (float)$saldo_industria + (float)$valredondeo;
