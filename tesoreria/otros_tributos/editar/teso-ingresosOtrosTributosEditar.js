@@ -60,6 +60,7 @@ var app = new Vue({
 
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            console.log(objData);
             if(objData.status){
                 const ingreso = objData.ingreso;
                 const detalles = objData.ingreso.detalles;

@@ -48,9 +48,8 @@
                 $arrIngreso = $this->selectIngreso($codigo);
                 if(!empty($arrIngreso)){
                     $arrIngreso['fuentes'] = $arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2 ? $this->selectIngresoFuentes($codigo) : [];
-
                     if($arrIngreso['tipo'] == "S"){
-                        $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros']);
+                        $arrDetalles = $this->selectIngresoDet($codigo);
                         if($arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2){
                             $cuenta = $arrDetalles['cuentapres'];
                             $clasificador = $this->selectClasificador($cuenta,true);
@@ -66,7 +65,7 @@
                     }
 
                     if($arrIngreso['tipo']=="C"){
-                        $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros'],true);
+                        $arrDetalles = $this->selectIngresoDet($codigo,true);
                         $rows = count($arrDetalles);
                         for ($i=0; $i < $rows ; $i++) {
                             if($arrIngreso['terceros'] == ""){
@@ -166,31 +165,19 @@
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['precio'];
             return $request;
         }
-        public function selectIngresoDet($codigo,$terceros,$flag=false){
-            if($terceros !=""){
-                $sql="SELECT
-                codigo,
-                concepto,
-                tipoconce,
-                porcentaje,
-                cuentapres,
-                cuenta_clasificadora
-                FROM tesoingresos_det
-                WHERE codigo = '$codigo'";
-            }else{
-                $sql="SELECT
-                d.codigo,
-                d.concepto,
-                d.tipoconce,
-                d.porcentaje,
-                d.cuentapres,
-                d.cuenta_clasificadora,
-                c.nombre
-                FROM tesoingresos_det d
-                LEFT JOIN cuentasingresosccpetseleccionadas c
-                ON d.cuentapres = c.codigo
-                WHERE d.codigo = '$codigo'";
-            }
+        public function selectIngresoDet($codigo,$flag=false){
+            $sql="SELECT
+            d.codigo,
+            d.concepto,
+            d.tipoconce,
+            d.porcentaje,
+            d.cuentapres,
+            d.cuenta_clasificadora,
+            c.nombre
+            FROM tesoingresos_det d
+            LEFT JOIN cuentasingresosccpetseleccionadas c
+            ON d.cuentapres = c.codigo
+            WHERE d.codigo = '$codigo'";
             if($flag){
                 $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             }else{
