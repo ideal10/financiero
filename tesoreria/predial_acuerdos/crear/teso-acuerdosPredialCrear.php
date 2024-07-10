@@ -19,9 +19,11 @@
     class Plantilla{
         private $linkbd;
         private $arrData;
+        private $strVigencia;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
+            $this->strVigencia = date('Y');
         }
         public function save(){
             if(!empty($_SESSION)){
@@ -54,7 +56,7 @@
             $arrCuotas = $data['cuotas'];
             $arrVigencias = $data['periodos'];
 
-            $sql = "SELECT * FROM tesoacuerdopredial WHERE codcatastral = '{$data['codigo']}' AND estado = 'S'";
+            $sql = "SELECT * FROM tesoacuerdopredial WHERE codcatastral = '{$data['codigo']}' AND estado = 'S' AND vigencia = '$data[vigencia]'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(empty($request)){
                 $sql = "SELECT documento FROM predio_propietarios WHERE predio_id = $data[id_predio] AND orden = 1";
