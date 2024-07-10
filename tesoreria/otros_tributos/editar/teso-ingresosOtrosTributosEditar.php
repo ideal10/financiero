@@ -276,7 +276,7 @@
             insertAuditoria(1,"Editar",$arrCabecera['codigo']);
             $sql = "UPDATE tesoingresos SET codigo='$arrCabecera[codigo]',
             nombre='$arrCabecera[nombre]',tipo='$arrCabecera[tipo]',estado='S',terceros='$arrCabecera[destino]',is_tercero=$arrCabecera[terceros],
-            tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]', is_cuenta=$arrCabecera[is_presupuesto] WHERE codigo = '$arrCabecera[codigo]'";
+            tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]', is_cuenta='$arrCabecera[is_presupuesto]' WHERE codigo = '$arrCabecera[codigo]'";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }

@@ -13,7 +13,7 @@
         }
         public function search(string $search){
 
-            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero FROM tesoingresos i
+            $sql="SELECT i.codigo, i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero,is_cuenta FROM tesoingresos i
             INNER JOIN tesoingresos_det d
             ON i.codigo = d.codigo
             WHERE i.estado<> '' AND d.modulo = '4'
@@ -33,6 +33,7 @@
             for ($i=0; $i < $totalCount ; $i++) {
                 $isTercero = $request[$i]['is_tercero'] == 1 ? "TERCEROS" : "PROPIO";
                 $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']]."-".$isTercero;
+                $request[$i]['is_presupuesto'] = $request[$i]['is_cuenta'] == 1 ? "No" : "Si";
                 $request[$i]['estado_cuenta'] = $this->validCuenta($request[$i]['cuentapres']);
             }
             return $request;
@@ -50,7 +51,7 @@
         $obj = new Articulo();
         $request = $obj->search($_GET['search']);
         $objPHPExcel = new PHPExcel();
-        $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
+        $objPHPExcel->getActiveSheet()->getStyle('A:G')->applyFromArray(
             array(
                 'alignment' => array(
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
@@ -69,8 +70,8 @@
 
         //----Cuerpo de Documento----
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:f1')
-        ->mergeCells('A2:f2')
+        ->mergeCells('A1:g1')
+        ->mergeCells('A2:g2')
         ->setCellValue('A1', 'TESORERÍA')
         ->setCellValue('A2', 'REPORTE OTROS TRIBUTOS');
         $objPHPExcel-> getActiveSheet ()
@@ -92,7 +93,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ('A3:f3')
+        -> getStyle ('A3:g3')
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
         $objPHPExcel-> getActiveSheet ()
@@ -113,28 +114,29 @@
         ->setCellValue('B4', "Nombre")
         ->setCellValue('C4', "Presupuesto")
         ->setCellValue('D4', "Destino/Tercero")
-        ->setCellValue('E4', "Concepto")
-        ->setCellValue('F4', "Tipo ingreso");
+        ->setCellValue('E4', "Afecta presupuesto")
+        ->setCellValue('F4', "Concepto")
+        ->setCellValue('G4', "Tipo ingreso");
         $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A4:F4")
+            -> getStyle ("A4:G4")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
-        $objPHPExcel->getActiveSheet()->getStyle("A4:F4")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A4:F4')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A4:G4")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A4:G4')->applyFromArray($borders);
         $objPHPExcel->setActiveSheetIndex(0)
             ->mergeCells('A3:B3')
             ->mergeCells('C3:D3')
-            ->mergeCells('E3:F3')
+            ->mergeCells('E3:G3')
             ->setCellValue('A3', 'Convenciones:')
             ->setCellValue('C3', "Cuenta sin asignar")
             ->setCellValue('E3', "Cuenta no habilitada");
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("C3:F3")
+        -> getStyle ("C3:G3")
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
         $objPHPExcel-> getActiveSheet ()
@@ -144,14 +146,14 @@
         -> getStartColor ()
         -> setRGB ('ffeb3b');
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("E3:F3")
+        -> getStyle ("E3:G3")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('ff0000');
 
-        $objPHPExcel->getActiveSheet()->getStyle("E3:F3")->getFont()->getColor()->setRGB("ffffff");
-        $objPHPExcel->getActiveSheet()->getStyle("A3:F3")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("E3:G3")->getFont()->getColor()->setRGB("ffffff");
+        $objPHPExcel->getActiveSheet()->getStyle("A3:G3")->getFont()->setBold(true);
 
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
@@ -163,10 +165,11 @@
                 ->setCellValueExplicit ("B$row", $request[$i]['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
                 ->setCellValueExplicit ("C$row", $request[$i]['cuentapres'], PHPExcel_Cell_DataType :: TYPE_STRING)
                 ->setCellValueExplicit ("D$row", $request[$i]['terceros'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("E$row", $request[$i]['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("F$row", $request[$i]['tipoingreso'], PHPExcel_Cell_DataType :: TYPE_STRING);
+                ->setCellValueExplicit ("E$row", $request[$i]['is_presupuesto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("F$row", $request[$i]['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("G$row", $request[$i]['tipoingreso'], PHPExcel_Cell_DataType :: TYPE_STRING);
 
-            if($request[$i]['cuentapres'] == "" && $request[$i]['is_tercero'] == 2){
+            if($request[$i]['cuentapres'] == "" && $request[$i]['is_tercero'] == 2 && $request[$i]['is_cuenta'] == 2){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:F$row")
                 -> getFill ()
@@ -174,7 +177,7 @@
                 -> getStartColor ()
                 -> setRGB ('ffeb3b');
                 $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->getFont()->setBold(true);
-            }else if($request[$i]['estado_cuenta'] == 2 && $request[$i]['is_tercero'] == 2){
+            }else if($request[$i]['estado_cuenta'] == 2 && $request[$i]['is_tercero'] == 2 && $request[$i]['is_cuenta'] == 2){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:F$row")
                 -> getFill ()
@@ -192,6 +195,7 @@
         $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
         //----Guardar documento----
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="reporte-otros_tributos.xlsx"');

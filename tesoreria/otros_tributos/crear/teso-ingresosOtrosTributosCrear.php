@@ -158,7 +158,7 @@
                     '$arrCabecera[tipo_ingreso]',
                     '$arrCabecera[contabilizar]',
                     $arrCabecera[terceros],
-                    $arrCabecera[is_presupuesto]
+                    '$arrCabecera[is_presupuesto]'
                 )
             ";
             $request = intval(mysqli_query($this->linkbd,$sql));
