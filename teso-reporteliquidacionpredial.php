@@ -278,9 +278,9 @@
 								$respDesc = mysqli_query($linkbd, $sqlrDesc);
 								$rowDesc = mysqli_fetch_row($respDesc);
 
-								$predial = $row['predial']-$rowDesc[0];
-								$bomberil = $row['bomberil']-$rowDesc[1];
-								$ambiental = $row['medioambiente']-$rowDesc[2];
+								$intpredial = $row['intpredial']-$rowDesc[0];
+								$intbomberil = $row['intbomb']-$rowDesc[1];
+								$intambiental = $row['intmedioambiente']-$rowDesc[2];
 								echo "<tr >
 										<td class='$iter'>".$row['idpredial']."</td>
 										<td class='$iter'>".$row['vigliquidada']."</td>
@@ -289,12 +289,12 @@
 										<td class='$iter'>".$row['fecha']."</td>
 										<td class='$iter'>".$row['avaluo']."</td>
 										<td class='$iter'>".$row['tasav']."</td>
-										<td class='$iter'>".$predial."</td>
-										<td class='$iter'>".$row['intpredial']."</td>
-										<td class='$iter'>".$bomberil."</td>
-										<td class='$iter'>".$row['intbomb']."</td>
-										<td class='$iter'>".$ambiental."</td>
-										<td class='$iter'>".$row['intmedioambiente']."</td>
+										<td class='$iter'>".$row['predial']."</td>
+										<td class='$iter'>".$intpredial."</td>
+										<td class='$iter'>".$row['bomberil']."</td>
+										<td class='$iter'>".$intbomberil."</td>
+										<td class='$iter'>".$row['medioambiente']."</td>
+										<td class='$iter'>".$intambiental."</td>
 										<td class='$iter'>".$row['descuentos']."</td>
 										<td class='$iter'>$ ".number_format($row['totaliquidavig'],2)."</td>
 										<td class='$iter'>".$rowCaja[0]."</td>
@@ -304,7 +304,7 @@
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
-								fputs($Descriptor1,$row['idpredial'].";".$row['vigliquidada'].";".$row['codigocatastral'].";".$row['tercero']." - ".$tercero.";".$row['fecha'].";".$row['avaluo'].";".$row['tasav'].";".$predial.";".$row['intpredial'].";".$bomberil.";".$row['intbomb'].";".$ambiental.";".$row['intmedioambiente'].";".$row['descuentos'].";".$row['totaliquidavig'].";".$rowCaja[0].";".$rowCaja[1]."\r\n");
+								fputs($Descriptor1,$row['idpredial'].";".$row['vigliquidada'].";".$row['codigocatastral'].";".$row['tercero']." - ".$tercero.";".$row['fecha'].";".$row['avaluo'].";".$row['tasav'].";".$row['predial'].";".$intpredial.";".$row['bomberil'].";".$intbomberil.";".$row['medioambiente'].";".$intambiental.";".$row['descuentos'].";".$row['totaliquidavig'].";".$rowCaja[0].";".$rowCaja[1]."\r\n");
  							}
  							echo"</table>";
 							}
