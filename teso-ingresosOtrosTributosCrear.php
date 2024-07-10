@@ -225,7 +225,7 @@
                                             </td>
                                             <td style="width:5%;" v-show="selectTerceros == 2">.: ¿Afecta presupuesto?</td>
                                             <td style="width:5%;" v-show="selectTerceros == 2">
-                                                <select style="width:100%" v-model="selectIsPresupuesto">
+                                                <select style="width:100%" v-model="selectIsPresupuesto" @change="afectaPresupuesto">
                                                     <option value="1">No</option>
                                                     <option value="2">Si</option>
                                                 </select>

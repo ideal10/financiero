@@ -1,4 +1,5 @@
 <?php
+    date_default_timezone_set("America/Bogota");
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';

@@ -16,7 +16,7 @@ var app = new Vue({
             selectDestino:"",
             selectTipoIngreso:"normal",
             selectContabilizar:"S",
-            selectIsPresupuesto:1,
+            selectIsPresupuesto:2,
             intType:0,
             intIdConsecutivo:0,
             intResults:0,
@@ -214,6 +214,25 @@ var app = new Vue({
         del: function(index){
             this.arrDetalleIngreso.splice(index,1);
         },
+        afectaPresupuesto:function(){
+            const vueContext = this;
+            if(this.selectIsPresupuesto == 1){
+                Swal.fire({
+                    title:"¿Estás segur@ de que no afecta presupuesto?",
+                    text:"",
+                    icon: 'warning',
+                    showCancelButton:true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText:"Sí",
+                    cancelButtonText:"No"
+                }).then(async function(result){
+                    if(!result.isConfirmed){
+                        vueContext.selectIsPresupuesto = 2;
+                    }
+                });
+            }
+        },
         save:async function(){
 
             if(this.strNombre ==""){
@@ -299,29 +318,36 @@ var app = new Vue({
                     "cuentas":cuentas
                 }
             };
+            const vueContext = this;
             let formData = new FormData();
             formData.append("action","save");
             formData.append("data",JSON.stringify(objHead));
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            if(objData.status){
-                this.intPrecio = 0;
-                this.intPorcentaje = 100;
-                this.selectIsPresupuesto = 1;
-                this.strNombre = "";
-                this.arrDetalleFuentes = [];
-                this.arrDetalleIngreso = [];
-                this.objCuenta={"codigo":"","nombre":""};
-                this.objServicio={"codigo":"","nombre":""};
-                this.objBienes={"codigo":"","nombre":""};
-                this.objCuin={"codigo":"","nombre":""};
-                this.objFuente={"codigo":"","nombre":""};
-                this.intType = "";
-                this.getData();
-                Swal.fire("Guardado",objData.msg,"success");
-            }else{
-                Swal.fire("Error",objData.msg,"error");
-            }
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData =  await response.json();
+                    vueContext.isLoading = true;
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        vueContext.isLoading = false;
+                        setTimeout(function(){
+                            window.location.reload();
+                        },1500);
+                    }else{
+                        vueContext.isLoading = false;
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
