@@ -160,8 +160,8 @@
 					if($fecha != '' && $ffecha != '' && $_POST['oculto'] == '2'){
 						$sqlr="SELECT estado, cuenta, tipo, nombre FROM cuentasnicsp WHERE cuenta LIKE '1110%' AND (tipo = 'Auxiliar' OR tipo = 'AUXILIAR') ORDER BY cuenta";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$iter = 'saludo1a';
-						$iter2 = 'saludo2';
+						$iter = 'saludo3';
+						$iter2 = 'saludo3';
 						$filas = 1;
 						$cont = 1;
 						while ($row = mysqli_fetch_row($resp)){
@@ -213,7 +213,7 @@
 								$estado = "En Proceso";
 							}
 							if($row1[2] == '' || $num_cols == 0){
-								$estilo = 'background-color:#fdcae1';
+								$estilo = 'background-color:#ffffff';
 								$estado = "Sin Conciliar";
 								$row1[2] = 0;
 							}
