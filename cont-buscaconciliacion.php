@@ -201,19 +201,19 @@
 							}
 							$saldoperant = round($saldoperant,2);
 							if($dif < 1 && $val != 0 && $num_cols > 0){
-								$estilo = '';
+								$estilo = 'background-color:#84b6f4';
 								$estado = "Conciliado";
 							}
 							if($dif>1){
-								$estilo = 'background-color:plum';
+								$estilo = 'background-color:#fdfd96';
 								$estado = "En Proceso";
 							}
 							if(($dif>1) and ($dif<10000) ){
-								$estilo = 'background-color:plum';
+								$estilo = 'background-color:#fdfd96';
 								$estado = "En Proceso";
 							}
 							if($row1[2] == '' || $num_cols == 0){
-								$estilo = 'background-color:plum';
+								$estilo = 'background-color:#fdcae1';
 								$estado = "Sin Conciliar";
 								$row1[2] = 0;
 							}
