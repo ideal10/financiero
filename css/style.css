@@ -685,13 +685,13 @@ table.table.table-base{
     background-color: var(--color-white) !important;
 }
 .bg-success{
-    background-color: var(--color-success);
+    background-color: var(--color-success) !important;
 }
 .bg-danger{
-    background-color: var(--color-danger);
+    background-color: var(--color-danger) !important;
 }
 .bg-primary{
-    background-color: var(--color-primary);
+    background-color: var(--color-primary) !important;
 }
 .overflow-auto{
     overflow: auto!important;

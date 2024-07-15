@@ -54,7 +54,8 @@
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"  class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <img src="imagenes/print.png" title="Imprimir" @click="" class="mgbt">
+                                <img src="imagenes/print.png" title="Imprimir" @click="printPDF" class="mgbt">
+                                <img src="imagenes/excel.png" @click="printExcel" alt="excel" title="Excel" class="mgbt">
                                 <a href="teso-declaracionretenciones.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
 						</tr>
@@ -68,17 +69,17 @@
                                 <div class="d-flex w-25">
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Fecha inicial:</label>
-                                        <input type="date" v-model="txtFechaInicial">
+                                        <input type="date" v-model="txtFechaInicial" @change="calcular()">
                                     </div>
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Fecha final:</label>
-                                        <input type="date" v-model="txtFechaFinal">
+                                        <input type="date" v-model="txtFechaFinal" @change="calcular()">
                                     </div>
                                 </div>
                                 <div class="d-flex w-75">
                                     <div class="form-control w-50">
                                         <label class="form-label m-0" for="">Destino económico:</label>
-                                        <select v-model="selectDestino" @change="filtro">
+                                        <select v-model="selectDestino" @change="filter">
                                             <option value="">Otros</option>
                                             <option value="N">Nacional</option>
                                             <option value="D">Departamental</option>
@@ -88,7 +89,7 @@
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Tipo:</label>
                                         <div class="d-flex">
-                                            <select class="w-25" v-model="selectTipo" @change="filtro">
+                                            <select class="w-25" v-model="selectTipo" @change="filter">
                                                 <option value="T">Todos</option>
                                                 <option value="R">Retenciones</option>
                                                 <option value="I">Ingresos</option>
@@ -97,7 +98,7 @@
                                                 <option value="">Todos</option>
                                                 <option v-for="(data,index) in arrDataCopy" :key="index" :value="data.codigo">{{data.sigla+"-"+data.nombre}}</option>
                                             </select>
-                                            <button type="button" class="btn btn-primary">Agregar</button>
+                                            <button type="button" @click="add" class="btn btn-primary">Agregar</button>
                                         </div>
                                     </div>
 
@@ -116,7 +117,11 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-
+                                        <tr v-for="(data,index) in arrRetenciones" :key="index">
+                                            <td>{{data.opcion_nombre}}</td>
+                                            <td>{{data.nombre}}</td>
+                                            <td><button type="button" class="btn btn-sm btn-danger" @click="del(data.codigo)">Eliminar</button></td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -136,9 +141,16 @@
                                             <th>Valor</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-
-                                    </tbody>
+                                    <tbody ref="tableData"></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="fw-bold">Valor en letras</td>
+                                            <td>{{txtTotalLetras}}</td>
+                                            <td colspan="3" class="text-right fw-bold">Total</td>
+                                            <td>{{formatNumero(txtCuentas)}}</td>
+                                            <td>{{formatNumero(txtTotal)}}</td>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>
                         </div>

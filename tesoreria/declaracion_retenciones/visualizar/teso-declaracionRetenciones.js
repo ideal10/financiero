@@ -10,8 +10,14 @@ var app = new Vue({
             selectDestino:"",
             selectTipo:"T",
             selectRetenciones:"",
+            html:"",
             arrData:[],
-            arrDataCopy:[]
+            arrDataCopy:[],
+            arrRetenciones:[],
+            arrInfo:[],
+            txtTotal:0,
+            txtCuentas:0,
+            txtTotalLetras:""
         }
     },
     mounted() {
@@ -31,15 +37,84 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
-            this.filtro();
+            this.filter();
             this.isLoading = false;
         },
-        filtro:function(){
+        filter:function(){
             const vueContext = this;
             this.arrDataCopy = this.arrData.filter(function(e){
                 return e.destino == vueContext.selectDestino &&
                 vueContext.selectTipo == (vueContext.selectTipo == "T" ? e.todo : e.sigla);
             });
+        },
+        add:function(){
+            const vueContext = this;
+            if(this.selectRetenciones == ""){
+                this.arrRetenciones = [...this.arrDataCopy];
+            }else{
+                if(vueContext.arrRetenciones.length > 0){
+                    let flag = true;
+                    for (let i = 0; i < vueContext.arrRetenciones.length; i++) {
+                        const element = this.arrRetenciones[i];
+                        if(element.codigo == this.selectRetenciones){
+                            flag = false;
+                            break;
+                        }
+                    }
+                    if(flag){
+                        this.arrRetenciones.push(
+                            vueContext.arrDataCopy.filter(e=>e.codigo == vueContext.selectRetenciones)[0]
+                        );
+                    }
+                }else{
+                    this.arrRetenciones.push(
+                        vueContext.arrDataCopy.filter(e=>e.codigo == vueContext.selectRetenciones)[0]
+                    );
+                }
+            }
+            this.calcular();
+        },
+        del:function(codigo){
+            let index = this.arrRetenciones.findIndex(e=>e.codigo == codigo);
+            this.arrRetenciones.splice(index,1);
+            this.calcular();
+        },
+        calcular: async function(){
+            const vueContext = this;
+            if(vueContext.arrRetenciones.length > 0){
+                const formData = new FormData();
+                formData.append("action","calcular");
+                formData.append("fecha_inicial",this.txtFechaInicial);
+                formData.append("fecha_final",this.txtFechaFinal);
+                formData.append("destino",this.selectDestino);
+                formData.append("data",JSON.stringify(this.arrRetenciones));
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                this.arrInfo = objData.data;
+                this.$refs.tableData.innerHTML = objData.html;
+                this.txtTotal = this.arrInfo.total_valor;
+                this.txtTotalLetras = this.arrInfo.total_valor_letras;
+                this.txtCuentas = this.arrInfo.total_cuentas;
+            }
+        },
+        printPDF:function(){
+            window.open("teso-declaracionRetencionesDetPdf.php?fecha_inicial="+this.txtFechaInicial+
+                "&fecha_final="+this.txtFechaFinal+
+                "&destino="+this.selectDestino+
+                "&data="+JSON.stringify(this.arrRetenciones),
+                "_blank"
+            );
+        },
+        printExcel:function(){
+            window.open("teso-declaracionRetencionesDetExcel.php?fecha_inicial="+this.txtFechaInicial+
+                "&fecha_final="+this.txtFechaFinal+
+                "&destino="+this.selectDestino+
+                "&data="+JSON.stringify(this.arrRetenciones),
+                "_blank"
+            );
+        },
+        formatNumero: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
     },
     computed:{
