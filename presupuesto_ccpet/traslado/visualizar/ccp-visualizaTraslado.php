@@ -25,23 +25,19 @@
 
         $sqlAcuerdo = "SELECT numero_acuerdo, fecha, valortraslado, YEAR(fecha), consecutivo, estado FROM ccpetacuerdos WHERE id_acuerdo = $acuerdoId";
         $rowAcuerdo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdo));
-        
+
 
         $out['fecha'] = date("d/m/Y", strtotime($rowAcuerdo[1]));
         $out['actoAdm'] = $rowAcuerdo[0];
         $out['actoAdmId'] = $rowAcuerdo[4];
         $out['valorAdicion'] = $rowAcuerdo[2];
         $out['vigencia'] = $rowAcuerdo[3];
-        if ($rowAcuerdo[5] == 'S') {
-            $estado = 'ACTIVO';
-        }
-        else {
-            $estado = 'FINALIZADO';
-        }
+        $estado = $rowAcuerdo[5] == 'S' ? 'ACTIVO' : 'FINALIZADO';
+
         $out['estado'] = $estado;
         $out['letras'] = convertir($rowAcuerdo[2]);
 
-        $detalles = array();
+        $detalles = [];
         $totalGastos = 0;
         $totalIngresos = 0;
 
@@ -49,15 +45,18 @@
         $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
         while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
 
-            $datos = array();
+            $datos = [];
 
             $tipoGasto = "";
 
-            if ($rowAdiciones[1] == '1') {
-                $tipoGasto = "Funcionamiento";
+            $tiposDeGasto = ['2.1' => 'Funcionamiento', '2.2' => 'Servicio a la deuda', '2.4' => 'Gastos de comercializacion'];
+
+            if ($rowAdiciones[5] !== '') {
+                $tipoGasto = "Inversión";
             }
             else {
-                $tipoGasto = "Inversión";
+                $inicioCuenta = substr($rowAdiciones[7], 0, 3);
+                $tipoGasto = $tiposDeGasto[$inicioCuenta];
             }
 
             $sqlSecPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$rowAdiciones[2]'";
@@ -93,7 +92,7 @@
 
             $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowAdiciones[8]'";
             $rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
-            
+
             $fuente = $rowAdiciones[8] . " - " . $rowFuente[0];
 
             $valorIngreso = 0;
@@ -131,7 +130,7 @@
             array_push($datos, $rowAdiciones[8]); //codigo fuente
             array_push($datos, $rowAdiciones[2]); //codigo sec presupuestal
             array_push($datos, $rowAdiciones[4]); //codigo vig gasto
-            
+
             array_push($detalles, $datos);
         }
 
