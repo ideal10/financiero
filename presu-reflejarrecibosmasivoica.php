@@ -310,7 +310,7 @@
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									$row = mysqli_fetch_row($res);
 									$numrecibo = $_POST['recaudocc'][$k];
-									$industria = $row[1];
+									$industria = (float)$row[1] + (float)$row[31];
 									$avisos = $row[2];
 									$bomberil = $row[3];
 									$retenciones = (float)$row[4];
