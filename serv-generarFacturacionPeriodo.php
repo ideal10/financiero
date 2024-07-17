@@ -706,91 +706,45 @@
 
 						foreach ($id_cliente2 as $i => $cliente) {
 							
-							$dineroDisponible = $idRecaudoAnticipo =  $valorTotalAnticipado = $anticipoFacturado = $valorFacturaActual = $contador = 0;
+							// $dineroDisponible = $idRecaudoAnticipo =  $valorTotalAnticipado = $anticipoFacturado = $valorFacturaActual = $contador = 0;
 
-							$sqlAnticipos = "SELECT id, SUM(valor_total) AS valor_total, SUM(anticipo_facturado) AS anticipo_facturado FROM srvrecaudo_anticipo WHERE id_cliente = $cliente AND estado = 'S' GROUP BY id ORDER BY id ASC";
-							$resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
-							while ($rowAnticipos = mysqli_fetch_assoc($resAnticipos)) {
+							$sqlAnticipo = "SELECT id, valor_total, anticipo_facturado FROM srvrecaudo_anticipo WHERE id_cliente = $cliente AND estado = 'S' ORDER BY id ASC LIMIT 1";
+							$rowAnticipo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAnticipo));
+
+							$disponible = $rowAnticipo["valor_total"] - $rowAnticipo["anticipo_facturado"];
+
+							$querySum = "SELECT SUM(credito) AS credito FROM srvdetalles_facturacion WHERE numero_facturacion = '$numero_facturacion2[$i]' AND tipo_movimiento = '101'";
+							$rowSum = mysqli_fetch_assoc(mysqli_query($linkbd, $querySum));									
+							$valorFacturaActual = $rowSum['credito'];
+
+							if ($disponible > $valorFacturaActual) {
 								
-								if ($contador == 0) {
-									$querySum = "SELECT SUM(credito) AS credito FROM srvdetalles_facturacion WHERE numero_facturacion = '$numero_facturacion2[$i]' AND tipo_movimiento = '101'";
-									$rowSum = mysqli_fetch_assoc(mysqli_query($linkbd, $querySum));									
-	
-									$valorFacturaActual = $rowSum['credito'];
+								$sqlDetFact = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', $cliente, '$numero_facturacion2[$i]', '204', '$fechaImpresion', 1, 1, 0, $valorFacturaActual, 0,'S') ";
+								mysqli_query($linkbd, $sqlDetFact);
+
+								$updateAnt = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =+ $valorFacturaActual WHERE id = $rowAnticipo[id]";
+								mysqli_query($linkbd, $updateAnt);
+
+								$insertAntDet = "INSERT INTO srvrecaudo_anticipo_det (id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($rowAnticipo[id], '$fechaImpresion', '101', $valorFacturaActual)";
+								mysqli_query($linkbd, $insertAntDet);
+
+								$updateStatus = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numero_facturacion2[$i]";
+								mysqli_query($linkbd, $updateStatus);
+							}
+							else {
+								$sqlDetFact = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', $cliente, '$numero_facturacion2[$i]', '204', '$fechaImpresion', 1, 1, 0, $disponible, 0,'S') ";
+								mysqli_query($linkbd, $sqlDetFact);
+
+								$updateAnt = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =+ $disponible, estado = 'F' WHERE id = $rowAnticipo[id]";
+								mysqli_query($linkbd, $updateAnt);
+
+								$insertAntDet = "INSERT INTO srvrecaudo_anticipo_det (id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($rowAnticipo[id], '$fechaImpresion', '101', $disponible)";
+								mysqli_query($linkbd, $insertAntDet);
+
+								if ($disponible == $valorFacturaActual) {
+									$updateStatus = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numero_facturacion2[$i]";
+									mysqli_query($linkbd, $updateStatus);
 								}
-
-								$idRecaudoAnticipo = $rowAnticipos['id'];
-								$valorTotalAnticipado = $rowAnticipos['valor_total'];
-								$anticipoFacturado = $rowAnticipos['anticipo_facturado'];
-								$dineroDisponible = $valorTotalAnticipado - $anticipoFacturado;
-								$saldo = $dineroDisponible - $valorFacturaActual;
-								
-								if ($saldo == 0) {
-									//termina el dinero disponible del anticipo
-									$valorAbonar = $valorFacturaActual - abs($saldo);
-
-									$sqlDebitoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$cliente', '$numero_facturacion2[$i]', '204', '$fechaImpresion', 1, 1, 0, $valorAbonar, 0, 'S')";
-									mysqli_query($linkbd, $sqlDebitoAnticipo);
-
-									$sqlAnticipoCab = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =  (anticipo_facturado + $valorAbonar), estado = 'F' WHERE id = '$idRecaudoAnticipo'";	
-									mysqli_query($linkbd, $sqlAnticipoCab);
-
-									$sqlAnticipoDet = "INSERT INTO srvrecaudo_anticipo_det(id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($idRecaudoAnticipo, '$fechaImpresion', '101', '$valorAbonar')";
-									mysqli_query($linkbd, $sqlAnticipoDet);
-								}
-								else if ($saldo < 0) {
-									//falta dinero
-									$valorAbonar = $valorFacturaActual - abs($saldo);
-									$valorFacturaActual = abs($saldo);
-
-									if ($contador == 0) {
-										$sqlDebitoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$cliente', '$numero_facturacion2[$i]', '204', '$fechaImpresion', 1, 1, 0, $valorAbonar, 0, 'S')";
-										mysqli_query($linkbd, $sqlDebitoAnticipo);
-										
-										$sqlAnticipoCab = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =  (anticipo_facturado + $valorAbonar), estado = 'F' WHERE id = '$idRecaudoAnticipo'";	
-										mysqli_query($linkbd, $sqlAnticipoCab);
-
-										$sqlAnticipoDet = "INSERT INTO srvrecaudo_anticipo_det(id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($idRecaudoAnticipo, '$fechaImpresion', '101', '$valorAbonar')";
-										mysqli_query($linkbd, $sqlAnticipoDet);
-
-										$sqlCorteDet = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numero_facturacion2[$i]";
-										mysqli_query($linkbd, $sqlCorteDet);
-									}
-									else {
-										$sqlDebitoAnticipo = "UPDATE srvdetalles_facturacion SET debito = (debito + $valorAbonar) WHERE numero_facturacion = $numero_facturacion2[$i] AND tipo_movimiento = '204'";
-										mysqli_query($linkbd, $sqlDebitoAnticipo);
-
-										$sqlAnticipoCab = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =  (anticipo_facturado + $valorAbonar), estado = 'F' WHERE id = '$idRecaudoAnticipo'";	
-										mysqli_query($linkbd, $sqlAnticipoCab);
-
-										$sqlAnticipoDet = "INSERT INTO srvrecaudo_anticipo_det(id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($idRecaudoAnticipo, '$fechaImpresion', '101', '$valorAbonar')";
-										mysqli_query($linkbd, $sqlAnticipoDet);
-									}
-								}
-								else if ($saldo > 0) {
-									//aun queda dinero disponible en a anticipo
-									$valorAbonar = $valorFacturaActual;
-
-									if ($contador == 0) {
-										$sqlDebitoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$cliente', '$numero_facturacion2[$i]', '204', '$fechaImpresion', 1, 1, 0, $valorAbonar, 0, 'S')";
-										mysqli_query($linkbd, $sqlDebitoAnticipo);
-									}
-									else {
-										$sqlDebitoAnticipo = "UPDATE srvdetalles_facturacion SET debito = (debito	 + $valorAbonar) WHERE numero_facturacion = $numero_facturacion2[$i] AND tipo_movimiento = '204'";
-										mysqli_query($linkbd, $sqlDebitoAnticipo);
-									}
-									
-									$sqlAnticipoCab = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =  (anticipo_facturado + $valorAbonar) WHERE id = '$idRecaudoAnticipo'";
-									mysqli_query($linkbd, $sqlAnticipoCab);
-
-									$sqlAnticipoDet = "INSERT INTO srvrecaudo_anticipo_det(id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($idRecaudoAnticipo, '$fechaImpresion', '101', '$valorAbonar')";
-									mysqli_query($linkbd, $sqlAnticipoDet);
-
-									$sqlCorteDet = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numero_facturacion2[$i]";
-									mysqli_query($linkbd, $sqlCorteDet);
-								}
-
-								$contador++;
 							}
 						}	
 					}
