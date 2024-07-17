@@ -729,7 +729,6 @@
                                 $resDetalles = mysqli_query($linkbd,$sqlDetalles);
                                 while($rowDetalles = mysqli_fetch_row($resDetalles))
                                 {
-                                    //var_dump($rowDetalles);
                                     switch($rowDetalles[0]) 
                                     {
                                         case 1:
@@ -897,7 +896,7 @@
                                 $rowServicio = mysqli_fetch_row($resServicio);
 
                                 $concepto = concepto_cuentasn2($rowServicio[0],'CB',10,$rowServicio[1],$fechaPago);
-                                var_dump($concepto);    
+                                
                                 for($z=0; $z<count($concepto); $z++)
                                 {
                                     if($concepto[$z][3] == 'S' AND $concepto[$z][2] == 'N')

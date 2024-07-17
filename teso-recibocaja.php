@@ -2086,18 +2086,16 @@
 										mysqli_query($linkbd,$sqlr);
 
 										for($x=0;$x<count($_POST['dcoding']);$x++){
-
 											$sqlr = "SELECT ncuotas FROM tesoindustria WHERE id_industria='".$_POST['idrecaudo']."'";
 											$res = mysqli_query($linkbd,$sqlr);
 											$row = mysqli_fetch_row($res);
 											$ncuotas = $row[0];
-
 											$_POST['descunidos']="$row[1]$row[2]$row[3]";
 											//***** BUSQUEDA INGRESO ********
 											$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='".$_POST['idrecaudo']."'";
 											$res = mysqli_query($linkbd,$sqlr);
 											$row = mysqli_fetch_row($res);
-											$industria = $row[1];
+											$industria = (float)$row[1] + (float)$row[31];
 											$avisos = $row[2];
 											$bomberil = $row[3];
 											$retenciones = $row[4];
