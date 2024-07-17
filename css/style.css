@@ -32,6 +32,15 @@ tbody, td, tfoot, th, thead, tr {
     border-style: solid;
     border-width: 0;
 }
+.colordobleclik{
+    background-color: var(--color-warning) !important;
+    border-color: var(--color-warning) !important;
+    box-shadow: none !important;
+}
+.colordobleclik:hover{
+    border-color: var(--color-warning) !important;
+    box-shadow: none !important;
+}
 /***********************LOGIN**********************/
 .login-body *{
     margin: 0;
@@ -692,6 +701,9 @@ table.table.table-base{
 }
 .bg-primary{
     background-color: var(--color-primary) !important;
+}
+.bg-secondary{
+    background-color: var(--color-secondary) !important;
 }
 .overflow-auto{
     overflow: auto!important;
