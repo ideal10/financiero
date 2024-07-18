@@ -55,7 +55,7 @@
 								<img src="imagenes/buscad.png"  class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/excel.png" @click="printExcel" alt="excel" title="Excel" class="mgbt">
-                                <a href=""  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                                <a href="ccp-ejecucionpresupuestal.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
 						</tr>
 					</table>
@@ -63,7 +63,7 @@
 				<article>
                      <div  class="bg-white">
                         <div>
-                            <h2 class="titulos m-0">Auxiliar por cuenta gastos</h2>
+                            <h2 class="titulos m-0">Reporte auxiliar por cuenta gastos</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                             <div class="d-flex">
                                 <div class="form-control">
@@ -124,7 +124,7 @@
                         <div>
                             <h2 class="titulos m-0">Detalles informe</h2>
                             <div class="table-responsive">
-                                <table  class="table fw-normal">
+                                <table  class="table table-hover fw-normal">
                                     <thead>
                                         <tr>
                                             <th>Tipo comprobante</th>

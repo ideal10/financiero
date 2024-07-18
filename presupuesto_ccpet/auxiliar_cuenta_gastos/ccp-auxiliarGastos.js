@@ -130,7 +130,6 @@ var app = new Vue({
                 Swal.fire("Error",objData.msg,"error");
             }
             this.isLoading = false;
-            console.log(objData);
         },
         selectItem:function(type="",{...item}){
             if(type == "modal"){
@@ -147,11 +146,19 @@ var app = new Vue({
                 this.isModalProgramatico = false;
             }
         },
-        printPDF:function(){
-
-        },
         printExcel:function(){
-
+            if(this.objCuenta.codigo ==""){
+                Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
+                return false;
+            }
+            let fuente = this.objFuente.codigo ? this.objFuente.codigo : "";
+            let bpim = this.objBpim.codigo ? this.objBpim.codigo : "";
+            let programatico = this.objProgramatico.codigo ? this.objProgramatico.codigo : "";
+            window.open("ccp-auxiliarGastosCuentaExcel.php?fecha_inicial="+this.txtFechaInicial
+            +"&fecha_final="+this.txtFechaFinal+"&cuenta="+this.objCuenta.codigo+"&fuente="+fuente
+            +"&vigencia="+this.selectVigencias+"&seccion="+this.selectSecciones+"&pago="+this.selectPago
+            +"&bpim="+bpim+"&programatico="+programatico
+            ,"_blank");
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

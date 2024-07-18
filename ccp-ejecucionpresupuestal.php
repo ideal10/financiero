@@ -37,7 +37,7 @@
 			</tr>
 		</table>
 		<form name="form2" method="post" action="" >
-			<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; height: 500px; overflow: scroll; overflow-x: hidden; resize: vertical">  
+			<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; height: 500px; overflow: scroll; overflow-x: hidden; resize: vertical">
 				<table class="inicio">
 					<tr>
 						<td class="titulos" colspan="2">.:  Ejecuci&oacute;n Presupuestal </td>
@@ -50,15 +50,16 @@
 							<li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - General</li>
 							<li onClick="location.href='ccp-ejecucionpresupuestal-inv.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - Por Sectores - Inversión</li>
 							<!-- <li onClick="location.href='ccp-auxiliarGastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Auxiliar por Cuentas Gastos</li> -->
-							<li onClick="location.href='ccp-ejecuPresuGastos.php'" style="cursor:pointer;">>Ejecuci&oacute;n presupuestal de gastos CCPET - CPC - Funcionamiento, Servicio de la deuda</li>
+							<li onClick="location.href='ccp-ejecuPresuGastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - CPC - Funcionamiento, Servicio de la deuda</li>
 							<!-- <li onClick="location.href='ccp-ejecucioningresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto ingresos</li> -->
 							<!-- <li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos a nivel cuentas</li>
 							<li onClick="location.href='ccp-estadoregistro.php'" style="cursor:pointer;">Estado de registros</li>
-							<li onClick="location.href='ccp-reportesaldopresupuestal.php'" style="cursor:pointer;">Reportes saldo presupuestal</li> --> 
-							<li onClick="location.href='ccp-buscarContratos.php'" style="cursor:pointer;">Reportes Registros Presupuestales - Contratos</li>   
-							<li onClick="location.href='ccp-saldosrp.php'" style="cursor:pointer;">Reportes saldos Registros Presupuestales</li>  
+							<li onClick="location.href='ccp-reportesaldopresupuestal.php'" style="cursor:pointer;">Reportes saldo presupuestal</li> -->
+                            <li onClick="location.href='ccp-auxiliarGastosCuenta'" style="cursor:pointer;">Reporte auxiliar por cuenta gastos</li>
+							<li onClick="location.href='ccp-buscarContratos.php'" style="cursor:pointer;">Reportes Registros Presupuestales - Contratos</li>
+							<li onClick="location.href='ccp-saldosrp.php'" style="cursor:pointer;">Reportes saldos Registros Presupuestales</li>
 							<li onClick="location.href='ccp-saldoscuentasejecucion.php'" style="cursor:pointer;">Valor de rp's por rubros presupuestales</li>
-                            <li onClick="location.href='ccp-homologarfuentesf05.php'" style="cursor:pointer;">Homologar fuentes F05</li>  
+                            <li onClick="location.href='ccp-homologarfuentesf05.php'" style="cursor:pointer;">Homologar fuentes F05</li>
 							<li onClick="location.href='ccp-formatof05.php'" style="cursor:pointer;">Formato F05</li>
 							<li onClick="location.href='ccp-formatof06c.php'" style="cursor:pointer;">Formato F06C - Modificaciones al presupuesto de ingresos</li>
 							<li onClick="location.href='ccp-formatof07c.php'" style="cursor:pointer;">Formato F07C - Modificiones presupuesto de gastos.</li>
@@ -104,12 +105,13 @@
 			location.reload();
 		}
 		function selectresponse(data)
-		{ 
+		{
 			json=eval(data);
 			$('#cambioVigencia').val(json[0].vigencia);
 			bloqueo=json[0].bloqueo;
 		}
-	}); 
+	});
 
 	</script>
 </html>
+

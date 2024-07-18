@@ -123,8 +123,9 @@
                     </tr>
                     ';
                 }else{
+                    $link = "window.open('".$row['url']."','_blank')";
                     $html.='
-                    <tr>
+                    <tr ondblclick="'.$link.'">
                         <td>'.$row['comprobante'].'</td>
                         <td>'.$row['consecutivo'].'</td>
                         <td>'.$row['tercero'].'</td>
@@ -167,6 +168,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     array_push($arrData,array(
+                        "url"=>'teso-pagonominaver.php?idegre='.$e['id_egreso'],
                         "tipo"=>"D",
                         "comprobante"=>"Egresos nomina",
                         "consecutivo"=>$e['id_egreso'],
@@ -232,6 +234,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     array_push($arrData,array(
+                        "url"=>'hum-aprobarnominaver.php?idr='.$e['id_aprob'],
                         "tipo"=>"D",
                         "comprobante"=>"Obligacion nomina",
                         "consecutivo"=>$e['id_aprob'],
@@ -314,7 +317,9 @@
                     $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     $requestRev = mysqli_query($this->linkbd,$sqlRev)->fetch_assoc();
                     $valor = $e['valor']-$requestRev['valor'];
+                    $strFecha = explode("-",$e['fecha'])[0];
                     array_push($arrData,array(
+                        "url"=>'ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Compromisos",
                         "consecutivo"=>$e['consvigencia'],
@@ -360,7 +365,9 @@
                     $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     $requestCdp = mysqli_query($this->linkbd,$sqlCdpRev)->fetch_assoc();
                     $valor = $e['valor']-$requestCdp['valor'];
+                    $strFecha = explode("-",$e['fecha'])[0];
                     array_push($arrData,array(
+                        "url"=>'ccp-cdpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Disponibilidad",
                         "consecutivo"=>$e['consvigencia'],
