@@ -86,10 +86,6 @@
         }
         public function selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data){
             $arrData = [];
-            $arrFechaInicial = explode("-",$strFechaInicial);
-            $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-            $strFechaFinal = $arrFechaFinal[0]."-".$arrFechaFinal[1]."-31";
             $sql="SELECT DISTINCT tesorecaudotransferencia_det.ingreso,
             sum(tesorecaudotransferencia_det.valor),
             tesorecaudotransferencia.banco,
@@ -99,7 +95,7 @@
             tesorecaudotransferencia.tercero
             FROM tesorecaudotransferencia_det,tesorecaudotransferencia
             WHERE tesorecaudotransferencia.estado='S'
-            AND tesorecaudotransferencia.fecha=BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND tesorecaudotransferencia.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tesorecaudotransferencia_det.ingreso='$data[id]'
             AND tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo
             GROUP BY tesorecaudotransferencia_det.ingreso";
@@ -136,10 +132,6 @@
         }
         public function selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data){
             $arrData = [];
-            $arrFechaInicial = explode("-",$strFechaInicial);
-            $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-            $strFechaFinal = $arrFechaFinal[0]."-".$arrFechaFinal[1]."-31";
             $sql="SELECT DISTINCT tesosinreciboscaja_det.ingreso,
             sum(tesosinreciboscaja_det.valor),
             tesosinreciboscaja.cuentabanco,
@@ -191,10 +183,6 @@
         }
         public function selectRecaudos($strFechaInicial,$strFechaFinal,$data){
             $arrData = [];
-            $arrFechaInicial = explode("-",$strFechaInicial);
-            $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-            $strFechaFinal = $arrFechaFinal[0]."-".$arrFechaFinal[1]."-31";
             $sql="SELECT tesorecaudos_det.ingreso,
             tesorecaudos_det.valor,
             tesoreciboscaja.cuentabanco,
@@ -241,10 +229,6 @@
         }
         public function selectPagoTerceros($strFechaInicial,$strFechaFinal,$data,$strDestino){
             $arrData = [];
-            $arrFechaInicial = explode("-",$strFechaInicial);
-            $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-            $strFechaFinal = $arrFechaFinal[0]."-".$arrFechaFinal[1]."-31";
             $sql="SELECT tesopagotercerosvigant_retenciones.id_retencion,
             tesopagotercerosvigant_retenciones.valor,
             tesopagotercerosvigant.banco,
@@ -294,10 +278,6 @@
         }
         public function selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros){
             $arrData = [];
-            $arrFechaInicial = explode("-",$strFechaInicial);
-            $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-            $strFechaFinal = $arrFechaFinal[0]."-".$arrFechaFinal[1]."-31";
             if($parametros == 1){
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
                 tesoordenpago_retenciones.valor,
@@ -330,7 +310,7 @@
                 AND tesoegresos.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND tesoordenpago_retenciones.id_retencion='$data[id]'
                 AND tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden
-                AND tesoegresos.ESTADO='S'
+                AND tesoegresos.estado='S'
                 AND tesoegresos.tipo_mov='201'
                 AND tesoordenpago.tipo_mov='201' ORDER BY tesoegresos.id_egreso";
             }
@@ -646,7 +626,7 @@
                 $baseTotalRete += round($data['cuentas'],0);
                 $cont++;
                 $fill = !$fill;
-                if($pdf->GetY()>250){
+                if($pdf->GetY()>230){
                     $pdf->AddPage();
                 }
             }

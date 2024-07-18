@@ -95,6 +95,11 @@ var app = new Vue({
                 this.txtTotal = this.arrInfo.total_valor;
                 this.txtTotalLetras = this.arrInfo.total_valor_letras;
                 this.txtCuentas = this.arrInfo.total_cuentas;
+            }else{
+                this.$refs.tableData.innerHTML = "";
+                this.txtTotal = 0;
+                this.txtTotalLetras = "";
+                this.txtCuentas = 0;
             }
         },
         printPDF:function(){
