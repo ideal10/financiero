@@ -55,7 +55,8 @@
 							<!-- <li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos a nivel cuentas</li>
 							<li onClick="location.href='ccp-estadoregistro.php'" style="cursor:pointer;">Estado de registros</li>
 							<li onClick="location.href='ccp-reportesaldopresupuestal.php'" style="cursor:pointer;">Reportes saldo presupuestal</li> -->
-                            <li onClick="location.href='ccp-auxiliarGastosCuenta'" style="cursor:pointer;">Reporte auxiliar por cuenta gastos</li>
+                            <li onClick="location.href='ccp-auxiliarGastosCuenta'" style="cursor:pointer;">Reporte auxiliar por cuenta de gastos</li>
+                            <li onClick="location.href='ccp-auxiliarIngresosCuenta'" style="cursor:pointer;">Reporte auxiliar por cuenta de ingresos</li>
 							<li onClick="location.href='ccp-buscarContratos.php'" style="cursor:pointer;">Reportes Registros Presupuestales - Contratos</li>
 							<li onClick="location.href='ccp-saldosrp.php'" style="cursor:pointer;">Reportes saldos Registros Presupuestales</li>
 							<li onClick="location.href='ccp-saldoscuentasejecucion.php'" style="cursor:pointer;">Valor de rp's por rubros presupuestales</li>
