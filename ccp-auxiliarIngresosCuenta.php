@@ -79,14 +79,6 @@
                                     <input type="text" class="colordobleclik" v-model="objCuenta.codigo" @change="search('cod_cuenta')" @dblclick="isModal=true">
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">BPIM:</label>
-                                    <input type="text"v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik">
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Programático:</label>
-                                    <input type="text" v-model="objProgramatico.codigo" @change="search('cod_programatico')" @dblclick="isModalProgramatico=true" v-model="txtProgramatico" class="colordobleclik">
-                                </div>
-                                <div class="form-control">
                                     <label class="form-label m-0" for="">Fuente:</label>
                                     <input type="text" class="colordobleclik" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true">
                                 </div>
@@ -208,86 +200,6 @@
                                                     <td>{{index+1}}</td>
                                                     <td>{{data.codigo}}</td>
                                                     <td>{{data.nombre}}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div v-show="isModalBpim" class="modal">
-                        <div class="modal-dialog modal-lg" >
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Buscar BPIM</h5>
-                                    <button type="button" @click="isModalBpim=false;" class="btn btn-close"><div></div><div></div></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="d-flex flex-column">
-                                        <div class="form-control m-0 mb-3">
-                                            <input type="search" v-model="txtSearchBpim" @keyup="search('modal_bpim')" placeholder="Buscar por código o nombre">
-                                        </div>
-                                        <div class="form-control m-0 p-2">
-                                            <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosBpim}}</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                        <table class="table table-hover fw-normal p-2">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Item</th>
-                                                    <th>Código</th>
-                                                    <th>Nombre</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(data,index) in arrBpimCopy" :key="index" @dblclick="selectItem('modal_bpim',data)">
-                                                    <td>{{index+1}}</td>
-                                                    <td>{{data.codigo}}</td>
-                                                    <td>{{data.nombre}}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div v-show="isModalProgramatico" class="modal">
-                        <div class="modal-dialog modal-lg" >
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Buscar programático</h5>
-                                    <button type="button" @click="isModalProgramatico=false;" class="btn btn-close"><div></div><div></div></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="d-flex flex-column">
-                                        <div class="form-control m-0 mb-3">
-                                            <input type="search" v-model="txtSearchProgramatico" @keyup="search('modal_programatico')" placeholder="Buscar">
-                                        </div>
-                                        <div class="form-control m-0 p-2">
-                                            <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosProgramatico}}</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                        <table class="table table-hover fw-normal p-2">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Item</th>
-                                                    <th>Indicador</th>
-                                                    <th>Nombre indicador</th>
-                                                    <th>Producto</th>
-                                                    <th>Nombre producto</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(data,index) in arrProgramaticoCopy" :key="index" @dblclick="selectItem('modal_programatico',data)">
-                                                    <td>{{index+1}}</td>
-                                                    <td>{{data.codigo}}</td>
-                                                    <td>{{data.nombre}}</td>
-                                                    <td>{{data.cod_producto}}</td>
-                                                    <td>{{data.producto}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

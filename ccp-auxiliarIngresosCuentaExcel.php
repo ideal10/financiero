@@ -23,11 +23,9 @@
                     $intVigencia = $_GET['vigencia'];
                     $strSeccion = $_GET['seccion'];
                     $strPago = $_GET['pago'];
-                    $strBpim = $_GET['bpim'];
-                    $strProgramatico = $_GET['programatico'];
                     $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
-                    $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                    $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
+                    $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrReservas = $this->selectReservas($strCuenta,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrRecibos = $this->selectRecibos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrSuperavit = $this->selectSuperavit($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
@@ -535,7 +533,7 @@
             }
             return array("data"=>$arrData,"total"=>$total);
         }
-        public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
+        public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
             $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
@@ -543,8 +541,7 @@
 
             $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
             WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
-            AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+            AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
             if(!empty($request)){
@@ -572,7 +569,7 @@
             ));
             return array("data"=>$arrData,"total"=>$total);
         }
-        public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
+        public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
             $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
@@ -580,8 +577,7 @@
 
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
             WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
-            AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+            AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
             if(!empty($request)){
@@ -646,8 +642,6 @@
         $intVigencia = $_GET['vigencia'];
         $strSeccion = $_GET['seccion'];
         $strPago = $_GET['pago'];
-        $strBpim = $_GET['bpim'];
-        $strProgramatico = $_GET['programatico'];
         $obj = new Plantilla();
         $arrData = $obj->getInfo();
         $objPHPExcel = new PHPExcel();
@@ -678,26 +672,20 @@
         ->mergeCells('B6:D6')
         ->mergeCells('B7:D7')
         ->mergeCells('B8:D8')
-        ->mergeCells('B9:D9')
-        ->mergeCells('B10:D10')
         ->setCellValue('A1', 'PRESUPUESTO')
         ->setCellValue('A2', 'REPORTE AUXILIAR POR CUENTA GASTOS')
         ->setCellValue('A3', 'FECHA')
         ->setCellValue('A4', 'CUENTA')
-        ->setCellValue('A5', 'BPIM')
-        ->setCellValue('A6', 'PROGRAMÁTICO')
-        ->setCellValue('A7', 'FUENTE')
-        ->setCellValue('A8', 'MEDIO DE PAGO')
-        ->setCellValue('A9', 'VIGENCIA DE GASTO')
-        ->setCellValue('A10', 'SECCIÓN PRESUPUESTAL')
+        ->setCellValue('A5', 'FUENTE')
+        ->setCellValue('A6', 'MEDIO DE PAGO')
+        ->setCellValue('A7', 'VIGENCIA DE GASTO')
+        ->setCellValue('A8', 'SECCIÓN PRESUPUESTAL')
         ->setCellValue('B3', "Desde ".$strFechaInicial." Hasta ".$strFechaFinal)
         ->setCellValue('B4', $strCuenta)
-        ->setCellValueExplicit('B5', $strBpim,PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit('B6', $strProgramatico,PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValue('B7', $strFuente)
-        ->setCellValue('B8', $strPago)
-        ->setCellValue('B9', $intVigencia)
-        ->setCellValue('B10', $strSeccion);
+        ->setCellValue('B5', $strFuente)
+        ->setCellValue('B6', $strPago)
+        ->setCellValue('B7', $intVigencia)
+        ->setCellValue('B8', $strSeccion);
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A3")
         -> getFill ()
@@ -730,18 +718,6 @@
         -> setRGB ('3399cc');
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A8")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('3399cc');
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A9")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('3399cc');
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A10")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -782,17 +758,17 @@
             ),
         );
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A11', 'Tipo comprobante')
-        ->setCellValue('B11', "Consecutivo")
-        ->setCellValue('C11', "Fecha")
-        ->setCellValue('D11', "Valor");
+        ->setCellValue('A9', 'Tipo comprobante')
+        ->setCellValue('B9', "Consecutivo")
+        ->setCellValue('C9', "Fecha")
+        ->setCellValue('D9', "Valor");
         $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A11:D11")
+            -> getStyle ("A9:D9")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
-        $objPHPExcel->getActiveSheet()->getStyle("A11:D11")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A9:D9")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle('A1:D1')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A2:D2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->applyFromArray($borders);
@@ -802,7 +778,6 @@
         $objPHPExcel->getActiveSheet()->getStyle('A7:D7')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A8:D8')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A9:D9')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A10:D10')->applyFromArray($borders);
 
         $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->getColor()->setRGB("ffffff");
@@ -810,8 +785,6 @@
         $objPHPExcel->getActiveSheet()->getStyle("A6")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("A7")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("A8")->getFont()->getColor()->setRGB("ffffff");
-        $objPHPExcel->getActiveSheet()->getStyle("A9")->getFont()->getColor()->setRGB("ffffff");
-        $objPHPExcel->getActiveSheet()->getStyle("A10")->getFont()->getColor()->setRGB("ffffff");
 
         $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->setBold(true);
@@ -819,10 +792,8 @@
         $objPHPExcel->getActiveSheet()->getStyle("A6")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("A7")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("A8")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle("A9")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle("A10")->getFont()->setBold(true);
 
-        $row = 12;
+        $row = 10;
         foreach ($arrData as $data) {
             $strFecha = date_create($data['fecha']);
             $strFechaFormat = date_format($strFecha,"d/m/Y");

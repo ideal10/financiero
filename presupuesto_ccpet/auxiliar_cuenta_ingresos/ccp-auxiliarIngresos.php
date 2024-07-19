@@ -29,9 +29,7 @@
                     "secciones"=>$this->selectSecciones(),
                     "vigencias"=>$this->selectVigencias(),
                     "fuentes"=>$this->selectFuentes(),
-                    "cuentas"=>$this->selectCuentas(),
-                    "bpim"=>$this->selectBpim(),
-                    "programatico"=>$this->selectProgramatico()
+                    "cuentas"=>$this->selectCuentas()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
@@ -52,11 +50,9 @@
                     $intVigencia = $_POST['vigencia'];
                     $strSeccion = $_POST['seccion'];
                     $strPago = $_POST['pago'];
-                    $strBpim = $_POST['bpim'];
-                    $strProgramatico = $_POST['programatico'];
                     $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
-                    $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                    $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
+                    $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrReservas = $this->selectReservas($strCuenta,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrRecibos = $this->selectRecibos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrSuperavit = $this->selectSuperavit($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
@@ -604,7 +600,7 @@
             }
             return array("data"=>$arrData,"total"=>$total);
         }
-        public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
+        public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
             $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
@@ -612,8 +608,7 @@
 
             $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
             WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
-            AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+            AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
             if(!empty($request)){
@@ -641,7 +636,7 @@
             ));
             return array("data"=>$arrData,"total"=>$total);
         }
-        public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
+        public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
             $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
@@ -649,8 +644,7 @@
 
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
             WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
-            AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+            AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
             if(!empty($request)){
@@ -706,20 +700,6 @@
             return array("data"=>$arrData,"total"=>$total);
         }
         /******************Funciones para datos iniciales********************* */
-        public function selectProgramatico(){
-            $sql = "SELECT DISTINCT p.codigo_indicador as codigo,p.indicador_producto as nombre,
-            p.cod_producto,p.producto
-            FROM ccpproyectospresupuesto_productos pp
-            INNER JOIN ccpetproductos p ON pp.indicador = p.codigo_indicador
-            WHERE pp.estado = 'S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return $request;
-        }
-        public function selectBpim(){
-            $sql = "SELECT DISTINCT codigo,nombre FROM ccpproyectospresupuesto WHERE estado = 'S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return $request;
-        }
         public function selectSecciones(){
             $sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);

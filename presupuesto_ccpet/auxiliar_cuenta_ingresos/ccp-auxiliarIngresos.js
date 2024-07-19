@@ -7,8 +7,6 @@ var app = new Vue({
             isLoading:false,
             isModal:false,
             isModalFuente:false,
-            isModalBpim:false,
-            isModalProgramatico:false,
             txtFechaInicial:new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0],
             txtFechaFinal:new Date().toISOString().split("T")[0],
             txtSearch:"",
@@ -28,16 +26,10 @@ var app = new Vue({
             arrVigencias:[],
             arrCuentas:[],
             arrFuentes:[],
-            arrBpim:[],
-            arrProgramatico:[],
             arrCuentasCopy:[],
             arrFuentesCopy:[],
-            arrBpimCopy:[],
-            arrProgramaticoCopy:[],
             objCuenta:{codigo:"",nombre:""},
             objFuente:{codigo:"",nombre:""},
-            objBpim:{codigo:"",nombre:""},
-            objProgramatico:{codigo:"",nombre:""},
         }
     },
     mounted() {
@@ -53,27 +45,17 @@ var app = new Vue({
             this.arrVigencias = objData.vigencias;
             this.arrCuentas = objData.cuentas;
             this.arrFuentes = objData.fuentes;
-            this.arrBpim = objData.bpim;
-            this.arrProgramatico = objData.programatico;
             this.arrCuentasCopy = objData.cuentas;
             this.arrFuentesCopy = objData.fuentes;
-            this.arrBpimCopy = objData.bpim;
-            this.arrProgramaticoCopy = objData.programatico;
             this.txtResultados = this.arrCuentas.length;
             this.txtResultadosFuentes = this.arrFuentes.length;
-            this.txtResultadosBpim = this.arrBpim.length;
-            this.txtResultadosProgramatico = this.arrProgramatico.length;
         },
         search:function(type=""){
             let search = "";
             if(type == "modal")search = this.txtSearch.toLowerCase();
             if(type == "modal_fuente")search = this.txtSearchFuente.toLowerCase();
-            if(type == "modal_bpim")search = this.txtSearchBpim.toLowerCase();
-            if(type == "modal_programatico")search = this.txtSearchProgramatico.toLowerCase();
             if(type == "cod_cuenta") search = this.objCuenta.codigo;
             if(type == "cod_fuente") search = this.objFuente.codigo;
-            if(type == "cod_bpim") search = this.objBpim.codigo;
-            if(type == "cod_programatico") search = this.objProgramatico.codigo;
 
             if(type=="modal"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.codigo.toLowerCase().includes(search)
@@ -83,26 +65,12 @@ var app = new Vue({
                 this.arrFuentesCopy = [...this.arrFuentes.filter(e=>e.codigo.toLowerCase().includes(search)
                     || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosFuentes = this.arrFuentesCopy.length;
-            }else if(type == "modal_bpim"){
-                this.arrBpimCopy = [...this.arrBpim.filter(e=>e.codigo.toLowerCase().includes(search)
-                    || e.nombre.toLowerCase().includes(search))];
-                this.txtResultadosBpim = this.arrBpimCopy.length;
-            }else if(type == "modal_programatico"){
-                this.arrProgramaticoCopy = [...this.arrProgramatico.filter(e=>e.codigo.toLowerCase().includes(search)
-                    || e.nombre.toLowerCase().includes(search) || e.cod_producto.toLowerCase().includes(search) || e.producto.toLowerCase().includes(search))];
-                this.txtResultadosProgramatico = this.arrProgramaticoCopy.length;
             }else if(type == "cod_cuenta"){
                 this.objCuenta = {};
                 this.objCuenta = {...this.arrCuentas.filter(e=>e.codigo==search)[0]};
             }else if(type == "cod_fuente"){
                 this.objFuente = {};
                 this.objFuente = {...this.arrFuentes.filter(e=>e.codigo==search)[0]};
-            }else if(type == "cod_bpim"){
-                this.objBpim = {};
-                this.objBpim = {...this.arrBpim.filter(e=>e.codigo==search)[0]};
-            }else if(type == "cod_programatico"){
-                this.objProgramatico = {};
-                this.objProgramatico = {...this.arrProgramatico.filter(e=>e.codigo==search)[0]};
             }
         },
         genData: async function(){
@@ -119,8 +87,6 @@ var app = new Vue({
             formData.append("vigencia",this.selectVigencias);
             formData.append("seccion",this.selectSecciones);
             formData.append("pago",this.selectPago);
-            formData.append("bpim",this.objBpim.codigo ? this.objBpim.codigo : "");
-            formData.append("programatico",this.objProgramatico.codigo ? this.objProgramatico.codigo : "");
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -138,12 +104,6 @@ var app = new Vue({
             }else if(type == "modal_fuente"){
                 this.objFuente = item;
                 this.isModalFuente = false;
-            }else if(type == "modal_bpim"){
-                this.objBpim = item;
-                this.isModalBpim = false;
-            }else if(type == "modal_programatico"){
-                this.objProgramatico = item;
-                this.isModalProgramatico = false;
             }
         },
         printExcel:function(){
@@ -152,12 +112,9 @@ var app = new Vue({
                 return false;
             }
             let fuente = this.objFuente.codigo ? this.objFuente.codigo : "";
-            let bpim = this.objBpim.codigo ? this.objBpim.codigo : "";
-            let programatico = this.objProgramatico.codigo ? this.objProgramatico.codigo : "";
             window.open("ccp-auxiliarIngresosCuentaExcel.php?fecha_inicial="+this.txtFechaInicial
             +"&fecha_final="+this.txtFechaFinal+"&cuenta="+this.objCuenta.codigo+"&fuente="+fuente
             +"&vigencia="+this.selectVigencias+"&seccion="+this.selectSecciones+"&pago="+this.selectPago
-            +"&bpim="+bpim+"&programatico="+programatico
             ,"_blank");
         },
         formatNumero: function(valor){
