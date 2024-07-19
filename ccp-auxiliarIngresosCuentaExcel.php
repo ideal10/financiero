@@ -141,7 +141,8 @@
             $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT prc.codigo_recaudo, trc.fecha_recaudo, prc.valor FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc
+            $sql = "SELECT prc.codigo_recaudo, trc.fecha_recaudo, prc.valor,trc.documento as tercero,trc.concepto
+            FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc
             WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.codigo_recaudo=prc.codigo_recaudo
             AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente'";
@@ -149,6 +150,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "serv-visualizar-recaudo.php?codRec=".$e['codigo_recaudo'];
                     array_push($arrData,array(
@@ -159,8 +165,8 @@
                         "fecha"=>$e['fecha_recaudo'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
-                        "objeto"=>""
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['conceptorden']
                     ));
                     $total+=$e['valor'];
                 }
@@ -177,7 +183,7 @@
             $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor
+            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.tercero,trc.conceptorden
             FROM pptoretencionpago prc,tesoordenpago trc
             WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal
@@ -187,6 +193,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-egresoverccpet.php?idop=".$e['idrecibo'];
                     array_push($arrData,array(
@@ -197,8 +208,8 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
-                        "objeto"=>""
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['conceptorden']
                     ));
                     $total+=$e['valor'];
                 }
@@ -215,7 +226,7 @@
             $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor
+            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.concepto,trc.tercero
             FROM pptoretencionotrosegresos prc,tesopagotercerosvigant trc
             WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_pago=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
@@ -224,6 +235,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
                     array_push($arrData,array(
@@ -234,8 +250,8 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
-                        "objeto"=>""
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
                 }
@@ -252,7 +268,7 @@
             $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor
+            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.concepto,trc.tercero
             FROM pptoretencionpago prc,tesoegresos trc
             WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal $medioPago
@@ -262,6 +278,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-girarchequesver-ccpet.php?idegre=".$e['idrecibo'];
                     array_push($arrData,array(
@@ -272,8 +293,8 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
-                        "objeto"=>""
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
                 }
@@ -290,8 +311,9 @@
             $medioPago = $medioPago != 0 ? " AND TB2.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND TB2.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT TB2.idrecibo, TB1.fecha, TB2.valor
+            $sql = "SELECT TB2.idrecibo, TB1.fecha, TB2.valor,b.tercero
             from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2
+            LEFT JOIN tesobancosctas b ON TB1.cuentabanco = b.cuenta
             WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
             AND TB1.vigencia=TB2.vigencia AND TB2.cuenta LIKE '$cuenta' AND TB1.fecha between '$strFechaInicial' AND '$strFechaFinal'
             $secPresupuestal $medioPago $vigGasto $fuente";
@@ -299,6 +321,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     array_push($arrData,array(
                         "tipo"=>"D",
@@ -307,7 +334,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>""
                     ));
                     $total+=$e['valor'];
@@ -325,7 +352,7 @@
             $medioPago = $medioPago != 0 ? " AND pitp.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND pitp.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT pitp.idrecibo, titp.fecha, pitp.valor
+            $sql = "SELECT pitp.idrecibo, titp.fecha, pitp.valor,titp.concepto,titp.tercero
             FROM pptoingtranppto pitp,tesorecaudotransferencia titp
             WHERE pitp.cuenta LIKE '$cuenta' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo
             AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
@@ -334,6 +361,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-editarecaudotransferencia.php?idrecaudo=".$e['idrecibo'];
                     $reflejar = "ccp-recaudotransferencia-reflejar.php?idrecaudo=".$e['idrecibo'];
@@ -346,8 +378,8 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
-                        "objeto"=>""
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
                 }
@@ -364,7 +396,7 @@
             $medioPago = $medioPago != 0 ? " AND pnb.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND pnb.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT pnb.idrecibo, tnp.fecha, pnb.valor
+            $sql = "SELECT pnb.idrecibo, tnp.fecha, pnb.valor,tnp.concepto
             FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp
             WHERE pnb.cuenta LIKE '$cuenta' AND (pnb.vigencia = '$vigenciaIni' OR pnb.vigencia = '$vigenciaFin')
             AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin')
@@ -385,7 +417,7 @@
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
                         "tercero"=>"",
-                        "objeto"=>""
+                        "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
                 }
@@ -402,8 +434,9 @@
             $medioPago = $medioPago != 0 ? " AND psrc.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND psrc.fuente LIKE '$fuente'" : "";
 
-            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor
+            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero
             FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc
+            LEFT JOIN tesobancosctas b ON tsrc.cuentabanco = b.cuenta
             WHERE psrc.cuenta LIKE '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
             AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $medioPago
             $secPresupuestal $vigGasto $fuente";
@@ -411,6 +444,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-sinrecibocajaver.php?idrecibo=".$e['idrecibo'];
                     $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
@@ -423,7 +461,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>""
                     ));
                     $total+=$e['valor'];
@@ -438,7 +476,7 @@
             $medioPago = $medioPago != 0 ? " AND ptsad.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND tsad.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT tsa.id, tsa.fecha, tsad.valor
+            $sql = "SELECT tsa.id, tsa.fecha, tsad.valor,tsa.concepto
             FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad
             WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro LIKE '%$cuenta%' $vigGasto
@@ -458,7 +496,7 @@
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
                         "tercero"=>"",
-                        "objeto"=>""
+                        "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
                 }
@@ -475,8 +513,9 @@
             $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor
+            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor, b.tercero,trc.descripcion
             FROM pptorecibocajappto prc,tesoreciboscaja trc
+            LEFT JOIN tesobancosctas b ON trc.cuentabanco = b.cuenta
             WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin)
             AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R')
             AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
@@ -484,6 +523,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
                     $reflejar = "ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
@@ -496,8 +540,8 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>"",
-                        "objeto"=>""
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['descripcion']
                     ));
                     $total+=$e['valor'];
                 }
@@ -636,7 +680,9 @@
 
 	if($_GET){
         $strCuenta = $_GET['cuenta'];
+        $strNombreCuenta = $_GET['nombre_cuenta'];
         $strFuente = $_GET['fuente'];
+        $strNombreFuente = $_GET['nombre_fuente'];
         $strFechaInicial = date_format(date_create($_GET['fecha_inicial']),"d/m/Y");
         $strFechaFinal = date_format(date_create($_GET['fecha_final']),"d/m/Y");
         $intVigencia = $_GET['vigencia'];
@@ -645,7 +691,7 @@
         $obj = new Plantilla();
         $arrData = $obj->getInfo();
         $objPHPExcel = new PHPExcel();
-        $objPHPExcel->getActiveSheet()->getStyle('A:D')->applyFromArray(
+        $objPHPExcel->getActiveSheet()->getStyle('A:F')->applyFromArray(
             array(
                 'alignment' => array(
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
@@ -664,16 +710,16 @@
 
         //----Cuerpo de Documento----
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:D1')
-        ->mergeCells('A2:D2')
-        ->mergeCells('B3:D3')
-        ->mergeCells('B4:D4')
-        ->mergeCells('B5:D5')
-        ->mergeCells('B6:D6')
-        ->mergeCells('B7:D7')
-        ->mergeCells('B8:D8')
+        ->mergeCells('A1:F1')
+        ->mergeCells('A2:F2')
+        ->mergeCells('B3:F3')
+        ->mergeCells('B4:F4')
+        ->mergeCells('B5:F5')
+        ->mergeCells('B6:F6')
+        ->mergeCells('B7:F7')
+        ->mergeCells('B8:F8')
         ->setCellValue('A1', 'PRESUPUESTO')
-        ->setCellValue('A2', 'REPORTE AUXILIAR POR CUENTA GASTOS')
+        ->setCellValue('A2', 'REPORTE AUXILIAR POR CUENTA INGRESOS')
         ->setCellValue('A3', 'FECHA')
         ->setCellValue('A4', 'CUENTA')
         ->setCellValue('A5', 'FUENTE')
@@ -681,8 +727,8 @@
         ->setCellValue('A7', 'VIGENCIA DE GASTO')
         ->setCellValue('A8', 'SECCIÓN PRESUPUESTAL')
         ->setCellValue('B3', "Desde ".$strFechaInicial." Hasta ".$strFechaFinal)
-        ->setCellValue('B4', $strCuenta)
-        ->setCellValue('B5', $strFuente)
+        ->setCellValue('B4', $strCuenta."-".$strNombreCuenta)
+        ->setCellValue('B5', $strFuente."-".$strNombreFuente)
         ->setCellValue('B6', $strPago)
         ->setCellValue('B7', $intVigencia)
         ->setCellValue('B8', $strSeccion);
@@ -741,7 +787,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ('A4:D4')
+        -> getStyle ('A4:F4')
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
         $objPHPExcel-> getActiveSheet ()
@@ -760,24 +806,26 @@
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A9', 'Tipo comprobante')
         ->setCellValue('B9', "Consecutivo")
-        ->setCellValue('C9', "Fecha")
-        ->setCellValue('D9', "Valor");
+        ->setCellValue('C9', "Tercero")
+        ->setCellValue('D9', "Objeto")
+        ->setCellValue('E9', "Fecha")
+        ->setCellValue('F9', "Valor");
         $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A9:D9")
+            -> getStyle ("A9:F9")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
-        $objPHPExcel->getActiveSheet()->getStyle("A9:D9")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle('A1:D1')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A2:D2')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A4:D4')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A5:D5')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A6:D6')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A7:D7')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A8:D8')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A9:D9')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A9:F9")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A4:F4')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A5:F5')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A6:F6')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A7:F7')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A8:F8')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A9:F9')->applyFromArray($borders);
 
         $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->getColor()->setRGB("ffffff");
@@ -799,7 +847,7 @@
             $strFechaFormat = date_format($strFecha,"d/m/Y");
             if($data['tipo'] == "T"){
                 $objPHPExcel-> getActiveSheet ()
-                -> getStyle ("A$row:D$row")
+                -> getStyle ("A$row:F$row")
                 -> getFill ()
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
@@ -808,8 +856,10 @@
             $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValueExplicit ("A$row", $data['comprobante'], PHPExcel_Cell_DataType :: TYPE_STRING)
             ->setCellValueExplicit ("B$row", $data['tipo'] == "T" ? "" : $data['consecutivo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("C$row", $data['tipo'] == "T" ? "" : $strFechaFormat, PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("D$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("C$row", $data['tipo'] == "T" ? "" : $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("D$row", $data['tipo'] == "T" ? "" : $data['objeto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("E$row", $data['tipo'] == "T" ? "" : $strFechaFormat, PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("F$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
             $row++;
         }
 
@@ -817,6 +867,8 @@
         $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
         //----Guardar documento----
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="reporte-auxiliar_cuenta_ingresos.xlsx"');

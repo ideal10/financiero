@@ -66,21 +66,27 @@
                             <h2 class="titulos m-0">Reporte auxiliar por cuenta ingresos</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                             <div class="d-flex">
-                                <div class="form-control">
+                                <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Fecha inicial:</label>
                                     <input type="date" v-model="txtFechaInicial">
                                 </div>
-                                <div class="form-control">
+                                <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Fecha final:</label>
                                     <input type="date" v-model="txtFechaFinal">
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text" class="colordobleclik" v-model="objCuenta.codigo" @change="search('cod_cuenta')" @dblclick="isModal=true">
+                                    <div class="d-flex">
+                                        <input type="text" class="colordobleclik w-50" v-model="objCuenta.codigo" @change="search('cod_cuenta')" @dblclick="isModal=true">
+                                        <input type="text" v-model="objCuenta.nombre" disabled>
+                                    </div>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Fuente:</label>
-                                    <input type="text" class="colordobleclik" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true">
+                                    <div class="d-flex">
+                                        <input type="text" class="colordobleclik w-50" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true">
+                                        <input type="text" v-model="objFuente.nombre" disabled>
+                                    </div>
                                 </div>
                             </div>
                             <div class="d-flex">
@@ -121,6 +127,8 @@
                                         <tr>
                                             <th>Tipo comprobante</th>
                                             <th>Consecutivo</th>
+                                            <th>Tercero</th>
+                                            <th>Objeto</th>
                                             <th>Fecha</th>
                                             <th>Valor</th>
                                             <th class="text-center">Opciones</th>

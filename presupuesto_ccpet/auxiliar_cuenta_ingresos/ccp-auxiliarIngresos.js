@@ -112,9 +112,11 @@ var app = new Vue({
                 return false;
             }
             let fuente = this.objFuente.codigo ? this.objFuente.codigo : "";
+            let nombreFuente = this.objFuente.codigo ? this.objFuente.nombre : "";
             window.open("ccp-auxiliarIngresosCuentaExcel.php?fecha_inicial="+this.txtFechaInicial
             +"&fecha_final="+this.txtFechaFinal+"&cuenta="+this.objCuenta.codigo+"&fuente="+fuente
             +"&vigencia="+this.selectVigencias+"&seccion="+this.selectSecciones+"&pago="+this.selectPago
+            +"&nombre_fuente="+nombreFuente+"&nombre_cuenta="+this.objCuenta.nombre
             ,"_blank");
         },
         formatNumero: function(valor){
