@@ -65,7 +65,7 @@
                         <div>
                             <h2 class="titulos m-0">Reporte auxiliar por cuenta gastos</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-                            <div class="d-flex">
+                            <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Fecha inicial:</label>
                                     <input type="date" v-model="txtFechaInicial">
@@ -74,24 +74,42 @@
                                     <label class="form-label m-0" for="">Fecha final:</label>
                                     <input type="date" v-model="txtFechaFinal">
                                 </div>
+                            </div>
+                            <div class="d-flex">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text" class="colordobleclik" v-model="objCuenta.codigo" @change="search('cod_cuenta')" @dblclick="isModal=true">
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">BPIM:</label>
-                                    <input type="text"v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik">
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Programático:</label>
-                                    <input type="text" v-model="objProgramatico.codigo" @change="search('cod_programatico')" @dblclick="isModalProgramatico=true" v-model="txtProgramatico" class="colordobleclik">
+                                    <div class="d-flex">
+                                        <input type="text" class="colordobleclik w-50" v-model="objCuenta.codigo" @change="search('cod_cuenta')" @dblclick="isModal=true">
+                                        <input type="text" v-model="objCuenta.nombre" disabled>
+                                    </div>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Fuente:</label>
-                                    <input type="text" class="colordobleclik" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true">
+                                    <div class="d-flex">
+                                        <input type="text" class="colordobleclik w-50" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true">
+                                        <input type="text" v-model="objFuente.nombre" disabled>
+                                    </div>
                                 </div>
                             </div>
                             <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">BPIM:</label>
+                                    <div class="d-flex">
+                                        <input type="text"v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik w-50">
+                                        <input type="text" v-model="objBpim.nombre" disabled>
+                                    </div>
+
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Programático:</label>
+                                    <div class="d-flex">
+                                        <input type="text" v-model="objProgramatico.codigo" @change="search('cod_programatico')" @dblclick="isModalProgramatico=true" v-model="txtProgramatico" class="w-50 colordobleclik">
+                                        <input type="text" v-model="objProgramatico.nombre" disabled>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Medio de pago:</label>
                                     <select  v-model="selectPago">

@@ -39,7 +39,7 @@
         public function getInfo(){
             if(!empty($_SESSION)){
                 if(empty($_POST['cuenta'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de dats");
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $arrData = [];
                     $strCuenta = $_POST['cuenta'];

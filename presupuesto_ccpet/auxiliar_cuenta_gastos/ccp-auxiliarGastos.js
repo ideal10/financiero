@@ -63,6 +63,7 @@ var app = new Vue({
             this.txtResultadosFuentes = this.arrFuentes.length;
             this.txtResultadosBpim = this.arrBpim.length;
             this.txtResultadosProgramatico = this.arrProgramatico.length;
+            this.genDataByGet();
         },
         search:function(type=""){
             let search = "";
@@ -103,6 +104,46 @@ var app = new Vue({
             }else if(type == "cod_programatico"){
                 this.objProgramatico = {};
                 this.objProgramatico = {...this.arrProgramatico.filter(e=>e.codigo==search)[0]};
+            }
+        },
+        genDataByGet: async function(){
+            let fecha_inicial = new URLSearchParams(window.location.search).get('fechaIni');
+            let fecha_final = new URLSearchParams(window.location.search).get('fechaFin');;
+            let cuenta = new URLSearchParams(window.location.search).get('cuenta');
+            let fuente = new URLSearchParams(window.location.search).get('fuente');
+            let vigencia = new URLSearchParams(window.location.search).get('vig');
+            let seccion = new URLSearchParams(window.location.search).get('sec');
+            let pago = new URLSearchParams(window.location.search).get('medio');
+            if(cuenta != null){
+                let arrFechaInicial = fecha_inicial.split("/");
+                let arrFechaFinal = fecha_final.split("/");
+                fecha_inicial = arrFechaInicial[2]+"-"+arrFechaInicial[1]+"-"+arrFechaInicial[0];
+                fecha_final = arrFechaFinal[2]+"-"+arrFechaFinal[1]+"-"+arrFechaFinal[0];
+                this.objCuenta = {...this.arrCuentas.filter(e=>e.codigo==cuenta)[0]};
+                this.objFuente = {...this.arrFuentes.filter(e=>e.codigo==fuente)[0]};
+                this.txtFechaInicial = fecha_inicial;
+                this.txtFechaFinal = fecha_final;
+                this.selectVigencias = vigencia;
+                this.selectSecciones = seccion;
+                this.selectPago = pago;
+                const formData = new FormData();
+                formData.append("action","gen");
+                formData.append("fecha_inicial",this.txtFechaInicial);
+                formData.append("fecha_final",this.txtFechaFinal);
+                formData.append("cuenta",this.objCuenta.codigo);
+                formData.append("fuente",this.objFuente.codigo ? this.objFuente.codigo : "");
+                formData.append("vigencia",this.selectVigencias);
+                formData.append("seccion",this.selectSecciones);
+                formData.append("pago",this.selectPago);
+                formData.append("bpim",this.objBpim.codigo ? this.objBpim.codigo : "");
+                formData.append("programatico",this.objProgramatico.codigo ? this.objProgramatico.codigo : "");
+                this.isLoading = true;
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                if(objData.status){
+                    this.$refs.tableData.innerHTML = objData.html;
+                }
+                this.isLoading = false;
             }
         },
         genData: async function(){
@@ -157,7 +198,8 @@ var app = new Vue({
             window.open("ccp-auxiliarGastosCuentaExcel.php?fecha_inicial="+this.txtFechaInicial
             +"&fecha_final="+this.txtFechaFinal+"&cuenta="+this.objCuenta.codigo+"&fuente="+fuente
             +"&vigencia="+this.selectVigencias+"&seccion="+this.selectSecciones+"&pago="+this.selectPago
-            +"&bpim="+bpim+"&programatico="+programatico
+            +"&bpim="+bpim+"&programatico="+programatico+"&nombre_cuenta="+this.objCuenta.nombre+"&nombre_fuente="+this.objFuente.nombre
+            +"&nombre_bpim="+this.objBpim.nombre+"&nombre_programatico="+this.objProgramatico.nombre
             ,"_blank");
         },
         formatNumero: function(valor){

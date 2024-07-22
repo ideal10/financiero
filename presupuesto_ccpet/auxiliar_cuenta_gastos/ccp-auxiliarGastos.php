@@ -172,6 +172,11 @@
 
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
                         "url"=>'teso-pagonominaver.php?idegre='.$e['id_egreso'],
                         "tipo"=>"D",
@@ -180,7 +185,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$e['tercero'],
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
@@ -208,6 +213,11 @@
 
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
@@ -215,7 +225,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$e['tercero'],
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
@@ -240,6 +250,11 @@
 
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
                         "url"=>'hum-aprobarnominaver.php?idr='.$e['id_aprob'],
                         "tipo"=>"D",
@@ -248,7 +263,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$e['tercero'],
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>""
                     ));
                     $total+=$e['valor'];
@@ -278,6 +293,11 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
                         "tipo"=>"D",
                         "comprobante"=>"Obligacion",
@@ -285,7 +305,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$e['tercero'],
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['conceptorden']
                     ));
                     $total+=$e['valor'];
@@ -327,6 +347,11 @@
                     $requestRev = mysqli_query($this->linkbd,$sqlRev)->fetch_assoc();
                     $valor = $e['valor']-$requestRev['valor'];
                     $strFecha = explode("-",$e['fecha'])[0];
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
                         "url"=>'ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
@@ -335,7 +360,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$valor,
-                        "tercero"=>$e['tercero'],
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['detalle']
                     ));
                     $total+=$valor;
@@ -376,6 +401,12 @@
                     $requestCdp = mysqli_query($this->linkbd,$sqlCdpRev)->fetch_assoc();
                     $valor = $e['valor']-$requestCdp['valor'];
                     $strFecha = explode("-",$e['fecha'])[0];
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2) = '$e[solicita]'
+                    OR razonsocial = '$e[solicita]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
                         "url"=>'ccp-cdpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
@@ -384,7 +415,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$valor,
-                        "tercero"=>$e['solicita'],
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['objeto']
                     ));
                     $total+=$valor;
