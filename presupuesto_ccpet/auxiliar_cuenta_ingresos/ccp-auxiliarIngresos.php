@@ -41,7 +41,6 @@
                 if(empty($_POST['cuenta'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de dats");
                 }else{
-
                     $arrData = [];
                     $strCuenta = $_POST['cuenta'];
                     $strFuente = $_POST['fuente'];
