@@ -49,6 +49,7 @@
                     $intVigencia = $_POST['vigencia'];
                     $strSeccion = $_POST['seccion'];
                     $strPago = $_POST['pago'];
+                    $intCpc = $_POST['cpc'];
                     $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
@@ -62,8 +63,8 @@
                     $arrEgresos = $this->selectRetencionEgresos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrOtrosEgresos = $this->selectRetencionOtrosEgresos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrOrdenPago = $this->selectRetencionOrdenPago($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
-                    $arrRecaudoFactura = $this->selectRecaudoFactura($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
-                    $arrCumariboSpAntiguo = $this->selectCumariboSpAntiguo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
+                    $arrRecaudoFactura = $this->selectRecaudoFactura($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal,$intCpc);
+                    $arrCumariboSpAntiguo = $this->selectCumariboSpAntiguo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal,$intCpc);
 
                     $total = $arrReservas['total']+$arrRecibos['total']+$arrSuperavit['total']+$arrSinRecibo['total']+$arrNotasBancarias['total']+$arrTransferencias['total']
                     +$arrCumariboSp['total']+$arrEgresos['total']+$arrOtrosEgresos['total']+$arrOrdenPago['total']+$arrRecaudoFactura['total']+$arrCumariboSpAntiguo['total'];
@@ -166,7 +167,7 @@
             }
             return $arrData;
         }
-        public function selectCumariboSpAntiguo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
+        public function selectCumariboSpAntiguo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal,$cpc){
             $arrData = [];
 
             $vigGasto = $vigGasto != 0 ? " AND servreciboscaja_det.vigencia_gasto LIKE '$vigGasto'" : "";
@@ -201,7 +202,7 @@
             }
             return array("data"=>$arrData,"total"=>$total);
         }
-        public function selectRecaudoFactura($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
+        public function selectRecaudoFactura($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal,$cpc){
             $arrData = [];
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
@@ -210,12 +211,13 @@
             $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
             $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
+            $cpc = $cpc != "" ? " AND prc.producto_servicio LIKE '$cpc'" : "";
 
             $sql = "SELECT prc.codigo_recaudo, trc.fecha_recaudo, prc.valor,trc.documento as tercero,trc.concepto
             FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc
             WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.codigo_recaudo=prc.codigo_recaudo
             AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
-            $medioPago $vigGasto $fuente'";
+            $medioPago $vigGasto $fuente $cpc";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
             if(!empty($request)){

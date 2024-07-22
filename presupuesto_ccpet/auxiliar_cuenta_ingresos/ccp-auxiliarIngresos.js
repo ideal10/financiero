@@ -18,6 +18,7 @@ var app = new Vue({
             txtResultadosBpim:0,
             txtResultadosProgramatico:0,
             txtBpim:"",
+            txtCpc:"",
             txtProgramatico:"",
             selectSecciones:0,
             selectVigencias:0,
@@ -82,6 +83,7 @@ var app = new Vue({
             let vigencia = new URLSearchParams(window.location.search).get('vig');
             let seccion = new URLSearchParams(window.location.search).get('sec');
             let pago = new URLSearchParams(window.location.search).get('medio');
+            let cpc = new URLSearchParams(window.location.search).get('cpc');
             if(cuenta != null){
                 let arrFechaInicial = fecha_inicial.split("/");
                 let arrFechaFinal = fecha_final.split("/");
@@ -94,6 +96,7 @@ var app = new Vue({
                 this.selectVigencias = vigencia;
                 this.selectSecciones = seccion;
                 this.selectPago = pago;
+                this.txtCpc = cpc;
                 const formData = new FormData();
                 formData.append("action","gen");
                 formData.append("fecha_inicial",this.txtFechaInicial);
@@ -103,6 +106,7 @@ var app = new Vue({
                 formData.append("vigencia",this.selectVigencias);
                 formData.append("seccion",this.selectSecciones);
                 formData.append("pago",this.selectPago);
+                formData.append("cpc",this.txtCpc);
                 this.isLoading = true;
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
@@ -126,6 +130,7 @@ var app = new Vue({
             formData.append("vigencia",this.selectVigencias);
             formData.append("seccion",this.selectSecciones);
             formData.append("pago",this.selectPago);
+            formData.append("cpc",this.txtCpc);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -155,7 +160,7 @@ var app = new Vue({
             window.open("ccp-auxiliarIngresosCuentaExcel.php?fecha_inicial="+this.txtFechaInicial
             +"&fecha_final="+this.txtFechaFinal+"&cuenta="+this.objCuenta.codigo+"&fuente="+fuente
             +"&vigencia="+this.selectVigencias+"&seccion="+this.selectSecciones+"&pago="+this.selectPago
-            +"&nombre_fuente="+nombreFuente+"&nombre_cuenta="+this.objCuenta.nombre
+            +"&nombre_fuente="+nombreFuente+"&nombre_cuenta="+this.objCuenta.nombre+"&cpc="+this.txtCpc
             ,"_blank");
         },
         formatNumero: function(valor){
