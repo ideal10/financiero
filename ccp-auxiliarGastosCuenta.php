@@ -77,7 +77,7 @@
                             </div>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
+                                    <label class="form-label m-0" for="">Cuenta:</label>
                                     <div class="d-flex">
                                         <input type="text" class="colordobleclik w-50" v-model="objCuenta.codigo" @change="search('cod_cuenta')" @dblclick="isModal=true">
                                         <input type="text" v-model="objCuenta.nombre" disabled>

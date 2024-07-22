@@ -121,6 +121,11 @@ var app = new Vue({
                 fecha_final = arrFechaFinal[2]+"-"+arrFechaFinal[1]+"-"+arrFechaFinal[0];
                 this.objCuenta = {...this.arrCuentas.filter(e=>e.codigo==cuenta)[0]};
                 this.objFuente = {...this.arrFuentes.filter(e=>e.codigo==fuente)[0]};
+                if(this.objCuenta.codigo == undefined){
+                    let arrCuenta = cuenta.split("-");
+                    this.objBpim = {...this.arrBpim.filter(e=>e.codigo==arrCuenta[1])[0]};
+                    this.objProgramatico = {...this.arrProgramatico.filter(e=>e.codigo==arrCuenta[0])[0]};
+                }
                 this.txtFechaInicial = fecha_inicial;
                 this.txtFechaFinal = fecha_final;
                 this.selectVigencias = vigencia;
@@ -130,7 +135,7 @@ var app = new Vue({
                 formData.append("action","gen");
                 formData.append("fecha_inicial",this.txtFechaInicial);
                 formData.append("fecha_final",this.txtFechaFinal);
-                formData.append("cuenta",this.objCuenta.codigo);
+                formData.append("cuenta",this.objCuenta.codigo ? this.objCuenta.codigo : "");
                 formData.append("fuente",this.objFuente.codigo ? this.objFuente.codigo : "");
                 formData.append("vigencia",this.selectVigencias);
                 formData.append("seccion",this.selectSecciones);
@@ -147,10 +152,6 @@ var app = new Vue({
             }
         },
         genData: async function(){
-            if(this.objCuenta.codigo ==""){
-                Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
-                return false;
-            }
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);

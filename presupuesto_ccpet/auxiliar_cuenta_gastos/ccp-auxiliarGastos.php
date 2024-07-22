@@ -40,67 +40,64 @@
         /******************Funciones para generar informe********************* */
         public function getInfo(){
             if(!empty($_SESSION)){
-                if(empty($_POST['cuenta'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de dats");
-                }else{
 
-                    $arrData = [];
-                    $strCuenta = $_POST['cuenta'];
-                    $strFuente = $_POST['fuente'];
-                    $strFechaInicial = $_POST['fecha_inicial'];
-                    $strFechaFinal = $_POST['fecha_final'];
-                    $intVigencia = $_POST['vigencia'];
-                    $strSeccion = $_POST['seccion'];
-                    $strPago = $_POST['pago'];
-                    $strBpim = $_POST['bpim'];
-                    $strProgramatico = $_POST['programatico'];
-                    $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
-                    $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrCredito = $this->selectTraslados($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal,"C");
-                    $arrContraCredito = $this->selectTraslados($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal,"R");
-                    $arrCdp = $this->selectCdp($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrRp = $this->selectRp($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrCxp = $this->selectCxp($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrNomina = $this->selectNomina($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrEgresos = $this->selectEgresos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $arrEgresosNomina = $this->selectEgresosNomina($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
-                    $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'] + $arrCredito['total'] - $arrContraCredito['total'];
-                    $totalObligaciones = $arrCxp['total'] + $arrNomina['total'];
-                    $totalEgresos = $arrEgresos['total'] + $arrEgresosNomina['total'];
-                    $totalSaldo = $definitivo - $arrCdp['total'];
-                    //Inicial
-                    array_push($arrData,$arrInicial['data']);
-                    //Adicion
-                    array_push($arrData,$arrAdicion['data']);
-                    //Reducción
-                    array_push($arrData,$arrReduccion['data']);
-                    //Crédito
-                    array_push($arrData,$arrCredito['data']);
-                    //Contra crédito
-                    array_push($arrData,$arrContraCredito['data']);
-                    //Definitivo
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
-                    //Cdp
-                    array_push($arrData,$arrCdp['data']);
-                    //Rp
-                    array_push($arrData,$arrRp['data']);
-                    //CXP
-                    array_push($arrData,$arrCxp['data']);
-                    //Nomina
-                    array_push($arrData,$arrNomina['data']);
-                    //Total obligaciones
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones)]);
-                    //Egresos
-                    array_push($arrData,$arrEgresos['data']);
-                    array_push($arrData,$arrEgresosNomina['data']);
-                    //Total egresos
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos)]);
-                    //Total saldo
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo)]);
-                    $arrData = $this->fixArrayInfo($arrData);
-                    $arrResponse = array("status"=>true,"html"=>$this->getHtml($arrData));
-                }
+
+                $arrData = [];
+                $strCuenta = $_POST['cuenta'];
+                $strFuente = $_POST['fuente'];
+                $strFechaInicial = $_POST['fecha_inicial'];
+                $strFechaFinal = $_POST['fecha_final'];
+                $intVigencia = $_POST['vigencia'];
+                $strSeccion = $_POST['seccion'];
+                $strPago = $_POST['pago'];
+                $strBpim = $_POST['bpim'];
+                $strProgramatico = $_POST['programatico'];
+                $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
+                $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $arrCredito = $this->selectTraslados($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal,"C");
+                $arrContraCredito = $this->selectTraslados($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal,"R");
+                $arrCdp = $this->selectCdp($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $arrRp = $this->selectRp($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $arrCxp = $this->selectCxp($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $arrNomina = $this->selectNomina($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $arrEgresos = $this->selectEgresos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $arrEgresosNomina = $this->selectEgresosNomina($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
+                $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'] + $arrCredito['total'] - $arrContraCredito['total'];
+                $totalObligaciones = $arrCxp['total'] + $arrNomina['total'];
+                $totalEgresos = $arrEgresos['total'] + $arrEgresosNomina['total'];
+                $totalSaldo = $definitivo - $arrCdp['total'];
+                //Inicial
+                array_push($arrData,$arrInicial['data']);
+                //Adicion
+                array_push($arrData,$arrAdicion['data']);
+                //Reducción
+                array_push($arrData,$arrReduccion['data']);
+                //Crédito
+                array_push($arrData,$arrCredito['data']);
+                //Contra crédito
+                array_push($arrData,$arrContraCredito['data']);
+                //Definitivo
+                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
+                //Cdp
+                array_push($arrData,$arrCdp['data']);
+                //Rp
+                array_push($arrData,$arrRp['data']);
+                //CXP
+                array_push($arrData,$arrCxp['data']);
+                //Nomina
+                array_push($arrData,$arrNomina['data']);
+                //Total obligaciones
+                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones)]);
+                //Egresos
+                array_push($arrData,$arrEgresos['data']);
+                array_push($arrData,$arrEgresosNomina['data']);
+                //Total egresos
+                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos)]);
+                //Total saldo
+                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo)]);
+                $arrData = $this->fixArrayInfo($arrData);
+                $arrResponse = array("status"=>true,"html"=>$this->getHtml($arrData));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -476,7 +473,7 @@
         }
         public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
             $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente !="" ? " AND fuente LIKE '%$fuente%'" : "";
@@ -522,7 +519,7 @@
         }
         public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
             $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
             $fuente = $fuente !="" ? " AND fuente LIKE '%$fuente%'" : "";
@@ -547,6 +544,7 @@
                         $tipoActo = 'Decreto';
                     }
                     array_push($arrData,array(
+                        "url"=>'ccp-visualizaAdicion.php?id='.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Adición",
                         "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],

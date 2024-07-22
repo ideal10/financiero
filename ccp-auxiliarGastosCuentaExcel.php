@@ -16,7 +16,7 @@
         public function getInfo(){
             if(!empty($_SESSION)){
                 $arrData = [];
-                $strCuenta = $_GET['cuenta'];
+                $strCuenta = $_GET['cuenta'] =="undefined" ? "" : $_GET['cuenta'];
                 $strFuente = $_GET['fuente'];
                 $strFechaInicial = $_GET['fecha_inicial'];
                 $strFechaFinal = $_GET['fecha_final'];
@@ -406,12 +406,13 @@
         }
         public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
             $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            $fuente = $fuente !="" ? " AND fuente LIKE '%$fuente%'" : "";
 
             $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
-            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'G' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
+            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'G' $secPresupuestal $medioPago $vigGasto $fuente
             AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -451,12 +452,13 @@
         }
         public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
             $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            $fuente = $fuente !="" ? " AND fuente LIKE '%$fuente%'" : "";
 
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
-            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'G' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
+            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'G' $secPresupuestal $medioPago $vigGasto $fuente
             AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -475,6 +477,7 @@
                         $tipoActo = 'Decreto';
                     }
                     array_push($arrData,array(
+                        "url"=>'ccp-visualizaAdicion.php?id='.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Adición",
                         "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
