@@ -39,9 +39,10 @@
                     $arrOrdenPago = $this->selectRetencionOrdenPago($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrRecaudoFactura = $this->selectRecaudoFactura($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal,$intCpc);
                     $arrCumariboSpAntiguo = $this->selectCumariboSpAntiguo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
-
+                    $arrRecaudoFacturaAcuerdo = $this->selectRecaudoFacturaAcuerdo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal,$intCpc);
                     $total = $arrReservas['total']+$arrRecibos['total']+$arrSuperavit['total']+$arrSinRecibo['total']+$arrNotasBancarias['total']+$arrTransferencias['total']
-                    +$arrCumariboSp['total']+$arrEgresos['total']+$arrOtrosEgresos['total']+$arrOrdenPago['total']+$arrRecaudoFactura['total']+$arrCumariboSpAntiguo['total'];
+                    +$arrCumariboSp['total']+$arrEgresos['total']+$arrOtrosEgresos['total']+$arrOrdenPago['total']+$arrRecaudoFactura['total']+$arrCumariboSpAntiguo['total']
+                    +$arrRecaudoFacturaAcuerdo['total'];
 
                     $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'];
                     $saldo = $definitivo-$total;
@@ -77,6 +78,8 @@
                     array_push($arrData,$arrRecaudoFactura['data']);
                     //Cumaribo antiguo
                     array_push($arrData,$arrCumariboSpAntiguo['data']);
+                    //Facturas acuerdo de pago
+                    array_push($arrData,$arrRecaudoFacturaAcuerdo['data']);
                     //Total consulta
                     array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total consulta","valor"=>$total)]);
                     //Total recaudos
@@ -96,6 +99,45 @@
                 }
             }
             return $arrData;
+        }
+        public function selectRecaudoFacturaAcuerdo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal,$cpc){
+            $arrData = [];
+            $vigenciaIni = explode("-",$strFechaInicial)[0];
+            $vigenciaFin = explode("-",$strFechaFinal)[0];
+
+            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto LIKE '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
+            $cpc = $cpc != "" ? " AND prc.producto_servicio LIKE '$cpc'" : "";
+
+            $sql = "SELECT prc.codigo_acuerdo, trc.fecha_acuerdo, prc.valor,trc.documento, trc.nombre_suscriptor
+            FROM srv_acuerdo_ppto prc
+            INNER JOIN srv_acuerdo_cab trc ON trc.codigo_acuerdo=prc.codigo_acuerdo
+            WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
+            AND NOT(trc.estado_acuerdo='Reversado') AND trc.fecha_acuerdo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
+            $medioPago $vigGasto $fuente $cpc";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = 0;
+            if(!empty($request)){
+                foreach ($request as $e) {
+                    $estado = "";
+                    $url = "serv-visualizar-recaudo.php?codRec=".$e['codigo_recaudo'];
+                    array_push($arrData,array(
+                        "url"=>$url,
+                        "tipo"=>"D",
+                        "comprobante"=>"Recaudo acuerdo servicios públicos",
+                        "consecutivo"=>$e['codigo_acuerdo'],
+                        "fecha"=>$e['fecha_acuerdo'],
+                        "estado"=>$estado,
+                        "valor"=>$e['valor'],
+                        "tercero"=>$e['documento']."-".$e['nombre_suscriptor'],
+                        "objeto"=>""
+                    ));
+                    $total+=$e['valor'];
+                }
+            }
+            return array("data"=>$arrData,"total"=>$total);
         }
         public function selectCumariboSpAntiguo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
