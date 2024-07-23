@@ -528,9 +528,9 @@
 
 	if($_GET){
         $strCuenta = $_GET['cuenta'];
-        $strNombreCuenta = $_GET['nombre_cuenta'];
+        $strNombreCuenta = $strCuenta =="" ? "" :$_GET['nombre_cuenta'];
         $strFuente = $_GET['fuente'];
-        $strNombreFuente = $_GET['nombre_fuente'];
+        $strNombreFuente = $strFuente == "" ? "" : $_GET['nombre_fuente'];
         $strFechaInicial = date_format(date_create($_GET['fecha_inicial']),"d/m/Y");
         $strFechaFinal = date_format(date_create($_GET['fecha_final']),"d/m/Y");
         $intVigencia = $_GET['vigencia'];

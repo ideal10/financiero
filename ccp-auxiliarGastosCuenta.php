@@ -83,11 +83,18 @@
                                         <input type="text" v-model="objCuenta.nombre" disabled>
                                     </div>
                                 </div>
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Fuente:</label>
+                                <div class="form-control" v-show="selectOrden == 2">
+                                    <label class="form-label m-0" for="">Sector:</label>
                                     <div class="d-flex">
-                                        <input type="text" class="colordobleclik w-50" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true">
-                                        <input type="text" v-model="objFuente.nombre" disabled>
+                                        <input type="text" class="colordobleclik w-50" v-model="objSector.codigo" @change="search('cod_sector')" @dblclick="isModalSector=true">
+                                        <input type="text" v-model="objSector.nombre" disabled>
+                                    </div>
+                                </div>
+                                <div class="form-control" v-show="selectOrden == 2">
+                                    <label class="form-label m-0" for="">Programa:</label>
+                                    <div class="d-flex">
+                                        <input type="text" class="colordobleclik w-50" v-model="objPrograma.codigo" @change="search('cod_programa')" @dblclick="isModalPrograma=true">
+                                        <input type="text" v-model="objPrograma.nombre" disabled>
                                     </div>
                                 </div>
                             </div>
@@ -98,7 +105,6 @@
                                         <input type="text"v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik w-50">
                                         <input type="text" v-model="objBpim.nombre" disabled>
                                     </div>
-
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Programático:</label>
@@ -107,9 +113,15 @@
                                         <input type="text" v-model="objProgramatico.nombre" disabled>
                                     </div>
                                 </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Fuente:</label>
+                                    <div class="d-flex">
+                                        <input type="text" class="colordobleclik w-50" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true">
+                                        <input type="text" v-model="objFuente.nombre" disabled>
+                                    </div>
+                                </div>
                             </div>
                             <div class="d-flex">
-
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Medio de pago:</label>
                                     <select  v-model="selectPago">
@@ -308,6 +320,82 @@
                                                     <td>{{data.nombre}}</td>
                                                     <td>{{data.cod_producto}}</td>
                                                     <td>{{data.producto}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-show="isModalPrograma" class="modal">
+                        <div class="modal-dialog modal-lg" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Buscar programas</h5>
+                                    <button type="button" @click="isModalPrograma=false;" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearchProgramas" @keyup="search('modal_programa')" placeholder="Buscar">
+                                        </div>
+                                        <div class="form-control m-0 p-2">
+                                            <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosProgramas}}</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                        <table class="table table-hover fw-normal p-2">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Item</th>
+                                                    <th>Código</th>
+                                                    <th>Nombre</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(data,index) in arrProgramasCopy" :key="index" @dblclick="selectItem('modal_programa',data)">
+                                                    <td>{{index+1}}</td>
+                                                    <td>{{data.codigo}}</td>
+                                                    <td>{{data.nombre}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-show="isModalSector" class="modal">
+                        <div class="modal-dialog modal-lg" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Buscar sectores</h5>
+                                    <button type="button" @click="isModalSector=false;" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearchSectores" @keyup="search('modal_sector')" placeholder="Buscar">
+                                        </div>
+                                        <div class="form-control m-0 p-2">
+                                            <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosSectores}}</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                        <table class="table table-hover fw-normal p-2">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Item</th>
+                                                    <th>Código</th>
+                                                    <th>Nombre</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(data,index) in arrSectoresCopy" :key="index" @dblclick="selectItem('modal_sector',data)">
+                                                    <td>{{index+1}}</td>
+                                                    <td>{{data.codigo}}</td>
+                                                    <td>{{data.nombre}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

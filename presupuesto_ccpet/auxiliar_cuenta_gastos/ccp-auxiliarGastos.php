@@ -31,7 +31,10 @@
                     "fuentes"=>$this->selectFuentes(),
                     "cuentas"=>$this->selectCuentas(),
                     "bpim"=>$this->selectBpim(),
-                    "programatico"=>$this->selectProgramatico()
+                    "programatico"=>$this->selectProgramatico(),
+                    "orden"=>$this->selectOrden(),
+                    "programas"=>$this->selectProgramas(),
+                    "sectores"=>$this->selectSectores(),
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
@@ -40,8 +43,6 @@
         /******************Funciones para generar informe********************* */
         public function getInfo(){
             if(!empty($_SESSION)){
-
-
                 $arrData = [];
                 $strCuenta = $_POST['cuenta'];
                 $strFuente = $_POST['fuente'];
@@ -327,7 +328,6 @@
             $medioPago $vigGasto AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%'
             AND TB2.cuenta LIKE '%$cuenta%' AND TB1.tipo_mov = '201'
             AND TB2.tipo_mov LIKE '201' $fuente";
-
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 
             $total = 0;
@@ -593,6 +593,16 @@
             return array("data"=>$arrData,"total"=>$total);
         }
         /******************Funciones para datos iniciales********************* */
+        public function selectProgramas(){
+            $sql = "SELECT codigo, nombre FROM ccpetprogramas";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
+        public function selectSectores(){
+            $sql = "SELECT codigo, nombre FROM ccpetsectores";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
         public function selectProgramatico(){
             $sql = "SELECT DISTINCT p.codigo_indicador as codigo,p.indicador_producto as nombre,
             p.cod_producto,p.producto
@@ -628,6 +638,11 @@
             $sql = "SELECT id,codigo, nombre, tipo, nivel
             FROM cuentasccpet WHERE tipo ='C' ORDER BY id ASC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
+        public function selectOrden(){
+            $sql="SELECT orden FROM ccpet_parametros";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['orden'];
             return $request;
         }
     }
