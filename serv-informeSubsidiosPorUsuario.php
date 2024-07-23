@@ -57,7 +57,7 @@
 				<article>
                     <table class="inicio">
                         <tr>
-                            <td class="titulos" colspan="8">.: Prescripción de facturación:</td>
+                            <td class="titulos" colspan="8">.: Subsidios de facturación por usuario:</td>
                             <td class="cerrar" style="width:4%" onClick="location.href='serv-recaudoFactura'">Cerrar</td>
                         </tr>
 
