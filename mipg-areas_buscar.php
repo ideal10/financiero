@@ -53,7 +53,7 @@
 								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.reload()"  class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('meci-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-								<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='mipg-areas_buscar.php'" class="mgbt">
+								<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='mipg-menu_organizacion.php'" class="mgbt">
 							</td>
 						</tr>
 					</table>
