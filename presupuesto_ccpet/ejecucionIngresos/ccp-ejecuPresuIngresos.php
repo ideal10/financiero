@@ -887,6 +887,56 @@
                             $datosBase[$result][13] += $consulta[$i][5]; //valor
                         }
                     }
+                    $consulta = array();
+                    //Recaudos factura por acuerdo servicios publicos
+                    $sqlSP = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor), prc.producto_servicio FROM srv_acuerdo_ppto prc,srv_acuerdo_cab trc WHERE prc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.codigo_acuerdo=prc.codigo_acuerdo AND NOT(trc.estado_acuerdo='Reversado') AND trc.fecha_acuerdo between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.producto_servicio";
+                    $resSP = mysqli_query($linkbd, $sqlSP);
+                    while ($rowSP = mysqli_fetch_row($resSP)) {
+
+                        $datos2 = array();
+
+                        if ($rowSP) {
+
+                            array_push($datos2, $_POST["cuentas"][$x][0]); //cuenta
+                            array_push($datos2, $rowSP[0]); //fuente
+                            array_push($datos2, $rowSP[1]); //sec presu
+                            array_push($datos2, $rowSP[2]); //medio pago
+                            array_push($datos2, $rowSP[3]); //vig gasto
+                            array_push($datos2, $rowSP[4]); //valor
+                            array_push($datos2, $rowSP[5]); //cpc
+
+                            array_push($consulta, $datos2);
+                        }
+                    }
+
+                    for ($i=0; $i < count($consulta); $i++) {
+
+                        $result = validaArrayConsultaRecaudos($consulta[$i], $datosBase);
+
+                        if ($result == -1) {
+                            $prueba = array();
+
+                            array_push($prueba, 'C');
+                            array_push($prueba, $consulta[$i][4]); //vigencia gasto
+                            array_push($prueba, $consulta[$i][2]); //seccion presupuestal
+                            array_push($prueba, $_POST["cuentas"][$x][0]); //cuenta
+                            array_push($prueba, $_POST["cuentas"][$x][1]); //Nombre cuenta
+                            array_push($prueba, $consulta[$i][1]); //fuente
+                            array_push($prueba, $consulta[$i][3]); //medio pago
+                            array_push($prueba, $consulta[$i][6]); //CPC
+                            array_push($prueba, "0"); //Valor inicial
+                            array_push($prueba, "0"); //adicion
+                            array_push($prueba, "0"); //reduccion
+                            array_push($prueba, "0"); //definitivo
+                            array_push($prueba, "0"); //reservas
+                            array_push($prueba, $consulta[$i][5]); //recaudo consulta
+
+                            array_push($datosBase, $prueba);
+                        }
+                        else {
+                            $datosBase[$result][13] += $consulta[$i][5]; //valor
+                        }
+                    }
 
                     $consulta = array();
 
@@ -1103,8 +1153,18 @@
                             //srv_recaudo_factura_ppto
                             $sqlSPAcu = "SELECT COALESCE(SUM(prc.valor),0) FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc WHERE prc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.codigo_recaudo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$seccionPresupuestal' AND prc.medio_pago LIKE '$medioDePago' AND prc.vigencia_gasto LIKE '$vigenciaGasto' AND prc.fuente LIKE '$fuente'";
                             $rowSPAcu = mysqli_fetch_row(mysqli_query($linkbd, $sqlSPAcu));
-
                             $recaudoAcumulado += $rowSPAcu[0];
+
+                            //Recaudo acuerdo de pago servicios públicos
+                            $sqlSPAcuerdo = "SELECT COALESCE(SUM(prc.valor),0)
+                            FROM srv_acuerdo_ppto prc,srv_acuerdo_cab trc
+                            WHERE prc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
+                            AND trc.codigo_acuerdo=prc.codigo_acuerdo AND NOT(trc.estado_acuerdo='Reversado') AND trc.fecha_acuerdo between '$fechaIni'
+                            AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$seccionPresupuestal' AND prc.medio_pago LIKE '$medioDePago'
+                            AND prc.vigencia_gasto LIKE '$vigenciaGasto' AND prc.fuente LIKE '$fuente'";
+                            $rowSPAcuerdo = mysqli_fetch_row(mysqli_query($linkbd, $sqlSPAcu));
+                            $recaudoAcumulado += $rowSPAcuerdo[0];
+
 
                             $sqlSPAntiguoAcu = "SELECT COALESCE(SUM(servreciboscaja_det.valor),0) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado = 'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE  '".$_POST["cuentas"][$x][0]."' AND servreciboscaja.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND servreciboscaja_det.seccion_presupuestal LIKE '$seccionPresupuestal' AND servreciboscaja_det.medio_pago LIKE '$medioDePago' AND servreciboscaja_det.vigencia_gasto LIKE '$vigenciaGasto' AND servreciboscaja_det.fuente LIKE '$fuente'";
                             $rowSPAntiguoAcu = mysqli_fetch_row(mysqli_query($linkbd, $sqlSPAntiguoAcu));
