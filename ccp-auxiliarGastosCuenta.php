@@ -86,31 +86,38 @@
                                 <div class="form-control" v-show="selectOrden == 2">
                                     <label class="form-label m-0" for="">Sector:</label>
                                     <div class="d-flex">
-                                        <input type="text" class="colordobleclik w-50" v-model="objSector.codigo" @change="search('cod_sector')" @dblclick="isModalSector=true">
+                                        <input type="text" class="colordobleclik w-50" v-model="objSector.codigo" @change="search('cod_sector');changeSector()" @dblclick="isModalSector=true">
                                         <input type="text" v-model="objSector.nombre" disabled>
                                     </div>
                                 </div>
                                 <div class="form-control" v-show="selectOrden == 2">
                                     <label class="form-label m-0" for="">Programa:</label>
                                     <div class="d-flex">
-                                        <input type="text" class="colordobleclik w-50" v-model="objPrograma.codigo" @change="search('cod_programa')" @dblclick="isModalPrograma=true">
+                                        <input type="text" class="colordobleclik w-50" v-model="objPrograma.codigo" @change="search('cod_programa');changePrograma()" @dblclick="isModalPrograma=true">
                                         <input type="text" v-model="objPrograma.nombre" disabled>
                                     </div>
                                 </div>
                             </div>
                             <div class="d-flex">
-                                <div class="form-control">
+                                <div class="form-control" v-show="selectOrden == 1">
                                     <label class="form-label m-0" for="">BPIM:</label>
                                     <div class="d-flex">
-                                        <input type="text"v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik w-50">
+                                        <input type="text" v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik w-50">
                                         <input type="text" v-model="objBpim.nombre" disabled>
                                     </div>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Programático:</label>
                                     <div class="d-flex">
-                                        <input type="text" v-model="objProgramatico.codigo" @change="search('cod_programatico')" @dblclick="isModalProgramatico=true" v-model="txtProgramatico" class="w-50 colordobleclik">
+                                        <input type="text" v-model="objProgramatico.codigo" @change="search('cod_programatico');changeProgramatico()" @dblclick="isModalProgramatico=true" v-model="txtProgramatico" class="w-50 colordobleclik">
                                         <input type="text" v-model="objProgramatico.nombre" disabled>
+                                    </div>
+                                </div>
+                                <div class="form-control" v-show="selectOrden == 2">
+                                    <label class="form-label m-0" for="">BPIM:</label>
+                                    <div class="d-flex">
+                                        <input type="text" v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik w-50">
+                                        <input type="text" v-model="objBpim.nombre" disabled>
                                     </div>
                                 </div>
                                 <div class="form-control">

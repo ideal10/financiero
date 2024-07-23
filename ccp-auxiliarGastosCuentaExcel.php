@@ -540,6 +540,17 @@
         $strProgramatico = $_GET['programatico'];
         $strNombreBpim = $_GET['nombre_bpim'];
         $strNombreProgramatico = $_GET['nombre_programatico'];
+        $strCellProgramatico ="";
+        if($strProgramatico != ""){
+            $total = count(str_split($strProgramatico));
+            if($total>4){
+                $strCellProgramatico = "PROGRAMÁTICO";
+            }else if($total>2 && $total< 5){
+                $strCellProgramatico = "PROGRAMA";
+            }else if($total < 3){
+                $strCellProgramatico = "SECTOR";
+            }
+        }
         $obj = new Plantilla();
         $arrData = $obj->getInfo();
         $objPHPExcel = new PHPExcel();
@@ -577,7 +588,7 @@
         ->setCellValue('A3', 'FECHA')
         ->setCellValue('A4', 'CUENTA')
         ->setCellValue('A5', 'BPIM')
-        ->setCellValue('A6', 'PROGRAMÁTICO')
+        ->setCellValue('A6', $strCellProgramatico)
         ->setCellValue('A7', 'FUENTE')
         ->setCellValue('A8', 'MEDIO DE PAGO')
         ->setCellValue('A9', 'VIGENCIA DE GASTO')

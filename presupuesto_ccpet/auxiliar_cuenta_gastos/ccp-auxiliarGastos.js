@@ -136,12 +136,15 @@ var app = new Vue({
             }else if(type == "cod_programatico"){
                 this.objProgramatico = {};
                 this.objProgramatico = {...this.arrProgramatico.filter(e=>e.codigo==search)[0]};
+                this.changeProgramatico();
             }else if(type == "cod_sector"){
                 this.objSector = {};
                 this.objSector = {...this.arrSectores.filter(e=>e.codigo==search)[0]};
+                this.changeSector();
             }else if(type == "cod_programa"){
                 this.objPrograma = {};
                 this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==search)[0]};
+                this.changePrograma();
             }
         },
         genDataByGet: async function(){
@@ -164,12 +167,19 @@ var app = new Vue({
                     this.objBpim = {...this.arrBpim.filter(e=>e.codigo==arrCuenta[1])[0]};
                     this.objProgramatico = {...this.arrProgramatico.filter(e=>e.codigo==arrCuenta[0])[0]};
                 }
-                let programatico = this.objProgramatico.codigo ? this.objProgramatico.codigo : "";
+                let programatico = "";
+                if(this.objSector.codigo && this.objSector.codigo != ""){
+                    programatico = this.objSector.codigo;
+                }
                 if(this.objPrograma.codigo && this.objPrograma.codigo != ""){
                     programatico = this.objPrograma.codigo;
                 }
-                if(this.objSector.codigo && this.objSector.codigo != ""){
-                    programatico = this.objSector.codigo;
+                if(this.objProgramatico.codigo){
+                    programatico = this.objProgramatico.codigo
+                    let sector = this.objProgramatico.codigo.substring(0,2);
+                    let programa = this.objProgramatico.codigo.substring(0,4);
+                    this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
+                    this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==programa)[0]};
                 }
                 this.txtFechaInicial = fecha_inicial;
                 this.txtFechaFinal = fecha_final;
@@ -197,12 +207,15 @@ var app = new Vue({
             }
         },
         genData: async function(){
-            let programatico = this.objProgramatico.codigo ? this.objProgramatico.codigo : "";
+            let programatico = "";
+            if(this.objSector.codigo && this.objSector.codigo != ""){
+                programatico = this.objSector.codigo;
+            }
             if(this.objPrograma.codigo && this.objPrograma.codigo != ""){
                 programatico = this.objPrograma.codigo;
             }
-            if(this.objSector.codigo && this.objSector.codigo != ""){
-                programatico = this.objSector.codigo;
+            if(this.objProgramatico.codigo && this.objPrograma.codigo != ""){
+                programatico = this.objProgramatico.codigo
             }
             const formData = new FormData();
             formData.append("action","gen");
@@ -225,6 +238,33 @@ var app = new Vue({
             }
             this.isLoading = false;
         },
+        changeSector:function(){
+            if(this.objSector.codigo){
+                this.objPrograma = {};
+                this.objBpim = {};
+                this.objProgramatico = {};
+                this.genData();
+            }
+        },
+        changePrograma:function(){
+            if(this.objPrograma.codigo){
+                let sector = this.objPrograma.codigo.substring(0,2);
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
+                this.objBpim = {};
+                this.objProgramatico = {};
+                this.genData();
+            }
+        },
+        changeProgramatico:function(){
+            if(this.objProgramatico.codigo){
+                let sector = this.objProgramatico.codigo.substring(0,2);
+                let programa = this.objProgramatico.codigo.substring(0,4);
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
+                this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==programa)[0]};
+                this.objBpim = {};
+                this.genData();
+            }
+        },
         selectItem:function(type="",{...item}){
             if(type == "modal"){
                 this.objCuenta = item;
@@ -238,12 +278,15 @@ var app = new Vue({
             }else if(type == "modal_programatico"){
                 this.objProgramatico = item;
                 this.isModalProgramatico = false;
+                this.changeProgramatico();
             }else if(type == "modal_sector"){
                 this.objSector = item;
                 this.isModalSector = false;
+                this.changeSector();
             }else if(type == "modal_programa"){
                 this.objPrograma = item;
                 this.isModalPrograma = false;
+                this.changePrograma();
             }
         },
         printExcel:function(){
@@ -253,13 +296,27 @@ var app = new Vue({
             }
             let fuente = this.objFuente.codigo ? this.objFuente.codigo : "";
             let bpim = this.objBpim.codigo ? this.objBpim.codigo : "";
-            let programatico = this.objProgramatico.codigo ? this.objProgramatico.codigo : "";
             let cuenta = this.objCuenta.codigo ? this.objCuenta.codigo : "";
+            let programatico = "";
+            let nombreProgramatico ="";
+            let nombreBpim = this.objBpim.codigo ? this.objBpim.nombre : "";
+            if(this.objSector.codigo && this.objSector.codigo != ""){
+                programatico = this.objSector.codigo;
+                nombreProgramatico = this.objSector.nombre;
+            }
+            if(this.objPrograma.codigo && this.objPrograma.codigo != ""){
+                programatico = this.objPrograma.codigo;
+                nombreProgramatico = this.objPrograma.nombre;
+            }
+            if(this.objProgramatico.codigo && this.objPrograma.codigo != ""){
+                programatico = this.objProgramatico.codigo;
+                nombreProgramatico = this.objProgramatico.nombre;
+            }
             window.open("ccp-auxiliarGastosCuentaExcel.php?fecha_inicial="+this.txtFechaInicial
             +"&fecha_final="+this.txtFechaFinal+"&cuenta="+cuenta+"&fuente="+fuente
             +"&vigencia="+this.selectVigencias+"&seccion="+this.selectSecciones+"&pago="+this.selectPago
             +"&bpim="+bpim+"&programatico="+programatico+"&nombre_cuenta="+this.objCuenta.nombre+"&nombre_fuente="+this.objFuente.nombre
-            +"&nombre_bpim="+this.objBpim.nombre+"&nombre_programatico="+this.objProgramatico.nombre
+            +"&nombre_bpim="+nombreBpim+"&nombre_programatico="+nombreProgramatico
             ,"_blank");
         },
         formatNumero: function(valor){
