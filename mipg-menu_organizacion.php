@@ -45,6 +45,8 @@
 							<li class='icoom' onClick="location.href='mipg-areas_buscar.php'">Areas</li>
                             <li class='icoom' onClick="location.href='mipg-dependencias_buscar.php'">Dependencias</li>
                             <li class='icoom' onClick="location.href='mipg-nivelSalarial_buscar.php'">Nivel Salarial</li>
+							<li class='icoom' onClick="location.href=''">Cargos</li>
+                            <li class='icoom' onClick="location.href=''">Asignar Cargos</li>
 						</ol>
 					</td>
 					<td></td>
