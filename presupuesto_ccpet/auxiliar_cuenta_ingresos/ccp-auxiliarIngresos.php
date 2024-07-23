@@ -194,7 +194,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $estado = "";
-                    $url = "serv-visualizar-recaudo.php?codRec=".$e['codigo_recaudo'];
+                    $url = "serv-visualizar-acuerdoPago.php?codAcu=".$e['codigo_acuerdo'];
                     array_push($arrData,array(
                         "url"=>$url,
                         "tipo"=>"D",
