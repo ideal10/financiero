@@ -5,7 +5,7 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
-            txtFechaInicial:new Date().toISOString().split("T")[0],
+            txtFechaInicial:new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0],
             txtFechaFinal:new Date().toISOString().split("T")[0],
             selectDestino:"",
             selectTipo:"T",
@@ -46,6 +46,11 @@ var app = new Vue({
                 return e.destino == vueContext.selectDestino &&
                 vueContext.selectTipo == (vueContext.selectTipo == "T" ? e.todo : e.sigla);
             });
+            this.$refs.tableData.innerHTML = "";
+            this.txtTotal = 0;
+            this.txtTotalLetras = "";
+            this.txtCuentas = 0;
+            this.arrRetenciones = [];
         },
         add:function(){
             const vueContext = this;
@@ -88,8 +93,10 @@ var app = new Vue({
                 formData.append("fecha_final",this.txtFechaFinal);
                 formData.append("destino",this.selectDestino);
                 formData.append("data",JSON.stringify(this.arrRetenciones));
+                this.isLoading = true;
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
+                this.isLoading = false;
                 this.arrInfo = objData.data;
                 this.$refs.tableData.innerHTML = objData.html;
                 this.txtTotal = this.arrInfo.total_valor;

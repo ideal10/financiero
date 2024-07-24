@@ -59,14 +59,13 @@
                         $arrRecaudo = $this->selectRecaudos($strFechaInicial,$strFechaFinal,$data);
                         $arrRecaudoPropio = $this->selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data);
                         $arrRecaudoTransferencia = $this->selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data);
-
-                        if(!empty($arrOrden)){
+                        if(!empty($arrRecaudo)){
                             array_push($arrInfo,$arrRecaudo);
                         }
-                        if(!empty($arrPagoTerceros)){
+                        if(!empty($arrRecaudoPropio)){
                             array_push($arrInfo,$arrRecaudoPropio);
                         }
-                        if(!empty($arrPagoTerceros)){
+                        if(!empty($arrRecaudoTransferencia)){
                             array_push($arrInfo,$arrRecaudoTransferencia);
                         }
                     }
@@ -149,7 +148,7 @@
         public function selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data){
             $arrData = [];
             $sql="SELECT DISTINCT tesorecaudotransferencia_det.ingreso,
-            sum(tesorecaudotransferencia_det.valor),
+            sum(tesorecaudotransferencia_det.valor) as valor,
             tesorecaudotransferencia.banco,
             tesorecaudotransferencia.ncuentaban,
             tesorecaudotransferencia.valortotal,
@@ -158,7 +157,7 @@
             FROM tesorecaudotransferencia_det,tesorecaudotransferencia
             WHERE tesorecaudotransferencia.estado='S'
             AND tesorecaudotransferencia.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND tesorecaudotransferencia_det.ingreso='$data[id]'
+            AND tesorecaudotransferencia_det.ingreso='$data[codigo]'
             AND tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo
             GROUP BY tesorecaudotransferencia_det.ingreso";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -195,10 +194,9 @@
         public function selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data){
             $arrData = [];
             $sql="SELECT DISTINCT tesosinreciboscaja_det.ingreso,
-            sum(tesosinreciboscaja_det.valor),
+            sum(tesosinreciboscaja_det.valor) as valor,
             tesosinreciboscaja.cuentabanco,
             tesosinreciboscaja.cuentacaja,
-            tesosinreciboscaja.valor ,
             tesosinreciboscaja.id_recibos,
             tesosinrecaudos.tercero FROM
             tesosinreciboscaja_det,
@@ -206,10 +204,11 @@
             tesosinrecaudos
             WHERE tesosinreciboscaja.estado='S'
             AND tesosinreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND tesosinreciboscaja_det.ingreso='$data[id]'
+            AND tesosinreciboscaja_det.ingreso='$data[codigo]'
             AND tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos
             AND tesosinreciboscaja.id_recaudo=tesosinrecaudos.id_recaudo
             GROUP BY tesosinreciboscaja.id_recibos";
+
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -254,7 +253,7 @@
             tesorecaudos.tercero FROM tesorecaudos, tesorecaudos_det,tesoreciboscaja
             WHERE tesorecaudos.estado='P'
             AND tesoreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND tesorecaudos_det.ingreso='$data[id]'
+            AND tesorecaudos_det.ingreso='$data[codigo]'
             AND tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo
             AND tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo
             AND tesoreciboscaja.tipo=3";

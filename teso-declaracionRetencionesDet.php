@@ -69,11 +69,11 @@
                                 <div class="d-flex w-25">
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Fecha inicial:</label>
-                                        <input type="date" v-model="txtFechaInicial" @change="calcular()">
+                                        <input type="date" v-model="txtFechaInicial" @change="filter()">
                                     </div>
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Fecha final:</label>
-                                        <input type="date" v-model="txtFechaFinal" @change="calcular()">
+                                        <input type="date" v-model="txtFechaFinal" @change="filter()">
                                     </div>
                                 </div>
                                 <div class="d-flex w-75">
