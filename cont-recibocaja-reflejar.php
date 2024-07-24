@@ -1931,16 +1931,19 @@
 									}
 									if ($totalica < 0){
 										$totalsanciones = $sanciones + $totalica;
+										$totalica = 0;
 									} else {
 										$totalsanciones = $sanciones;
 									}
 									if ($totalsanciones < 0){
 										$totalavisos = $avisos + $interesesavi - $descuenaviso + $totalsanciones;
+										$totalsanciones = 0;
 									} else {
 										$totalavisos = $avisos + $interesesavi - $descuenaviso;
 									}
 									if($totalavisos < 0){
 										$totalbombe = $bomberil + $interesesbom - $descuenbombe + $totalavisos;
+										$totalavisos = 0;
 									} else {
 										$totalbombe = $bomberil + $interesesbom - $descuenbombe;
 									}
