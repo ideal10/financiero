@@ -2060,7 +2060,7 @@
 			$valor2 = $r[1];
 			$co+= 1;
 		}
-		if ($co>0 && $validacion == 1){
+		if ($co>0){
 			$nombre = $valor2;
 		}else{
 			$nombre = "";
