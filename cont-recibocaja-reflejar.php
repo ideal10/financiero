@@ -1872,7 +1872,7 @@
 									$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='".$_POST['idrecaudo']."'";
 									$res = mysqli_query($linkbd,$sqlr);
 									$row = mysqli_fetch_row($res);
-									$industria = $row[1] + $row[31];
+									$industria = $row[1] + $row[15] + $row[31];
 									$avisos = $row[2];
 									$bomberil = $row[3];
 									$retenciones = $row[4];
