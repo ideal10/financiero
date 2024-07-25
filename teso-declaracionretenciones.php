@@ -55,6 +55,7 @@
                             <li onClick="location.href='teso-pagotercerosdetalle_rete.php'" style="cursor:pointer;">Declaraci&oacute;n detallado Retenciones - Documento</li>
                             <li onClick="location.href='teso-pagotercerosdetalle_fechas.php'" style="cursor:pointer;">Declaraci&oacute;n detallado Retenciones - Documento / por fechas</li>
                             <li onClick="location.href='teso-declaracionRetencionesDet.php'" style="cursor:pointer;">Nuevo declaraci&oacute;n detallado Retenciones - Documento / por fechas</li>
+                            <li onClick="location.href='teso-declaracionRetencionesDetBanco.php'" style="cursor:pointer;">Nuevo declaraci&oacute;n detallado Retenciones - Banco / por fechas</li>
                             <!-- <li onClick="location.href='teso-ingresospropios.php'" style="cursor:pointer;">Retenciones ingresos internos - Banco</li>
                             <li onClick="location.href='teso-ingresospropiosdetalle.php'" style="cursor:pointer;">Retenciones detallado de ingresos internos - Documento</li>
 							<li onClick="location.href='teso-ingresosretenciones.php'" style="cursor:pointer;">Retenciones e ingresos - Documento </li> -->
