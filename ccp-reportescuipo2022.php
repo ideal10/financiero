@@ -1939,7 +1939,7 @@
 											FROM srv_acuerdo_cab AS T1
 											INNER JOIN srv_acuerdo_ppto	AS T2
 											ON T1.codigo_acuerdo = T2.codigo_acuerdo AND T2.cuenta = '$rowcta[0]'
-											WHERE T1.estado != 'Reversado' AND T2.vigencia = '$vigusu' AND T1.fecha_acuerdo BETWEEN '$fechai' AND '$fechaf'";//15
+											WHERE T1.estado_acuerdo != 'Reversado' AND T2.vigencia = '$vigusu' AND T1.fecha_acuerdo BETWEEN '$fechai' AND '$fechaf'";//16
 											$resacuerdosp = mysqli_query($linkmulti, $sqlacuerdosp);
 											$totalcx = mysqli_num_rows($resacuerdosp);
 											while ($rowacuerdosp = mysqli_fetch_row($resacuerdosp)){
