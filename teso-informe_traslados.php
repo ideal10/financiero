@@ -105,7 +105,7 @@
 							$crit1=" ";
 							$crit2=" ";
 							if ($_POST['numero']!=""){
-								$crit1 = " and id_consignacion like '".$_POST['numero']."' ";
+								$crit1 = " AND id_trasladocab LIKE '".$_POST['numero']."' ";
 							}else{
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 								$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
@@ -113,7 +113,7 @@
 								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 								$crit2=" AND fecha BETWEEN '$fechai' AND '$fechaf'";
 							}
-							$sqlr = "SELECT * FROM tesotraslados WHERE estado <> '' $crit1 $crit2 ORDER BY id_consignacion DESC";
+							$sqlr = "SELECT * FROM tesotraslados WHERE estado <> '' $crit1 $crit2 ORDER BY id_trasladocab DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$ntr = mysqli_num_rows($resp);
 							$con = 1;
