@@ -122,10 +122,10 @@
 								<thead>
 									<tr style='text-align:left;'><th colspan='5' class='titulos'>.: Resultados Busqueda: $ntr</th></tr>
 									<tr>
-										<th class='titulosnew00' style='width:8%'><center>No Traslado</th>
-										<th class='titulosnew00' style='width:10%'><center>Fecha</th>
-										<th class='titulosnew00' style='width:10%'><center>Tipo</th>
-										<th class='titulosnew00' style='width:50%'>Concepto</th>
+										<th class='titulosnew00' style='width:5%'><center>No Traslado</th>
+										<th class='titulosnew00' style='width:8%'><center>Fecha</th>
+										<th class='titulosnew00' style='width:5%'><center>Tipo</th>
+										<th class='titulosnew00' style='width:20%'>Concepto</th>
 										<th class='titulosnew00' style='width:8%'><center>CC</th>
 										<th class='titulosnew00' style='width:8%'><center>Cuenta</th>
 										<th class='titulosnew00' style='width:8%'><center>Tercero</th>
@@ -186,10 +186,10 @@
 								$dc="'$row[0]'";
 								echo "
 								<tr class='$iter' style='text-transform:uppercase; $estilo'>
-									<td style='text-align:center; width:8%'>$row[1]</td>
-									<td style='text-align:center; width:10%'>$row[2]</td>
-									<td style='text-align:center; width:10%'>$row[12]</td>
-									<td style='width:50%'>$row2[0]</td>
+									<td style='text-align:center; width:5%'>$row[1]</td>
+									<td style='text-align:center; width:8%'>$row[2]</td>
+									<td style='text-align:center; width:5%'>$row[12]</td>
+									<td style='width:20%'>$row2[0]</td>
 									<td style='text-align:center; width:8%'>$row[4]</td>
 									<td style='text-align:center; width:8%'>$row[5]</td>
 									<td style='text-align:center; width:8%'>$row[6]</td>
