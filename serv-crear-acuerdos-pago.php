@@ -302,6 +302,9 @@
 							document.form2.action="";
 							document.form2.target="";	
 						}
+						else {
+							alert("Faltan datos por ingresar al formulario");	
+						}
 					}
 					else if (medioPago == "caja") {
 						document.form2.action="serv-acuerdoPagoCobroPDF.php";
@@ -309,9 +312,6 @@
 						document.form2.submit(); 
 						document.form2.action="";
 						document.form2.target="";	
-					}
-					else {
-						alert("Faltan datos por ingresar al formulario");	
 					}
 				}
 				else {
