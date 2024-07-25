@@ -293,11 +293,26 @@
 				var valorAbono = document.getElementById("valorAbono").value;
 
 				if (codUsuario != "" && nombre != "" && documento != "" && medioPago != "" && valorFactura != "" && valorAbono != "") {
-					document.form2.action="serv-acuerdoPagoCobroPDF.php";
-					document.form2.target="_BLANK";
-					document.form2.submit(); 
-					document.form2.action="";
-					document.form2.target="";	
+					if (medioPago == "banco") {
+						var banco = document.getElementById("banco").value;
+						if (banco != "") {
+							document.form2.action="serv-acuerdoPagoCobroPDF.php";
+							document.form2.target="_BLANK";
+							document.form2.submit(); 
+							document.form2.action="";
+							document.form2.target="";	
+						}
+					}
+					else if (medioPago == "caja") {
+						document.form2.action="serv-acuerdoPagoCobroPDF.php";
+						document.form2.target="_BLANK";
+						document.form2.submit(); 
+						document.form2.action="";
+						document.form2.target="";	
+					}
+					else {
+						alert("Faltan datos por ingresar al formulario");	
+					}
 				}
 				else {
 					alert("Faltan datos por ingresar al formulario");
