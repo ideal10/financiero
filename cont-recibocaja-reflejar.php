@@ -1872,7 +1872,7 @@
 									$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='".$_POST['idrecaudo']."'";
 									$res = mysqli_query($linkbd,$sqlr);
 									$row = mysqli_fetch_row($res);
-									$industria = $row[1] + $row[31];
+									$industria = $row[1] + $row[15] + $row[31];
 									$avisos = $row[2];
 									$bomberil = $row[3];
 									$retenciones = $row[4];
@@ -1931,16 +1931,19 @@
 									}
 									if ($totalica < 0){
 										$totalsanciones = $sanciones + $totalica;
+										$totalica = 0;
 									} else {
 										$totalsanciones = $sanciones;
 									}
 									if ($totalsanciones < 0){
 										$totalavisos = $avisos + $interesesavi - $descuenaviso + $totalsanciones;
+										$totalsanciones = 0;
 									} else {
 										$totalavisos = $avisos + $interesesavi - $descuenaviso;
 									}
 									if($totalavisos < 0){
 										$totalbombe = $bomberil + $interesesbom - $descuenbombe + $totalavisos;
+										$totalavisos = 0;
 									} else {
 										$totalbombe = $bomberil + $interesesbom - $descuenbombe;
 									}
@@ -1960,7 +1963,7 @@
 									while($row = mysqli_fetch_row($res)){
 										switch($row[2]){
 											case '00': {//*****Sanciones
-												if(($totalsanciones > 0) || ($_POST['valorecaudo'] == 0)){
+												if(($totalsanciones > 0 ) && ($_POST['valorecaudo'] != 0)){
 													$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 													$res2 = mysqli_query($linkbd,$sqlr2);
 													while($row2 = mysqli_fetch_row($res2)){

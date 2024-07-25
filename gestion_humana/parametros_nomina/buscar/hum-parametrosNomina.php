@@ -46,7 +46,7 @@
             die();
         }
         public function selectData(){
-            $sql = "SELECT codigo,nombre,provision,estado FROM ccpethumvariables ORDER BY codigo DESC";
+            $sql = "SELECT codigo,nombre,provision,estado FROM ccpethumvariables ORDER BY codigo ASC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {

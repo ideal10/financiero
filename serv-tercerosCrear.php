@@ -215,7 +215,7 @@
         			</td>
         			<td class="saludo1">.: Documento:</td>
         			<td style="width: 25%;">
-                        <input type="text" name="documento" id="documento" value="<?php echo $_POST['documento']?>" onBlur="buscater(event)"  onKeyUp="return tabular(event,this)" style="width: 25%;"/>&nbsp;-&nbsp;<input type="text" name="codver" id="codver" value="<?php echo $_POST[codver]?>" style="width:6%;" readonly/></td>
+                        <input type="text" name="documento" id="documento" value="<?php echo $_POST['documento']?>" onBlur="buscater(event)"  onKeyUp="return tabular(event,this)" style="width: 25%;"/>&nbsp;-&nbsp;<input type="text" name="codver" id="codver" value="<?php echo $_POST['codver']?>" style="width:6%;" readonly/></td>
                     </td>
 		   		</tr>
 		 		<tr>
@@ -458,7 +458,6 @@
             ?>
             
             <script type="text/javascript">$('#apellido1,#apellido2,#nombre1,#nombre2').alphanum({allow: ''});</script>         
-            <script type="text/javascript">$('#direccion').alphanum({allow: '-'});</script>
             <script type="text/javascript">$('#email').alphanum({allow: '@_-.'});</script>
             <script type="text/javascript">$('#telefono,#celular').alphanum({allow: '-',allowSpace: true, allowLatin: false});</script>
             <script type="text/javascript">$('#documento').numeric({allowThouSep: false,allowDecSep: false,allowMinus: false});</script>

@@ -282,7 +282,7 @@
                 $pdf->setY(175);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, $_POST["modoRecaudo"], '', 0, 'L', 0);
+                $pdf->Cell(36, 6, $_POST["modoRecaudo"] . " - " . $_POST["banco"] . " - " . $_POST["nbanco"], '', 0, 'L', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->setY(185);
                 $pdf->setX(15);
