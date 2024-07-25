@@ -30,6 +30,8 @@ var app = new Vue({
             txtTotalFavor:0,
             txtPagoTotal:0,
             txtPagoTemp:0,
+            txtFecha:new Date().toISOString().split("T")[0],
+            txtFechaRev:new Date().toISOString().split("T")[0],
             objAcuerdo: {id:"",codigo:"",documento:"",cuotas:[],concepto:""},
             objCuenta: {cuenta:"",banco:""},
             objAbono: {idabono:"",idacuerdo:"",documento:"",total:""},
@@ -97,6 +99,8 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("data",JSON.stringify(obj));
             formData.append("movimiento",this.selectMovimiento);
+            formData.append("fecha",this.txtFecha);
+            formData.append("fecha_rev",this.txtFechaRev);
             formData.append("action","save");
 
             Swal.fire({

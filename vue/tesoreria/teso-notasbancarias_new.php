@@ -169,7 +169,7 @@
                     $notaBanco = str_replace(' ', '', $notaindividual[7]);
                     $arrNota = explode("-",$notaBanco);
                     $codigoNota = $arrNota[1];
-                    $sql = "SELECT cuentapres,fuente,cuenta_clasificadora FROM tesogastosbancarios_det WHERE codigo = '$codigoNota'";
+                    $sql = "SELECT cuentapres,fuente,cuenta_clasificadora FROM tesogastosbancarios_det WHERE codigo = '$codigoNota' ORDER BY vigencia DESC";
                     $arrDataNota = mysqli_query($linkbd, $sql)->fetch_assoc();
 
                     if($arrDataNota['cuentapres'] !="" && $arrDataNota['fuente'] ){

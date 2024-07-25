@@ -951,4 +951,37 @@
 
         return $ip;
     }
+    function insertFuncionesAuditoria($tabla,$funciones){
+        $linkbd = conectar_v7();
+        $sql = "SELECT nombre FROM $tabla";
+        $arrFunciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $total = count($arrFunciones);
+        $totalNew = count($funciones);
+        if($totalNew > 0){
+            if($total > 0){
+                $arrFunciones = array_column($arrFunciones,"nombre");
+                for ($j=0; $j < $totalNew ; $j++) {
+                    $strFuncion = ucwords(strtolower($funciones[$j]));
+                    if(!in_array($strFuncion,$arrFunciones)){
+                        $sql = "INSERT INTO $tabla(nombre) VALUES('$strFuncion')";
+                         mysqli_query($linkbd,$sql);
+                    }
+                }
+            }else{
+                $strFuncion = ucwords(strtolower($funciones[0]));
+                $sql = "INSERT INTO $tabla(nombre) VALUES('$strFuncion')";
+                mysqli_query($linkbd,$sql);
+            }
+        }
+    }
+    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo){
+        $linkbd = conectar_v7();
+        $strAccion = strClean(ucwords(strtolower($strAccion)));
+        $strUsuario = $_SESSION['usuario'];
+        $strCedula = $_SESSION['cedulausu'];
+        $strIp = getRealIP();
+        $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,fecha_hora,consecutivo)
+        VALUES('$intFuncion','$strAccion','$strCedula','$strUsuario','$strIp',NOW(),'$strConsecutivo')";
+        mysqli_query($linkbd,$sql);
+    }
 ?>

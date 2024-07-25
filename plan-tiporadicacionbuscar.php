@@ -1,20 +1,22 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
 		<link rel="shortcut icon" href="favicon.ico"/>
 		<link href="css/css2.css" rel="stylesheet" type="text/css"/>
@@ -36,8 +38,8 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea Activar este Tipo de Radicación','1');}
-				else{despliegamodalm('visible','4','Desea Desactivar este Tipo de Radicación','2');}
+				if(valor==1){despliegamodalm('visible','4','Desea Activar este Tipo de Radicaciï¿½n','1');}
+				else{despliegamodalm('visible','4','Desea Desactivar este Tipo de Radicaciï¿½n','2');}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -137,12 +139,12 @@
 					if(@ $_POST['cambioestado']=="1")
 					{
 						$sqlr="UPDATE plantiporadicacion SET estado='S' WHERE codigo='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysql_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
 					else 
 					{
 						$sqlr="UPDATE plantiporadicacion SET estado='N' WHERE codigo='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysql_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
@@ -261,12 +263,12 @@
 						switch ($row[11])
 						{
 							case "N":	$tipopqr="N - Ninguno";break;
-							case "P":	$tipopqr="P - Petición";break;
+							case "P":	$tipopqr="P - Peticiï¿½n";break;
 							case "Q":	$tipopqr="Q - Queja";break;
 							case "R":	$tipopqr="R - Reclamo";break;
 							case "S":	$tipopqr="S - Sugerencia";break;
 							case "D":	$tipopqr="D - Denuncia";break;
-							case "F":	$tipopqr="F - Felicitación";
+							case "F":	$tipopqr="F - Felicitaciï¿½n";
 						}
 						$cont2=$cont1+ $_POST['numpos'];
 						$idcta="'$row[0]'";

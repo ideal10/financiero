@@ -275,7 +275,7 @@
 											$_POST['diferenciacc'][] = $difround;
 											$_POST['liquidaicacc'][] = $row[8];
 										}
-									}else{
+									}elseif($row[1] > 0){
 										$_POST['estado1cc'][] = $row[2];
 										$_POST['estado2cc'][] = 'N';
 										$_POST['fechacc'][] = $row[7];
@@ -310,11 +310,11 @@
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									$row = mysqli_fetch_row($res);
 									$numrecibo = $_POST['recaudocc'][$k];
-									$industria = $row[1];
+									$industria = (float)$row[1] + (float)$row[31];
 									$avisos = $row[2];
 									$bomberil = $row[3];
-									$retenciones = (float)$row[4] + (float)$row[19];
-									$sanciones = $row[5];	
+									$retenciones = (float)$row[4];
+									$saldo_sanciones = $sanciones = $row[5];	
 									$saldoafavor = $row[20];
 									$valida_intereses = (float)$row[26] + (float)$row[27] + (float)$row[28];
 									if($valida_intereses > 0){
@@ -327,7 +327,7 @@
 										$saldo_interesesavi = $interesesavi = $row[27];
 										$saldo_interesesbom = $interesesbom = $row[28];
 									}
-									$antivigact = $row[11];echo "$antivigact - ";
+									$antivigact = $row[11];
 									$antivigant = $row[10];
 									$saldopagar = $row[8];
 									$descuentotal = $row[21];
@@ -380,10 +380,36 @@
 										}
 									}
 									if($saldo_industria > 0){
-										$saldo_industria = (float)$saldo_industria - (float)$saldoadescontar;
+										$saldo_industria = (float)$saldo_industria + (float)$saldoadescontar;
 										if($saldo_industria < 0){
-											$saldo_interesesind = (float)$saldo_interesesind + (float)$saldo_industria;
+											$saldo_sanciones = (float)$saldo_sanciones + (float)$saldo_industria;
 											$saldo_industria = 0;
+											if($saldo_sanciones < 0){
+												$saldo_interesesind = (float)$saldo_interesesind + (float)$saldo_sanciones;
+												$saldo_sanciones = 0;
+												if($saldo_interesesind < 0){
+													$saldo_avisos = (float)$saldo_avisos + (float)$saldo_interesesind;
+													$saldo_interesesind = 0;
+													if($saldo_avisos < 0){
+														$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldo_avisos;
+														$saldo_avisos = 0;
+														if($saldo_interesesavi < 0){
+															$saldo_bomberil = (float)$saldo_bomberil + (float)$saldo_interesesavi;
+															$saldo_interesesavi = 0;
+															if($saldo_bomberil < 0){
+																$saldo_interesesbom = (float)$saldo_interesesbom + (float)$saldo_bomberil;
+																$saldo_bomberil = 0;
+															}
+														}
+													}
+												}
+											}
+										}
+									}else if($saldo_sanciones > 0){
+										$saldo_sanciones = (float)$saldo_sanciones + (float)$saldoadescontar;
+										if($saldo_sanciones < 0){
+											$saldo_interesesind = (float)$saldo_interesesind + (float)$saldo_sanciones;
+											$saldo_sanciones = 0;
 											if($saldo_interesesind < 0){
 												$saldo_avisos = (float)$saldo_avisos + (float)$saldo_interesesind;
 												$saldo_interesesind = 0;
@@ -402,7 +428,7 @@
 											}
 										}
 									}else if($saldo_interesesind > 0){
-										$saldo_interesesind = (float)$saldo_interesesind - (float)$saldoadescontar;
+										$saldo_interesesind = (float)$saldo_interesesind + (float)$saldoadescontar;
 										if($saldo_interesesind < 0){
 											$saldo_avisos = (float)$saldo_avisos + (float)$saldo_interesesind;
 											$saldo_interesesind = 0;
@@ -420,7 +446,7 @@
 											}
 										}
 									}else if($saldo_avisos > 0){
-										$saldo_avisos = (float)$saldo_avisos - (float)$saldoadescontar;
+										$saldo_avisos = (float)$saldo_avisos + (float)$saldoadescontar;
 										if($saldo_avisos < 0){
 											$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldo_avisos;
 											$saldo_avisos = 0;
@@ -434,7 +460,7 @@
 											}
 										}
 									}else if($saldo_interesesavi > 0){
-										$saldo_interesesavi = (float)$saldo_interesesavi - (float)$saldoadescontar;
+										$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldoadescontar;
 										if($saldo_interesesavi < 0){
 											$saldo_bomberil = (float)$saldo_bomberil + (float)$saldo_interesesavi;
 											$saldo_interesesavi = 0;
@@ -444,26 +470,24 @@
 											}
 										}
 									}else if($saldo_bomberil > 0){
-										$saldo_bomberil = (float)$saldo_bomberil - (float)$saldoadescontar;
+										$saldo_bomberil = (float)$saldo_bomberil + (float)$saldoadescontar;
 										if($saldo_bomberil < 0){
 											$saldo_interesesbom = (float)$saldo_interesesbom + (float)$saldo_bomberil;
 											$saldo_bomberil = 0;
 										}
 									}
-									$totalglobal = (float)$saldo_industria + (float)$saldo_avisos + (float)$saldo_bomberil + (float)$saldo_interesesind + (float)$saldo_interesesavi + (float)$saldo_interesesbom + (float)$sanciones;
+									$totalglobal = (float)$saldo_industria + (float)$saldo_avisos + (float)$saldo_bomberil + (float)$saldo_interesesind + (float)$saldo_interesesavi + (float)$saldo_interesesbom + (float)$saldo_sanciones;
 									$valredondeo = (float)$valtesoreria - (float)$totalglobal;
 									if($saldo_industria > 0){
 										$saldo_industria = (float)$saldo_industria + (float)$valredondeo;
-										
+									}else if($saldo_sanciones > 0){
+										$saldo_sanciones = (float)$saldo_sanciones + (float)$valredondeo;
 									}else if($saldo_interesesind > 0){
-										$saldo_interesesind = (float)$saldo_interesesind  +(float)$valredondeo;;
-										
+										$saldo_interesesind = (float)$saldo_interesesind  + (float)$valredondeo;
 									}else if($saldo_avisos > 0){
 										$saldo_avisos = (float)$saldo_avisos + (float)$valredondeo;;
-										
 									}else if($saldo_interesesavi > 0){
 										$saldo_interesesavi = (float)$saldo_interesesavi + (float)$valredondeo;
-										
 									}else if($saldo_bomberil > 0){
 										$saldo_bomberil = (float)$saldo_bomberil + (float)$valredondeo;
 									}else if($saldo_bomberil > 0){
@@ -477,9 +501,9 @@
 									while($row = mysqli_fetch_row($res)){
 										switch($row[0]){
 											case '00': {
-												if($sanciones > 0){
+												if($saldo_sanciones > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$sanciones','$vigencia', '00', '$fuenteIngreso', '16', 'CSF', '1')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$saldo_sanciones','$vigencia', '00', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;

@@ -1,4 +1,5 @@
 <?php
+    date_default_timezone_set("America/Bogota");
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
@@ -6,7 +7,6 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     session_start();
-    //dep($_POST);exit;
     if($_POST){
         $obj = new Articulo();
         if($_POST['action']=="search"){
@@ -70,7 +70,7 @@
                         $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
                         $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
                         if(is_numeric($request) && $request > 0){
-                            if($arrCabecera['terceros'] == 2){
+                            if($arrCabecera['is_presupuesto'] == 2 && $arrCabecera['terceros']==2){
                                 $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
                                 if(is_numeric($request) && $request > 0){
                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
@@ -149,7 +149,8 @@
             return $request;
         }
         public function insertTesoIngreso($arrCabecera){
-            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado,is_tercero)
+            insertAuditoria("teso_auditoria","teso_funciones_id",1,"Crear",$arrCabecera['codigo']);
+            $sql = "INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado,is_tercero,is_cuenta)
                 VALUES('$arrCabecera[codigo]',
                     '$arrCabecera[nombre]',
                     '$arrCabecera[tipo]',
@@ -157,7 +158,8 @@
                     '$arrCabecera[destino]',
                     '$arrCabecera[tipo_ingreso]',
                     '$arrCabecera[contabilizar]',
-                    $arrCabecera[terceros]
+                    $arrCabecera[terceros],
+                    '$arrCabecera[is_presupuesto]'
                 )
             ";
             $request = intval(mysqli_query($this->linkbd,$sql));

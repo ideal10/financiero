@@ -258,9 +258,13 @@
 							$resPorcentaje = mysqli_query($linkbd_v7, $sqlrPorcentaje);
 							$rowPorcentaje=mysqli_fetch_row($resPorcentaje);
 							//$row[1] = $row[1] * ($rowPorcentaje[0]/100);
-							$sq = "select TD.ingreso,T.codigo,T.terceros from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
+							$sq = "select TD.ingreso,T.codigo,T.terceros, T.is_tercero from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
 							$re = mysqli_query($linkbd_v7, $sq);
 							$ro = mysqli_fetch_row($re);
+
+                            if($ro[3] == 1){
+                                continue;
+                            }
 
 						}
 						$estilo="";
@@ -270,28 +274,25 @@
 						$rs = mysqli_query($linkbd_v7, $sql);
 						$rw = mysqli_fetch_row($rs);
 
-						if($rw[0] != null){
+                        if($rw[0] != null){
 
-							$dif=$row[1]-round($rw[1]);
-							$difround = round($dif,-1);
-							if ($difround!=0)
-							{
-								$_POST['recaudocc'][] = $row[0];
-								$_POST['conceptocc'][] = $row[4];
-								$_POST['valtotaltescc'][] = $row[1];
-								$_POST['valtotalcontcc'][] = $rw[1];
-								$_POST['diferenciacc'][] = $difround;
-							}
-						}else{
-							$_POST['recaudocc'][] = $row[0];
-							$_POST['conceptocc'][] = $row[4];
-							$_POST['valtotaltescc'][] = $row[1];
-							$_POST['valtotalcontcc'][] = 0;
-							$_POST['diferenciacc'][] = $row[1];
-						}
-
-
-
+                            $dif=$row[1]-round($rw[1]);
+                            $difround = round($dif,-1);
+                            if ($difround!=0)
+                            {
+                                $_POST['recaudocc'][] = $row[0];
+                                $_POST['conceptocc'][] = $row[4];
+                                $_POST['valtotaltescc'][] = $row[1];
+                                $_POST['valtotalcontcc'][] = $rw[1];
+                                $_POST['diferenciacc'][] = $difround;
+                            }
+                        }else{
+                            $_POST['recaudocc'][] = $row[0];
+                            $_POST['conceptocc'][] = $row[4];
+                            $_POST['valtotaltescc'][] = $row[1];
+                            $_POST['valtotalcontcc'][] = 0;
+                            $_POST['diferenciacc'][] = $row[1];
+                        }
 					}
 				}
 

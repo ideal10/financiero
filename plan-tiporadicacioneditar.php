@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -16,10 +17,10 @@
 	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
 		<link rel="shortcut icon" href="favicon.ico"/>
 		<link href="css/css2.css" rel="stylesheet" type="text/css"/>
@@ -221,7 +222,7 @@
 					<td class="saludo1" >:&middot; Tipo de D&iacute;as:</td>
 					<td>
 						<select name="tipcal" id="tipcal" style="width:100%">
-							<option value="N" <?php if($_POST[tipcal]=="N"){echo "SELECTED ";}?>>....</option>
+							<option value="N" <?php if($_POST['tipcal']=="N"){echo "SELECTED ";}?>>....</option>
 							<?php
 								if(@ $_POST['vrespuesta']=="")
 								{
@@ -273,8 +274,8 @@
 					if(@ $_POST['swestado']==''){$vestado='N';}
 					else {$vestado='S';}
 					$sqlr = "UPDATE plantiporadicacion SET nombre='".$_POST['granombre']."',descripcion='".$_POST['gradescr']."', dias='".$_POST['gratiempo']."',tdias='".$_POST['tipcal']."',slectura='".$_POST['rrespuesta']."', adjunto='".$_POST['readjunto']."', estado='".$vestado."',clasificacion='".$_POST['tipopqr']."' WHERE codigo='".$_POST['codrec']."'";
-					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se modifico El Tipo de Radicación');</script>";}
-					else {echo"<script>despliegamodalm('visible','3','Se Modifico con Exito El Tipo de Radicación');</script>";}
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se modifico El Tipo de Radicaciï¿½n');</script>";}
+					else {echo"<script>despliegamodalm('visible','3','Se Modifico con Exito El Tipo de Radicaciï¿½n');</script>";}
 				}
 			?>
 		</form>

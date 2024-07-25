@@ -1,4 +1,5 @@
 <?php
+    date_default_timezone_set("America/Bogota");
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
@@ -46,11 +47,10 @@
             if(!empty($_SESSION)){
                 $arrIngreso = $this->selectIngreso($codigo);
                 if(!empty($arrIngreso)){
-                    $arrIngreso['fuentes'] = $arrIngreso['terceros'] == "" ? $this->selectIngresoFuentes($codigo) : [];
-
+                    $arrIngreso['fuentes'] = $arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2 ? $this->selectIngresoFuentes($codigo) : [];
                     if($arrIngreso['tipo'] == "S"){
-                        $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros']);
-                        if($arrIngreso['terceros'] == ""){
+                        $arrDetalles = $this->selectIngresoDet($codigo);
+                        if($arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2){
                             $cuenta = $arrDetalles['cuentapres'];
                             $clasificador = $this->selectClasificador($cuenta,true);
                             if($clasificador != ""){
@@ -65,7 +65,7 @@
                     }
 
                     if($arrIngreso['tipo']=="C"){
-                        $arrDetalles = $this->selectIngresoDet($codigo,$arrIngreso['terceros'],true);
+                        $arrDetalles = $this->selectIngresoDet($codigo,true);
                         $rows = count($arrDetalles);
                         for ($i=0; $i < $rows ; $i++) {
                             if($arrIngreso['terceros'] == ""){
@@ -120,7 +120,7 @@
                         $this->insertTesoPrecio($arrCabecera['codigo'],$arrCabecera['precio']);
                         $request = $this->insertTesoIngresoDet($arrCabecera,$arrDetalle);
                         if(is_numeric($request) && $request > 0){
-                            if($arrCabecera['terceros'] == 2){
+                            if($arrCabecera['terceros'] == 2 && $arrCabecera['is_presupuesto'] == 2){
                                 $request = $this->insertTesoFuentes($arrCabecera,$arrDetalle);
                                 if(is_numeric($request) && $request > 0){
                                     $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
@@ -156,7 +156,7 @@
             return $request;
         }
         public function selectIngreso($codigo){
-            $sql = "SELECT codigo,nombre,tipo,terceros,tipoIngreso,gravado,is_tercero FROM tesoingresos WHERE codigo = '$codigo'";
+            $sql = "SELECT codigo,nombre,tipo,terceros,tipoIngreso,gravado,is_tercero,is_cuenta FROM tesoingresos WHERE codigo = '$codigo'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
@@ -165,31 +165,19 @@
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['precio'];
             return $request;
         }
-        public function selectIngresoDet($codigo,$terceros,$flag=false){
-            if($terceros !=""){
-                $sql="SELECT
-                codigo,
-                concepto,
-                tipoconce,
-                porcentaje,
-                cuentapres,
-                cuenta_clasificadora
-                FROM tesoingresos_det
-                WHERE codigo = '$codigo'";
-            }else{
-                $sql="SELECT
-                d.codigo,
-                d.concepto,
-                d.tipoconce,
-                d.porcentaje,
-                d.cuentapres,
-                d.cuenta_clasificadora,
-                c.nombre
-                FROM tesoingresos_det d
-                LEFT JOIN cuentasingresosccpetseleccionadas c
-                ON d.cuentapres = c.codigo
-                WHERE d.codigo = '$codigo'";
-            }
+        public function selectIngresoDet($codigo,$flag=false){
+            $sql="SELECT
+            d.codigo,
+            d.concepto,
+            d.tipoconce,
+            d.porcentaje,
+            d.cuentapres,
+            d.cuenta_clasificadora,
+            c.nombre
+            FROM tesoingresos_det d
+            LEFT JOIN cuentasingresosccpetseleccionadas c
+            ON d.cuentapres = c.codigo
+            WHERE d.codigo = '$codigo'";
             if($flag){
                 $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             }else{
@@ -208,7 +196,7 @@
         }
         public function selectConcepto($codigo){
             $string = $codigo."-";
-            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='4' AND codigo='$codigo'";
+            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='4' AND tipo='C' AND codigo='$codigo'";
             $string .= mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
             return $string;
         }
@@ -273,9 +261,10 @@
             return $request;
         }
         public function updateTesoIngreso($arrCabecera){
+            insertAuditoria("teso_auditoria","teso_funciones_id",1,"Editar",$arrCabecera['codigo']);
             $sql = "UPDATE tesoingresos SET codigo='$arrCabecera[codigo]',
             nombre='$arrCabecera[nombre]',tipo='$arrCabecera[tipo]',estado='S',terceros='$arrCabecera[destino]',is_tercero=$arrCabecera[terceros],
-            tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]' WHERE codigo = '$arrCabecera[codigo]'";
+            tipoIngreso='$arrCabecera[tipo_ingreso]',gravado='$arrCabecera[contabilizar]', is_cuenta='$arrCabecera[is_presupuesto]' WHERE codigo = '$arrCabecera[codigo]'";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }

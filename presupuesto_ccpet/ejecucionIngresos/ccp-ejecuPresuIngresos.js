@@ -458,7 +458,7 @@ let app = new Vue({
                 let fechaIni = document.getElementById('fechaIni').value;
                 let fechaFin = document.getElementById('fechaFin').value;
 
-                let x = "ccp-ejecuIngresosAuxiliar.php?vig="+aux[3]+"&sec="+aux[4]+"&cuenta="+aux[0]+"&fuente="+aux[5]+"&medio="+aux[7]+"&cpc="+aux[8]+"&fechaIni="+fechaIni+"&fechaFin="+fechaFin;
+                let x = "ccp-auxiliarIngresosCuenta.php?vig="+aux[3]+"&sec="+aux[4]+"&cuenta="+aux[0]+"&fuente="+aux[5]+"&medio="+aux[7]+"&cpc="+aux[8]+"&fechaIni="+fechaIni+"&fechaFin="+fechaFin;
                 window.open(x, '_blank');
                 window.focus();
             }

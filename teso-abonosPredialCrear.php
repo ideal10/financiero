@@ -77,6 +77,10 @@
                                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                                     <div class="d-flex">
                                         <div class="form-control">
+                                            <label class="form-label">Fecha de abono:</label>
+                                            <input type="date"  v-model="txtFecha">
+                                        </div>
+                                        <div class="form-control">
                                             <label class="form-label">No. Acuerdo <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" class="colordobleclik"  v-model="objAcuerdo.id" @change="search('cod_acuerdo')" @dblclick="isModal=true">
                                         </div>
@@ -167,6 +171,10 @@
                                     <h2 class="titulos m-0">Documento a reversar</h2>
                                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                                     <div class="d-flex">
+                                        <div class="form-control w-25">
+                                            <label class="form-label">Fecha de abono:</label>
+                                            <input type="date"  v-model="txtFechaRev">
+                                        </div>
                                         <div class="form-control w-25">
                                             <label class="form-label">No. Abono <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" class="colordobleclik"  v-model="objAbono.idabono" @change="search('cod_abono')" @dblclick="isModalAbono=true">
@@ -317,6 +325,9 @@
                                             <label class="form-label" for="labelSelectName2">Saldo anterior</label>
                                             <input type="number" v-model="objAcuerdo.saldo" disabled readonly>
                                         </div>
+                                    </div>
+                                    <div class="d-flex justify-end">
+                                        <button type="button" class="btn btn-primary" @click="isModalCuotas=false;">Cerrar</button>
                                     </div>
                                 </div>
                             </div>

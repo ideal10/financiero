@@ -128,7 +128,7 @@
             if(!empty($request)){
                 $detalle= mysqli_query(
                     $this->linkbd,
-                    "SELECT * FROM tesogastosbancarios_det WHERE codigo = CAST('$codigo' as int)"
+                    "SELECT * FROM tesogastosbancarios_det WHERE codigo = CAST('$codigo' as int) ORDER BY vigencia DESC"
                 )->fetch_assoc();
                 if($request['tipo'] =="I"){
                     $detalle['cuenta'] = mysqli_query(

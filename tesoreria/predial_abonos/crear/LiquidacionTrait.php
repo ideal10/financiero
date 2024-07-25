@@ -20,7 +20,7 @@
             $vigencias = $factura['liquidacion']['vigencias'];
             return $vigencias;
         }
-        public function insertLiquidacion($con,array $arrData){
+        public function insertLiquidacion($con,array $arrData,string $strFecha){
             $arrVigencias = $arrData['detalle'];
             usort($arrVigencias,function($a,$b){return $a['vigencia'] < $b['vigencia'];});
             $arrPredio = $this->selectInfoPredio($con,$arrData['codigo'],$arrData['documento']);

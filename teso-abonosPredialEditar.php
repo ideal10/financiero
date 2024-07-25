@@ -84,7 +84,7 @@
                                     </div>
                                     <div class="form-control">
                                         <label class="form-label fw-bold">Estado:</label>
-                                        <span :class="[objCab.tipomovimiento =='201' ? 'badge-success' : 'badge-danger']" class="badge w-25">{{ objCab.tipomovimiento == "201" ? "Activo" : "Anulado"}}</span>
+                                        <span :class="[objCab.tipomovimiento =='201' ? 'badge-success' : 'badge-danger']" class="badge w-25">{{ objCab.tipomovimiento == "201" ? "Activo" : "Reversado"}}</span>
                                     </div>
                                 </div>
                                 <div v-if="objCab.id_predio!=''" class="d-flex">

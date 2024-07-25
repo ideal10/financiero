@@ -249,13 +249,10 @@
 
 			<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
 			<?php
-				if(@ $_POST['oculto'])
-				{
-					switch(@ $_POST['tiporec'])
-					{
+				if(@ $_POST['oculto']){
+					switch($_POST['tiporec']){
 						case 1:	{ //RECAUDO PREDIAL
-							if($_POST['tipo']=='1')
-							{
+							if($_POST['tipo']=='1'){
 								$sqlr="SELECT T1.vigencia FROM tesoacuerdopredial_det T1,tesoacuerdopredial T2 WHERE T1.idacuerdo = '$_POST[idrecaudo]' AND T2.idacuerdo = T1.idacuerdo AND T2.estado = 'S' ";
 								$res=mysqli_query($linkbd,$sqlr);
 								$vigencias="";
@@ -462,7 +459,8 @@
 									<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='".$_POST['nbanco']."' readonly>
 							</td>
 									<input type='hidden' name='banco' id='banco' value='".$_POST['banco']."'/>
-									<input type='hidden' id='ter' name='ter' value='".$_POST['ter']."'/></td>
+									<input type='hidden' id='ter' name='ter' value='".$_POST['ter']."'/>
+							</td>
 						</tr>";
 					}
 				?>
@@ -2088,18 +2086,16 @@
 										mysqli_query($linkbd,$sqlr);
 
 										for($x=0;$x<count($_POST['dcoding']);$x++){
-
 											$sqlr = "SELECT ncuotas FROM tesoindustria WHERE id_industria='".$_POST['idrecaudo']."'";
 											$res = mysqli_query($linkbd,$sqlr);
 											$row = mysqli_fetch_row($res);
 											$ncuotas = $row[0];
-
 											$_POST['descunidos']="$row[1]$row[2]$row[3]";
 											//***** BUSQUEDA INGRESO ********
 											$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='".$_POST['idrecaudo']."'";
 											$res = mysqli_query($linkbd,$sqlr);
 											$row = mysqli_fetch_row($res);
-											$industria = $row[1];
+											$industria = (float)$row[1] + (float)$row[31];
 											$avisos = $row[2];
 											$bomberil = $row[3];
 											$retenciones = $row[4];
@@ -2175,12 +2171,17 @@
 											$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion - $autoretencion;
 
 											if($totalantivigact < 0){
-												$totalica = $industria + $sanciones - $descuenindus + $totalantivigact;
+												$totalica = $industria - $descuenindus + $totalantivigact;
 											}else {
-												$totalica = $industria + $sanciones - $descuenindus;
+												$totalica = $industria - $descuenindus;
 											}
 											if ($totalica < 0){
-												$totalavisos = $avisos + $interesesavi - $descuenaviso + $totalica;
+												$totalsanciones = $sanciones + $totalica;
+											} else {
+												$totalsanciones = $sanciones;
+											}
+											if ($totalsanciones < 0){
+												$totalavisos = $avisos + $interesesavi - $descuenaviso + $totalsanciones;
 											} else {
 												$totalavisos = $avisos + $interesesavi - $descuenaviso;
 											}
@@ -2192,6 +2193,7 @@
 
 											if($ncuotas > 1){
 												$totalica = $totalica/$ncuotas;
+												$totalsanciones = $totalsanciones/$ncuotas;
 												$totalbombe = $totalbombe/$ncuotas;
 												$totalavisos = $totalavisos/$ncuotas;
 											}
@@ -2200,12 +2202,44 @@
 											$codanoliqu = $_POST['ageliquida'];
 											$codvigenci = $_POST['vigencia'];
 
+											$_POST['cuentabanco'] = '';
+											$sql_cuen ="SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '".$_POST['cb']."' AND estado='S' ";
+											$res_cuen = mysqli_query($linkbd,$sql_cuen);
+											$row_cuen = mysqli_fetch_row($res_cuen);
+											$_POST['cuentabanco'] = $row_cuen[0];
+
 											$sqlri = "SELECT concepto, cuentapres, fuente FROM tesoingresos_ica_det WHERE (codigo = '$codingreso' OR codigo = '04') AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codingreso' OR codigo = '04') ORDER BY concepto";
 											$res = mysqli_query($linkbd,$sqlri);
 											while($row = mysqli_fetch_row($res)){
 												switch($row[0]){
-													case '00': {
-														if($sanciones > 0){
+													case '00': {//*****Sanciones
+														if(($totalsanciones > 0) || ($_POST['valorecaudo'] == 0)){
+															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
+															$res2 = mysqli_query($linkbd,$sqlr2);
+															while($row2 = mysqli_fetch_row($res2)){
+																if($numcc==''){
+																	$numcc = $row2[5];
+																}
+																if($row2[3]=='N'){
+																	if($row2[6]=='S'){
+																		$valordeb = 0;
+																		$valorcred = $totalsanciones;
+																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Sanciones ICA ".$_POST['ageliquida']."', '', '0', '$valorcred', '1', '".$_POST['vigencia']."')";
+																		mysqli_query($linkbd,$sqlr);
+																		if($_POST['cuentabanco']==$row2[4]){
+																			$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
+																		}
+																		//********** CAJA O BANCO
+																		$valordeb = $totalsanciones;
+																		$cuentacbr = $cuentacb;
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Sanciones ICA $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
+																		mysqli_query($linkbd,$sqlr);
+																		if($_POST['cuentabanco']==$cuentacbr){
+																			$valorcuentabanco = $valorcuentabanco + ($valordeb-0);
+																		}
+																	}
+																}
+															}
 															$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo,ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$sanciones','$vigusu', 'N', '00', '$row[2]', '16', 'CSF', '1')";
 															mysqli_query($linkbd, $sqlt);
 														}

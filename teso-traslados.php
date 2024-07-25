@@ -42,23 +42,105 @@
 				}
 			}
 			function agregardetalle(){
-				if(document.form2.numero.value != "" &&  document.form2.valor.value > 0 &&  document.form2.banco.value != ""){
-					document.form2.agregadet.value = 1;
-					document.form2.submit();
+				if(document.form2.numero.value != "" &&  document.form2.valor.value > 0 &&  document.form2.banco.value != "" &&  document.form2.banco2.value != ""){
+					Swal.fire({
+						icon: 'question',
+						title: '¿Seguro que desea agregar este traslado?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.agregadet.value = 1;
+								document.form2.submit();
+							} else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se agrego el traslado',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
 				}else{
-					despliegamodalm('visible','2','Falta informacion para poder Agregar');
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta informacion para poder Agregar',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
 			}
 			function eliminar(variable){
-				despliegamodalm('visible','4','Esta Seguro de Eliminar','2')
-				document.form2.elimina.value = variable;
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de Eliminar?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.elimina.value = variable;
+							document.form2.oculto.value = 9;
+							document.form2.submit();
+						} else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se elimino',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
 			}
 			function guardar(){
 				var ntraslados = document.getElementsByName('dbancos[]').length;
 				if ((document.form2.fecha.value != '') && (ntraslados > 0)){
-					despliegamodalm('visible','4','Esta seguro de guardar','1');
+					Swal.fire({
+						icon: 'question',
+						title: '¿Esta seguro de guardar?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.oculto.value = 2;
+								document.form2.submit();
+							} else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se guardo',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
 				}else{
-					despliegamodalm('visible','2','Faltan datos para completar el registro');
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Faltan datos para completar el registro',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 					document.form2.fecha.focus();
 					document.form2.fecha.select();
 				}
@@ -69,34 +151,6 @@
 				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
-			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-				}else{
-					switch(_tip){
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
-					}
-				}
-			}
-			function funcionmensaje(){
-				//document.location.href = "teso-trasladosvisualizar.php?idr=" + document.form2.idcomp.value + "&dc="+document.form2.idcomp.value;
-			}
-			function respuestaconsulta(pregunta){
-				switch(pregunta){
-					case "1":
-						document.form2.oculto.value = 2;
-						document.form2.submit();
-						break;
-					case "2":
-						document.form2.oculto.value = 9;
-						document.form2.submit();
-						break;
-				}
 			}
 		</script>
 	</head>
@@ -487,13 +541,43 @@
 									</script>";
 								}break;
 								case '0':{
-									echo "<script>despliegamodalm('visible','2','Falta por parametrizar las cuentas de patrimonio de los dos centros de costo');</script>";
+									echo "
+									<script>
+										Swal.fire({
+											icon: 'error',
+											title: 'Error!',
+											text: 'Falta por parametrizar las cuentas de patrimonio de los dos centros de costo',
+											confirmButtonText: 'Continuar',
+											confirmButtonColor: '#FF121A',
+											timer: 2500
+										});
+									</script>";
 								}break;
 								case '1':{
-									echo "<script>despliegamodalm('visible','2','Falta parametrizar la cuenta de patrimonio del centro de costo: ".$_POST['cc']."');</script>";
+									echo "
+									<script>
+										Swal.fire({
+											icon: 'error',
+											title: 'Error!',
+											text: 'Falta parametrizar la cuenta de patrimonio del centro de costo: ".$_POST['cc']."',
+											confirmButtonText: 'Continuar',
+											confirmButtonColor: '#FF121A',
+											timer: 2500
+										});
+									</script>";
 								}break;
 								case '2':{
-										echo "<script>despliegamodalm('visible','2','Falta parametrizar la cuenta de patrimonio del centro de costo: ".$_POST['cc2']."');</script>";
+									echo "
+									<script>
+										Swal.fire({
+											icon: 'error',
+											title: 'Error!',
+											text: 'Falta parametrizar la cuenta de patrimonio del centro de costo: ".$_POST['cc2']."',
+											confirmButtonText: 'Continuar',
+											confirmButtonColor: '#FF121A',
+											timer: 2500
+										});
+									</script>";
 								}break;
 							}	
 						}
@@ -607,14 +691,33 @@
 								for($x = 0; $x < count($_POST['dbancos']); $x++){
 									$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf','".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".$_POST['dvalores'][$x].", 'S','INT','','201')";
 									if (!mysqli_query($linkbd,$sqlr)){
-										echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+										echo "
+										<script>
+											Swal.fire({
+												icon: 'error',
+												title: 'Error!',
+												text: 'No se pudo ejecutar la petición',
+												confirmButtonText: 'Continuar',
+												confirmButtonColor: '#FF121A',
+												timer: 2500
+											});
+										</script>";
 									}else{
 										echo "
 										<script>
 											document.form2.numero.value = '';
 											document.form2.valor.value = 0;
 											document.form2.oculto.value = 1;
-											despliegamodalm('visible','3','Se ha almacenado los Traslados con Exito');
+											Swal.fire({
+												icon: 'success',
+												title: 'Se ha almacenado los Traslados con Exito',
+												showConfirmButton: true,
+												confirmButtonText: 'Continuar',
+												confirmButtonColor: '#01CC42',
+												timer: 3500
+											}).then((response) => {
+												location.href='teso-trasladosvisualizar.php?idr=".$_POST['idcomp']."&dc=".$_POST['idcomp']."&scrtop=0';
+											});
 										</script>";
 									}
 								}
@@ -658,13 +761,45 @@
 									$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtrasladossal', '$fechaf', '".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".round($_POST['dvalores'][$x], 2).", 'S', 'EXT','".$_POST['ddestino'][$x]."','201')";
 									mysqli_query($linkmulti,$sqlr);
 								}
-									echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
+								echo"
+								<script>
+									Swal.fire({
+										icon: 'success',
+										title: 'Se ha almacenado los Traslados con Exito',
+										showConfirmButton: true,
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#01CC42',
+										timer: 3500
+									}).then((response) => {
+										location.href='teso-trasladosvisualizar.php?idr=".$_POST['idcomp']."&dc=".$_POST['idcomp']."&scrtop=0';
+									});
+								</script>";
 							}
 						}else{
-							echo "<script>despliegamodalm('visible','2','Ya existe un traslado con este consecutivo ');</script>";
+							echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Ya existe un traslado con este consecutivo',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							</script>";
 						}
 					}else{
-						echo "<script>despliegamodalm('visible','2','Periodo bloqueado, iforme enviado.');</script>";
+						echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Periodo bloqueado, informe enviado.',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>";
 					}
 				}
 			?>

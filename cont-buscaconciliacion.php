@@ -160,8 +160,8 @@
 					if($fecha != '' && $ffecha != '' && $_POST['oculto'] == '2'){
 						$sqlr="SELECT estado, cuenta, tipo, nombre FROM cuentasnicsp WHERE cuenta LIKE '1110%' AND (tipo = 'Auxiliar' OR tipo = 'AUXILIAR') ORDER BY cuenta";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$iter = 'saludo1a';
-						$iter2 = 'saludo2';
+						$iter = 'saludo3';
+						$iter2 = 'saludo3';
 						$filas = 1;
 						$cont = 1;
 						while ($row = mysqli_fetch_row($resp)){
@@ -201,19 +201,19 @@
 							}
 							$saldoperant = round($saldoperant,2);
 							if($dif < 1 && $val != 0 && $num_cols > 0){
-								$estilo = '';
+								$estilo = 'background-color:#84b6f4';
 								$estado = "Conciliado";
 							}
 							if($dif>1){
-								$estilo = 'background-color:plum';
+								$estilo = 'background-color:#fdfd96';
 								$estado = "En Proceso";
 							}
 							if(($dif>1) and ($dif<10000) ){
-								$estilo = 'background-color:plum';
+								$estilo = 'background-color:#fdfd96';
 								$estado = "En Proceso";
 							}
 							if($row1[2] == '' || $num_cols == 0){
-								$estilo = 'background-color:plum';
+								$estilo = 'background-color:#ffffff';
 								$estado = "Sin Conciliar";
 								$row1[2] = 0;
 							}

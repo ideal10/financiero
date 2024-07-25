@@ -1,0 +1,135 @@
+const URL ='tesoreria/declaracion_retenciones/visualizar/teso-declaracionRetenciones.php';
+
+var app = new Vue({
+    el:"#myapp",
+    data() {
+        return {
+            isLoading:false,
+            txtFechaInicial:new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0],
+            txtFechaFinal:new Date().toISOString().split("T")[0],
+            selectDestino:"",
+            selectTipo:"T",
+            selectRetenciones:"",
+            html:"",
+            arrData:[],
+            arrDataCopy:[],
+            arrRetenciones:[],
+            arrInfo:[],
+            txtTotal:0,
+            txtCuentas:0,
+            txtTotalLetras:""
+        }
+    },
+    mounted() {
+        this.getData();
+    },
+    methods: {
+        getData: async function(){
+            const vueContext = this;
+            const formData = new FormData();
+            formData.append("action","get");
+            formData.append("fecha_inicial",this.txtFechaInicial);
+            formData.append("fecha_final",this.txtFechaFinal);
+            formData.append("destino",this.selectDestino);
+            formData.append("tipo",this.selectTipo);
+            formData.append("retenciones",this.selectRetenciones);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrData = objData;
+            this.filter();
+            this.isLoading = false;
+        },
+        filter:function(){
+            const vueContext = this;
+            this.arrDataCopy = this.arrData.filter(function(e){
+                return e.destino == vueContext.selectDestino &&
+                vueContext.selectTipo == (vueContext.selectTipo == "T" ? e.todo : e.sigla);
+            });
+            this.$refs.tableData.innerHTML = "";
+            this.txtTotal = 0;
+            this.txtTotalLetras = "";
+            this.txtCuentas = 0;
+            this.arrRetenciones = [];
+        },
+        add:function(){
+            const vueContext = this;
+            if(this.selectRetenciones == ""){
+                this.arrRetenciones = [...this.arrDataCopy];
+            }else{
+                if(vueContext.arrRetenciones.length > 0){
+                    let flag = true;
+                    for (let i = 0; i < vueContext.arrRetenciones.length; i++) {
+                        const element = this.arrRetenciones[i];
+                        if(element.codigo == this.selectRetenciones){
+                            flag = false;
+                            break;
+                        }
+                    }
+                    if(flag){
+                        this.arrRetenciones.push(
+                            vueContext.arrDataCopy.filter(e=>e.codigo == vueContext.selectRetenciones)[0]
+                        );
+                    }
+                }else{
+                    this.arrRetenciones.push(
+                        vueContext.arrDataCopy.filter(e=>e.codigo == vueContext.selectRetenciones)[0]
+                    );
+                }
+            }
+            this.calcular();
+        },
+        del:function(codigo){
+            let index = this.arrRetenciones.findIndex(e=>e.codigo == codigo);
+            this.arrRetenciones.splice(index,1);
+            this.calcular();
+        },
+        calcular: async function(){
+            const vueContext = this;
+            if(vueContext.arrRetenciones.length > 0){
+                const formData = new FormData();
+                formData.append("action","calcular");
+                formData.append("fecha_inicial",this.txtFechaInicial);
+                formData.append("fecha_final",this.txtFechaFinal);
+                formData.append("destino",this.selectDestino);
+                formData.append("data",JSON.stringify(this.arrRetenciones));
+                this.isLoading = true;
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrInfo = objData.data;
+                this.$refs.tableData.innerHTML = objData.html;
+                this.txtTotal = this.arrInfo.total_valor;
+                this.txtTotalLetras = this.arrInfo.total_valor_letras;
+                this.txtCuentas = this.arrInfo.total_cuentas;
+            }else{
+                this.$refs.tableData.innerHTML = "";
+                this.txtTotal = 0;
+                this.txtTotalLetras = "";
+                this.txtCuentas = 0;
+            }
+        },
+        printPDF:function(){
+            window.open("teso-declaracionRetencionesDetPdf.php?fecha_inicial="+this.txtFechaInicial+
+                "&fecha_final="+this.txtFechaFinal+
+                "&destino="+this.selectDestino+
+                "&data="+JSON.stringify(this.arrRetenciones),
+                "_blank"
+            );
+        },
+        printExcel:function(){
+            window.open("teso-declaracionRetencionesDetExcel.php?fecha_inicial="+this.txtFechaInicial+
+                "&fecha_final="+this.txtFechaFinal+
+                "&destino="+this.selectDestino+
+                "&data="+JSON.stringify(this.arrRetenciones),
+                "_blank"
+            );
+        },
+        formatNumero: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+    },
+    computed:{
+
+    }
+})

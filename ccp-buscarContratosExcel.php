@@ -72,7 +72,7 @@
 
                 $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
                 $row_cxp = mysqli_fetch_row($res_cxp);
-                if($_POST['check'] == ''){
+                if($_GET['check'] == ''){
 
                     $valorCxp_det += $row_cxp[0];
 
@@ -94,7 +94,7 @@
 
                 $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
                 $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
-                if($_POST['check'] == ''){
+                if($_GET['check'] == ''){
                     $valorCxp_det += $row_cxp_nom[0];
                     array_push($det, $valorCxp_det);
                     $saldoPorEjecu -= $row_cxp_nom[0];
@@ -112,7 +112,7 @@
 
 
             }
-            if($_POST['check'] != ''){
+            if($_GET['check'] != ''){
                 $det = array();
                 array_push($det, $row['contrato']);
                 array_push($det, $row['consvigencia']);

@@ -1925,23 +1925,32 @@
 									$totalantivigact = $antivigact - $retenciones - $antivigant - $saldoafavor - $exoneracion - $autoretencion;
 
 									if($totalantivigact < 0){
-										$totalica = $industria + $sanciones - $descuenindus + $totalantivigact;
+										$totalica = $industria - $descuenindus + $totalantivigact;
 									}else {
-										$totalica = $industria + $sanciones - $descuenindus;
+										$totalica = $industria  - $descuenindus;
 									}
 									if ($totalica < 0){
-										$totalavisos = $avisos + $interesesavi - $descuenaviso + $totalica;
+										$totalsanciones = $sanciones + $totalica;
+										$totalica = 0;
+									} else {
+										$totalsanciones = $sanciones;
+									}
+									if ($totalsanciones < 0){
+										$totalavisos = $avisos + $interesesavi - $descuenaviso + $totalsanciones;
+										$totalsanciones = 0;
 									} else {
 										$totalavisos = $avisos + $interesesavi - $descuenaviso;
 									}
 									if($totalavisos < 0){
 										$totalbombe = $bomberil + $interesesbom - $descuenbombe + $totalavisos;
+										$totalavisos = 0;
 									} else {
 										$totalbombe = $bomberil + $interesesbom - $descuenbombe;
 									}
 
 									if($ncuotas > 1){
 										$totalica = $totalica/$ncuotas;
+										$totalsanciones = $totalsanciones/$ncuotas;
 										$totalbombe = $totalbombe/$ncuotas;
 										$totalavisos = $totalavisos/$ncuotas;
 									}
@@ -1953,6 +1962,37 @@
 									$res = mysqli_query($linkbd,$sqlri);
 									while($row = mysqli_fetch_row($res)){
 										switch($row[2]){
+											case '00': {//*****Sanciones
+												if(($totalsanciones > 0 ) && ($_POST['valorecaudo'] != 0)){
+													$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
+													$res2 = mysqli_query($linkbd,$sqlr2);
+													while($row2 = mysqli_fetch_row($res2)){
+														if($numcc==''){
+															$numcc = $row2[5];
+														}
+														if($row2[3]=='N'){
+															if($row2[6]=='S'){
+																$valordeb = 0;
+																$valorcred = $totalsanciones;
+																$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Sanciones ICA ".$_POST['ageliquida']."', '', '0', '$valorcred', '1', '".$_POST['vigencia']."')";
+																mysqli_query($linkbd,$sqlr);
+																if($_POST['cuentabanco']==$row2[4]){
+																	$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
+																}
+																//********** CAJA O BANCO
+																$valordeb = $totalsanciones;
+																$cuentacbr = $cuentacb;
+																$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Sanciones ICA $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
+																mysqli_query($linkbd,$sqlr);
+																if($_POST['cuentabanco']==$cuentacbr){
+																	$valorcuentabanco = $valorcuentabanco + ($valordeb-0);
+																}
+
+															}
+														}
+													}
+												}
+											}break;
 											case '04': {//*****industria
 												if(($totalica > 0) || ($_POST['valorecaudo'] == 0)){
 													$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";

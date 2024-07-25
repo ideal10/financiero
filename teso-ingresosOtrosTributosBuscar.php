@@ -189,18 +189,20 @@
                                         <th class="titulosnew00" >Nombre</th>
                                         <th class="titulosnew00" align="left" >Presupuesto</th>
                                         <th class="titulosnew00" align="left" >Destino/Tercero</th>
+                                        <th class="titulosnew00" align="left" >Afecta presupuesto</th>
                                         <th class="titulosnew00" align="left">Concepto</th>
                                         <th class="titulosnew00" align="left" >Tipo ingreso</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr @dblclick="editItem(data.codigo)" style="height:50px;" v-for="(data,index) in arrData"  :key="index"
-                                    :class="[index % 2 ? 'saludo1a' : 'saludo2',(data.cuentapres == '' && data.is_tercero==2 ? 'yellow' : ''),
-                                    (data.estado_cuenta == 2  && data.is_tercero== 2 ? 'red' : '')]">
+                                    :class="[index % 2 ? 'saludo1a' : 'saludo2',(data.cuentapres == '' && data.is_tercero==2 && data.is_cuenta==2 ? 'yellow' : ''),
+                                    (data.estado_cuenta == 2  && data.is_tercero== 2 && data.is_cuenta== 2 ? 'red' : '')]">
                                         <td >{{ data.codigo}}</td>
                                         <td >{{ data.nombre}}</td>
                                         <td >{{ data.cuentapres}}</td>
                                         <td >{{data.terceros}}</td>
+                                        <td align="center">{{data.is_cuenta == "1" ? "No" : data.is_cuenta !=null && data.is_cuenta == 2 ? "Si" : ""}}</td>
                                         <td >{{ data.concepto}}</td>
                                         <td >{{ data.tipoingreso}}</td>
                                     </tr>
