@@ -161,9 +161,9 @@
             foreach($data as $row) {
                 $bodega = $row['bodega'].'-'.$row['bodega_nombre'];
                 $centro = $row['cc'].'-'.$row['cc_nombre'];
-                $lnNombre = $this->getNumLines($row['nombre'], 30);
-                $lnBodega = $this->getNumLines($bodega, 30);
-                $lnCentro = $this->getNumLines($centro, 30);
+                $lnNombre = $this->getNumLines($row['nombre'], $w[1]);
+                $lnBodega = $this->getNumLines($bodega, $w[2]);
+                $lnCentro = $this->getNumLines($centro, $w[3]);
                 $max = max($lnNombre,$lnBodega,$lnCentro);
                 $alturas = $max * 3;
                 $this->MultiCell($w[0],$alturas,$row['codigo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
