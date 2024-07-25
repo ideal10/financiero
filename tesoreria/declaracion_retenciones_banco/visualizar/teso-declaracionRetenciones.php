@@ -85,7 +85,8 @@
                 if($totalData > 0){
                     $flag = false;
                     for ($j=0; $j < $totalData ; $j++) {
-                        if($data[$i]['cuenta_banco'] == $arrData[$j]['cuenta_banco']){
+                        if($data[$i]['cuenta_banco'] == $arrData[$j]['cuenta_banco'] &&
+                        $data[$i]['nombre'] == $arrData[$j]['nombre']){
                             $arrData[$j]['cuentas']+=$data[$i]['cuentas'];
                             $arrData[$j]['valor']+=$data[$i]['valor'];
                             $flag = true;
