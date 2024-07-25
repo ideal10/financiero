@@ -1931,6 +1931,71 @@
 												document.getElementById('titulosubproceso').innerHTML='';
 											</script>";
 										}
+                                        //Acuerdos sp
+                                        {
+											$cx = 0;
+											$sqlacuerdosp = "
+											SELECT T2.valor, T2.fuente, T1.codigo_acuerdo, T2.producto_servicio
+											FROM srv_acuerdo_cab AS T1
+											INNER JOIN srv_acuerdo_ppto	AS T2
+											ON T1.codigo_acuerdo = T2.codigo_acuerdo AND T2.cuenta = '$rowcta[0]'
+											WHERE T1.estado != 'Reversado' AND T2.vigencia = '$vigusu' AND T1.fecha_acuerdo BETWEEN '$fechai' AND '$fechaf'";//15
+											$resacuerdosp = mysqli_query($linkmulti, $sqlacuerdosp);
+											$totalcx = mysqli_num_rows($resacuerdosp);
+											while ($rowacuerdosp = mysqli_fetch_row($resacuerdosp)){
+												$sec_presupuestal[] = "-";
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												if($rowacuerdosp[3] != ''){
+													$varcpc[] = $rowacuerdosp[3];
+												}else{
+													$varcpc[] = 'NO APLICA';
+												}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){
+													$valdestiesp[] = round($rowacuerdosp[0]);
+												}else {
+													$valdestiesp[] = 0;
+												}
+												if($rowacuerdosp[1] != ''){
+													$varfuentes2[] = $rowacuerdosp[1];
+													$auxfuente = $rowacuerdosp[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowacuerdosp[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowacuerdosp[0]);
+												$tablasinfo[] = 'Acuerdos SP. N: '.$rowacuerdosp[2];
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Acuerdos SP. N: $rowacuerdosp[2] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
 									}
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
