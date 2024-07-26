@@ -125,12 +125,12 @@
 										<th class='titulosnew00' style='width:5%'><center>No Traslado</th>
 										<th class='titulosnew00' style='width:8%'><center>Fecha</th>
 										<th class='titulosnew00' style='width:20%'>Concepto</th>
-										<th class='titulosnew00' style='width:8%'><center>CC</th>
-										<th class='titulosnew00' style='width:8%'><center>Cuenta</th>
-										<th class='titulosnew00' style='width:8%'><center>Tercero</th>
-										<th class='titulosnew00' style='width:8%'><center>CC</th>
-										<th class='titulosnew00' style='width:8%'><center>Cuenta</th>
-										<th class='titulosnew00' style='width:8%'><center>Tercero</th>
+										<th class='titulosnew00' style='width:8%'><center>CC Origen</th>
+										<th class='titulosnew00' style='width:8%'><center>Cuenta Origen</th>
+										<th class='titulosnew00' style='width:8%'><center>Tercero Origen</th>
+										<th class='titulosnew00' style='width:8%'><center>CC Destino</th>
+										<th class='titulosnew00' style='width:8%'><center>Cuenta Destino</th>
+										<th class='titulosnew00' style='width:8%'><center>Tercero Destino</th>
 										<th class='titulosnew00' style='width:8%'><center>Destino</th>
 										<th class='titulosnew00' style='width:16%'>Valor</th>
 									</tr>
@@ -139,16 +139,22 @@
 							$iter='saludo1a';
 							$iter2='saludo2';
 							while ($row = mysqli_fetch_row($resp)){
-								$sqlr = "SELECT concepto, origen FROM tesotraslados_cab WHERE id_consignacion = '$row[1]'";
-								$resp2 = mysqli_query($linkbd,$sqlr);
+								$sqlr2 = "SELECT concepto, origen FROM tesotraslados_cab WHERE id_consignacion = '$row[1]'";
+								$resp2 = mysqli_query($linkbd,$sqlr2);
 								$row2 = mysqli_fetch_row($resp2);
 								$valor = $row2[0];
 
 								if ($row[12] == 'INT'){
 									$destino = $row2[1];
 								} else {
-									$destino = $row[12];
+									$destino = $row[13];
 								}
+
+								$sqlr3 = "SELECT nombre FROM redglobal WHERE codigo = '$destino'";
+								$resp3 = mysqli_query($linkbd,$sqlr3);
+								$row3 = mysqli_fetch_row($resp3);
+								$destino = "$destino - $row3[0]";
+								
 								echo"
 								<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
 								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
@@ -156,23 +162,7 @@
 								<input type='hidden' name='destino[]' value='$destino'>
 								<input type='hidden' name='valorE[]' value='".number_format($row2[0],2,',','.')."'>
 								";
-								if ($row[4] == 'S'){
-									echo"<input type='hidden' name='estadoE[]' value='ACTIVO'>";
-									$clase = 'garbageX';
-									$titulo = 'Activa';
-								}
-								if ($row[4] == 'N'){
-									echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-									$clase = 'garbageY';
-									$titulo = 'Anulada';
-								}
-								if ($row[4] == 'R'){
-									echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-									$clase = 'garbageY';
-									$titulo = 'Reversada';
-								}
-								$idr="'$row[0]'";
-								$dc="'$row[0]'";
+								
 								echo "
 								<tr class='$iter' style='text-transform:uppercase; $estilo'>
 									<td style='text-align:center; width:5%'>$row[1]</td>
