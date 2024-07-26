@@ -629,10 +629,10 @@
                     $pdf->SetFont('helvetica','B',6);
                     $pdf->SetFillColor(153,221,255);
                     $pdf->SetTextColor(0,0,0);
-                    $pdf->MultiCell(114,4,"Total de retencion/ingreso ".$retencion,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(150,4,"Total de retencion/ingreso ".$retencion,"",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-                    $pdf->MultiCell(38,4,"$".number_format(round($baseTotalRete,0)),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(38,4,"$".number_format(round($acumulador,0),0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,4,"$".number_format(round($baseTotalRete,0)),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,4,"$".number_format(round($acumulador,0),0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $acumulador = 0;
                     $baseTotalRete = 0;
                     $pdf->ln();
