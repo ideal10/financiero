@@ -136,8 +136,8 @@
 									</tr>
 								</thead>
 								<tbody style='max-height: 52vh;' id='divdet'>";
-							$iter='saludo1a';
-							$iter2='saludo2';
+							$iter = 'saludo3';
+							$iter2 = 'saludo3';
 							while ($row = mysqli_fetch_row($resp)){
 								$sqlr2 = "SELECT concepto, origen FROM tesotraslados_cab WHERE id_consignacion = '$row[1]'";
 								$resp2 = mysqli_query($linkbd,$sqlr2);
@@ -154,6 +154,24 @@
 								$resp3 = mysqli_query($linkbd,$sqlr3);
 								$row3 = mysqli_fetch_row($resp3);
 								$destino = "$destino - $row3[0]";
+
+								$sqlr4 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[5]'";
+								$resp4 = mysqli_query($linkbd,$sqlr4);
+								$row4 = mysqli_fetch_row($resp4);
+								$CuentaOrigen = $row4[0];
+
+								$sqlr5 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[8]'";
+								$resp5 = mysqli_query($linkbd,$sqlr5);
+								$row5 = mysqli_fetch_row($resp5);
+								$CuentaDestino = $row5[0];
+
+								if($row[2] == 'N'){
+									$estilo = 'background-color:#eba8a0';
+									$estado = 'Anulado';
+								}else{
+									$estilo = '';
+									$estado = '';
+								}
 								
 								echo"
 								<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
@@ -164,23 +182,23 @@
 								";
 								
 								echo "
-								<tr class='$iter' style='text-transform:uppercase; $estilo'>
+								<tr class='$iter' style='text-transform:uppercase; $estilo' title='$estado'>
 									<td style='text-align:center; width:5%'>$row[1]</td>
 									<td style='text-align:center; width:8%'>$row[2]</td>
 									<td style='width:20%'>$row2[0]</td>
 									<td style='text-align:center; width:8%'>$row[4]</td>
-									<td style='text-align:center; width:8%'>$row[5]</td>
+									<td style='text-align:center; width:8%'>$CuentaOrigen</td>
 									<td style='text-align:center; width:8%'>$row[6]</td>
 									<td style='text-align:center; width:8%'>$row[7]</td>
-									<td style='text-align:center; width:8%'>$row[8]</td>
+									<td style='text-align:center; width:8%'>$CuentaDestino</td>
 									<td style='text-align:center; width:8%'>$row[9]</td>
 									<td style='text-align:center; width:8%'>$destino</td>
 									<td style='text-align:right;width:16%'>".number_format($row[10],2,",",".")."</td>
 								</tr>";
-								$con+=1;
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
+								$con+= 1;
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;
 							}
 							echo"
 								</tbody>
