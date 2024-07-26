@@ -160,6 +160,16 @@ var app = new Vue({
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        }
     },
     computed:{
 

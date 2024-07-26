@@ -126,59 +126,67 @@
                                 </table>
                             </div>
                         </div>
-                        <div class="d-flex">
-                            <div class="me-1 w-100">
-                                <h2 class="titulos m-0">Detalle</h2>
-                                <div class="table-responsive">
-                                    <table  class="table fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th>Retenciones/ingresos</th>
-                                                <th>Tercero</th>
-                                                <th>Nombre</th>
-                                                <th>Cuenta bancaria</th>
-                                                <th>Banco</th>
-                                                <th>Base</th>
-                                                <th>Valor</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody ref="tableData"></tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td class="fw-bold">Valor en letras</td>
-                                                <td colspan="3">{{txtTotalLetras}}</td>
-                                                <td class="text-right fw-bold">Total</td>
-                                                <td>{{formatNumero(txtCuentas)}}</td>
-                                                <td>{{formatNumero(txtTotal)}}</td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                        <!--TABS-->
+                        <div ref="rTabs" class="nav-tabs p-1">
+                            <div class="nav-item active" @click="showTab(1)">Detalle retenciones por banco</div>
+                            <div class="nav-item" @click="showTab(2)">Detalle por bancos</div>
+                        </div>
+                        <!--CONTENIDO TABS-->
+                        <div ref="rTabsContent" class="nav-tabs-content">
+                            <div class="nav-content active">
+                                <div>
+                                    <div class="table-responsive">
+                                        <table  class="table fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Retenciones/ingresos</th>
+                                                    <th>Cuenta bancaria</th>
+                                                    <th>Banco</th>
+                                                    <th>Base</th>
+                                                    <th>Valor</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody ref="tableData"></tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td class="fw-bold">Valor en letras</td>
+                                                    <td >{{txtTotalLetras}}</td>
+                                                    <td class="text-right fw-bold">Total</td>
+                                                    <td>{{formatNumero(txtCuentas)}}</td>
+                                                    <td>{{formatNumero(txtTotal)}}</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="w-100">
-                                <h2 class="titulos m-0">Detalle por bancos</h2>
-                                <div class="table-responsive">
-                                    <table  class="table fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th>Retenciones/ingresos</th>
-                                                <th>Cuenta bancaria</th>
-                                                <th>Banco</th>
-                                                <th>Base</th>
-                                                <th>Valor</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody ref="tableDataBanco"></tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td class="fw-bold">Valor en letras</td>
-                                                <td >{{txtTotalLetras}}</td>
-                                                <td class="text-right fw-bold">Total</td>
-                                                <td>{{formatNumero(txtCuentas)}}</td>
-                                                <td>{{formatNumero(txtTotal)}}</td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                            <div class="nav-content">
+                                <div class="w-100">
+                                    <div class="table-responsive">
+                                        <table  class="table fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Cuenta bancaria</th>
+                                                    <th>Banco</th>
+                                                    <th>Base</th>
+                                                    <th>Valor</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody ref="tableDataBanco"></tbody>
+                                            <tfoot>
+                                                <tr>
+
+                                                    <td colspan="2" class="text-right fw-bold">Total</td>
+                                                    <td class="text-right">{{formatNumero(txtCuentas)}}</td>
+                                                    <td class="text-right">{{formatNumero(txtTotal)}}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold">Valor en letras:</td>
+                                                    <td colspan="3">{{txtTotalLetras}}</span></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -195,13 +203,13 @@
                                     <div class="d-flex">
                                         <div class="form-control" v-show="selectMode == 1">
                                             <select v-model="selectPrint">
-                                                <option value="1">Detalle</option>
+                                                <option value="1">Detalle retenciones por bancos</option>
                                                 <option value="2">Detalle por bancos</option>
                                             </select>
                                         </div>
                                         <div class="form-control" v-show="selectMode == 2">
                                             <select v-model="selectExcel">
-                                                <option value="1">Detalle</option>
+                                                <option value="1">Detalle retenciones por bancos</option>
                                                 <option value="2">Detalle por bancos</option>
                                             </select>
                                         </div>

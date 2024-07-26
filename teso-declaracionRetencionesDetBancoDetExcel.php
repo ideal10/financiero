@@ -54,7 +54,7 @@
                 }
                 $arrInfo = $this->fixArrayInfo($arrInfo);
                 $arrDataBanks = $arrInfo;
-                $arrDataBanks['data'] = $this->filterByBanks($arrInfo['data']);
+                $arrDataBanks['data'] = $this->filterByBanksDet($arrInfo['data']);
                 $arrFechaInicial = explode("-",$strFechaInicial);
                 $arrFechaFinal = explode("-",$strFechaFinal);
                 return array(
@@ -89,6 +89,31 @@
                     array_push($arrData,$data[$i]);
                 }
             }
+            return $arrData;
+        }
+        public function filterByBanksDet($data){
+            $arrData = [];
+            $total = count($data);
+            for ($i=0; $i < $total ; $i++) {
+                $totalData = count($arrData);
+                if($totalData > 0){
+                    $flag = false;
+                    for ($j=0; $j < $totalData ; $j++) {
+                        if($data[$i]['cuenta_banco'] == $arrData[$j]['cuenta_banco']){
+                            $arrData[$j]['cuentas']+=$data[$i]['cuentas'];
+                            $arrData[$j]['valor']+=$data[$i]['valor'];
+                            $flag = true;
+                            break;
+                        }
+                    }
+                    if(!$flag){
+                        array_push($arrData,$data[$i]);
+                    }
+                }else{
+                    array_push($arrData,$data[$i]);
+                }
+            }
+            usort($arrData,function($a,$b){return $a['tercero_banco'] > $b['tercero_banco'];});
             return $arrData;
         }
         public function fixArrayInfo(array $arrInfo){
@@ -487,13 +512,13 @@
 
         //----Cuerpo de Documento----
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:E1')
-        ->mergeCells('A2:E2')
-        ->mergeCells('B3:E3')
-        ->mergeCells('B4:E4')
-        ->mergeCells('B5:E5')
+        ->mergeCells('A1:D1')
+        ->mergeCells('A2:D2')
+        ->mergeCells('B3:D3')
+        ->mergeCells('B4:D4')
+        ->mergeCells('B5:D5')
         ->setCellValue('A1', 'TESORERÍA')
-        ->setCellValue('A2', 'REPORTE DECLARACIÓN RETENCIONES')
+        ->setCellValue('A2', 'RETENCIONES E INGRESOS PARA TERCEROS - DETALLE POR BANCOS')
         ->setCellValue('A3', 'FECHA')
         ->setCellValue('A4', 'NETO A PAGAR')
         ->setCellValue('A5', 'VALOR EN LETRAS')
@@ -537,7 +562,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ('A4:E4')
+        -> getStyle ('A4:D4')
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
         $objPHPExcel-> getActiveSheet ()
@@ -554,24 +579,23 @@
             ),
         );
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A6', 'Retenciones/ingresos')
-        ->setCellValue('B6', "Cuenta bancaria")
-        ->setCellValue('C6', "Banco")
-        ->setCellValue('D6', "Base")
-        ->setCellValue('E6', "Valor");
+        ->setCellValue('A6', "Cuenta bancaria")
+        ->setCellValue('B6', "Banco")
+        ->setCellValue('C6', "Base")
+        ->setCellValue('D6', "Valor");
         $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A6:E6")
+            -> getStyle ("A6:D6")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
-        $objPHPExcel->getActiveSheet()->getStyle("A6:E6")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle('A1:E1')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A3:E3')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A4:E4')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A5:E5')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A6:E6')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A6:D6")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle('A1:D1')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A2:D2')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A4:D4')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A5:D5')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A6:D6')->applyFromArray($borders);
 
         $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->getColor()->setRGB("ffffff");
@@ -581,23 +605,23 @@
         $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("A5")->getFont()->setBold(true);
 
-        $retencion = !empty($arrDet) ? $arrDet[0]['nombre_descuentos'] : "";
+        $retencion = !empty($arrDet) ? $arrDet[0]['tercero_banco'] : "";
         $acumulador = 0;
         $baseTotalRete = 0;
         $cont = 0;
         $row = 7;
         $totalData = count($arrDet);
         foreach ($arrDet as $data) {
-            if($retencion != $data['nombre_descuentos']){
+            if($retencion != $data['tercero_banco']){
                 $objPHPExcel->setActiveSheetIndex(0)
-                ->mergeCells("A$row:C$row")
-                ->setCellValue("A$row", "Total de retencion/ingreso ".$retencion)
-                ->setCellValue("D$row", $baseTotalRete)
-                ->setCellValue("E$row", $acumulador);
+                ->mergeCells("A$row:B$row")
+                ->setCellValue("A$row", "Total de ".$retencion)
+                ->setCellValue("C$row", $baseTotalRete)
+                ->setCellValue("D$row", $acumulador);
                 $acumulador = 0;
                 $baseTotalRete = 0;
                 $objPHPExcel-> getActiveSheet ()
-                -> getStyle ("A$row:E$row")
+                -> getStyle ("A$row:D$row")
                 -> getFill ()
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
@@ -606,25 +630,24 @@
             }
 
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$row", $data['cuenta_banco'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("C$row", $data['tercero_banco'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("D$row", $data['cuentas'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$row", $data['cuenta_banco'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$row", $data['tercero_banco'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("C$row", $data['cuentas'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-            $retencion = $data['nombre_descuentos'];
+            $retencion = $data['tercero_banco'];
             $acumulador += round($data['valor'],0);
             $baseTotalRete += round($data['cuentas'],0);
             if($cont == $totalData){
                 $objPHPExcel->setActiveSheetIndex(0)
-                ->mergeCells("A$row:C$row")
-                ->setCellValue("A$row", "Total de retencion/ingreso ".$retencion)
-                ->setCellValue("D$row", $baseTotalRete)
-                ->setCellValue("E$row", $acumulador);
+                ->mergeCells("A$row:B$row")
+                ->setCellValue("A$row", "Total de ".$retencion)
+                ->setCellValue("C$row", $baseTotalRete)
+                ->setCellValue("D$row", $acumulador);
                 $acumulador = 0;
                 $baseTotalRete = 0;
                 $objPHPExcel-> getActiveSheet ()
-                -> getStyle ("A$row:E$row")
+                -> getStyle ("A$row:D$row")
                 -> getFill ()
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
@@ -635,12 +658,12 @@
             $cont++;
         }
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells("A$row:C$row")
+        ->mergeCells("A$row:B$row")
         ->setCellValue("A$row", "Total")
-        ->setCellValue("D$row", $arrData['total_cuentas'])
-        ->setCellValue("E$row", $arrData['total_valor']);
+        ->setCellValue("C$row", $arrData['total_cuentas'])
+        ->setCellValue("D$row", $arrData['total_valor']);
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A$row:E$row")
+        -> getStyle ("A$row:D$row")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -650,10 +673,9 @@
         $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
-        $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
         //----Guardar documento----
         header('Content-Type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="reporte-declaracion_retenciones_bancos.xlsx"');
+        header('Content-Disposition: attachment;filename="reporte-declaracion_bancos_detalle.xlsx"');
         header('Cache-Control: max-age=0');
         $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
         $objWriter->save('php://output');
