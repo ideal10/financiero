@@ -15,10 +15,10 @@
         public function calcular(){
             if(!empty($_SESSION)){
                 $arrInfo = [];
-                $arrData = json_decode($_GET['data'],true);
-                $strFechaInicial = $_GET['fecha_inicial'];
-                $strFechaFinal = $_GET['fecha_final'];
-                $strDestino = $_GET['destino'];
+                $arrData = json_decode($_POST['data'],true);
+                $strFechaInicial = $_POST['fecha_inicial'];
+                $strFechaFinal = $_POST['fecha_final'];
+                $strDestino = $_POST['destino'];
                 $parametros = $this->selectParametros();
                 $totalData= count($arrData);
                 for ($i=0; $i < $totalData ; $i++) {
@@ -414,7 +414,7 @@
         }
     }
 
-	if($_GET){
+	if($_POST){
         $obj = new Plantilla();
         $request = $obj->calcular();
         $arrData = $request['data'];
@@ -541,6 +541,7 @@
         $baseTotalRete = 0;
         $cont = 0;
         $row = 7;
+        $totalData = count($arrDet);
         foreach ($arrDet as $data) {
             if($retencion != $data['nombre_descuentos']){
                 $objPHPExcel->setActiveSheetIndex(0)
@@ -572,6 +573,21 @@
             $acumulador += round($data['valor'],0);
             $baseTotalRete += round($data['cuentas'],0);
             $cont++;
+            if($cont == $totalData){
+                $objPHPExcel->setActiveSheetIndex(0)
+                ->mergeCells("A$row:E$row")
+                ->setCellValue("A$row", "Total de retencion/ingreso ".$retencion)
+                ->setCellValue("F$row", $baseTotalRete)
+                ->setCellValue("G$row", $acumulador);
+                $acumulador = 0;
+                $baseTotalRete = 0;
+                $objPHPExcel-> getActiveSheet ()
+                -> getStyle ("A$row:G$row")
+                -> getFill ()
+                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> getStartColor ()
+                -> setRGB ('99ddff');
+            }
             $row++;
         }
         $objPHPExcel->setActiveSheetIndex(0)

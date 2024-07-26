@@ -15,10 +15,10 @@
         public function calcular(){
             if(!empty($_SESSION)){
                 $arrInfo = [];
-                $arrData = json_decode($_GET['data'],true);
-                $strFechaInicial = $_GET['fecha_inicial'];
-                $strFechaFinal = $_GET['fecha_final'];
-                $strDestino = $_GET['destino'];
+                $arrData = json_decode($_POST['data'],true);
+                $strFechaInicial = $_POST['fecha_inicial'];
+                $strFechaFinal = $_POST['fecha_final'];
+                $strDestino = $_POST['destino'];
                 $parametros = $this->selectParametros();
                 $totalData= count($arrData);
                 for ($i=0; $i < $totalData ; $i++) {
@@ -517,7 +517,7 @@
 		}
 	}
 
-	if($_GET){
+	if($_POST){
         $obj = new Plantilla();
         $request = $obj->calcular();
         $arrData = $request['data'];
@@ -592,6 +592,7 @@
             $acumulador = 0;
             $baseTotalRete = 0;
             $cont = 0;
+            $totalData = count($arrDet);
             foreach ($arrDet as $data) {
                 if($retencion != $data['nombre_descuentos']){
                     $pdf->SetFillColor(153,221,255);
@@ -607,8 +608,8 @@
                 }
                 $pdf->SetFillColor(245,245,245);
                 $pdf->SetFont('helvetica','',6);
-                $nombre = $pdf->getNumLines($data['nombre']);
-                $nombreTercero = $pdf->getNumLines($data['nombre_tercero']);
+                $nombre = $pdf->getNumLines($data['nombre'],50);
+                $nombreTercero = $pdf->getNumLines($data['nombre_tercero'],50);
                 $max = max($nombre,$nombreTercero);
                 $height = 3*$max;
                 $pdf->MultiCell(50,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
@@ -624,6 +625,18 @@
                 $acumulador += round($data['valor'],0);
                 $baseTotalRete += round($data['cuentas'],0);
                 $cont++;
+                if($cont == $totalData){
+                    $pdf->SetFont('helvetica','B',6);
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->MultiCell(114,4,"Total de retencion/ingreso ".$retencion,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+                    $pdf->MultiCell(38,4,"$".number_format(round($baseTotalRete,0)),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(38,4,"$".number_format(round($acumulador,0),0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $acumulador = 0;
+                    $baseTotalRete = 0;
+                    $pdf->ln();
+                }
                 $fill = !$fill;
                 if($pdf->GetY()>230){
                     $pdf->AddPage();

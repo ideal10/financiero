@@ -1,5 +1,6 @@
 const URL ='tesoreria/declaracion_retenciones/visualizar/teso-declaracionRetenciones.php';
-
+const URLPDF = 'teso-declaracionRetencionesDetPdf.php';
+const URLEXCEL = 'teso-declaracionRetencionesDetExcel.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -9,6 +10,7 @@ var app = new Vue({
             txtFechaFinal:new Date().toISOString().split("T")[0],
             selectDestino:"",
             selectTipo:"T",
+            selectMode:1,
             selectRetenciones:"",
             html:"",
             arrData:[],
@@ -109,21 +111,26 @@ var app = new Vue({
                 this.txtCuentas = 0;
             }
         },
-        printPDF:function(){
-            window.open("teso-declaracionRetencionesDetPdf.php?fecha_inicial="+this.txtFechaInicial+
-                "&fecha_final="+this.txtFechaFinal+
-                "&destino="+this.selectDestino+
-                "&data="+JSON.stringify(this.arrRetenciones),
-                "_blank"
-            );
-        },
-        printExcel:function(){
-            window.open("teso-declaracionRetencionesDetExcel.php?fecha_inicial="+this.txtFechaInicial+
-                "&fecha_final="+this.txtFechaFinal+
-                "&destino="+this.selectDestino+
-                "&data="+JSON.stringify(this.arrRetenciones),
-                "_blank"
-            );
+        exportData:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=this.selectMode == 1 ? URLPDF : URLEXCEL;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("fecha_inicial",this.txtFechaInicial);
+            addField("fecha_final",this.txtFechaFinal);
+            addField("destino",this.selectDestino);
+            addField("data",JSON.stringify(this.arrRetenciones));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

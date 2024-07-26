@@ -54,8 +54,8 @@
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"  class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <img src="imagenes/print.png" title="Imprimir" @click="printPDF" class="mgbt">
-                                <img src="imagenes/excel.png" @click="printExcel" alt="excel" title="Excel" class="mgbt">
+                                <img src="imagenes/print.png" title="Imprimir" @click="selectMode=1;exportData();" class="mgbt">
+                                <img src="imagenes/excel.png" @click="selectMode=2;exportData();" alt="excel" title="Excel" class="mgbt">
                                 <a href="teso-declaracionretenciones.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
 						</tr>
