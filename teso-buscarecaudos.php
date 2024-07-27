@@ -19,7 +19,7 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<style>
 			input[type='text']{height:30px;}
 			input[type='search']{height:30px;}
@@ -83,7 +83,7 @@
 				document.getElementById('nummul').value=0;
 				document.getElementById('numpos').value=0;
 				document.getElementById('oculto').value=1;
-				document.form2.submit(); 
+				document.form2.submit();
 			}
 			function saltopag(pag)
 			{
@@ -97,14 +97,14 @@
 				document.getElementById('nummul').value=parseInt(document.getElementById('nummul').value)+1;
 				document.getElementById('numpos').value=parseInt(document.getElementById('numres').value)*parseInt(document.getElementById('nummul').value);
 				document.getElementById('oculto').value=1;
-				document.form2.submit(); 
+				document.form2.submit();
 			}
 			function numant()
 			{
 				document.getElementById('nummul').value=parseInt(document.getElementById('nummul').value)-1;
 				document.getElementById('numpos').value=parseInt(document.getElementById('numres').value)*parseInt(document.getElementById('nummul').value);
 				document.getElementById('oculto').value=1;
-				document.form2.submit(); 
+				document.form2.submit();
 			}
 		</script>
 		<?php titlepag();?>
@@ -113,7 +113,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -126,29 +126,29 @@
 					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
 				</td>
 			</tr>
-		</table>	
+		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
 		<form name="form2" method="post" action="teso-buscarecaudos.php">
-			<?php 
+			<?php
 				if($_POST['bandera'] == "")
                 {
                     if(isset($_GET['filtro1']))
                     {
                         $_POST['nLiquid'] = $_GET['filtro1'];
                     }
-                        
+
                     if(isset($_GET['filtro2']))
                     {
                         $_POST['conLiquid'] = $_GET['filtro2'];
                     }
-                        
+
                     if(isset($_GET['filtro3']))
-                    {  
+                    {
                         $_POST['fechaini'] = $_GET['filtro3'];
                     }
 
@@ -158,7 +158,7 @@
                     }
 
                     $_POST['bandera'] = 1;
-                    echo "<script>document.form2.bandera.value = 1; 
+                    echo "<script>document.form2.bandera.value = 1;
                     document.form2.submit();</script>";
 
 					$scrtop=$_GET['scrtop'];
@@ -208,22 +208,22 @@
                     <td><input type="serch" name="conLiquid" id="conLiquid" value="<?php echo $_POST['conLiquid']?>"  style="width:98%;"></td>
 
                     <td class="saludo1" style="width:2.2cm;">Fecha inicial:</td>
-       				<td style="width:9%;"><input name="fechaini"  type="text" value="<?php echo $_POST['fechaini']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-       				
-                    <td class="saludo1" style="width:2.2cm;">Fecha final:</td>        			
-                    <td style="width:9%;"><input name="fechafin" type="text" value="<?php echo $_POST['fechafin']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fechaini"  type="text" value="<?php echo $_POST['fechaini']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onchange="" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+
+                    <td class="saludo1" style="width:2.2cm;">Fecha final:</td>
+                    <td style="width:9%;"><input name="fechafin" type="text" value="<?php echo $_POST['fechafin']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onchange="" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 
     				<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>
-			</table> 
+			</table>
 			<input type="hidden" name="oculto" id="oculto"  value="1"/>
-			<input type="hidden" name="var1" value="<?php echo $_POST['var1'];?>"/>  
+			<input type="hidden" name="var1" value="<?php echo $_POST['var1'];?>"/>
 			<input type="hidden" name="bandera" id="bandera" value="1"/>
 			<input type="hidden" name="numres" id="numres" value="<?php echo @$_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo @$_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @$_POST['nummul'];?>"/>
 			<div class="subpantallap" style="height:62%; width:99.6%; overflow-x:hidden;" id="divdet">
-				<?php	
+				<?php
 					if(@$_POST['oculto']==2)
 					{
 						$sqlr="SELECT * FROM tesorecaudos WHERE id_recaudo=".$_POST['var1']."";
@@ -237,14 +237,14 @@
 						$sqlr="UPDATE tesorecaudos SET estado='N' WHERE id_recaudo=$row[0]";
 						mysqli_query($linkbd,$sqlr);
 
-						echo "<script>";
+						//echo "<script>";
 					}
-					
+
 					if (@$_POST['nLiquid']!="")
 					{
 						$crit1="AND id_recaudo LIKE '".$_POST['nLiquid']."' ";
 					}
-					else 
+					else
 					{
 						$crit1="";
 					}
@@ -279,7 +279,7 @@
 						$crit3='';
 					}
 
-					//sacar el consecutivo 
+					//sacar el consecutivo
 					$sqlr="SELECT *FROM tesorecaudos WHERE id_recaudo>-1 $crit1 $crit2 $crit3 ORDER BY id_recaudo DESC";
 					$resp = mysqli_query($linkbd,$sqlr);
 
@@ -288,14 +288,14 @@
 					$_POST['numtop'] = $ntr;
 
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-					
+
 					$cond2="";
 
                     if ($_POST['numres'] != "-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 
 					$sqlr="SELECT *FROM tesorecaudos WHERE id_recaudo>-1 $crit1 $crit2 $crit3 ORDER BY id_recaudo DESC $cond2";
 					$resp = mysqli_query($linkbd, $sqlr);
-					
+
 					$numcontrol=$_POST['nummul']+1;
                     if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
                     {
@@ -321,7 +321,7 @@
 					$con=1;
 
 					$namearch="archivos/".$_SESSION['usuario']."-reporterecaudos.csv";
-					$Descriptor1 = fopen($namearch,"w+"); 
+					$Descriptor1 = fopen($namearch,"w+");
 					$lista = array ('ID_RECAUDO','CONCEPTO','FECHA','DOC TERCERO','TERCERO','VALOR','ESTADO');
 					fputcsv($Descriptor1, $lista,";");
 
@@ -350,7 +350,7 @@
 							<td class='titulos2' style='width:5%;text-align:center;'>Estado</td>
 							<td class='titulos2' style='width:5%;text-align:center;'>Anular</td>
 							<td class='titulos2' style='width:5%;text-align:center;'>Ver</td>
-						</tr>";	
+						</tr>";
 					$iter='zebra1';
 					$iter2='zebra2';
 					$filas=1;
@@ -376,7 +376,7 @@
 					}
 					else
 					{
-						while ($row =mysqli_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp))
 						{
 							$ntr2 = $ntr;
 
@@ -405,7 +405,7 @@
 
 							$idcta="'$row[0]'";
 							$numfil= "'$filas'" ;
-							
+
 
 							$filtro1 = "'$_POST[nLiquid]'";
                             $filtro2 = "'$_POST[conLiquid]'";
@@ -451,9 +451,9 @@
 							if ($row[7]=='S')
 							echo "<td style='text-align:center;'><img src='imagenes/confirm.png'></center></td><td ><a href='#' onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></a></td>";
 							if ($row[7]=='N')
-							echo "<td style='text-align:center;'><img src='imagenes/del3.png'></td><td ></td>";	
+							echo "<td style='text-align:center;'><img src='imagenes/del3.png'></td><td ></td>";
 							if ($row[7]=='P')
-							echo "<td style='text-align:center;'><img src='imagenes/dinero3.png'></td><td ></td>";	
+							echo "<td style='text-align:center;'><img src='imagenes/dinero3.png'></td><td ></td>";
 							echo "<td style='text-align:center;'><a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='cursor:pointer;' ><img src='imagenes/lupa02.png'  style='width:19px;'></a></td></tr>";
 							$con+=1;
 							$aux=$iter;
@@ -461,11 +461,11 @@
 							$iter2=$aux;
 							$filas++;
 						}
-					
+
 					}
-					
+
 					fclose($Descriptor1);
-						
+
 					echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 
 					echo"</table>
@@ -492,6 +492,6 @@
 				?>
 			</div>
 			<input type="hidden" name="numtop" id="numtop" value="<?php echo @$_POST['numtop'];?>" />
-		</form> 
+		</form>
 	</body>
 </html>
