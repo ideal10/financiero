@@ -297,7 +297,14 @@
                 mysqli_query($linkbd, $sqlComprobanteCabecera);
         
                 for ($i=1; $i <= count($cargoFijo); $i++) { 
-            
+
+                    $cargoFijo[$i] = round($cargoFijo[$i], 2);
+                    $consumo[$i] = round($consumo[$i], 2);
+                    $contribucion[$i] = round($contribucion[$i], 2);
+                    $acuerdoPago[$i] = round($acuerdoPago[$i], 2);
+                    $interesMoratorio[$i] = round($interesMoratorio[$i], 2);
+                    $saldoInicial[$i] = round($saldoInicial[$i], 2);
+
                     if ($cargoFijo[$i] > 0) {
                         
                         $sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $i";
@@ -374,8 +381,7 @@
                     }
         
                     if ($acuerdoPago[$i] > 0) {
-        
-                        $concepto = concepto_cuentasn2('01','AP',10,'01',$fecha);
+                        $concepto = concepto_cuentasn2($row[0],'AP',10,$row[1],$fecha);
                                 
                         for ($x=0; $x < count($concepto); $x++) 
                         { 
@@ -471,7 +477,7 @@
                     $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
         
                     $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, $i, $valorServicio, '$vigencia', '$rowServicio[0]', '$rowServicio[1]', '$rowServicio[2]', '$rowServicio[3]', 'CSF', '1')";
-                    // mysqli_query($linkbd, $sqlRecaudoPresupuesto);
+                    mysqli_query($linkbd, $sqlRecaudoPresupuesto);
                 }
         
                 //Diferencia encontrada en valor
@@ -480,59 +486,61 @@
         
                 $diferencia = $valorUnitario = $subTotal = $unit = 0;
                 $diferencia = $valorPago - $rowSum[0];
+                $diferencia = round($diferencia, 2);
         
-                $sqlServiciosAsignados = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = $clienteId AND cargo_fijo = 'S'";
+                $sqlServiciosAsignados = "SELECT id_servicio AS servicioId FROM srvasignacion_servicio WHERE id_clientes = $clienteId AND cargo_fijo = 'S' ORDER BY id_servicio";
                 $resServiciosAsignados = mysqli_query($linkbd, $sqlServiciosAsignados);
-                $cantServ = mysqli_num_rows($resServiciosAsignados);
-        
-                $valorUnitario = round($diferencia/$cantServ, 2);
+
+                $i = 1;
         
                 while ($rowServiciosAsignados = mysqli_fetch_row($resServiciosAsignados)) {
-                    
-                    $subTotal += $valorUnitario;
-        
+                            
                     $sql = "SELECT cargo_fijo_u, cc, nombre, cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $rowServiciosAsignados[0]";
                     $res = mysqli_query($linkbd,$sql);
                     $row = mysqli_fetch_row($res);
                 
-                    $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
+                    if ($i == 1) {
+                        $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
                 
-                    for ($x=0; $x < count($concepto); $x++) 
-                    { 
-                        if($concepto[$x][2] == 'S')
-                        {
-                            $cuentaCredito = $concepto[$x][0];
+                        for ($x=0; $x < count($concepto); $x++) { 
+                            if($concepto[$x][2] == 'S') {
+                                $cuentaCredito = $concepto[$x][0];
+                            }
+                        }   
+
+                        if ($diferencia > 0) {
+                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+                            VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Ajuste al valor', '', $diferencia, 0, '1', '$vigencia')";
+                            mysqli_query($linkbd,$sqlr);
+                
+                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Ajuste al valor', '', 0, $diferencia, '1', '$vigencia')";
+                            mysqli_query($linkbd,$sqlr);
+
+                            $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, 1, $diferencia, '$vigencia', '$row[3]', '$row[4]', '$row[5]', '$row[6]', 'CSF', '1')";
+                            mysqli_query($linkbd, $sqlRecaudoPresupuesto);
                         }
-                    }   
-        
-                    if ($diferencia > 0) {
-                        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                        VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Ajuste al valor', '', $valorUnitario, 0, '1', '$vigencia')";
-                        mysqli_query($linkbd,$sqlr);
+                        else {
+                            $diferencia = abs($diferencia);
             
-                        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                            VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Ajuste al valor', '', 0, $valorUnitario, '1', '$vigencia')";
-                        mysqli_query($linkbd,$sqlr);
+                            $sqlSearchDeb = "SELECT id_det, valdebito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valdebito DESC LIMIT 1";
+                            $rowSearchDeb = mysqli_fetch_row(mysqli_query($linkbd, $sqlSearchDeb));
+            
+                            $sqlDeb = "UPDATE comprobante_det SET valdebito = (valdebito - $diferencia) WHERE id_det = $rowSearchDeb[0]";
+                            mysqli_query($linkbd, $sqlDeb);
+            
+                            $sqlSearchCred = "SELECT id_det, valcredito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valcredito DESC LIMIT 1";
+                            $rowSearchCred = mysqli_fetch_row(mysqli_query($linkbd, $sqlSearchCred));
+            
+                            $sqlCred = "UPDATE comprobante_det SET valcredito = (valcredito - $diferencia) WHERE id_det = $rowSearchCred[0]";
+                            mysqli_query($linkbd, $sqlCred);
+                        }
                     }
-                    else {
-                        $valorUnitario = abs($valorUnitario);
-        
-                        $sqlSearchDeb = "SELECT id_det, valdebito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valdebito DESC LIMIT 1";
-                        $rowSearchDeb = mysqli_fetch_row(mysqli_query($linkbd, $sqlSearchDeb));
-        
-                        $sqlDeb = "UPDATE comprobante_det SET valdebito = (valdebito - $valorUnitario) WHERE id_det = $rowSearchDeb[0]";
-                        mysqli_query($linkbd, $sqlDeb);
-        
-                        $sqlSearchCred = "SELECT id_det, valcredito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valcredito DESC LIMIT 1";
-                        $rowSearchCred = mysqli_fetch_row(mysqli_query($linkbd, $sqlSearchCred));
-        
-                        $sqlCred = "UPDATE comprobante_det SET valcredito = (valcredito - $valorUnitario) WHERE id_det = $rowSearchCred[0]";
-                        mysqli_query($linkbd, $sqlCred);
-                    }
+
+                    $i++;
                 }
         
-                // $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, 1, $diferencia, '$vigencia', '$rowServicio[4]', '$rowServicio[5]', '$rowServicio[6]', '$rowServicio[7]', 'CSF', '1')";
-                // mysqli_query($linkbd, $sqlRecaudoPresupuesto);
+                
 
                 $usuario = $_SESSION["usuario"];
                 $cedula = $_SESSION["cedulausu"];
