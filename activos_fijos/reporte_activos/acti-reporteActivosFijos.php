@@ -138,18 +138,7 @@ e<?php
         $resDep = mysqli_query($linkbd, $sqlDep);
         while ($rowDep = mysqli_fetch_row($resDep)) {
 
-            $dataTemp = [];
-
-            //reversiones depreciacion
-            $sqlRev = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '16' AND valdebito != 0 AND cuenta != '' AND estado = '1' AND numacti = '$rowDep[0]' GROUP BY numacti";
-            $rowRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlRev));
-
-            $valor = $rowDep[1] - $rowRev[0];
-
-            $dataTemp[] = $rowDep[0];
-            $dataTemp[] = $valor;
-
-            array_push($depreciaciones, $dataTemp);
+            array_push($depreciaciones, $rowDep);
         }
 
         $tipoAnt = "";
