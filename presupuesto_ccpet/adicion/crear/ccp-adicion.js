@@ -154,7 +154,7 @@ var app = new Vue({
                     );
                 }
             }
-        }
+        },
         getData: async function(){
             const formData = new FormData();
             formData.append("action","get");
