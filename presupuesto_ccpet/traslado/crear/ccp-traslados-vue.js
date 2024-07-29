@@ -68,6 +68,20 @@ var app = new Vue({
 
         rubroPresupuestal: '',
 
+        isModalPrograma:false,
+        isModalSector:false,
+        selectOrden:1,
+        arrProgramas:[],
+        arrSectores:[],
+        arrProgramasCopy:[],
+        arrSectoresCopy:[],
+        objSector:{codigo:"",nombre:""},
+        objPrograma:{codigo:"",nombre:""},
+        txtSearchProgramas:"",
+        txtSearchSectores:"",
+        txtResultadosProgramas:0,
+        txtResultadosSectores:0,
+        selectOrden:2,
     },
 
     mounted: async function(){
@@ -77,10 +91,84 @@ var app = new Vue({
         this.vigenciasDelgasto();
         this.actosAdministrativos();
         this.cargarTiposDeGasto();
+        this.getData();
     },
 
     methods: {
+        getData: async function(){
+            const formData = new FormData();
+            formData.append("action","get");
+            const response = await fetch('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php',{method:"POST",body:formData});
+            const objData = await response.json();
+            console.log(objData);
+            this.arrProgramas = objData.data.programas;
+            this.arrSectores = objData.data.sectores;
+            this.arrProgramasCopy = objData.data.programas;
+            this.arrSectoresCopy = objData.data.sectores;
+            this.txtResultadosProgramas = this.arrProgramas.length;
+            this.txtResultadosSectores = this.arrSectores.length;
 
+        },
+        search:function(type=""){
+            let search = "";
+            if(type == "modal_programa")search = this.txtSearchProgramas.toLowerCase();
+            if(type == "modal_sector")search = this.txtSearchSectores.toLowerCase();
+            if(type == "cod_sector") search = this.objSector.codigo;
+            if(type == "cod_programa") search = this.objPrograma.codigo;
+
+            if(type == "modal_sector"){
+                this.arrSectoresCopy = [...this.arrSectores.filter(e=>e.codigo.toLowerCase().includes(search)
+                    || e.nombre.toLowerCase().includes(search))];
+                this.txtResultadosSectores = this.arrSectoresCopy.length;
+            }else if(type == "modal_programa"){
+                this.arrProgramasCopy = [...this.arrProgramas.filter(e=>e.codigo.toLowerCase().includes(search)
+                    || e.nombre.toLowerCase().includes(search))];
+                this.txtResultadosProgramas = this.arrProgramasCopy.length;
+            }else if(type == "cod_sector"){
+                this.objSector = {};
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==search)[0]};
+                //this.changeSector();
+            }else if(type == "cod_programa"){
+                this.objPrograma = {};
+                this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==search)[0]};
+                //this.changePrograma();
+            }
+        },
+        changeSector:function(){
+            if(this.objSector.codigo){
+                this.objPrograma = {};
+                this.codProyecto = "";
+                this.programatico = "";
+            }
+        },
+        changePrograma:function(){
+            if(this.objPrograma.codigo){
+                let sector = this.objPrograma.codigo.substring(0,2);
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
+                this.codProyecto = "";
+                this.programatico = "";
+            }
+        },
+        changeProgramatico:function(){
+            if(this.programatico){
+                let sector = this.programatico.substring(0,2);
+                let programa = this.programatico.substring(0,4);
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
+                this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==programa)[0]};
+                this.codProyecto = "";
+            }
+        },
+        selectItem:function(type="",{...item}){
+            if(type == "modal_sector"){
+                this.objSector = item;
+                this.isModalSector = false;
+                this.changeSector();
+            }else if(type == "modal_programa"){
+                this.objPrograma = item;
+                this.isModalPrograma = false;
+                this.changePrograma();
+            }
+        },
         cargarFecha: function(){
 
             const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');

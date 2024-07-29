@@ -487,15 +487,26 @@
 
                                 <div v-show = "mostrarInversion">
                                     <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-                                        <div class="col-md-1" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Proyecto:</label>
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
+                                            <label for="" style="margin-bottom: 0;">Sector:</label>
                                         </div>
 
-                                        <div class="col-md-1" style="padding: 2px">
-                                            <input type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProyecto" v-on:change = "buscarProyecto"  v-model="codProyecto" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
+                                            <input type="text" v-model="objSector.codigo" @change="search('cod_sector');" @dblclick="isModalSector=true" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-5" style="padding: 2px">
-                                            <input type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" v-model='nombreProyecto' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
+                                        <div class="col-md-3" v-show="selectOrden == 2" style="padding: 2px">
+                                            <input type="text"  class="form-control" v-model="objSector.nombre" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
+                                        </div>
+
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
+                                            <label for="" style="margin-bottom: 0;">Programa:</label>
+                                        </div>
+
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
+                                            <input v-model="objPrograma.codigo" @change="search('cod_programa');changePrograma()" @dblclick="isModalPrograma=true" type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                        </div>
+                                        <div class="col-md-5" v-show="selectOrden == 2" style="padding: 2px">
+                                            <input v-model="objPrograma.nombre" type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
                                         <div class="col-md-1" style="display: grid; align-content:center;">
@@ -507,6 +518,16 @@
                                         </div>
                                         <div class="col-md-3" style="padding: 2px">
                                             <input type="text" id="nombreProgramatico" name="nombreProgramatico" class="form-control" v-model='nombreProgramatico' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
+                                        </div>
+                                        <div class="col-md-1" style="display: grid; align-content:center;">
+                                            <label for="" style="margin-bottom: 0;">Proyecto:</label>
+                                        </div>
+
+                                        <div class="col-md-1" style="padding: 2px">
+                                            <input type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProyecto" v-on:change = "buscarProyecto"  v-model="codProyecto" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                        </div>
+                                        <div class="col-md-5" style="padding: 2px">
+                                            <input type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" v-model='nombreProyecto' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
                                     </div>
@@ -914,7 +935,164 @@
                         </div>
                     </transition>
                 </div>
+                <div v-show="isModalPrograma">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Buscar programas </h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="isModalPrograma = false">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Programa:</label>
+                                                    </div>
 
+                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                        <input type="search" v-model="txtSearchProgramas" @keyup="search('modal_programa')" placeholder="Buscar">
+                                                    </div>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Codigo</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                                <table class="table table-hover fw-normal p-2">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Item</th>
+                                                            <th>Código</th>
+                                                            <th>Nombre</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(data,index) in arrProgramasCopy" :key="index" @dblclick="selectItem('modal_programa',data)">
+                                                            <td>{{index+1}}</td>
+                                                            <td>{{data.codigo}}</td>
+                                                            <td>{{data.nombre}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" @click="isModalPrograma = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+                <div v-show="isModalSector">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Buscar sectores </h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="isModalSector = false">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Sector:</label>
+                                                    </div>
+
+                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                        <input type="search" v-model="txtSearchSectores" @keyup="search('modal_sector')" placeholder="Buscar">
+                                                    </div>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Codigo</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                                <table class="table table-hover fw-normal p-2">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Item</th>
+                                                            <th>Código</th>
+                                                            <th>Nombre</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(data,index) in arrSectoresCopy" :key="index" @dblclick="selectItem('modal_sector',data)">
+                                                            <td>{{index+1}}</td>
+                                                            <td>{{data.codigo}}</td>
+                                                            <td>{{data.nombre}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" @click="isModalSector = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+                <div v-show="isModalSector" class="modal">
+                    <div class="modal-dialog modal-lg" >
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Buscar sectores</h5>
+                                <button type="button" @click="isModalSector=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearchSectores" @keyup="search('modal_sector')" placeholder="Buscar">
+                                    </div>
+                                    <div class="form-control m-0 p-2">
+                                        <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosSectores}}</span></label>
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                    <table class="table table-hover fw-normal p-2">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Item</th>
+                                                <th>Código</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrSectoresCopy" :key="index" @dblclick="selectItem('modal_sector',data)">
+                                                <td>{{index+1}}</td>
+                                                <td>{{data.codigo}}</td>
+                                                <td>{{data.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 

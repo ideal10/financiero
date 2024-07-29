@@ -39,10 +39,17 @@
 
     $action = "show";
 
-    if(isset($_GET['action'])){
-        $action = $_GET['action'];
+    if(isset($_GET['action']) || isset($_POST['action'])){
+        $action = $_GET['action'] || $_POST['action'];
     }
-
+    if($action == "get"){
+        $arrData = array(
+            "sectores"=>selectSectores(),
+            "programas"=>selectProgramas(),
+            "orden"=>selectOrden()
+        );
+        $out['data'] = $arrData;
+    }
     if($action == 'cargarDet'){
 
         $detallesTraslados = array();
@@ -132,8 +139,6 @@
         $out['totalCredito'] = $totalCredito;
         $out['totalContraCredito'] = $totalContraCredito;
     }
-
-    //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
     if($action == 'saldoPorCuenta'){
 
         $parametros = [
@@ -155,7 +160,6 @@
 
         $out['saldoPorCuenta'] = round($saldoPorCuenta, 2);
     }
-
     if($action == 'cargarCuentas'){
 
         $cuentasCcpet = array();
@@ -169,7 +173,6 @@
         $out['cuentasCcpet'] = $cuentasCcpet;
 
     }
-
     if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -185,7 +188,6 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-
     if($action == 'cargarCuentasIng'){
 
         $cuentasCcpet = array();
@@ -198,7 +200,6 @@
         $out['cuentasCcpet'] = $cuentasCcpet;
 
     }
-
     if($action == 'actosAdm'){
         $actosAdm = array();
         $sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$_GET['vig']."' AND tipo<>'I' AND valortraslado>0";
@@ -209,9 +210,6 @@
 
         $out['actosAdm'] = $actosAdm;
     }
-
-
-
     if($action == 'filtrarCuentasIngreso'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -226,7 +224,6 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-
     if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -242,7 +239,6 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-
     if($action == 'buscarCuentaIngreso'){
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
@@ -256,7 +252,6 @@
         $out['resultBusquedaCuenta'] = $resultBusquedaCuenta;
 
     }
-
     if($action == 'buscarCuenta'){
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
@@ -270,9 +265,6 @@
         $out['resultBusquedaCuenta'] = $resultBusquedaCuenta;
 
     }
-
-
-
     if($action == 'cargarFuentes'){
 
         $fuentes = array();
@@ -292,9 +284,6 @@
         $out['fuentes'] = $fuentes;
 
     }
-
-
-
     if($action == 'cargarProgramaticos'){
 
         $cuentasCcpet = array();
@@ -325,7 +314,6 @@
 
         $out['programaticos'] = $programaticos;
     }
-
     if($action == 'guardarAd'){
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
