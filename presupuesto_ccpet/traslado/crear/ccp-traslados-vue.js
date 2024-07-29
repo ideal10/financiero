@@ -1320,10 +1320,11 @@ var app = new Vue({
         reCalcularDiferencia:function(){
             const vueContext = this;
             this.arrFuentes = [];
+            console.log(this.arrFuentes);
             for (let i = 0; i < vueContext.detalles.length; i++) {
                 const detalle = vueContext.detalles[i];
-                let credito = detalle[15] == "" ? 0 : detalle[15];
-                let contraCredito = detalle[16]=="" ? 0 : detalle[16];
+                let credito = isNaN (detalle[15]) || detalle[15] == "" || detalle[15] == undefined ? 0 : detalle[15];
+                let contraCredito = isNaN (detalle[16])|| detalle[16]=="" || detalle[15] == undefined ? 0 : detalle[16];
                 if(vueContext.arrFuentes.length > 0){
                     let flag = false;
                     for (let j = 0; j < vueContext.arrFuentes.length; j++) {
@@ -1352,9 +1353,9 @@ var app = new Vue({
                         {
                             fuente:detalle[13],
                             fuente_nombre:detalle[14],
-                            credito:parseFloat(detalle[15]),
-                            contra_credito:parseFloat(detalle[16]),
-                            saldo:parseFloat(detalle[15]) - parseFloat(detalle[16])
+                            credito:parseFloat(credito),
+                            contra_credito:parseFloat(contraCredito),
+                            saldo:parseFloat(credito) - parseFloat(contraCredito)
                         }
                     );
                 }
