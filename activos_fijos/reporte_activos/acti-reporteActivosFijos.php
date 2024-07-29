@@ -137,7 +137,19 @@ e<?php
         $sqlDep = "SELECT numacti, SUM(valcredito) FROM comprobante_det WHERE (tipo_comp = '78' OR tipo_comp = '22') AND valcredito != 0 AND cuenta != '' AND estado = '1' GROUP BY numacti";
         $resDep = mysqli_query($linkbd, $sqlDep);
         while ($rowDep = mysqli_fetch_row($resDep)) {
-            array_push($depreciaciones, $rowDep);
+
+            $dataTemp = [];
+
+            //reversiones depreciacion
+            $sqlRev = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '16' AND valdebito != 0 AND cuenta != '' AND estado = '1' AND numacti = '$rowDep[0]' GROUP BY numacti";
+            $rowRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlRev));
+
+            $valor = $rowDep[1] - $rowRev[0];
+
+            $dataTemp[] = $rowDep[0];
+            $dataTemp[] = $valor;
+
+            array_push($depreciaciones, $dataTemp);
         }
 
         $tipoAnt = "";
