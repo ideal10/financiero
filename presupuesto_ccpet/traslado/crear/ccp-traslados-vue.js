@@ -81,7 +81,7 @@ var app = new Vue({
         txtSearchSectores:"",
         txtResultadosProgramas:0,
         txtResultadosSectores:0,
-        selectOrden:2,
+        selectOrden:1,
     },
 
     mounted: async function(){
@@ -100,14 +100,13 @@ var app = new Vue({
             formData.append("action","get");
             const response = await fetch('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php',{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             this.arrProgramas = objData.data.programas;
             this.arrSectores = objData.data.sectores;
             this.arrProgramasCopy = objData.data.programas;
             this.arrSectoresCopy = objData.data.sectores;
             this.txtResultadosProgramas = this.arrProgramas.length;
             this.txtResultadosSectores = this.arrSectores.length;
-
+            this.selectOrden = objData.data.orden;
         },
         search:function(type=""){
             let search = "";
@@ -150,12 +149,11 @@ var app = new Vue({
             }
         },
         changeProgramatico:function(){
-            if(this.programatico){
+            if(this.programatico != ""){
                 let sector = this.programatico.substring(0,2);
                 let programa = this.programatico.substring(0,4);
                 this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
                 this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==programa)[0]};
-                this.codProyecto = "";
             }
         },
         selectItem:function(type="",{...item}){
@@ -1043,7 +1041,7 @@ var app = new Vue({
         },
 
         ventanaProyecto: function(){
-            app.showModal_proyectos = true;console.log(this.vigencia);
+            app.showModal_proyectos = true;
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarProyecto&vigencia='+this.vigencia)
                 .then((response) => {
 
@@ -1118,7 +1116,8 @@ var app = new Vue({
                     await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarProgramatico&programatico=' + this.programatico)
                     .then((response) => {
                         if(response.data.resultBusquedaProgramatico.length > 0){
-                                app.nombreProgramatico = response.data.resultBusquedaProgramatico[0][0];
+                            app.nombreProgramatico = response.data.resultBusquedaProgramatico[0][0];
+
                         }else{
                             Swal.fire(
                                 'Proyecto incorrecto.',
@@ -1151,6 +1150,7 @@ var app = new Vue({
             this.programatico = programaticoSelec [0];
             this.nombreProgramatico = programaticoSelec [1];
             this.showModal_programatico = false;
+            this.changeProgramatico();
 
         },
 
@@ -1275,6 +1275,7 @@ var app = new Vue({
                 if(clave == 'programatico'){
                     this.programatico = partesRubroPresupuestal[clave];
                     this.buscarProgramatico(true);
+                    this.changeProgramatico();
                 }
 
 

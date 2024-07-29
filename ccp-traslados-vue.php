@@ -487,25 +487,25 @@
 
                                 <div v-show = "mostrarInversion">
                                     <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
+                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Sector:</label>
                                         </div>
 
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
+                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
                                             <input type="text" v-model="objSector.codigo" @change="search('cod_sector');" @dblclick="isModalSector=true" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-3" v-show="selectOrden == 2" style="padding: 2px">
+                                        <div class="col-md-3" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
                                             <input type="text"  class="form-control" v-model="objSector.nombre" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
+                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Programa:</label>
                                         </div>
 
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
+                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
                                             <input v-model="objPrograma.codigo" @change="search('cod_programa');changePrograma()" @dblclick="isModalPrograma=true" type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-5" v-show="selectOrden == 2" style="padding: 2px">
+                                        <div class="col-md-5" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
                                             <input v-model="objPrograma.nombre" type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
