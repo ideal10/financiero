@@ -60,7 +60,7 @@ var app = new Vue({
         diferencia: '$0.00',
 
         mostrarTipoGasto: false,
-        
+
 
         valor: 0,
 
@@ -71,6 +71,20 @@ var app = new Vue({
 
         rubroPresupuestal: '',
 
+        isModalPrograma:false,
+        isModalSector:false,
+        selectOrden:1,
+        arrProgramas:[],
+        arrSectores:[],
+        arrProgramasCopy:[],
+        arrSectoresCopy:[],
+        arrFuentes: [],
+        objSector:{codigo:"",nombre:""},
+        objPrograma:{codigo:"",nombre:""},
+        txtSearchProgramas:"",
+        txtSearchSectores:"",
+        txtResultadosProgramas:0,
+        txtResultadosSectores:0,
     },
 
     mounted: async function(){
@@ -79,13 +93,139 @@ var app = new Vue({
         this.seccionPresupuestal();
         this.vigenciasDelgasto();
         this.actosAdministrativos();
-
+        this.getData();
     },
 
     methods: {
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
+        reCalcularDiferencia:function(){
+            const vueContext = this;
+            this.arrFuentes = [];
+            console.log(this.arrFuentes);
+            for (let i = 0; i < vueContext.detalles.length; i++) {
+                const detalle = vueContext.detalles[i];
+                let credito = isNaN (detalle[15]) || detalle[15] == "" || detalle[15] == undefined ? 0 : detalle[15];
+                let contraCredito = isNaN (detalle[16])|| detalle[16]=="" || detalle[15] == undefined ? 0 : detalle[16];
+                if(vueContext.arrFuentes.length > 0){
+                    let flag = false;
+                    for (let j = 0; j < vueContext.arrFuentes.length; j++) {
+                        const fuente = vueContext.arrFuentes[j];
+                        if(fuente.fuente == detalle[13]){
+                            fuente.credito+=parseFloat(credito);
+                            fuente.contra_credito+=parseFloat(contraCredito);
+                            fuente.saldo = parseFloat(fuente.credito) - parseFloat(fuente.contra_credito)
+                            flag = true;
+                            break;
+                        }
+                    }
+                    if(!flag){
+                        vueContext.arrFuentes.push(
+                            {
+                                fuente:detalle[13],
+                                fuente_nombre:detalle[14],
+                                credito:parseFloat(credito),
+                                contra_credito:parseFloat(contraCredito),
+                                saldo:parseFloat(credito) - parseFloat(contraCredito)
+                            }
+                        );
+                    }
+                }else{
+                    vueContext.arrFuentes.push(
+                        {
+                            fuente:detalle[13],
+                            fuente_nombre:detalle[14],
+                            credito:parseFloat(credito),
+                            contra_credito:parseFloat(contraCredito),
+                            saldo:parseFloat(credito) - parseFloat(contraCredito)
+                        }
+                    );
+                }
+            }
+        },
+        getData: async function(){
+            const formData = new FormData();
+            formData.append("action","get");
+            const response = await fetch('presupuesto_ccpet/adicion/crear/ccp-adicion.php',{method:"POST",body:formData});
+            const objData = await response.json();
 
+            this.arrProgramas = objData.data.programas;
+            this.arrSectores = objData.data.sectores;
+            this.arrProgramasCopy = objData.data.programas;
+            this.arrSectoresCopy = objData.data.sectores;
+            this.txtResultadosProgramas = this.arrProgramas.length;
+            this.txtResultadosSectores = this.arrSectores.length;
+            this.selectOrden = objData.data.orden;
+        },
+        search:function(type=""){
+            let search = "";
+            if(type == "modal_programa")search = this.txtSearchProgramas.toLowerCase();
+            if(type == "modal_sector")search = this.txtSearchSectores.toLowerCase();
+            if(type == "cod_sector") search = this.objSector.codigo;
+            if(type == "cod_programa") search = this.objPrograma.codigo;
+
+            if(type == "modal_sector"){
+                this.arrSectoresCopy = [...this.arrSectores.filter(e=>e.codigo.toLowerCase().includes(search)
+                    || e.nombre.toLowerCase().includes(search))];
+                this.txtResultadosSectores = this.arrSectoresCopy.length;
+            }else if(type == "modal_programa"){
+                this.arrProgramasCopy = [...this.arrProgramas.filter(e=>e.codigo.toLowerCase().includes(search)
+                    || e.nombre.toLowerCase().includes(search))];
+                this.txtResultadosProgramas = this.arrProgramasCopy.length;
+            }else if(type == "cod_sector"){
+                this.objSector = {};
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==search)[0]};
+                this.changeSector();
+            }else if(type == "cod_programa"){
+                this.objPrograma = {};
+                this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==search)[0]};
+                this.changePrograma();
+            }
+        },
+        changeSector:function(){
+            if(this.objSector.codigo){
+                this.objPrograma = {};
+                this.codProyecto = "";
+                this.programatico = "";
+            }
+        },
+        changePrograma:function(){
+            if(this.objPrograma.codigo){
+                let sector = this.objPrograma.codigo.substring(0,2);
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
+                this.codProyecto = "";
+                this.programatico = "";
+            }
+        },
+        changeProgramatico:function(){
+            if(this.programatico != ""){
+                let sector = this.programatico.substring(0,2);
+                let programa = this.programatico.substring(0,4);
+                this.objSector = {...this.arrSectores.filter(e=>e.codigo==sector)[0]};
+                this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==programa)[0]};
+            }
+        },
+        selectItem:function(type="",{...item}){
+            if(type == "modal_sector"){
+                this.objSector = item;
+                this.isModalSector = false;
+                this.changeSector();
+            }else if(type == "modal_programa"){
+                this.objPrograma = item;
+                this.isModalPrograma = false;
+                this.changePrograma();
+            }
+        },
         cargarFecha: function(){
-            
+
             const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
             const fechaArr = fechaAct.split('/');
             const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
@@ -120,7 +260,7 @@ var app = new Vue({
         seleccionarActoAdm: async function(){
             this.loading =  true;
             this.actos_administrativo.forEach(function logArrayElements(element, index, array) {
-                
+
                 if(element[0] == app.acto_administrativo){
                     app.valor_acuerdo = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[6]);
                     let fechaActParts = element[3].split('-');
@@ -143,13 +283,14 @@ var app = new Vue({
             });
 
             this.diferenciaRed();
+            this.reCalcularDiferencia();
         },
 
         cargarTiposDeGasto: async function(){
 
             await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarTiposDeGasto')
             .then((response) => {
-                
+
                 app.tiposDeGasto = response.data.tiposDeGasto;
 
                 if(response.data.tiposDeGasto.length > 0){
@@ -193,7 +334,7 @@ var app = new Vue({
                         if(this.selectMedioPago != ''){
 
                             if(this.selectVigenciaGasto){
-                                    
+
                                 if(this.fuente != ''){
 
                                     if(this.valor > 0){
@@ -203,7 +344,7 @@ var app = new Vue({
                                             if(this.tipoGasto == '3'){
 
                                                 if(this.codProyecto != ''){
-                                                    
+
                                                     if(this.programatico != ''){
 
                                                         var detallesAgr = [];
@@ -215,7 +356,7 @@ var app = new Vue({
                                                                 detallesAgr.push(element[1]);
                                                             }
                                                         });
-                                                        
+
                                                         detallesAgr.push(this.selectUnidadEjecutora);
                                                         this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
                                                             if(element[0] == app.selectUnidadEjecutora){
@@ -229,7 +370,7 @@ var app = new Vue({
                                                                 detallesAgr.push(element[2].toLowerCase());
                                                             }
                                                         });
-                                                        
+
                                                         detallesAgr.push(this.codProyecto);
                                                         detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
                                                         detallesAgr.push(this.programatico);
@@ -249,17 +390,17 @@ var app = new Vue({
 
                                                         detallesAgr.push('');
                                                         detallesAgr.push(this.valor);
-                                                        
+
                                                         let existeDetalle = 0;
                                                         this.detalles.forEach(function(elemento){
                                                             let result = app.comparaArrays(elemento, detallesAgr);
-                                                            
+
                                                             if(result){
                                                                 existeDetalle = 1;
                                                                 return false;
                                                             }
                                                         });
-                                                        
+
                                                         if(existeDetalle == 0){
 
                                                             this.detalles.push(detallesAgr);
@@ -271,7 +412,7 @@ var app = new Vue({
                                                             this.nombreCuenta = '';
                                                             this.fuente = '';
                                                             this.nombreFuente = '';
-                                                            
+
 
                                                             /* if(this.tipo_cuenta == 'I'){
                                                                 this.totalIngresos = parseFloat(this.totalIngresos) + parseFloat(this.valor);
@@ -318,7 +459,7 @@ var app = new Vue({
                                                 }
 
                                             }else{
-                                                    
+
                                                 var detallesAgr = [];
 
                                                 detallesAgr.push(this.tipo_cuenta);
@@ -332,7 +473,7 @@ var app = new Vue({
                                                         }
                                                     });
                                                 }
-                                                
+
                                                 detallesAgr.push(this.selectUnidadEjecutora);
                                                 this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
                                                     if(element[0] == app.selectUnidadEjecutora){
@@ -346,7 +487,7 @@ var app = new Vue({
                                                         detallesAgr.push(element[2].toLowerCase());
                                                     }
                                                 });
-                                                
+
                                                 detallesAgr.push('');
                                                 detallesAgr.push('');
                                                 detallesAgr.push('');
@@ -360,7 +501,7 @@ var app = new Vue({
                                                     detallesAgr.push('');
                                                     detallesAgr.push('');
                                                 } */
-                                                
+
                                                 detallesAgr.push(this.fuente);
                                                 detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
 
@@ -372,18 +513,18 @@ var app = new Vue({
                                                     detallesAgr.push('');
                                                     detallesAgr.push(this.valor);
                                                 }
-                                                
-                                                
+
+
                                                 let existeDetalle = 0;
                                                 this.detalles.forEach(function(elemento){
                                                     let result = app.comparaArrays(elemento, detallesAgr);
-                                                    
+
                                                     if(result){
                                                         existeDetalle = 1;
                                                         return false;
                                                     }
                                                 });
-                                                
+
                                                 if(existeDetalle == 0){
 
                                                     this.detalles.push(detallesAgr);
@@ -403,11 +544,11 @@ var app = new Vue({
                                                         this.totalGastos= new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(this.totalGastos);
                                                     }
 
-                                                    
+
                                                     this.valor = 0;
                                                     this.cargarTiposDeGasto();
                                                     this.diferenciaRed();
-                                                    
+
                                                 }else{
 
                                                     Swal.fire(
@@ -417,7 +558,7 @@ var app = new Vue({
                                                     );
 
                                                 }
-                                                        
+
                                             }
                                         }else{
                                             this.loading =  false;
@@ -478,33 +619,33 @@ var app = new Vue({
                     'warning'
                 );
             }
-            
+            this.reCalcularDiferencia();
             this.loading =  false;
-            
+
         },
 
         comparaArrays: function(array1, array2){
             array1 = array1.slice(0,-3);
             array2 = array2.slice(0,-3);
-            
+
             return Array.isArray(array1) &&
                     Array.isArray(array2) &&
                     array1.length === array2.length &&
                     array1.every((val, index) => val === array2[index]);
-              
+
         },
 
         quitarValor: function(item){
             if(item[0] == 'I'){
                 var totIng = this.quitarPesosYComas(this.totalIngresos);
-                
+
                 var totalIngresosNuevo = 0;
                 totalIngresosNuevo = parseFloat(totIng) - parseFloat(item[15]);
                 this.totalIngresos = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIngresosNuevo);
 
             }else{
                 var totGastos = this.quitarPesosYComas(this.totalGastos);
-               
+
                 var totalGastosNuevo = 0;
 
                 totalGastosNuevo = parseFloat(totGastos) - parseFloat(item[16]);
@@ -517,12 +658,13 @@ var app = new Vue({
             if(!this.checked){
                 await this.quitarValor(item);
                 var i = this.detalles.indexOf( item );
-                
+
                 if ( i !== -1 ) {
                     this.detalles.splice( i, 1 );
                 }
-                
+
                 this.diferenciaRed();
+                this.reCalcularDiferencia();
                 /* setTimeout(function(){
                     this.diferencia();
                 },2000); */
@@ -533,19 +675,19 @@ var app = new Vue({
                     'warning'
                 );
             }
-            
+
         },
 
         quitarPesosYComas: function(valor=''){
-            
+
             var valorACambiar = '';
             valorACambiar = valor.replace(/[$]+/g, '');
             valorACambiar = valorACambiar.replace(/[,]+/g, '');
-            
+
             /* if(valorACambiar == '[object Undefined]'){
                 valorACambiar = 0;
             } */
-            
+
             return valorACambiar;
         },
 
@@ -562,7 +704,7 @@ var app = new Vue({
         sumarIngresos: function(valorSum){
 
             var totIng = this.quitarPesosYComas(this.totalIngresos);
-            
+
             var totSumIng = parseFloat(totIng) + parseFloat(valorSum);
 
             return totSumIng;
@@ -578,7 +720,7 @@ var app = new Vue({
         },
 
         guardar: function(){
-            
+
             var totDif = this.quitarPesosYComas(this.diferencia);
             if(parseFloat(totDif) == 0){
 
@@ -598,11 +740,11 @@ var app = new Vue({
 
                             for(let i=0; i <= this.detalles.length-1; i++){
                                 const val = Object.values(this.detalles[i]).length;
-                                
+
                                 for(let x = 0; x <= val; x++){
                                     formData.append("detalles["+i+"][]", Object.values(this.detalles[i])[x]);
                                 }
-                                
+
                             }
 
                             formData.append("acto_administrativo", this.acto_administrativo);
@@ -610,7 +752,7 @@ var app = new Vue({
                             formData.append("fecha", document.getElementById('fecha').value);
 
                             formData.append("finalizar", this.checked);
-                            
+
                             axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=guardar', formData)
                             .then((response) => {
                                 if(response.data.insertaBien){
@@ -624,18 +766,18 @@ var app = new Vue({
                                             app.redireccionar();
                                         });
                                 }else{
-                                    
+
                                     Swal.fire(
                                         'Error!',
                                         'No se pudo guardar.',
                                         'error'
                                     );
                                 }
-                                
+
                             }).finally(() => {
                                 this.loading =  false;
                             });
-                            
+
                         }
                     });
                 }else{
@@ -684,7 +826,7 @@ var app = new Vue({
                 );
                 this.checked = '';
             }
-            
+
         },
 
         cambiaParametro: function(){
@@ -707,16 +849,16 @@ var app = new Vue({
                     this.mostrarInversion = false;
                 }
             }
-            
+
 
         },
 
         ventanaCuenta: function(){
-            
+
             if(this.tipo_cuenta != '-1'){
                 this.loading =  true;
                 if(this.tipo_cuenta == 'I'){
-                    
+
                     axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=cargarCuentasIng')
                         .then((response) => {
                             app.cuentasCcpet = response.data.cuentasCcpet;
@@ -725,7 +867,7 @@ var app = new Vue({
                             app.showModal_cuentas = true;
                         });
                 }else{
-                    
+
                     axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=cargarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2])
                         .then((response) => {
                             app.cuentasCcpet = response.data.cuentasCcpet;
@@ -741,8 +883,8 @@ var app = new Vue({
                     'warning'
                     );
             }
-           
-        
+
+
         },
 
         buscarCta: async function(){
@@ -754,7 +896,7 @@ var app = new Vue({
                             if(response.data.resultBusquedaCuenta.length > 0){
                                 if(response.data.resultBusquedaCuenta[0][1] == 'C'){
                                     app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
-                                    
+
                                 }else{
                                     Swal.fire(
                                     'Tipo de cuenta incorrecto.',
@@ -763,10 +905,10 @@ var app = new Vue({
                                     ).then((result) => {
                                         app.nombreCuenta = '';
                                         app.cuenta = '';
-                                        
+
                                     });
                                 }
-                                
+
                             }else{
                                 Swal.fire(
                                     'Cuenta incorrecta.',
@@ -777,7 +919,7 @@ var app = new Vue({
                                         app.cuenta = '';
                                     });
                             }
-                            
+
                         });
                     }else{
                         await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCuenta&cuenta=' + this.cuenta)
@@ -785,7 +927,7 @@ var app = new Vue({
                             if(response.data.resultBusquedaCuenta.length > 0){
                                 if(response.data.resultBusquedaCuenta[0][1] == 'C'){
                                     app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
-                                    
+
                                 }else{
                                     Swal.fire(
                                     'Tipo de cuenta incorrecto.',
@@ -794,10 +936,10 @@ var app = new Vue({
                                     ).then((result) => {
                                         app.nombreCuenta = '';
                                         app.cuenta = '';
-                                        
+
                                     });
                                 }
-                                
+
                             }else{
                                 Swal.fire(
                                     'Cuenta incorrecta.',
@@ -808,7 +950,7 @@ var app = new Vue({
                                         app.cuenta = '';
                                     });
                             }
-                            
+
                         });
                     }
                 }else{
@@ -833,22 +975,22 @@ var app = new Vue({
                 this.cuenta = cuentaSelec [1];
                 this.nombreCuenta = cuentaSelec [2];
                 this.showModal_cuentas = false;
-                
+
             }else{
-                
+
                 this.showModal_cuentas = false;
                 Swal.fire(
                 'Tipo de cuenta incorrecto.',
                 'Escoger una cuenta de captura (C)',
                 'warning'
                 ).then((result) => {
-                    
+
                     if(result.isConfirmed || result.isDismissed){
                         this.showModal_cuentas = true;
                     }
-               
+
                 });
-               
+
             }
             this.parametrosCompletos();
         },
@@ -859,13 +1001,13 @@ var app = new Vue({
                 axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=filtrarCuentasIngreso', keywordCuenta)
                 .then((response) => {
                     app.cuentasCcpet = response.data.cuentasCcpet;
-                    
+
                 });
             }else{
                 axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
                 .then((response) => {
                     app.cuentasCcpet = response.data.cuentasCcpet;
-                    
+
                 });
             }
         },
@@ -878,7 +1020,7 @@ var app = new Vue({
                     axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=cargarFuentes')
                         .then((response) => {
                             app.fuentesCuipo = response.data.fuentes;
-                            
+
                         });
                 }else{
                     Swal.fire(
@@ -887,15 +1029,15 @@ var app = new Vue({
                         'warning'
                     )
                 }
-                
+
             }else{
                 if(this.codProyecto != '' && this.programatico != ''){
                     app.showModal_fuentes = true;
-                    
+
                     axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=cargarFuentes')
                         .then((response) => {
                             app.fuentesCuipo = response.data.fuentes;
-                            
+
                         });
                 }else{
                     Swal.fire(
@@ -906,8 +1048,8 @@ var app = new Vue({
                 }
             }
 
-            
-            
+
+
         },
 
         buscarFuente: async function(){
@@ -916,9 +1058,9 @@ var app = new Vue({
                 await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarFuente&fuente=' + this.fuente)
                 .then((response) => {
                     if(response.data.resultBusquedaFuente.length > 0){
-                        
+
                         app.nombreFuente = response.data.resultBusquedaFuente[0][0];
-                        
+
                     }else{
                         Swal.fire(
                             'Fuente incorrecta.',
@@ -929,7 +1071,7 @@ var app = new Vue({
                                 app.fuente = '';
                             });
                     }
-                    
+
                 });
             }else{
                 this.nombreFuente = '';
@@ -942,9 +1084,9 @@ var app = new Vue({
         searchMonitorFuente: function(){
             var keywordFuente = app.toFormData(app.searchFuente);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarFuentes', keywordFuente)
-            .then((response) => {   
+            .then((response) => {
                 app.fuentesCuipo = response.data.fuentes;
-                
+
             });
         },
 
@@ -960,17 +1102,17 @@ var app = new Vue({
             app.showModal_proyectos = true;
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarProyecto&vigencia='+this.vigencia)
                 .then((response) => {
-                    
+
                     app.proyectos = response.data.proyectosCcpet;
                 });
         },
 
         seleccionarProyecto: function(proyectoSelec){
-            
+
             this.codProyecto = proyectoSelec [2];
             this.nombreProyecto = proyectoSelec [4];
             this.showModal_proyectos = false;
-            
+
             this.parametrosCompletos();
         },
 
@@ -989,9 +1131,9 @@ var app = new Vue({
                                 app.nombreProyecto = '';
                             });
                     }
-                    
+
                 });
-                
+
             }else{
                 this.nombreProyecto = '';
             }
@@ -1023,8 +1165,8 @@ var app = new Vue({
                         app.programaticos = [];
                     });
             }
-            
-        
+
+
         },
 
         buscarProgramatico: async function(bandera = false){
@@ -1034,6 +1176,7 @@ var app = new Vue({
                     .then((response) => {
                         if(response.data.resultBusquedaProgramatico.length > 0){
                                 app.nombreProgramatico = response.data.resultBusquedaProgramatico[0][0];
+                                this.changeProgramatico();
                         }else{
                             Swal.fire(
                                 'Proyecto incorrecto.',
@@ -1044,7 +1187,7 @@ var app = new Vue({
                                     app.programatico = '';
                                 });
                         }
-                        
+
                     });
                 }else{
                     Swal.fire(
@@ -1053,8 +1196,8 @@ var app = new Vue({
                         'info'
                         );
                 }
-                
-                
+
+
             }else{
                 this.nombreProgramatico = '';
             }
@@ -1065,14 +1208,14 @@ var app = new Vue({
         parametrosCompletos: function(){
             if(this.tipo_cuenta == 'G'){
                 if(this.tipoGasto == 3){
-                
+
                     if(this.codProyecto != '' &&this.programatico != ''  && this.fuente != '' && this.vigencia != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
                         this.calcularSaldoInversion();
                     }else{
                         this.saldo = 0;
                     }
                 }else{
-                    
+
                     if(this.cuenta != '' && this.fuente != '' && this.vigencia != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
                         this.calcularSaldo();
                     }else{
@@ -1086,18 +1229,18 @@ var app = new Vue({
                     this.saldo = 0;
                 }
             }
-            
-            
+
+
         },
 
 
         //Calcular el saldo de la cuenta
         calcularSaldo: async function(){
-            
+
             var formData = new FormData();
             //guardar cabecera
             //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
-            
+
             formData.append("rubro",this.cuenta);
             formData.append("fuente", this.fuente);
             formData.append("vigencia", this.vigencia);
@@ -1113,11 +1256,11 @@ var app = new Vue({
         },
 
         calcularSaldoConDetalles: function(){
-            
+
             this.detalles.forEach(function(elemento){
 
                 if(app.cuenta == elemento[10] && app.fuente == elemento[12] && app.selectUnidadEjecutora == elemento[1] && app.selectMedioPago == elemento[3] && app.selectVigenciaGasto == elemento[4]){
-                    app.saldo -= elemento[18]; 
+                    app.saldo -= elemento[18];
                 }
             });
 
@@ -1125,11 +1268,11 @@ var app = new Vue({
 
         //Calcular el saldo de la cuenta ingresos
         calcularSaldoIngreso: async function(){
-            
+
             var formData = new FormData();
             //guardar cabecera
             //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
-            
+
             formData.append("rubro",this.cuenta);
             formData.append("fuente", this.fuente);
             formData.append("vigencia", this.vigencia);
@@ -1142,13 +1285,13 @@ var app = new Vue({
                  });
         },
 
-        
+
         calcularSaldoInversion: async function(){
-            
+
             var formData = new FormData();
             //guardar cabecera
             //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
-            
+
             formData.append("codProyecto",this.codProyecto);
             formData.append("programatico",this.programatico);
             formData.append("fuente", this.fuente);
@@ -1165,23 +1308,24 @@ var app = new Vue({
         },
 
         calcularSaldoConDetallesInv: function(){
-            
+
             this.detalles.forEach(function(elemento){
-                
+
                 if(app.codProyecto == elemento[6] && app.programatico == elemento[8] && app.fuente == elemento[12] && app.selectUnidadEjecutora == elemento[1] && app.selectMedioPago == elemento[3] && app.selectVigenciaGasto == elemento[4]){
-                    app.saldo -= elemento[18]; 
+                    app.saldo -= elemento[18];
                 }
             });
 
         },
 
         seleccionarProgramatico: function(programaticoSelec){
-            
+
             this.programatico = programaticoSelec [0];
             this.nombreProgramatico = programaticoSelec [1];
             this.showModal_programatico = false;
-            
+
             this.parametrosCompletos();
+            this.changeProgramatico();
         },
 
         async buscarRubroPresupuestal (){
@@ -1207,11 +1351,11 @@ var app = new Vue({
                         await this.cargarTiposDeGasto();
                         this.tipo_cuenta = 'G';
                         this.tipoGasto = tipoGastos[partesRubroPresupuestal[clave]];
-                        
+
                         await this.cambiaTipoCuenta(false);
                     }
-                    
-                    
+
+
                     await this.cambiaParametro();
                 }
 
@@ -1233,9 +1377,10 @@ var app = new Vue({
                 if(clave == 'programatico'){
                     this.programatico = partesRubroPresupuestal[clave];
                     this.buscarProgramatico(true);
+                    this.changeProgramatico();
                 }
 
-                
+
 
                 if(clave == 'seccion_presupuestal'){
                     this.selectUnidadEjecutora = partesRubroPresupuestal[clave];
@@ -1248,11 +1393,10 @@ var app = new Vue({
                 if(clave == 'medio_pago'){
                     this.selectMedioPago = partesRubroPresupuestal[clave];
                 }
-                
+
             }
 
-            this.rubroPresupuestal = '';
-            
+
         },
 
         toFormData: function(obj){

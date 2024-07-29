@@ -312,7 +312,7 @@
             </div>
             <!--TABS-->
             <div ref="rTabs" class="nav-tabs p-1 bg-white">
-                <div class="nav-item active" @click="showTab(1)">Traslado presupuestal</div>
+                <div class="nav-item active" @click="showTab(1)">Adición presupuestal</div>
                 <div class="nav-item" @click="showTab(2)">Control de fuentes</div>
             </div>
             <!--CONTENIDO TABS-->

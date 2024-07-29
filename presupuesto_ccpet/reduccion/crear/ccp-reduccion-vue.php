@@ -15,14 +15,43 @@
     $maxVersion = ultimaVersionGastosCCPET();
     $maxVersionIngresos = ultimaVersionIngresosCCPET();
 
-    $action = "show";
-
-    if(isset($_GET['action'])){
-        $action = $_GET['action'];
+    function selectOrden(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql="SELECT orden FROM ccpet_parametros";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['orden'];
+        return $request;
+    }
+    function selectProgramas(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql = "SELECT codigo, nombre FROM ccpetprogramas";
+        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        return $request;
+    }
+    function selectSectores(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql = "SELECT codigo, nombre FROM ccpetsectores";
+        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        return $request;
     }
 
+    $action = "show";
+
+    if(isset($_GET['action']) || isset($_POST['action'])){
+        $action = $_GET['action'] || $_POST['action'];
+    }
+    if($action == "get"){
+        $arrData = array(
+            "sectores"=>selectSectores(),
+            "programas"=>selectProgramas(),
+            "orden"=>selectOrden()
+        );
+        $out['data'] = $arrData;
+    }
     if($action == 'cargarDet'){
-        
+
         $detalles = array();
         $totalIng = 0;
         $totalGastos = 0;
@@ -73,7 +102,7 @@
                 $rowIng = mysqli_fetch_row($resIng);
 
                 array_push($detallesAgregar, $rowIng[0]);
-                
+
             }else{
 
                 $sqlrGastos = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$row[7]' ORDER BY id ASC";
@@ -170,7 +199,7 @@
         $out['actosAdm'] = $actosAdm;
     }
 
-    
+
 
     if($action == 'filtrarCuentasIngreso'){
 
@@ -248,17 +277,17 @@
         {
             array_push($fuentes, $row);
         }
-    
+
         $out['fuentes'] = $fuentes;
 
     }
 
-    
+
 
     if($action == 'cargarProgramaticos'){
 
         $cuentasCcpet = array();
-        
+
         $programaticos = array();
         $proyecto = $_GET['proyecto'];
         $sqlr = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
@@ -275,13 +304,13 @@
                 $rowNom = mysqli_fetch_row($resNom);
                 array_push($programatico, $rowP[0]);
                 array_push($programatico, $rowNom[0]);
-                
+
                 array_push($programaticos, $programatico);
 
             }
-            
+
         }
-        
+
 
         $out['programaticos'] = $programaticos;
     }
@@ -309,7 +338,7 @@
             $fuente = '';
             $valor = '';
             $estado = '';
-            
+
 
             $vigencia = $_POST["vigencia"];
             $id_acuerdo = $_POST["acto_administrativo"];
@@ -327,15 +356,15 @@
             }else{
                 $valor = $_POST["detalles"][$x][16];
             }
-            
+
             $estado = 'S';
 
             $sqlrD = "INSERT INTO ccpet_reducciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".$bpim."', '".$programatico."', '".$cuenta."', '".$fuente."', '".$valor."', '".$estado."')";
             mysqli_query($linkbd, $sqlrD);
 
-            
 
-            
+
+
         }
         //echo $_POST["finalizar"]."hola";
         if($_POST["finalizar"]){
@@ -363,7 +392,7 @@
 
     //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
     if($action == 'saldoPorCuentaIng'){
-        
+
         $parametros = [
             'rubro' => $_POST['rubro'],
             'fuente' => $_POST['fuente'],
@@ -375,9 +404,9 @@
             'codProyecto' => $_POST['codProyecto'],
             'programatico' => $_POST['programatico'],
         ];
-        
+
         $saldoPorCuentaIng = 0;
-        
+
         $saldoPorCuentaIng = saldoPorRubroIngreso($parametros);
 
         $out['saldoPorCuentaIng'] = round($saldoPorCuentaIng, 2);
