@@ -15,14 +15,43 @@
     $maxVersion = ultimaVersionGastosCCPET();
     $maxVersionIngresos = ultimaVersionIngresosCCPET();
 
-    $action = "show";
-
-    if(isset($_GET['action'])){
-        $action = $_GET['action'];
+    function selectOrden(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql="SELECT orden FROM ccpet_parametros";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['orden'];
+        return $request;
+    }
+    function selectProgramas(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql = "SELECT codigo, nombre FROM ccpetprogramas";
+        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        return $request;
+    }
+    function selectSectores(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql = "SELECT codigo, nombre FROM ccpetsectores";
+        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        return $request;
     }
 
+    $action = "show";
+
+    if(isset($_GET['action']) || isset($_POST['action'])){
+        $action = $_GET['action'] || $_POST['action'];
+    }
+    if($action == "get"){
+        $arrData = array(
+            "sectores"=>selectSectores(),
+            "programas"=>selectProgramas(),
+            "orden"=>selectOrden()
+        );
+        $out['data'] = $arrData;
+    }
     if($action == 'cargarDet'){
-        
+
         $detallesTraslados = array();
         $totalCredito = 0;
         $totalContraCredito = 0;
@@ -72,7 +101,7 @@
 
             array_push($detallesAgregar, $row[7]);
 
-            
+
             $sqlrGastos = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$row[7]' ORDER BY id ASC";
             $resGastos = mysqli_query($linkbd, $sqlrGastos);
             $rowGastos = mysqli_fetch_row($resGastos);
@@ -110,10 +139,8 @@
         $out['totalCredito'] = $totalCredito;
         $out['totalContraCredito'] = $totalContraCredito;
     }
-
-    //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
     if($action == 'saldoPorCuenta'){
-        
+
         $parametros = [
             'rubro' => $_POST['rubro'],
             'fuente' => $_POST['fuente'],
@@ -126,14 +153,13 @@
             'codProyecto' => $_POST['codProyecto'],
             'programatico' => $_POST['programatico'],
         ];
-        
+
         $saldoPorCuenta = 0;
-        
+
         $saldoPorCuenta = saldoPorRubro($parametros);
 
         $out['saldoPorCuenta'] = round($saldoPorCuenta, 2);
     }
-
     if($action == 'cargarCuentas'){
 
         $cuentasCcpet = array();
@@ -147,7 +173,6 @@
         $out['cuentasCcpet'] = $cuentasCcpet;
 
     }
-
     if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -163,7 +188,6 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-
     if($action == 'cargarCuentasIng'){
 
         $cuentasCcpet = array();
@@ -176,7 +200,6 @@
         $out['cuentasCcpet'] = $cuentasCcpet;
 
     }
-
     if($action == 'actosAdm'){
         $actosAdm = array();
         $sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$_GET['vig']."' AND tipo<>'I' AND valortraslado>0";
@@ -187,9 +210,6 @@
 
         $out['actosAdm'] = $actosAdm;
     }
-
-    
-
     if($action == 'filtrarCuentasIngreso'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -204,7 +224,6 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-
     if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -220,7 +239,6 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-
     if($action == 'buscarCuentaIngreso'){
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
@@ -234,7 +252,6 @@
         $out['resultBusquedaCuenta'] = $resultBusquedaCuenta;
 
     }
-
     if($action == 'buscarCuenta'){
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
@@ -248,9 +265,6 @@
         $out['resultBusquedaCuenta'] = $resultBusquedaCuenta;
 
     }
-
-
-
     if($action == 'cargarFuentes'){
 
         $fuentes = array();
@@ -266,17 +280,14 @@
         {
             array_push($fuentes, $row);
         }
-    
+
         $out['fuentes'] = $fuentes;
 
     }
-
-    
-
     if($action == 'cargarProgramaticos'){
 
         $cuentasCcpet = array();
-        
+
         $programaticos = array();
         $proyecto = $_GET['proyecto'];
         $sqlr = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
@@ -293,17 +304,16 @@
                 $rowNom = mysqli_fetch_row($resNom);
                 array_push($programatico, $rowP[0]);
                 array_push($programatico, $rowNom[0]);
-                
+
                 array_push($programaticos, $programatico);
 
             }
-            
+
         }
-        
+
 
         $out['programaticos'] = $programaticos;
     }
-
     if($action == 'guardarAd'){
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
@@ -327,7 +337,7 @@
             $fuente = '';
             $valor = '';
             $estado = '';
-            
+
 
             $vigencia = $_POST["vigencia"];
             $id_acuerdo = $_POST["acto_administrativo"];
@@ -345,17 +355,17 @@
             }else{
                 $valor = $_POST["detallesAd"][$x][16];
             }
-            
+
             $estado = 'S';
 
             $sqlrD = "INSERT INTO ccpet_traslados(vigencia, id_acuerdo, fecha, tipo, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '".$valor."', '".$estado."')";
             mysqli_query($linkbd, $sqlrD);
 
-            
 
-            
+
+
         }
-        
+
         if($_POST["finalizar"] != false){
             $sqlr = "UPDATE ccpetacuerdos SET estado = 'F' WHERE id_acuerdo = '$_POST[acto_administrativo]'";
             mysqli_query($linkbd, $sqlr);
