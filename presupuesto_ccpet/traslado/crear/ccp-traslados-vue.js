@@ -126,11 +126,11 @@ var app = new Vue({
             }else if(type == "cod_sector"){
                 this.objSector = {};
                 this.objSector = {...this.arrSectores.filter(e=>e.codigo==search)[0]};
-                //this.changeSector();
+                this.changeSector();
             }else if(type == "cod_programa"){
                 this.objPrograma = {};
                 this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==search)[0]};
-                //this.changePrograma();
+                this.changePrograma();
             }
         },
         changeSector:function(){
@@ -1117,7 +1117,7 @@ var app = new Vue({
                     .then((response) => {
                         if(response.data.resultBusquedaProgramatico.length > 0){
                             app.nombreProgramatico = response.data.resultBusquedaProgramatico[0][0];
-
+                            this.changeProgramatico();
                         }else{
                             Swal.fire(
                                 'Proyecto incorrecto.',
