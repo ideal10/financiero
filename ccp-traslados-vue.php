@@ -1055,44 +1055,6 @@
                         </div>
                     </transition>
                 </div>
-                <div v-show="isModalSector" class="modal">
-                    <div class="modal-dialog modal-lg" >
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Buscar sectores</h5>
-                                <button type="button" @click="isModalSector=false;" class="btn btn-close"><div></div><div></div></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="d-flex flex-column">
-                                    <div class="form-control m-0 mb-3">
-                                        <input type="search" v-model="txtSearchSectores" @keyup="search('modal_sector')" placeholder="Buscar">
-                                    </div>
-                                    <div class="form-control m-0 p-2">
-                                        <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosSectores}}</span></label>
-                                    </div>
-                                </div>
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                    <table class="table table-hover fw-normal p-2">
-                                        <thead>
-                                            <tr>
-                                                <th class="text-center">Item</th>
-                                                <th>Código</th>
-                                                <th>Nombre</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(data,index) in arrSectoresCopy" :key="index" @dblclick="selectItem('modal_sector',data)">
-                                                <td>{{index+1}}</td>
-                                                <td>{{data.codigo}}</td>
-                                                <td>{{data.nombre}}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
