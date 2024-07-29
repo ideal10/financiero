@@ -24,10 +24,16 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		
+
 		<script>
 			$(window).load(function () {
 				$('#cargando').hide();
+                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+                const fechaFinal = new Date().toISOString().split("T")[0];
+                const arrFechaInicial =fechaInicial.split("-");
+                const arrFechaFinal =fechaFinal.split("-");
+                document.querySelector("#fc_1198971545").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                document.querySelector("#fc_1198971546").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
 			});
 			function reflejar(linkref,consecutivo)
 			{
@@ -46,8 +52,8 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("cont");?></tr>	
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+    		<tr><?php menu_desplegable("cont");?></tr>
 			<tr class="cinta">
   				<td colspan="3" class="cinta">
 	  				<a class="mgbt"><img src="imagenes/add2.png"/></a>
@@ -59,7 +65,7 @@
   				</td>
          	</tr>
 		</table>
- 		<form name="form2" method="post" action="cont-compdescuadrados.php"> 
+ 		<form name="form2" method="post" action="cont-compdescuadrados.php">
   			<table  align="center" class="inicio" >
       			<tr>
         			<td class="titulos" colspan="8" >.: Comprobantes Descuadrados</td>
@@ -77,11 +83,11 @@
 		 			<td  class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
           			<td style="width:25%;">
                     	<select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
-		 					<option value="">Seleccion Tipo Comprobante</option>	  
+		 					<option value="">Seleccion Tipo Comprobante</option>
 		   					<?php
   		   						$sqlr="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 		 						$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp))
 								{
 									if($row[3]==$_POST['tipocomprobante'])
 			 						{
@@ -89,7 +95,7 @@
 				 						echo "<option value='$row[3]' SELECTED>$row[1]</option>";
 									}
 									else {echo "<option value='$row[3]'>$row[1]</option>";}
-			     				}			
+			     				}
 		  					?>
 		  				</select>
                  	</td>
@@ -111,13 +117,13 @@
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
 						$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 						//**** para sacar la consulta del balance se necesitan estos datos ********
-  						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+  						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
 						$oculto=$_POST['oculto'];
 						$sumad=0;
-						$sumac=0;	
-						$sqlr="SELECT DISTINCT comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) FROM comprobante_cab,comprobante_det WHERE comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  AND comprobante_cab.estado='1' $crit1 GROUP BY comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";	
+						$sumac=0;
+						$sqlr="SELECT DISTINCT comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) FROM comprobante_cab,comprobante_det WHERE comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  AND comprobante_cab.estado='1' $crit1 GROUP BY comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 						$fechaf=$_POST['fecha'];
-						$fechaf2=$_POST['fecha2'];	
+						$fechaf2=$_POST['fecha2'];
   						echo "<table class='inicio' >
 							<tr><td colspan='9' class='titulos'>COMPROBANTES DESCUADRADOS</td></tr>";
 						$nc=buscacuenta($_POST['cuenta']);
@@ -191,7 +197,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									<td>$row2[1]</td>
 									<td align='center'>$row[2]</td>
 									<td>$row[3]</td>
-									<td>$row[4]</td> 
+									<td>$row[4]</td>
 									<td  align='right'>$".number_format($row[5],2)."</td>
 									<td  align='right'>$".number_format($row[6],2)."</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[2]');\"/></td>
@@ -219,7 +225,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 								<td>$row[4] - CUENTA NO EXISTE '$row[7]' </td>
 								<td align='right'>$".number_format($row[5],2)."</td>
 								<td align='right'>$".number_format($row[6],2)."</td>
-							</tr>"; 
+							</tr>";
 							$sumad+=$row[5];
 							$sumac+=$row[6];
 							$aux=$co;
@@ -244,7 +250,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									<td>EL COMPROBANTE NO TIENE MOVIMIENTOS - Estado: $estado</td>
 									<td align='right'>$".number_format($row[6],2)."</td>
 									<td align='right'>$".number_format($row[6],2)."</td>
-								</tr>"; 
+								</tr>";
 								$aux=$co;
 								$co=$co2;
 								$co2=$aux;
@@ -265,7 +271,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 							</tr>
 						</table>";*/
 					}
-				?> 
+				?>
 			</div>
 		</form>
 	</body>

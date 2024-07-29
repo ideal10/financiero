@@ -27,6 +27,12 @@
 		<script>
 			$(window).load(function () {
 				$('#cargando').hide();
+                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+                const fechaFinal = new Date().toISOString().split("T")[0];
+                const arrFechaInicial =fechaInicial.split("-");
+                const arrFechaFinal =fechaFinal.split("-");
+                document.querySelector("#fc_1198971545").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                document.querySelector("#fc_1198971546").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
 			});
 
 			function buscar()
@@ -41,7 +47,7 @@
 				{
 					window.open(""+linkref+"?consecutivo="+consecutivo);
 				}
-				
+
 			}
 			function direccionaComprobante(idCat,tipo_compro,num_compro)
 			{
@@ -56,8 +62,8 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("cont");?></tr>	
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+    		<tr><?php menu_desplegable("cont");?></tr>
 			<tr class="cinta">
   				<td colspan="3" class="cinta">
 	  				<a class="mgbt"><img src="imagenes/add2.png"/></a>
@@ -65,13 +71,13 @@
 	  				<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 	  				<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("cont");?>"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">  
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 	  				<a href="cont-estadoComprobantesEstructura.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
   				</td>
          	</tr>
 		</table>
 
-		<form name="form2" method="post" action="cont-companulados.php"> 
+		<form name="form2" method="post" action="cont-companulados.php">
   			<table  align="center" class="inicio" >
       			<tr>
         			<td class="titulos" colspan="8" >.: Comprobantes Anulados</td>
@@ -90,11 +96,11 @@
 		 			<td  class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
           			<td style="width:25%;">
                     	<select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
-		 					<option value="">Seleccion Tipo Comprobante</option>	  
+		 					<option value="">Seleccion Tipo Comprobante</option>
 		   					<?php
   		   						$sqlr="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 		 						$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp))
 								{
 									if($row[3]==$_POST['tipocomprobante'])
 			 						{
@@ -102,10 +108,10 @@
 				 						echo "<option value='$row[3]' SELECTED>$row[1]</option>";
 									}
 									else {echo "<option value='$row[3]'>$row[1]</option>";}
-			     				}			
+			     				}
 		  					?>
 		  				</select>
-                 	</td>             	
+                 	</td>
                  	<input type="hidden" value="0" name="oculto" >
 					<td>
 						<em class='botonflechaverde' onClick="buscar()" style='float:rigth;'>Buscar</em>
@@ -134,14 +140,14 @@
 						if ($_POST['tipocomprobante']!='') {
 							$script1="AND comprobante_det.tipo_comp='$_POST[tipocomprobante]'";
 						}
-						
+
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 
 						$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-						$sqlr="SELECT * FROM comprobante_det, comprobante_cab 
+						$sqlr="SELECT * FROM comprobante_det, comprobante_cab
 							WHERE (comprobante_cab.estado='0' OR comprobante_det.estado='0')
 							AND comprobante_det.numerotipo=comprobante_cab.numerotipo
 							AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp

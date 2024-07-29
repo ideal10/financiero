@@ -24,10 +24,16 @@
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		
+
 		<script>
 			$(window).load(function () {
 				$('#cargando').hide();
+                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+                const fechaFinal = new Date().toISOString().split("T")[0];
+                const arrFechaInicial =fechaInicial.split("-");
+                const arrFechaFinal =fechaFinal.split("-");
+                document.querySelector("#fc_1198971545").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                document.querySelector("#fc_1198971546").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
 			});
 			function reflejar(linkref,consecutivo)
 			{
@@ -35,7 +41,7 @@
 				{
 					window.open(""+linkref+"?consecutivo="+consecutivo);
 				}
-				
+
 			}
 			function direccionaComprobante(idCat,tipo_compro,num_compro)
 			{
@@ -50,8 +56,8 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("cont");?></tr>	
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+    		<tr><?php menu_desplegable("cont");?></tr>
 			<tr class="cinta">
   				<td colspan="3" class="cinta">
 	  				<a class="mgbt"><img src="imagenes/add2.png"/></a>
@@ -64,7 +70,7 @@
   				</td>
          	</tr>
 		</table>
- 		<form name="form2" method="post" action="cont-comprobantessincontabilizacion.php"> 
+ 		<form name="form2" method="post" action="cont-comprobantessincontabilizacion.php">
 		 <?php
 			if($_POST['compcero']=='S')
 			{
@@ -89,11 +95,11 @@
 		 			<td  class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
           			<td style="width:15%;">
                     	<select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
-		 					<option value="">Seleccion Tipo Comprobante</option>	  
+		 					<option value="">Seleccion Tipo Comprobante</option>
 		   					<?php
   		   						$sqlr="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 		 						$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp))
 								{
 									if($row[3]==$_POST['tipocomprobante'])
 			 						{
@@ -101,11 +107,11 @@
 				 						echo "<option value='$row[3]' SELECTED> $row[1]</option>";
 									}
 									else {echo "<option value='$row[3]'>$row[3]) $row[1]</option>";}
-			     				}			
+			     				}
 		  					?>
 		  				</select>
                  	</td>
-					
+
 					<td>
 						<em class='botonflechaverde' onClick="document.form2.submit()" style='float:rigth;'>Buscar</em>
 					</td>
@@ -123,39 +129,39 @@
  				 	if($_POST['oculto'])
   					{
   						$crit1="";
-						
+
 						if($_POST['tipocomprobante']!=""){
 							$crit1="AND cab.tipo_comp='$_POST[tipocomprobante]'";
-						}  
+						}
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						//**** para sacar la consulta del balance se necesitan estos datos ********
-  						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+  						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
 						$oculto=$_POST['oculto'];
 						$sumad=0;
-						$sumac=0;	
+						$sumac=0;
 						/*
 						$sqlr="
-						SELECT 
-						comprobante_cab.tipo_comp, 
-						comprobante_cab.numerotipo, 
-						comprobante_cab.fecha, 
+						SELECT
+						comprobante_cab.tipo_comp,
+						comprobante_cab.numerotipo,
+						comprobante_cab.fecha,
 						comprobante_cab.concepto,
 						comprobante_cab.total_debito,
 						comprobante_cab.total_credito
-						FROM 
+						FROM
 						comprobante_cab
-						WHERE 
-						comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' 
-						AND comprobante_cab.estado='1' 
-						$crit1 
-						GROUP BY 
-						comprobante_cab.tipo_comp, 
-						comprobante_cab.numerotipo 
-						ORDER BY 
-						comprobante_cab.tipo_comp, 
+						WHERE
+						comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
+						AND comprobante_cab.estado='1'
+						$crit1
+						GROUP BY
+						comprobante_cab.tipo_comp,
+						comprobante_cab.numerotipo
+						ORDER BY
+						comprobante_cab.tipo_comp,
 						comprobante_cab.numerotipo";
 						*/
 
@@ -168,9 +174,9 @@
 						}
 						if($_POST['compcero']=='S')
 						{
-							$sqlr="SELECT cab.tipo_comp, 
-							cab.numerotipo, 
-							cab.fecha, 
+							$sqlr="SELECT cab.tipo_comp,
+							cab.numerotipo,
+							cab.fecha,
 							cab.concepto,
 							cab.total_debito,
 							cab.total_credito,
@@ -180,16 +186,16 @@
 						}
 						else
 						{
-							$sqlr="SELECT cab.tipo_comp, 
-							cab.numerotipo, 
-							cab.fecha, 
+							$sqlr="SELECT cab.tipo_comp,
+							cab.numerotipo,
+							cab.fecha,
 							cab.concepto,
 							cab.total_debito,
 							cab.total_credito
 							FROM comprobante_cab cab WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit1 AND cab.estado='1' AND ( NOT EXISTS (SELECT * FROM comprobante_det det WHERE cab.numerotipo=det.numerotipo AND cab.tipo_comp=det.tipo_comp) ) AND cab.concepto NOT LIKE 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE%' $crit3 ORDER BY cab.tipo_comp,cab.numerotipo";
 						}
 						$fechaf=$_POST['fecha'];
-						$fechaf2=$_POST['fecha2'];	
+						$fechaf2=$_POST['fecha2'];
   						echo "
 						<table class='inicio' >
 							<tr><td colspan='9' class='titulos'>.: Comprobantes Sin contabilizaci&oacute;n</td></tr>";
@@ -370,7 +376,7 @@
 						echo "
 						</table>";
 					}
-				?> 
+				?>
 			</div>
 		</form>
 	</body>

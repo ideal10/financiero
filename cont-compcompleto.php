@@ -28,6 +28,12 @@
 		<script>
 			$(window).load(function () {
 				$('#cargando').hide();
+                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+                const fechaFinal = new Date().toISOString().split("T")[0];
+                const arrFechaInicial =fechaInicial.split("-");
+                const arrFechaFinal =fechaFinal.split("-");
+                document.querySelector("#fc_1198971545").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                document.querySelector("#fc_1198971546").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
 			});
 
 			function reflejar(linkref,consecutivo)
@@ -36,8 +42,8 @@
 				{
 					window.open(""+linkref+"?consecutivo="+consecutivo);
 				}
-				
-			}	
+
+			}
 			function direccionaComprobante(idCat,tipo_compro,num_compro)
 			{
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
@@ -61,13 +67,13 @@
 	  				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 	  				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">  
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 	  				<a href="cont-estadoComprobantesEstructura.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
   				</td>
 			</tr>
-		</table> 
+		</table>
 
-		<form name="form2" method="post" action="cont-compcompleto.php"> 
+		<form name="form2" method="post" action="cont-compcompleto.php">
   			<table  align="center" class="inicio" >
       			<tr>
         			<td class="titulos" colspan="8" >.: Comprobantes Completos</td>
@@ -85,11 +91,11 @@
 		 			<td  class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
           			<td style="width:25%;">
                     	<select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
-		 					<option value="">Seleccion Tipo Comprobante</option>	  
+		 					<option value="">Seleccion Tipo Comprobante</option>
 		   					<?php
   		   						$sqlr="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY codigo";
 		 						$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp))
 								{
 									if($row[3]==$_POST['tipocomprobante'])
 			 						{
@@ -97,7 +103,7 @@
 				 						echo "<option value='$row[3]' SELECTED> $row[1]</option>";
 									}
 									else {echo "<option value='$row[3]'>$row[3]) $row[1]</option>";}
-			     				}			
+			     				}
 		  					?>
 		  				</select>
                  	</td>
@@ -114,30 +120,30 @@
  				 	if($_POST['oculto'])
   					{
   						$crit1=" AND cab.tipo_comp!='1'  AND cab.tipo_comp!='2'  AND cab.tipo_comp!='3' AND cab.tipo_comp!='4'  AND cab.tipo_comp!='5'  AND cab.tipo_comp!='10' AND cab.tipo_comp!='11x' ";
-						
+
 						if($_POST['tipocomprobante']!=""){
 							$crit1+="AND cab.tipo_comp='$_POST[tipocomprobante]'";
-						}  
+						}
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 
 						$oculto=$_POST['oculto'];
-						$sqlr="SELECT cab.tipo_comp, 
-							cab.numerotipo, 
-							cab.fecha, 
+						$sqlr="SELECT cab.tipo_comp,
+							cab.numerotipo,
+							cab.fecha,
 							cab.concepto,
 							cab.total_debito,
 							cab.total_credito
 							FROM comprobante_cab cab
-							WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' 
-							 $crit1 							 
+							WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
+							 $crit1
 							AND cab.estado='1'
 							ORDER BY cab.tipo_comp";
 						//echo $sqlr;
 						$fechaf=$_POST['fecha'];
-						$fechaf2=$_POST['fecha2'];	
+						$fechaf2=$_POST['fecha2'];
   						echo "
 						<table class='inicio' >
 							<tr><td colspan='9' class='titulos'>.: Comprobantes Completos</td></tr>";
@@ -159,11 +165,11 @@
 						$total_credito_det = 0;
 						$total_debito_cab = 0;
 						$total_credito_cab = 0;
-						while($row = mysqli_fetch_row($res)){							
+						while($row = mysqli_fetch_row($res)){
 							$sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=$row[0] ORDER BY codigo ";
 
 							$res2 = mysqli_query($linkbd, $sqlr1);
-							$row2 = mysqli_fetch_row($res2);							
+							$row2 = mysqli_fetch_row($res2);
 							$sqlr3 = "SELECT SUM(det.valdebito), SUM(det.valcredito)
 								FROM comprobante_det det
 								WHERE det.tipo_comp='$row[0]'
@@ -251,7 +257,7 @@
 						echo "
 						</table>";
 					}
-				?> 
+				?>
 			</div>
 		</form>
    	</body>

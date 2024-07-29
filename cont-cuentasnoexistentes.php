@@ -24,10 +24,16 @@
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		
+
 		<script>
 			$(window).load(function () {
 				$('#cargando').hide();
+                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+                const fechaFinal = new Date().toISOString().split("T")[0];
+                const arrFechaInicial =fechaInicial.split("-");
+                const arrFechaFinal =fechaFinal.split("-");
+                document.querySelector("#fc_1198971545").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                document.querySelector("#fc_1198971546").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
 			});
 
 			function reflejar(linkref,consecutivo)
@@ -36,13 +42,13 @@
 				{
 					window.open(""+linkref+"?consecutivo="+consecutivo);
 				}
-				
+
 			}
 			function direccionaComprobante(idCat,tipo_compro,num_compro)
 			{
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
-		</script>	
+		</script>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -51,8 +57,8 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("cont");?></tr>	
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+    		<tr><?php menu_desplegable("cont");?></tr>
 			<tr class="cinta">
   				<td colspan="3" class="cinta">
 	  				<a class="mgbt"><img src="imagenes/add2.png"/></a>
@@ -60,12 +66,12 @@
 	  				<a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 	  				<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("cont");?>"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">  
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 	  				<a href="cont-estadoComprobantesEstructura.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
   				</td>
          	</tr>
 		</table>
- 		<form name="form2" method="post" action="cont-cuentasnoexistentes.php"> 
+ 		<form name="form2" method="post" action="cont-cuentasnoexistentes.php">
   			<table  align="center" class="inicio" >
       			<tr>
         			<td class="titulos" colspan="8" >.: Comprobantes con cuentas no existentes :.</td>
@@ -101,7 +107,7 @@
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						//**** para sacar la consulta del balance se necesitan estos datos ********
-  						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+  						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
 						$oculto=$_POST['oculto'];
 						$sumad=0;
 						$sumac=0;
@@ -109,7 +115,7 @@
 
                         $sqlr = "SELECT DISTINCT TB1.id_comp, TB3.tipo_comp, TB3.numerotipo, TB3.fecha, TB1.cuenta FROM comprobante_cab AS TB3, comprobante_det AS TB1 LEFT JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta AND TB2.tipo = 'Auxiliar' WHERE TB2.cuenta IS NULL AND TB3.tipo_comp = TB1.tipo_comp AND TB3.numerotipo = TB1.numerotipo AND TB3.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND TB3.estado='1' GROUP BY TB1.cuenta, TB3.tipo_comp, TB3.numerotipo, TB3.fecha";
 						$fechaf=$_POST['fecha'];
-						$fechaf2=$_POST['fecha2'];	
+						$fechaf2=$_POST['fecha2'];
   						echo "<table class='inicio' >
 							<tr><td colspan='9' class='titulos'>COMPROBANTES DE OTRA VIGENCIA</td></tr>";
 						$nc=buscacuenta($_POST['cuenta']);
@@ -193,9 +199,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 								$co=$co2;
 								$co2=$aux;
 						}
-						
+
 					}
-				?> 
+				?>
 			</div>
 		</form>
 	</body>
