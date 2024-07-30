@@ -12,6 +12,8 @@
 	session_start();
     date_default_timezone_set("America/Bogota");
 	$_POST['oculto2']=$_GET['oculto2'];
+    $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : date("Y")."/01/01";
+    $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("Y/m/d");
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -31,19 +33,19 @@
 				$('#cargando').hide();
 			});
 			function crearexcel(){
-				
+
 			}
 			function validar()
 			{
 				document.getElementById('oculto').value='3';
-				document.form2.submit(); 
+				document.form2.submit();
 			}
 			function direccionaComprobante(idCat,tipo_compro,num_compro)
 			{
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
         </script>
-		 
+
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -52,7 +54,7 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
         <table>
-            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
   				<td colspan="3" class="cinta">
@@ -61,12 +63,12 @@
 				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 				<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				<a href="cont-estadoComprobantesComparacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
-         	</tr>	
+         	</tr>
 		</table>
- 		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">  
+ 		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>" >
- 			
-				
+
+
                 <?php
 						$iter='saludo1b';
                         $iter2='saludo2b';
@@ -77,8 +79,8 @@
                     <td class="titulos" colspan="9">:: Buscar .: Recibos de Caja </td>
                     <td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
                     <input type="hidden" name="oculto" id="oculto" value="1">
-                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">	 
-                </tr>                       
+                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">
+                </tr>
                 <tr>
 					<td  class="saludo1" style="width:10%;">Fecha Inicial: </td>
                     <td style="width:10%;">
@@ -87,13 +89,13 @@
                     <td  class="saludo1" style="width:10%;">Fecha Final: </td>
                     <td style="width:10%;">
 						<input type="text" name="fechafin" value="<?php echo $_POST['fechafin']?>" onchange=""  maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="YYYY/MM/DD" style="height:30px;text-align:center;width:100%;" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" readonly/>
-					</td>  
+					</td>
                     <td>
 						<em class='botonflechaverde' onClick="validar()" style='float:rigth;'>Buscar</em>
 					</td>
                 </tr>
 			</table>
-					
+
 			<?php
 			if($_POST['oculto']==3){
 						echo "
@@ -117,13 +119,13 @@
 							</tr>	</table>
 </div>";
 		?>
-			
-			
+
+
 					<?php
 					echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";	
+						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";
 						$queryDate="";
 						if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
 
@@ -134,12 +136,12 @@
 							}
 						}
 						$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.recaudado from servreciboscaja T where  $queryDate $crit2 group by T.id_recibos";
-						
+
 						$resp = mysqli_query($linkbd, $sqlr);
 						$arreglo=Array();
 						$co="zebra1";
 						$co2="zebra2";
-                        while ($row = mysqli_fetch_row($resp)) 
+                        while ($row = mysqli_fetch_row($resp))
                         {
 							$sq="select TD.ingreso,T.codigo,T.terceros from servreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
 							$re=mysqli_query($linkbd, $sq);
@@ -178,61 +180,61 @@
 										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($row[1]),2,',','.')."</td>
 										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($rw[1]),2,',','.')."</td>
 										<td  style='text-align:right;width:10%;' id='7'>$".number_format($dif,2,',','.')."</td>
-									
+
 									</tr>";
-								
-										
+
+
 								$aux=$co;
 								$co=$co2;
 								$co2=$aux;
 								$filas++;
 								$resultadoSuma=0.0;
-							
-                        } 
+
+                        }
 						echo "</table></tbody>
             </div>";
-						
+
 }
-						
-					//FIN CODIGO PARA COMPARAR EL VALOR DEL EGRESO DE TESORERIA Y PRESUPUESTO 	
-					
+
+					//FIN CODIGO PARA COMPARAR EL VALOR DEL EGRESO DE TESORERIA Y PRESUPUESTO
+
                 ?>
-		
-        </form> 
+
+        </form>
         <script type="text/javascript">
         	jQuery(function($){
         		if(jQuery){
         				$('#valores tbody tr:first-child td').each(function(index, el) {
         					if($(this).attr('id')=='1'){
-        					
+
         						$('#col1').css('width',$(this).css('width'));
         					}
         					if($(this).attr('id')=='2'){
-        					
+
         						$('#col2').css('width',$(this).css('width'));
         					}
         					if($(this).attr('id')=='3'){
-        					
+
         						$('#col3').css('width',$(this).css('width'));
         					}
-        					
+
         					if($(this).attr('id')=='6'){
-        					
+
         						$('#col6').css('width',$(this).css('width'));
         					}
         					if($(this).attr('id')=='7'){
-        					
+
         						$('#col7').css('width',$(this).css('width'));
         					}
-        					
-        					
+
+
         				});
         				$(window).resize(function() {
 						   location.reload();
 						});
         			}
-        		
-        	});	
+
+        	});
         </script>
 </body>
 </html>

@@ -27,9 +27,9 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -39,6 +39,16 @@
 			}
 		</style>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+        <script>
+            window.addEventListener("load",function(){
+                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+                const fechaFinal = new Date().toISOString().split("T")[0];
+                const arrFechaInicial =fechaInicial.split("-");
+                const arrFechaFinal =fechaFinal.split("-");
+                document.querySelector("#fc_1198971545").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                document.querySelector("#fc_1198971546").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
+            });
+        </script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 	</head>
 	<body>

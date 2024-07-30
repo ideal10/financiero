@@ -27,6 +27,12 @@
         <script>
 			$(window).load(function () {
 				$('#cargando').hide();
+                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+                const fechaFinal = new Date().toISOString().split("T")[0];
+                const arrFechaInicial =fechaInicial.split("-");
+                const arrFechaFinal =fechaFinal.split("-");
+                document.querySelector("#fc_1198971551").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                document.querySelector("#fc_1198971552").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
 			});
 			function funordenar(var01)
 			{
@@ -66,7 +72,7 @@
 			function callprogress(vValor,vInfor)
 			{
 				document.getElementById("getprogress").innerHTML = vInfor+" "+vValor;
-				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';				
+				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
 				document.getElementById("titulog1").style.display='block';
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
@@ -75,7 +81,7 @@
 			function callprogress2(vValor,vInfor)
 			{
 				document.getElementById("getprogress2").innerHTML = vInfor+" "+vValor;
-				document.getElementById("getProgressBarFill2").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';				
+				document.getElementById("getProgressBarFill2").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
 				document.getElementById("titulog2").style.display='block';
 				document.getElementById("progreso2").style.display='block';
 				document.getElementById("getProgressBarFill2").style.display='block';
@@ -95,7 +101,7 @@
 				document.form2.sema04.value='imagenes/sema_OFF.jpg';
 				document.form2.sema05.value='imagenes/sema_OFF.jpg';
 				document.form2.submit();
-				
+
 			}
 			function cambiosema(valsem)
 			{
@@ -122,7 +128,7 @@
 			{
 				document.form2.action="hum-buscadescuentosnomexcel.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -135,7 +141,7 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -147,16 +153,16 @@
                     <a onClick='excell()' class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
                     <a href="cont-estadoComprobantesComparacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
-			</tr>	
+			</tr>
 		</table>
 		<form name="form2" method="post" action="cont-reportenom_liquidacion_egresos.php">
-			<?php 
+			<?php
 				if($_POST['oculto']=="")
 				{
 					$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;
 					$_POST['cel01']=$_POST['cel02']=$_POST['cel03']=$_POST['cel04']=$_POST['cel05']=0;
 					$_POST['sema01']=$_POST['sema02']=$_POST['sema03']=$_POST['sema04']=$_POST['sema05']="imagenes/sema_OFF.jpg";
-					
+
 					$sqlr="TRUNCATE TABLE hum_temreporteliquiegreso;";
 					mysqli_query($linkbd, $sqlr);
 				}
@@ -176,7 +182,7 @@
 						<input type="text" name="fechafin" value="<?php echo $_POST['fechafin']?>" onchange=""  maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971552" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" onDblClick="displayCalendarFor('fc_1198971552');" class="colordobleclik" readonly/>
 					</td>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="cargardatos();">Cargar Datos</em></td>
-					
+
 						<?php
 							echo"
 							<td>
@@ -193,7 +199,7 @@
 									<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
 									<div id='getProgressBarFill'></div>
 								</div>
-								
+
 							</td>
 							";
 						?>
@@ -207,7 +213,7 @@
 					<td  style="width:8%;"><input type="search" name="descrip" id="descrip" value="<?php echo $_POST['descrip'];?>" style="width:100%;height:35px"></td>
 					<td style=" padding-bottom:5px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
-			</table> 
+			</table>
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
@@ -217,7 +223,7 @@
 			<input type="hidden" name="cel04" id="cel04" value="<?php echo $_POST['cel04'];?>"/>
 			<input type="hidden" name="cel05" id="cel05" value="<?php echo $_POST['cel05'];?>"/>
             <input type="hidden" name="cargainfo" id="cargainfo" value="0">
-			<input type="hidden" name="oculto" id="oculto" value="1">   
+			<input type="hidden" name="oculto" id="oculto" value="1">
 			<div class="subpantallac5" style="height:58.5%; width:99.6%; overflow-x:hidden;">
 				<?php
 					if($_POST['cargainfo']=='1')
@@ -246,17 +252,17 @@
 										$fechaf="$fecha2[3]-$fecha2[2]-$fecha2[1]";
 										$fechach="WHERE T1.fecha BETWEEN '$fechai' AND '$fechaf'";
 										break;
-						}		
+						}
 						//Liquidaci�n pagos funcionarios aprobados
 						$c=0;
 						$sqlr="SELECT T1.id_aprob,T1.id_nom,T2.cedulanit,SUM(T2.netopagar),T2.tipopago,T2.cc,T2.id FROM humnomina_aprobado T1 INNER JOIN humnomina_det T2 ON T1.id_nom=T2.id_nom $fechach GROUP BY T2.id_nom,T2.cedulanit,T2.tipopago,T2.cc";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$totalcli=mysqli_affected_rows ($linkbd);
-						while ($row =mysqli_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp))
 						{
 							$c+=1;
-							$porcentaje = $c * 100 / $totalcli; 
-							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Nomina');</script>"; 
+							$porcentaje = $c * 100 / $totalcli;
+							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Nomina');</script>";
 							flush();
 							ob_flush();
 							usleep(5);
@@ -272,20 +278,20 @@
 						while($rowpf=mysqli_fetch_row($respf))
 						{
 							$cajascom=$rowpf[13];
-							$icbf=$rowpf[10];	
-							$sena=$rowpf[11];	
-							$iti=$rowpf[12];	
+							$icbf=$rowpf[10];
+							$sena=$rowpf[11];
+							$iti=$rowpf[12];
 							$esap=$rowpf[14];
-							$arp=$rowpf[15];						 					 					 					 
+							$arp=$rowpf[15];
 						}
 						$sqlr="SELECT T1.id_aprob,T1.id_nom,T2.valor,T2.id_parafiscal,T2.cc FROM humnomina_aprobado T1 INNER JOIN humnomina_parafiscales T2 ON T1.id_nom=T2.id_nom $fechach";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$totalcli=mysqli_affected_rows ($linkbd);
-						while ($row =mysqli_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp))
 						{
 							$c+=1;
-							$porcentaje = $c * 100 / $totalcli; 
-							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Parafiscales');</script>"; 
+							$porcentaje = $c * 100 / $totalcli;
+							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Parafiscales');</script>";
 							flush();
 							ob_flush();
 							usleep(5);
@@ -297,7 +303,7 @@
 								case '04': $tercero=$iti;break;
 								case '05': $tercero=$esap;break;
 								case '06': $tercero=$arp;break;
-							}						
+							}
 							$idlista=selconsecutivo('hum_temreporteliquiegreso','id');
 							$sqlr01="INSERT INTO hum_temreporteliquiegreso (id,aprobado,nomina,documento,netonom,tipopago,cc,idnom) VALUES ('$idlista','$row[0]','$row[1]','$tercero','$row[2]','F','$row[4]','')";
 							mysqli_query($linkbd, $sqlr01);
@@ -308,11 +314,11 @@
 						$sqlr="SELECT T1.id_aprob,T1.id_nom,T2.tercero,SUM(T2.valor),T2.tipo,T2.cc,T2.id FROM humnomina_aprobado T1 INNER JOIN humnomina_saludpension T2 ON T1.id_nom=T2.id_nom $fechach GROUP BY T1.id_nom,T2.tercero,T2.tipo";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$totalcli = mysqli_affected_rows ($linkbd);
-						while ($row = mysqli_fetch_row($resp)) 
+						while ($row = mysqli_fetch_row($resp))
 						{
 							$c+=1;
-							$porcentaje = $c * 100 / $totalcli; 
-							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Salud y Pension');</script>"; 
+							$porcentaje = $c * 100 / $totalcli;
+							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Salud y Pension');</script>";
 							flush();
 							ob_flush();
 							usleep(5);
@@ -344,11 +350,11 @@
 						$sqlr="SELECT T1.id_aprob,T1.id_nom,T2.id,T2.valor,T2.tipo_des,T2.id_des FROM humnomina_aprobado T1 INNER JOIN humnominaretenemp T2 ON T1.id_nom=T2.id_nom $fechach";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$totalcli = mysqli_affected_rows ($linkbd);
-						while ($row = mysqli_fetch_row($resp)) 
+						while ($row = mysqli_fetch_row($resp))
 						{
 							$c+=1;
-							$porcentaje = $c * 100 / $totalcli; 
-							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Descuentos');</script>"; 
+							$porcentaje = $c * 100 / $totalcli;
+							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Descuentos');</script>";
 							flush();
 							ob_flush();
 							usleep(5);
@@ -373,11 +379,11 @@
 						$sqlr="SELECT id,nomina,tipopago,documento,netonom FROM hum_temreporteliquiegreso";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$totalcli = mysqli_affected_rows ($linkbd);
-						while ($row = mysqli_fetch_row($resp)) 
+						while ($row = mysqli_fetch_row($resp))
 						{
 							$c+=1;
-							$porcentaje = $c * 100 / $totalcli; 
-							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Egresos');</script>"; 
+							$porcentaje = $c * 100 / $totalcli;
+							echo"<script>progres='".round($porcentaje)."';callprogress(progres,'Egresos');</script>";
 							flush();
 							ob_flush();
 							usleep(5);
@@ -393,10 +399,10 @@
 								default:	$sqleg="SELECT id_egreso,id_det,cuentap,estado,valor FROM tesoegresosnomina_det WHERE id_orden='$row[1]' AND tipo='$row[2]' AND tercero='$row[3]' AND valor='$valnom'";break;
 							}
 							$reseg = mysqli_query($linkbd, $sqleg);
-							while ($roweg = mysqli_fetch_row($reseg)) 
+							while ($roweg = mysqli_fetch_row($reseg))
 							{
 								if($varidegreso==""){$varidegreso=$roweg[0];}
-								else 
+								else
 								{
 									$pos = strpos($varidegreso, $roweg[0]);
 									if($pos !== false){$varidegreso=$varidegreso;}
@@ -426,7 +432,7 @@
 					if ($_POST['descrip']!=""){$crit3=" AND tipopago LIKE '%$_POST[descrip]%'";}
 					else {$crit3="";}
 					if($_POST['cel01']==0){$cl01='titulos3';$ord01=$ico01="";}
-					else 
+					else
 					{
 						$cl01='celactiva';
 						if($_POST['cel01']==1)
@@ -434,14 +440,14 @@
 							$ord01="ORDER BY aprobado ASC";
 							$ico01="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 						}
-						else 
+						else
 						{
 							$ord01="ORDER BY aprobado DESC";
 							$ico01="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 						}
 					}
 					if($_POST['cel02']==0){$cl02='titulos3';$ord02=$ico02="";}
-					else 
+					else
 					{
 						$cl02='celactiva';
 						if($_POST['cel02']==1)
@@ -449,14 +455,14 @@
 							$ord02="ORDER BY nomina ASC";
 							$ico02="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 						}
-						else 
+						else
 						{
-							$ord02="ORDER BY nomina DESC"; 
+							$ord02="ORDER BY nomina DESC";
 							$ico02="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 						}
 					}
 					if($_POST['cel03']==0){$cl03='titulos3';$ord03=$ico03="";}
-					else 
+					else
 					{
 						$cl03='celactiva';
 						if($_POST['cel03']==1)
@@ -464,14 +470,14 @@
 							$ord03="ORDER BY tipopago ASC";
 							$ico03="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 						}
-						else 
+						else
 						{
-							$ord03="ORDER BY tipopago DESC"; 
+							$ord03="ORDER BY tipopago DESC";
 							$ico03="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 						}
 					}
 					if($_POST['cel04']==0){$cl04='titulos3';$ord04=$ico04="";}
-					else 
+					else
 					{
 						$cl04='celactiva';
 						if($_POST['cel04']==1)
@@ -479,14 +485,14 @@
 							$ord04="ORDER BY cc ASC";
 							$ico04="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 						}
-						else 
+						else
 						{
-							$ord04="ORDER BY cc DESC"; 
+							$ord04="ORDER BY cc DESC";
 							$ico04="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 						}
 					}
 					if($_POST['cel05']==0){$cl05='titulos3';$ord05=$ico05="";}
-					else 
+					else
 					{
 						$cl05='celactiva';
 						if($_POST['cel05']==1)
@@ -494,9 +500,9 @@
 							$ord05=" ORDER BY documento ASC";
 							$ico05="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 						}
-						else 
+						else
 						{
-							$ord05=" ORDER BY documento DESC"; 
+							$ord05=" ORDER BY documento DESC";
 							$ico05="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 						}
 					}
@@ -508,7 +514,7 @@
 					else{$cond2="";}
 					$sqlr="SELECT * FROM hum_temreporteliquiegreso WHERE id<>'' $crit1 $crit2 $crit3 $ord01 $ord02 $ord03 $ord04 $ord05 $cond2";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$totalcli=$ntr = mysqli_num_rows($resp); 
+					$totalcli=$ntr = mysqli_num_rows($resp);
 					$con=1;
 					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol)
@@ -516,7 +522,7 @@
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
 					}
-					else 
+					else
 					{
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -569,11 +575,11 @@
 							<th class='titulos3' style='width:10%'>Cuenta</th>
 							<th class='titulos3' style='width:8%'>Neto Egreso</th>
 							<th class='titulos3' style='width:6%'>Estado</th>
-						</tr>";	
+						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$c=0;
-					while ($row = mysqli_fetch_row($resp)) 
+					while ($row = mysqli_fetch_row($resp))
 					{
 						$nomdesc=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[1]);
 						$nemp=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[11]);
@@ -583,8 +589,8 @@
 						else {$estilo='';}
 						$nomtercero=buscatercero($row[5]);
 						$c+=1;
-						$porcentaje = $c * 100 / $totalcli; 
-						echo"<script>progres='".round($porcentaje)."';callprogress2(progres,'Mostrar Informaci&oacute;n');</script>"; 
+						$porcentaje = $c * 100 / $totalcli;
+						echo"<script>progres='".round($porcentaje)."';callprogress2(progres,'Mostrar Informaci&oacute;n');</script>";
 						flush();
 						ob_flush();
 						usleep(5);

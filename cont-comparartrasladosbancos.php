@@ -10,7 +10,8 @@
 
 	session_start();
     date_default_timezone_set("America/Bogota");
-
+    $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/".date("Y");
+    $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -28,9 +29,9 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;

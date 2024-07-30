@@ -10,7 +10,8 @@
 
 	session_start();
     date_default_timezone_set("America/Bogota");
-
+    $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : date("Y")."/01/01";
+    $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("Y/m/d");
 	$_POST['oculto2']=$_GET['oculto2'];
 ?>
 <!DOCTYPE >

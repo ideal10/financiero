@@ -11,6 +11,8 @@
 
 	session_start();
     date_default_timezone_set("America/Bogota");
+    $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : "01/01/".date("Y");
+    $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
 ?>
 <!DOCTYPE >
 <html lang="en">
@@ -31,7 +33,7 @@
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
             function generarInforme() {
-                
+
                 var fechaInicial = document.getElementById('fechaini').value;
                 var fechaFinal = document.getElementById('fechafin').value;
 
@@ -41,14 +43,14 @@
 
                         document.form2.oculto.value='2';
 					    document.form2.submit();
-                    } 
+                    }
                     else {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Fecha inicial debe ser menor a la fecha final'
                         })
                     }
-                } 
+                }
                 else {
                     Swal.fire({
                         icon: 'warning',
@@ -58,7 +60,7 @@
             }
 
             function direccionaComprobante(idCat,tipo_compro,num_compro) {
-				
+
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
 
@@ -87,7 +89,7 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -124,7 +126,7 @@
 					<td class="tamano01" >Fecha Final: </td>
 					<td>
 						<input type="search" name="fechafin"  id="fechafin" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" placeholder="DD/MM/YYYY" onDblClick="displayCalendarFor('fechafin');" autocomplete="off" onChange="" style="text-align: center;" />
-					</td> 
+					</td>
 
 					<td style="padding-bottom:0px">
                         <em class="botonflechaverde" id="filtro" onclick="generarInforme();">Generar Informe</em>
@@ -165,21 +167,21 @@
                         <td style="width: 10%;">Diferencia</td>
                     </tr>
 
-                    <?php 
+                    <?php
 						$co="zebra1";
 						$co2="zebra2";
 
 						$codigoComprobante = 14;
 						$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
 						$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
-						
+
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
 						$fec = explode("/", $_POST['fechafin']);
 						$fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
-						
+
 						$sqlReciboCaja = "SELECT id_recaudo, fecha, concepto, mediopago FROM tesorecaudotransferencia WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id_recaudo ASC";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
 						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
@@ -216,8 +218,8 @@
                             elseif ($medioPago == "SSF") {
                                 $estilo = "background-color: #51E5FA;";
                             }
-							
-                                
+
+
                     ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center; <?php echo $estilo; ?>" onclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['id_recaudo'] ?>);">
 								<td> <?php echo $rowReciboCaja['id_recaudo'] ?> </td>

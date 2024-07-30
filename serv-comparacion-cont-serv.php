@@ -11,6 +11,8 @@
 
 	session_start();
     date_default_timezone_set("America/Bogota");
+    $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : "01/01/".date("Y");
+    $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
 ?>
 <!DOCTYPE >
 <html lang="en">
@@ -34,7 +36,7 @@
 				$('#cargando').hide();
 			});
             function generarInforme() {
-                
+
                 var fechaInicial = document.getElementById('fechaini').value;
                 var fechaFinal = document.getElementById('fechafin').value;
 
@@ -44,14 +46,14 @@
 
                         document.form2.oculto.value='2';
 					    document.form2.submit();
-                    } 
+                    }
                     else {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Fecha inicial debe ser menor a la fecha final'
                         })
                     }
-                } 
+                }
                 else {
                     Swal.fire({
                         icon: 'warning',
@@ -61,14 +63,14 @@
             }
 
             function direccionaComprobante(idCat,tipo_compro,num_compro) {
-				
+
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
 
 			function reflejar(diferencia, codigoComprobante) {
-				
+
 				if (diferencia != 0) {
-					
+
 					Swal.fire({
 						icon: 'question',
 						title: 'Seguro que quieres reflejar?',
@@ -85,10 +87,10 @@
 							Swal.fire('reflejar cancelado', '', 'info')
 						}
 					})
-				} 
+				}
 			}
 
-			function reflejarMasivo() 
+			function reflejarMasivo()
 			{
 				var fechaInicial = document.getElementById('fechaini').value;
                 var fechaFinal = document.getElementById('fechafin').value;
@@ -143,7 +145,7 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -180,7 +182,7 @@
 					<td class="tamano01" >Fecha Final: </td>
 					<td>
 						<input type="search" name="fechafin"  id="fechafin" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" placeholder="DD/MM/YYYY" onDblClick="displayCalendarFor('fechafin');" autocomplete="off" onChange="" style="text-align: center;" />
-					</td> 
+					</td>
 
 					<td style="padding-bottom:0px">
                         <em class="botonflechaverde" id="filtro" onclick="generarInforme();">Generar Informe</em>
@@ -222,7 +224,7 @@
 						<td>Reflejar <img src='imagenes/reflejar1.png' class='icoop' title='Reflejar' onclick="reflejarMasivo();"/></td>
                     </tr>
 
-                    <?php 
+                    <?php
 						$co="zebra1";
 						$co2="zebra2";
 						$valorTotal = 0;
@@ -230,14 +232,14 @@
 						$codigoComprobante = 30;
 						$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
 						$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
-				
+
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
 						$fec = explode("/", $_POST['fechafin']);
 						$fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
-						
+
 						$sqlReciboCaja = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo FROM srv_recaudo_factura WHERE estado = 'ACTIVO' AND fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
 						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
@@ -262,7 +264,7 @@
 							if ($diferencia <= -100 || $diferencia >= 100) {
 								$estilo = "background-color: #FE5050;";
 							}
-                                
+
                     ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
 								<td> <?php echo $rowReciboCaja['codigo_recaudo'] ?> </td>
@@ -278,7 +280,7 @@
 									<img src='imagenes/reflejar1.png' class='icoop' title='Reflejar'/>
 								</td>
 							</tr>
-							
+
                     <?php
 							$aux=$co;
 							$co=$co2;
@@ -298,9 +300,9 @@
 			<input type="hidden" name="diferencia" id="diferencia" value="0" />
 			<input type="hidden" name="codigoComprobante" id="codigoComprobante" value="0">
 
-			<?php 
+			<?php
 				// if ($_POST['oculto'] == '3') {
-					
+
 				// 	if ($_POST['codigoComprobante'] != "0") {
 
 				// 		$validacion01 = 1;
@@ -315,7 +317,7 @@
 				// 		$validacion01 = mysqli_num_rows(mysqli_query($linkbd, $sqlcont));
 
 				// 		if ($validacion01 == 0) {
-							
+
 				// 			$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$_POST[codigoComprobante]', $codigoComprobante, '$rowsp[fecha_recaudo]', '$rowsp[concepto]', '1')";
 				// 			mysqli_query($linkbd, $sqlComprobanteCab);
 				// 		}
@@ -325,9 +327,9 @@
 				// 		$rowServicio = mysqli_fetch_row($resServicio);
 
 				// 		$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$rowsp['fecha_recaudo']);
-						
-				// 		for ($i=0; $i < count($concepto); $i++) 
-				// 		{ 
+
+				// 		for ($i=0; $i < count($concepto); $i++)
+				// 		{
 				// 			if($concepto[$i][2] == 'S')
 				// 			{
 				// 				$cuentaDebito = $concepto[$i][0];
@@ -337,7 +339,7 @@
 				// 		$cuentaBancaria = "111005001";
 
 				// 		if($_POST['diferencia'] > 0) {
-							
+
 				// 			$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
 				// 			mysqli_query($linkbd, $sqlComprobanteDet);
 
@@ -354,7 +356,7 @@
 				// 			$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
 				// 			mysqli_query($linkbd, $sqlComprobanteDet);
 				// 		}
-						
+
 				// 		echo "
 				// 			<script>
 				// 				document.form2.submit();
@@ -370,7 +372,7 @@
 				// 					})
 				// 				</script>
 				// 			";
-				// 	}	
+				// 	}
 				// }
 
 				if ($_POST['oculto'] == '4') {
@@ -378,7 +380,7 @@
 					$sqlRecaudoFactura = "SELECT codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, numero_cuenta, valor_pago, fecha_recaudo FROM srv_recaudo_factura WHERE estado = 'ACTIVO' AND fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 					$resRecaudoFactura = mysqli_query($linkbd, $sqlRecaudoFactura);
 					while ($rowRecaudoFactura = mysqli_fetch_assoc($resRecaudoFactura)) {
-						
+
 						$vigencia = "";
 						$fecha = strtotime($rowRecaudoFactura['fecha_recaudo']);
 						$vigencia = date("Y", $fecha);
@@ -417,8 +419,8 @@
 
 								$concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$rowRecaudoFactura['fecha_recaudo']);
 
-								for ($i=0; $i < count($concepto); $i++) 
-								{ 
+								for ($i=0; $i < count($concepto); $i++)
+								{
 									if($concepto[$i][2] == 'S')
 									{
 										$cuentaDebito = $concepto[$i][0];
@@ -438,8 +440,8 @@
 
 								$concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$rowRecaudoFactura['fecha_recaudo']);
 
-								for ($i=0; $i < count($concepto); $i++) 
-								{ 
+								for ($i=0; $i < count($concepto); $i++)
+								{
 									if($concepto[$i][2] == 'S')
 									{
 										$cuentaDebito = $concepto[$i][0];
@@ -452,7 +454,7 @@
 								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$cuentaDebito', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]', '', 0, $valorUndServicio, '1', '$vigencia')";
 								mysqli_query($linkbd,$sqlr);
 							}
-							
+
 							if ($valortotal != $rowRecaudoFactura['valor_pago']) {
 
 								$valorAjuste = $rowRecaudoFactura['valor_pago'] - $valortotal;
@@ -462,20 +464,20 @@
 									$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1 ";
 									$res = mysqli_query($linkbd,$sql);
 									$row = mysqli_fetch_row($res);
-					
+
 									$concepto = concepto_cuentasn2('01','SS',10,'01',$rowRecaudoFactura['fecha_recaudo']);
-					
-									for ($i=0; $i < count($concepto); $i++) 
-									{ 
+
+									for ($i=0; $i < count($concepto); $i++)
+									{
 										if($concepto[$i][2] == 'S')
 										{
 											$cuentaDebito = $concepto[$i][0];
 										}
 									}
-					
+
 									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$rowRecaudoFactura[numero_cuenta]', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', $valorAjuste, 0, '1', '$vigencia')";
 									mysqli_query($linkbd,$sqlr);
-					
+
 									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$cuentaDebito', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', 0, $valorAjuste, '1', '$vigencia')";
 									mysqli_query($linkbd,$sqlr);
 								}
@@ -484,11 +486,11 @@
 									$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1 ";
 									$res = mysqli_query($linkbd,$sql);
 									$row = mysqli_fetch_row($res);
-					
+
 									$concepto = concepto_cuentasn2('01','SS',10,'01',$rowRecaudoFactura['fecha_recaudo']);
-					
-									for ($i=0; $i < count($concepto); $i++) 
-									{ 
+
+									for ($i=0; $i < count($concepto); $i++)
+									{
 										if($concepto[$i][2] == 'S')
 										{
 											$cuentaDebito = $concepto[$i][0];
@@ -496,10 +498,10 @@
 									}
 
 									$valorAjuste = $valorAjuste * -1;
-					
+
 									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$cuentaDebito', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', $valorAjuste, 0, '1', '$vigencia')";
 									mysqli_query($linkbd,$sqlr);
-					
+
 									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$rowRecaudoFactura[numero_cuenta]', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', 0, $valorAjuste, '1', '$vigencia')";
 									mysqli_query($linkbd,$sqlr);
 								}
