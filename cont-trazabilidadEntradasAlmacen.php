@@ -7,6 +7,8 @@
 		header("Cache-control: no-cache, no-store, must-revalidate");
 		header("Content-Type: text/html;charset=utf8");
 		date_default_timezone_set('America/Bogota');
+        $_POST['fechaIni'] = isset($_POST['fechaIni']) && $_POST['fechaIni'] != "" ? $_POST['fechaIni'] : "01/01/".date("Y");
+        $_POST['fechaFin'] = isset($_POST['fechaFin']) && $_POST['fechaFin'] != "" ? $_POST['fechaFin'] : date("d/m/Y");
 		titlepag();
 ?>
 <!DOCTYPE >
@@ -23,7 +25,7 @@
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="vue/vue.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>        
+		<script type="text/javascript" src="css/programas.js"></script>
 
 		<!-- sweetalert2 -->
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
@@ -119,8 +121,8 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 margin-top: 4px !important;
             }
 
@@ -163,12 +165,12 @@
 					<tr>
 						<td class="tamano01" style="width: 8%;">Fecha Inicial:</td>
 						<td style="width:10%;">
-							<input type="text" name="fechaIni" id="fechaIni" onchange="" maxlength="10" onKeyUp="return tabular(event,this)"  id="fechaIni" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" onClick="displayCalendarFor('fechaIni');" class="colordobleclik" readonly/>
+							<input type="text" name="fechaIni" id="fechaIni" value="<?=$_POST['fechaIni']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)"  id="fechaIni" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" onClick="displayCalendarFor('fechaIni');" class="colordobleclik" readonly/>
 						</td>
 
 						<td class="tamano01" style="width: 8%;">Fecha Final:</td>
 						<td style="width:10%;">
-							<input type="text" name="fechaFin" id="fechaFin" onchange="" maxlength="10" onKeyUp="return tabular(event,this)"  id="fechaFin" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" onClick="displayCalendarFor('fechaFin');" class="colordobleclik" readonly/>
+							<input type="text" name="fechaFin" id="fechaFin" value="<?=$_POST['fechaFin']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)"  id="fechaFin" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" onClick="displayCalendarFor('fechaFin');" class="colordobleclik" readonly/>
 						</td>
 						<td></td>
 						<td colspan='2'>
@@ -201,7 +203,7 @@
                                 <td style="width: 10%;">Destino compra</td>
 							</tr>
 						</thead>
-						
+
 
 						<tbody>
 							<tr v-for="(alm,index) in almacen" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; text-align:center;'>
@@ -236,16 +238,16 @@
 							</tr>
 						</tbody>
 
-						
+
 					</table>
 				</div>
 
-			</div>	
+			</div>
 		</div>
-		
-		
+
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script src="vue/cont-trazabilidadRadicados.js?<?php echo date('d_m_Y_h_i_s');?>"></script>	
+		<script src="vue/cont-trazabilidadRadicados.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
