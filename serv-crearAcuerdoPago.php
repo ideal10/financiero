@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto</title>
+		<title>:: IDEAL 10 - Servicios publicos</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -84,7 +84,7 @@
                                 <div class="d-flex">
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Consecutivo acuerdo: </label>
-                                        <input type="text">
+                                        <input type="text" class="text-center">
                                     </div>
 
                                     <div class="form-control">
@@ -95,7 +95,7 @@
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Número de factura <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="text">
+                                            <input type="text" class="text-center">
                                         </div>
                                     </div>
                                 </div>
@@ -103,19 +103,91 @@
                                 <div class="d-flex">
                                     <div class="form-control w-25">
                                         <label class="form-label m-0" for="">Codigo de usuario: </label>
-                                        <input type="text">
+                                        <input type="text" class="text-center" readonly>
                                     </div>
 
                                     <div class="form-control w-25">
                                         <label class="form-label m-0" for="">Documento:</label>
-                                        <input type="text">
+                                        <input type="text" class="text-center" readonly>
                                     </div>
 
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Nombre tercero:</label>
                                         <div class="d-flex">
-                                            <input type="text">
+                                            <input type="text" readonly>
                                         </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Valor factura:</label>
+                                        <input type="text" class="text-center" readonly>
+                                    </div>
+
+                                    <div class="form-control align-items-center">
+                                        <label class="form-label m-0" for="">Descuento de intereses:</label>
+                                        <label class="form-switch">
+                                            <input type="checkbox">
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Porcentaje descuento:</label>
+                                        <select>
+                                            <option value="">Seleccione porcentaje</option>
+                                            <option v-bind:value="10">10%</option>
+                                            <option v-bind:value="20">20%</option>
+                                            <option v-bind:value="30">30%</option>
+                                            <option v-bind:value="40">40%</option>
+                                            <option v-bind:value="50">50%</option>
+                                            <option v-bind:value="60">60%</option>
+                                            <option v-bind:value="70">70%</option>
+                                            <option v-bind:value="80">80%</option>
+                                            <option v-bind:value="90">90%</option>
+                                            <option v-bind:value="100">100%</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Valor abono <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="text" class="text-center">
+                                    </div>
+
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Valor acuerdo:</label>
+                                        <input type="text" class="text-center" readonly>
+                                    </div>
+
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Numero de cuotas <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="number" class="text-center">
+                                    </div>
+
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Valor cuota:</label>
+                                        <input type="text" class="text-center" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex">
+                                    <div class="form-control w-25">
+                                        <label class="form-label m-0" for="">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select>
+                                            <option value="">Seleccione medio de pago</option>
+                                            <option value="banco">Banco</option>
+                                            <option value="caja">Caja</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Banco <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select>
+                                            <option value="">Seleccione cuenta bancaria</option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -129,7 +201,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/auxiliar_cuenta_ingresos/ccp-auxiliarIngresos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="servicios_publicos/acuerdoPago/crear/serv-crearAcuerdoPago.js"></script>
 
 	</body>
 </html>
