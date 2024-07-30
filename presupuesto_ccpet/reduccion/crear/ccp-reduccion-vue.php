@@ -39,10 +39,10 @@
 
     $action = "show";
 
-    if(isset($_GET['action']) || isset($_POST['action'])){
-        $action = $_GET['action'] || $_POST['action'];
+    if(isset($_GET['action'])){
+        $action = $_GET['action'];
     }
-    if($action == "get"){
+    if(isset($_POST['action']) && $_POST['action'] == "get"){
         $arrData = array(
             "sectores"=>selectSectores(),
             "programas"=>selectProgramas(),

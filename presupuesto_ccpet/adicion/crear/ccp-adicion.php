@@ -39,10 +39,10 @@
 
     $action = "show";
 
-    if(isset($_GET['action']) || isset($_POST['action'])){
-        $action = $_GET['action'] || $_POST['action'];
+    if(isset($_GET['action'])){
+        $action = $_GET['action'];
     }
-    if($action == "get"){
+    if(isset($_POST['action']) && $_POST['action'] == "get"){
         $arrData = array(
             "sectores"=>selectSectores(),
             "programas"=>selectProgramas(),
@@ -208,14 +208,12 @@
     }
 
     if($action == 'cargarCuentasIng'){
-
         $cuentasCcpet = array();
         $sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
         }
-
         $out['cuentasCcpet'] = $cuentasCcpet;
 
     }
@@ -249,9 +247,7 @@
     }
 
     if($action == 'filtrarCuentas'){
-
         $keywordCuenta=$_POST['keywordCuenta'];
-
         $cuentasCcpet = array();
         $inicioCuenta = $_GET['inicioCuenta'];
 
