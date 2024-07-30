@@ -10,6 +10,8 @@
 
 	session_start();
     date_default_timezone_set("America/Bogota");
+    $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/".date("Y");
+    $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -28,12 +30,6 @@
 		<script>
 			$(window).load(function () {
 				$('#cargando').hide();
-                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
-                const fechaFinal = new Date().toISOString().split("T")[0];
-                const arrFechaInicial =fechaInicial.split("-");
-                const arrFechaFinal =fechaFinal.split("-");
-                document.querySelector("#fc_1198971545").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
-                document.querySelector("#fc_1198971546").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
 			});
 
 			function reflejar(linkref,consecutivo)
