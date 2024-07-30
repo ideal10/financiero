@@ -137,6 +137,7 @@ e<?php
         $sqlDep = "SELECT numacti, SUM(valcredito) FROM comprobante_det WHERE (tipo_comp = '78' OR tipo_comp = '22') AND valcredito != 0 AND cuenta != '' AND estado = '1' GROUP BY numacti";
         $resDep = mysqli_query($linkbd, $sqlDep);
         while ($rowDep = mysqli_fetch_row($resDep)) {
+
             array_push($depreciaciones, $rowDep);
         }
 

@@ -250,12 +250,12 @@
 		<script>
 		    $(window).load(function () {
 				$('#cargando').hide();
-                const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
+               /*  const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
                 const fechaFinal = new Date().toISOString().split("T")[0];
                 const arrFechaInicial =fechaInicial.split("-");
                 const arrFechaFinal =fechaFinal.split("-");
                 document.querySelector("#fecha").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
-                document.querySelector("#fecha2").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
+                document.querySelector("#fecha2").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0]; */
 			});
 			function pdf()
 			{
