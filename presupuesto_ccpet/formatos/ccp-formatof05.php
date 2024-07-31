@@ -83,7 +83,7 @@
             $rowPago = mysqli_fetch_assoc($resPago);
             $saldopago = $rowPago['SUM(TB2.valor)'];
 
-            $sqlrPagoNom = "SELECT SUM(TB2.valor) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE  TB1.id_egreso = TB2.id_egreso $critFecha AND TB1.estado = 'S' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpin = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
+            $sqlrPagoNom = "SELECT SUM(TB2.valordevengado) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE  TB1.id_egreso = TB2.id_egreso $critFecha AND TB1.estado = 'S' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpin = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
             $resPagoNom = mysqli_query($linkbd, $sqlrPagoNom);
             $rowPagoNom = mysqli_fetch_assoc($resPagoNom);
             $saldopagoNom = $rowPagoNom['SUM(TB2.valor)'];
@@ -187,7 +187,7 @@
             $rowPago = mysqli_fetch_assoc($resPago);
             $saldopago = $rowPago['SUM(TB2.valor)'];
 
-            $sqlrPagoNom = "SELECT SUM(TB2.valor) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE  TB1.id_egreso = TB2.id_egreso $critFecha AND TB1.estado = 'P' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpin = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
+            $sqlrPagoNom = "SELECT SUM(TB2.valordevengado) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE  TB1.id_egreso = TB2.id_egreso $critFecha AND TB1.estado = 'P' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpin = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
             $resPagoNom = mysqli_query($linkmulti, $sqlrPagoNom);
             $rowPagoNom = mysqli_fetch_assoc($resPagoNom);
             $saldopagoNom = $rowPagoNom['SUM(TB2.valor)'];
