@@ -99,7 +99,7 @@
                                 </div>
                             </div>
                             <div class="d-flex">
-                                <div class="form-control" v-show="selectOrden == 1">
+                                <div class="form-control" v-show="selectOrden != 2">
                                     <label class="form-label m-0" for="">BPIM:</label>
                                     <div class="d-flex">
                                         <input type="text" v-model="objBpim.codigo"  @change="search('cod_bpim')" @dblclick="isModalBpim=true" v-model="txtBpim" class="colordobleclik w-50">

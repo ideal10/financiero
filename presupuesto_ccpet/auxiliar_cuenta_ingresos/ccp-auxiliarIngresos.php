@@ -54,7 +54,7 @@
                     $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
-                    $arrReservas = $this->selectReservas($strCuenta,$strFuente,$strFechaInicial,$strFechaFinal);
+                    $arrReservas = $this->selectReservas($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrRecibos = $this->selectRecibos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrSuperavit = $this->selectSuperavit($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrSinRecibo = $this->selectSinRecibo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
@@ -177,16 +177,16 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
-            $cpc = $cpc != "" ? " AND prc.producto_servicio LIKE '$cpc'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
+            $cpc = $cpc != "" ? " AND prc.producto_servicio = '$cpc'" : "";
 
             $sql = "SELECT prc.codigo_acuerdo, trc.fecha_acuerdo, prc.valor,trc.documento, trc.nombre_suscriptor
             FROM srv_acuerdo_ppto prc
             INNER JOIN srv_acuerdo_cab trc ON trc.codigo_acuerdo=prc.codigo_acuerdo
-            WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
+            WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
             AND NOT(trc.estado_acuerdo='Reversado') AND trc.fecha_acuerdo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente $cpc";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -214,14 +214,14 @@
         public function selectCumariboSpAntiguo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal,$cpc){
             $arrData = [];
 
-            $vigGasto = $vigGasto != 0 ? " AND servreciboscaja_det.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND servreciboscaja_det.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND servreciboscaja_det.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND servreciboscaja_det.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND servreciboscaja_det.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND servreciboscaja_det.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND servreciboscaja_det.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND servreciboscaja_det.fuente = '$fuente'" : "";
 
             $sql = "SELECT servreciboscaja_det.id_recibos, servreciboscaja.fecha, servreciboscaja_det.valor
             FROM servreciboscaja_det, servreciboscaja
-            WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE '$cuenta'
+            WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres = '$cuenta'
             AND servreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -251,16 +251,16 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
-            $cpc = $cpc != "" ? " AND prc.producto_servicio LIKE '$cpc'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
+            $cpc = $cpc != "" ? " AND prc.producto_servicio = '$cpc'" : "";
 
             $sql = "SELECT prc.codigo_recaudo, trc.fecha_recaudo, prc.valor,trc.documento as tercero,trc.concepto
             FROM srv_recaudo_factura_ppto prc
             INNER JOIN srv_recaudo_factura trc ON trc.codigo_recaudo=prc.codigo_recaudo
-            WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
+            WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
             AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente $cpc";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -295,14 +295,14 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.tercero,trc.conceptorden
             FROM pptoretencionpago prc,tesoordenpago trc
-            WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo
+            WHERE prc.cuenta = '$cuenta' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal
             $medioPago $vigGasto $fuente AND prc.tipo='orden'
             AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401')";
@@ -338,14 +338,14 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.concepto,trc.tercero
             FROM pptoretencionotrosegresos prc,tesopagotercerosvigant trc
-            WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_pago=prc.idrecibo
+            WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_pago=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto AND prc.tipo='egreso' $fuente";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -380,14 +380,14 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.concepto,trc.tercero
             FROM pptoretencionpago prc,tesoegresos trc
-            WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo
+            WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal $medioPago
             $vigGasto AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401')
             $fuente";
@@ -423,16 +423,16 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND TB2.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND TB2.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND TB2.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND TB2.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND TB2.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND TB2.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND TB2.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND TB2.fuente = '$fuente'" : "";
 
             $sql = "SELECT TB2.idrecibo, TB1.fecha, TB2.valor,b.tercero
             from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2
             LEFT JOIN tesobancosctas b ON TB1.cuentabanco = b.cuenta
             WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
-            AND TB1.vigencia=TB2.vigencia AND TB2.cuenta LIKE '$cuenta' AND TB1.fecha between '$strFechaInicial' AND '$strFechaFinal'
+            AND TB1.vigencia=TB2.vigencia AND TB2.cuenta = '$cuenta' AND TB1.fecha between '$strFechaInicial' AND '$strFechaFinal'
             $secPresupuestal $medioPago $vigGasto $fuente";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
@@ -464,14 +464,14 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND pitp.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND pitp.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND pitp.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND pitp.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND pitp.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND pitp.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND pitp.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND pitp.fuente = '$fuente'" : "";
 
             $sql = "SELECT pitp.idrecibo, titp.fecha, pitp.valor,titp.concepto,titp.tercero
             FROM pptoingtranppto pitp,tesorecaudotransferencia titp
-            WHERE pitp.cuenta LIKE '$cuenta' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo
+            WHERE pitp.cuenta = '$cuenta' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo
             AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -508,14 +508,14 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND pnb.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND pnb.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND pnb.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND pnb.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND pnb.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND pnb.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND pnb.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND pnb.fuente = '$fuente'" : "";
 
             $sql = "SELECT pnb.idrecibo, tnp.fecha, pnb.valor,tnp.concepto
             FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp
-            WHERE pnb.cuenta LIKE '$cuenta' AND (pnb.vigencia = '$vigenciaIni' OR pnb.vigencia = '$vigenciaFin')
+            WHERE pnb.cuenta = '$cuenta' AND (pnb.vigencia = '$vigenciaIni' OR pnb.vigencia = '$vigenciaFin')
             AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin')
             AND tnp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente";
@@ -546,15 +546,15 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND psrc.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND psrc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND psrc.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND psrc.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND psrc.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND psrc.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND psrc.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND psrc.fuente = '$fuente'" : "";
 
             $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero
             FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc
             LEFT JOIN tesobancosctas b ON tsrc.cuentabanco = b.cuenta
-            WHERE psrc.cuenta LIKE '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
+            WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
             AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $medioPago
             $secPresupuestal $vigGasto $fuente";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -588,15 +588,15 @@
         }
         public function selectSuperavit($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND tsad.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND ptsad.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND tsad.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND tsad.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND ptsad.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND tsad.fuente = '$fuente'" : "";
 
             $sql = "SELECT tsa.id, tsa.fecha, tsad.valor,tsa.concepto
             FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad
             WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro LIKE '%$cuenta%' $vigGasto
+            BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro = '$cuenta' $vigGasto
             $fuente $secPresupuestal $medioPago";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
@@ -625,15 +625,15 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago LIKE '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente LIKE '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
+            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor, b.tercero,trc.descripcion
             FROM pptorecibocajappto prc,tesoreciboscaja trc
             LEFT JOIN tesobancosctas b ON trc.cuentabanco = b.cuenta
-            WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin)
+            WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin)
             AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R')
             AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -665,13 +665,18 @@
             }
             return array("data"=>$arrData,"total"=>$total);
         }
-        public function selectReservas($cuenta,$fuente,$strFechaInicial,$strFechaFinal){
+        public function selectReservas($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $fuente = $fuente != "" ? " AND fuente LIKE '$fuente'" : "";
+            $fuente = $fuente != "" ? " AND tsad.fuente = '$fuente'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND tsad.codigo_vigenciag = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND tsad.clasificacion = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND tsad.clasificador = '$medioPago'" : "";
+
             $sql = "SELECT tsa.id, tsa.fecha, tsa.valor
             FROM tesoreservas AS tsa, tesoreservas_det AS tsad
             WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro LIKE '$cuenta' $fuente";
+            BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro = '$cuenta' $fuente $secPresupuestal $medioPago $vigGasto
+            GROUP BY tsad.fuente, tsad.vigencia_gasto";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
             if(!empty($request)){
@@ -696,12 +701,12 @@
         }
         public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND medio_pago = '$medioPago'" : "";
 
             $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
-            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
+            WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
             AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
@@ -732,12 +737,12 @@
         }
         public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND medio_pago = '$medioPago'" : "";
 
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
-            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
+            WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
             AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
@@ -771,13 +776,13 @@
             $vigenciaIni = explode("-",$vigenciaIni)[0];
             $vigenciaFin = explode("-",$vigenciaFin)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto = '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal = '$secPresupuestal'" : "";
+            $medioPago = $medioPago != 0 ? " AND medio_pago = '$medioPago'" : "";
 
             $sql = "SELECT COALESCE(valor,0) as valor, vigencia
             FROM ccpetinicialing
-            WHERE cuenta LIKE '%$cuenta%' $secPresupuestal $vigGasto $medioPago AND fuente LIKE '%$fuente%'
+            WHERE cuenta = '$cuenta' $secPresupuestal $vigGasto $medioPago AND fuente = '$fuente'
             AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $total = $request['valor'];

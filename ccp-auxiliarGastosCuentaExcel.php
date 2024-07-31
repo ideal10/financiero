@@ -25,7 +25,7 @@
                 $strPago = $_GET['pago'];
                 $strBpim = $_GET['bpim'];
                 $strProgramatico = $_GET['programatico'];
-                $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
+                $arrInicial = $this->selectInicial($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
                 $arrAdicion = $this->selectAdicion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
                 $arrReduccion = $this->selectReduccion($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal);
                 $arrCredito = $this->selectTraslados($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strBpim,$strProgramatico,$strFechaInicial,$strFechaFinal,"C");
@@ -133,11 +133,12 @@
             $medioPago = !is_numeric($medioPago) ? " AND TD.medio_pago LIKE '$medioPago' " : "";
             $fuente = $fuente !="" ? " AND TD.fuente LIKE '%$fuente%'" : "";
 
+
             $sql = "SELECT TE.id_egreso, TE.fecha, TD.valor,TE.tercero,TE.concepto
             FROM tesoordenpago_det AS TD, tesoegresos AS TE
             WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '%$cuenta%' AND
-            $secPresupuestal $vigGasto $medioPago AND TD.bpim LIKE '%$bpim%' AND TD.indicador_producto LIKE '%$programatico%'
+            AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '%$cuenta%' $secPresupuestal
+            $vigGasto $medioPago AND TD.bpim LIKE '%$bpim%' AND TD.indicador_producto LIKE '%$programatico%'
             $fuente";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
@@ -150,6 +151,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
+                        "url"=>'teso-girarchequesver-ccpet.php?idegre='.$e['id_egreso'],
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
                         "consecutivo"=>$e['id_egreso'],
@@ -206,19 +208,18 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND TB2.codigo_vigenciag LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND TB2.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = !is_numeric($medioPago) ? " AND TB2.medio_pago LIKE '$medioPago' " : "";
-            $fuente = $fuente !="" ? " AND TB2.fuente LIKE '%$fuente%'" : "";
+            $vigGasto = $vigGasto != 0 ? " AND DET.codigo_vigenciag LIKE '$vigGasto'" : "";
+            $secPresupuestal = $secPresupuestal != 0 ? " AND DET.seccion_presupuestal LIKE '$secPresupuestal'" : "";
+            $medioPago = !is_numeric($medioPago) ? " AND DET.medio_pago LIKE '$medioPago' " : "";
+            $fuente = $fuente !="" ? " AND DET.fuente LIKE '%$fuente%'" : "";
 
-            $sql = "SELECT TB1.id_orden, TB1.fecha, TB2.valor, TB1.estado,
-            TB1.tercero,TB1.conceptorden
-            FROM tesoordenpago_det AS TB2, tesoordenpago AS TB1
-            WHERE TB1.id_orden = DET.id_orden AND TB1.fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
-            AND TB2.cuentap LIKE '%$cuenta%' $secPresupuestal $medioPago $vigGasto $fuente
-            AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB1.estado != 'R'";
-
+            $sql = "SELECT CAB.id_orden, CAB.fecha, DET.valor, CAB.estado,
+            CAB.tercero,CAB.conceptorden
+            FROM tesoordenpago_det AS DET, tesoordenpago AS CAB
+            WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '%$cuenta%'
+            $secPresupuestal $medioPago $vigGasto $fuente AND DET.bpim LIKE '%$bpim%'
+            AND DET.indicador_producto LIKE '%$programatico%' AND CAB.estado != 'R'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 
             $total = 0;
@@ -230,6 +231,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     array_push($arrData,array(
+                        "url"=>'teso-egresoverccpet.php?idop='.$e['id_orden'],
                         "tipo"=>"D",
                         "comprobante"=>"Obligacion",
                         "consecutivo"=>$e['id_orden'],
@@ -261,7 +263,6 @@
             $medioPago $vigGasto AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%'
             AND TB2.cuenta LIKE '%$cuenta%' AND TB1.tipo_mov = '201'
             AND TB2.tipo_mov LIKE '201' $fuente";
-
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 
             $total = 0;
@@ -364,9 +365,10 @@
             $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
             $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            $fuente = $fuente !="" ? " AND fuente LIKE '%$fuente%'" : "";
 
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_traslados
-            WHERE cuenta LIKE '%$cuenta%' AND tipo = '$tipo' $secPresupuestal $medioPago $vigGasto AND fuente LIKE '%$fuente%'
+            WHERE cuenta LIKE '%$cuenta%' AND tipo = '$tipo' $secPresupuestal $medioPago $vigGasto $fuente
             AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -497,19 +499,27 @@
             ));
             return array("data"=>$arrData,"total"=>$total);
         }
-        public function selectInicial($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$vigenciaIni,$vigenciaFin){
+        public function selectInicial($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigenciaIni = explode("-",$vigenciaIni)[0];
-            $vigenciaFin = explode("-",$vigenciaFin)[0];
+            $vigenciaIni = explode("-",$strFechaInicial)[0];
+            $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            if($cuenta !=""){
+                $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
+                $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
+                $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+                $fuente = $fuente !="" ? " AND fuente LIKE '$fuente'" : "";
 
-            $sql = "SELECT COALESCE(valor,0) as valor, vigencia
-            FROM ccpetinicialgastosfun
-            WHERE cuenta LIKE '%$cuenta%' $secPresupuestal $vigGasto $medioPago AND fuente LIKE '%$fuente%'
-            AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
+                $sql = "SELECT COALESCE(valor,0) as valor, vigencia
+                FROM ccpetinicialgastosfun
+                WHERE cuenta LIKE '$cuenta' $secPresupuestal $vigGasto $medioPago $fuente
+                AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
+            }else{
+                $sql="SELECT COALESCE(TB2.valorcsf + TB2.valorssf, 0) as valor, TB1.vigencia
+                FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2
+                WHERE TB1.id = TB2.codproyecto AND TB1.codigo = '$bpim' AND TB1.vigencia = '$vigenciaIni' AND TB1.vigencia = '$vigenciaFin'
+                AND TB2.id_fuente = '$fuente' AND TB2.medio_pago = '$medioPago' AND TB2.indicador_producto = '$programatico' AND TB2.vigencia_gasto = '$vigGasto'";
+            }
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $total = $request['valor'];
             array_push($arrData,array(
