@@ -62,6 +62,27 @@
 
             $comas = [",", ";"];
 
+            //buscar saldos de cdp
+
+            $sqrlSaldoCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[idcdp]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '2%'";
+            $reslSaldoCdp = mysqli_query($linkbd, $sqrlSaldoCdp);
+            $rowlSaldoCdp = mysqli_fetch_assoc($reslSaldoCdp);
+            $saldocdp = $rowlSaldoCdp['SUM(valor)'];
+
+            $sqrlSaldoCdpRev = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[idcdp]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
+            $reslSaldoCdpRev = mysqli_query($linkbd, $sqrlSaldoCdpRev);
+            $rowlSaldoCdpRev = mysqli_fetch_assoc($reslSaldoCdpRev);
+            $saldocdpRev = $rowlSaldoCdpRev['SUM(valor)'];
+
+            $saldocdpTotal = $saldocdp - $saldocdpRev;
+
+            //saldos de pagos
+
+            $sqlrPago = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE  TB1.id_orden = TB2.id_orden AND TB1.id_rp = '$row[consvigencia]' $critFecha AND TB1.vigencia = '$row[vigencia]' AND TB1.estado = 'P' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
+            $resPago = mysqli_query($linkbd, $sqlrPago);
+            $rowPago = mysqli_fetch_assoc($resPago);
+            $saldopago = $rowPago['SUM(TB2.valor)'];
+
 
             if(substr($row['cuenta'],0,3) != '2.3'){
                 $rubro = $row['cuenta'].' - '.$row['fuente'];
@@ -90,7 +111,7 @@
             $rowFecha = mysqli_fetch_assoc($resFecha);
             $fechaCdp = $rowFecha['fecha'];
 
-            $det = array();
+            $det = [];
             array_push($det, $row['consvigencia']);
             array_push($det, $rubro);
             array_push($det, str_replace($comas, "", $nombreRubro));
@@ -103,6 +124,8 @@
             array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
             array_push($det, $row['tercero']);
             array_push($det, $fechaCdp);
+            array_push($det, $saldocdpTotal);
+            array_push($det, $saldopago);
 
             array_push($contratos, $det);
 
@@ -134,6 +157,27 @@
             $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
 
             $comas = [",", ";"];
+
+            //buscar saldos de cdp
+
+            $sqrlSaldoCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[idcdp]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '2%'";
+            $reslSaldoCdp = mysqli_query($linkmulti, $sqrlSaldoCdp);
+            $rowlSaldoCdp = mysqli_fetch_assoc($reslSaldoCdp);
+            $saldocdp = $rowlSaldoCdp['SUM(valor)'];
+
+            $sqrlSaldoCdpRev = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[idcdp]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
+            $reslSaldoCdpRev = mysqli_query($linkmulti, $sqrlSaldoCdpRev);
+            $rowlSaldoCdpRev = mysqli_fetch_assoc($reslSaldoCdpRev);
+            $saldocdpRev = $rowlSaldoCdpRev['SUM(valor)'];
+
+            $saldocdpTotal = $saldocdp - $saldocdpRev;
+
+            //saldos de pagos
+
+            $sqlrPago = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE  TB1.id_orden = TB2.id_orden AND TB1.id_rp = '$row[consvigencia]' $critFecha AND TB1.vigencia = '$row[vigencia]' AND TB1.estado = 'P' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
+            $resPago = mysqli_query($linkmulti, $sqlrPago);
+            $rowPago = mysqli_fetch_assoc($resPago);
+            $saldopago = $rowPago['SUM(TB2.valor)'];
 
 
             if(substr($row['cuenta'],0,3) != '2.3'){
@@ -176,6 +220,8 @@
             array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
             array_push($det, $row['tercero']);
             array_push($det, $fechaCdp);
+            array_push($det, $saldocdpTotal);
+            array_push($det, $saldopago);
 
             array_push($contratos, $det);
 
