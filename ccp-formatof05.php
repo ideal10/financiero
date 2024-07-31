@@ -43,9 +43,9 @@
             }
 
             input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -131,7 +131,7 @@
         </style>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        
+
     </head>
     <body>
         <!-- <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME> -->
@@ -157,7 +157,7 @@
 					</tr>
 				</table>
 			</nav>
-        
+
             <article>
 
                 <table class="inicio ancho">
@@ -201,7 +201,7 @@
                                 </option>
                             </select>
                         </td>
-                        
+
                         <td colspan="2" style="padding-bottom:0px">
                             <em class="botonflechaverde" @click="buscarSaldos">Buscar</em>
                         </td>
@@ -220,16 +220,17 @@
                                 <th class="titulosnew00" >Fecha RP</th>
                                 <th class="titulosnew00" >Valor</th>
                                 <th class="titulosnew00" >CDP</th>
+                                <th class="titulosnew00" >Fecha CDP</th>
                                 <th class="titulosnew00" >Contrato</th>
                                 <th class="titulosnew00" >Objeto</th>
                                 <th class="titulosnew00" >Tercero</th>
                                 <th class="titulosnew00" >NIT</th>
-                                
-                                
+
+
                             </tr>
                         </thead>
                         <tbody>
-                            
+
                             <tr v-if="!existeInformacion">
                                 <td colspan="18">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
@@ -245,6 +246,7 @@
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[4] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[5]) }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[6] }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[12] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[7] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[8] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[9] }}</td>

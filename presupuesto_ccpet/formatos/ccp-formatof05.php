@@ -16,7 +16,7 @@
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
-    
+
     if($action == 'buscarSaldos'){
 
         $medioDePago = $_POST['medioDePago'];
@@ -83,6 +83,13 @@
                 $nombreFuente = buscafuenteccpet($row['fuente']);
             }
 
+            //buscar fecha del cdp
+
+            $sqlrFecha = "SELECT fecha FROM ccpetcdp WHERE consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' ";
+            $resFecha = mysqli_query($linkbd, $sqlrFecha);
+            $rowFecha = mysqli_fetch_assoc($resFecha);
+            $fechaCdp = $rowFecha['fecha'];
+
             $det = array();
             array_push($det, $row['consvigencia']);
             array_push($det, $rubro);
@@ -92,12 +99,13 @@
             array_push($det, $valorRp);
             array_push($det, $row['idcdp']);
             array_push($det, $row['contrato']);
-            array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle']))); 
-            array_push($det, str_replace($comas, "", buscatercero($row['tercero']))); 
-            array_push($det, $row['tercero']); 
+            array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle'])));
+            array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
+            array_push($det, $row['tercero']);
+            array_push($det, $fechaCdp);
 
             array_push($contratos, $det);
-            
+
             /* array_push($contratos, $row); */
         }
 
@@ -148,6 +156,13 @@
                 $nombreFuente = buscafuenteccpet($row['fuente'], $rowBaseReg[0], $rowBaseReg[1]);
             }
 
+            //buscar fecha del cdp
+
+            $sqlrFecha = "SELECT fecha FROM ccpetcdp WHERE consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' ";
+            $resFecha = mysqli_query($linkmulti, $sqlrFecha);
+            $rowFecha = mysqli_fetch_assoc($resFecha);
+            $fechaCdp = $rowFecha['fecha'];
+
             $det = array();
             array_push($det, $row['consvigencia']);
             array_push($det, $rubro);
@@ -157,12 +172,13 @@
             array_push($det, $valorRp);
             array_push($det, $row['idcdp']);
             array_push($det, $row['contrato']);
-            array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle']))); 
-            array_push($det, str_replace($comas, "", buscatercero($row['tercero']))); 
-            array_push($det, $row['tercero']); 
+            array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle'])));
+            array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
+            array_push($det, $row['tercero']);
+            array_push($det, $fechaCdp);
 
             array_push($contratos, $det);
-            
+
             /* array_push($contratos, $row); */
         }
 
@@ -181,7 +197,7 @@
         $out['vigenciasDelGasto'] = $vigenciasDelGasto;
     }
 
-   
+
     header("Content-type: application/json");
     echo json_encode($out);
     die();
