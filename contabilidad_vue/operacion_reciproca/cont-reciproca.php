@@ -61,23 +61,27 @@
                     array_push($arrData,$data);
                 }
                 $arrData = $this->setNiveles($arrData,$arrNiveles,$intNivel);
-                $arrData = $this->orderData($arrData);
-                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+                $arrResponse = $this->orderData($arrData,$intNivel);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        public function orderData($data){
+        public function orderData($data,$nivel){
             $arrComp = array_column($data,"comprobante");
             $arrData = [];
             usort($arrComp, 'strcmp');
             $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
             $totalData = count($data);
+            $totalSaldo = 0;
             for ($i=0; $i < $totalComp ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
                         $data[$j]['saldo'] = $data[$j]['saldo']+$data[$j]['debito'] - $data[$j]['credito'];
+                        if(strlen($comprobante) >=$nivel){
+                            $totalSaldo+=$data[$j]['saldo'];
+                        }
                         $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$comprobante'";
                         $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                         if(!empty($arrNombre)){$data[$j]['nombre'] = strtoupper($arrNombre['nombre']);}
@@ -86,7 +90,7 @@
                     }
                 }
             }
-            return $arrData;
+            return array("data"=>$arrData,"total"=>$totalSaldo);
         }
         public function setNiveles($arrData,$arrNiveles,$intNivel){
             $arrNewData = [];

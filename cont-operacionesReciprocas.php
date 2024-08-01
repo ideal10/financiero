@@ -109,6 +109,10 @@
                                             <td>{{data.tercero}}</td>
                                             <td class="text-right">{{formatNumero(data.saldo)}}</td>
                                         </tr>
+                                        <tr class="bg-primary text-white fw-bold">
+                                            <td colspan="3" class="fw-bold text-right">Total:</td>
+                                            <td class="text-right">{{formatNumero(total)}}</td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
