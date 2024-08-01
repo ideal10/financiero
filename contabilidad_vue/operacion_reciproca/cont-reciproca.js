@@ -9,7 +9,8 @@ var app = new Vue({
             selectPeriodo:1,
             arrPeriodos:[],
             arrVigencias:[],
-            arrData:[]
+            arrData:[],
+            total:0
         }
     },
     mounted() {
@@ -43,7 +44,8 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrData = objData;
+            this.arrData = objData.data;
+            this.total =objData.total;
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
