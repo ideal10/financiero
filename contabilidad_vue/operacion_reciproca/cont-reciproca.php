@@ -53,8 +53,8 @@
                 foreach ($arrReciprocas['con_valor'] as $data) {
                     $data['comprobante'] = $data['cuenta'];
                     $data['credito'] = 0;
-                    $data['debito'] = $data['valor'];
-                    $data['saldo'] = 0;
+                    $data['debito'] = 0;
+                    $data['saldo'] = $data['valor'];
                     array_push($arrData,$data);
                 }
                 $arrData = $this->setNiveles($arrData,$arrNiveles,$intNivel);
@@ -73,16 +73,17 @@
             $totalSaldo = 0;
             for ($i=0; $i < $totalComp ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
+                    $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $data[$j]['saldo'] = $data[$j]['saldo']+$data[$j]['debito'] - $data[$j]['credito'];
+                        //$arrInfo['saldo'] = ($arrInfo['saldo']+$arrInfo['debito']) - $arrInfo['credito'];
                         if(strlen($comprobante) >=$nivel){
-                            $totalSaldo+=$data[$j]['saldo'];
+                            $totalSaldo+=$arrInfo['saldo'];
                         }
                         $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$comprobante'";
                         $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                        if(!empty($arrNombre)){$data[$j]['nombre'] = strtoupper($arrNombre['nombre']);}
-                        array_push($arrData,$data[$j]);
+                        if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
+                        array_push($arrData,$arrInfo);
                         break;
                     }
                 }
@@ -95,8 +96,13 @@
             for ($i=0; $i < $intNivel ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
                     $data = $arrData[$j];
+                    $data['nombre'] = "";
+                    $data['comprobante'] = (string)$data['comprobante'];
+                    if(strlen($data['comprobante']) < $intNivel){
+                        $data['tercero']="";
+                    }
                     if(strlen($data['comprobante']>=$arrNiveles[$i-1]['posiciones'])){
-                        $strComprobante = substr($data['comprobante'],0,$arrNiveles[$i-1]['posiciones']);
+                        $strComprobante = substr($data['comprobante'],0,$arrNiveles[$i-2]['posiciones']);
                         if($strComprobante!=""){
                             $totalDataTemp = count($arrNewData);
                             $flag = false;
@@ -117,16 +123,8 @@
                     }
                 }
             }
-            foreach ($arrNewData as $data) {
-                $data['nombre'] = "";
-                $data['comprobante'] = (string)$data['comprobante'];
-                if(strlen($data['comprobante']) < $intNivel){
-                    $data['tercero']="";
-                }
-                array_push($arrData,$data);
-            }
-            $arrData = array_values(array_filter($arrData,function($e){return $e['saldo'] != 0 || $e['credito'] != 0 || $e['debito'] != 0;}));
-            return $arrData;
+            $arrNewData = array_values(array_filter($arrNewData,function($e){return $e['saldo'] != 0 || $e['credito'] != 0 || $e['debito'] != 0;}));
+            return $arrNewData;
         }
         public function selectMovimientosPeriodos($intNivel,$strFechaInicial,$strFechaFinal,$arrReciprocas){
             $arrCriterios = $this->selectCriterios();
@@ -148,7 +146,7 @@
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
                 sum(comprobante_det.valdebito) as debito,
                 sum(comprobante_det.valcredito) as credito
-                FROM comprobante_det, comprobante_cab
+                FROM comprobante_det
                 RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 				WHERE comprobante_cab.estado = 1
@@ -162,7 +160,7 @@
                 //Saldo inicial
                 $sqlSaldo="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
-                (sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)) as saldo
+                COALESCE((sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)),0) as saldo
                 FROM comprobante_det
                 RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
@@ -174,8 +172,7 @@
                 //Periodos
                 $sqlPeriodo="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
-                (sum(comprobante_det.valdebito)-
-                sum(comprobante_det.valcredito)) as saldo
+                COALESCE((sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)),0) as saldo
                 FROM comprobante_det
                 RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
@@ -187,7 +184,7 @@
                 ORDER BY comprobante_det.cuenta";
 
                 foreach($arrConexiones as $linkmulti){
-                    $movimientosPeriodo = mysqli_fetch_all(mysqli_query($linkmulti,$sql),MYSQLI_ASSOC);
+                    //$movimientosPeriodo = mysqli_fetch_all(mysqli_query($linkmulti,$sql),MYSQLI_ASSOC);
                     $movimientosSaldoInicial = mysqli_fetch_all(mysqli_query($linkmulti,$sqlSaldo),MYSQLI_ASSOC);
                     if($strFechaFinal>='2018-01-01'){
                         $movimientosPeriodoAnterior = mysqli_fetch_all(mysqli_query($linkmulti,$sqlPeriodo),MYSQLI_ASSOC);
@@ -253,11 +250,11 @@
             return $request;
         }
         public function selectReciprocas(){
-            $sql = "SELECT DISTINCT cuenta, tercero, valor FROM cuentasreciprocas
-            WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
+            $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor FROM cuentasreciprocas
+            WHERE estado ='S' GROUP BY cuenta ORDER BY cuenta";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){return $e['valor']==0;}));
-            $arrData['con_valor'] = array_values(array_filter($request,function($e){return $e['valor']>0;}));
+            $arrData['con_valor'] = array_values(array_filter($request,function($e){return $e['valor']!=0;}));
             return $arrData;
         }
         public function selectCriterios(){
