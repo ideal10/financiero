@@ -60,7 +60,7 @@
         $sqlCliente = "SELECT id FROM srvclientes WHERE cod_usuario = '$codUsuario' AND estado = 'S'";
         $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
 
-        $sqlEstado = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[id] AND id_corte = $rowCorte[numero_corte]";
+        $sqlEstado = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[id] AND id_corte = $rowCorte[numero_corte] AND numero_facturacion != 'R' AND numero_facturacion != 'PC'";
         $rowEstado = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlEstado));
 
         $out["estadoPago"] = $rowEstado["estado_pago"];
