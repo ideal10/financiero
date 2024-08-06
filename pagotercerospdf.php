@@ -5,9 +5,9 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
-	class MYPDF extends TCPDF 
+	class MYPDF extends TCPDF
 	{
-		public function Header() 
+		public function Header()
 		{
 			$linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -22,7 +22,7 @@
 			$this->SetY(8);
 			$this->SetX(80);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(160,15,"$rs",0,0,'C'); 
+			$this->Cell(160,15,"$rs",0,0,'C');
 			$this->SetY(12);
 			$this->SetX(80);
 			$this->SetFont('helvetica','B',7);
@@ -30,7 +30,7 @@
 			$this->SetY(23);
 			$this->SetX(36);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(251,12,"COMPROBANTE PAGO RECAUDO A TERCEROS",'T',0,'C'); 
+			$this->Cell(251,12,"COMPROBANTE PAGO RECAUDO A TERCEROS",'T',0,'C');
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
@@ -53,12 +53,12 @@
 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(25);
-			
+
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format($_POST['valorpagarmil'],2),0,0,'R');
 			}
-		public function Footer() 
+		public function Footer()
 		{
 			$linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -80,7 +80,7 @@
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
 			$resp=mysqli_query($linkbd, $sqlr);
-			$user = $_SESSION['nickusu'];	
+			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
@@ -98,13 +98,13 @@
 			$this->Cell(117, 8, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 8, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(58, 8, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
-			
-			
-			
+
+
+
 		}
 	}
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetDocInfoUnicode (true);
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('G&CSAS');
@@ -116,7 +116,7 @@
 	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
@@ -132,14 +132,14 @@
 	$pdf->SetFont('helvetica','',7);
 	$ntercero = $_POST['ntercero'];
 	$pdf->cell(90,4,''.substr(ucwords($ntercero),0,100),'T',0,'L',1);
-	 
+
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'C.C o NIT: ','T',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(141,4,''.$_POST['tercero'],'TR',1,'L',1);
-	
+
 	$pdf->SetFont('helvetica','B',7);
-	
+
 
 
 	$pdf->cell(0.2);
@@ -153,7 +153,7 @@
 
 	//	$pdf->Cell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($_POST['concepto'])),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
 
-	
+
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -191,7 +191,7 @@
 	$pdf->cell(23,4,'Ajuste Miles: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(141,4,'$'.number_format($_POST['diferencia'],2),'R',1,'L',1);
-	
+
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -214,8 +214,8 @@
 	/* $pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->Cell(0.1);
-	$pdf->Cell(277,4,'RETENCIONES',0,0,'C',1); 
-	$pdf->ln(5); */ 
+	$pdf->Cell(277,4,'RETENCIONES',0,0,'C',1);
+	$pdf->ln(5); */
 	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
@@ -243,16 +243,16 @@
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',7);
 		$pdf->Cell(0.1);
-		$pdf->Cell(277,4,'AFECTACIÓN PRESUPUESTAL',0,0,'C',1); 
-		$pdf->ln(5); 
-	
+		$pdf->Cell(277,4,'AFECTACIÓN PRESUPUESTAL',0,0,'C',1);
+		$pdf->ln(5);
+
 		/* $pdf->Cell(60,4,'Cuenta ',0,0,'C',true,'',0,false,'T','C');
 		$pdf->Cell(1);
 		$pdf->Cell(160,4,'Descripción',0,0,'C',true,'',1,false,'T','C');
 		$pdf->Cell(1);
 		$pdf->Cell(55,4,'Valor ',0,1,'C',true,'',1,false,'T','C');
 		$pdf->ln(1);*/
-		$pdf->SetFont('helvetica','',7); 
+		$pdf->SetFont('helvetica','',7);
 		$con=0;
 		$ltrb = '';
 		for($i=0;$i<count($_POST['dcuenta']);$i++)
@@ -321,7 +321,7 @@
 			}
 			if(isset($_POST['ppto'][$x+1]))
 			{
-				$pdf->Line(40,$v,130,$v);	
+				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();
 				$pdf->Cell(150,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
@@ -333,13 +333,13 @@
 				{
 					$pdf->ln(10);
 				}
-				
+
 			}
 			else
 			{
 				$v = $v + 5;
 				$pdf->ln(5);
-				
+
 				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(280,3,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
