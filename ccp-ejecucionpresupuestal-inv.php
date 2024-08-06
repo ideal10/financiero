@@ -44,12 +44,12 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 margin-top: 4px !important;
             }
 
-            
+
 
             .ancho{
                 width: 60px;
@@ -62,8 +62,8 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 margin-top: 4px !important;
             }
 
@@ -97,7 +97,7 @@
             .colorFila1:hover{
                 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
             }
-            
+
             .agregado{
                 font-weight: 700;
             }
@@ -278,7 +278,7 @@
                                     ></multiselect>
                                 </div>
                             </td>
-                            
+
                         </tr>
 
 
@@ -385,7 +385,7 @@
 
                                 </tr>
 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , parseInt(row[17]) < 0 ? 'colorFila1' : (parseInt(row[13]) < parseInt(row[14]) ? 'colorFila1' : (parseInt(row[14]) < parseInt(row[15]) ? 'colorFila1' : (parseInt(row[15]) < parseInt(row[16]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[17]) < 0 ? 'colorFila1' : (Math.round(row[13]) < Math.round(row[14]) ? 'colorFila1' : (Math.round(row[14]) < Math.round(row[15]) ? 'colorFila1' : (Math.round(row[15]) < Math.round(row[16]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
                                     <td style="width:2%;">{{ row[5] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
                                     <td style="width:5%;">{{ row[0] }}</td>
@@ -450,8 +450,8 @@
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 
-        
-    
-        
+
+
+
     </body>
-</html> 
+</html>

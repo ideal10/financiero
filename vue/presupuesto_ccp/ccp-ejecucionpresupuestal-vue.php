@@ -422,7 +422,7 @@
 
                     $rpsInv = [];
                     $totalRpInv = 0;
-                    $totalRpInv = $rowRpInv[5] - $rowRpInvRev[0];
+                    $totalRpInv = round($rowRpInv[5] - $rowRpInvRev[0], 2);
 
                     array_push($rpsInv, $rowRpInv[0]);
                     array_push($rpsInv, $rowRpInv[1]);
@@ -447,7 +447,7 @@
                     $rowRpRev = mysqli_fetch_row($respRpRev);
 
                     $rps = [];
-                    $totalRp = $rowRp[5] - $rowRpRev[0];
+                    $totalRp = round($rowRp[5] - $rowRpRev[0], 2);
 
                     array_push($rps, $rowRp[0]);
                     array_push($rps, $rowRp[1]);

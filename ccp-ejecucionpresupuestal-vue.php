@@ -44,12 +44,12 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 margin-top: 4px !important;
             }
 
-            
+
 
             .ancho{
                 width: 60px;
@@ -62,8 +62,8 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 margin-top: 4px !important;
             }
 
@@ -97,7 +97,7 @@
             .colorFila1:hover{
                 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
             }
-            
+
             .agregado{
                 font-weight: 700;
             }
@@ -185,7 +185,7 @@
                                     </option>
                                 </select>
                             </td>
-                           
+
                             <td style = "width: 8%;">
                                 <label class="labelR" for="">Fuente:</label>
                             </td>
@@ -295,7 +295,7 @@
                             </thead>
                             <tbody>
                                 <tr v-for="(row,index) in sumaTotalGastos" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotal', 'agregado']">
-                                    
+
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[0] }}</td>
@@ -340,7 +340,7 @@
                                 </tr>
 
                                 <tr v-if="existeTotalGastosFun" v-for="(row,index) in sumaTotalGastosFuncionamiento" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
-                                    
+
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[0] }}</td>
@@ -385,12 +385,12 @@
                                 </tr>
 
                                 <tr v-if="existeTotalGastosInv" v-for="(row,index) in sumaTotalGastosInversion" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
-                                    
+
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:5%;">{{ row[2] }}</td>
-                                    
+
                                     <td>{{ row[3] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
                                     <td style="width:4%;">{{ row[5] }}</td>
@@ -430,8 +430,8 @@
 
                                 </tr>
 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , parseInt(row[19]) < 0 ? 'colorFila1' : (parseInt(row[15]) < parseInt(row[16]) ? 'colorFila1' : (parseInt(row[16]) < parseInt(row[17]) ? 'colorFila1' : (parseInt(row[17]) < parseInt(row[18]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
-                                    
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[19]) < 0 ? 'colorFila1' : (Math.round(row[15]) < Math.round(row[16]) ? 'colorFila1' : (Math.round(row[16]) < Math.round(row[17]) ? 'colorFila1' : (Math.round(row[17]) < Math.round(row[18]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
+
                                     <td style="width:2%;">{{ row[7] }} {{ row[8] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
                                     <td style="width:2%;">{{ row[5] }}</td>
@@ -499,8 +499,8 @@
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 
-        
-    
-        
+
+
+
     </body>
-</html> 
+</html>
