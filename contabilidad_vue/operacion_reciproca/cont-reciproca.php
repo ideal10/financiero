@@ -130,10 +130,7 @@
         }
         public function selectMovimientosPeriodos($intNivel,$strFechaInicial,$strFechaFinal,$arrReciprocas){
             $arrCriterios = $this->selectCriterios();
-            $strCriterioCostos = implode(",",$arrCriterios);
-            $strCriterioMovimientos = " NOT IN(7,100,102,101,103,19)";
-            $strCriterioInicial = " NOT IN(".$strCriterioCostos.",19)";
-            $strCriterioPeriodos = " NOT IN(100,101,103,104,102,7,19,".$strCriterioCostos.")";
+            $strCriterioCostos = "NOT IN (".implode(",",$arrCriterios['data']).")";
             $arrBases = $this->selectBases();
             $arrData = [];
             $arrMovimientoPeriodos = [];
@@ -147,41 +144,47 @@
             }
             foreach ($arrReciprocas as $reciproca) {
                 //Movimientos del periodo
-                $sql="SELECT
+                $sql="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
-                sum(comprobante_det.valdebito) as debito, sum(comprobante_det.valcredito) as credito
-                FROM comprobante_det
-                LEFT JOIN comprobante_cab
-                ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                WHERE comprobante_cab.estado = 1 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
+                sum(comprobante_det.valdebito) as debito,
+                sum(comprobante_det.valcredito) as credito
+                FROM comprobante_det, comprobante_cab
+                RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+				WHERE comprobante_cab.estado = 1
+                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
                 AND comprobante_cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-                AND comprobante_det.tipo_comp $strCriterioMovimientos
+                AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
                 AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
-                GROUP BY comprobante_det.cuenta ORDER BY comprobante_det.cuenta";
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
+                ORDER BY comprobante_det.cuenta";
 
                 //Saldo inicial
-                $sqlSaldo="SELECT
+                $sqlSaldo="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
                 (sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)) as saldo
                 FROM comprobante_det
-                LEFT JOIN comprobante_cab
-                ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                WHERE comprobante_cab.estado = 1 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
-                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' AND comprobante_det.centrocosto $strCriterioInicial
-                GROUP BY comprobante_det.cuenta ORDER BY comprobante_det.cuenta";
+                RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+				WHERE comprobante_cab.estado = 1
+                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
+                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' AND comprobante_det.centrocosto $strCriterioCostos
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel) ORDER BY comprobante_det.cuenta";
 
                 //Periodos
-                $sqlPeriodo="SELECT
+                $sqlPeriodo="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
                 (sum(comprobante_det.valdebito)-
                 sum(comprobante_det.valcredito)) as saldo
                 FROM comprobante_det
-                LEFT JOIN comprobante_cab
-                ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                WHERE comprobante_cab.estado = 1 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                $strCriterioPeriodos AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal'
-                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
-                GROUP BY comprobante_det.cuenta ORDER BY comprobante_det.cuenta";
+                RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+                WHERE comprobante_cab.estado = 1
+                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
+                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) AND comprobante_det.centrocosto $strCriterioCostos
+                AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
+                ORDER BY comprobante_det.cuenta";
 
                 foreach($arrConexiones as $linkmulti){
                     $movimientosPeriodo = mysqli_fetch_all(mysqli_query($linkmulti,$sql),MYSQLI_ASSOC);
@@ -224,8 +227,12 @@
                                 break;
                             }
                         }
-                        if(!$flag){array_push($arrData,$data);}
-                    }else{ array_push($arrData,$data);}
+                        if(!$flag){
+                            array_push($arrData,$data);
+                        }
+                    }else{
+                        array_push($arrData,$data);
+                    }
                 }
             }
             return $arrData;
@@ -255,12 +262,14 @@
         }
         public function selectCriterios(){
             $arrCriterio = [];
+            $strCriterio ="";
             $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             foreach ($request as $r) {
+                $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);
             }
-            return $arrCriterio;
+            return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
         }
     }
 ?>
