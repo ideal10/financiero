@@ -144,30 +144,39 @@
 								$row2 = mysqli_fetch_row($resp2);
 								$valor = $row2[0];
 
-								if ($row[12] == 'INT'){
-									$destino = $row2[1];
-								} else {
-									$destino = $row[13];
-								}
-
-								$sqlr3 = "SELECT nombre FROM redglobal WHERE codigo = '$destino'";
-								$resp3 = mysqli_query($linkbd,$sqlr3);
-								$row3 = mysqli_fetch_row($resp3);
-								$destino = "$destino - $row3[0]";
-
 								$sqlr4 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[5]'";
 								$resp4 = mysqli_query($linkbd,$sqlr4);
 								$row4 = mysqli_fetch_row($resp4);
 								$CuentaOrigen = $row4[0];
 
-								$sqlr5 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[8]'";
-								$resp5 = mysqli_query($linkbd,$sqlr5);
-								$row5 = mysqli_fetch_row($resp5);
-								$CuentaDestino = $row5[0];
+								if ($row[12] == 'INT'){
+									$sqlr3 = "SELECT nombre FROM redglobal WHERE codigo = '$row2[1]'";
+									$resp3 = mysqli_query($linkbd,$sqlr3);
+									$row3 = mysqli_fetch_row($resp3);
+									$destino = "$row2[1] - $row3[0]";
+
+									$sqlr5 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[8]'";
+									$resp5 = mysqli_query($linkbd,$sqlr5);
+									$row5 = mysqli_fetch_row($resp5);
+									$CuentaDestino = $row5[0];
+								} else {
+									$sqlr3 = "SELECT nombre, base, usuario FROM redglobal WHERE codigo = '$row[13]'";
+									$resp3 = mysqli_query($linkbd,$sqlr3);
+									$row3 = mysqli_fetch_row($resp3);
+									$destino = "$row[13] - $row3[0]";
+
+									$linkmulti = conectar_Multi($row3[1],$row3[2]);
+									$linkmulti -> set_charset("utf8");
+
+									$sqlr5 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[8]'";
+									$resp5 = mysqli_query($linkmulti,$sqlr5);
+									$row5 = mysqli_fetch_row($resp5);
+									$CuentaDestino = $row5[0];
+								}
 
 								if($row[2] == 'N'){
 									$estilo = 'background-color:#eba8a0';
-									$estado = 'Anulado';
+									$estado = 'teso-traslados.php';
 								}else{
 									$estilo = '';
 									$estado = '';
