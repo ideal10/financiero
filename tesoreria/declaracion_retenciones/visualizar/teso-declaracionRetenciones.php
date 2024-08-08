@@ -172,9 +172,9 @@
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
-                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' ORDER BY fechainicial DESC";
-                    $arrConcepto = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_concepto),MYSQLI_ASSOC)[0];
-                    if(substr($arrConcepto['cuenta'],0,1)=='2'){
+                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND cuenta LIKE '2%' ORDER BY fechainicial DESC";
+                    $arrConcepto = mysqli_query($this->linkbd,$sql_concepto)->fetch_assoc();
+                    if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
@@ -208,7 +208,6 @@
             AND tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos
             AND tesosinreciboscaja.id_recaudo=tesosinrecaudos.id_recaudo
             GROUP BY tesosinreciboscaja.id_recibos";
-
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -221,10 +220,11 @@
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
-                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' ORDER BY fechainicial DESC";
-                    $arrConcepto = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_concepto),MYSQLI_ASSOC)[0];
-                    if(substr($arrConcepto['cuenta'],0,1)=='2' || substr($arrConcepto['cuenta'],0,1)=='4' ||
-                    substr($arrConcepto['cuenta'],0,1) == 3 || substr($arrConcepto['cuenta'],0,1) == 1){
+                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
+                    OR cuenta LIKE '4%' OR cuenta LIKE '3%' OR cuenta LIKE '1%')
+                    ORDER BY fechainicial DESC";
+                    $arrConcepto = mysqli_query($this->linkbd,$sql_concepto)->fetch_assoc();
+                    if(!empty($arrConcepto)){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
@@ -269,9 +269,9 @@
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
-                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' ORDER BY fechainicial DESC";
-                    $arrConcepto = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_concepto),MYSQLI_ASSOC)[0];
-                    if(substr($arrConcepto['cuenta'],0,1)=='2'){
+                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND cuenta LIKE '2%' ORDER BY fechainicial DESC";
+                    $arrConcepto = mysqli_query($this->linkbd,$sql_concepto)->fetch_assoc();
+                    if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
