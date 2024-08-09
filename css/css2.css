@@ -1170,7 +1170,7 @@ input[type=range]:focus::-ms-fill-upper {
 
 .subpantalla{
 	margin-top:5px;
-	height:315px;
+	height:200px;
 	overflow: scroll;
 	width:99.8%;
 	margin-left:3px;
