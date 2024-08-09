@@ -90,15 +90,14 @@
                     $res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
                     $row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
 
-                    if(substr($_POST['cuenta'], 0, 5) == '2.1.1')
-                    {
+                    if(substr($_POST['cuenta'], 0, 5) == '2.1.1'){
                         $sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]' AND tipo = '$rowconceptoContable[1]'";
                         $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
                         $con=1;
                         echo "
-                        <table class='inicio' align='center' style='height:50%; width:99%;'>
+                        <table class='inicio' align='center' style='height:50vh; width:99%;'>
                             <tr>
-                                <td class='titulos2' style='width:3%'>Item3</td>
+                                <td class='titulos2' style='width:3%'>Item</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
                                 <td class='titulos2' style='width:60'>Nombre cuenta</td>
                                 <td class='titulos2' style='width:10/'>Centro costo</td>
@@ -141,7 +140,7 @@
                         echo "
                         <table class='inicio' align='center' style='height:50%; width:99%;'>
                             <tr>
-                                <td class='titulos2' style='width:3%'>Item2</td>
+                                <td class='titulos2' style='width:3%'>Item</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
                                 <td class='titulos2' style='width:60'>Nombre cuenta</td>
                                 <td class='titulos2' style='width:10%'>Centro costo</td>
@@ -187,7 +186,7 @@
                         echo "
                         <table class='inicio' align='center' style='height:50%; width:99%;'>
                             <tr>
-                                <td class='titulos2' style='width:3%'>Item1</td>
+                                <td class='titulos2' style='width:3%'>Item</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
                                 <td class='titulos2' style='width:60'>Nombre cuenta</td>
                                 <td class='titulos2' style='width:10%'>Centro costo</td>
