@@ -71,7 +71,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>">
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>">
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>">
-            <div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
+            <div class="subpantalla" style="height:70.5%; width:99%; overflow-x:hidden;">
 				<?php
 					$crit1="";
 					$crit2="";
