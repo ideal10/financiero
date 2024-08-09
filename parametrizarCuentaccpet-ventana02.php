@@ -96,9 +96,9 @@
                         $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
                         $con=1;
                         echo "
-                        <table class='inicio' align='center'  style='height:80%; width:99%;'>
+                        <table class='inicio' align='center'  style='height:50%; width:99%;'>
                             <tr>
-                                <td class='titulos2' style='width:3%'>Item</td>
+                                <td class='titulos2' style='width:3%'>Item1</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
                                 <td class='titulos2' style='width:60'>Nombre cuenta</td>
                                 <td class='titulos2' style='width:10/'>Centro costo</td>
