@@ -8,16 +8,9 @@
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
     require '../../conversor.php';
-
+    require_once '../../PHPExcel/Classes/PHPExcel.php';
     session_start();
-    if($_POST){
-        $obj = new Plantilla();
-        if($_POST['action']=="get"){
-            $obj->getData();
-        }else if($_POST['action']=="balance"){
-            $obj->getBalance();
-        }
-    }
+
 
     class Plantilla{
         private $linkbd;
@@ -28,17 +21,18 @@
         public function getData(){
             if(!empty($_SESSION)){
                 $arrData = array(
-                    "periodos"=>$this->selectPeriodos()
+                    "periodos"=>$this->selectPeriodos(),
+                    "entidad"=>$this->selectCodigoEntidad()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        public function getBalance(){
+        public function getBalance($vigencia=null,$periodo=null){
             if(!empty($_SESSION)){
-                $strVigencia = $_POST['vigencia'];
-                $strMes1 = substr($_POST['periodo'],1,2);
-                $strMes2 = substr($_POST['periodo'],3,2);
+                $strVigencia = $vigencia != null ? $vigencia : $_POST['vigencia'];
+                $strMes1 = $periodo != null ? substr($periodo,1,2) : substr($_POST['periodo'],1,2);
+                $strMes2 = $periodo != null ? substr($periodo,3,2) : substr($_POST['periodo'],3,2);
                 $strFechaInicial=$strVigencia."-".$strMes1."-01";
 			    $strFechaFinal=$strVigencia."-".$strMes2."-".intval(date("t",$strMes2));
                 $arrReciprocas = $this->selectReciprocas();
@@ -52,14 +46,16 @@
                 );
                 foreach ($arrReciprocas['con_valor'] as $data) {
                     $data['comprobante'] = $data['cuenta'];
-                    $data['credito'] = 0;
-                    $data['debito'] = 0;
                     $data['saldo'] = $data['valor'];
                     array_push($arrData,$data);
                 }
                 $arrData = $this->setNiveles($arrData,$arrNiveles,$intNivel);
                 $arrResponse = $this->orderData($arrData,$intNivel);
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                if($_POST){
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }else{
+                    return $arrResponse;
+                }
             }
             die();
         }
@@ -76,10 +72,11 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        //$arrInfo['saldo'] = ($arrInfo['saldo']+$arrInfo['debito']) - $arrInfo['credito'];
+                        $saldo = $arrInfo['saldo'];
                         if(strlen($comprobante) >=$nivel){
-                            $totalSaldo+=$arrInfo['saldo'];
+                            $totalSaldo+=$saldo;
                         }
+                        $arrInfo['saldo'] = intval(abs($arrInfo['saldo']));
                         $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$comprobante'";
                         $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
@@ -88,6 +85,8 @@
                     }
                 }
             }
+            $totalSaldo = intval(abs($totalSaldo));
+            $arrData = array_values(array_filter($arrData,function($e){return $e['saldo'] > 0;}));
             return array("data"=>$arrData,"total"=>$totalSaldo);
         }
         public function setNiveles($arrData,$arrNiveles,$intNivel){
@@ -108,9 +107,9 @@
                             $flag = false;
                             for ($k=0; $k < $totalDataTemp; $k++) {
                                 if($strComprobante == $arrNewData[$k]['comprobante']){
+                                    $arrNewData[$k]['saldo']+=$data['saldo'];
                                     $arrNewData[$k]['debito']+=$data['debito'];
                                     $arrNewData[$k]['credito']+=$data['credito'];
-                                    $arrNewData[$k]['saldo']+=$data['saldo'];
                                     $flag = true;
                                     break;
                                 }
@@ -123,7 +122,6 @@
                     }
                 }
             }
-            $arrNewData = array_values(array_filter($arrNewData,function($e){return $e['saldo'] != 0 || $e['credito'] != 0 || $e['debito'] != 0;}));
             return $arrNewData;
         }
         public function selectMovimientosPeriodos($intNivel,$strFechaInicial,$strFechaFinal,$arrReciprocas){
@@ -131,10 +129,8 @@
             $strCriterioCostos = "NOT IN (".implode(",",$arrCriterios['data']).")";
             $arrBases = $this->selectBases();
             $arrData = [];
-            $arrMovimientoPeriodos = [];
-            $arrMovimientoSaldo = [];
-            $arrMovimientosPeriodoAnterior = [];
             $arrConexiones = [];
+            $arrTempData=[];
             foreach($arrBases as $base){
                 $linkmulti = conectar_Multi($base['base'], $base['usuario']);
                 $linkmulti -> set_charset("utf8");
@@ -144,8 +140,9 @@
                 //Movimientos del periodo
                 $sql="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
-                sum(comprobante_det.valdebito) as debito,
-                sum(comprobante_det.valcredito) as credito
+                comprobante_det.valdebito as debito,
+                comprobante_det.valcredito as credito,
+                COALESCE((sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)),0) as saldo
                 FROM comprobante_det
                 RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
@@ -157,9 +154,12 @@
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
 
+
                 //Saldo inicial
                 $sqlSaldo="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
+                comprobante_det.valdebito as debito,
+                comprobante_det.valcredito as credito,
                 COALESCE((sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)),0) as saldo
                 FROM comprobante_det
                 RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
@@ -172,6 +172,8 @@
                 //Periodos
                 $sqlPeriodo="SELECT DISTINCT
                 SUBSTR(comprobante_det.cuenta,1,$intNivel) as comprobante,
+                comprobante_det.valdebito as debito,
+                comprobante_det.valcredito as credito,
                 COALESCE((sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)),0) as saldo
                 FROM comprobante_det
                 RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
@@ -182,54 +184,39 @@
                 AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
-
                 foreach($arrConexiones as $linkmulti){
-                    //$movimientosPeriodo = mysqli_fetch_all(mysqli_query($linkmulti,$sql),MYSQLI_ASSOC);
-                    $movimientosSaldoInicial = mysqli_fetch_all(mysqli_query($linkmulti,$sqlSaldo),MYSQLI_ASSOC);
+                    $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
+                    $movimiento['tercero'] = $reciproca['tercero'];
+                    array_push($arrTempData,$movimiento);
                     if($strFechaFinal>='2018-01-01'){
-                        $movimientosPeriodoAnterior = mysqli_fetch_all(mysqli_query($linkmulti,$sqlPeriodo),MYSQLI_ASSOC);
-                        foreach ($movimientosPeriodoAnterior as $data) {
-                            $data['debito'] = 0;
-                            $data['credito'] = 0;
-                            $data['tercero'] = $reciproca['tercero'];
-                            array_push($arrMovimientosPeriodoAnterior,$data);
-                        }
+                        $movimiento = mysqli_query($linkmulti,$sqlPeriodo)->fetch_assoc();
+                        $movimiento['tercero'] = $reciproca['tercero'];
+                        array_push($arrTempData,$movimiento);
+                    }else{
+                        $movimiento = mysqli_query($linkmulti,$sql)->fetch_assoc();
+                        $movimiento['tercero'] = $reciproca['tercero'];
+                        array_push($arrTempData,$movimiento);
                     }
-                    foreach ($movimientosPeriodo as $data) {
-                        $data['saldo'] = 0;
-                        $data['tercero'] = $reciproca['tercero'];
-                        array_push($arrMovimientoPeriodos,$data);
-                    }
-                    foreach ($movimientosSaldoInicial as $data) {
-                        $data['debito'] = 0;
-                        $data['credito'] = 0;
-                        $data['tercero'] = $reciproca['tercero'];
-                        array_push($arrMovimientoSaldo,$data);
-                    }
-
                 }
             }
-            $arrTempData = [$arrMovimientoPeriodos,$arrMovimientoSaldo,$arrMovimientosPeriodoAnterior];
-            foreach ($arrTempData as $temp) {
-                foreach ($temp as $data) {
-                    $totalData = count($arrData);
-                    if($totalData > 0){
-                        $flag = false;
-                        for ($i=0; $i < $totalData ; $i++) {
-                            if($data['comprobante'] == $arrData[$i]['comprobante']){
-                                $arrData[$i]['saldo']+=$data['saldo'];
-                                $arrData[$i]['debito']+=$data['debito'];
-                                $arrData[$i]['credito']+=$data['credito'];
-                                $flag = true;
-                                break;
-                            }
+            foreach ($arrTempData as $data) {
+                $totalData = count($arrData);
+                if($totalData > 0){
+                    $flag = false;
+                    for ($i=0; $i < $totalData ; $i++) {
+                        if($data['comprobante'] == $arrData[$i]['comprobante']){
+                            $arrData[$i]['saldo']+=$data['saldo'];
+                            $arrData[$i]['debito']+=$data['debito'];
+                            $arrData[$i]['credito']+=$data['credito'];
+                            $flag = true;
+                            break;
                         }
-                        if(!$flag){
-                            array_push($arrData,$data);
-                        }
-                    }else{
+                    }
+                    if(!$flag){
                         array_push($arrData,$data);
                     }
+                }else{
+                    array_push($arrData,$data);
                 }
             }
             return $arrData;
@@ -268,5 +255,168 @@
             }
             return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
         }
+        public function selectCodigoEntidad(){
+            $sql="SELECT *FROM configbasica WHERE estado='S'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['codcontaduria'];
+            return $request;
+        }
+    }
+    if($_POST){
+        $obj = new Plantilla();
+        if($_POST['action']=="get"){
+            $obj->getData();
+        }else if($_POST['action']=="balance"){
+            $obj->getBalance();
+        }
+    }
+    if($_GET){
+        $obj = new Plantilla();
+        $request = $obj->getBalance($_GET['vigencia'],$_GET['periodo']);
+        $arrDet = $request['data'];
+        $objPHPExcel = new PHPExcel();
+        $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
+            array(
+                'alignment' => array(
+                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
+                    'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                )
+            )
+        );
+        $objPHPExcel->getProperties()
+        ->setCreator("IDEAL 10")
+        ->setLastModifiedBy("IDEAL 10")
+        ->setTitle("Exportar Excel con PHP")
+        ->setSubject("Documento de prueba")
+        ->setDescription("Documento generado con PHPExcel")
+        ->setKeywords("usuarios phpexcel")
+        ->setCategory("reportes");
+
+        //----Cuerpo de Documento----
+        $objPHPExcel->setActiveSheetIndex(0)
+        ->mergeCells('A1:D1')
+        ->mergeCells('A2:D2')
+        ->setCellValue('A1', 'CONTABILIDAD')
+        ->setCellValue('A2', 'OPERACIONES RECÍPROCAS');
+
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ("A1")
+        -> getFill ()
+        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> getStartColor ()
+        -> setRGB ('C8C8C8');
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ("A1:A2")
+        -> getFont ()
+        -> setBold ( true )
+        -> setName ( 'Verdana' )
+        -> setSize ( 10 )
+        -> getColor ()
+        -> setRGB ('000000');
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ('A1:A2')
+        -> getAlignment ()
+        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ('A3:D3')
+        -> getAlignment ()
+        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ("A2")
+        -> getFill ()
+        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+
+        $borders = array(
+            'borders' => array(
+                'allborders' => array(
+                    'style' => PHPExcel_Style_Border::BORDER_THIN,
+                'color' => array('argb' => 'FF000000'),
+                )
+            ),
+        );
+        $objPHPExcel->setActiveSheetIndex(0)
+        ->setCellValue('A3', 'Código')
+        ->setCellValue('B3', "Cuenta")
+        ->setCellValue('C3', "Código entidad")
+        ->setCellValue('D3', "Saldo final");
+        $objPHPExcel-> getActiveSheet ()
+            -> getStyle ("A3:D3")
+            -> getFill ()
+            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> getStartColor ()
+            -> setRGB ('99ddff');
+        /*
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ("A3:D3")
+        -> getFill ()
+        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> getStartColor ()
+        -> setRGB ('3399cc');*/
+        $objPHPExcel->getActiveSheet()->getStyle('A1:D1')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A2:D2')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->applyFromArray($borders);
+
+        //$objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
+
+        $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("B3")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("C3")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("D3")->getFont()->setBold(true);
+
+        $row = 4;
+        $totalData = count($arrDet);
+        foreach ($arrDet as $data) {
+            $objPHPExcel->setActiveSheetIndex(0)
+            ->setCellValueExplicit ("A$row", $data['comprobante'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("C$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("D$row", $data['saldo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+            if(strlen($data['comprobante'])<6){
+                $objPHPExcel-> getActiveSheet ()
+                -> getStyle ("A$row:D$row")
+                -> getFill ()
+                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> getStartColor ()
+                -> setRGB ('3399cc');
+                $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->getColor()->setRGB("ffffff");
+                $objPHPExcel->getActiveSheet()->getStyle("B$row")->getFont()->getColor()->setRGB("ffffff");
+                $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->getColor()->setRGB("ffffff");
+                $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->getColor()->setRGB("ffffff");
+                $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->setBold(true);
+                $objPHPExcel->getActiveSheet()->getStyle("B$row")->getFont()->setBold(true);
+                $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->setBold(true);
+                $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->setBold(true);
+            }
+            $row++;
+        }
+        $objPHPExcel->setActiveSheetIndex(0)
+        ->mergeCells("A$row:B$row")
+        ->setCellValue("C$row", 'TOTAL ')
+        ->setCellValueExplicit ("D$row", $request['total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        $objPHPExcel-> getActiveSheet ()
+                -> getStyle ("A$row:D$row")
+                -> getFill ()
+                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> getStartColor ()
+                -> setRGB ('3399cc');
+        $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->getColor()->setRGB("ffffff");
+        $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->getColor()->setRGB("ffffff");
+        $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->setBold(true);
+
+        $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+
+        //----Guardar documento----
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.xlsx"');
+        header('Cache-Control: max-age=0');
+        $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+        $objWriter->save('php://output');
+        die();
     }
 ?>

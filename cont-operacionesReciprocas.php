@@ -54,7 +54,8 @@
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"  class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <img src="imagenes/print.png" title="Imprimir" @click="" class="mgbt">
+                                <img src="imagenes/print.png" title="Imprimir" @click="exportData" class="mgbt">
+                                <img src="imagenes/excel.png" class="mgbt" @click="exportExcel" title="excel"></a>
                                 <a href="cont-gestioninformecgr.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
 						</tr>
@@ -77,16 +78,9 @@
                                         <option v-for="(data,index) in arrPeriodos" :key="index" :value="data.id">{{ data.nombre}}</option>
                                     </select>
                                 </div>
-                                <div class="form-control w-50">
-                                    <label for="">Activar Reglas Chip (Signos)</label>
-                                    <label for="labelCheckName" class="form-switch">
-                                        <input type="checkbox" id="labelCheckName" >
-                                        <span></span>
-                                    </label>
-                                </div>
-                                <div class="form-control justify-between">
+                                <div class="form-control justify-between w-25">
                                     <label for=""></label>
-                                    <button type="button" class="btn btn-primary w-25" @click="getBalance">Generar</button>
+                                    <button type="button" class="btn btn-primary" @click="getBalance">Generar</button>
                                 </div>
                             </div>
                         </div>
@@ -106,7 +100,7 @@
                                         <tr v-for="(data,index) in arrData" :key="index" :class="data.comprobante.length < 6 ? 'bg-primary text-white fw-bold' : ''">
                                             <td>{{data.comprobante}}</td>
                                             <td>{{data.nombre}}</td>
-                                            <td>{{data.tercero}}</td>
+                                            <td>{{data.comprobante.length == 6 ? data.tercero : ""}}</td>
                                             <td class="text-right">{{formatNumero(data.saldo)}}</td>
                                         </tr>
                                         <tr class="bg-primary text-white fw-bold">
