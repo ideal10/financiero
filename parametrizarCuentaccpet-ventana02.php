@@ -71,7 +71,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>">
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>">
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>">
-            <div class="subpantalla" style="height:30.5%; width:99%; overflow-x:hidden;">
+            <div class="subpantallac55" style="height:30.5%; width:99%; overflow-x:hidden;">
 				<?php
 					$crit1="";
 					$crit2="";
@@ -95,7 +95,7 @@
                         $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
                         $con=1;
                         echo "
-                        <table class='inicio' align='center' style='height:50vh; width:99%;'>
+                        <table class='inicio' align='center' style='width:99%;'>
                             <tr>
                                 <td class='titulos2' style='width:3%'>Item</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
@@ -138,7 +138,7 @@
                         $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
                         $con = 1;
                         echo "
-                        <table class='inicio' align='center' style='height:50vh; width:99%;'>
+                        <table class='inicio' align='center' style='width:99%;'>
                             <tr>
                                 <td class='titulos2' style='width:3%'>Item</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
@@ -184,7 +184,7 @@
                         $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
                         $con=1;
                         echo "
-                        <table class='inicio' align='center' style='height:50px; width:99%;'>
+                        <table class='inicio' align='center' style='width:99%;'>
                             <tr>
                                 <td class='titulos2' style='width:3%'>Item</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
