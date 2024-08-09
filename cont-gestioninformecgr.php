@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <?php
 	require "comun.inc";
 	require "funciones.inc";
@@ -19,13 +19,13 @@
 		<?php titlepag();?>
     </head>
 	<style>
-	
+
 	</style>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
@@ -56,7 +56,7 @@
 							<!-- <li onClick="location.href='cont-consolidarbalances-ant.php'" style="cursor:pointer;">CGN2005_001_SALDOS_Y_MOVIMIENTOS -> ANTERIOR</li> -->
 							<li onClick="location.href='cont-consolidarbalances.php'" style="cursor:pointer;">CGN2005_001_SALDOS_Y_MOVIMIENTOS </li>
 							<li onClick="location.href='cont-var_trimestral.php'" style="cursor:pointer;">CGN2016_01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS</li>
-							<li onClick="location.href='cont-opereciprocas.php'" style="cursor:pointer;">CGN2005_002_OPERACIONES_RECIPROCAS</li>
+							<li onClick="location.href='cont-operacionesReciprocas'" style="cursor:pointer;">CGN2005_002_OPERACIONES_RECIPROCAS</li>
 							<li onClick="location.href='cont-codigoscun.php'" style="cursor:pointer;">Codigo Unico Entidad Reciproca</li>
 							<li onClick="location.href='cont-marcarcuentasreciprocas.php'" style="cursor:pointer;">Marcar cuentas entidad reciproca</li>
 						</ol>
@@ -64,10 +64,10 @@
 					<td width="33%" align="center"  >
 						<img src="imagenes/contaduria.jpg" >
 					</td>
-				</tr>							
+				</tr>
 				</table>
 			</div>
-    		
+
 		</form>
 	</body>
 </html>
