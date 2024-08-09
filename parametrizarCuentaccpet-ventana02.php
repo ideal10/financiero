@@ -98,7 +98,7 @@
                         echo "
                         <table class='inicio' align='center' style='height:50%; width:99%;'>
                             <tr>
-                                <td class='titulos2' style='width:3%'>Item</td>
+                                <td class='titulos2' style='width:3%'>Item3</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
                                 <td class='titulos2' style='width:60'>Nombre cuenta</td>
                                 <td class='titulos2' style='width:10/'>Centro costo</td>
@@ -141,7 +141,7 @@
                         echo "
                         <table class='inicio' align='center' style='height:50%; width:99%;'>
                             <tr>
-                                <td class='titulos2' style='width:3%'>Item</td>
+                                <td class='titulos2' style='width:3%'>Item2</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
                                 <td class='titulos2' style='width:60'>Nombre cuenta</td>
                                 <td class='titulos2' style='width:10%'>Centro costo</td>
@@ -187,7 +187,7 @@
                         echo "
                         <table class='inicio' align='center' style='height:50%; width:99%;'>
                             <tr>
-                                <td class='titulos2' style='width:3%'>Item</td>
+                                <td class='titulos2' style='width:3%'>Item1</td>
                                 <td class='titulos2' style='width:20%'>Cuenta contable</td>
                                 <td class='titulos2' style='width:60'>Nombre cuenta</td>
                                 <td class='titulos2' style='width:10%'>Centro costo</td>
