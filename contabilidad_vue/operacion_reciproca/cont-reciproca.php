@@ -126,7 +126,10 @@
         }
         public function selectMovimientosPeriodos($intNivel,$strFechaInicial,$strFechaFinal,$arrReciprocas){
             $arrCriterios = $this->selectCriterios();
-            $strCriterioCostos = "NOT IN (".implode(",",$arrCriterios['data']).")";
+            $strCriterioCostos ="";
+            if(!empty($arrCriterios['data'])){
+                $strCriterioCostos = "AND comprobante_det.centrocosto NOT IN (".implode(",",$arrCriterios['data']).")";
+            }
             $arrBases = $this->selectBases();
             $arrData = [];
             $arrConexiones = [];
@@ -166,7 +169,7 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 				WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
-                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' AND comprobante_det.centrocosto $strCriterioCostos
+                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'  $strCriterioCostos
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel) ORDER BY comprobante_det.cuenta";
 
                 //Periodos
@@ -180,22 +183,28 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
                 WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) AND comprobante_det.centrocosto $strCriterioCostos
+                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
                 AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
                 foreach($arrConexiones as $linkmulti){
                     $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
-                    $movimiento['tercero'] = $reciproca['tercero'];
-                    array_push($arrTempData,$movimiento);
+                    if(!empty($movimiento)){
+                        $movimiento['tercero'] = $reciproca['tercero'];
+                        array_push($arrTempData,$movimiento);
+                    }
                     if($strFechaFinal>='2018-01-01'){
                         $movimiento = mysqli_query($linkmulti,$sqlPeriodo)->fetch_assoc();
-                        $movimiento['tercero'] = $reciproca['tercero'];
-                        array_push($arrTempData,$movimiento);
+                        if(!empty($movimiento)){
+                            $movimiento['tercero'] = $reciproca['tercero'];
+                            array_push($arrTempData,$movimiento);
+                        }
                     }else{
                         $movimiento = mysqli_query($linkmulti,$sql)->fetch_assoc();
-                        $movimiento['tercero'] = $reciproca['tercero'];
-                        array_push($arrTempData,$movimiento);
+                        if(!empty($movimiento)){
+                            $movimiento['tercero'] = $reciproca['tercero'];
+                            array_push($arrTempData,$movimiento);
+                        }
                     }
                 }
             }
