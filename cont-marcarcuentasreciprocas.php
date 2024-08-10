@@ -293,9 +293,8 @@
 								<td>
 									<input name='dnterceros[]' id='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' style='width: 100%' readonly class='inpnovisibles'>
 								</td>
-								<td style='text-align:right'>
-                                    ". number_format($_POST['dvalores'][$x],2,'.',',')."
-									<input name='dvalores[]' id='dvalores[]' value='".$_POST['dvalores'][$x]."' type='hidden' class='inpnovisibles'>
+								<td>
+									<input name='dvalores[]' id='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' style='text-align:right' class='inpnovisibles'>
 								</td>
 								<td style='text-align:center'>
 									<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>
