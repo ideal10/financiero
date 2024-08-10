@@ -1,8 +1,8 @@
 <?php
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();	
-	$linkbd_v7 = conectar_v7();	
+	session_start();
+	$linkbd_v7 = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -50,7 +50,7 @@
 				document.form2.oculto.value=9;
 				document.form2.submit();
 			}
-			else 
+			else
 			{
 				alert("Falta informacion para poder Agregar");
 			}
@@ -64,7 +64,7 @@
 				document.form2.submit();
 			}
 			else {
-				
+
 				if(v==1){
 					document.getElementById('ventana2').src="cuentasin-ventana2.php";
 				}
@@ -99,7 +99,7 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
@@ -111,11 +111,11 @@
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a href='cont-gestioninformecgr.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
-			</tr>		  
+			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -134,8 +134,8 @@
 				{
 					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
-   				$vact = $vigusu;  
-	  			//*** PASO 2		  
+   				$vact = $vigusu;
+	  			//*** PASO 2
 				$sqlr="select *from configbasica where estado='S'";
 				$res = mysqli_query($linkbd_v7, $sqlr);
 				while($row = mysqli_fetch_row($res))
@@ -169,7 +169,7 @@
 					{
 						$_POST['ntercero']="";
 					}
-				
+
 				}
 				if(($_POST['oculto']!="2")&&($_POST['oculto']!="9"))
 				{
@@ -179,9 +179,9 @@
 					unset($_POST['dvalores']);
 					unset($_POST['dnterceros']);
 					$sqlr="SELECT cuenta, tercero, valor FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
-					$res = mysqli_query($linkbd_v7, $sqlr); 
+					$res = mysqli_query($linkbd_v7, $sqlr);
 					$cont = 0;
-					while ($row = mysqli_fetch_assoc($res)) 
+					while ($row = mysqli_fetch_assoc($res))
 					{
 						$_POST['dcuentas'][$cont]=$row["cuenta"];
 						$_POST['dncuentas'][$cont]=existecuentanicsp($row["cuenta"]);
@@ -191,9 +191,9 @@
 						$cont=$cont+1;
 					}
 				}
-	 		?> 
+	 		?>
             <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
-            <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'] ?>"> 
+            <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'] ?>">
 			<table class="inicio" align="center">
 				<tr>
 					<td class="titulos" colspan="10">Marcar cuentas reciprocas</td>
@@ -213,7 +213,7 @@
           			<td style="width:10%" valign="middle" >
 						<input name="tercero" id="tercero" type="text"  value="<?php echo $_POST['tercero']?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onchange="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',2);">
 					</td>
-					
+
 					<td>
 						<input name="ntercero" id="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" style="width:98%;height:25px!important;" readonly>
 						<input name="defecto" type="hidden" value="<?php echo $_POST['defecto']?>">
@@ -234,31 +234,31 @@
 						<td class="titulos" colspan="8">Detalle Cuentas reciprocas agregadas</td>
 					</tr>
 					<tr>
-						<td class="titulos2">Cuenta</td>
-						<td class="titulos2">Nombre Cuenta</td>
-						<td class="titulos2">Tercero</td>
-						<td class="titulos2">Nombre Tercero</td>
-						<td class="titulos2">Valor reciproca</td>
-						<td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
+						<td class="titulos2" style="width: 5%; text-align: center; text-transform: uppercase">Cuenta</td>
+						<td class="titulos2" style="width: 40%; text-align: center; text-transform: uppercase">Nombre Cuenta</td>
+						<td class="titulos2" style="width: 5%; text-align: center; text-transform: uppercase">Tercero</td>
+						<td class="titulos2" style="text-align: center; text-transform: uppercase">Nombre Tercero</td>
+						<td class="titulos2" style="width: 10%; text-align: center; text-transform: uppercase">Valor reciproca</td>
+						<td class="titulos2" style="width: 3%; text-align: center; "><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
 					</tr>
 					<?php
-					
+
 					if ($_POST['elimina']!='')
 		 			{
 						$posi=$_POST['elimina'];
 						unset($_POST['dcuentas'][$posi]);
-						unset($_POST['dncuentas'][$posi]);	 
-						unset($_POST['dterceros'][$posi]);	 
-						unset($_POST['dnterceros'][$posi]);	 
-						unset($_POST['dvalores'][$posi]);	 
-						$_POST['dcuentas']= array_values($_POST['dcuentas']); 
+						unset($_POST['dncuentas'][$posi]);
+						unset($_POST['dterceros'][$posi]);
+						unset($_POST['dnterceros'][$posi]);
+						unset($_POST['dvalores'][$posi]);
+						$_POST['dcuentas']= array_values($_POST['dcuentas']);
 						$_POST['dncuentas'] = array_values($_POST['dncuentas']);
 						$_POST['dterceros'] = array_values($_POST['dterceros']);
 						$_POST['dnterceros'] = array_values($_POST['dnterceros']);
 						$_POST['dvalores'] = array_values($_POST['dvalores']);
-						$_POST['elimina']='';	 
+						$_POST['elimina']='';
 		 			}
-					
+
 					if ($_POST['agregadet']=='1')
 		 			{
 						$_POST['dcuentas'][]=$_POST['cuenta'];
@@ -282,28 +282,29 @@
 		 			{
 						echo "<tr class='$iter'>
 								<td>
-									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' readonly class='inpnovisibles'>
+									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width: 100%' readonly class='inpnovisibles'>
 								</td>
 								<td>
-									<input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' readonly class='inpnovisibles'>
+									<input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' style='width: 100%' readonly class='inpnovisibles'>
 								</td>
 								<td>
-									<input name='dterceros[]' id='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' readonly class='inpnovisibles'>
+									<input name='dterceros[]' id='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' style='width: 100%' readonly class='inpnovisibles'>
 								</td>
 								<td>
-									<input name='dnterceros[]' id='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' readonly class='inpnovisibles'>
+									<input name='dnterceros[]' id='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' style='width: 100%' readonly class='inpnovisibles'>
 								</td>
-								<td>
-									<input name='dvalores[]' id='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' class='inpnovisibles'>
+								<td style='text-align:right'>
+                                    ". number_format($_POST['dvalores'][$x],2,'.',',')."
+									<input name='dvalores[]' id='dvalores[]' value='".$_POST['dvalores'][$x]."' type='hidden' class='inpnovisibles'>
 								</td>
-								<td>
+								<td style='text-align:center'>
 									<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>
 								</td>
 						</tr>";
 						$aux=$iter;
 						$iter=$iter2;
 						$iter2=$aux;
-		 			}	 
+		 			}
 		 			?>
 				</table>
 			</div>
@@ -311,15 +312,15 @@
 				echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 			?>
 		</form>
-		<?php 
+		<?php
 		//********** GUARDAR EL COMPROBANTE ***********
-		if($_POST['oculto']=='2')	
+		if($_POST['oculto']=='2')
 		{
 			//rutina de guardado cabecera
 			$sql = "DELETE FROM cuentasreciprocas WHERE estado='S'";
 			mysqli_query($linkbd_v7, $sql);
 			//**** crear el detalle del concepto
-			for($x=0;$x<count($_POST['dcuentas']);$x++) 
+			for($x=0;$x<count($_POST['dcuentas']);$x++)
 			{
 				$sqlr="INSERT INTO cuentasreciprocas (cuenta,tercero, valor, estado) VALUES ('".$_POST['dcuentas'][$x]."','".$_POST['dterceros'][$x]."','".$_POST['dvalores'][$x]."','S')";
 				$res = mysqli_query($linkbd_v7, $sqlr);
@@ -327,10 +328,10 @@
 			echo "<table class='inicio'><tr><td class='saludo1a'><center>Se ha Almacenado con Exito Las Cuenas Reciprocas</center></td></tr></table>";
 			echo "<script>document.form2.oculto.value='';</script>";
 	   	}
-	?>	
+	?>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
-				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
 				</IFRAME>
 			</div>
 		</div>
