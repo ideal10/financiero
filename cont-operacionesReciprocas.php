@@ -65,7 +65,7 @@
                      <div  class="bg-white">
                         <div>
                             <h2 class="titulos m-0">Operaciones recíprocas</h2>
-                            <div class="d-flex">
+                            <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Vigencia:</label>
                                     <select v-model="selectVigencia">
