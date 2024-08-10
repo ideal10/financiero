@@ -984,4 +984,18 @@
         VALUES('$intFuncion','$strAccion','$strCedula','$strUsuario','$strIp',NOW(),'$strConsecutivo')";
         mysqli_query($linkbd,$sql);
     }
+    function searchValueFacturaTotal($numFactura) {
+        $linkbd = conectar_v7();
+        $valorFactura = 0;
+
+        $sqlValue = "SELECT SUM(credito) AS valueCredito, SUM(debito) AS valueDebito FROM srvdetalles_facturacion WHERE numero_facturacion = $numFactura AND tipo_movimiento = '101'";
+        $rowValue = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlValue));
+
+        $valorFactura = $rowValue["valueCredito"] - $rowValue["valueDebito"];
+        $valorFactura = ($valorFactura / 100);
+        $valorFactura = ceil($valorFactura);
+        $valorFactura = $valorFactura * 100;
+
+        return $valorFactura;
+    }
 ?>
