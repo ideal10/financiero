@@ -77,10 +77,10 @@
                         $comprobante = $arrComp[$i];
                         $saldo = $arrInfo['saldo'];
                         $saldoAbs = intval(abs($saldo));
-                        $arrInfo['saldo_chip'] = $saldoAbs;
+                        $arrInfo['saldo_chip'] = $saldo;
                         $arrInfo['tipo'] = 0;
                         if(in_array(substr($comprobante,0,1),$arrChip)){
-                            $arrInfo['saldo_chip'] = $saldoAbs * -1;
+                            $arrInfo['saldo_chip'] = $saldo * -1;
                         }
                         if(in_array(substr($comprobante,0,1),$arrNoCorriente) || in_array(substr($comprobante,0,2),$arrNoCorriente2)){
                             $arrInfo['tipo'] = 1;
@@ -88,7 +88,7 @@
                         if(strlen($comprobante) >=$nivel){
                             $totalSaldo+=$saldo;
                         }
-                        $arrInfo['saldo'] = intval(abs($arrInfo['saldo']));
+                        $arrInfo['saldo'] = $saldoAbs;
                         $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$comprobante'";
                         $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
