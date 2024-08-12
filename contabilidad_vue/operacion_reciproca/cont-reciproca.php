@@ -367,18 +367,9 @@
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
-        /*
-        $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A3:D3")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('3399cc');*/
         $objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
-
-        //$objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
 
         $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("B3")->getFont()->setBold(true);
