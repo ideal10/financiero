@@ -79,7 +79,7 @@
                         $saldoAbs = intval(abs($saldo));
                         $arrInfo['saldo_chip'] = $saldo;
                         $arrInfo['tipo'] = 0;
-                        if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['tipo']!=1){
+                        if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['reciproca']==0){
                             $arrInfo['saldo_chip'] = $saldo * -1;
                         }
                         if(in_array(substr($comprobante,0,1),$arrNoCorriente) || in_array(substr($comprobante,0,2),$arrNoCorriente2)){
@@ -261,8 +261,10 @@
             $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor FROM cuentasreciprocas
             WHERE estado ='S' GROUP BY cuenta ORDER BY cuenta";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['tipo'] = 0; return $e['valor']==0;}));
-            $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['tipo'] = 1; return  $e['valor']!=0;}));
+            $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
+            $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 1; return  $e['valor']!=0;}));
+            for ($i=0; $i < count($arrData['sin_valor']); $i++) { $arrData['sin_valor'][$i]['reciproca'] = 0;}
+            for ($i=0; $i < count($arrData['con_valor']); $i++) { $arrData['con_valor'][$i]['reciproca'] = 1;}
             return $arrData;
         }
         public function selectCriterios(){
