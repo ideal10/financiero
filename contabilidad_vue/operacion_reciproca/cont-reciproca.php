@@ -75,8 +75,8 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $saldo = $arrInfo['saldo'];
-                        $saldoAbs = intval(abs($saldo));
+                        $saldo = round($arrInfo['saldo'],2);
+                        $saldoAbs = abs($saldo);
                         $arrInfo['saldo_chip'] = $saldo;
                         $arrInfo['tipo'] = 0;
                         if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['reciproca']==0){
