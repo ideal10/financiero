@@ -79,7 +79,7 @@
                         $saldoAbs = intval(abs($saldo));
                         $arrInfo['saldo_chip'] = $saldo;
                         $arrInfo['tipo'] = 0;
-                        if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['tipo']==1){
+                        if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['tipo']!=1){
                             $arrInfo['saldo_chip'] = $saldo * -1;
                         }
                         if(in_array(substr($comprobante,0,1),$arrNoCorriente) || in_array(substr($comprobante,0,2),$arrNoCorriente2)){
