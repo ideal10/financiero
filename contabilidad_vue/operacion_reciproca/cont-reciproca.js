@@ -92,7 +92,8 @@ var app = new Vue({
                     "D",
                     comprobante,
                     e.tercero,
-                    e.saldo,,
+                    e.tipo == 0 ? e.saldo_chip : 0,
+                    e.tipo == 1 ? e.saldo_chip : 0,
                 ];
                 content+=row.join(delimiter)+"\n";
 

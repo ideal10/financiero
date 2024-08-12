@@ -61,6 +61,9 @@
         }
         public function orderData($data,$nivel){
             $arrComp = array_column($data,"comprobante");
+            $arrChip = [2,3,4,9];
+            $arrNoCorriente = [3,4,5,6,7,8,9];
+            $arrNoCorriente2 = [16,17,18,27];
             $arrData = [];
             usort($arrComp, 'strcmp');
             $arrComp = array_values(array_unique($arrComp));
@@ -73,6 +76,15 @@
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
                         $saldo = $arrInfo['saldo'];
+                        $saldoAbs = intval(abs($saldo));
+                        $arrInfo['saldo_chip'] = $saldoAbs;
+                        $arrInfo['tipo'] = 0;
+                        if(in_array(substr($comprobante,0,1),$arrChip)){
+                            $arrInfo['saldo_chip'] = $saldoAbs * -1;
+                        }
+                        if(in_array(substr($comprobante,0,1),$arrNoCorriente) || in_array(substr($comprobante,0,2),$arrNoCorriente2)){
+                            $arrInfo['tipo'] = 1;
+                        }
                         if(strlen($comprobante) >=$nivel){
                             $totalSaldo+=$saldo;
                         }
@@ -302,8 +314,8 @@
 
         //----Cuerpo de Documento----
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:D1')
-        ->mergeCells('A2:D2')
+        ->mergeCells('A1:F1')
+        ->mergeCells('A2:F2')
         ->setCellValue('A1', 'CONTABILIDAD')
         ->setCellValue('A2', 'OPERACIONES RECÍPROCAS');
 
@@ -326,7 +338,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ('A3:D3')
+        -> getStyle ('A3:F3')
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
         $objPHPExcel-> getActiveSheet ()
@@ -346,9 +358,11 @@
         ->setCellValue('A3', 'Código')
         ->setCellValue('B3', "Cuenta")
         ->setCellValue('C3', "Código entidad")
-        ->setCellValue('D3', "Saldo final");
+        ->setCellValue('D3', "Saldo final")
+        ->setCellValue('E3', "Corriente")
+        ->setCellValue('F3', "No corriente");
         $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A3:D3")
+            -> getStyle ("A3:F3")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
@@ -360,9 +374,9 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');*/
-        $objPHPExcel->getActiveSheet()->getStyle('A1:D1')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A2:D2')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
 
         //$objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
 
@@ -370,6 +384,8 @@
         $objPHPExcel->getActiveSheet()->getStyle("B3")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("C3")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("D3")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("E3")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("F3")->getFont()->setBold(true);
 
         $row = 4;
         $totalData = count($arrDet);
@@ -378,11 +394,13 @@
             ->setCellValueExplicit ("A$row", $data['comprobante'], PHPExcel_Cell_DataType :: TYPE_STRING)
             ->setCellValueExplicit ("B$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
             ->setCellValueExplicit ("C$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("D$row", $data['saldo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-            $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+            ->setCellValueExplicit ("D$row", $data['saldo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$row", $data['tipo'] == 0 ? $data['saldo_chip'] : 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$row", $data['tipo'] == 1 ? $data['saldo_chip'] : 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
             if(strlen($data['comprobante'])<6){
                 $objPHPExcel-> getActiveSheet ()
-                -> getStyle ("A$row:D$row")
+                -> getStyle ("A$row:F$row")
                 -> getFill ()
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
@@ -391,10 +409,14 @@
                 $objPHPExcel->getActiveSheet()->getStyle("B$row")->getFont()->getColor()->setRGB("ffffff");
                 $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->getColor()->setRGB("ffffff");
                 $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->getColor()->setRGB("ffffff");
+                $objPHPExcel->getActiveSheet()->getStyle("E$row")->getFont()->getColor()->setRGB("ffffff");
+                $objPHPExcel->getActiveSheet()->getStyle("F$row")->getFont()->getColor()->setRGB("ffffff");
                 $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->setBold(true);
                 $objPHPExcel->getActiveSheet()->getStyle("B$row")->getFont()->setBold(true);
                 $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->setBold(true);
                 $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->setBold(true);
+                $objPHPExcel->getActiveSheet()->getStyle("E$row")->getFont()->setBold(true);
+                $objPHPExcel->getActiveSheet()->getStyle("F$row")->getFont()->setBold(true);
             }
             $row++;
         }
@@ -412,13 +434,16 @@
         $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->setBold(true);
 
         $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
 
         //----Guardar documento----
         header('Content-Type: application/vnd.ms-excel');

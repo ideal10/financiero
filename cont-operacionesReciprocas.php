@@ -93,7 +93,9 @@
                                             <th>Código</th>
                                             <th>Cuenta</th>
                                             <th>Código entidad</th>
-                                            <th>Saldo final</th>
+                                            <th class="text-right">Saldo final</th>
+                                            <th class="text-right">Corriente</th>
+                                            <th class="text-right">No corriente</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -102,6 +104,8 @@
                                             <td>{{data.nombre}}</td>
                                             <td>{{data.comprobante.length == 6 ? data.tercero : ""}}</td>
                                             <td class="text-right">{{formatNumero(data.saldo)}}</td>
+                                            <td class="text-right">{{data.tipo == 0 ? formatNumero(data.saldo_chip) : 0}}</td>
+                                            <td class="text-right">{{data.tipo == 1 ? formatNumero(data.saldo_chip) : 0}}</td>
                                         </tr>
                                         <tr class="bg-primary text-white fw-bold">
                                             <td colspan="3" class="fw-bold text-right">Total:</td>
