@@ -56,14 +56,13 @@ if($action=='buscarClasificadores'){
 
     for($i = 0; $i < count($clasificadores_separados); $i++)
     {
-        if($clasificadores_separados[$i] == "4")$flag = true;
+        if($clasificadores_separados[$i]== 4)$nomClasi_concat[] ="Clasificador complementario de ingresos";
+        if($clasificadores_separados[$i]== 5)$nomClasi_concat[] ="Clasificador superavit";
         $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
         $res_c = mysqli_query($linkbd, $sql_c);
-
         $row_c = mysqli_fetch_row($res_c);
-        $nomClasi[] = $row_c[0];
+        if(!empty($row_c)){$nomClasi[] = $row_c[0];}
     }
-    if($flag)array_push($nomClasi,"Clasificador complementario de ingresos");
     $cadena = implode(" - ", $nomClasi);
     $out['nomClasi'] = $cadena;
 }
@@ -85,13 +84,13 @@ if($codigo != ""){
         $cadena = '';
         for($i = 0; $i < count($clasificadores_separados); $i++)
         {
-            if($clasificadores_separados[$i]== 4)$flag=true;
+            if($clasificadores_separados[$i]== 4)$nomClasi_concat[] ="Clasificador complementario de ingresos";
+            if($clasificadores_separados[$i]== 5)$nomClasi_concat[] ="Clasificador superavit";
             $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
             $res_c = mysqli_query($linkbd, $sql_c);
             $row_c = mysqli_fetch_row($res_c);
-            $nomClasi_concat[] = $row_c[0];
+            if(!empty($row_c)){$nomClasi_concat[] = $row_c[0];}
         }
-        if($flag)array_push($nomClasi_concat,"Clasificador complementario de ingresos");
         $cadena = implode(" - ", $nomClasi_concat);
         $nomClasi[$row[1]] = $cadena;
 
@@ -128,14 +127,15 @@ if($action=='buscarNombreClasificadores'){
     $flag = false;
     for($i = 0; $i < count($clasificadores_separados); $i++)
     {
-        if($clasificadores_separados[$i]==4)$flag=true;
+        if($clasificadores_separados[$i]== 4)array_push($nomClasi,"Clasificador complementario de ingresos");
+        if($clasificadores_separados[$i]== 5)array_push($nomClasi,"Clasificador superavit");
         $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
         $res_c = mysqli_query($linkbd, $sql_c);
         $row_c = mysqli_fetch_row($res_c);
         $nomClasi[] = $row_c[0];
+
     }
-    if($flag)array_push($nomClasi,"Clasificador complementario de ingresos");
-    $cadena = implode(" - ", $nomClasi);
+    $cadena = implode("-", $nomClasi);
     $out['nomClasi'] = $cadena;
 }
 
@@ -150,8 +150,7 @@ if($action=='list_clasi'){
         array_push($list_clasi, $row);
     }
     array_push($list_clasi, array(0=>"4",1=>"Clasificador complementario de ingresos"));
-    //dep($list_clasi);exit;
-
+    array_push($list_clasi, array(0=>"5",1=>"Clasificador superavit"));
 	$out['list_clasi'] = $list_clasi;
 }
 
