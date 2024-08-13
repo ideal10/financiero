@@ -4,6 +4,7 @@
     require '../../../funciones.inc';
     //require '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
     require_once '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
+    require '../../../funcionesSP.inc.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -15,6 +16,20 @@
     $maxVersion = ultimaVersionGastosCCPET();
     $maxVersionIngresos = ultimaVersionIngresosCCPET();
 
+    function selectClasificadores(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql = "SELECT * FROM ccpet_catalogo_superavit";
+        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        return $request;
+    }
+    function selectClasificadoresProgramados(){
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sql = "SELECT * FROM ccpetprogramarclasificadores WHERE clasificadores = 5";
+        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        return $request;
+    }
     function selectOrden(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
@@ -46,7 +61,9 @@
         $arrData = array(
             "sectores"=>selectSectores(),
             "programas"=>selectProgramas(),
-            "orden"=>selectOrden()
+            "orden"=>selectOrden(),
+            "clasificadores"=>selectClasificadores(),
+            "clasificadores_programados"=>selectClasificadoresProgramados()
         );
         $out['data'] = $arrData;
     }
@@ -69,7 +86,7 @@
             $linkmulti = conectar_Multi($base, $usuarioBase);
 	        $linkmulti -> set_charset("utf8");
 
-            $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor  FROM ccpet_adiciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
+            $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor,clasificador  FROM ccpet_adiciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
             $res = mysqli_query($linkmulti, $sqlr);
             while($row = mysqli_fetch_row($res)){
                 $detallesAgregar = array();
@@ -156,7 +173,15 @@
                 array_push($detallesAgregar, $base);
                 array_push($detallesAgregar, $tipo);
                 array_push($detallesAgregar, $usuarioBase);
-
+                if($row[10]!= ""){
+                    $sql = "SELECT nombre FROM ccpet_catalogo_superavit  WHERE codigo = '$row[10]'";
+                    $request = mysqli_query($linkbd,$sql)->fetch_assoc()['nombre'];
+                    array_push($detallesAgregar, $row[10]);
+                    array_push($detallesAgregar, $request);
+                }else{
+                    array_push($detallesAgregar, "");
+                    array_push($detallesAgregar, "");
+                }
                 array_push($detallesAd, $detallesAgregar);
 
             }
@@ -369,7 +394,6 @@
         $vigencia = $_POST["vigencia"];
         $id_acuerdo = $_POST["acto_administrativo"];
         $estado = 'S';
-
         for($x = 0; $x < count($_POST["detallesAd"]); $x++){
 
             $tipo_cuenta = '';
@@ -404,10 +428,14 @@
             $usuario = $_POST["detallesAd"][$x][22];
 
             $origen = $_POST["detallesAd"][$x][21];
+            $clasificador = $_POST['detallesAd'][$x][23];
 
 
-
-            $sqlrD = "INSERT INTO ccpet_adiciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado, origen) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '".$valor."', '".$estado."', '".$origen."')";
+            $sqlrD = "INSERT INTO ccpet_adiciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago,
+            codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado, origen,clasificador)
+            VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."',
+            '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '
+            ".$valor."', '".$estado."', '".$origen."','".$clasificador."')";
             $linkmulti = conectar_Multi($base, $usuario);
 	        $linkmulti -> set_charset("utf8");
             mysqli_query($linkmulti, $sqlrD);

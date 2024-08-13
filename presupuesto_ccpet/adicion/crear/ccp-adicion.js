@@ -75,18 +75,26 @@ var app = new Vue({
         rubroPresupuestal: '',
         isModalPrograma:false,
         isModalSector:false,
+        isModalClasificador:false,
         selectOrden:1,
         arrProgramas:[],
         arrSectores:[],
         arrProgramasCopy:[],
         arrSectoresCopy:[],
         arrFuentes: [],
+        arrClasificadoresProgramados:[],
+        arrClasificadores:[],
+        arrClasificadoresCopy:[],
         objSector:{codigo:"",nombre:""},
         objPrograma:{codigo:"",nombre:""},
+        objClasificador:{codigo:"",nombre:""},
         txtSearchProgramas:"",
         txtSearchSectores:"",
+        txtSearchClasificadores:"",
         txtResultadosProgramas:0,
         txtResultadosSectores:0,
+        txtResultadosClasificadores:0,
+        isClasificador:false,
 
     },
 
@@ -114,7 +122,6 @@ var app = new Vue({
         reCalcularDiferencia:function(){
             const vueContext = this;
             this.arrFuentes = [];
-            console.log(this.arrFuentes);
             for (let i = 0; i < vueContext.detalles.length; i++) {
                 const detalle = vueContext.detalles[i];
                 let credito = isNaN (detalle[15]) || detalle[15] == "" || detalle[15] == undefined ? 0 : detalle[15];
@@ -165,6 +172,9 @@ var app = new Vue({
             this.arrSectores = objData.data.sectores;
             this.arrProgramasCopy = objData.data.programas;
             this.arrSectoresCopy = objData.data.sectores;
+            this.arrClasificadores = objData.data.clasificadores;
+            this.arrClasificadoresCopy = objData.data.clasificadores;
+            this.arrClasificadoresProgramados = objData.data.clasificadores_programados;
             this.txtResultadosProgramas = this.arrProgramas.length;
             this.txtResultadosSectores = this.arrSectores.length;
             this.selectOrden = objData.data.orden;
@@ -173,8 +183,10 @@ var app = new Vue({
             let search = "";
             if(type == "modal_programa")search = this.txtSearchProgramas.toLowerCase();
             if(type == "modal_sector")search = this.txtSearchSectores.toLowerCase();
+            if(type == "modal_clasificador")search = this.txtSearchClasificadores.toLowerCase();
             if(type == "cod_sector") search = this.objSector.codigo;
             if(type == "cod_programa") search = this.objPrograma.codigo;
+            if(type == "cod_clasificador") search = this.objClasificador.codigo;
 
             if(type == "modal_sector"){
                 this.arrSectoresCopy = [...this.arrSectores.filter(e=>e.codigo.toLowerCase().includes(search)
@@ -184,6 +196,9 @@ var app = new Vue({
                 this.arrProgramasCopy = [...this.arrProgramas.filter(e=>e.codigo.toLowerCase().includes(search)
                     || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosProgramas = this.arrProgramasCopy.length;
+            }else if(type == "modal_clasificador"){
+                this.arrClasificadoresCopy = [...this.arrClasificadores.filter(e=>e.codigo.toLowerCase().includes(search)
+                    || e.nombre.toLowerCase().includes(search))];
             }else if(type == "cod_sector"){
                 this.objSector = {};
                 this.objSector = {...this.arrSectores.filter(e=>e.codigo==search)[0]};
@@ -192,6 +207,9 @@ var app = new Vue({
                 this.objPrograma = {};
                 this.objPrograma = {...this.arrProgramas.filter(e=>e.codigo==search)[0]};
                 this.changePrograma();
+            }else if(type == "cod_clasificador"){
+                this.objClasificador = {};
+                this.objClasificador = {...this.arrClasificadores.filter(e=>e.codigo==search)[0]};
             }
         },
         changeSector:function(){
@@ -226,6 +244,9 @@ var app = new Vue({
                 this.objPrograma = item;
                 this.isModalPrograma = false;
                 this.changePrograma();
+            }else if(type == "modal_clasificador"){
+                this.objClasificador = item;
+                this.isModalClasificador = false;
             }
         },
         cargarFecha: function(){
@@ -434,6 +455,7 @@ var app = new Vue({
                                                     detallesAgr.push(this.valor);
 
                                                     detallesAgr.push(this.selectUniEjecutora);
+
                                                     this.uniEjecutoras.forEach(function logArrayElements(element, index, array) {
                                                         if(element[0] == app.selectUniEjecutora){
                                                             detallesAgr.push(element[1]);
@@ -454,8 +476,26 @@ var app = new Vue({
                                                         }
                                                     });
 
-                                                    if(existeDetalle == 0){
 
+                                                    if(existeDetalle == 0){
+                                                        if(this.isClasificador && this.objClasificador.codigo ==""){
+                                                            Swal.fire(
+                                                                'Cuenta con clasificador.',
+                                                                'La cuenta debe tener un clasificador.',
+                                                                'warning'
+                                                            );
+                                                            return false;
+                                                        }
+                                                        //Clasificador
+                                                        if(this.isClasificador){
+                                                            detallesAgr.push(this.objClasificador.codigo);
+                                                            detallesAgr.push(this.objClasificador.nombre);
+                                                            this.objClasificador = {"codigo":"","nombre":""};
+                                                            this.isClasificador = false;
+                                                        }else{
+                                                            detallesAgr.push("");
+                                                            detallesAgr.push("");
+                                                        }
                                                         this.detalles.push(detallesAgr);
                                                         this.cuenta = '';
                                                         this.codProyecto = '';
@@ -590,7 +630,24 @@ var app = new Vue({
                                             });
 
                                             if(existeDetalle == 0){
-
+                                                if(this.isClasificador && this.objClasificador.codigo ==""){
+                                                    Swal.fire(
+                                                        'Cuenta con clasificador.',
+                                                        'La cuenta debe tener un clasificador.',
+                                                        'warning'
+                                                    );
+                                                    return false;
+                                                }
+                                                //Clasificador
+                                                if(this.isClasificador){
+                                                    detallesAgr.push(this.objClasificador.codigo);
+                                                    detallesAgr.push(this.objClasificador.nombre);
+                                                    this.objClasificador = {"codigo":"","nombre":""};
+                                                    this.isClasificador = false;
+                                                }else{
+                                                    detallesAgr.push("");
+                                                    detallesAgr.push("");
+                                                }
                                                 this.detalles.push(detallesAgr);
                                                 this.cuenta = '';
                                                 this.codProyecto = '';
@@ -678,6 +735,7 @@ var app = new Vue({
                     'warning'
                 );
             }
+            console.log(this.detalles);
             this.reCalcularDiferencia();
         },
 
@@ -795,70 +853,66 @@ var app = new Vue({
             }
             if(parseFloat(totDif) == 0){
 
-                if(document.getElementById('fecha').value != '' && this.acto_administrativo != '' && this.detalles.length > 0){
-                    Swal.fire({
-                        title: 'Esta seguro de guardar?',
-                        text: "Guardar la adici&oacute;n en la base de datos, confirmar campos!",
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Si, guardar!'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            let formData = new FormData();
 
-                            for(let i=0; i <= this.detalles.length-1; i++){
-                                const val = Object.values(this.detalles[i]).length;
+                if(document.getElementById('fecha').value == '' && this.acto_administrativo == '' && this.detalles.length == 0){
+                    Swal.fire('Falta información para guardar la adición .','Verifique que todos los campos esten diligenciados.','warning');
+                    return false;
+                }
+                Swal.fire({
+                    title: 'Esta seguro de guardar?',
+                    text: "Guardar la adición en la base de datos, confirmar campos!",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Si, guardar!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        let formData = new FormData();
 
-                                for(let x = 0; x <= val; x++){
-                                    formData.append("detallesAd["+i+"][]", Object.values(this.detalles[i])[x]);
-                                }
+                        for(let i=0; i <= this.detalles.length-1; i++){
+                            const val = Object.values(this.detalles[i]).length;
 
+                            for(let x = 0; x <= val; x++){
+                                formData.append("detallesAd["+i+"][]", Object.values(this.detalles[i])[x]);
                             }
 
-                            this.basesApp.map((b, i) => {
-                                formData.append("basesApp["+i+"][]", Object.values(b));
-                            })
-
-                            formData.append("acto_administrativo", this.acto_administrativo);
-                            formData.append("vigencia", this.vigencia);
-                            formData.append("fecha", document.getElementById('fecha').value);
-
-                            formData.append("finalizar", this.checked);
-
-                            axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=guardarAd', formData)
-                            .then((response) => {
-                                if(response.data.insertaBien){
-                                    Swal.fire({
-                                        position: 'top-end',
-                                        icon: 'success',
-                                        title: 'El cdp se guard&oacute; con Exito',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                    }).then((response) => {
-                                            app.redireccionar();
-                                        });
-                                }else{
-
-                                    Swal.fire(
-                                        'Error!',
-                                        'No se pudo guardar.',
-                                        'error'
-                                    );
-                                }
-
-                            });
-
                         }
-                    });
-                }else{
-                    Swal.fire(
-                        'Falta informaci&oacute;n para guardar el cdp.',
-                        'Verifique que todos los campos esten diligenciados.',
-                        'warning'
-                    );
-                }
+
+                        this.basesApp.map((b, i) => {
+                            formData.append("basesApp["+i+"][]", Object.values(b));
+                        })
+
+                        formData.append("acto_administrativo", this.acto_administrativo);
+                        formData.append("vigencia", this.vigencia);
+                        formData.append("fecha", document.getElementById('fecha').value);
+                        formData.append("finalizar", this.checked);
+
+                        axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=guardarAd', formData)
+                        .then((response) => {
+                            if(response.data.insertaBien){
+                                Swal.fire({
+                                    position: 'top-end',
+                                    icon: 'success',
+                                    title: 'La adición se guardó con éxito',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then((response) => {
+                                        app.redireccionar();
+                                    });
+                            }else{
+
+                                Swal.fire(
+                                    'Error!',
+                                    'No se pudo guardar.',
+                                    'error'
+                                );
+                            }
+
+                        });
+
+                    }
+                });
             }else{
                 Swal.fire(
                     'La suma de ingresos y gastos deben ser iguales.',
@@ -961,7 +1015,12 @@ var app = new Vue({
                             if(response.data.resultBusquedaCuenta.length > 0){
                                 if(response.data.resultBusquedaCuenta[0][1] == 'C'){
                                     app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
-
+                                    const clasificadoresProgramados = app.arrClasificadoresProgramados.filter(function(e){return e.cuenta == app.cuenta});
+                                    if(clasificadoresProgramados.length > 0){
+                                        app.isClasificador = true;
+                                    }else{
+                                        app.isClasificador = false;
+                                    }
                                 }else{
                                     Swal.fire(
                                     'Tipo de cuenta incorrecto.',
@@ -1039,6 +1098,12 @@ var app = new Vue({
                 this.cuenta = cuentaSelec [1];
                 this.nombreCuenta = cuentaSelec [2];
                 this.showModal_cuentas = false;
+                const clasificadoresProgramados = app.arrClasificadoresProgramados.filter(function(e){return e.cuenta == app.cuenta});
+                if(clasificadoresProgramados.length > 0){
+                    app.isClasificador = true;
+                }else{
+                    app.isClasificador = false;
+                }
 
             }else{
 

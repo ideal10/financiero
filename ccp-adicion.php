@@ -500,6 +500,19 @@
                                             <div class="col-md-3" style="padding: 2px">
                                                 <input type="text" id="nombreFuente" name="nombreFuente" class="form-control" v-model='nombreFuente' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                             </div>
+
+                                        </div>
+                                        <div class="row" style="border-radius:2px; background-color: #F6F6F6;" v-show="isClasificador">
+                                            <div class="col-md-1" style="display: grid; align-content:center;">
+                                                <label for="" style="margin-bottom: 0;">Clasificador:</label>
+                                            </div>
+
+                                            <div class="col-md-1"  style="padding: 2px" v-show="isClasificador">
+                                                <input type="text" v-model="objClasificador.codigo" @change="search('cod_clasificador');" @dblclick="isModalClasificador=true" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                            </div>
+                                            <div class="col-md-3" style="padding: 2px" v-show="isClasificador">
+                                                <input type="text" id="nombreClasificador" name="nombreClasificador" class="form-control" v-model='objClasificador.nombre' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -626,6 +639,7 @@
                                             <td width="10%" class='titulos' style="font: 90% sans-serif; ">Program&aacute;tico</td>
                                             <td width="10%" class='titulos' style="font: 90% sans-serif; ">CCPET </td>
                                             <td width="10%" class='titulos' style="font: 90% sans-serif; ">Fuente</td>
+                                            <td width="10%" class='titulos' style="font: 90% sans-serif; ">Clasificador</td>
                                             <td width="15%" class='titulos' style="font: 90% sans-serif; text-align: center;">Valor ingresos</td>
                                             <td width="15%" class='titulos' style="font: 90% sans-serif; text-align: center;">Valor gastos</td>
                                             <td width="8%" class='titulos' style="font: 90% sans-serif; text-align: center;">Quitar</td>
@@ -645,6 +659,7 @@
                                             <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[9] }} - {{ detalle[10] }}</td>
                                             <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[11] }} - {{ detalle[12] }}</td>
                                             <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[13] }} - {{ detalle[14] }}</td>
+                                            <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[23] }} - {{ detalle[24] }}</td>
                                             <td style="font: 90% sans-serif; text-align: center;">{{ formatonumero(detalle[15]) }}</td>
                                             <td style="font: 90% sans-serif; text-align: center;">{{ formatonumero(detalle[16]) }}</td>
                                             <td>
@@ -659,7 +674,7 @@
                                     </tbody>
                                     <tfoot>
                                     <tr class='saludo1'>
-                                        <td colspan = '8' style='font-size:14px; text-align: center; color:gray !important; ' class='saludo1'>Diferencia: {{ diferencia }}</td>
+                                        <td colspan = '9' style='font-size:14px; text-align: center; color:gray !important; ' class='saludo1'>Diferencia: {{ diferencia }}</td>
                                         <td style="font-size:12px sans-serif; text-align: center;">{{ totalIngresos }}</td>
                                         <td style="font-size:12px sans-serif; text-align: center;">{{ totalGastos }}</td>
                                         <td></td>
@@ -677,8 +692,8 @@
                                 <thead>
                                     <tr>
                                         <th>Fuente</th>
-                                        <th class="text-right">Crédito</th>
-                                        <th class="text-right">Contracrédito</th>
+                                        <th class="text-right">Ingresos</th>
+                                        <th class="text-right">Gastos</th>
                                         <th class="text-right">Saldo</th>
                                     </tr>
                                 </thead>
@@ -1053,6 +1068,66 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" @click="isModalSector = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+                <div v-show="isModalClasificador">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Buscar clasificadores </h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="isModalClasificador = false">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Sector:</label>
+                                                    </div>
+
+                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                        <input type="search" v-model="txtSearchClasificadores" @keyup="search('modal_clasificador')" placeholder="Buscar">
+                                                    </div>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Codigo</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                                <table class="table table-hover fw-normal p-2">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Item</th>
+                                                            <th>Código</th>
+                                                            <th>Nombre</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(data,index) in arrClasificadoresCopy" :key="index" @dblclick="selectItem('modal_clasificador',data)">
+                                                            <td>{{index+1}}</td>
+                                                            <td>{{data.codigo}}</td>
+                                                            <td>{{data.nombre}}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" @click="isModalClasificador = false">Cerrar</button>
                                         </div>
                                     </div>
                                 </div>
