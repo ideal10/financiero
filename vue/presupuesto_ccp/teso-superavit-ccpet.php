@@ -14,12 +14,12 @@
     {
 
         //Creacion de variables
-        $acuerdos = array();   
+        $acuerdos = array();
         $consecutivo;
 
-        $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0";  
+        $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0";
         $res = mysqli_query($linkbd,$sqlr);
-        
+
         while($row=mysqli_fetch_row($res))
         {
             array_push($acuerdos, $row);
@@ -39,8 +39,8 @@
 
         $out['consecutivo'] = $consecutivo;
     }
-    
-    if ($action == "guardar") 
+
+    if ($action == "guardar")
     {
         //echo "golaa";
         for($x = 0; $x < count($_POST['cabecera']); $x++){
@@ -67,7 +67,7 @@
         {
             $detalles = explode(",", $_POST['detalles'][$x]);
 
-            $sql = "INSERT INTO tesosuperavit_det(id_tesosuperavit,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor,seccion_presupuestal,medio_pago) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]','$detalles[5]','$detalles[3]',$detalles[4],'$detalles[6]','$detalles[7]')";
+            $sql = "INSERT INTO tesosuperavit_det(id_tesosuperavit,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor,seccion_presupuestal,medio_pago,clasificador_superavit) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]','$detalles[5]','$detalles[3]',$detalles[4],'$detalles[6]','$detalles[7]','$detalles[8]')";
             mysqli_query($linkbd, $sql);
             $out['insertaBien'] = true;
         }
@@ -85,13 +85,13 @@
                 $vigencia   = $_GET['vigencia'];
                 $codigos = array();
 
-                $sqlDetalles = "SELECT cuenta,fuente,codigo_vigenciag,medio_pago,valor,seccion_presupuestal,medio_pago FROM ccpet_adiciones WHERE id_acuerdo = '$id_acuerdo' and vigencia = '$vigencia' AND cuenta LIKE '1%' ";
+                $sqlDetalles = "SELECT cuenta,fuente,codigo_vigenciag,medio_pago,valor,seccion_presupuestal,medio_pago,clasificador FROM ccpet_adiciones WHERE id_acuerdo = '$id_acuerdo' and vigencia = '$vigencia' AND cuenta LIKE '1%' ";
                 $resDetalles = mysqli_query($linkbd,$sqlDetalles);
                 while($rowDetalles = mysqli_fetch_row($resDetalles))
                 {
                     array_push($codigos,$rowDetalles);
                 }
-                
+
 
                 $out['codigos'] = $codigos;
 

@@ -78,7 +78,7 @@ var app = new Vue({
                         {
                             console.log(response.data);
                             app.ingresos = response.data.codigos;
-                            
+
                         }
                     );
                     this.mostrarIngresos = [];
@@ -93,8 +93,8 @@ var app = new Vue({
                         var valorIngreso = this.ingresos[i][4];
                         var secPresu = this.ingresos[i][5];
                         var medioPago = this.ingresos[i][6];
-
-                        var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion,secPresu,medioPago];
+                        var clasificadorSuperavit = this.ingresos[i][7];
+                        var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion,secPresu,medioPago,clasificadorSuperavit];
                         this.mostrarIngresos.push(mostrar);
                         this.validacionValores.push(valorIngreso);
                     }
@@ -107,16 +107,16 @@ var app = new Vue({
             else
             {
                 alert('Digite la vigencia');
-            } 
+            }
         },
 
         toggleModal: function(posicion)
-        {   
+        {
             this.posicion = '',
             this.posicion = posicion;
             this.showModal_Solo_Presupuesto = !this.showModal_Solo_Presupuesto;
         },
-        
+
         cambiarValor: function()
         {
             valorOriginal = parseInt(this.validacionValores[this.posicion]);
@@ -147,7 +147,7 @@ var app = new Vue({
         {
             var fecha = document.getElementById('fecha').value;
 
-            for (let i = 0; i < this.mostrarIngresos.length; i++) 
+            for (let i = 0; i < this.mostrarIngresos.length; i++)
             {
                 var valorUnitario = parseInt(this.mostrarIngresos[i][4]);
                 this.valorTotal = this.valorTotal + valorUnitario;
@@ -163,7 +163,7 @@ var app = new Vue({
                 for(var x = 0; x < this.cabecera.length; x++){
                     formData.append("cabecera[]", this.cabecera[x]);
                 }
-                
+
                 for(var x = 0; x < this.mostrarIngresos.length; x++){
                     formData.append("detalles[]", this.mostrarIngresos[x]);
                 }
@@ -182,8 +182,8 @@ var app = new Vue({
                 alert('Falta informacion para guardar.');
             }
         }
-        
+
     },
 
-    
+
 });

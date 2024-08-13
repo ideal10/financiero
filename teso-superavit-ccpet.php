@@ -14,7 +14,7 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
@@ -47,7 +47,7 @@
 				display: table;
 				transition: opacity .3s ease;
 			}
-			.modal-wrapper 
+			.modal-wrapper
 			{
 				display: table-cell;
 				vertical-align: middle;
@@ -129,14 +129,14 @@
 				box-shadow: none;
 			}
 			.btn-delete{
-				background: red; 	
+				background: red;
 				color: white;
 				border-radius: 5px;
 				border: none;
 				font-size: 13px;
 			}
 			.btn-delete:hover, .btn-delete:focus{
-				background: white; 	
+				background: white;
 				color: red;
 			}
 			.modal-mask {
@@ -243,11 +243,11 @@
 						</td>
 					</tr>
 
-                    <tr>          
+                    <tr>
                         <td class="tamano01" style="width:5%;">Concepto:</td>
 						<td colspan="3">
 							<input type="text" v-model="concepto" style="width:100%;height:30px;" ref="concepto"/>
-						</td>			
+						</td>
                     </tr>
 
 					<tr>
@@ -256,12 +256,12 @@
                             <select v-model="acuerdo" style="height: 30px;width:100%;">
                                 <option disabled value="">Seleccione tipo de acuerdo</option>
                                 <option v-for="acuerdo in acuerdos" :value="acuerdo[0]">{{ acuerdo[0] }} - {{ acuerdo[2] }} - {{ acuerdo[1] }}</option>
-                            </select> 
+                            </select>
                         </td>
 
 						<td style=" height: 30px;"><em class="botonflecha" v-on:click="muestraIngresos()">Agregar</em></td>
 					</tr>
-                </table> 
+                </table>
                 <div class='subpantalla' style='height:59%; width:99.5%; margin-top:10px; overflow-x:hidden'>
                     <table class='inicio inicio--no-shadow'>
                         <tbody>
@@ -270,6 +270,7 @@
                                 <td>Fuente</td>
                                 <td>Vigencia del Gasto</td>
                                 <td>Cuin/Bienes/Servicios</td>
+                                <td>Clasificador</td>
                                 <td>Valor Ingresos</td>
                             </tr>
                             <tr v-for="(ingreso, index) in mostrarIngresos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
@@ -277,10 +278,11 @@
                                 <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[1] }}</td>
                                 <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
 								<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
+                                <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[8] }}</td>
 								<td v-on:dblclick="toggleModal(index)" style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ ingreso[4] }}</td>
-                            </tr>						
+                            </tr>
                         </tbody>
-                    </table>  
+                    </table>
                 </div>
 		    </form>
 
@@ -294,7 +296,7 @@
 								<div class="modal-header">
 								<div class="col-10">
 											<h5 class="modal-title" style="text-align: center;">Digite valor:</h5>
-										</div>  
+										</div>
 									<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 										<span aria-hidden="true" @click="showModal_Solo_Presupuesto = false">&times;</span>
 									</button>
@@ -305,7 +307,7 @@
 											<form class="form-inline">
 												<div class="form-group" >
 													<label style = "font-family:courier,arial,helvética;" for="valorSolo">Valor:</label>
-													<input type="number" v-model="valorSolo" class="form-control mx-sm-3" style="text-align: center;">	
+													<input type="number" v-model="valorSolo" class="form-control mx-sm-3" style="text-align: center;">
 												</div>
 											</form>
 										</div>
@@ -323,7 +325,7 @@
 		</div>
         </div>
 
-		
+
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>

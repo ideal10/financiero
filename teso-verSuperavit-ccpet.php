@@ -42,7 +42,7 @@
 				display: table;
 				transition: opacity .3s ease;
 			}
-			.modal-wrapper 
+			.modal-wrapper
 			{
 				display: table-cell;
 				vertical-align: middle;
@@ -124,14 +124,14 @@
 				box-shadow: none;
 			}
 			.btn-delete{
-				background: red; 	
+				background: red;
 				color: white;
 				border-radius: 5px;
 				border: none;
 				font-size: 13px;
 			}
 			.btn-delete:hover, .btn-delete:focus{
-				background: white; 	
+				background: white;
 				color: red;
 			}
 			.modal-mask {
@@ -236,11 +236,11 @@
 						</td>
 					</tr>
 
-                    <tr>          
+                    <tr>
                         <td class="tamano01" style="width:5%;">Concepto:</td>
 						<td colspan="3">
 							<input type="text" v-model="concepto" style="width:100%;height:30px;" ref="concepto" readonly/>
-						</td>			
+						</td>
                     </tr>
 
 					<tr>
@@ -254,7 +254,7 @@
                             <input type="text" v-model="valorTotal" style="height:30px;text-align:center;" ref="valorTotal" readonly/>
                         </td>
 					</tr>
-                </table> 
+                </table>
 
                 <div class='subpantalla' style='height:59%; width:99.5%; margin-top:10px; overflow-x:hidden'>
                     <table class='inicio inicio--no-shadow'>
@@ -264,6 +264,7 @@
                                 <td>Fuente</td>
                                 <td>Vigencia del Gasto</td>
                                 <td>Cuin/Bienes/Servicios</td>
+                                <td>Clasificador</td>
                                 <td>Valor Ingresos</td>
                             </tr>
                             <tr v-for="(ingreso, index) in mostrarIngresos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
@@ -271,16 +272,17 @@
                                 <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[1] }}</td>
                                 <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
 								<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
+                                <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[5] }}</td>
 								<td style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ ingreso[4] }}</td>
-                            </tr>						
+                            </tr>
                         </tbody>
-                    </table>  
+                    </table>
                 </div>
 		    </form>
             <input type="hidden" v-model="idcodigo" :value="idcodigo=<?php echo $_GET['is']; ?>"/>
         </div>
 
-		
+
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>

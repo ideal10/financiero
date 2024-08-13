@@ -29,7 +29,7 @@
         $vigencia   = $rowCabecera[3];
         $valorTotal = $rowCabecera[4];
 
-        $sqlDetalles = "SELECT rubro,fuente,vigencia_gasto,clasificador,valor FROM tesosuperavit_det WHERE id_tesosuperavit = $id ";
+        $sqlDetalles = "SELECT rubro,fuente,vigencia_gasto,clasificador,valor,clasificador_superavit FROM tesosuperavit_det WHERE id_tesosuperavit = $id ";
         $resDetalles = mysqli_query($linkbd,$sqlDetalles);
         $detalles = array();
 
@@ -45,10 +45,10 @@
         $out['valorTotal'] = $valorTotal;
         $out['detalles']   = $detalles;
     }
-    
-    
 
-   
+
+
+
 
 header("Content-type: application/json");
 echo json_encode($out);
