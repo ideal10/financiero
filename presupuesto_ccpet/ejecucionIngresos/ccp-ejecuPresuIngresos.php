@@ -60,13 +60,17 @@
         $sql = "SELECT  nombre FROM ccpet_catalogocomp_ingresos WHERE codigo='$codigo'";
         $request = mysqli_query($linkbd,$sql)->fetch_assoc();
         if(empty($request)){
-            $sql = "SELECT titulo as nombre FROM ccpetbienestransportables
-            WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo = '$codigo'";
+            $sql = "SELECT  nombre FROM ccpet_catalogo_superavit WHERE codigo='$codigo'";
             $request = mysqli_query($linkbd,$sql)->fetch_assoc();
             if(empty($request)){
-                $sql = "SELECT titulo as nombre FROM ccpetservicios
-                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo = '$codigo'";
+                $sql = "SELECT titulo as nombre FROM ccpetbienestransportables
+                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo = '$codigo'";
                 $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                if(empty($request)){
+                    $sql = "SELECT titulo as nombre FROM ccpetservicios
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo = '$codigo'";
+                    $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                }
             }
         }
         return !empty($request) ? $request['nombre'] : "";
@@ -285,7 +289,11 @@
 
                     $adicion = array();
 
-                    $sqlAdiciones = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND tipo_cuenta = 'I' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
+                    $sqlAdiciones = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor),clasificador
+                    FROM ccpet_adiciones
+                    WHERE cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND tipo_cuenta = 'I' AND seccion_presupuestal LIKE '$secPresu'
+                    AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'
+                    AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
                     $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
                     while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
 
@@ -299,7 +307,7 @@
                             array_push($datos2, $rowAdiciones[3]); //medio pago
                             array_push($datos2, $rowAdiciones[0]); //fuente
                             array_push($datos2, $rowAdiciones[4]); //valor
-
+                            array_push($datos2, $rowAdiciones[5]); //Clasificador superavit
                             array_push($adicion, $datos2);
                         }
                     }
@@ -324,6 +332,8 @@
                             array_push($prueba, ""); //CPC
                             array_push($prueba, "0"); //Valor inicial
                             array_push($prueba, $adicion[$i][5]); //adicion
+                            $prueba[19]=$adicion[$i][6];
+                            $prueba[20]=selectNombreClasificador($adicion[$i][6]);
                             array_push($datosBase, $prueba);
                         }
                         else {
@@ -430,20 +440,6 @@
                         if ($result == -1) {
 
                             $prueba = array();
-
-                            /* array_push($prueba, 'C');
-                            array_push($prueba, $reservas[$i][2]); //vigencia gasto
-                            array_push($prueba, ""); //seccion presupuestal
-                            array_push($prueba, $_POST["cuentas"][$x][0]); //cuenta
-                            array_push($prueba, $_POST["cuentas"][$x][1]); //Nombre cuenta
-                            array_push($prueba, $reservas[$i][1]); //fuente
-                            array_push($prueba, ""); //medio pago
-                            array_push($prueba, $reservas[$i][3]); //CPC
-                            array_push($prueba, "0"); //Valor inicial
-                            array_push($prueba, "0"); //adicion
-                            array_push($prueba, "0"); //reduccion
-                            array_push($prueba, "0"); //definitivo
-                            array_push($prueba, $reservas[$i][4]); //reservas */
 
                             array_push($prueba, 'C');
                             array_push($prueba, $reservas[$i][4]); //vigencia gasto
@@ -992,7 +988,11 @@
                     //Superavit
                     $superavit = array();
 
-                    $sqlSuperavit = "SELECT tsad.fuente, tsad.seccion_presupuestal, tsad.medio_pago, tsad.vigencia_gasto, SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.seccion_presupuestal LIKE '$secPresu' AND tsad.medio_pago LIKE '$medioPago' AND vigencia_gasto LIKE '$vigGasto' AND tsad.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY tsad.fuente, tsad.seccion_presupuestal, tsad.medio_pago, tsad.vigencia_gasto";
+                    $sqlSuperavit = "SELECT tsad.fuente, tsad.seccion_presupuestal, tsad.medio_pago, tsad.vigencia_gasto, SUM(tsad.valor),clasificador_superavit
+                    FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha
+                    BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.seccion_presupuestal LIKE '$secPresu'
+                    AND tsad.medio_pago LIKE '$medioPago' AND vigencia_gasto LIKE '$vigGasto' AND tsad.fuente LIKE '".$_POST["fuentes"][$xy]."%'
+                    GROUP BY tsad.clasificador_superavit,tsad.fuente, tsad.seccion_presupuestal, tsad.medio_pago, tsad.vigencia_gasto";
                     $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
                     while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
 
@@ -1007,6 +1007,7 @@
                             array_push($datos2, $rowSuperavit[3]); //vig gasto
                             array_push($datos2, $rowSuperavit[4]); //valor
                             array_push($datos2, ""); //cpc
+                            array_push($datos2, $rowSuperavit[5]); //Clasificador superavit
                             array_push($superavit, $datos2);
                         }
                     }
@@ -1033,6 +1034,8 @@
                             array_push($prueba, "0"); //definitivo
                             array_push($prueba, "0"); //reservas
                             array_push($prueba, $superavit[$i][5]); //recaudo consulta
+                            $prueba[19]=$superavit[$i][7];
+                            $prueba[20]=selectNombreClasificador($superavit[$i][7]);
                             array_push($datosBase, $prueba);
                         }
                         else {
