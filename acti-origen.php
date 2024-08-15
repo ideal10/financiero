@@ -85,10 +85,7 @@ function validar(){document.form2.submit();}
 		</td>
 	</tr>
 </table>
-<?php
-$vigencia=date('Y');
-$linkbd=conectar_v7();
- ?>	
+<?php $vigencia=date('Y'); ?>	
 <?php
 if(!$_POST['oculto'])
 {
@@ -159,7 +156,6 @@ if(!$_POST['oculto'])
 	<tr><td class="saludo1">CC:</td><td colspan="2">
 	<select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
 	<?php
-	$linkbd=conectar_v7();
 	$sqlr="select *from centrocosto where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
 	while ($row =mysqli_fetch_row($res)) 
@@ -307,13 +303,10 @@ if(!$_POST['oculto'])
 	if($_POST['oculto']=='2')	
 		{
 		//rutina de guardado cabecera
-		$linkbd=conectar_v7();
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$sqlr="insert into actiorigenes (codigo,nombre,estado) values ('$_POST[numero]','$_POST[nombre]','S')";
 		if(!mysqli_query($linkbd,$sqlr))
 		 {
-		   echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Origen, Error: ".mysqli_error($linkbd)." </center></td></tr></table>";
+		   echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Origen, Error: </center></td></tr></table>";
 		 }
 		 else
 		 {
