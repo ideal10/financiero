@@ -180,7 +180,7 @@
  			if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")){	
 				$sqlr="select * from actiorigenes where actiorigenes.codigo='$_POST[numero]'  ";
 				$res=mysqli_query($linkbd,$sqlr); 
-				while ($row=mysql_fetch_row($res)){
+				while ($row=mysqli_fetch_row($res)){
 					$_POST['nombre']=$row[1];
 					$_POST['numero']=$row[0];
 				}
@@ -207,13 +207,13 @@
 			}
 			//NEXT
 			$sqln="select *from actiorigenes WHERE codigo > '$_POST[numero]' ORDER BY codigo ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="select *from actiorigenes WHERE codigo < '$_POST[numero]' ORDER BY codigo DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
 
 ?>
