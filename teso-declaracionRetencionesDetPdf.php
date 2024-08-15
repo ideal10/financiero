@@ -92,7 +92,8 @@
             tesorecaudotransferencia.ncuentaban,
             tesorecaudotransferencia.valortotal,
             tesorecaudotransferencia.id_recaudo,
-            tesorecaudotransferencia.tercero
+            tesorecaudotransferencia.tercero,
+            tesorecaudotransferencia.concepto
             FROM tesorecaudotransferencia_det,tesorecaudotransferencia
             WHERE tesorecaudotransferencia.estado='S'
             AND tesorecaudotransferencia.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -124,6 +125,7 @@
                         $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                     }
                 }
@@ -137,10 +139,9 @@
             tesosinreciboscaja.cuentabanco,
             tesosinreciboscaja.cuentacaja,
             tesosinreciboscaja.id_recibos,
-            tesosinrecaudos.tercero FROM
-            tesosinreciboscaja_det,
-            tesosinreciboscaja,
-            tesosinrecaudos
+            tesosinrecaudos.tercero,
+            tesosinrecaudos.concepto
+            FROM tesosinreciboscaja_det,tesosinreciboscaja,tesosinrecaudos
             WHERE tesosinreciboscaja.estado='S'
             AND tesosinreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tesosinreciboscaja_det.ingreso='$data[codigo]'
@@ -174,6 +175,7 @@
                         $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                         break;
                     }
@@ -189,6 +191,7 @@
             tesoreciboscaja.cuentacaja,
             tesoreciboscaja.id_recibos,
             tesorecaudos.id_recaudo,
+            tesorecaudos.concepto,
             tesorecaudos.tercero FROM tesorecaudos, tesorecaudos_det,tesoreciboscaja
             WHERE tesorecaudos.estado='P'
             AND tesoreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -221,6 +224,7 @@
                         $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                     }
                 }
@@ -234,7 +238,8 @@
             tesopagotercerosvigant.banco,
             tesopagotercerosvigant.id_pago,
             tesopagotercerosvigant_retenciones.valor,
-            tesopagotercerosvigant.tercero
+            tesopagotercerosvigant.tercero,
+            tesopagotercerosvigant.concepto
             FROM tesopagotercerosvigant_retenciones,
             tesopagotercerosvigant
             WHERE tesopagotercerosvigant.id_pago=tesopagotercerosvigant_retenciones.id_egreso
@@ -266,6 +271,7 @@
                     $element['nombre_tercero'] = buscatercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = buscaretencion($arrOrden['id_retencion']);
+                    $element['concepto'] = $arrOrden['concepto'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);
@@ -284,7 +290,8 @@
                 tesoordenpago.base,
                 tesoordenpago.iva,
                 tesoordenpago.id_orden,
-                tesoordenpago.tercero
+                tesoordenpago.tercero,
+                tesoordenpago.conceptoorden
                 FROM tesoordenpago,
                 tesoordenpago_retenciones
                 WHERE tesoordenpago.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -302,7 +309,8 @@
                 tesoegresos.id_egreso,
                 tesoordenpago.base,
                 tesoordenpago.iva,
-                tesoegresos.tercero
+                tesoegresos.tercero,
+                tesoordenpago.conceptoorden
                 FROM tesoordenpago, tesoordenpago_retenciones,tesoegresos
                 WHERE tesoegresos.id_orden=tesoordenpago.id_orden
                 AND tesoegresos.estado='S'
@@ -345,6 +353,7 @@
                     $element['nombre_tercero'] = buscatercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = buscaretencion($arrOrden['id_retencion']);
+                    $element['concepto'] = $arrOrden['conceptoorden'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);

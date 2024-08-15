@@ -92,7 +92,8 @@
             tesorecaudotransferencia.ncuentaban,
             tesorecaudotransferencia.valortotal,
             tesorecaudotransferencia.id_recaudo,
-            tesorecaudotransferencia.tercero
+            tesorecaudotransferencia.tercero,
+            tesorecaudotransferencia.concepto
             FROM tesorecaudotransferencia_det,tesorecaudotransferencia
             WHERE tesorecaudotransferencia.estado='S'
             AND tesorecaudotransferencia.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -124,6 +125,7 @@
                         $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                     }
                 }
@@ -137,10 +139,9 @@
             tesosinreciboscaja.cuentabanco,
             tesosinreciboscaja.cuentacaja,
             tesosinreciboscaja.id_recibos,
-            tesosinrecaudos.tercero FROM
-            tesosinreciboscaja_det,
-            tesosinreciboscaja,
-            tesosinrecaudos
+            tesosinrecaudos.tercero,
+            tesosinrecaudos.concepto
+            FROM tesosinreciboscaja_det,tesosinreciboscaja,tesosinrecaudos
             WHERE tesosinreciboscaja.estado='S'
             AND tesosinreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tesosinreciboscaja_det.ingreso='$data[codigo]'
@@ -174,6 +175,7 @@
                         $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                         break;
                     }
@@ -189,6 +191,7 @@
             tesoreciboscaja.cuentacaja,
             tesoreciboscaja.id_recibos,
             tesorecaudos.id_recaudo,
+            tesorecaudos.concepto,
             tesorecaudos.tercero FROM tesorecaudos, tesorecaudos_det,tesoreciboscaja
             WHERE tesorecaudos.estado='P'
             AND tesoreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -221,6 +224,7 @@
                         $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                     }
                 }
@@ -234,7 +238,8 @@
             tesopagotercerosvigant.banco,
             tesopagotercerosvigant.id_pago,
             tesopagotercerosvigant_retenciones.valor,
-            tesopagotercerosvigant.tercero
+            tesopagotercerosvigant.tercero,
+            tesopagotercerosvigant.concepto
             FROM tesopagotercerosvigant_retenciones,
             tesopagotercerosvigant
             WHERE tesopagotercerosvigant.id_pago=tesopagotercerosvigant_retenciones.id_egreso
@@ -266,6 +271,7 @@
                     $element['nombre_tercero'] = buscatercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = buscaretencion($arrOrden['id_retencion']);
+                    $element['concepto'] = $arrOrden['concepto'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);
@@ -284,7 +290,8 @@
                 tesoordenpago.base,
                 tesoordenpago.iva,
                 tesoordenpago.id_orden,
-                tesoordenpago.tercero
+                tesoordenpago.tercero,
+                tesoordenpago.conceptoorden
                 FROM tesoordenpago,
                 tesoordenpago_retenciones
                 WHERE tesoordenpago.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -302,7 +309,8 @@
                 tesoegresos.id_egreso,
                 tesoordenpago.base,
                 tesoordenpago.iva,
-                tesoegresos.tercero
+                tesoegresos.tercero,
+                tesoordenpago.conceptoorden
                 FROM tesoordenpago, tesoordenpago_retenciones,tesoegresos
                 WHERE tesoegresos.id_orden=tesoordenpago.id_orden
                 AND tesoegresos.estado='S'
@@ -345,6 +353,7 @@
                     $element['nombre_tercero'] = buscatercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = buscaretencion($arrOrden['id_retencion']);
+                    $element['concepto'] = $arrOrden['conceptoorden'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);
@@ -441,11 +450,11 @@
 
         //----Cuerpo de Documento----
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:G1')
-        ->mergeCells('A2:G2')
-        ->mergeCells('B3:G3')
-        ->mergeCells('B4:G4')
-        ->mergeCells('B5:G5')
+        ->mergeCells('A1:H1')
+        ->mergeCells('A2:H2')
+        ->mergeCells('B3:H3')
+        ->mergeCells('B4:H4')
+        ->mergeCells('B5:H5')
         ->setCellValue('A1', 'TESORERÍA')
         ->setCellValue('A2', 'REPORTE DECLARACIÓN RETENCIONES')
         ->setCellValue('A3', 'FECHA')
@@ -513,21 +522,22 @@
         ->setCellValue('C6', "Nombre")
         ->setCellValue('D6', "No. documento")
         ->setCellValue('E6', "Tipo documento")
-        ->setCellValue('F6', "Base")
-        ->setCellValue('G6', "Valor");
+        ->setCellValue('F6', "Concepto")
+        ->setCellValue('G6', "Base")
+        ->setCellValue('H6', "Valor");
         $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A6:G6")
+            -> getStyle ("A6:H6")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
-        $objPHPExcel->getActiveSheet()->getStyle("A6:G6")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A4:G4')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A5:G5')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A6:G6')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A6:H6")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle('A1:H1')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A3:H3')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A4:H4')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A5:H5')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A6:H6')->applyFromArray($borders);
 
         $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
         $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->getColor()->setRGB("ffffff");
@@ -546,14 +556,14 @@
         foreach ($arrDet as $data) {
             if($retencion != $data['nombre_descuentos']){
                 $objPHPExcel->setActiveSheetIndex(0)
-                ->mergeCells("A$row:E$row")
+                ->mergeCells("A$row:F$row")
                 ->setCellValue("A$row", "Total de retencion/ingreso ".$retencion)
-                ->setCellValue("F$row", $baseTotalRete)
-                ->setCellValue("G$row", $acumulador);
+                ->setCellValue("G$row", $baseTotalRete)
+                ->setCellValue("H$row", $acumulador);
                 $acumulador = 0;
                 $baseTotalRete = 0;
                 $objPHPExcel-> getActiveSheet ()
-                -> getStyle ("A$row:G$row")
+                -> getStyle ("A$row:H$row")
                 -> getFill ()
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
@@ -567,37 +577,40 @@
             ->setCellValueExplicit ("C$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
             ->setCellValueExplicit ("D$row", $data['bancos'], PHPExcel_Cell_DataType :: TYPE_STRING)
             ->setCellValueExplicit ("E$row", $data['cuenta_bancos'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("F$row", $data['cuentas'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("G$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-
+            ->setCellValueExplicit ("F$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("G$row", $data['cuentas'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("H$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
+            $row++;
             $retencion = $data['nombre_descuentos'];
             $acumulador += round($data['valor'],0);
             $baseTotalRete += round($data['cuentas'],0);
             $cont++;
             if($cont == $totalData){
                 $objPHPExcel->setActiveSheetIndex(0)
-                ->mergeCells("A$row:E$row")
+                ->mergeCells("A$row:F$row")
                 ->setCellValue("A$row", "Total de retencion/ingreso ".$retencion)
-                ->setCellValue("F$row", $baseTotalRete)
-                ->setCellValue("G$row", $acumulador);
+                ->setCellValue("G$row", $baseTotalRete)
+                ->setCellValue("H$row", $acumulador);
                 $acumulador = 0;
                 $baseTotalRete = 0;
                 $objPHPExcel-> getActiveSheet ()
-                -> getStyle ("A$row:G$row")
+                -> getStyle ("A$row:H$row")
                 -> getFill ()
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('99ddff');
+                $row++;
             }
-            $row++;
+
         }
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells("A$row:E$row")
+        ->mergeCells("A$row:F$row")
         ->setCellValue("A$row", "Total")
-        ->setCellValue("F$row", $arrData['total_cuentas'])
-        ->setCellValue("G$row", $arrData['total_valor']);
+        ->setCellValue("G$row", $arrData['total_cuentas'])
+        ->setCellValue("H$row", $arrData['total_valor']);
         $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A$row:E$row")
+        -> getStyle ("A$row:F$row")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -610,6 +623,8 @@
         $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
         $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+        $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+
         //----Guardar documento----
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="reporte-declaracion_retenciones.xlsx"');

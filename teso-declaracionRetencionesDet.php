@@ -105,53 +105,60 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <h2 class="titulos m-0">Retenciones e ingresos</h2>
-                            <div class="table-responsive">
-                                <table  class="table fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th>Tipo</th>
-                                            <th>Nombre</th>
-                                            <th>Opciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(data,index) in arrRetenciones" :key="index">
-                                            <td>{{data.sigla+"-"+data.codigo}}</td>
-                                            <td>{{data.nombre}}</td>
-                                            <td><button type="button" class="btn btn-sm btn-danger" @click="del(data.codigo)">Eliminar</button></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                        <!--TABS-->
+                        <div ref="rTabs" class="nav-tabs p-1">
+                            <div class="nav-item active" @click="showTab(1)">Retenciones e ingresos</div>
+                            <div class="nav-item" @click="showTab(2)">Detalle</div>
                         </div>
-                        <div>
-                            <h2 class="titulos m-0">Detalle</h2>
-                            <div class="table-responsive">
-                                <table  class="table fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th>Retenciones/ingresos</th>
-                                            <th>Tercero</th>
-                                            <th>Nombre</th>
-                                            <th>No. documento</th>
-                                            <th>Tipo documento</th>
-                                            <th>Base</th>
-                                            <th>Valor</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody ref="tableData"></tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td class="fw-bold">Valor en letras</td>
-                                            <td>{{txtTotalLetras}}</td>
-                                            <td colspan="3" class="text-right fw-bold">Total</td>
-                                            <td>{{formatNumero(txtCuentas)}}</td>
-                                            <td>{{formatNumero(txtTotal)}}</td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                        <!--CONTENIDO TABS-->
+                        <div ref="rTabsContent" class="nav-tabs-content">
+                            <div class="nav-content active">
+                                <div class="table-responsive">
+                                    <table  class="table fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th>Tipo</th>
+                                                <th>Nombre</th>
+                                                <th>Opciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrRetenciones" :key="index">
+                                                <td>{{data.sigla+"-"+data.codigo}}</td>
+                                                <td>{{data.nombre}}</td>
+                                                <td><button type="button" class="btn btn-sm btn-danger" @click="del(data.codigo)">Eliminar</button></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="nav-content">
+                                <div class="table-responsive">
+                                    <table  class="table fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th>Retenciones/ingresos</th>
+                                                <th>Tercero</th>
+                                                <th>Nombre</th>
+                                                <th class="text-nowrap">No. documento</th>
+                                                <th class="text-nowrap">Tipo documento</th>
+                                                <th>Concepto</th>
+                                                <th>Base</th>
+                                                <th>Valor</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody ref="tableData"></tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td class="fw-bold">Valor en letras</td>
+                                                <td colspan="4">{{txtTotalLetras}}</td>
+                                                <td  class="text-right fw-bold">Total</td>
+                                                <td>{{formatNumero(txtCuentas)}}</td>
+                                                <td>{{formatNumero(txtTotal)}}</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
