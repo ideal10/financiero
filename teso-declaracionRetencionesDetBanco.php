@@ -105,35 +105,36 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <h2 class="titulos m-0">Retenciones e ingresos</h2>
-                            <div class="table-responsive">
-                                <table  class="table fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th>Tipo</th>
-                                            <th>Nombre</th>
-                                            <th>Opciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(data,index) in arrRetenciones" :key="index">
-                                            <td>{{data.sigla+"-"+data.codigo}}</td>
-                                            <td>{{data.nombre}}</td>
-                                            <td><button type="button" class="btn btn-sm btn-danger" @click="del(data.codigo)">Eliminar</button></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+
                         <!--TABS-->
                         <div ref="rTabs" class="nav-tabs p-1">
-                            <div class="nav-item active" @click="showTab(1)">Detalle retenciones por banco</div>
-                            <div class="nav-item" @click="showTab(2)">Detalle por bancos</div>
+                            <div class="nav-item active" @click="showTab(1)">Retenciones e ingresos</div>
+                            <div class="nav-item" @click="showTab(2)">Detalle retenciones por banco</div>
+                            <div class="nav-item" @click="showTab(3)">Detalle por bancos</div>
                         </div>
                         <!--CONTENIDO TABS-->
                         <div ref="rTabsContent" class="nav-tabs-content">
                             <div class="nav-content active">
+                                <div class="table-responsive">
+                                    <table  class="table fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th>Tipo</th>
+                                                <th>Nombre</th>
+                                                <th>Opciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrRetenciones" :key="index">
+                                                <td>{{data.sigla+"-"+data.codigo}}</td>
+                                                <td>{{data.nombre}}</td>
+                                                <td><button type="button" class="btn btn-sm btn-danger" @click="del(data.codigo)">Eliminar</button></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="nav-content">
                                 <div>
                                     <div class="table-responsive">
                                         <table  class="table fw-normal">
