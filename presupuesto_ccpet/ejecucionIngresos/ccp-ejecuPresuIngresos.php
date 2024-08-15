@@ -45,9 +45,10 @@
             for ($j=0; $j < $totalArrDet ; $j++) {
                 if($detalles[$i][3] == $arrDet[$j]['cuenta'] && $detalles[$i][2] == $arrDet[$j]['id']
                 && !is_numeric($detalles[$i][7])){
+					$valor = $detalles[$i][11] == 0 ? 1 : $detalles[$i][11];
                     $detalles[$i][14] = $arrDet[$j]['total'];
                     $detalles[$i][15] = $detalles[$i][11] - $detalles[$i][14];
-                    $detalles[$i][16] = round((($detalles[$i][14]/$detalles[$i][11]) * 100),2);
+                    $detalles[$i][16] = round(($detalles[$i][14]/$valor) * 100,2);
                     break;
                 }
             }
@@ -994,6 +995,7 @@
                     AND tsad.medio_pago LIKE '$medioPago' AND vigencia_gasto LIKE '$vigGasto' AND tsad.fuente LIKE '".$_POST["fuentes"][$xy]."%'
                     GROUP BY tsad.clasificador_superavit,tsad.fuente, tsad.seccion_presupuestal, tsad.medio_pago, tsad.vigencia_gasto";
                     $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
+
                     while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
 
                         $datos2 = array();
@@ -1188,6 +1190,7 @@
                         $datosBase[$i][14] = $datosBase[$i][12] + $datosBase[$i][13];
                         $datosBase[$i][15] = $datosBase[$i][11] - $datosBase[$i][14];
 
+
                         $enEjecucion = 0;
                         if($datosBase[$i][11] == 0 && $datosBase[$i][7] == ''){
                             $enEjecucion = round((($datosBase[$i][14]) * 100),2);
@@ -1247,7 +1250,6 @@
             while($xy < $tamFuentes);
         }
         mysqli_close($linkbd);
-
         $out['detalles'] = validarTotales($detalles);
     }
 
