@@ -160,8 +160,9 @@ table.table.table-base{
 .table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
 .table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
 .table-responsive{
-    overflow-x: hidden;
+    overflow: auto;
     -webkit-overflow-scrolling: touch;
+    resize: vertical;
 }
 /***********************MODAL**********************/
 .modal{
@@ -819,13 +820,13 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media only screen and (max-width : 1450px) {
+@media (max-width : 1450px) {
     .table-responsive{
         max-height: 25vh!important;
     }
 }
-@media only screen and (min-width : 1451px) {
+@media (min-width : 1451px) {
     .table-responsive{
-        max-height: 30vh!important;
+        max-height: 50vh!important;
     }
 }
