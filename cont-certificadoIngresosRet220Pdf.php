@@ -48,9 +48,9 @@
 		}
 	}
 
-	if($_GET['data'] ){
+	if($_POST['data'] ){
         $alturaFilas = 3.5;
-        $arrData = json_decode($_GET['data'],true);
+        $arrData = json_decode($_POST['data'],true);
         $arrRetenedor = $arrData['retenedor'];
         $arrEmpleado = $arrData['empleado'];
         $arrTercero = $arrData['tercero'];
