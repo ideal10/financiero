@@ -823,6 +823,6 @@ table.table.table-base{
 }
 @media only screen and (min-width : 1451px) {
     .table-responsive{
-        max-height: 50vh!important;
+        max-height: 30vh!important;
     }
 }
