@@ -223,15 +223,8 @@
                     }
                 }
         
-                $cargoFijo = [];
-                $consumo = [];
-                $subCargoFijo = [];
-                $subConsumo = [];
-                $contribucion = [];
-                $acuerdoPago = [];
-                $saldoInicial = [];
-                $interesMoratorio = [];
-        
+                $cargoFijo = $consumo = $subCargoFijo = $subConsumo = $contribucion = $acuerdoPago = $saldoInicial = $interesMoratorio = $desincentivo = [];
+
                 foreach ($facturas as $key => $factura) {
         
                     $sqlDet = "SELECT id_servicio, id_tipo_cobro, COALESCE(credito,0), COALESCE(debito,0), corte FROM srvdetalles_facturacion WHERE numero_facturacion = $factura AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC, id_servicio ASC";
@@ -276,6 +269,10 @@
                                     $interesMoratorio[$rowDet[0]] = (float) $rowDet[2];
                                 }    
                             break;
+
+                            case 12:
+                                $desincentivo[$rowDet[0]] += $rowDet[2];
+                            break;
                         }
                     }
                 }
@@ -304,6 +301,7 @@
                     $acuerdoPago[$i] = round($acuerdoPago[$i], 2);
                     $interesMoratorio[$i] = round($interesMoratorio[$i], 2);
                     $saldoInicial[$i] = round($saldoInicial[$i], 2);
+                    $desincentivo[$i] = round($desincentivo[$i], 2);
 
                     if ($cargoFijo[$i] > 0) {
                         
@@ -381,6 +379,10 @@
                     }
         
                     if ($acuerdoPago[$i] > 0) {
+                        $sqlServicio = "SELECT acuerdo_pago, cc, nombre FROM srvservicios WHERE id = $i ";
+                        $resServicio = mysqli_query($linkbd,$sqlServicio);
+                        $rowServicio = mysqli_fetch_row($resServicio);
+
                         $concepto = concepto_cuentasn2($row[0],'AP',10,$row[1],$fecha);
                                 
                         for ($x=0; $x < count($concepto); $x++) 
@@ -469,9 +471,34 @@
                             VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', 0, $saldoInicial[$i], '1', '$vigencia')";
                         mysqli_query($linkbd,$sqlr);
                     }
+
+                    if ($desincentivo[$i] > 0) {
+
+                        $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
+                        $res = mysqli_query($linkbd,$sql);
+                        $row = mysqli_fetch_row($res);
+        
+                        $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
+        
+                        for ($x=0; $x < count($concepto); $x++) 
+                        { 
+                            if($concepto[$x][2] == 'S')
+                            {
+                                $cuentaCredito = $concepto[$x][0];
+                            }
+                        }
+        
+                        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+                            VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago del desincentivo de $row[2]', '', $consumo[$i], 0, '1', '$vigencia')";
+                        mysqli_query($linkbd,$sqlr);
+                
+                        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
+                            VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del desincentivo de $row[2]', '', 0, $consumo[$i], '1', '$vigencia')";
+                        mysqli_query($linkbd,$sqlr);
+                    }
         
                     $valorServicio = 0;
-                    $valorServicio = $cargoFijo[$i] + $consumo[$i] + $contribucion[$i] + $acuerdoPago[$i] + $interesMoratorio[$i] + $saldoInicial[$i];
+                    $valorServicio = $cargoFijo[$i] + $consumo[$i] + $contribucion[$i] + $acuerdoPago[$i] + $interesMoratorio[$i] + $saldoInicial[$i] + $desincentivo[$i];
         
                     $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $i";
                     $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
