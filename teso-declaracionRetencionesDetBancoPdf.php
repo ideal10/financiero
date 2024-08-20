@@ -121,7 +121,7 @@
             tr.id_recaudo,
             tr.tercero
             FROM tesorecaudotransferencia_det td
-            LEFT JOIN tesorecaudotransferencia tr ON td.id_recaudo=tr.id_recaudo
+            INNER JOIN tesorecaudotransferencia tr ON td.id_recaudo=tr.id_recaudo
             WHERE tr.estado='S' AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND td.ingreso='$data[codigo]' GROUP BY td.ingreso";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
@@ -168,7 +168,7 @@
             tc.ncuentaban as cuenta_banco,
             tc.tercero as tercero_banco
             FROM tesosinreciboscaja_det td
-            LEFT JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
+            INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
             LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
             WHERE trc.estado='S' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -221,7 +221,7 @@
             tc.ncuentaban as cuenta_banco,
             tc.tercero as tercero_banco
             FROM tesorecaudos tr
-            LEFT JOIN tesorecaudos_det trd ON tr.id_recaudo=trd.id_recaudo
+            INNER JOIN tesorecaudos_det trd ON tr.id_recaudo=trd.id_recaudo
             LEFT JOIN tesoreciboscaja trc ON tr.id_recaudo=trc.id_recaudo
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
             WHERE tr.estado='P' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -270,7 +270,7 @@
             tc.ncuentaban as cuenta_banco,
             tc.tercero as tercero_banco
             FROM tesopagotercerosvigant_retenciones AS tr
-            LEFT JOIN tesopagotercerosvigant AS tp ON tp.id_pago=tr.id_egreso
+            INNER JOIN tesopagotercerosvigant AS tp ON tp.id_pago=tr.id_egreso
             LEFT JOIN tesobancosctas as tc ON tp.cuenta = tp.banco
             WHERE  tp.estado='S' AND tp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tr.id_retencion='$data[id]' ORDER BY tp.id_pago";
@@ -313,20 +313,21 @@
         public function selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros){
             $arrData = [];
             if($parametros == 1){
-                $sql="SELECT tr.id_retencion,
+                $sql="SELECT DISTINCT tr.id_retencion,
                 tr.valor,
                 tp.base,
                 tp.iva,
                 tp.id_orden,
                 tp.tercero,
                 tc.tercero as tercero_banco,
-                te.cuentabanco as cuenta_banco
+                te.cuentabanco as cuenta_banco,
+                te.banco
                 FROM tesoordenpago as tp
-                LEFT JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
-                LEFT JOIN tesoegresos as te ON tp.id_orden = te.id_orden
+                INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
+                LEFT JOIN tesoegresos as te ON tr.id_orden = te.id_orden
                 LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
                 WHERE tp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tr.id_retencion='$data[id]'
-                AND tp.estado!='R' AND tp.estado!='N' AND tp.tipo_mov='201' AND te.estado='S' AND te.tipo_mov='201' ORDER BY tp.id_orden";
+                AND tp.estado!='R' AND tp.estado!='N' AND tp.tipo_mov='201'  ORDER BY tp.id_orden";
 
             }else{
                 $sql="SELECT tr.id_retencion,
@@ -339,13 +340,12 @@
                 te.tercero,
                 tc.tercero as tercero_banco
                 FROM tesoordenpago AS tp
-                LEFT JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
+                INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
                 LEFT JOIN tesoegresos as te ON tp.id_orden = te.id_orden
                 LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
-                WHERE te.estado='S' AND tp.estado!='N' AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                WHERE tp.estado!='N' AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND tr.id_retencion='$data[id]' AND te.estado='S' AND te.tipo_mov='201' AND tp.tipo_mov='201' ORDER BY te.id_egreso";
             }
-            //dep($sql);exit;
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
@@ -388,29 +388,6 @@
                 }
             }
             return $arrData;
-        }
-        public function selectRete34($strFechaInicial,$strFechaFinal,$data){
-            $arrData = [];
-            $arrFechaInicial = explode("-",$strFechaInicial);
-            $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-            $strFechaFinal = $arrFechaFinal[0]."-".$arrFechaFinal[1]."-31";
-            $sql="SELECT COALESCE(SUM(valorretencion),0) as total
-            FROM hum_retencionesfun
-            WHERE tiporetencion='34' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
-            $arrData['nombre'] = $data['nombre'];
-            $arrData['valor'] = $request;
-            $arrData['cuentas'] = 0;
-            $arrData['bancos'] = "";
-            $arrData['cuenta_bancos'] = "EGRESO NOMINA";
-            $arrData['tercero'] = "";
-            $arrData['tercero_banco'] = "";
-            $arrData['cuenta_banco'] = "";
-            $arrData['nombre_tercero'] = "";
-            $arrData['descuentos'] = 35;
-            $arrData['nombre_descuentos'] = buscaretencion(34);
-            return [$arrData];
         }
         public function selectParametros(){
             $sql="SELECT conta_pago FROM tesoparametros";
