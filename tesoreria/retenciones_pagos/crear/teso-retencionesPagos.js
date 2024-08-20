@@ -19,10 +19,10 @@ var app = new Vue({
             txtTituloModal:"",
             selectTipo:"S",
             selectDestino:"",
-            selectParticipacion:"S",
-            checkTerceros:1,
-            checkIva:1,
-            checkNomina:1,
+            selectParticipacion:"N",
+            checkTerceros:true,
+            checkIva:true,
+            checkNomina:true,
             selectConceptoCausa:"",
             selectConceptoIngreso:"",
             selectConceptoSgr:"",
@@ -47,13 +47,34 @@ var app = new Vue({
     methods: {
         save:async function(){
             if(this.selectTipo == "S"){
-                if(this.txtNombre == "" || this.txtRetencion == "" || this.objCuenta.codigo == ""){
+                if(this.txtNombre == "" || this.txtRetencion < 0 || this.objCuenta.codigo == ""){
                     Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                     return false;
                 }
+                let nombreDestino = "Otros";
+                if(this.selectCompDestino == "M"){
+                    nombreDestino = "Municipal";
+                }else if(this.selectCompDestino == "N"){
+                    nombreDestino = "Nacional";
+                }else if(this.selectCompDestino =="D"){
+                    nombreDestino = "Departamental";
+                }
+                this.arrDetalles[0]={
+                    causacion:app.selectConceptoCausa != "" ? app.arrConceptosCausa.filter(function(e){return e.codigo == app.selectConceptoCausa})[0]:{codigo:"",nombre:"",tipo:""},
+                    ingreso:app.selectConceptoIngreso != "" ? app.arrConceptosIngreso.filter(function(e){return e.codigo == app.selectConceptoIngreso})[0]:{codigo:"",nombre:"",tipo:""},
+                    sgr:app.selectConceptoSgr != "" ? app.arrConceptosSgr.filter(function(e){return e.codigo == app.selectConceptoSgr})[0]:{codigo:"",nombre:"",tipo:""},
+                    cuenta:app.objCuenta,
+                    cuenta_clasificadora:app.objClasificador,
+                    destino:{
+                        tipo:app.selectCompDestino,
+                        nombre: nombreDestino
+                    },
+                    porcentaje:app.txtCompRetencion
+                };
+
             }
             if(this.selectTipo == "C"){
-                if(this.txtNombre == "" || this.txtRetencion == ""){
+                if(this.txtNombre == ""){
                     Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                     return false;
                 }
@@ -61,6 +82,33 @@ var app = new Vue({
                     Swal.fire("Atención!","Debe agregar al menos un detalle.","warning");
                     return false;
                 }
+            }
+            if(app.isClasificador){
+                if(app.objClasificador.codigo == ""){
+                    Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                    return false;
+                }
+            }
+            const obj = {
+                nombre:this.txtNombre,
+                retencion:this.txtRetencion,
+                tipo:this.selectTipo,
+                destino:this.selectDestino,
+                participacion: this.selectParticipacion,
+                is_terceros: this.checkTerceros ? 1 : 0,
+                is_iva: this.checkIva ? 1 : 0,
+                is_nomina: this.checkNomina ? 1 : 0,
+                detalles:this.arrDetalles,
+            }
+            const formData = new FormData();
+            formData.append("action","save");
+            formData.append("data",JSON.stringify(obj));
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            if(objData.status){
+                Swal.fire("Guardado",objData.msg,"success");
+            }else{
+                Swal.fire("Error",objData.msg,"error");
             }
         },
         getData:async function(){
@@ -79,25 +127,42 @@ var app = new Vue({
                 2:{nombre:"Bienes transportables",cuentas:objData.bienes},
                 3:{nombre:"Servicios",cuentas:objData.servicios}
             };
-            console.log(objData);
         },
         search:function(type=""){
             let search = "";
             if(type == "modal")search = this.txtSearch.toLowerCase();
+            if(type == "modal_clasificador")search = this.txtSearchClasificador.toLowerCase();
             if(type == "cod_cuenta") search = this.objCuenta.codigo;
+            if(type == "cod_clasificador") search = this.objClasificador.codigo;
 
             if(type=="modal"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultados = this.arrCuentasCopy.length;
+            }else if(type=="modal_clasificador"){
+                this.arrMostrarClasificadorasCopy = [...this.arrMostrarClasificadoras.filter(
+                    e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
+                )];
+                this.txtResultadosClasificador = this.arrMostrarClasificadorasCopy.length;
             }else if(type == "cod_cuenta"){
                 this.objCuenta = {};
                 this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==search)[0]));
+                const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == app.objCuenta.codigo});
+                this.selectClasificadores(arrClasificador);
+            }else if(type=="cod_clasificador"){
+                this.objClasificador = {};
+                this.objClasificador = JSON.parse(JSON.stringify(this.arrMostrarClasificadorasCopy.filter(e=>e.codigo==search)[0]));
             }
         },
         add:function(){
-            if(app.objCuenta.codigo == "" || app.txtCompRetencion < 0 || app.txtCompRetencion ==""){
+            if(app.objCuenta.codigo == "" || app.txtCompRetencion < 0){
                 Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                 return false;
+            }
+            if(app.isClasificador){
+                if(app.objClasificador.codigo == ""){
+                    Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                    return false;
+                }
             }
             let nombreDestino = "Otros";
             if(this.selectCompDestino == "M"){
@@ -111,12 +176,26 @@ var app = new Vue({
                 let flag = true;
                 for (let i = 0; i < app.arrDetalles.length; i++) {
                     const element = app.arrDetalles[i];
-                    if(element.causacion.codigo == app.selectConceptoCausa && element.ingreso.codigo == app.selectConceptoIngreso
-                        && element.sgr.codigo == app.selectConceptoSgr && element.cuenta.codigo == app.objCuenta.codigo
-                        && element.destino.tipo == app.selectCompDestino
-                    ){
-                        flag = false;
-                        break;
+                    if(app.isClasificador){
+                        if(element.causacion.codigo == app.selectConceptoCausa
+                            && element.ingreso.codigo == app.selectConceptoIngreso
+                            && element.sgr.codigo == app.selectConceptoSgr && element.cuenta.codigo == app.objCuenta.codigo
+                            && element.destino.tipo == app.selectCompDestino && element.cuenta_clasificadora.codigo == app.objClasificador.codigo){
+                                flag = false;
+                                break;
+                            }
+                    }else{
+                        if(element.causacion.codigo == app.selectConceptoCausa && element.ingreso.codigo == app.selectConceptoIngreso
+                            && element.sgr.codigo == app.selectConceptoSgr && element.cuenta.codigo == app.objCuenta.codigo
+                            && element.destino.tipo == app.selectCompDestino || element.causacion.codigo == app.selectConceptoCausa
+                            && element.ingreso.codigo == app.selectConceptoIngreso
+                            && element.sgr.codigo == app.selectConceptoSgr && element.cuenta.codigo == app.objCuenta.codigo
+                            && element.destino.tipo == app.selectCompDestino && app.isClasificador
+                            && element.cuenta_clasificadora.codigo == app.objClasificador.codigo
+                        ){
+                            flag = false;
+                            break;
+                        }
                     }
                 }
                 if(flag){
@@ -126,6 +205,7 @@ var app = new Vue({
                             ingreso:app.selectConceptoIngreso != "" ? app.arrConceptosIngreso.filter(function(e){return e.codigo == app.selectConceptoIngreso})[0]:{codigo:"",nombre:"",tipo:""},
                             sgr:app.selectConceptoSgr != "" ? app.arrConceptosSgr.filter(function(e){return e.codigo == app.selectConceptoSgr})[0]:{codigo:"",nombre:"",tipo:""},
                             cuenta:app.objCuenta,
+                            cuenta_clasificadora:app.objClasificador,
                             destino:{
                                 tipo:app.selectCompDestino,
                                 nombre: nombreDestino
@@ -144,6 +224,7 @@ var app = new Vue({
                         ingreso:app.selectConceptoIngreso != "" ? app.arrConceptosIngreso.filter(function(e){return e.codigo == app.selectConceptoIngreso})[0]:{codigo:"",nombre:"",tipo:""},
                         sgr:app.selectConceptoSgr != "" ? app.arrConceptosSgr.filter(function(e){return e.codigo == app.selectConceptoSgr})[0]:{codigo:"",nombre:"",tipo:""},
                         cuenta:app.objCuenta,
+                        cuenta_clasificadora:app.objClasificador,
                         destino:{
                             tipo:app.selectCompDestino,
                             nombre: nombreDestino
@@ -159,31 +240,30 @@ var app = new Vue({
         selectItem:function({...item},type=""){
             if(type ==""){
                 this.objCuenta = item;
-                const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == app.objCuenta.codigo});
-                this.isClasificador = false;
-                if(arrClasificador.length > 0){
-                    const clasificador = arrClasificador[0].clasificadores;
-                    this.isClasificador = true;
-                    if(clasificador == 1){
-                        this.txtCuentaClasificadora = "CUIN";
-
-                    }else if(clasificador == 2){
-                        this.txtCuentaClasificadora = "Bienes transportables";
-                        this.arrMostrarClasificadoras = this.objCuentasClasificadores[clasificador];
-                        this.arrMostrarClasificadorasCopy = this.objCuentasClasificadores[clasificador];
-                    }else if(clasificador == 3){
-                        this.txtCuentaClasificadora = "Servicio";
-                    }
-                    const objCuentaClasificador = this.objCuentasClasificadores[clasificador];
-                    this.txtCuentaClasificadora = objCuentaClasificador.nombre;
-                    this.txtTituloModal = objCuentaClasificador.nombre;
-                    this.arrMostrarClasificadoras = objCuentaClasificador.cuentas;
-                    this.arrMostrarClasificadorasCopy = objCuentaClasificador.cuentas;
-                }
                 this.isModal = false;
+                const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == app.objCuenta.codigo});
+                this.selectClasificadores(arrClasificador);
             }else if(type=="clasificador"){
-
+                this.objClasificador = item;
+                this.isModalClasificador = false;
             }
         },
+        selectClasificadores:function(arrClasificador){
+            this.isClasificador = false;
+            if(arrClasificador.length > 0){
+                const clasificador = arrClasificador[0].clasificadores;
+                this.isClasificador = true;
+                const objCuentaClasificador = this.objCuentasClasificadores[clasificador];
+                this.txtCuentaClasificadora = objCuentaClasificador.nombre;
+                this.txtTituloModal = objCuentaClasificador.nombre;
+                this.arrMostrarClasificadoras = objCuentaClasificador.cuentas;
+                this.arrMostrarClasificadorasCopy = objCuentaClasificador.cuentas;
+                this.txtResultadosClasificador = this.arrMostrarClasificadorasCopy.length;
+                this.objClasificador={"nombre":"","codigo":""};
+            }
+        },
+        changeTipo:function(){
+            this.arrDetalles = [];
+        }
     },
 })

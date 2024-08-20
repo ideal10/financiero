@@ -64,7 +64,7 @@
                         <div>
                             <h2 class="titulos m-0">Retenciones pago crear</h2>
                             <p class="ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-                            <div class="d-flex">
+                            <div class="d-flex w-75">
                                 <div class="form-control">
                                     <label class="form-label" for="">Nombre <span class="text-danger fw-bolder">*</span>:</label>
                                     <input type="text" v-model="txtNombre">
@@ -75,7 +75,7 @@
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label">Tipo:</label>
-                                    <select v-model="selectTipo">
+                                    <select v-model="selectTipo" @change="changeTipo()">
                                         <option value="S">Simple</option>
                                         <option value="C">Compuesto</option>
                                     </select>
@@ -132,59 +132,61 @@
                         </div>
                         <div>
                             <h2 class="titulos m-0">Detalle retención pago</h2>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Concepto contable causación:</label>
-                                    <select id="labelSelectName2" v-model="selectConceptoCausa">
-                                        <option value = "" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrConceptosCausa" :key="index" :value="data.codigo">{{data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Concepto contable ingresos:</label>
-                                    <select id="labelSelectName2" v-model="selectConceptoIngreso">
-                                        <option value = "" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrConceptosIngreso" :key="index" :value="data.codigo">{{data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Concepto contable SGR:</label>
-                                    <select id="labelSelectName2" v-model="selectConceptoSgr">
-                                        <option value = "" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrConceptosSgr" :key="index" :value="data.codigo">{{data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
-                                    <div class="d-flex">
-                                        <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true" @change="search('cod_cuenta')" v-model="objCuenta.codigo" >
-                                        <input type="text" disabled readonly v-model="objCuenta.nombre">
-                                    </div>
-                                </div>
-                                <div class="form-control" v-if="isClasificador">
-                                    <label class="form-label" for="">{{ txtCuentaClasificadora}} <span class="text-danger fw-bolder">*</span>:</label>
-                                    <div class="d-flex">
-                                        <input type="text"  class="colordobleclik w-25" @dblclick="isModalClasificador=true" @change="search('cod_clasificador')" v-model="objClasificador.codigo" >
-                                        <input type="text" disabled readonly v-model="objClasificador.nombre">
-                                    </div>
-                                </div>
-                                <div class="d-flex w-100" v-if="selectTipo == 'C'">
+                            <div class="w-75">
+                                <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label" for="">División de retención <span class="text-danger fw-bolder">*</span>:</label>
-                                        <input type="number" v-model="txtCompRetencion" min="0" max="100" >
+                                        <label class="form-label" for="labelSelectName2">Concepto contable causación:</label>
+                                        <select id="labelSelectName2" v-model="selectConceptoCausa">
+                                            <option value = "" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrConceptosCausa" :key="index" :value="data.codigo">{{data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
+                                        </select>
                                     </div>
                                     <div class="form-control">
-                                        <label class="form-label" for="">Destino</label>
+                                        <label class="form-label" for="labelSelectName2">Concepto contable ingresos:</label>
+                                        <select id="labelSelectName2" v-model="selectConceptoIngreso">
+                                            <option value = "" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrConceptosIngreso" :key="index" :value="data.codigo">{{data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Concepto contable SGR:</label>
+                                        <select id="labelSelectName2" v-model="selectConceptoSgr">
+                                            <option value = "" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrConceptosSgr" :key="index" :value="data.codigo">{{data.codigo+"-"+data.tipo+"-"+data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <select v-model="selectCompDestino">
-                                                <option value="">Otros</option>
-                                                <option value="N">Nacional</option>
-                                                <option value="D">Departamental</option>
-                                                <option value="M">Municipal</option>
-                                            </select>
-                                            <button type="button" @click="add()" class="btn btn-primary w-25">Agregar</button>
+                                            <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true" @change="search('cod_cuenta')" v-model="objCuenta.codigo" >
+                                            <input type="text" disabled readonly v-model="objCuenta.nombre">
+                                        </div>
+                                    </div>
+                                    <div class="form-control" v-if="isClasificador">
+                                        <label class="form-label" for="">{{ txtCuentaClasificadora}} <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text"  class="colordobleclik w-25" @dblclick="isModalClasificador=true" @change="search('cod_clasificador')" v-model="objClasificador.codigo" >
+                                            <input type="text" disabled readonly v-model="objClasificador.nombre">
+                                        </div>
+                                    </div>
+                                    <div class="d-flex w-100" v-if="selectTipo == 'C'">
+                                        <div class="form-control">
+                                            <label class="form-label" for="">División de retención <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="number" v-model="txtCompRetencion" min="0" max="100" >
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label" for="">Destino</label>
+                                            <div class="d-flex">
+                                                <select v-model="selectCompDestino">
+                                                    <option value="">Otros</option>
+                                                    <option value="N">Nacional</option>
+                                                    <option value="D">Departamental</option>
+                                                    <option value="M">Municipal</option>
+                                                </select>
+                                                <button type="button" @click="add()" class="btn btn-primary">Agregar</button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -214,7 +216,7 @@
                                             <td>{{data.ingreso.codigo+"-"+data.ingreso.tipo+"-"+data.ingreso.nombre}}</td>
                                             <td>{{data.sgr.codigo+"-"+data.sgr.tipo+"-"+data.sgr.nombre}}</td>
                                             <td>{{data.cuenta.codigo+"-"+data.cuenta.nombre}}</td>
-                                            <td>-</td>
+                                            <td>{{data.cuenta_clasificadora.codigo+"-"+data.cuenta_clasificadora.nombre}}</td>
                                             <td>{{data.destino.nombre}}</td>
                                             <td>{{data.porcentaje}}</td>
                                             <td><button type="button" class="btn btn-sm btn-danger" @click="del(index)">Eliminar</button></td>
