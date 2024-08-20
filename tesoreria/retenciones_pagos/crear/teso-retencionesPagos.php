@@ -80,7 +80,7 @@
                 $sql = "INSERT INTO tesoretenciones(codigo,nombre,tipo,estado,retencion,terceros,iva,destino,nomina,participacion)
                 VALUES('$intCodigo','$strNombre','$strTipo','S','$intRetencion','$isTerceros','$isIva','$strDestino','$isNomina', '$strParticipacion')";
                 mysqli_query($this->linkbd,$sql);
-                $request = mysqli_insert_id($this->linkbd);
+                $request = $intCodigo;
             }else{
                 $request = "existe";
             }
