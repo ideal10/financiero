@@ -42,6 +42,7 @@
 
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
+                <input type="hidden" value = "2" ref="pageType">
                 <div class="loading-container" v-show="isLoading" >
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
@@ -64,10 +65,10 @@
                             <h2 class="titulos m-0">Buscar retenciones</h2>
                             <div class="form-control w-50">
                                 <div class="d-flex">
-                                    <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search">
+                                    <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="searchData">
                                 </div>
                             </div>
-                            <h2 class="titulos m-0">Resultados: {{ txtResults }} </h2>
+                            <h2 class="titulos m-0">Resultados: {{ txtResultados }} </h2>
                         </div>
                         <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
                             <table class="table table-hover fw-normal">
@@ -113,7 +114,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="tesoreria/retenciones_pagos/buscar/teso-retencionesPagos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="tesoreria/retenciones_pagos/teso-retencionesPagos.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>

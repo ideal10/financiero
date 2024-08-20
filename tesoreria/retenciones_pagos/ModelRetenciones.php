@@ -1,77 +1,15 @@
 <?php
-    date_default_timezone_set("America/Bogota");
-    require_once '../../../comun.inc';
-    require '../../../funciones.inc';
-    require '../../../funcionesSP.inc.php';
+    require_once '../../comun.inc';
+    require_once '../../funciones.inc';
+    require_once '../../Librerias/core/Helpers.php';
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
-    if($_POST){
-        $obj = new Plantilla();
-        if($_POST['action']=="get"){
-            $obj->getData();
-        }else if($_POST['action']=="save"){
-            $obj->setData();
-        }
-    }
-
-    class Plantilla{
+    Class ModelRetenciones{
         private $linkbd;
-        public function __construct() {
+        public function __construct(){
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
-        }
-        public function getData(){
-            if(!empty($_SESSION)){
-                $arrResponse = array(
-                    "conceptos"=>$this->selectConceptos(),
-                    "cuentas"=>$this->selectCuentas(),
-                    "clasificadores"=>$this->selectClasificadores(),
-                    "servicios"=>$this->selectServicios(),
-                    "bienes"=>$this->selectBienes(),
-                    "cuin"=>$this->selectCuin()
-                );
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-        public function setData(){
-            if(!empty($_SESSION)){
-                if($_POST){
-                    $objData = json_decode($_POST['data']);
-                    if(empty($objData->nombre) || empty($objData->detalles)){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                    }else{
-                        $codigo = $this->selectConsecutivo()+1;
-                        $request = $this->insertCabecera(
-                            $codigo,
-                            ucfirst($objData->nombre),
-                            $objData->retencion,
-                            $objData->tipo,
-                            $objData->destino,
-                            $objData->is_terceros,
-                            $objData->is_iva,
-                            $objData->is_nomina,
-                            $objData->participacion
-                        );
-                        if($request>0){
-                            $request = $this->insertDetalle($request,$objData->detalles);
-                            if($request > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar el detalle.");
-                            }
-                        }else if($request=="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"El nombre ya existe, pruebe con uno diferente.");
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar la cabecera.");
-                        }
-                    }
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-                }
-            }
-            die();
         }
         public function insertCabecera($intCodigo,$strNombre,$intRetencion,$strTipo,$strDestino,$isTerceros,$isIva,$isNomina,$strParticipacion){
             $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre'";
@@ -159,6 +97,27 @@
         public function selectConsecutivoPresu(){
             $sql = "SELECT MAX(cod_presu) as consecutivo FROM tesoretenciones_det";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['consecutivo'];
+            return $request;
+        }
+        public function selectData(){
+            $arrDestino = ['M'=>"Municipal","D"=>"Departamental","N"=>"Nacional",""=>"Otros"];
+            $sql = "SELECT codigo,nombre,tipo,estado,destino FROM tesoretenciones ORDER BY codigo ASC";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = count($request);
+            for ($i=0; $i < $total; $i++) {
+                $codigo = $request[$i]['codigo'];
+                $sqlDet = "SELECT cuentapres,cuenta_clasificadora
+                FROM tesoretenciones_det_presu WHERE codigo = '$codigo' ORDER BY id DESC";
+                $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+                $request[$i]['tipo']= $request[$i]['tipo'] == "S" ? "Simple" :"Compuesto";
+                $request[$i]['destino'] = $arrDestino[$request[$i]['destino']];
+                $request[$i]['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
+            }
+            return $request;
+        }
+        public function updateStatus($id,$estado){
+            $sql = "UPDATE tesoretenciones SET estado = '$estado' WHERE codigo = $id";
+            $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
     }

@@ -41,7 +41,8 @@
 		</header>
 
 		<form name="form2" method="post" action="">
-			<section id="myapp" v-cloak >
+			<section id="myapp" v-cloak>
+                <input type="hidden" value = "1" ref="pageType">
                 <div class="loading-container" v-show="isLoading" >
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
@@ -310,6 +311,6 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="tesoreria/retenciones_pagos/crear/teso-retencionesPagos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="tesoreria/retenciones_pagos/teso-retencionesPagos.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
