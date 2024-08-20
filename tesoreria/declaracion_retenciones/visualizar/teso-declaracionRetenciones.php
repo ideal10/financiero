@@ -353,7 +353,7 @@
                 tesoordenpago.iva,
                 tesoordenpago.id_orden,
                 tesoordenpago.tercero,
-                tesoordenpago.conceptoorden
+                tesoordenpago.conceptorden
                 FROM tesoordenpago,
                 tesoordenpago_retenciones
                 WHERE tesoordenpago.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
@@ -372,7 +372,7 @@
                 tesoordenpago.base,
                 tesoordenpago.iva,
                 tesoegresos.tercero,
-                tesoordenpago.conceptoorden
+                tesoordenpago.conceptorden
                 FROM tesoordenpago, tesoordenpago_retenciones,tesoegresos
                 WHERE tesoegresos.id_orden=tesoordenpago.id_orden
                 AND tesoegresos.estado='S'
