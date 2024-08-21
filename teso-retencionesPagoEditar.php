@@ -51,7 +51,7 @@
 						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png"  @click="window.location.reload()" class="mgbt" title="Nuevo">
+                                <img src="imagenes/add.png"  @click="window.location.href='teso-retencionesPagoCrear.php'" class="mgbt" title="Nuevo">
 								<img @click="save()" src="imagenes/guarda.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='teso-retencionesPagoBuscar.php'"   class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
@@ -63,9 +63,17 @@
 				<article>
                     <div class="inicio">
                         <div>
-                            <h2 class="titulos m-0">Retenciones pago crear</h2>
+                            <h2 class="titulos m-0">Retenciones pago editar</h2>
                             <p class="ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                             <div class="d-flex w-75">
+                                <div class="form-control">
+                                    <label class="form-label" for="">Código:</label>
+                                    <div class="d-flex">
+                                        <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                        <input type="text"  style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
+                                        <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                    </div>
+                                </div>
                                 <div class="form-control">
                                     <label class="form-label" for="">Nombre <span class="text-danger fw-bolder">*</span>:</label>
                                     <input type="text" v-model="txtNombre">
@@ -159,14 +167,14 @@
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label" for="">Cuenta presupuestal:</label>
                                         <div class="d-flex">
                                             <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true" @change="search('cod_cuenta')" v-model="objCuenta.codigo" >
                                             <input type="text" disabled readonly v-model="objCuenta.nombre">
                                         </div>
                                     </div>
                                     <div class="form-control" v-if="isClasificador">
-                                        <label class="form-label" for="">{{ txtCuentaClasificadora}} <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label" for="">{{ txtCuentaClasificadora}}:</label>
                                         <div class="d-flex">
                                             <input type="text"  class="colordobleclik w-25" @dblclick="isModalClasificador=true" @change="search('cod_clasificador')" v-model="objClasificador.codigo" >
                                             <input type="text" disabled readonly v-model="objClasificador.nombre">

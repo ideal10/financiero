@@ -159,14 +159,14 @@
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label" for="">Cuenta presupuestal:</label>
                                         <div class="d-flex">
                                             <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true" @change="search('cod_cuenta')" v-model="objCuenta.codigo" >
                                             <input type="text" disabled readonly v-model="objCuenta.nombre">
                                         </div>
                                     </div>
                                     <div class="form-control" v-if="isClasificador">
-                                        <label class="form-label" for="">{{ txtCuentaClasificadora}} <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label" for="">{{ txtCuentaClasificadora}}:</label>
                                         <div class="d-flex">
                                             <input type="text"  class="colordobleclik w-25" @dblclick="isModalClasificador=true" @change="search('cod_clasificador')" v-model="objClasificador.codigo" >
                                             <input type="text" disabled readonly v-model="objClasificador.nombre">

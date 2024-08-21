@@ -6,6 +6,7 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     Class ModelRetenciones{
+        private $intId;
         private $linkbd;
         public function __construct(){
             $this->linkbd = conectar_v7();
@@ -18,6 +19,20 @@
                 $sql = "INSERT INTO tesoretenciones(codigo,nombre,tipo,estado,retencion,terceros,iva,destino,nomina,participacion)
                 VALUES('$intCodigo','$strNombre','$strTipo','S','$intRetencion','$isTerceros','$isIva','$strDestino','$isNomina', '$strParticipacion')";
                 mysqli_query($this->linkbd,$sql);
+                $request = array("id"=>mysqli_insert_id($this->linkbd),"codigo"=>$this->selectConsecutivo());
+            }else{
+                $request = "existe";
+            }
+            return $request;
+        }
+        public function updateCabecera($intCodigo,$strNombre,$intRetencion,$strTipo,$strDestino,$isTerceros,$isIva,$isNomina,$strParticipacion){
+            $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre' AND id != '$intCodigo'";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            if(empty($request)){
+                $sql = "UPDATE tesoretenciones SET nombre='$strNombre',tipo='$strTipo',estado='S',retencion = '$intRetencion',
+                terceros='$isTerceros',iva='$isIva',destino='$strDestino',nomina='$isNomina',participacion='$strParticipacion'
+                WHERE id = '$intCodigo'";
+                mysqli_query($this->linkbd,$sql);
                 $request = $intCodigo;
             }else{
                 $request = "existe";
@@ -25,6 +40,8 @@
             return $request;
         }
         public function insertDetalle($intCodigo,$objDetalles){
+            mysqli_query($this->linkbd,"DELETE FROM tesoretenciones_det WHERE codigo = '$intCodigo'");
+            mysqli_query($this->linkbd,"DELETE FROM tesoretenciones_det_presu WHERE codigo = '$intCodigo'");
             $idRet = 0;
             foreach ($objDetalles as $obj) {
 
@@ -94,6 +111,11 @@
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['consecutivo'];
             return $request;
         }
+        public function selectConsecutivos(){
+            $sql = "SELECT codigo as id FROM tesoretenciones";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
         public function selectConsecutivoPresu(){
             $sql = "SELECT MAX(cod_presu) as consecutivo FROM tesoretenciones_det";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['consecutivo'];
@@ -101,11 +123,11 @@
         }
         public function selectData(){
             $arrDestino = ['M'=>"Municipal","D"=>"Departamental","N"=>"Nacional",""=>"Otros"];
-            $sql = "SELECT codigo,nombre,tipo,estado,destino FROM tesoretenciones ORDER BY codigo ASC";
+            $sql = "SELECT id,codigo,nombre,tipo,estado,destino FROM tesoretenciones ORDER BY codigo ASC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
-                $codigo = $request[$i]['codigo'];
+                $codigo = $request[$i]['id'];
                 $sqlDet = "SELECT cuentapres,cuenta_clasificadora
                 FROM tesoretenciones_det_presu WHERE codigo = '$codigo' ORDER BY id DESC";
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
@@ -118,6 +140,19 @@
         public function updateStatus($id,$estado){
             $sql = "UPDATE tesoretenciones SET estado = '$estado' WHERE codigo = $id";
             $request = mysqli_query($this->linkbd,$sql);
+            return $request;
+        }
+        public function selectInfo($id){
+            $this->intId = $id;
+            $sql = "SELECT * FROM tesoretenciones WHERE codigo = '$this->intId'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            if(!empty($request)){
+                $this->intId = $request['id'];
+                $sqlDet = "SELECT * FROM tesoretenciones_det  tr
+                INNER JOIN tesoretenciones_det_presu tp ON tr.id = tp.id_retencion
+                WHERE tr.codigo = '$this->intId'";
+                $request['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
+            }
             return $request;
         }
     }

@@ -40,8 +40,11 @@ var app = new Vue({
             arrMostrarClasificadorasCopy:[],
             arrData:[],
             arrDataCopy:[],
+            arrConsecutivos:[],
             objCuentasClasificadores:{},
             intPageVal: 0,
+            txtConsecutivo:0,
+            txtCodigo: 0,
         }
     },
     mounted() {
@@ -51,13 +54,14 @@ var app = new Vue({
         }else if(this.intPageVal == 2){
             this.getSearchData();
         }else if(this.intPageVal == 3){
+            this.getData();
             this.getEdit();
         }
     },
     methods: {
         save:async function(){
             if(this.selectTipo == "S"){
-                if(this.txtNombre == "" || this.txtRetencion < 0 || this.objCuenta.codigo == ""){
+                if(this.txtNombre == "" || this.txtRetencion < 0){
                     Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                     return false;
                 }
@@ -93,13 +97,8 @@ var app = new Vue({
                     return false;
                 }
             }
-            if(app.isClasificador){
-                if(app.objClasificador.codigo == ""){
-                    Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
-                    return false;
-                }
-            }
             const obj = {
+                consecutivo:this.txtCodigo,
                 nombre:this.txtNombre,
                 retencion:this.txtRetencion,
                 tipo:this.selectTipo,
@@ -117,16 +116,95 @@ var app = new Vue({
             const objData = await response.json();
             if(objData.status){
                 Swal.fire("Guardado",objData.msg,"success");
+                if(objData.id){
+                    setTimeout(function(){
+                        window.location.href='teso-retencionesPagoEditar.php?id='+objData.id;
+                    },1500);
+                }
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
         },
         getEdit:async function(){
+            const codigo = new URLSearchParams(window.location.search).get('id');
+            let formData = new FormData();
+            formData.append("action","edit");
+            formData.append("codigo",codigo);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            if(objData.status){
+                this.arrConsecutivos = objData.consecutivos;
+                this.txtConsecutivo = objData.data.codigo;
+                this.txtCodigo = objData.data.id;
+                this.selectDestino = objData.data.destino;
+                this.selectTipo = objData.data.tipo;
+                this.txtRetencion = objData.data.retencion;
+                this.txtNombre = objData.data.nombre;
+                this.checkTerceros = objData.data.terceros == 1 ? true : false;
+                this.checkNomina = objData.data.nomina == 1 ? true : false;
+                this.checkIva = objData.data.iva == 1 ? true : false;
+                const detalle = objData.data.detalle;
+                if(objData.data.tipo == "S" && detalle.length > 0){
+                    this.selectConceptoCausa = detalle[0].conceptocausa == -1 ? "" : detalle[0].conceptocausa;
+                    this.selectConceptoIngreso = detalle[0].conceptoingreso == -1 ? "" : detalle[0].conceptoingreso;
+                    this.selectConceptoSgr = detalle[0].conceptosgr == -1 ? "" : detalle[0].conceptosgr;
 
+                    if(detalle[0].cuentapres != ""){
+                        this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==detalle[0].cuentapres)[0]));
+                    }
+                    if(detalle[0].cuenta_clasificadora != ""){
+                        const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == app.objCuenta.codigo});
+                        this.selectClasificadores(arrClasificador);
+                        this.objClasificador= JSON.parse(JSON.stringify(
+                            this.arrMostrarClasificadorasCopy.filter(e=>e.codigo==detalle[0].cuenta_clasificadora)[0]
+                        ));
+                    }
+                }else if(objData.data.tipo == "C" && detalle.length > 0){
+                    detalle.forEach(f => {
+                        let nombreDestino = "Otros";
+                        if(f.destino == "M"){
+                            nombreDestino = "Municipal";
+                        }else if(f.destino == "N"){
+                            nombreDestino = "Nacional";
+                        }else if(f.destino =="D"){
+                            nombreDestino = "Departamental";
+                        }
+                        const cuentaPres = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==f.cuentapres)[0]));
+                        let cuentaClasificadora ={"nombre":"","codigo":""};
+                        if(f.cuenta_clasificadora != ""){
+                            const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == cuentaPres.codigo});
+                            this.selectClasificadores(arrClasificador);
+                            cuentaClasificadora= JSON.parse(JSON.stringify(
+                                this.arrMostrarClasificadorasCopy.filter(e=>e.codigo==f.cuenta_clasificadora)[0]
+                            ));
+                        }
+                        this.arrDetalles.push(
+                            {
+                                causacion:app.arrConceptosCausa.filter(function(e){return e.codigo == f.conceptocausa})[0],
+                                ingreso:app.arrConceptosIngreso.filter(function(e){return e.codigo == f.conceptoingreso})[0],
+                                sgr:app.arrConceptosSgr.filter(function(e){return e.codigo == f.conceptosgr})[0],
+                                cuenta:cuentaPres,
+                                cuenta_clasificadora:cuentaClasificadora,
+                                destino:{
+                                    tipo:f.destino,
+                                    nombre: nombreDestino
+                                },
+                                porcentaje:f.porcentaje
+                            }
+                        );
+                    });
+                }
+            }else{
+                const id = objData.consecutivo;
+                window.location.href='teso-retencionesPagoEditar.php?id='+id;
+            }
+            this.isLoading = false;
         },
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrCuentas = objData.cuentas;
@@ -140,6 +218,7 @@ var app = new Vue({
                 2:{nombre:"Bienes transportables",cuentas:objData.bienes},
                 3:{nombre:"Servicios",cuentas:objData.servicios}
             };
+            this.isLoading = false;
         },
         search:function(type=""){
             let search = "";
@@ -331,6 +410,17 @@ var app = new Vue({
                 }
             });
 
+        },
+        nextItem:function(type){
+            let vueContext = this;
+            let id = this.txtConsecutivo
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && vueContext.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href='teso-retencionesPagoEditar.php?id='+id;
         },
     },
 })
