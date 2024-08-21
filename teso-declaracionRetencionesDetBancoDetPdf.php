@@ -122,7 +122,7 @@
             $cuentas = 0;
             foreach ($arrInfo as $cab) {
                 foreach ($cab as $det) {
-                    if($det['cuentas']>0){
+                    if($det['cuentas']>0 || $det['valor']>0){
                         $total+=$det['valor'];
                         $cuentas+=$det['cuentas'];
                         array_push($arrData,$det);

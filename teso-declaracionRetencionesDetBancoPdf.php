@@ -97,7 +97,7 @@
             $cuentas = 0;
             foreach ($arrInfo as $cab) {
                 foreach ($cab as $det) {
-                    if($det['cuentas']>0){
+                    if($det['cuentas']>0 || $det['valor']>0){
                         $total+=$det['valor'];
                         $cuentas+=$det['cuentas'];
                         array_push($arrData,$det);
@@ -388,6 +388,27 @@
                 }
             }
             return $arrData;
+        }
+        public function selectRete34($strFechaInicial,$strFechaFinal,$data){
+            $arrData = [];
+            $arrFechaInicial = explode("-",$strFechaInicial);
+            $arrFechaFinal = explode("-",$strFechaFinal);
+            $strFechaInicial = substr($arrFechaInicial[1],1,1);
+            $strFechaFinal = substr($arrFechaFinal[1],1,1);
+            $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
+            FROM hum_retencionesfun
+            WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $arrData['nombre'] = $data['nombre'];
+            $arrData['valor'] = $request['total'];
+            $arrData['cuentas'] = 0;
+            $arrData['bancos'] = "";
+            $arrData['cuenta_bancos'] = "EGRESO NOMINA";
+            $arrData['tercero'] = $request['docfuncionario'];
+            $arrData['nombre_tercero'] = $request['nomfuncionario'];
+            $arrData['descuentos'] = 35;
+            $arrData['nombre_descuentos'] = buscaretencion(34);
+            return [$arrData];
         }
         public function selectParametros(){
             $sql="SELECT conta_pago FROM tesoparametros";

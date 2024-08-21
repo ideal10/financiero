@@ -122,7 +122,7 @@
             $cuentas = 0;
             foreach ($arrInfo as $cab) {
                 foreach ($cab as $det) {
-                    if($det['cuentas']>0){
+                    if($det['cuentas']>0 || $det['valor']>0){
                         $total+=$det['valor'];
                         $cuentas+=$det['cuentas'];
                         array_push($arrData,$det);
@@ -418,21 +418,19 @@
             $arrData = [];
             $arrFechaInicial = explode("-",$strFechaInicial);
             $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-            $strFechaFinal = $arrFechaFinal[0]."-".$arrFechaFinal[1]."-31";
-            $sql="SELECT COALESCE(SUM(valorretencion),0) as total
+            $strFechaInicial = substr($arrFechaInicial[1],1,1);
+            $strFechaFinal = substr($arrFechaFinal[1],1,1);
+            $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
             FROM hum_retencionesfun
-            WHERE tiporetencion='34' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
+            WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N'";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $arrData['nombre'] = $data['nombre'];
-            $arrData['valor'] = $request;
+            $arrData['valor'] = $request['total'];
             $arrData['cuentas'] = 0;
             $arrData['bancos'] = "";
             $arrData['cuenta_bancos'] = "EGRESO NOMINA";
-            $arrData['tercero'] = "";
-            $arrData['tercero_banco'] = "";
-            $arrData['cuenta_banco'] = "";
-            $arrData['nombre_tercero'] = "";
+            $arrData['tercero'] = $request['docfuncionario'];
+            $arrData['nombre_tercero'] = $request['nomfuncionario'];
             $arrData['descuentos'] = 35;
             $arrData['nombre_descuentos'] = buscaretencion(34);
             return [$arrData];
