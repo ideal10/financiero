@@ -62,12 +62,13 @@
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else{
                         $arrRequest = [];
+                        $strNombre = replaceChar(strClean(strtoupper($objData->nombre)));
                         if($objData->consecutivo == 0){
                             $option = 1;
                             $codigo = $this->selectConsecutivo()+1;
                             $arrRequest = $this->insertCabecera(
                                 $codigo,
-                                ucfirst($objData->nombre),
+                                $strNombre,
                                 $objData->retencion,
                                 $objData->tipo,
                                 $objData->destino,
@@ -81,7 +82,7 @@
                             $option = 2;
                             $requestId = $this->updateCabecera(
                                 $objData->consecutivo,
-                                ucfirst($objData->nombre),
+                                $strNombre,
                                 $objData->retencion,
                                 $objData->tipo,
                                 $objData->destino,
