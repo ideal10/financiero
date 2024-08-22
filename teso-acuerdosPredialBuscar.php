@@ -79,7 +79,8 @@
                                         <th>Código catastral</th>
                                         <th>Documento</th>
                                         <th class="text-center">Cuotas</th>
-                                        <th class="text-center">Valor</th>
+                                        <th class="text-center">Total acuerdo</th>
+                                        <th class="text-center">total abonado</th>
                                         <th class="text-center">Estado</th>
                                         <th class="text-center">Opciones</th>
                                     </tr>
@@ -90,8 +91,9 @@
                                         <td>{{data.fecha}}</td>
                                         <td>{{data.codcatastral}}</td>
                                         <td>{{data.tercero}}</td>
-                                        <td class="text-center">{{data.cuotas}}</td>
+                                        <td class="text-center">{{data.cuota_pagada+"/"+data.cuotas}}</td>
                                         <td class="text-right">{{formatNumero(data.valor_pago)}}</td>
+                                        <td class="text-right">{{formatNumero(data.abono)}}</td>
                                         <td class="text-center"><span :class="[data.estado =='S' || data.estado =='A'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Anulado"}}</span></td>
                                         <td class="d-flex justify-center">
                                             <button v-show="data.estado == 'S'" type="button" class="btn btn-danger btn-sm m-1" @click="changeStatus(data)">

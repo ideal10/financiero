@@ -51,8 +51,31 @@
             $sql = "SELECT *,DATE_FORMAT(fecha_acuerdo,'%d/%m/%Y') as fecha FROM tesoacuerdopredial ORDER BY idacuerdo DESC";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($arrData);
+            if($total > 0){
+                for ($i=0; $i < $total ; $i++) {
+                    $cont = 0;
+                    $totalCuota = 0;
+                    $abono = $this->selectTotalAbonos($arrData[$i]['idacuerdo']);
+                    $arrCuotas = $this->selectCuotas($arrData[$i]['idacuerdo']);
+                    $cuotas = count($arrCuotas);
+                    foreach ($arrCuotas as $cuota) {
+                        $totalCuota+=$cuota['valor_pago'];
+                        if($abono >=$totalCuota){
+                            $cont++;
+                        }
+                    }
+                    $arrData[$i]['cuotas'] = $cuotas > $arrData[$i]['cuotas'] ? $cuotas :  $arrData[$i]['cuotas'];
+                    $arrData[$i]['cuota_pagada'] = $cont;
+                    $arrData[$i]['abono'] = $abono;
+                }
+            }
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
             return $arrResponse;
+        }
+        public function selectCuotas($id){
+            $sql = "SELECT cuota,valor_pago FROM tesoacuerdopredial_pagos WHERE idacuerdo = $id";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
         }
         public function selectTotalAbonos($id){
             $sql = "SELECT COALESCE(sum(valortotal),0) as total FROM tesoabono WHERE idacuerdo=$id AND tipomovimiento = '201' AND estado = 'S'";
