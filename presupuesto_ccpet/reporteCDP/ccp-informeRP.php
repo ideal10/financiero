@@ -116,7 +116,7 @@
                 $valorRp = getSaldo($idRp,$rowRpCab[0], $rowRpDet[0], $rowRpDet[2], $rowRpDet[3], $rowRpDet[4], $rowRpDet[5], $rowRpDet[6], $rowRpDet[1], $rowRpDet[8]);
                 $saldo = round($valorRp-$valorRp, 2);
 
-                $tercero = buscartecero($rowRpCab[5]);
+                $tercero = '';
                 /* if ($cont == 0){ */
 
                     array_push($detalles, $rowRpCab[0]);
