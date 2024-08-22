@@ -318,12 +318,12 @@
                                     </div>
                                     <div class="d-flex">
                                         <div class="form-control">
-                                            <label class="form-label" for="labelSelectName2">Pagar otro valor <span class="text-danger fw-bolder">*</span></label>
-                                            <input type="number" v-model="txtPagoTotal" @keyup="updateTotal()">
+                                            <label class="form-label" for="labelSelectName2">Total a pagar</label>
+                                            <p class="m-0">{{formatNumero(txtPagoTotal)}}</p>
                                         </div>
                                         <div class="form-control" v-if="objAcuerdo.saldo!=0">
                                             <label class="form-label" for="labelSelectName2">Saldo anterior</label>
-                                            <input type="number" v-model="objAcuerdo.saldo" disabled readonly>
+                                            <p class="m-0">{{formatNumero(objAcuerdo.saldo)}}</p>
                                         </div>
                                     </div>
                                     <div class="d-flex justify-end">

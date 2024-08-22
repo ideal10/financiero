@@ -142,7 +142,9 @@
                 "centro_costo"=>$this->chrCentroCosto,
                 "cuenta_puente"=>$strCuentaPuente
             );
-            $request = intval(mysqli_query($this->linkbd,$sql));
+            mysqli_query($this->linkbd,$sql);
+            $request = mysqli_insert_id($this->linkbd);
+            insertAuditoria("teso_auditoria","teso_funciones_id",3,"Reversar",$request);
             if(!empty($arrAbonoDet)){
                 $sqlAbonoDet ="UPDATE tesoabono_det SET estado = '$strEstado' WHERE tipomovimiento = '201' AND estado='S' AND id_abono = $intIdAbono";
                 mysqli_query($this->linkbd,$sqlAbonoDet);

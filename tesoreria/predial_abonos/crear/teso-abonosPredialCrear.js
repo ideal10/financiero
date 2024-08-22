@@ -203,6 +203,11 @@ var app = new Vue({
                     this.txtPagoTotal+=parseInt(valor)
                 }
             });
+            if(this.isCheckAll){
+                if(this.objAcuerdo.debe > this.txtPagoTotal ){
+                    this.txtPagoTotal+=this.objAcuerdo.debe-this.txtPagoTotal;
+                }
+            }
             this.objAcuerdo.cuotas = cuotas;
             this.updateLiquidacion();
         },
