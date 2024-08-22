@@ -15,7 +15,8 @@
                     "clasificadores"=>$this->selectClasificadores(),
                     "servicios"=>$this->selectServicios(),
                     "bienes"=>$this->selectBienes(),
-                    "cuin"=>$this->selectCuin()
+                    "cuin"=>$this->selectCuin(),
+                    "fuentes"=>$this->selectFuentes(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -93,7 +94,7 @@
                             );
                         }
                         if($requestId>0){
-                            $request = $this->insertDetalle($requestId,$objData->detalles);
+                            $request = $this->insertDetalle($requestId,$objData->detalles,$objData->fuentes);
                             if($request > 0){
                                 if($option == 1){
                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$arrRequest['codigo']);

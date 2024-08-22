@@ -8,15 +8,18 @@ var app = new Vue({
             isModal:false,
             isModalClasificador:false,
             isClasificador:false,
+            isModalFuente:false,
             txtCuentaClasificadora:"",
             txtResultadosClasificador:"",
             txtNombre:"",
             txtRetencion:0,
             txtCompRetencion:0,
             txtResultados:"",
+            txtResultadosFuente:"",
             txtSearch:"",
             txtSearchClasificador:"",
             txtTituloModal:"",
+            txtSearchFuente:"",
             selectTipo:"S",
             selectDestino:"",
             selectParticipacion:"N",
@@ -29,12 +32,16 @@ var app = new Vue({
             selectCompDestino:"",
             objCuenta:{"nombre":"","codigo":""},
             objClasificador:{"nombre":"","codigo":""},
+            objFuente:{"nombre":"","codigo":""},
             arrConceptosCausa:[],
             arrConceptosIngreso:[],
             arrConceptosSgr:[],
             arrCuentas:[],
             arrCuentasCopy:[],
+            arrFuentes:[],
+            arrFuentesCopy:[],
             arrDetalles:[],
+            arrDetallesFuente:[],
             arrClasificadores:[],
             arrMostrarClasificadoras:[],
             arrMostrarClasificadorasCopy:[],
@@ -97,6 +104,10 @@ var app = new Vue({
                     return false;
                 }
             }
+            if(this.objCuenta.codigo != "" && app.arrDetallesFuente.length == 0){
+                Swal.fire("Atención!","Debe agregar al menos una fuente.","warning");
+                return false;
+            }
             const obj = {
                 consecutivo:this.txtCodigo,
                 nombre:this.txtNombre,
@@ -108,6 +119,7 @@ var app = new Vue({
                 is_iva: this.checkIva ? 1 : 0,
                 is_nomina: this.checkNomina ? 1 : 0,
                 detalles:this.arrDetalles,
+                fuentes:this.arrDetallesFuente
             }
             const formData = new FormData();
             formData.append("action","save");
@@ -145,11 +157,19 @@ var app = new Vue({
                 this.checkNomina = objData.data.nomina == 1 ? true : false;
                 this.checkIva = objData.data.iva == 1 ? true : false;
                 const detalle = objData.data.detalle;
+                const fuentes = objData.data.fuentes;
+                if(detalle[0].cuentapres != ""){
+                    fuentes.forEach(function(e){
+                        app.arrDetallesFuente.push(
+                            app.arrFuentesCopy.filter(function(f){return e.fuente==f.codigo})[0]
+                        )
+                    });
+                }
+
                 if(objData.data.tipo == "S" && detalle.length > 0){
                     this.selectConceptoCausa = detalle[0].conceptocausa == -1 ? "" : detalle[0].conceptocausa;
                     this.selectConceptoIngreso = detalle[0].conceptoingreso == -1 ? "" : detalle[0].conceptoingreso;
                     this.selectConceptoSgr = detalle[0].conceptosgr == -1 ? "" : detalle[0].conceptosgr;
-
                     if(detalle[0].cuentapres != ""){
                         this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==detalle[0].cuentapres)[0]));
                     }
@@ -170,20 +190,23 @@ var app = new Vue({
                         }else if(f.destino =="D"){
                             nombreDestino = "Departamental";
                         }
-                        const cuentaPres = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==f.cuentapres)[0]));
+                        let cuentaPres ={"nombre":"","codigo":""};
                         let cuentaClasificadora ={"nombre":"","codigo":""};
-                        if(f.cuenta_clasificadora != ""){
-                            const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == cuentaPres.codigo});
-                            this.selectClasificadores(arrClasificador);
-                            cuentaClasificadora= JSON.parse(JSON.stringify(
-                                this.arrMostrarClasificadorasCopy.filter(e=>e.codigo==f.cuenta_clasificadora)[0]
-                            ));
+                        if(f.cuentapres != ""){
+                            cuentaPres = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==f.cuentapres)[0]));
+                            if(f.cuenta_clasificadora != ""){
+                                const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == cuentaPres.codigo});
+                                this.selectClasificadores(arrClasificador);
+                                cuentaClasificadora= JSON.parse(JSON.stringify(
+                                    this.arrMostrarClasificadorasCopy.filter(e=>e.codigo==f.cuenta_clasificadora)[0]
+                                ));
+                            }
                         }
                         this.arrDetalles.push(
                             {
-                                causacion:app.arrConceptosCausa.filter(function(e){return e.codigo == f.conceptocausa})[0],
-                                ingreso:app.arrConceptosIngreso.filter(function(e){return e.codigo == f.conceptoingreso})[0],
-                                sgr:app.arrConceptosSgr.filter(function(e){return e.codigo == f.conceptosgr})[0],
+                                causacion:f.conceptocausa != -1 ? app.arrConceptosCausa.filter(function(e){return e.codigo == f.conceptocausa})[0]:{codigo:"",nombre:"",tipo:""},
+                                ingreso:f.conceptoingreso != -1 ? app.arrConceptosIngreso.filter(function(e){return e.codigo == f.conceptoingreso})[0]:{codigo:"",nombre:"",tipo:""},
+                                sgr:f.conceptosgr != -1 ? app.arrConceptosSgr.filter(function(e){return e.codigo == f.conceptosgr})[0]:{codigo:"",nombre:"",tipo:""},
                                 cuenta:cuentaPres,
                                 cuenta_clasificadora:cuentaClasificadora,
                                 destino:{
@@ -209,6 +232,8 @@ var app = new Vue({
             const objData = await response.json();
             this.arrCuentas = objData.cuentas;
             this.arrCuentasCopy = objData.cuentas;
+            this.arrFuentes = objData.fuentes;
+            this.arrFuentesCopy = objData.fuentes;
             this.arrConceptosCausa = objData.conceptos.filter(function(e){return e.tipo == "RE"});
             this.arrConceptosIngreso = objData.conceptos.filter(function(e){return e.tipo == "RI"});
             this.arrConceptosSgr = objData.conceptos.filter(function(e){return e.tipo == "SR"});
@@ -224,8 +249,10 @@ var app = new Vue({
             let search = "";
             if(type == "modal")search = this.txtSearch.toLowerCase();
             if(type == "modal_clasificador")search = this.txtSearchClasificador.toLowerCase();
+            if(type == "modal_fuente")search = this.txtSearchFuente.toLowerCase();
             if(type == "cod_cuenta") search = this.objCuenta.codigo;
             if(type == "cod_clasificador") search = this.objClasificador.codigo;
+            if(type == "cod_fuente") search = this.objFuente.codigo;
 
             if(type=="modal"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
@@ -235,6 +262,11 @@ var app = new Vue({
                     e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
                 )];
                 this.txtResultadosClasificador = this.arrMostrarClasificadorasCopy.length;
+            }else if(type=="modal_fuente"){
+                this.arrFuentesCopy = [...this.arrFuentes.filter(
+                    e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
+                )];
+                this.txtResultadosFuente = this.arrFuentesCopy.length;
             }else if(type == "cod_cuenta"){
                 this.objCuenta = {};
                 this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==search)[0]));
@@ -243,6 +275,9 @@ var app = new Vue({
             }else if(type=="cod_clasificador"){
                 this.objClasificador = {};
                 this.objClasificador = JSON.parse(JSON.stringify(this.arrMostrarClasificadorasCopy.filter(e=>e.codigo==search)[0]));
+            }else if(type=="cod_fuente"){
+                this.objFuente = {};
+                this.objFuente = JSON.parse(JSON.stringify(this.arrFuentesCopy.filter(e=>e.codigo==search)[0]));
             }
         },
         add:function(){
@@ -326,8 +361,35 @@ var app = new Vue({
                 );
             }
         },
+        addFuente:function(){
+            if(app.objFuente.codigo == ""){
+                Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                return false;
+            }
+            if(app.arrDetallesFuente.length>0){
+                let flag = true;
+                for (let i = 0; i < app.arrDetallesFuente.length; i++) {
+                    const element = app.arrDetallesFuente[i];
+                    if(element.codigo == app.objFuente.codigo ){
+                        flag = false;
+                        break;
+                    }
+                }
+                if(flag){
+                    this.arrDetallesFuente.push(app.objFuente);
+                }else{
+                    Swal.fire("Atención!","Esta fuente ya fue agregada, intente con otra.","warning");
+                    return false;
+                }
+            }else{
+                this.arrDetallesFuente.push(app.objFuente);
+            }
+        },
         del:function(index){
             this.arrDetalles.splice(index,1);
+        },
+        delFuente:function(index){
+            this.arrDetallesFuente.splice(index,1);
         },
         selectItem:function({...item},type=""){
             if(type ==""){
@@ -338,6 +400,9 @@ var app = new Vue({
             }else if(type=="clasificador"){
                 this.objClasificador = item;
                 this.isModalClasificador = false;
+            }else if(type =="fuentes"){
+                this.objFuente = item;
+                this.isModalFuente = false;
             }
         },
         selectClasificadores:function(arrClasificador){
@@ -422,5 +487,15 @@ var app = new Vue({
             }
             window.location.href='teso-retencionesPagoEditar.php?id='+id;
         },
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        }
     },
 })

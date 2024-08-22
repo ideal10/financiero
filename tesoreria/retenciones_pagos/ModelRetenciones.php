@@ -39,10 +39,16 @@
             }
             return $request;
         }
-        public function insertDetalle($intCodigo,$objDetalles){
+        public function insertDetalle($intCodigo,$objDetalles,$objFuentes){
             mysqli_query($this->linkbd,"DELETE FROM tesoretenciones_det WHERE codigo = '$intCodigo'");
             mysqli_query($this->linkbd,"DELETE FROM tesoretenciones_det_presu WHERE codigo = '$intCodigo'");
+            mysqli_query($this->linkbd,"DELETE FROM tesoretenciones_det_fuentes WHERE retencion_id = '$intCodigo'");
             $idRet = 0;
+            foreach ($objFuentes as $obj) {
+                $fuente = $obj->codigo;
+                $sql = "INSERT INTO tesoretenciones_det_fuentes(retencion_id,fuente) VALUES('$intCodigo','$fuente')";
+                mysqli_query($this->linkbd,$sql);
+            }
             foreach ($objDetalles as $obj) {
 
                 $causacion = $obj->causacion->codigo;
@@ -151,8 +157,17 @@
                 $sqlDet = "SELECT * FROM tesoretenciones_det  tr
                 INNER JOIN tesoretenciones_det_presu tp ON tr.id = tp.id_retencion
                 WHERE tr.codigo = '$this->intId'";
+                $sqlFuente = "SELECT * FROM tesoretenciones_det_fuentes WHERE retencion_id = '$this->intId'";
                 $request['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
+                $request['fuentes'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlFuente),MYSQLI_ASSOC);
             }
+            return $request;
+        }
+        public function selectFuentes(){
+            $sql="SELECT codigo_fuente as codigo, nombre
+            FROM ccpet_fuentes_cuipo
+            WHERE version = '1' ORDER BY codigo_fuente ASC";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);;
             return $request;
         }
     }
