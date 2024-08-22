@@ -28,7 +28,7 @@ class Plantilla{
                 $cabecera = $request;
                 $detalle = [];
                 if($cabecera['id_predio']!=""){
-                    $detalle = $this->selectDetalle($cabecera['idacuerdo'],$cabecera['id_predio']);
+                    $detalle = $this->selectDetalle($cabecera['idacuerdo'],$cabecera['id_predio'],$cabecera['idabono']);
                 }
                 $arrData = array(
                     "consecutivo"=>$cabecera['idabono'],
@@ -75,24 +75,25 @@ class Plantilla{
         }
         return $request;
     }
-    public function selectDetalle($id,$idPredio){
+    public function selectDetalle($id,$idPredio,$idabono){
         $sql = "SELECT
-        tasa as tasa_por_mil,
-        predial,
-        descuento as predial_descuento,
-        intpredial as predial_intereses,
-        descuenint as predial_descuento_intereses,
-        bomberil,
-        intbomberil as bomberil_intereses,
-        ambiente as ambiental,
-        intambiente as ambiental_intereses,
-        valtotal as total_liquidacion,
-        vigencia,
-        diasmora as dias_mora,
-        estado,
-        alumbrado
-        FROM tesoacuerdopredial_det
-        WHERE idacuerdo = $id AND estado = 'P' ORDER BY vigencia DESC";
+        adet.tasa as tasa_por_mil,
+        adet.predial,
+        adet.descuento as predial_descuento,
+        adet.intpredial as predial_intereses,
+        adet.descuenint as predial_descuento_intereses,
+        adet.bomberil,
+        adet.intbomberil as bomberil_intereses,
+        adet.ambiente as ambiental,
+        adet.intambiente as ambiental_intereses,
+        adet.valtotal as total_liquidacion,
+        adet.vigencia,
+        adet.diasmora as dias_mora,
+        adet.estado,
+        adet.alumbrado
+        FROM tesoacuerdopredial_det adet
+        INNER JOIN tesoabono_det abodet ON adet.vigencia = abodet.vigencia
+        WHERE adet.idacuerdo = $id AND adet.estado = 'P' AND abodet.id_abono = $idabono ORDER BY adet.vigencia DESC";
         $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
         $total = count($request);
         for ($i=0; $i < $total ; $i++) {
