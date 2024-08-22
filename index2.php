@@ -351,7 +351,7 @@
                 Para agregar nuevos registros en la tabla funciones auditoria,
                 debe indicarle el nombre de la tabla y un array con los nuevos registros
                 */
-                insertFuncionesAuditoria("teso_funciones",["Otros tributos"]);
+                insertFuncionesAuditoria("teso_funciones",["Otros tributos","Retenciones pago","Abono por acuerdo predial","Acuerdo predial"]);
 			?>
 		</form>
 	</body>
