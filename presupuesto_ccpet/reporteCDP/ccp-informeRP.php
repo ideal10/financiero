@@ -19,18 +19,34 @@
         $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
         FROM ccpetrp cab
         INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
-        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND cab.tipo_mov = '201' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago' AND det.codigo_vigenciag = '$codigo_vigenciag' AND det.productoservicio = '$productoservicio' AND det.seccion_presupuestal = '$seccion_presupuestal'";
+        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp
+        AND cab.tipo_mov = '201' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
+        AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago'
+        AND det.codigo_vigenciag = '$codigo_vigenciag' AND det.productoservicio = '$productoservicio'
+        AND det.seccion_presupuestal = '$seccion_presupuestal'";
         $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
 
         $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
         FROM ccpetrp cab
         INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
-        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND det.tipo_mov LIKE '4%' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago' AND det.codigo_vigenciag = '$codigo_vigenciag' AND det.productoservicio = '$productoservicio' AND det.seccion_presupuestal = '$seccion_presupuestal'";
+        WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND det.tipo_mov LIKE '4%'
+        AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
+        AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago'
+        AND det.codigo_vigenciag = '$codigo_vigenciag' AND det.productoservicio = '$productoservicio'
+        AND det.seccion_presupuestal = '$seccion_presupuestal'";
         $requestRev= mysqli_query($linkbd, $sqlReversado)->fetch_assoc()['valor'];
 
         $saldoRp = round($request - $requestRev, 2);
-
         return $saldoRp;
+    }
+    function selectTercero($cedula){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $sql="SELECT CASE WHEN razonsocial IS NULL OR razonsocial = ''
+        THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+        ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '$cedula'";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['nombre'];
+        return $request;
     }
     if(isset($_POST['action'])){
         $action = $_POST['action'];
@@ -113,10 +129,9 @@
 
                 $idRp= $rowRpCab[1];
                 $valorRp = round($rowRpDet[7]-$rowRpReversado[0], 2);
-                $valorRp = getSaldo($idRp,$rowRpCab[0], $rowRpDet[0], $rowRpDet[2], $rowRpDet[3], $rowRpDet[4], $rowRpDet[5], $rowRpDet[6], $rowRpDet[1], $rowRpDet[8]);
-                $saldo = round($valorRp-$valorRp, 2);
+                $saldo = getSaldo($idRp,$rowRpCab[0], $rowRpDet[0], $rowRpDet[2], $rowRpDet[3], $rowRpDet[4], $rowRpDet[5], $rowRpDet[6], $rowRpDet[1], $rowRpDet[8]);
 
-                $tercero = '';
+                $tercero = selectTercero($rowRpCab[5]);
                 /* if ($cont == 0){ */
 
                     array_push($detalles, $rowRpCab[0]);
