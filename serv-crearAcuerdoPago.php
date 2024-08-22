@@ -51,7 +51,7 @@
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png" class="mgbt" title="Nuevo">
-								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt">
+								<img src="imagenes/guarda.png" title="Guardar" @click="save" class="mgbt">
 								<img src="imagenes/buscad.png" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" @click="mypop=window.open('serv-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <!-- <img src="imagenes/excel.png" @click="printExcel" alt="excel" title="Excel" class="mgbt"> -->
@@ -65,7 +65,7 @@
                             <h2 class="titulos m-0">Tipo de movimiento</h2>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <select class="w-25">
+                                    <select class="w-25" v-model="tipoMov">
                                         <option value="101">Crear acuerdo</option>
                                         <option value="102">Anular acuerdo</option>
                                         <option value="103">Finalizar acuerdo</option>
@@ -76,7 +76,7 @@
                     </div>
 
 
-                    <div class="bg-white">
+                    <div class="bg-white" v-if="tipoMov == '101'">
                         <div>
                             <h2 class="titulos m-0">Crear acuerdo de pago</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
@@ -95,7 +95,7 @@
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Número de factura <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="number" class="text-center" v-model="numFactura" v-on:keyup.enter="searchDataFactura" @change="searchDataFactura">
+                                            <input type="number" class="text-center" v-model="numFactura" v-on:keyup.enter="searchDataFactura">
                                         </div>
                                     </div>
                                 </div>
@@ -127,15 +127,15 @@
 
                                     <div class="form-control align-items-center">
                                         <label class="form-label m-0" for="">Descuento de intereses:</label>
-                                        <label class="form-switch">
+                                        <label class="form-switch" @change="changeStateDiscount">
                                             <input type="checkbox" v-model="descuentoIntereses">
                                             <span></span>
                                         </label>
                                     </div>
 
-                                    <div class="form-control">
+                                    <div class="form-control" v-if="descuentoIntereses == true">
                                         <label class="form-label m-0" for="">Porcentaje descuento:</label>
-                                        <select v-model="porcentajeDescuento">
+                                        <select v-model="porcentajeDescuento" @change="calculateDiscount">
                                             <option value="0">Seleccione</option>
                                             <option v-bind:value="10">10%</option>
                                             <option v-bind:value="20">20%</option>
@@ -149,12 +149,24 @@
                                             <option v-bind:value="100">100%</option>
                                         </select>
                                     </div>
+
+                                    <div class="form-control" v-if="descuentoIntereses == false">
+                                        <label class="form-label m-0" for="">Porcentaje descuento:</label>
+                                        <select v-model="porcentajeDescuento">
+                                            <option value="0">Seleccione</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 <div class="d-flex">
                                     <div class="form-control">
+                                        <label class="form-label m-0" for="">Valor factura para Acuerdo:</label>
+                                        <input type="text" class="text-center" v-model="formatNumero(valorFacturaAcuerdo)" readonly>
+                                    </div>
+
+                                    <div class="form-control">
                                         <label class="form-label m-0" for="">Valor abono <span class="text-danger fw-bolder">*</span>:</label>
-                                        <input type="number" class="text-center" v-model="valorAbono" v-on:keyup.enter="calculateValorAcuerdo" @change="calculateValorAcuerdo">
+                                        <input type="number" class="text-center" v-model="valorAbono" v-on:keyup.enter="calculateValorAcuerdo">
                                     </div>
 
                                     <div class="form-control">
@@ -164,7 +176,7 @@
 
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Numero de cuotas <span class="text-danger fw-bolder">*</span>:</label>
-                                        <input type="number" class="text-center" v-model="numeroCuotas" v-on:keyup.enter="calculateValueCuota" @change="calculateValueCuota">
+                                        <input type="number" class="text-center" v-model="numeroCuotas" v-on:keyup.enter="calculateValueCuota">
                                     </div>
 
                                     <div class="form-control">
@@ -183,13 +195,20 @@
                                         </select>
                                     </div>
 
-                                    <div class="form-control">
+                                    <div class="form-control" v-if="medioPago == 'banco'">
                                         <label class="form-label m-0" for="">Banco <span class="text-danger fw-bolder">*</span>:</label>
                                         <select v-model="banco">
                                             <option value="">Seleccione</option>
                                             <option v-for="data in bancos" v-bind:value="data.cuentaContable">
                                                 {{ data.cuentaBancaria+"-"+data.nombre }}
                                             </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-control" v-if="medioPago != 'banco'">
+                                        <label class="form-label m-0" for="">Banco <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select v-model="banco">
+                                            <option value="">Seleccione</option>
                                         </select>
                                     </div>
                                 </div>

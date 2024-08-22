@@ -100,7 +100,7 @@
 					{
                         $nombre = encuentraNombreTerceroConIdCliente($row[1]);
 
-                        $sqlValor = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = '$row[2]' AND numero_facturacion = '$row[3]' AND id_cliente = '$_POST[id_cliente]'  ";
+                        $sqlValor = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = '$row[2]' AND numero_facturacion = '$row[3]' AND id_cliente = '$_POST[id_cliente]' AND tipo_movimiento = '101' ";
                         $resValor = mysqli_query($linkbd,$sqlValor);
                         $rowValor = mysqli_fetch_row($resValor);
 

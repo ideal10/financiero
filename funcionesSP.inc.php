@@ -998,4 +998,36 @@
 
         return $valorFactura;
     }
+    function searchValueFacturaSinAproximacion($numFactura) {
+        $linkbd = conectar_v7();
+        $valorFactura = 0;
+
+        $sqlValue = "SELECT SUM(credito) AS valueCredito, SUM(debito) AS valueDebito FROM srvdetalles_facturacion WHERE numero_facturacion = $numFactura AND tipo_movimiento = '101'";
+        $rowValue = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlValue));
+        $valorFactura = $rowValue["valueCredito"] - $rowValue["valueDebito"];
+        $valorFactura = round($valorFactura, 2);
+        return $valorFactura;
+    }
+    function searchValueIntereses($numFactura) {
+
+        $linkbd = conectar_v7();
+        $valorIntereses = 0;
+
+        $sqlValue = "SELECT SUM(credito) AS valueCredito FROM srvdetalles_facturacion WHERE numero_facturacion = $numFactura AND tipo_movimiento = '101' AND id_tipo_cobro = 10";
+        $rowValue = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlValue));
+        $valorIntereses = $rowValue["valueCredito"];
+
+        return $valorIntereses;
+    }
+    function searchValueInteresServ($numFactura, $serviceId) {
+
+        $linkbd = conectar_v7();
+        $valorIntereses = 0;
+
+        $sqlValue = "SELECT SUM(credito) AS valueCredito FROM srvdetalles_facturacion WHERE numero_facturacion = $numFactura AND id_servicio = $serviceId AND tipo_movimiento = '101' AND id_tipo_cobro = 10";
+        $rowValue = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlValue));
+        $valorIntereses = $rowValue["valueCredito"];
+
+        return $valorIntereses;
+    }
 ?>
