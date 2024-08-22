@@ -126,16 +126,29 @@ var app = new Vue({
             formData.append("data",JSON.stringify(obj));
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            if(objData.status){
-                Swal.fire("Guardado",objData.msg,"success");
-                if(objData.id){
-                    setTimeout(function(){
-                        window.location.href='teso-retencionesPagoEditar.php?id='+objData.id;
-                    },1500);
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.href='teso-retencionesPagoEditar.php?id='+objData.id;
+                            },1500);
+                        }
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
                 }
-            }else{
-                Swal.fire("Error",objData.msg,"error");
-            }
+            });
         },
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');

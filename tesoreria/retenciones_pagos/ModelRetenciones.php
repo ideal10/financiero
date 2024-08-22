@@ -2,9 +2,7 @@
     require_once '../../comun.inc';
     require_once '../../funciones.inc';
     require_once '../../Librerias/core/Helpers.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+
     Class ModelRetenciones{
         private $intId;
         private $linkbd;
@@ -13,6 +11,7 @@
             $this->linkbd->set_charset("utf8");
         }
         public function insertCabecera($intCodigo,$strNombre,$intRetencion,$strTipo,$strDestino,$isTerceros,$isIva,$isNomina,$strParticipacion){
+            insertAuditoria("teso_auditoria","teso_funciones_id",2,"Crear",$intCodigo);
             $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
@@ -26,6 +25,7 @@
             return $request;
         }
         public function updateCabecera($intCodigo,$strNombre,$intRetencion,$strTipo,$strDestino,$isTerceros,$isIva,$isNomina,$strParticipacion){
+            insertAuditoria("teso_auditoria","teso_funciones_id",2,"Editar",$intCodigo);
             $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre' AND id != '$intCodigo'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
@@ -144,6 +144,7 @@
             return $request;
         }
         public function updateStatus($id,$estado){
+            insertAuditoria("teso_auditoria","teso_funciones_id",2,"Editar",$id);
             $sql = "UPDATE tesoretenciones SET estado = '$estado' WHERE codigo = $id";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
