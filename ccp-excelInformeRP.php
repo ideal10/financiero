@@ -13,13 +13,13 @@
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
 		->setLastModifiedBy("IDEAL10")
-		->setTitle("REPORTE CDPS")
+		->setTitle("REPORTE RPS")
 		->setSubject("CCP")
 		->setDescription("CCP")
 		->setKeywords("CCP")
 		->setCategory("PRESUPUESTO CCP");
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:Q1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'INFORME CDPS PRESUPUESTO');
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'INFORME RPS PRESUPUESTO');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
