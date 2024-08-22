@@ -204,7 +204,9 @@
                 '$strCuenta',
                 '$strUsuario'
             )";
-            $request = intVal(mysqli_query($this->linkbd,$sql));
+            mysqli_query($this->linkbd,$sql);
+            $request = mysqli_insert_id($this->linkbd);
+            insertAuditoria("teso_auditoria","teso_funciones_id",3,"Crear",$request);
             $arrData = array(
                 "id"=>$intConsecutivo,
                 "concepto"=>$arrAcuerdo['concepto'],

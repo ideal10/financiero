@@ -57,11 +57,12 @@
             $arrVigencias = $data['periodos'];
 
             $sql = "SELECT * FROM tesoacuerdopredial WHERE codcatastral = '{$data['codigo']}' AND estado = 'S' AND vigencia = '$data[vigencia]'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
                 $sql = "SELECT documento FROM predio_propietarios WHERE predio_id = $data[id_predio] AND orden = 1";
                 $data['documento'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['documento'];
                 $date = date("Y-m-d");
+
                 $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero,recibo,usuario)
                 VALUES(
                     '{$data['codigo']}',
@@ -75,10 +76,12 @@
                     '{$data['estado_cuenta']}',
                     '{$_SESSION['cedulausu']}'
                 )";
-                $request = intval(mysqli_query($this->linkbd,$sql));
+                mysqli_query($this->linkbd,$sql);
+                $request = mysqli_insert_id($this->linkbd);
                 $id = $this->selectConsecutivo();
                 $this->insertCuotas($id,$arrCuotas);
                 $this->insertVigencias($id,$arrVigencias);
+                insertAuditoria("teso_auditoria","teso_funciones_id",4,"Crear",$request);
             }else{
                 $request = "existe";
             }
