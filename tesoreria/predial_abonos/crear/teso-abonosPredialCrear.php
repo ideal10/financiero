@@ -325,10 +325,12 @@
                 $request[$i]['abono'] = $abono;
                 $request[$i]['saldo'] = $abono-$totalVigenciasPagas;
                 $request[$i]['debe'] = $totalLiquidacion-$abono;
+                $request[$i]['total_liquidacion'] = $totalLiquidacion;
                 if($abono < $request[$i]['valor_pago']){
                     array_push($arrData,$request[$i]);
                 }
             }
+            //dep($arrData);exit;
             return $arrData;
         }
         public function selectcuotas($id,$abono){
@@ -354,7 +356,7 @@
                 }else{
                     if(!$flag){
                         if($totalValorCuotas-$abono < $abono){
-                            $request[$i]['saldo'] = $totalValorCuotas-$abono;
+                            $request[$i]['saldo'] = ceil($totalValorCuotas-$abono);
                             $flag = true;
                         }
                     }

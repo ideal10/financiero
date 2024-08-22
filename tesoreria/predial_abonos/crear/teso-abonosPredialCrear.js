@@ -237,7 +237,7 @@ var app = new Vue({
             if(this.objAcuerdo.detalle){
                 let vigencias = this.objAcuerdo.detalle;
                 let liquidacion = 0;
-                this.txtPagoTemp = parseInt(this.txtPagoTotal) + parseInt(this.objAcuerdo.saldo);
+                this.txtPagoTemp = parseInt(Math.ceil(this.txtPagoTotal)) + parseInt(Math.ceil(this.objAcuerdo.saldo));
                 vigencias.forEach(e => {
                     if(!e.is_pago){
                         liquidacion += parseInt(e.total_liquidacion);
