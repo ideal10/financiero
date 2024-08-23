@@ -70,7 +70,7 @@
                             </div>
                             <h2 class="titulos m-0">Resultados: {{ txtResultados }} </h2>
                         </div>
-                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                        <div class="table-responsive">
                             <table class="table table-hover fw-normal">
                                 <thead>
                                     <tr>

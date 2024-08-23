@@ -23,9 +23,9 @@ var app = new Vue({
             selectTipo:"S",
             selectDestino:"",
             selectParticipacion:"N",
-            checkTerceros:true,
-            checkIva:true,
-            checkNomina:true,
+            checkTerceros:false,
+            checkIva:false,
+            checkNomina:false,
             selectConceptoCausa:"",
             selectConceptoIngreso:"",
             selectConceptoSgr:"",
@@ -72,6 +72,16 @@ var app = new Vue({
                     Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                     return false;
                 }
+                if(!this.checkTerceros){
+                    if(this.objCuenta.codigo == ""){
+                        Swal.fire("Atención!","Debe agregar una cuenta presupuestal.","warning");
+                        return false;
+                    }
+                    if(this.objCuenta.codigo != "" && app.arrDetallesFuente.length == 0){
+                        Swal.fire("Atención!","Debe agregar al menos una fuente.","warning");
+                        return false;
+                    }
+                }
                 let nombreDestino = "Otros";
                 if(this.selectCompDestino == "M"){
                     nombreDestino = "Municipal";
@@ -103,10 +113,17 @@ var app = new Vue({
                     Swal.fire("Atención!","Debe agregar al menos un detalle.","warning");
                     return false;
                 }
-            }
-            if(this.objCuenta.codigo != "" && app.arrDetallesFuente.length == 0){
-                Swal.fire("Atención!","Debe agregar al menos una fuente.","warning");
-                return false;
+                if(!this.checkTerceros){
+                    const flag = app.arrDetalles.every(function(e){return e.cuenta.codigo !=""});
+                    if(!flag){
+                        Swal.fire("Atención!","El detalle debe tener cuentas presupuestales.","warning");
+                        return false;
+                    }
+                    if(app.arrDetallesFuente.length == 0){
+                        Swal.fire("Atención!","Debe agregar al menos una fuente.","warning");
+                        return false;
+                    }
+                }
             }
             const obj = {
                 consecutivo:this.txtCodigo,
@@ -294,16 +311,6 @@ var app = new Vue({
             }
         },
         add:function(){
-            if(app.objCuenta.codigo == "" || app.txtCompRetencion < 0){
-                Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
-                return false;
-            }
-            if(app.isClasificador){
-                if(app.objClasificador.codigo == ""){
-                    Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
-                    return false;
-                }
-            }
             let nombreDestino = "Otros";
             if(this.selectCompDestino == "M"){
                 nombreDestino = "Municipal";
@@ -313,6 +320,23 @@ var app = new Vue({
                 nombreDestino = "Departamental";
             }
             if(app.arrDetalles.length>0){
+                if(!this.checkTerceros){
+                    const flag = app.arrDetalles.every(function(e){return e.cuenta.codigo !=""});
+                    if(!flag){
+                        Swal.fire("Atención!","El detalle debe tener cuentas presupuestales.","warning");
+                        return false;
+                    }
+                    if(app.objCuenta.codigo == "" || app.txtCompRetencion < 0){
+                        Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                        return false;
+                    }
+                    if(app.isClasificador){
+                        if(app.objClasificador.codigo == ""){
+                            Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                            return false;
+                        }
+                    }
+                }
                 let flag = true;
                 for (let i = 0; i < app.arrDetalles.length; i++) {
                     const element = app.arrDetalles[i];
@@ -358,6 +382,23 @@ var app = new Vue({
                     return false;
                 }
             }else{
+                if(!this.checkTerceros){
+                    const flag = app.arrDetalles.every(function(e){return e.cuenta.codigo !=""});
+                    if(!flag){
+                        Swal.fire("Atención!","El detalle debe tener cuentas presupuestales.","warning");
+                        return false;
+                    }
+                    if(app.objCuenta.codigo == "" || app.txtCompRetencion < 0){
+                        Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                        return false;
+                    }
+                    if(app.isClasificador){
+                        if(app.objClasificador.codigo == ""){
+                            Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                            return false;
+                        }
+                    }
+                }
                 this.arrDetalles.push(
                     {
                         causacion:app.selectConceptoCausa != "" ? app.arrConceptosCausa.filter(function(e){return e.codigo == app.selectConceptoCausa})[0]:{codigo:"",nombre:"",tipo:""},
