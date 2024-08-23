@@ -1,5 +1,32 @@
 <?php
-	require_once "Conexion.php";
+	require_once BASE_URL.'/Librerias/core/Conexion.php';
+    /**
+     * Ejemplos para usar esta clase
+     *
+     * Para insertar datos:
+     *
+     * $obj = new Mysql();
+     * $sql = "INSERT INTO tabla(nombre,apellido) VALUES(?,?);
+     * $arrData = array("Fulano","Mengano");
+     * $request = $obj->insert($sql,$arrData); Devuelve el id de la fila insertada
+     *
+     * $sql = "SELECT * FROM TABLA";
+     * $obj->select_all($sql) Para llamar varias filas
+     *
+     * $sql = "SELECT * FROM TABLA WHERE id = 1;
+     * $obj->select($sql) Para llamar una fila
+     *
+     * Para actualizar datos:
+     *
+     * $sql = "UPDATE tabla SET nombre = ?,apellido=?;
+     * $arrData = array("Mengano","Méndez");
+     * $request = $obj->update($sql,$arrData);
+     *
+     * Para eliminar datos:
+     *
+     * $sql = "DELETE FROM tabla WHERE nombre = 'Mengano';
+     * $request = $obj->delete($sql); // devuelve 'ok'
+     */
 	class Mysql extends Conexion
 	{
 		private $conexion;
@@ -13,12 +40,12 @@
 		}
 
 		//Insertar un registro
-		public function insert(string $query, array $arrValues)
+		public function insert(string $query, array $values)
 		{
 			$this->strquery = $query;
-			$this->arrVAlues = $arrValues;
+			$this->arrValues = $values;
         	$insert = $this->conexion->prepare($this->strquery);
-        	$resInsert = $insert->execute($this->arrVAlues);
+        	$resInsert = $insert->execute($this->arrValues);
         	if($resInsert)
 	        {
 	        	$lastInsert = $this->conexion->lastInsertId();
@@ -46,12 +73,12 @@
         	return $data;
 		}
 		//Actualiza registros
-		public function update(string $query, array $arrValues)
+		public function update(string $query, array $values)
 		{
 			$this->strquery = $query;
-			$this->arrVAlues = $arrValues;
+			$this->arrValues = $values;
 			$update = $this->conexion->prepare($this->strquery);
-			$resExecute = $update->execute($this->arrVAlues);
+			$resExecute = $update->execute($this->arrValues);
 	        return $resExecute;
 		}
 		//Eliminar un registros
@@ -63,6 +90,4 @@
         	return $del;
 		}
 	}
-
-
  ?>
