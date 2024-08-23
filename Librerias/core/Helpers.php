@@ -1,6 +1,16 @@
 <?php
-    require_once "Mysql.php";
-    require_once '../../comun.inc';
+    define("BASE_URL",dirname(__DIR__,2));
+
+    require_once BASE_URL."/Librerias/core/Mysql.php";
+    require_once BASE_URL."/zxy.inc.php";
+    function baseDatos(){
+        $zxy = funcion_empalme();
+        $arrData['base'] = base64_decode($zxy[0]);
+        $arrData['host'] = base64_decode($zxy[1]);
+        $arrData['user'] = base64_decode($zxy[2]);
+        $arrData['password'] = base64_decode($zxy[3]);
+        return $arrData;
+    }
     function dep($array) {
         print "<pre>";
         print_r($array);
@@ -104,9 +114,9 @@
         return $cadena;
     }
     function insertFuncionesAuditoria($tabla,$funciones){
-        $linkbd = conectar_v7();
+        $con = new Mysql();
         $sql = "SELECT nombre FROM $tabla";
-        $arrFunciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $arrFunciones = $con->select_all($sql);
         $total = count($arrFunciones);
         $totalNew = count($funciones);
         if($totalNew > 0){
@@ -115,25 +125,25 @@
                 for ($j=0; $j < $totalNew ; $j++) {
                     $strFuncion = ucwords(strtolower($funciones[$j]));
                     if(!in_array($strFuncion,$arrFunciones)){
-                        $sql = "INSERT INTO $tabla(nombre) VALUES('$strFuncion')";
-                         mysqli_query($linkbd,$sql);
+                        $sql = "INSERT INTO $tabla(nombre) VALUES(?)";
+                        $con->insert($sql,array($strFuncion));
                     }
                 }
             }else{
                 $strFuncion = ucwords(strtolower($funciones[0]));
-                $sql = "INSERT INTO $tabla(nombre) VALUES('$strFuncion')";
-                mysqli_query($linkbd,$sql);
+                $sql = "INSERT INTO $tabla(nombre) VALUES(?)";
+                $con->insert($sql,array($strFuncion));
             }
         }
     }
     function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo){
-        $linkbd = conectar_v7();
+        $con = new Mysql();
         $strAccion = strClean(ucwords(strtolower($strAccion)));
         $strUsuario = $_SESSION['usuario'];
         $strCedula = $_SESSION['cedulausu'];
         $strIp = getRealIP();
-        $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,fecha_hora,consecutivo)
-        VALUES('$intFuncion','$strAccion','$strCedula','$strUsuario','$strIp',NOW(),'$strConsecutivo')";
-        mysqli_query($linkbd,$sql);
+        $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
+        $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
+        $con->insert($sql,$arrData);
     }
 ?>
