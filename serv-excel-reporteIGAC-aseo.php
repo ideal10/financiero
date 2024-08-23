@@ -92,7 +92,7 @@
         $sqlLecturaAnterior = "SELECT COALESCE(lectura_medidor, 0) AS lectura_medidor FROM srvlectura WHERE corte = $periodoId-1 AND id_cliente = $rowUsuarios[clienteId] AND id_servicio = 1";
         $rowLecturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlLecturaAnterior));
     
-        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 1";
+        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 3";
         $rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
     
         $valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
@@ -228,39 +228,6 @@
         $datos[51] = ""; //otras devoluciones
         $datos[52] = $valorTotal; //total
         $datos[53] = round($valorPago, 2); //recaudo
-
-        // $datos[16] = "";
-        // $datos[17] = "";
-        // $datos[19] = $estadoMedidor;
-        // $datos[20] = $determinacionConsumo;
-        // $datos[21] = $lecturaAnterior;
-        // $datos[22] = $lectura;
-        // $datos[23] = $consumo;
-        // $datos[24] = $rowFactura["cargo_f"];
-        // $datos[25] = $consumo_b;
-        // $datos[26] = $consumo_c;
-        // $datos[27] = $consumo_s;
-        // $datos[28] = $rowTarifa["cmt"];
-        // $datos[29] = $costoUnidad;
-        // $datos[30] = round($valorConsumo, 2);
-        // $datos[31] = round($valorSubsidiado, 2);
-        // $datos[32] = round($valorContribucion, 2);    
-        // $datos[33] = $factorSubCont;
-        // $datos[34] = $factorSubCont;
-        // $datos[35] = 0;
-        // $datos[36] = 0;
-        // $datos[37] = 0;
-        // $datos[38] = 0;
-        // $datos[39] = $rowFactura["venta_medidor"];
-        // $datos[40] = 0;
-        // $datos[41] = $diasMora;
-        // $datos[42] = round($deudaAnterior, 2);
-        // $datos[43] = round($rowFactura["interes_mora"], 2);
-        // $datos[44] = 0;
-        // $datos[45] = 0;
-        // $datos[46] = 0;
-        // $datos[47] = round($valorServicio, 2);
-        // $datos[48] = round($valorPago, 2);
     
         array_push($reporte, $datos);
     }
