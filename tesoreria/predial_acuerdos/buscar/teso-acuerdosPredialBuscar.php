@@ -39,6 +39,7 @@
                 if($request == 0){
                     $sql = "UPDATE tesoacuerdopredial SET estado = '$estado' WHERE idacuerdo = $id";
                     $request = mysqli_query($this->linkbd,$sql);
+                    insertAuditoria("teso_auditoria","teso_funciones_id",4,"Anular",$request);
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Este acuerdo ya tiene abonos, deberá reversarlos antes de anular este acuerdo.");
