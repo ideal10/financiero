@@ -19,7 +19,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:BA1');
+	// $objPHPExcel->getActiveSheet()->mergeCells('A1:BA1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Reporte IGAC aseo periodo $_POST[corte]");
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
