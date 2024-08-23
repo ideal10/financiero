@@ -73,7 +73,7 @@
                                 <h2 class="titulos m-0">Retenciones pago editar</h2>
                                 <p class="ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                                 <div class="d-flex w-75">
-                                    <div class="form-control">
+                                    <div class="form-control w-25">
                                         <label class="form-label" for="">Código:</label>
                                         <div class="d-flex">
                                             <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
