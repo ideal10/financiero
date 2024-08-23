@@ -100,7 +100,7 @@
         $valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
 
         $tarifaComercializacion = $rowComponent["tc"];
-        $tarifaBarrido = $rowComponent["trn"];
+        $tarifaBarrido = $rowComponent["tb"];
         $toneladasResiduosNoAprovechables = $tarifaRecoleccionTransporte = $tarifaDisposicionFinal = 0;
 
         if ($valorConsumo > 0) {
