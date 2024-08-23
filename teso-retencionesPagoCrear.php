@@ -64,7 +64,7 @@
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs p-1">
                         <div class="nav-item active" @click="showTab(1)">Retenciones pago</div>
-                        <div class="nav-item" v-show="objCuenta.codigo != ''" @click="showTab(2)">Fuentes</div>
+                        <div class="nav-item" v-show="!checkTerceros" @click="showTab(2)">Fuentes</div>
                     </div>
                     <!--CONTENIDO TABS-->
                     <div ref="rTabsContent" class="nav-tabs-content">
@@ -77,18 +77,18 @@
                                         <label class="form-label" for="">Nombre <span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="text" v-model="txtNombre">
                                     </div>
-                                    <div class="form-control">
+                                    <div class="form-control w-50">
                                         <label class="form-label" for="">Valor de retención <span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="number" v-model="txtRetencion" min="0" max="100" >
                                     </div>
-                                    <div class="form-control">
+                                    <div class="form-control w-25">
                                         <label class="form-label">Tipo:</label>
                                         <select v-model="selectTipo" @change="changeTipo()">
                                             <option value="S">Simple</option>
                                             <option value="C">Compuesto</option>
                                         </select>
                                     </div>
-                                    <div class="form-control">
+                                    <div class="form-control w-25">
                                         <label class="form-label">Destino:</label>
                                         <select v-model="selectDestino" >
                                             <option value="">Otros</option>
@@ -97,7 +97,7 @@
                                             <option value="M">Municipal</option>
                                         </select>
                                     </div>
-                                    <div class="form-control" v-if="selectDestino == 'D'">
+                                    <div class="form-control w-50" v-if="selectDestino == 'D'">
                                         <label class="form-label">Reconoce participación:</label>
                                         <select v-model="selectParticipacion">
                                             <option value="S">Si</option>
@@ -165,7 +165,7 @@
                                         </div>
                                     </div>
                                     <div class="d-flex">
-                                        <div class="form-control">
+                                        <div class="form-control" v-show="!checkTerceros">
                                             <label class="form-label" for="">Cuenta presupuestal:</label>
                                             <div class="d-flex">
                                                 <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true" @change="search('cod_cuenta')" v-model="objCuenta.codigo" >
