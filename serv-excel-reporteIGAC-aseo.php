@@ -63,6 +63,10 @@
     $diasFacturados = $rowCorte[2];
     $version = $rowCorte[3];
 
+    //componentes de aseo
+    $sqlComponent = "SELECT * FROM srv_componentes_igac_aseo ORDER BY id DESC LIMIT 1";
+    $rowComponent = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComponent));
+
     $sqlUsuarios = "SELECT CD.id_cliente AS clienteId, C.cod_usuario AS codUsuario, C.cod_catastral AS codCatastral, DC.direccion AS direccion, B.nombre AS nombreBarrio, CD.numero_facturacion AS numFactura, E.cod_clase_uso AS codClaseUso, CD.estado_pago AS estadoPago, B.centro_poblado AS centroPoblado, C.hogar_comunitario AS hogarComunitario, B.id_ubicacion AS ubicacion FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $periodoId ORDER BY CD.numero_facturacion ASC";
     $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
     while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
@@ -94,20 +98,31 @@
         $valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
         $valorSubsidiado = $rowFactura["subsidio_cf"] + $rowFactura["subsidio_cb"] + $rowFactura["subsidio_cc"] + $rowFactura["subsidio_cs"];
         $valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
+
+        $tarifaComercializacion = $rowComponent["tc"];
+        $tarifaBarrido = $rowComponent["trn"];
+        $toneladasResiduosNoAprovechables = $tarifaRecoleccionTransporte = $tarifaDisposicionFinal = 0;
+
+        if ($valorConsumo > 0) {
+            $toneladasResiduosNoAprovechables = $rowComponent["trn"];
+            $tarifaRecoleccionTransporte = $rowComponent["trt"];
+            $tarifaDisposicionFinal = $rowComponent["tdf"];            
+        }
      
         $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion, cmt FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 1 AND version = $version LIMIT 1";
         $rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
-    
-        $costoUnidadSinCMT = $rowTarifa["costo_unidad"] - $rowTarifa["cmt"];
+
 
         if ($rowTarifa["subsidio"] > 0) {
             $factorSubCont = $rowTarifa["subsidio"] * -1;
+            $valorSubCont = $valorSubsidiado * -1;
         }
         else if ($rowTarifa["contribucion"] > 0) {
             $factorSubCont = $rowTarifa["contribucion"];
+            $valorSubCont = $valorContribucion;
         }
         else {
-            $factorSubCont = 0;
+            $factorSubCont = $valoSubCont = 0;
         }
 
         $factorSubCont = $factorSubCont / 100;
@@ -130,11 +145,13 @@
             $diasMora = 30 * $mesesVencidos;
         }
     
-        $valorServicio = valorServicioIGAC($rowUsuarios["numFactura"], 1);
+        // $valorServicio = valorServicioIGAC($rowUsuarios["numFactura"], 1);
         $deudaAnterior = $rowFactura["deuda_anterior"] + $rowFactura["acuerdo_pago"];
+        $valorMes = $tarifaComercializacion + $tarifaBarrido + $tarifaRecoleccionTransporte + $tarifaDisposicionFinal + $valorSubCont;
+        $valorTotal = $valorMes + $deudaAnterior + $rowFactura["interes_mora"];
     
         if ($rowUsuarios["estadoPago"] == "P") {
-            $valorPago = $valorServicio;
+            $valorPago = $valorTotal;
         }
         else {
             $valorPago = 0;
@@ -144,11 +161,6 @@
         if ($rowLecturaActual["lectura_medidor"] == "") { $lectura = 0;} else {$lectura = $rowLecturaActual["lectura_medidor"];}
         if ($rowLecturaActual["consumo"] == "") { $consumo = 0;} else {$consumo = $rowLecturaActual["consumo"];}
         if ($rowTarifa["costo_unidad"] == "") { $costoUnidad = 0;} else {$costoUnidad = $rowTarifa["costo_unidad"];}
-
-        if ($rowFactura["consumo_b"] > 0) { $consumo_b = $costoUnidadSinCMT; } else { $consumo_b = 0; }
-        if ($rowFactura["consumo_c"] > 0) { $consumo_c = $costoUnidadSinCMT; } else { $consumo_c = 0; }
-        if ($rowFactura["consumo_s"] > 0) { $consumo_s = $costoUnidadSinCMT; } else { $consumo_s = 0; }
-        if ($rowNovedad["estadoMedidor"] != "") {$estadoMedidor = $rowNovedad["estadoMedidor"];} else {$estadoMedidor = 3;}
 
         if ($rowUsuarios["codCatastral"] != "" || strlen($rowUsuarios["codCatastral"]) >= 15) {$infoPredial = 1;} else {$infoPredial = 3;}
         if ($rowUsuarios["ubicacion"] == 1) {$ubicacion = 2;} else {$ubicacion = 1;}
@@ -162,8 +174,6 @@
         else if ($valorConsumo == 0) {
             $codFactorProduccion = 8;
         }
-        
-        if ($codFactorProduccion == 8) {$toneladasNoAprovechables = 0;} else {$toneladasNoAprovechables = 0.0482;}
 
         $datos[1] = $rowUsuarios["codUsuario"]; //NUID
         $datos[2] = $rowUsuarios["codUsuario"]; //Num cuenta
@@ -191,23 +201,23 @@
         $datos[24] = 2; //vivienda de interes social
         $datos[25] = $rowUsuarios["hogarComunitario"];
         $datos[26] = $diasFacturados;
-        $datos[27] = $toneladasNoAprovechables;
+        $datos[27] = $toneladasResiduosNoAprovechables;
         $datos[28] = ""; //trlu
         $datos[29] = 0.00424; //trlb
         $datos[30] = ""; //toneladas aprovechados
         $datos[31] = ""; //toneladas de rechazo
         $datos[32] = ""; //facturacion conjunta
-        $datos[33] = 2137.57; //tarifa de comercializacion
+        $datos[33] = $tarifaComercializacion; //tarifa de comercializacion
         $datos[34] = ""; //tlu
-        $datos[35] = ""; //tarifa de barrido
-        $datos[36] = ""; //tarifa de recoleccion y transporte
-        $datos[37] = ""; //tte
-        $datos[38] = ""; //tarifa de disposicion final
+        $datos[35] = $tarifaBarrido; //tarifa de barrido
+        $datos[36] = $tarifaRecoleccionTransporte; //tarifa de recoleccion y transporte
+        $datos[37] = 0; //tte
+        $datos[38] = $tarifaDisposicionFinal; //tarifa de disposicion final
         $datos[39] = ""; //ttl
         $datos[40] = ""; //ta
         $datos[41] = $factorSubCont; //subsidio
-        $datos[42] = round($valorSubsidiado, 2);
-        $datos[43] = 0; //suma de tarifa de comercializacion+tlu+tarifa de barrido+recoleccion y transporte+ tte + tarifa disposicion final - valor subsidio
+        $datos[42] = round($valorSubCont, 2);
+        $datos[43] = round($valorMes, 2); //suma de tarifa de comercializacion+tlu+tarifa de barrido+recoleccion y transporte+ tarifa disposicion final - valor subsidio
         $datos[44] = round($deudaAnterior, 2); //deuda
         $datos[45] = round($rowFactura["interes_mora"], 2); //intereses
         $datos[46] = ""; //descuento por calidad
@@ -216,7 +226,7 @@
         $datos[49] = ""; //devolucion por cobros no autorizados
         $datos[50] = ""; //devoluciones pendientes
         $datos[51] = ""; //otras devoluciones
-        $datos[52] = ""; //total
+        $datos[52] = $valorTotal; //total
         $datos[53] = round($valorPago, 2); //recaudo
 
         // $datos[16] = "";
