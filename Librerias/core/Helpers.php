@@ -18,11 +18,11 @@
     }
     function uploadFile(array $data, string $name){
         $url_temp = $data['tmp_name'];
-        $destino = __DIR__.'/informacion/proyectos/temp/'.$name;
+        $destino = BASE_URL.'/informacion/proyectos/temp/'.$name;
         move_uploaded_file($url_temp, $destino);
     }
     function deleteFile(string $name){
-        unlink(__DIR__.'/informacion/proyectos/temp/'.$name);
+        unlink(BASE_URL.'/informacion/proyectos/temp/'.$name);
     }
     function getRealIP(){
         if (isset($_SERVER["HTTP_CLIENT_IP"])){
