@@ -300,6 +300,7 @@ table.table.table-base{
     gap: 0.3rem;
     position: relative;
 }
+
 .form-control input, .form-control select{
     height: 2rem;
     font-size: 0.8rem;
@@ -350,6 +351,56 @@ table.table.table-base{
 }
 .form-control select:disabled{
     background-color: var(--color-gray-light) !important;
+}
+.form-number{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.form-number span{
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 1.9rem;
+    width: 2rem;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 5px;
+    border: 1px solid rgba(0,0,0, 0.2);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    vertical-align: middle;
+    text-align: center;
+    padding: auto;
+}
+.form-number span::before{
+    content:"$";
+    position: absolute;
+}
+.form-number.number-primary span{
+    color:var(--color-white);
+    background-color: var(--color-primary);
+}
+.form-number.number-success span{
+    color:var(--color-white);
+    background-color: var(--color-success);
+}
+.form-number.number-warning span{
+    color:var(--color-black);
+    background-color: var(--color-warning);
+}
+.form-number.number-danger span{
+    color:var(--color-white);
+    background-color: var(--color-danger);
+}
+.form-number.number-gray span{
+    color:var(--color-black-light);
+    background-color: var(--color-gray-light);
+}
+.form-number input{
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
 }
 
 .form-checkbox{
