@@ -19,7 +19,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:BA1');
+	// $objPHPExcel->getActiveSheet()->mergeCells('A1:BA1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Reporte IGAC aseo periodo $_POST[corte]");
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -92,7 +92,7 @@
         $sqlLecturaAnterior = "SELECT COALESCE(lectura_medidor, 0) AS lectura_medidor FROM srvlectura WHERE corte = $periodoId-1 AND id_cliente = $rowUsuarios[clienteId] AND id_servicio = 1";
         $rowLecturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlLecturaAnterior));
     
-        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 1";
+        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 3";
         $rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
     
         $valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
@@ -100,7 +100,7 @@
         $valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
 
         $tarifaComercializacion = $rowComponent["tc"];
-        $tarifaBarrido = $rowComponent["trn"];
+        $tarifaBarrido = $rowComponent["tb"];
         $toneladasResiduosNoAprovechables = $tarifaRecoleccionTransporte = $tarifaDisposicionFinal = 0;
 
         if ($valorConsumo > 0) {
@@ -228,39 +228,6 @@
         $datos[51] = ""; //otras devoluciones
         $datos[52] = $valorTotal; //total
         $datos[53] = round($valorPago, 2); //recaudo
-
-        // $datos[16] = "";
-        // $datos[17] = "";
-        // $datos[19] = $estadoMedidor;
-        // $datos[20] = $determinacionConsumo;
-        // $datos[21] = $lecturaAnterior;
-        // $datos[22] = $lectura;
-        // $datos[23] = $consumo;
-        // $datos[24] = $rowFactura["cargo_f"];
-        // $datos[25] = $consumo_b;
-        // $datos[26] = $consumo_c;
-        // $datos[27] = $consumo_s;
-        // $datos[28] = $rowTarifa["cmt"];
-        // $datos[29] = $costoUnidad;
-        // $datos[30] = round($valorConsumo, 2);
-        // $datos[31] = round($valorSubsidiado, 2);
-        // $datos[32] = round($valorContribucion, 2);    
-        // $datos[33] = $factorSubCont;
-        // $datos[34] = $factorSubCont;
-        // $datos[35] = 0;
-        // $datos[36] = 0;
-        // $datos[37] = 0;
-        // $datos[38] = 0;
-        // $datos[39] = $rowFactura["venta_medidor"];
-        // $datos[40] = 0;
-        // $datos[41] = $diasMora;
-        // $datos[42] = round($deudaAnterior, 2);
-        // $datos[43] = round($rowFactura["interes_mora"], 2);
-        // $datos[44] = 0;
-        // $datos[45] = 0;
-        // $datos[46] = 0;
-        // $datos[47] = round($valorServicio, 2);
-        // $datos[48] = round($valorPago, 2);
     
         array_push($reporte, $datos);
     }
@@ -357,7 +324,7 @@
         ->setCellValueExplicit ("AD$i", $report[30], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AE$i", $report[31], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AF$i", $report[32], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AG$i", $report[33], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AG$i", $report[33], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AH$i", $report[34], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("AI$i", $report[35], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AJ$i", $report[36], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -369,7 +336,7 @@
         ->setCellValueExplicit ("AP$i", $report[42], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AQ$i", $report[43], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AR$i", $report[44], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AS$i", $report[45], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AS$i", $report[45], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AT$i", $report[46], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("AU$i", $report[47], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AV$i", $report[48], PHPExcel_Cell_DataType :: TYPE_NUMERIC)

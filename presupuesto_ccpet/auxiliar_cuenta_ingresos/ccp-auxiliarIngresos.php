@@ -177,11 +177,11 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
-            $cpc = $cpc != "" ? " AND prc.producto_servicio = '$cpc'" : "";
+            $vigGasto = " AND prc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND prc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND prc.medio_pago = '$medioPago'";
+            $fuente = " AND prc.fuente = '$fuente'";
+            $cpc = " AND prc.producto_servicio = '$cpc'";
 
             $sql = "SELECT prc.codigo_acuerdo, trc.fecha_acuerdo, prc.valor,trc.documento, trc.nombre_suscriptor
             FROM srv_acuerdo_ppto prc
@@ -214,10 +214,10 @@
         public function selectCumariboSpAntiguo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal,$cpc){
             $arrData = [];
 
-            $vigGasto = $vigGasto != 0 ? " AND servreciboscaja_det.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND servreciboscaja_det.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND servreciboscaja_det.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND servreciboscaja_det.fuente = '$fuente'" : "";
+            $vigGasto = " AND servreciboscaja_det.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND servreciboscaja_det.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND servreciboscaja_det.medio_pago = '$medioPago'";
+            $fuente = " AND servreciboscaja_det.fuente = '$fuente'";
 
             $sql = "SELECT servreciboscaja_det.id_recibos, servreciboscaja.fecha, servreciboscaja_det.valor
             FROM servreciboscaja_det, servreciboscaja
@@ -251,11 +251,11 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
-            $cpc = $cpc != "" ? " AND prc.producto_servicio = '$cpc'" : "";
+            $vigGasto = " AND prc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND prc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND prc.medio_pago = '$medioPago'";
+            $fuente = " AND prc.fuente = '$fuente'";
+            $cpc = " AND prc.producto_servicio = '$cpc'";
 
             $sql = "SELECT prc.codigo_recaudo, trc.fecha_recaudo, prc.valor,trc.documento as tercero,trc.concepto
             FROM srv_recaudo_factura_ppto prc
@@ -295,10 +295,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
+            $vigGasto = " AND prc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND prc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND prc.medio_pago = '$medioPago'";
+            $fuente = " AND prc.fuente = '$fuente'";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.tercero,trc.conceptorden
             FROM pptoretencionpago prc,tesoordenpago trc
@@ -338,10 +338,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
+            $vigGasto = " AND prc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND prc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND prc.medio_pago = '$medioPago'";
+            $fuente = " AND prc.fuente = '$fuente'";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.concepto,trc.tercero
             FROM pptoretencionotrosegresos prc,tesopagotercerosvigant trc
@@ -380,10 +380,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
+            $vigGasto = " AND prc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND prc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND prc.medio_pago = '$medioPago'";
+            $fuente = " AND prc.fuente = '$fuente'";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.concepto,trc.tercero
             FROM pptoretencionpago prc,tesoegresos trc
@@ -423,10 +423,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND TB2.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND TB2.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND TB2.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND TB2.fuente = '$fuente'" : "";
+            $vigGasto = " AND TB2.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND TB2.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND TB2.medio_pago = '$medioPago'";
+            $fuente = " AND TB2.fuente = '$fuente'";
 
             $sql = "SELECT TB2.idrecibo, TB1.fecha, TB2.valor,b.tercero
             from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2
@@ -464,10 +464,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND pitp.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND pitp.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND pitp.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND pitp.fuente = '$fuente'" : "";
+            $vigGasto = " AND pitp.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND pitp.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND pitp.medio_pago = '$medioPago'";
+            $fuente = " AND pitp.fuente = '$fuente'";
 
             $sql = "SELECT pitp.idrecibo, titp.fecha, pitp.valor,titp.concepto,titp.tercero
             FROM pptoingtranppto pitp,tesorecaudotransferencia titp
@@ -508,10 +508,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND pnb.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND pnb.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND pnb.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND pnb.fuente = '$fuente'" : "";
+            $vigGasto = " AND pnb.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND pnb.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND pnb.medio_pago = '$medioPago'";
+            $fuente = " AND pnb.fuente = '$fuente'";
 
             $sql = "SELECT pnb.idrecibo, tnp.fecha, pnb.valor,tnp.concepto
             FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp
@@ -546,10 +546,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND psrc.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND psrc.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND psrc.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND psrc.fuente = '$fuente'" : "";
+            $vigGasto = " AND psrc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND psrc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND psrc.medio_pago = '$medioPago'";
+            $fuente = " AND psrc.fuente = '$fuente'";
 
             $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero
             FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc
@@ -588,10 +588,10 @@
         }
         public function selectSuperavit($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND tsad.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND ptsad.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND tsad.fuente = '$fuente'" : "";
+            $vigGasto = " AND vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND tsad.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND ptsad.medio_pago = '$medioPago'";
+            $fuente = " AND tsad.fuente = '$fuente'";
 
             $sql = "SELECT tsa.id, tsa.fecha, tsad.valor,tsa.concepto
             FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad
@@ -625,10 +625,10 @@
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND prc.vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND prc.seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND prc.medio_pago = '$medioPago'" : "";
-            $fuente = $fuente != "" ? " AND prc.fuente = '$fuente'" : "";
+            $vigGasto = " AND prc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND prc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND prc.medio_pago = '$medioPago'";
+            $fuente = " AND prc.fuente = '$fuente'";
 
             $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor, b.tercero,trc.descripcion
             FROM pptorecibocajappto prc,tesoreciboscaja trc
@@ -667,10 +667,10 @@
         }
         public function selectReservas($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $fuente = $fuente != "" ? " AND tsad.fuente = '$fuente'" : "";
-            $vigGasto = $vigGasto != 0 ? " AND tsad.codigo_vigenciag = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND tsad.clasificacion = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND tsad.clasificador = '$medioPago'" : "";
+            $fuente = " AND tsad.fuente = '$fuente'";
+            $vigGasto = " AND tsad.codigo_vigenciag = '$vigGasto'";
+            $secPresupuestal = " AND tsad.clasificacion = '$secPresupuestal'";
+            $medioPago = " AND tsad.clasificador = '$medioPago'";
 
             $sql = "SELECT tsa.id, tsa.fecha, tsa.valor
             FROM tesoreservas AS tsa, tesoreservas_det AS tsad
@@ -701,9 +701,9 @@
         }
         public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago = '$medioPago'" : "";
+            $vigGasto = " AND codigo_vigenciag = '$vigGasto'";
+            $secPresupuestal = " AND seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND medio_pago = '$medioPago'";
 
             $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
             WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
@@ -737,9 +737,9 @@
         }
         public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago = '$medioPago'" : "";
+            $vigGasto = " AND codigo_vigenciag = '$vigGasto'";
+            $secPresupuestal = " AND seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND medio_pago = '$medioPago'";
 
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
             WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
@@ -776,9 +776,9 @@
             $vigenciaIni = explode("-",$vigenciaIni)[0];
             $vigenciaFin = explode("-",$vigenciaFin)[0];
 
-            $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto = '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal = '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago = '$medioPago'" : "";
+            $vigGasto = " AND vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND medio_pago = '$medioPago'";
 
             $sql = "SELECT COALESCE(valor,0) as valor, vigencia
             FROM ccpetinicialing
