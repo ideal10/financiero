@@ -160,6 +160,8 @@ table.table.table-base{
 .table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
 .table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
 .table-responsive{
+    max-height: 80vh;
+    height: 20rem;
     overflow: auto;
     -webkit-overflow-scrolling: touch;
     resize: vertical;
@@ -871,13 +873,34 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media (max-width : 1450px) {
+@media only screen and (max-width : 1279px) {
     .table-responsive{
-        max-height: 25vh!important;
+        height: 12rem;
+    }
+    .form-control{
+        margin: 0.2rem;
+    }
+    .form-control input, .form-control select{
+        height: 1.5rem;
+        border-radius: 5px;
+        padding-left: 0.7rem;
+        padding-right: 0.7rem;
+        width: 100%;
+        box-shadow: none;
+        background-color: var(--color-white);
+    }
+    .btn {
+        --bs-btn-padding-y: 0.10rem !important;
     }
 }
-@media (min-width : 1451px) {
+@media only screen and (min-width : 1280px) {
     .table-responsive{
-        max-height: 50vh!important;
+        height: 18rem;
+    }
+}
+@media only screen and (min-width : 1451px) {
+    .table-responsive{
+        height: 25rem;
+
     }
 }
