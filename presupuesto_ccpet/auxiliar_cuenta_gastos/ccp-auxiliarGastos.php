@@ -457,6 +457,7 @@
                         $tipoActo = 'Decreto';
                     }
                     array_push($arrData,array(
+                        "url"=>"ccp-visualizaTraslado.php?id=".$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>$tipo == "C" ? "Credito" :"Contra credito",
                         "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
@@ -571,7 +572,8 @@
             $arrData = [];
             $vigenciaIni = explode("-",$strFechaInicial)[0];
             $vigenciaFin = explode("-",$strFechaFinal)[0];
-
+            $total = 0;
+            $fecha = "";
             if($cuenta !=""){
                 $vigGasto = $vigGasto != 0 ? " AND vigencia_gasto LIKE '$vigGasto'" : "";
                 $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
@@ -588,14 +590,18 @@
                 AND TB2.id_fuente = '$fuente' AND TB2.medio_pago = '$medioPago' AND TB2.indicador_producto = '$programatico' AND TB2.vigencia_gasto = '$vigGasto'";
             }
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            $total = $request['valor'];
+            if(!empty($request)){
+                $total = $request['valor'];
+                $fecha = $request['vigencia'];
+            }
+
             array_push($arrData,array(
                 "tipo"=>"D",
                 "comprobante"=>"Presupuesto inicial",
                 "consecutivo"=>"",
-                "fecha"=>$request['vigencia'],
+                "fecha"=>$fecha,
                 "estado"=>"",
-                "valor"=>$request['valor'],
+                "valor"=>$total,
                 "tercero"=>"",
                 "objeto"=>""
             ));
