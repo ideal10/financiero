@@ -4,7 +4,7 @@
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
-    --color-warning:#ffc107;
+    --color-warning:#f8ba00;
     --color-white:#fff;
     --color-black:#000;
     --color-black-light:#444;
@@ -16,6 +16,7 @@
     --btn-hover-color-primary: #0b92be;
     --btn-hover-color-danger: #b30a0a;
     --btn-hover-color-success: #096339;
+    --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
 input[type=number]::-webkit-inner-spin-button,
@@ -491,11 +492,29 @@ table.table.table-base{
     background-color: var(--bs-btn-bg);
     transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
 }
+.group-btn{
+    display: flex;
+}
+.group-btn button{
+    margin-right: 0.3rem;
+}
+.btn svg{
+    height: 1.4rem;
+    width: 1.2rem;
+    margin-left: 0.3rem;
+    fill:var(--color-black);
+}
+.btn-white {
+    --bs-btn-color: var(--color-black);
+    --bs-btn-bg: var(--btn-color-white);
+    --bs-btn-border-color:var(--color-gray-light);
+}
 .btn-primary {
     --bs-btn-color: var(--color-white);
     --bs-btn-bg: var(--btn-color-primary);
     --bs-btn-border-color:var(--btn-color-primary);
 }
+
 .btn-success {
     --bs-btn-color: var(--color-white);
     --bs-btn-bg: var(--btn-color-success);
@@ -511,10 +530,36 @@ table.table.table-base{
     --bs-btn-bg: var(--color-warning);
     --bs-btn-border-color: var(--color-warning);
 }
-.btn-primary:hover{--bs-btn-bg: var(--btn-hover-color-primary);}
-.btn-danger:hover{--bs-btn-bg: var(--btn-hover-color-danger);}
-.btn-success:hover{--bs-btn-bg: var(--btn-hover-color-success);}
-
+.btn-primary svg,.btn-success svg,.btn-danger svg{
+    fill:var(--color-white);
+}
+.btn-warning svg{
+    fill:var(--color-black);
+}
+.btn-primary:hover,.btn-primary-hover:hover{
+    --bs-btn-bg: var(--btn-hover-color-primary);
+    --bs-btn-color: var(--color-white);
+    fill:var(--color-white);
+}
+.btn-danger:hover,.btn-danger-hover:hover{
+    --bs-btn-bg: var(--btn-hover-color-danger);
+    --bs-btn-color: var(--color-white);
+    fill:var(--color-white);
+}
+.btn-success:hover,.btn-success-hover:hover{
+    --bs-btn-bg: var(--btn-hover-color-success);--bs-btn-color: var(--color-white);
+    fill:var(--color-white);
+}
+.btn-warning:hover,.btn-warning-hover:hover{
+    --bs-btn-bg: var(--btn-hover-color-warning);--bs-btn-color: var(--color-black);
+    fill:var(--color-black);
+}
+.btn-warning-hover:hover svg{
+    fill:var(--color-black);
+}
+.btn-primary-hover:hover svg,.btn-success-hover:hover svg,.btn-danger-hover:hover svg{
+    fill:var(--color-white);
+}
 .btn-sm{
     --bs-btn-padding-x: 0.35rem;
     --bs-btn-padding-y: 0.12rem;
