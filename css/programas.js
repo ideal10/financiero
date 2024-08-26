@@ -707,22 +707,22 @@ function comparar_dos_fechas(fechai, fechaf)
 function getNavInfo(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
     console.log(vueFlag);
-    if(!vueFlag){
-        const navElement = document.createElement("div");
-        let navTable ="";
-        if(document.querySelector("body nav table")){
-            navTable = document.querySelector("body nav table");
-        }else if(document.querySelector("body table")){
-            navTable = document.querySelector("body table");
-        }
-        navElement.classList.add("bg-white" ,"group-btn" ,"p-1");
-        const arrHtml = Array.from(document.querySelectorAll(".cinta img"));
-        document.querySelector(".cinta").remove();
-        if(arrHtml.length>0){
-            const arrNavInfo = [];
-            arrHtml.forEach(function(e){
-                arrNavInfo.push({parent:e.parentElement,child:e});
-            });
+
+    const navElement = document.createElement("div");
+    let navTable ="";
+    if(document.querySelector("body nav table")){
+        navTable = document.querySelector("body nav table");
+    }else if(document.querySelector("body table")){
+        navTable = document.querySelector("body table");
+    }
+    navElement.classList.add("bg-white" ,"group-btn" ,"p-1");
+    const arrNavInfo = [];
+    const arrHtml = Array.from(document.querySelectorAll(".cinta img"));
+    if(arrHtml.length>0){
+        arrHtml.forEach(function(e){
+            arrNavInfo.push({parent:e.parentElement,child:e});
+        });
+        if(!vueFlag){
             arrNavInfo.forEach(function(e){
 
                 const parent = e.parent;
@@ -831,8 +831,8 @@ function getNavInfo(){
                 }
             });
             navTable.parentNode.insertBefore(navElement,navTable.nextElementSibling);
+            document.querySelector(".cinta").remove();
         }
-
     }
 }
 function setNewStyleFile(){
@@ -841,7 +841,13 @@ function setNewStyleFile(){
     link.setAttribute("rel","stylesheet");
     document.head.appendChild(link);
 }
+function setNewScriptFile(){
+    const script = document.createElement("script");
+    script.setAttribute("src","css/programas.js?v="+Math.random());
+    document.head.appendChild(script);
+}
 window.addEventListener("load",function(){
+    setNewScriptFile();
     setNewStyleFile();
     getNavInfo();
 });
