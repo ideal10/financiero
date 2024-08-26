@@ -35,7 +35,8 @@
 
 				if((corte != '-1'))
 				{
-					document.form2.oculto.value='2';
+					document.form2.action="serv-excel-reporteIGAC-aseo.php";
+					document.form2.target="_BLANK";
 					document.form2.submit();
 				}
 			}
@@ -108,7 +109,7 @@
                         </select>
                     </td>
 
-					<td style="padding-bottom:0px;height:35px;"><em class="botonflecha" onclick="excell()">Generar Reporte</em></td>
+					<td style="padding-bottom:0px;height:35px;"><em class="botonflecha" onclick="generarInforme()">Generar Reporte</em></td>
 					
 					<?php
 						echo"
