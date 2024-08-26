@@ -91,7 +91,7 @@
                             </td>
 
                             <td>
-                                <input type="text" v-model="codUsuario" v-on:keyup="validaCodUsuario" style="text-align: center; width: 80%">
+                                <input type="text" v-model="codUsuario" @change="validaCodUsuario" style="text-align: center; width: 80%">
                             </td>
 
                             <td class="textoNewR">
