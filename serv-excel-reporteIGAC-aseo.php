@@ -171,9 +171,6 @@
         else if ($rowUsuarios["codClaseUso"] >= 7){
             $codFactorProduccion = 7;
         }
-        else if ($valorConsumo == 0) {
-            $codFactorProduccion = 9;
-        }
 
         if ($rowUsuarios["codClaseUso"] >= 1 && $rowUsuarios["codClaseUso"] <= 3) {
             $valueFactorProduccion = 0.95;
@@ -190,7 +187,9 @@
         else if ($rowUsuarios["codClaseUso"] >= 10 && $rowUsuarios["codClaseUso"] <= 12) {
             $valueFactorProduccion = 3.12;
         }
-        else if ($valorConsumo == 0) {
+
+        if ($valorConsumo == 0) {
+            $codFactorProduccion = 9;
             $valueFactorProduccion = 0;
         }
 
