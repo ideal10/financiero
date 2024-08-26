@@ -172,7 +172,26 @@
             $codFactorProduccion = 7;
         }
         else if ($valorConsumo == 0) {
-            $codFactorProduccion = 8;
+            $codFactorProduccion = 9;
+        }
+
+        if ($rowUsuarios["codClaseUso"] >= 1 && $rowUsuarios["codClaseUso"] <= 3) {
+            $valueFactorProduccion = 0.95;
+        }
+        else if ($rowUsuarios["codClaseUso"] == 4) {
+            $valueFactorProduccion = 1.0;
+        }
+        else if ($rowUsuarios["codClaseUso"] == 5) {
+            $valueFactorProduccion = 1.09;
+        }
+        else if ($rowUsuarios["codClaseUso"] == 6) {
+            $valueFactorProduccion = 1.54;
+        }
+        else if ($rowUsuarios["codClaseUso"] >= 10 && $rowUsuarios["codClaseUso"] <= 12) {
+            $valueFactorProduccion = 3.12;
+        }
+        else if ($valorConsumo == 0) {
+            $valueFactorProduccion = 0;
         }
 
         $datos[1] = $rowUsuarios["codUsuario"]; //NUID
@@ -196,14 +215,14 @@
         $datos[19] = 1; //tipo de aforo
         $datos[20] = 1; //recoleccion puerta a puerta;
         $datos[21] = $codFactorProduccion;
-        $datos[22] = 0; //factor de produccion
+        $datos[22] = $valueFactorProduccion; //valor factor de produccion
         $datos[23] = 2; //inquilinato
         $datos[24] = 2; //vivienda de interes social
         $datos[25] = $rowUsuarios["hogarComunitario"];
         $datos[26] = $diasFacturados;
         $datos[27] = $toneladasResiduosNoAprovechables;
         $datos[28] = ""; //trlu
-        $datos[29] = 0.00424; //trlb
+        $datos[29] = 0.0428; //trlb
         $datos[30] = ""; //toneladas aprovechados
         $datos[31] = ""; //toneladas de rechazo
         $datos[32] = ""; //facturacion conjunta
@@ -226,7 +245,7 @@
         $datos[49] = ""; //devolucion por cobros no autorizados
         $datos[50] = ""; //devoluciones pendientes
         $datos[51] = ""; //otras devoluciones
-        $datos[52] = $valorTotal; //total
+        $datos[52] = round($valorTotal, 2); //total
         $datos[53] = round($valorPago, 2); //recaudo
     
         array_push($reporte, $datos);
