@@ -175,7 +175,6 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtConsecutivo = objData.data.codigo;
@@ -189,12 +188,15 @@ var app = new Vue({
                 this.checkIva = objData.data.iva == 1 ? true : false;
                 const detalle = objData.data.detalle;
                 const fuentes = objData.data.fuentes;
-                if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
-                    fuentes.forEach(function(e){
-                        app.arrDetallesFuente.push(
-                            app.arrFuentesCopy.filter(function(f){return e.fuente==f.codigo})[0]
-                        )
-                    });
+
+                if(detalle.length>0){
+                    if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
+                        fuentes.forEach(function(e){
+                            app.arrDetallesFuente.push(
+                                app.arrFuentesCopy.filter(function(f){return e.fuente==f.codigo})[0]
+                            )
+                        });
+                    }
                 }
 
                 if(objData.data.tipo == "S" && detalle.length > 0){
