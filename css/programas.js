@@ -746,14 +746,13 @@ function getNavInfo(){
                     navElement.appendChild(objBtn.html);
                 }
             }else{
-                /*const vueInstance = document.getElementById('myapp').__vue__;
-                console.log(new MutationObserver(function(mutationList){
-
-                }));*/
+                const vueInstance = document.getElementById('myapp').__vue__;
             }
         });
-        navTable.parentNode.insertBefore(navElement,navTable.nextElementSibling);
-        document.querySelector(".cinta").remove();
+        if(!vueFlag){
+            navTable.parentNode.insertBefore(navElement,navTable.nextElementSibling);
+            document.querySelector(".cinta").remove();
+        }
     }
 }
 function setNewButtons(btnType,link,event,flag=true){
@@ -837,6 +836,12 @@ function setNewButtons(btnType,link,event,flag=true){
             <span>Refrescar</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/></svg>
         `;
+    }else if(btnType.includes("factura")){
+        newButton.classList.add("btn", "btn-warning" ,"btn-warning-hover" ,"d-flex" ,"justify-between" ,"align-items-center");
+        newButton.innerHTML =`
+            <span>Imprimir factura</span>
+            <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M240-80q-50 0-85-35t-35-85v-120h120v-560l60 60 60-60 60 60 60-60 60 60 60-60 60 60 60-60 60 60 60-60v680q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-560H320v440h360v120q0 17 11.5 28.5T720-160ZM360-600v-80h240v80H360Zm0 120v-80h240v80H360Zm320-120q-17 0-28.5-11.5T640-640q0-17 11.5-28.5T680-680q17 0 28.5 11.5T720-640q0 17-11.5 28.5T680-600Zm0 120q-17 0-28.5-11.5T640-520q0-17 11.5-28.5T680-560q17 0 28.5 11.5T720-520q0 17-11.5 28.5T680-480ZM240-160h360v-80H200v40q0 17 11.5 28.5T240-160Zm-40 0v-80 80Z"/></svg>
+        `;
     }else{
         btnType ="";
     }
@@ -848,12 +853,6 @@ function setNewStyleFile(){
     link.setAttribute("rel","stylesheet");
     document.head.appendChild(link);
 }
-/*
-function setNewScriptFile(){
-    const script = document.createElement("script");
-    script.setAttribute("src","css/programas.js?v="+Math.random());
-    document.body.appendChild(script);
-}*/
 window.addEventListener("load",function(){
     setNewStyleFile();
     getNavInfo();
