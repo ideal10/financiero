@@ -167,6 +167,9 @@ table.table.table-base{
     -webkit-overflow-scrolling: touch;
     resize: vertical;
 }
+.table-sm {
+    height: 17rem !important;
+}
 /***********************MODAL**********************/
 .modal{
     position: fixed;
@@ -943,9 +946,8 @@ table.table.table-base{
         height: 18rem;
     }
 }
-@media only screen and (min-width : 1451px) {
+@media only screen and (min-width : 1500px) {
     .table-responsive{
         height: 25rem;
-
     }
 }
