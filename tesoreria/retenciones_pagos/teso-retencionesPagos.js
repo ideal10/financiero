@@ -175,6 +175,7 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            console.log(objData);
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtConsecutivo = objData.data.codigo;
