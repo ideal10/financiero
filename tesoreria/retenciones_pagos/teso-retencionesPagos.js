@@ -191,14 +191,15 @@ var app = new Vue({
 
                 if(detalle.length>0){
                     if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
-                        fuentes.forEach(function(e){
-                            app.arrDetallesFuente.push(
-                                app.arrFuentesCopy.filter(function(f){return e.fuente==f.codigo})[0]
-                            )
-                        });
+                        if(fuentes.length > 0){
+                            fuentes.forEach(function(e){
+                                app.arrDetallesFuente.push(
+                                    app.arrFuentesCopy.filter(function(f){return e.fuente==f.codigo})[0]
+                                )
+                            });
+                        }
                     }
                 }
-
                 if(objData.data.tipo == "S" && detalle.length > 0){
                     this.selectConceptoCausa = detalle[0].conceptocausa == -1 ? "" : detalle[0].conceptocausa;
                     this.selectConceptoIngreso = detalle[0].conceptoingreso == -1 ? "" : detalle[0].conceptoingreso;
