@@ -736,10 +736,14 @@ function getNavInfo(){
                 if(parentType == "A"){
                     link = parent.getAttribute("href");
                     event = parent.getAttribute("onClick");
+                    let eventChild = child.getAttribute("onClick");
+                    if(eventChild != null){
+                        event = eventChild;
+                    }
                 }else{
                     event = child.getAttribute("onClick");
                 }
-                if((link != null || link !="#" || link !="") && event == null){
+                if(event == null){
                     newButton.setAttribute("onclick","window.location.href='"+link+"'");
                 }else if(event !=null){
                     newButton.setAttribute("onclick",event);
@@ -831,7 +835,7 @@ function getNavInfo(){
                 }
             });
             navTable.parentNode.insertBefore(navElement,navTable.nextElementSibling);
-            document.querySelector(".cinta").remove();
+            //document.querySelector(".cinta").remove();
         }
     }
 }
