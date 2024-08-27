@@ -835,7 +835,7 @@ function getNavInfo(){
                 }
             });
             navTable.parentNode.insertBefore(navElement,navTable.nextElementSibling);
-            //document.querySelector(".cinta").remove();
+            document.querySelector(".cinta").remove();
         }
     }
 }
