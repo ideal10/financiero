@@ -72,7 +72,7 @@
                             <div>
                                 <h2 class="titulos m-0">Retenciones pago crear</h2>
                                 <p class="ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-                                <div class="d-flex w-75">
+                                <div class="d-flex">
                                     <div class="form-control">
                                         <label class="form-label" for="">Nombre <span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="text" v-model="txtNombre">
@@ -140,7 +140,7 @@
                             </div>
                             <div>
                                 <h2 class="titulos m-0">Detalle retención pago</h2>
-                                <div class="w-75">
+                                <div>
                                     <div class="d-flex">
                                         <div class="form-control">
                                             <label class="form-label" for="labelSelectName2">Concepto contable causación:</label>
@@ -202,7 +202,7 @@
                             </div>
                             <div v-if="selectTipo == 'C'">
                                 <h2 class="titulos m-0">Detalle</h2>
-                                <div class="table-responsive">
+                                <div class="table-responsive table-sm">
                                     <table  class="table fw-normal">
                                         <thead>
                                             <tr>
