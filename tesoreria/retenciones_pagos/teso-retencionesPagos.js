@@ -188,7 +188,7 @@ var app = new Vue({
                 this.checkIva = objData.data.iva == 1 ? true : false;
                 const detalle = objData.data.detalle;
                 const fuentes = objData.data.fuentes;
-                if(detalle[0].cuentapres != ""){
+                if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
                     fuentes.forEach(function(e){
                         app.arrDetallesFuente.push(
                             app.arrFuentesCopy.filter(function(f){return e.fuente==f.codigo})[0]
@@ -200,7 +200,7 @@ var app = new Vue({
                     this.selectConceptoCausa = detalle[0].conceptocausa == -1 ? "" : detalle[0].conceptocausa;
                     this.selectConceptoIngreso = detalle[0].conceptoingreso == -1 ? "" : detalle[0].conceptoingreso;
                     this.selectConceptoSgr = detalle[0].conceptosgr == -1 ? "" : detalle[0].conceptosgr;
-                    if(detalle[0].cuentapres != ""){
+                    if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
                         this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==detalle[0].cuentapres)[0]));
                     }
                     if(detalle[0].cuenta_clasificadora != ""){
