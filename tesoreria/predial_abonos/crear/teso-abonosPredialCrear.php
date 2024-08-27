@@ -54,6 +54,7 @@
                     $strMovimiento = strClean($_POST['movimiento']);
                     $strFecha = $_POST['fecha'];
                     $strFechaRev = $_POST['fecha_rev'];
+
                     if($strMovimiento == "201"){
                         if(empty($arrData) || empty($arrData['cuenta']) || empty($arrData['acuerdo']) || empty($arrData['abono'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
@@ -126,55 +127,56 @@
                 '{$arrAbono['cuentabanco']}',
                 '{$arrAbono['recibo']}'
             )";
-            $arrData = array(
-                "id"=>$intIdAbono,
-                "numerotipo"=>$intConsecutivo,
-                "concepto"=>$strDescripcion,
-                "abono"=>$arrAbono['valortotal'],
-                "tipo_comp"=>$this->intTipoRevertComp,
-                "tipo_comp_abono"=>$this->intTipoComp,
-                "diferencia"=>$this->intDiferencia,
-                "estado"=>$this->intEstadoCont,
-                "vigencia"=>$arrAbono['vigencia'],
-                "cuenta"=>$arrAbono['cuentabanco'],
-                "tercero"=>$arrAbono['tercero'],
-                "str_tipo_comp"=>$this->intTipoRevertComp." ".$intConsecutivo,
-                "centro_costo"=>$this->chrCentroCosto,
-                "cuenta_puente"=>$strCuentaPuente
-            );
-            mysqli_query($this->linkbd,$sql);
-            $request = mysqli_insert_id($this->linkbd);
-            insertAuditoria("teso_auditoria","teso_funciones_id",3,"Reversar",$request);
-            if(!empty($arrAbonoDet)){
-                $sqlAbonoDet ="UPDATE tesoabono_det SET estado = '$strEstado' WHERE tipomovimiento = '201' AND estado='S' AND id_abono = $intIdAbono";
-                mysqli_query($this->linkbd,$sqlAbonoDet);
-                foreach ($arrAbonoDet as $det) {
-                    $sqlAbonoDet = "INSERT INTO tesoabono_det(id_abono,vigencia,codcatastral,valor,estado,tipomovimiento)
-                    VALUES($intConsecutivo,'$det[vigencia]','$det[codcatastral]','$det[valor]','S','401')";
-                    mysqli_query($this->linkbd,$sqlAbonoDet);
-                    //Revertir vigencias pagas en acuerdo predial
-                    $sqlAcuerdoDet = "UPDATE tesoacuerdopredial_det SET estado='S' WHERE idacuerdo='$arrAbono[idacuerdo]' AND vigencia='$det[vigencia]'";
-                    mysqli_query($this->linkbd,$sqlAcuerdoDet);
-                }
-                $arrVigencias = $this->revertLiquidacion($this->linkbd,$arrAbono['cierre']);
-                $arrRevRecibo = $this->revertReciboCaja($this->linkbd,$arrAbono['recibo'],$arrAbono);
-                //GUARDA RECIBO EN CONTABILIDAD
-                $this->insertContabilidadCaja(
-                    $this->linkbd,
-                    $arrAbono['recibo'],
-                    "Reversión de ".$arrRevRecibo['descripcion'],
-                    $arrRevRecibo['valor'],
-                    $arrAbono['cierre'],
-                    $arrAbono['codcatastral'],
-                    $arrCuentasPuente,
-                    $strCuentaPuente,
-                    $arrAbono['tercero'],
-                    $arrVigencias,
-                    false
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            if($request>0){
+                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Reversar",$intConsecutivo);
+                $arrData = array(
+                    "id"=>$intIdAbono,
+                    "numerotipo"=>$intConsecutivo,
+                    "concepto"=>$strDescripcion,
+                    "abono"=>$arrAbono['valortotal'],
+                    "tipo_comp"=>$this->intTipoRevertComp,
+                    "tipo_comp_abono"=>$this->intTipoComp,
+                    "diferencia"=>$this->intDiferencia,
+                    "estado"=>$this->intEstadoCont,
+                    "vigencia"=>$arrAbono['vigencia'],
+                    "cuenta"=>$arrAbono['cuentabanco'],
+                    "tercero"=>$arrAbono['tercero'],
+                    "str_tipo_comp"=>$this->intTipoRevertComp." ".$intConsecutivo,
+                    "centro_costo"=>$this->chrCentroCosto,
+                    "cuenta_puente"=>$strCuentaPuente
                 );
+                if(!empty($arrAbonoDet)){
+                    $sqlAbonoDet ="UPDATE tesoabono_det SET estado = '$strEstado' WHERE tipomovimiento = '201' AND estado='S' AND id_abono = $intIdAbono";
+                    mysqli_query($this->linkbd,$sqlAbonoDet);
+                    foreach ($arrAbonoDet as $det) {
+                        $sqlAbonoDet = "INSERT INTO tesoabono_det(id_abono,vigencia,codcatastral,valor,estado,tipomovimiento)
+                        VALUES($intConsecutivo,'$det[vigencia]','$det[codcatastral]','$det[valor]','S','401')";
+                        mysqli_query($this->linkbd,$sqlAbonoDet);
+                        //Revertir vigencias pagas en acuerdo predial
+                        $sqlAcuerdoDet = "UPDATE tesoacuerdopredial_det SET estado='S' WHERE idacuerdo='$arrAbono[idacuerdo]' AND vigencia='$det[vigencia]'";
+                        mysqli_query($this->linkbd,$sqlAcuerdoDet);
+                    }
+                    $arrVigencias = $this->revertLiquidacion($this->linkbd,$arrAbono['cierre']);
+                    $arrRevRecibo = $this->revertReciboCaja($this->linkbd,$arrAbono['recibo'],$arrAbono);
+                    //GUARDA RECIBO EN CONTABILIDAD
+                    $this->insertContabilidadCaja(
+                        $this->linkbd,
+                        $arrAbono['recibo'],
+                        "Reversión de ".$arrRevRecibo['descripcion'],
+                        $arrRevRecibo['valor'],
+                        $arrAbono['cierre'],
+                        $arrAbono['codcatastral'],
+                        $arrCuentasPuente,
+                        $strCuentaPuente,
+                        $arrAbono['tercero'],
+                        $arrVigencias,
+                        false
+                    );
+                }
+                //REVIERTE ABONO EN CONTABILIDAD
+                $this->insertContabilidadAbono($this->linkbd,$arrData,$strFechaRev,"401");
             }
-            //REVIERTE ABONO EN CONTABILIDAD
-            $this->insertContabilidadAbono($this->linkbd,$arrData,$strFechaRev,"401");
             return $request;
         }
         public function insertAbono(string $strUsuario,array $arrData,string $strMovimiento,string $strEstado,string $strFecha){
@@ -206,57 +208,58 @@
                 '$strCuenta',
                 '$strUsuario'
             )";
-            mysqli_query($this->linkbd,$sql);
-            $request = mysqli_insert_id($this->linkbd);
-            insertAuditoria("teso_auditoria","teso_funciones_id",3,"Crear",$request);
-            $arrData = array(
-                "id"=>$intConsecutivo,
-                "concepto"=>$arrAcuerdo['concepto'],
-                "abono"=>$intAbono,
-                "tipo_comp"=>$this->intTipoComp,
-                "diferencia"=>$this->intDiferencia,
-                "estado"=>$this->intEstadoCont,
-                "vigencia"=>$arrAcuerdo['vigencia'],
-                "cuenta"=>$arrCuenta['cuenta'],
-                "tercero"=>$arrAcuerdo['documento'],
-                "str_tipo_comp"=>$this->intTipoComp." ".$intConsecutivo,
-                "centro_costo"=>$this->chrCentroCosto,
-                "cuenta_puente"=>$strCuentaPuente
-            );
-            if(count($arrAcuerdoDetalle)>0){
-                $totalValorCaja = 0;
-                foreach ($arrAcuerdoDetalle as $k) {
-                    $totalValorCaja+=$k['total_liquidacion'];
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            if($request>0){
+                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Crear",$intConsecutivo);
+                $arrData = array(
+                    "id"=>$intConsecutivo,
+                    "concepto"=>$arrAcuerdo['concepto'],
+                    "abono"=>$intAbono,
+                    "tipo_comp"=>$this->intTipoComp,
+                    "diferencia"=>$this->intDiferencia,
+                    "estado"=>$this->intEstadoCont,
+                    "vigencia"=>$arrAcuerdo['vigencia'],
+                    "cuenta"=>$arrCuenta['cuenta'],
+                    "tercero"=>$arrAcuerdo['documento'],
+                    "str_tipo_comp"=>$this->intTipoComp." ".$intConsecutivo,
+                    "centro_costo"=>$this->chrCentroCosto,
+                    "cuenta_puente"=>$strCuentaPuente
+                );
+                if(count($arrAcuerdoDetalle)>0){
+                    $totalValorCaja = 0;
+                    foreach ($arrAcuerdoDetalle as $k) {
+                        $totalValorCaja+=$k['total_liquidacion'];
+                    }
+                    $this->insertAbonoDet($intConsecutivo,$strCodCatastral,$arrAcuerdoDetalle,$arrAcuerdo['id']);
+                    //GUARDA LIQUIDACIÓN
+                    $arrLiquidacion = $this->insertLiquidacion($this->linkbd,$arrAcuerdo,$strFecha);
+                    //GUARDA RECIBO DE CAJA
+                    $idRecibo =$this->insertReciboCaja(
+                        $this->linkbd,$this->selectConsecutivo(),
+                        $arrLiquidacion['liquidacion'],
+                        $arrLiquidacion['concepto'],
+                        $strCuenta,
+                        $totalValorCaja,
+                        $strRecaudado,
+                        $arrAcuerdo
+                    );
+                    //GUARDA RECIBO EN CONTABILIDAD
+                    $this->insertContabilidadCaja(
+                        $this->linkbd,
+                        $idRecibo,
+                        $arrLiquidacion['concepto'],
+                        $totalValorCaja,
+                        $arrLiquidacion['liquidacion'],
+                        $arrAcuerdo['codigo'],
+                        $arrCuentasPuente,
+                        $strCuentaPuente,
+                        $arrAcuerdo['documento'],
+                        $arrAcuerdo['detalle']
+                    );
                 }
-                $this->insertAbonoDet($intConsecutivo,$strCodCatastral,$arrAcuerdoDetalle,$arrAcuerdo['id']);
-                //GUARDA LIQUIDACIÓN
-                $arrLiquidacion = $this->insertLiquidacion($this->linkbd,$arrAcuerdo,$strFecha);
-                //GUARDA RECIBO DE CAJA
-                $idRecibo =$this->insertReciboCaja(
-                    $this->linkbd,$this->selectConsecutivo(),
-                    $arrLiquidacion['liquidacion'],
-                    $arrLiquidacion['concepto'],
-                    $strCuenta,
-                    $totalValorCaja,
-                    $strRecaudado,
-                    $arrAcuerdo
-                );
-                //GUARDA RECIBO EN CONTABILIDAD
-                $this->insertContabilidadCaja(
-                    $this->linkbd,
-                    $idRecibo,
-                    $arrLiquidacion['concepto'],
-                    $totalValorCaja,
-                    $arrLiquidacion['liquidacion'],
-                    $arrAcuerdo['codigo'],
-                    $arrCuentasPuente,
-                    $strCuentaPuente,
-                    $arrAcuerdo['documento'],
-                    $arrAcuerdo['detalle']
-                );
+                //GUARDA ABONO EN CONTABILIDAD
+                $this->insertContabilidadAbono($this->linkbd,$arrData,$strFecha);
             }
-            //GUARDA ABONO EN CONTABILIDAD
-            $this->insertContabilidadAbono($this->linkbd,$arrData,$strFecha);
             return $request;
         }
         public function insertAbonoDet(int $intConsecutivo,string $strCodCatastral,array $arrData,int $intAcuerdo){
