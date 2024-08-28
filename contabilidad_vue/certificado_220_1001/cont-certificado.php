@@ -64,8 +64,9 @@
         public function configTerceros($terceros,$vigencia){
             $arrNewTerceros = [];
             $arrNeedles = ["aporte","aportes","valor","tipo","identificacion","apoyo","apoyos","salud","obligatorios","fondos","pensiones"];
-            $strCodigosInternos = implode(",",$arrNeedles);
             $arrConceptos = array_values(array_unique(array_filter(array_column($terceros,"concepto"),function($e){return !empty($e);})));
+            $arrConceptosInternos = array_values(array_filter($arrConceptos,function($e){return strlen($e)==3;}));
+            $strConceptoInterno = implode(",",$arrConceptosInternos);
             $strConcepto = implode(",",$arrConceptos);
             $sqlColumnas = "SELECT codigo, nombre
             FROM contexogenaconceptos
@@ -75,7 +76,7 @@
             array_push($columnas,array("codigo"=>"2276","nombre"=>"Otros pagos"));
 
             //Códigos internos
-            $sqlCodigosInternos = "SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S' AND codigo IN(113,114,115,116,117,118,121,124,125,126)";
+            $sqlCodigosInternos = "SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S' AND codigo IN ($strConceptoInterno)";
             $arrCodigosInternos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlCodigosInternos),MYSQLI_ASSOC);
             foreach ($arrCodigosInternos as $data) {
                 array_push($columnas,$data);
