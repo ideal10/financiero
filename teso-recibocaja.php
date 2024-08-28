@@ -2460,13 +2460,12 @@
 									mysqli_query($linkbd,$sqlr);
 									$idcomp=mysqli_insert_id($linkbd);
 									echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-									$sqlr="insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia, estado) values($concecc,16,'$fechaf	','RECIBO DE CAJA',$_POST[vigencia],0,0,0,1)";
-									mysqli_query($linkbd,$sqlr);
+
 									//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 									for($x=0;$x<count($_POST['dcoding']);$x++)
 									{
 										//***** BUSQUEDA INGRESO ********
-										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
+										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";echo "$sqlri <br>";
 										$resi=mysqli_query($linkbd,$sqlri);
 										while($rowi=mysqli_fetch_row($resi))
 										{
@@ -2478,13 +2477,15 @@
 												$sql="SELECT terceros FROM tesoingresos WHERE codigo=".$_POST['dcoding'][$x] ;
 												$res=mysqli_query($linkbd,$sql);
 												$row= mysqli_fetch_row($res);
-												if($row[0]!="R"){
-													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '16', 'CSF', '1')";
-													mysqli_query($linkbd,$sqlr);
-												}else{
-													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','R','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '16', 'CSF', '1')";
-													mysqli_query($linkbd,$sqlr);
-												}
+
+                                                $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '".$_POST['dcoding'][$x]."' AND estado = 'S'";
+                                                $respFuente = mysqli_query($linkbd, $sqlrFuente);
+                                                $rowFuente = mysqli_fetch_row($respFuente);
+
+                                                $tipoIng = $row[0] == 'R' ? 'R' : 'N';
+
+												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','".$tipoIng."','".$_POST['dcoding'][$x]."', '$rowFuente[0]', '$rowi[7]', '16', 'CSF', '1')";echo "$sqlr";
+                                                mysqli_query($linkbd,$sqlr);
 											}
 											//**** busqueda cuenta presupuestal*****
 											//busqueda concepto contable
@@ -2552,7 +2553,7 @@
 									}
 									$user=$_SESSION['nickusu'];
 									//************ insercion de cabecera recaudos ************
-									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo, descripcion,usuario) values($idcomp,'$fechaf','$vigusu',$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos', '$_POST[totalc]', 'S','$_POST[tiporec]', '$_POST[concepto]','$user')";
+									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo, descripcion,usuario,tipo_mov) values($idcomp,'$fechaf','$vigusu',$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos', '$_POST[totalc]', 'S','$_POST[tiporec]', '$_POST[concepto]','$user', '101')";
 									if (!mysqli_query($linkbd,$sqlr))
 									{
 										$e =mysqli_error($linkbd);
