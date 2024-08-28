@@ -510,7 +510,7 @@ table.table.table-base{
 .btn-white {
     --bs-btn-color: var(--color-black);
     --bs-btn-bg: var(--btn-color-white);
-    --bs-btn-border-color:var(--color-gray-light);
+    --bs-btn-border-color:var(--color-gray);
 }
 .btn-primary {
     --bs-btn-color: var(--color-white);
