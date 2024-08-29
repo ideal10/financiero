@@ -865,7 +865,11 @@ function setNewStyleFile(){
     link.setAttribute("rel","stylesheet");
     document.head.appendChild(link);
 }
-window.addEventListener("load",function(){
+window.addEventListener("load", function(){
+    const vueFlag = typeof Vue !== 'undefined' ? true : false;
+    if(!vueFlag){
+        document.querySelector(".cinta").style.display = "none";
+    }
     setNewStyleFile();
     getNavInfo();
 });
