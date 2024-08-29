@@ -68,7 +68,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -87,12 +87,12 @@
 			if(!$_POST['oculto'])
 			{
 				$fec=date("d/m/Y");
-				$_POST['fecha']=$fec; 	
+				$_POST['fecha']=$fec;
 				$_POST['vigencia']=$vigencia;
 				$_POST['valoradicion']=0;
 				$_POST['valorreduccion']=0;
-				$_POST['valortraslados']=0;		 		  			 
-				$_POST['valor']=0;		 
+				$_POST['valortraslados']=0;
+				$_POST['valor']=0;
 			}
 			?>
 			<form name="form2" method="post" action="">
@@ -104,17 +104,17 @@
 					<tr>
 						<td>
 							<ol id="lista2">
-								<li class='mgbt3' onclick="location.href='teso-buscaconcecongastosban.php'">Parametros Contables Ingresos / Gastos Bancario</li>
-								<li class='mgbt3' onclick="location.href='teso-buscaconcecontablescausa.php'">Parametros Contables Ingresos</li>
-								<li class='mgbt3' onclick="location.href='teso-buscaconcecontablespredial.php'">Parametros Contables Gesti&oacute;n Predial</li>
-								<li class='mgbt3' onclick="location.href='teso-buscaconcecontablesanticipo.php'">Parametros Anticipo</li>
-								<li class='mgbt3' onclick="location.href='teso-buscaconceretencion.php'">Parametros Retencion Causacion DB</li>
-								<li class='mgbt3' onclick="location.href='teso-buscaconceretencioningresos.php'">Parametros Retencion Ingresos CR</li>
-								<li class='mgbt3' onclick="location.href='teso-buscaconceretencionsgr.php'">Parametros Retencion SGR</li>
-								<li class='mgbt3' onclick="location.href='cont-concecontablesivabuscar.php'">Parametros IVA Descontable / Generado</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarGb'">Parametros Contables Ingresos / Gastos Bancario</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarC'">Parametros Contables Ingresos</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarPr'">Parametros Contables Gesti&oacute;n Predial</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarAn'">Parametros Anticipo</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarRe'">Parametros Retencion Causacion DB</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarRi'">Parametros Retencion Ingresos CR</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarSr'">Parametros Retencion SGR</li>
+								<li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarIv'">Parametros IVA Descontable / Generado</li>
 							</ol>
 						</td>
-					</tr>			
+					</tr>
 				</table>
 			</form>
 		</table>
