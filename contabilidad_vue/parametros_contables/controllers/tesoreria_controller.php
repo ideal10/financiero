@@ -4,6 +4,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
+
     class TesoreriaController extends TesoreriaModel{
 
         public function initialData(){
@@ -64,11 +65,11 @@
             die();
         }
         public function getSearch(){
+            dep($_POST);exit;
             if(!empty($_SESSION)){
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                 $intModulo = intval(strClean($_POST['modulo']));
                 $request = $this->selectSearch($strTipo,$intModulo);
-                dep($request);exit;
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -98,7 +99,6 @@
     if(!empty($_POST)){
         $obj = new TesoreriaController();
         $action = $_POST['action'];
-        $obj->getSearch();
         if($action == "get"){
             $obj->initialData();
         }else if($action=="set"){
@@ -109,4 +109,5 @@
             $obj->getInfoEdit();
         }
     }
+
 ?>
