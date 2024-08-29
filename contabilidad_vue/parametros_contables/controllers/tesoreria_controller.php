@@ -96,15 +96,14 @@
     }
     if(!empty($_POST)){
         $obj = new TesoreriaController();
-        dep($obj);
-        dep($_POST);exit;
+
         if($_POST['action'] == "get"){
             $obj->initialData();
         }else if($_POST['action']=="set"){
             $obj->setData();
         }else if($_POST['action']=="search"){
             $obj->getSearch();
-
+            dep($obj);
         }else if($_POST['action']=="edit"){
             $obj->getInfoEdit();
         }
