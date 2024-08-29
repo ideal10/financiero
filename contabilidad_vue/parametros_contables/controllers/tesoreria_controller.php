@@ -2,9 +2,6 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/tesoreria_model.php';
     session_start();
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
 
     class TesoreriaController extends TesoreriaModel{
 
@@ -69,7 +66,6 @@
             if(!empty($_SESSION)){
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                 $intModulo = intval(strClean($_POST['modulo']));
-                dep($intModulo);
                 $request = $this->selectSearch($strTipo,$intModulo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

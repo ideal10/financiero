@@ -2,9 +2,6 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
     class TesoreriaModel extends Mysql{
         private $strNombre;
         private $strTipo;
@@ -105,7 +102,6 @@
             $this->strTipo = $strTipo;
             $this->intModulo = $intModulo;
             $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
-            dep($sql);exit;
             $request = $this->select_all($sql);
             return $request;
         }
