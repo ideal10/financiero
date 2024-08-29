@@ -193,8 +193,8 @@ table{
 }
 
 option{
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; 
-	font-size: 10px; 
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size: 10px;
 	color: 333;
 }
 
@@ -593,7 +593,7 @@ h1 span {
 	border-color:#B3BBFC;
 	/*box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));*/
 	box-shadow: 0px 0px 20px rgba(50,50,255,0.8);
-	
+
 }
 
 .titulos3{
@@ -1846,7 +1846,6 @@ img.valign {
 
 .navmenu li:hover > a {
 	background:#229954;
-	background-image: -webkit-gradient(linear, 0% 0%, 0% 95%, from(rgba(255, 255, 255, 0.5)), to(rgba(255, 255, 255, 0)));
 	border-color:#0099CC;
 	color:#fff;
 }
@@ -1885,7 +1884,6 @@ img.valign {
 
 .navmenu ul li a:hover{
 	background:#229954;
-	background-image: -webkit-gradient(linear, 0% 0%, 0% 95%, from(rgba(255, 255, 255, 0.5)), to(rgba(255, 255, 255, 0)));
 }
 
 .subsmenu{

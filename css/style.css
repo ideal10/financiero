@@ -1,6 +1,6 @@
 :root{
     --spacer: 1rem;
-    --color-primary:#3399cc;
+    --color-primary:#26abd7;
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
@@ -10,7 +10,7 @@
     --color-black-light:#444;
     --color-gray:#ccc;
     --color-gray-light:#eee;
-    --btn-color-primary:#26ABD7;
+    --btn-color-primary:#26abd7;
     --btn-color-danger:#dc3545;
     --btn-color-success:#198754;
     --btn-hover-color-primary: #0b92be;
