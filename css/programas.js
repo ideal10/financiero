@@ -704,7 +704,7 @@ function comparar_dos_fechas(fechai, fechaf)
 		else {return(false);}
 	}
 }
-function getNavInfo(){
+async function getNavInfo(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
     console.log(vueFlag);
     const arrNavInfo = [];
@@ -870,6 +870,6 @@ window.addEventListener("load", function(){
     if(!vueFlag){
         document.querySelector(".cinta").style.display = "none";
     }
-    setNewStyleFile();
     getNavInfo();
+    setNewStyleFile();
 });
