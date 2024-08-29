@@ -94,6 +94,7 @@
             die();
         }
     }
+    dep($_POST);exit;
     if($_POST){
         $obj = new TesoreriaController();
         if($_POST['action'] == "get"){
