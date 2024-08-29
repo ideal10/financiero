@@ -1,4 +1,4 @@
-const URL ='contabilidad_vue/parametros_contables/controllers/TesoreriaController.php';
+const URL ='contabilidad_vue/parametros_contables/controllers/tesoreria_controller.php';
 
 var app = new Vue({
     el:"#myapp",

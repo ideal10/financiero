@@ -1,6 +1,6 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../models/TesoreriaModel.php';
+    require_once '../models/tesoreria_model.php';
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);
