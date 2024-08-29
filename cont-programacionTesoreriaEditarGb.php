@@ -44,6 +44,7 @@
             <input type="hidden" value = "3" ref="pageType">
             <input type="hidden" value = "GB" ref="txtType">
             <input type="hidden" value = "cont-programacionTesoreriaEditarGb" ref="txtRoute">
+            <input type="hidden" value = "4" ref="txtModule">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
@@ -198,6 +199,6 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="contabilidad_vue/parametros_contables/js/functions_tesoreria_gb.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="contabilidad_vue/parametros_contables/js/functions_tesoreria.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

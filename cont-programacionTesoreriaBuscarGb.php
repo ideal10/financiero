@@ -42,6 +42,7 @@
         <section id="myapp" v-cloak >
             <input type="hidden" value = "2" ref="pageType">
             <input type="hidden" value = "GB" ref="txtType">
+            <input type="hidden" value = "4" ref="txtModule">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
@@ -67,10 +68,10 @@
             <article>
                 <div class="bg-white">
                     <div>
-                        <h2 class="titulos m-0">Buscar conceptos contables tesoreria</h2>
+                        <h2 class="titulos m-0">Buscar - tesorería concepto contable ingresos / gastos bancarios</h2>
                         <div class="form-control w-50">
                             <div class="d-flex">
-                                <input type="search" placeholder="buscar" @keyup="search('search')" >
+                                <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search('search')" >
                             </div>
                         </div>
                         <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
@@ -103,7 +104,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="contabilidad_vue/parametros_contables/js/functions_tesoreria_gb.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="contabilidad_vue/parametros_contables/js/functions_tesoreria.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>

@@ -1,6 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);
     class tesoreriaModel extends Mysql{
         private $strNombre;
         private $strTipo;
@@ -23,9 +26,9 @@
             $this->intModulo = $intModulo;
             $this->strNombre = $strNombre;
             $this->strTipo = $strTipo;
-            $this->strId = $this->selectConsecutivo($this->strTipo)+1;
+            $this->strId = $this->selectConsecutivo($this->strTipo,$this->intModulo)+1;
             $return = "";
-            $sql = "SELECT * FROM conceptoscontables WHERE nombre = '$this->strNombre'";
+            $sql = "SELECT * FROM conceptoscontables WHERE nombre = '$this->strNombre' AND modulo = '$this->intModulo' AND tipo = '$this->strTipo'";
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO conceptoscontables(codigo,nombre,modulo,tipo) VALUES(?,?,?,?)";
@@ -37,15 +40,18 @@
             }
             return $return;
         }
-        public function updateData(string $strId,string $strNombre,string $strTipo){
+        public function updateData(string $strId,string $strNombre,string $strTipo,int $intModulo){
+            $this->intModulo = $intModulo;
             $this->strNombre = $strNombre;
             $this->strId = $strId;
             $this->strTipo = $strTipo;
             $return = "";
-            $sql = "SELECT * FROM conceptoscontables WHERE nombre = '$this->strNombre' AND tipo = '$this->strTipo'  AND codigo != '$this->strId'";
+            $sql = "SELECT * FROM conceptoscontables
+            WHERE nombre = '$this->strNombre' AND tipo = '$this->strTipo' AND modulo = '$this->intModulo' AND codigo != '$this->strId'";
             $request = $this->select_all($sql);
             if(empty($request)){
-                $sql = "UPDATE conceptoscontables SET nombre =? WHERE  tipo = '$this->strTipo'  AND codigo = '$this->strId'";
+                $sql = "UPDATE conceptoscontables SET nombre =?
+                WHERE  tipo = '$this->strTipo'  AND modulo = '$this->intModulo' AND codigo = '$this->strId'";
                 $arrData = array($this->strNombre);
                 $return = $this->update($sql,$arrData);
             }else{
@@ -57,7 +63,9 @@
             $this->intModulo = $intModulo;
             $this->strId = $strId;
             $this->strTipo = $strTipo;
-            $this->delete("DELETE FROM conceptoscontables_det WHERE codigo = '$this->strId' AND tipo = '$this->strTipo'");
+            $sql = "DELETE FROM conceptoscontables_det
+            WHERE codigo = '$this->strId' AND modulo = '$this->intModulo' AND tipo = '$this->strTipo'";
+            $this->delete($sql);
             $request = "";
             foreach ($data as $d) {
                 $sql = "INSERT INTO conceptoscontables_det(codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial)
@@ -78,32 +86,37 @@
             }
             return $request;
         }
-        public function selectConsecutivo(string $strTipo){
+        public function selectConsecutivo(string $strTipo,int $intModulo){
             $this->strTipo = $strTipo;
-            $sql = "SELECT max(codigo) as codigo FROM conceptoscontables WHERE tipo = '$this->strTipo'";
+            $this->intModulo = $intModulo;
+            $sql = "SELECT MAX(CAST(codigo AS UNSIGNED)) as codigo FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
             $request = $this->select($sql)['codigo'];
             return $request;
         }
-        public function selectConsecutivos(string $strTipo){
+        public function selectConsecutivos(string $strTipo,int $intModulo){
             $this->strTipo = $strTipo;
-            $sql = "SELECT codigo as id FROM conceptoscontables WHERE tipo = '$this->strTipo'";
+            $this->intModulo = $intModulo;
+            $sql = "SELECT codigo as id FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectSearch($strTipo){
+        public function selectSearch($strTipo,int $intModulo){
             $this->strTipo = $strTipo;
-            $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo'";
+            $this->intModulo = $intModulo;
+            $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectInfo(string $strId,string $strTipo){
+        public function selectInfo(string $strId,string $strTipo,int $intModulo){
             $this->strId = $strId;
             $this->strTipo = $strTipo;
-            $sql = "SELECT nombre,codigo FROM conceptoscontables WHERE codigo = '$strId' AND tipo = '$this->strTipo'";
+            $this->intModulo = $intModulo;
+            $sql = "SELECT nombre,codigo FROM conceptoscontables WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial
-                FROM conceptoscontables_det WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND estado = 'S'";
+                FROM conceptoscontables_det
+                WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND estado = 'S' AND modulo = '$this->intModulo'";
                 $request['detalle'] = $this->select_all($sql);
             }
             return $request;

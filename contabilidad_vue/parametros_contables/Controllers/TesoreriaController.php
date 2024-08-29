@@ -31,7 +31,10 @@
                                 $request = $this->insertData($strNombre,$strTipo,$intModulo);
                             }else{
                                 $option = 2;
-                                $request = $this->updateData($intId,$strNombre,$strTipo);
+                                $request = $this->updateData($intId,$strNombre,$strTipo,$intModulo);
+                                if($request > 0){
+                                    $request = $intId;
+                                }
                             }
                             if($request > 0){
                                 $request_det = $this->insertDataDetalle($request,$strTipo,$arrData,$intModulo);
@@ -61,7 +64,8 @@
         public function getSearch(){
             if(!empty($_SESSION)){
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
-                $request = $this->selectSearch($strTipo);
+                $intModulo = intval(strClean($_POST['modulo']));
+                $request = $this->selectSearch($strTipo,$intModulo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -70,11 +74,18 @@
             if(!empty($_SESSION)){
                 $id = strClean($_POST['codigo']);
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
-                $request = $this->selectInfo($id,$strTipo);
+                $intModulo = intval(strClean($_POST['modulo']));
+                $request = $this->selectInfo($id,$strTipo,$intModulo);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->selectConsecutivos($strTipo));
+                    $arrResponse = array(
+                        "status"=>true,
+                        "data"=>$request,
+                        "consecutivos"=>$this->selectConsecutivos($strTipo,$intModulo),
+                        "cuentas"=>$this->selectCuentas(),
+                        "centros"=>$this->selectCentroCostos()
+                    );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo($strTipo));
+                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo($strTipo,$intModulo));
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
