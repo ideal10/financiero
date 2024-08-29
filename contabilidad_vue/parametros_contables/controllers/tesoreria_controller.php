@@ -65,9 +65,11 @@
             die();
         }
         public function getSearch(){
+            dep($_POST);
             if(!empty($_SESSION)){
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                 $intModulo = intval(strClean($_POST['modulo']));
+                dep($intModulo);
                 $request = $this->selectSearch($strTipo,$intModulo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
