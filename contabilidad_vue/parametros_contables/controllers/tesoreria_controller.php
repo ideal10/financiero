@@ -1,9 +1,10 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/tesoreria_model.php';
-    /*ini_set('display_errors', '1');
+    session_start();
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ALL);
 
     class TesoreriaController extends TesoreriaModel{
 
@@ -65,9 +66,6 @@
             die();
         }
         public function getSearch(){
-            dep($_POST);
-            dep($_SESSION);
-            dep(!empty($_SESSION));
             if(!empty($_SESSION)){
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                 $intModulo = intval(strClean($_POST['modulo']));
@@ -99,17 +97,15 @@
             die();
         }
     }
-    dep($_SESSION);
-    if(!empty($_POST)){
+    if($_POST){
         $obj = new TesoreriaController();
-        $action = $_POST['action'];
-        if($action == "get"){
+        if($_POST['action'] == "get"){
             $obj->initialData();
-        }else if($action=="set"){
+        }else if($_POST['action']=="set"){
             $obj->setData();
-        }else if($action=="search"){
+        }else if($_POST['action']=="search"){
             $obj->getSearch();
-        }else if($action=="edit"){
+        }else if($_POST['action']=="edit"){
             $obj->getInfoEdit();
         }
     }
