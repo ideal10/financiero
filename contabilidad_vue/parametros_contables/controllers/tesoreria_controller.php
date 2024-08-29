@@ -68,7 +68,6 @@
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                 $intModulo = intval(strClean($_POST['modulo']));
                 $request = $this->selectSearch($strTipo,$intModulo);
-                dep($request);exit;
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -103,6 +102,8 @@
             $obj->setData();
         }else if($_POST['action']=="search"){
             $obj->getSearch();
+            dep($obj);
+            dep($_POST);exit;
         }else if($_POST['action']=="edit"){
             $obj->getInfoEdit();
         }
