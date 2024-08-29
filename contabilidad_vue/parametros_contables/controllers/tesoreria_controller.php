@@ -95,8 +95,9 @@
         }
     }
     if(!empty($_POST)){
-        dep($_POST);exit;
         $obj = new TesoreriaController();
+        dep($obj);
+        dep($_POST);exit;
         if($_POST['action'] == "get"){
             $obj->initialData();
         }else if($_POST['action']=="set"){
