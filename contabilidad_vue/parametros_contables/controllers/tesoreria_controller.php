@@ -99,6 +99,7 @@
             die();
         }
     }
+    dep($_SESSION);
     if(!empty($_POST)){
         $obj = new TesoreriaController();
         $action = $_POST['action'];
