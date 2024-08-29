@@ -65,7 +65,6 @@
             die();
         }
         public function getSearch(){
-            dep($_POST);exit;
             if(!empty($_SESSION)){
                 $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                 $intModulo = intval(strClean($_POST['modulo']));

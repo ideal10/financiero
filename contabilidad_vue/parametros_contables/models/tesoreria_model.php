@@ -104,6 +104,7 @@
             $this->strTipo = $strTipo;
             $this->intModulo = $intModulo;
             $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
+            dep($sql);exit;
             $request = $this->select_all($sql);
             return $request;
         }
