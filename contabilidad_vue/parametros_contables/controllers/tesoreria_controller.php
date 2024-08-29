@@ -103,6 +103,7 @@
         }else if($action=="set"){
             $obj->setData();
         }else if($action=="search"){
+            dep($action == "search");
             $obj->getSearch();
         }else if($action=="edit"){
             $obj->getInfoEdit();
