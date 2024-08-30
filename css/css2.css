@@ -1,3 +1,24 @@
+:root{
+    --spacer: 1rem;
+    --color-primary:#26abd7;
+    --color-secondary:#99ddff;
+    --color-danger:#dc3545;
+    --color-success:#198754;
+    --color-warning:#f8ba00;
+    --color-white:#fff;
+    --color-black:#000;
+    --color-black-light:#444;
+    --color-gray:#ccc;
+    --color-gray-light:#eee;
+    --btn-color-primary:#26abd7;
+    --btn-color-danger:#dc3545;
+    --btn-color-success:#198754;
+    --btn-hover-color-primary: #0b92be;
+    --btn-hover-color-danger: #b30a0a;
+    --btn-hover-color-success: #096339;
+    --btn-hover-color-warning: #eeb302;
+}
+
 lihtml{
 margin:0px;
 }
@@ -1797,7 +1818,6 @@ img.valign {
 .divmenu{
 	position:relative;
 	background-color:#26ABD7;
-	height:32px;
 	border-radius:3px;
 	box-shadow: 0 0 5px #666;
 }
@@ -1829,6 +1849,8 @@ img.valign {
 }
 
 .navmenu li a {
+    display: flex !important;
+    justify-content: space-between !important;
 	transition:0.1s;
 	background-color:#26ABD7;
 	border:1px solid #0099CC;
@@ -1842,6 +1864,9 @@ img.valign {
 	text-decoration:none;
 	transition:0.1s;
 
+}
+.navmenu li a svg{
+    fill: var(--color-white);
 }
 
 .navmenu li:hover > a {

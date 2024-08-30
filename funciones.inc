@@ -2807,28 +2807,38 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a>
 						</li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;"><span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg></a>');
 							$estilos = ajustar_menu($_SESSION['linksetpl'][1],'pl',1);
 							$filas = str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpl'][2],'pl',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpl'][3],'pl',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpl'][4],'pl',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -2845,28 +2855,40 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Sistema</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Sistema</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetad'][0],'ad',0);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][0]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Parametros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Parametros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetad'][1],'ad',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetad'][2],'ad',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetad'][3],'ad',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -2882,28 +2904,40 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetac'][1],'ac',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetac'][2],'ac',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetac'][3],'ac',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetac'][4],'ac',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -2920,28 +2954,40 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetco'][1],'co',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetco'][2],'co',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetco'][3],'co',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetco'][4],'co',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -2969,56 +3015,80 @@
 				echo('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;" accesskey="i">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][1],'te',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Ingresos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Ingresos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][2],'te',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Pago</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Pago</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][3],'te',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Traslados</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Traslados</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][4],'te',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-                        <li><a style="cursor:pointer;">Predial</a>');
+                        <li><a style="cursor:pointer;">
+                        <span>Predial</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][4],'te',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][7]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-                        <li><a style="cursor:pointer;">Industria y comercio</a>');
+                        <li><a style="cursor:pointer;">
+                        <span>Industria y comercio</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][4],'te',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][8]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][5],'te',5);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][5]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksette'][6],'te',6);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][6]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -3034,28 +3104,40 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetct'][1],'ct',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetct'][2],'ct',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetct'][3],'ct',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetct'][4],'ct',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -3071,35 +3153,50 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpr'][1],'pr',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Proceso Ingreso </a>');
+						<li><a style="cursor:pointer;">
+                        <span>Proceso ingreso</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpr'][2],'pr',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Proceso Gastos </a>');
+						<li><a style="cursor:pointer;">
+                        <span>Proceso gastos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpr'][3],'pr',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Reportes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Reportes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpr'][4],'pr',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetpr'][5],'pr',5);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][5]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -3115,28 +3212,40 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetser'][1],'ser',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetser'][2],'ser',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetser'][3],'ser',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetser'][4],'ser',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -3152,28 +3261,40 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksethu'][1],'hu',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksethu'][2],'hu',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksethu'][3],'hu',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksethu'][4],'hu',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -3190,28 +3311,40 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linkset'][1],'',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linkset'][2],'',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linkset'][3],'',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linkset'][4],'',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -3227,28 +3360,40 @@
 				echo ('
 						<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetin'][1],'in',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Procesos</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Procesos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetin'][2],'in',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetin'][3],'in',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Informes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Informes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetin'][4],'in',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
@@ -3264,35 +3409,50 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Archivos Maestros</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetccp'][1],'cc',1);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][1]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Proceso Ingreso </a>');
+						<li><a style="cursor:pointer;">
+                        <span>Proceso ingreso</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetccp'][2],'cc',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Proceso Gastos </a>');
+						<li><a style="cursor:pointer;">
+                        <span>Proceso gastos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetccp'][3],'cc',3);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][3]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Reportes</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Reportes</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetccp'][4],'cc',4);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][4]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">Herramientas</a>');
+						<li><a style="cursor:pointer;">
+                        <span>Herramientas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        </a>');
 							$estilos=ajustar_menu($_SESSION['linksetccp'][5],'cc',5);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][5]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
