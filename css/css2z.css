@@ -1732,6 +1732,9 @@ img.valign{
 	background:#229954;
 
 }
+.navmenu li a svg{
+    fill: var(--color-white);
+}
 .subsmenu{
 	background-color:rgb(38,171,215,0.5);
 }

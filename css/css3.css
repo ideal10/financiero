@@ -3789,6 +3789,9 @@ input[type='date'][readonly]
 .navmenu li a:hover{
     background-color: var(--btn-hover-color-primary) !important;
 }
+.navmenu li a svg{
+    fill: var(--color-white);
+}
 @-moz-keyframes parpadeo
 {
 	0% { opacity: 1.0; }
