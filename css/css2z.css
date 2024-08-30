@@ -1675,6 +1675,8 @@ img.valign{
 	position:relative;
 }
 .navmenu li a{
+    display: flex !important;
+    justify-content: space-between !important;
 	-webkit-transition:0.1s;
 	background-color:#26ABD7;
 	border:1px solid #0099CC;
