@@ -2807,7 +2807,7 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a>
 						</li>
-						<li><a style="cursor:pointer;"><span>Archivos Maestros</span>
+						<li><a href="#" style="cursor:pointer;" ><span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg></a>');
 							$estilos = ajustar_menu($_SESSION['linksetpl'][1],'pl',1);
 							$filas = str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][1]);
@@ -2815,7 +2815,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2825,7 +2825,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2835,7 +2835,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2855,7 +2855,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Sistema</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2865,7 +2865,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Parametros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2875,7 +2875,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2885,7 +2885,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2904,7 +2904,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2914,7 +2914,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2924,7 +2924,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2934,7 +2934,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2954,7 +2954,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;">
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2964,7 +2964,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2974,7 +2974,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -2984,7 +2984,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3015,7 +3015,7 @@
 				echo('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;" accesskey="i">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3025,7 +3025,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Ingresos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3035,7 +3035,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Pago</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3045,7 +3045,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Traslados</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3055,7 +3055,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-                        <li><a style="cursor:pointer;">
+                        <li><a href="#" style="cursor:pointer;" >
                         <span>Predial</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3065,7 +3065,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-                        <li><a style="cursor:pointer;">
+                        <li><a href="#" style="cursor:pointer;" >
                         <span>Industria y comercio</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3075,7 +3075,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3085,7 +3085,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3104,7 +3104,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3114,7 +3114,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3124,7 +3124,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3134,7 +3134,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3153,7 +3153,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3163,7 +3163,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Proceso ingreso</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                          </a>');
@@ -3173,7 +3173,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Proceso gastos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                          </a>');
@@ -3183,7 +3183,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Reportes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3193,7 +3193,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3212,7 +3212,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3222,7 +3222,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3232,7 +3232,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3242,7 +3242,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3261,7 +3261,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3271,7 +3271,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3281,7 +3281,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3291,7 +3291,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3311,7 +3311,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3321,7 +3321,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3331,7 +3331,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3341,7 +3341,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3360,7 +3360,7 @@
 				echo ('
 						<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3370,7 +3370,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Procesos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3380,7 +3380,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3390,7 +3390,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Informes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3409,7 +3409,7 @@
 				echo ('
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Archivos Maestros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3419,7 +3419,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Proceso ingreso</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                          </a>');
@@ -3429,7 +3429,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Proceso gastos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                          </a>');
@@ -3439,7 +3439,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Reportes</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
@@ -3449,7 +3449,7 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a style="cursor:pointer;">
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Herramientas</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');

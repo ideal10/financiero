@@ -1833,7 +1833,10 @@ img.valign {
 .navmenu {position:relative;}
 
 .navmenu ul{
-	height:0;
+	height:auto;
+	width:180px;
+	padding-left: 15px;
+	padding-right:5px;
 	left:0;
 	overflow:hidden;
 	position:absolute;
@@ -1841,6 +1844,8 @@ img.valign {
 	border-radius: 0 0 5px 5px;
 	box-shadow: 0 0 2px #222;
 	z-index: 10;
+    visibility: hidden;
+    opacity: 0;
 }
 
 .navmenu li{
@@ -1862,26 +1867,20 @@ img.valign {
 	line-height:20px;
 	padding:5px 20px;
 	text-decoration:none;
-	transition:0.1s;
 
 }
 .navmenu li a svg{
     fill: var(--color-white);
 }
 
-.navmenu li:hover > a {
-	background:#229954;
-	border-color:#0099CC;
-	color:#fff;
+.navmenu li:focus > a + ul.subsmenu,
+.navmenu li:focus-within > a + ul.subsmenu{
+    opacity: 1;
+    visibility: visible;
 }
-
-.navmenu li:hover ul.subsmenu {
-	height:auto;
-	width:180px;
-	padding-left: 15px;
-	padding-right:5px;
+.navmenu li:not(:hover) > a + ul.subsmenu{
+    display: none !important;
 }
-
 .navmenu ul li {
 	opacity:0;
 	transition:0.1s;
@@ -1894,7 +1893,7 @@ img.valign {
 
 .navmenu li:hover ul li {
 	opacity:1;
-	transition-delay:0.1s;
+	transition-delay:0s;
 }
 
 .navmenu ul li a {
@@ -1906,10 +1905,6 @@ img.valign {
 }
 
 .navmenu li:hover ul li a {line-height:25px; width:250px;}
-
-.navmenu ul li a:hover{
-	background:#229954;
-}
 
 .subsmenu{
 	background-color:rgb(38,171,215,0.5);

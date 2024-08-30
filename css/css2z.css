@@ -1661,7 +1661,10 @@ img.valign{
 	position:relative;
 }
 .navmenu ul{
-	height:0;
+	height:auto;
+	width:180px;
+	padding-left: 15px;
+	padding-right:5px;
 	left:0;
 	overflow:hidden;
 	position:absolute;
@@ -1669,6 +1672,8 @@ img.valign{
 	border-radius: 0 0 5px 5px;
 	box-shadow: 0 0 2px #222;
 	z-index: 10;
+    visibility: hidden;
+    opacity: 0;
 }
 .navmenu li{
 	float:left;
@@ -1737,5 +1742,13 @@ img.valign{
 }
 .subsmenu{
 	background-color:rgb(38,171,215,0.5);
+}
+.navmenu li:focus > a + ul.subsmenu,
+.navmenu li:focus-within > a + ul.subsmenu{
+    opacity: 1;
+    visibility: visible;
+}
+.navmenu li:not(:hover) > a + ul.subsmenu{
+    display: none !important;
 }
 
