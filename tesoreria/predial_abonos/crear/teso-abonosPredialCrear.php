@@ -348,6 +348,7 @@
             $flag = false;
             for ($i=0; $i < $total ; $i++) {
                 $totalValorCuotas+= $request[$i]['valor'];
+                $request[$i]['cuota'] = intval($request[$i]['cuota']);
                 $request[$i]['is_checked'] = false;
                 $request[$i]['is_pago'] = false;
                 $request[$i]['saldo'] = $request[$i]['valor'];
