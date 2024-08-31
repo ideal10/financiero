@@ -22,7 +22,7 @@ var app = new Vue({
             selectTipo: 1,
             intPageVal:0,
             txtTipo:"",
-            txtConsecutivo:0,
+            txtConsecutivo:"",
             txtRuta:"",
             txtModulo:0,
         }

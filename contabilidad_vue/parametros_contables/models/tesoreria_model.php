@@ -7,8 +7,19 @@
         private $strTipo;
         private $strId;
         private $intModulo;
+        private $arrTipo;
         function __construct(){
             parent::__construct();
+            $this->arrTipo = array(
+                "GB"=>"gasto bancario",
+                "C"=>"ingresos",
+                "PR"=>"gestion predial",
+                "AN"=>"anticipo",
+                "RE"=>"retencion causacion",
+                "RI"=>"retencion ingresos",
+                "SR"=>"retencion SGR",
+                "IV"=>"IVA"
+            );
         }
         public function selectCuentas(){
             $sql ="SELECT cuenta as codigo,nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
@@ -33,6 +44,7 @@
                 $arrData = array($this->strId,$this->strNombre,$this->intModulo,$this->strTipo);
                 $this->insert($sql,$arrData);
                 $return = $this->strId;
+                insertAuditoria("cont_auditoria","cont_funciones_id",1,"Crear ".$this->arrTipo[$this->strTipo],$return);
             }else{
                 $return = "existe";
             }
@@ -52,6 +64,7 @@
                 WHERE  tipo = '$this->strTipo'  AND modulo = '$this->intModulo' AND codigo = '$this->strId'";
                 $arrData = array($this->strNombre);
                 $return = $this->update($sql,$arrData);
+                insertAuditoria("cont_auditoria","cont_funciones_id",1,"Editar ".$this->arrTipo[$this->strTipo],$strId);
             }else{
                 $return = "existe";
             }

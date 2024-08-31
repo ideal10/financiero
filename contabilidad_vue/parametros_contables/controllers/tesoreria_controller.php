@@ -27,7 +27,7 @@
                         $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                         $arrData = json_decode($_POST['data'],true);
                         if(count($arrData) > 0){
-                            if($intId == 0){
+                            if($intId == ""){
                                 $option = 1;
                                 $request = $this->insertData($strNombre,$strTipo,$intModulo);
                             }else{
@@ -37,7 +37,7 @@
                                     $request = $intId;
                                 }
                             }
-                            if($request > 0){
+                            if($request > 0 || $request != ""){
                                 $request_det = $this->insertDataDetalle($request,$strTipo,$arrData,$intModulo);
                                 if($request_det > 0){
                                     if($option == 1){
