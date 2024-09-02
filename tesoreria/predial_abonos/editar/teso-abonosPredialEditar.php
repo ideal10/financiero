@@ -64,7 +64,7 @@ class Plantilla{
                     FROM tesoacuerdopredial tp
                     INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
                     INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
-                    WHERE tp.idacuerdo = '{$request['idacuerdo']}' AND tp.tercero = '{$request['documento']}'";
+                    WHERE tp.idacuerdo = '{$request['idacuerdo']}' AND pp.documento = '{$request['documento']}'";
         $request['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
 
         $request['codigo'] = mysqli_query($this->linkbd,"SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo = '$request[idacuerdo]'")->fetch_assoc()['codcatastral'];
