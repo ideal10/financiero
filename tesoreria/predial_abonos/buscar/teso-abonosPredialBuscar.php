@@ -48,7 +48,6 @@
                     INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
                     INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
                     WHERE tp.idacuerdo = '{$arrData[$i]['idacuerdo']}' AND pp.documento = '{$arrData[$i]['documento']}' GROUP BY  tp.tercero";
-                    dep($sql);exit;
                     $arrData[$i]['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
                     $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
                     $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
