@@ -38,10 +38,16 @@
             $total = count($arrData);
             if($total>0){
                 for ($i=0; $i < $total ; $i++) {
-                    $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
+                    $nombre ="";
+                    /*$sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-                    ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '{$arrData[$i]['documento']}'";
+                    ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '{$arrData[$i]['documento']}'";*/
+                    $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
+                    FROM tesoacuerdopredial tp
+                    INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
+                    INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
+                    WHERE pp.orden = 1 AND tp.codcatastral = '{$arrData[$i]['idacuerdo']}'";
                     $arrData[$i]['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
                     $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
                     $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
