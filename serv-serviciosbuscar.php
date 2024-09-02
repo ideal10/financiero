@@ -20,6 +20,7 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
@@ -97,22 +98,21 @@
 		<table>
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="serv-servicios.php" class="mgbt"><img src="imagenes/add.png"/></a>
-
-					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-
-					<a href="serv-serviciosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
-					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-				</td>
-			</tr>
 		</table>
+		<div class="bg-white group-btn p-1" id="newNavStyle">
+			<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="window.location.href='serv-servicios.php'">
+				<span>Nuevo</span>
+				<svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+			</button>
+			<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="window.location.reload()">
+				<span>Buscar</span>
+				<svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+			</button>
+			<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="mypop=window.open('serv-principal.php','',''); mypop.focus();">
+				<span>Nueva ventana</span>
+				<svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+			</button>
+		</div>
 
 		<?php
 			if(@ $_POST['oculto'] == "")
