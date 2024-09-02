@@ -60,10 +60,11 @@ class Plantilla{
         FROM tesoabono WHERE id_abono = $id";
         $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
 
-        $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
-            CASE WHEN razonsocial IS NULL OR razonsocial = ''
-            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-            ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '$request[tercero]'";
+        $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
+                    FROM tesoacuerdopredial tp
+                    INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
+                    INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
+                    WHERE pp.orden = 1 AND tp.idacuerdo = '{$request['idacuerdo']}'";
         $request['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
 
         $request['codigo'] = mysqli_query($this->linkbd,"SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo = '$request[idacuerdo]'")->fetch_assoc()['codcatastral'];
