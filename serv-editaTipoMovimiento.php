@@ -192,6 +192,7 @@ $filtro="'".$_GET['filtro']."'";
 
 <script type="text/javascript" src="css/programas.js"></script>
 <script type="text/javascript" src="css/calendario.js"></script>
+<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script>
@@ -343,9 +344,9 @@ $filtro="'".$_GET['filtro']."'";
                 <input type="text" id="numero" name="numero" style="width:90%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly>
             </td>	
         	<td  class="saludo1">Codigo Tipo Mov.:</td>
-					<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" style="width:90%" value="<?php if($_POST[tipo_movimiento]=="")echo 3; else echo $_POST[tipo_movimiento]+2; ?>"  readonly=readonly></td>
+					<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" style="width:90%" value="<?php if($_POST['tipo_movimiento']=="")echo 3; else echo $_POST['tipo_movimiento']+2; ?>"  readonly=readonly></td>
 					<td class="saludo1">Codigo Reversi&oacute;n:</td>
-					<td valign="middle" style="width:10%"><input type="text" id="numrev" name="numrev" value="<?php echo $_POST[numrev]?>" style="width:90%" readonly=readonly></td>
+					<td valign="middle" style="width:10%"><input type="text" id="numrev" name="numrev" value="<?php echo $_POST['numrev']?>" style="width:90%" readonly=readonly></td>
         </tr>
 
 		<tr>
