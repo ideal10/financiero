@@ -2,6 +2,7 @@
 	require 'fpdf.php';
 	require_once("tcpdf/tcpdf_include.php");
 	require 'comun.inc';
+    require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
 	//**********pdf*******
 	$linkbd = conectar_v7();
@@ -65,8 +66,8 @@
 			$this->SetY(22);
 			$this->Cell(42);
 			$this->Cell(96,6,'DIRECCION DE IMPUESTOS MUNICIPALES',0,0,'C');
-	
-	
+
+
 			if ($_SESSION['cabec'][8]==1){
 				   // $this->Image('anulado.jpg',60,75,100,100);
 			}
@@ -188,11 +189,11 @@
 	$this->Cell(170);
 	$this->Cell(25,7,'V/Total',1,1,'C','0');
 	//************************************
-	
-	
+
+
 	//***********************************************************************************************************
 
-	
+
 }
 
 //Pie de p�gina
@@ -208,7 +209,7 @@ function Footer()
 //Creaci�n del objeto de la clase heredada
 
 //$pdf=new PDF();
-$pdf=new PDF('P','mm','Letter'); 
+$pdf=new PDF('P','mm','Letter');
 $pdf->AliasNbPages();
 $pdf->AddPage();
 $totalSinIva=0;
@@ -218,7 +219,7 @@ $totalSinIva=0;
 		for($i=0;$i<count($_POST['dcoding']);$i++)
 		{
 		 if($_POST['dcoding'][$i]!="" && $_POST['dcoding'][$i] != 'P08')
-		  {	
+		  {
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(10);
 			$pdf->Cell(15,10,$_POST['dcoding'][$i],0,1,'C');//codigo
@@ -247,16 +248,16 @@ $totalSinIva=0;
 	 //$pdf->Cell(30);
 	 //$pdf->Cell(20,5,'Empresa:',0,0,'R');//
 	 //$pdf->SetFont('Arial','I',9);
-	 //$pdf->Cell(20,5,''.$_SESSION[cabec][20],0,1,'L');// 
-	 
+	 //$pdf->Cell(20,5,''.$_SESSION[cabec][20],0,1,'L');//
+
 	  //$pdf->SetFont('Arial','B',8);
 	  //$pdf->Cell(30);
 	  //$pdf->Cell(20,5,'Tipo de Servicio:',0,0,'R');//
 	  //$pdf->SetFont('Arial','I',9);
 	  //$pdf->Cell(20,5,'.'.$_SESSION[cabec][11],0,1,'L');//
-		 
-	  
-	   
+
+
+
 
 //********************************************************************************************************************************
 
@@ -271,7 +272,7 @@ $totalSinIva=0;
 	$pdf->SetY(217); //***TOTAL
 	$pdf->Cell(165);
 	$pdf->Cell(30,6,'$ '.$_POST['totalcf'],1,0,'R');
-		
+
 	$pdf->SetFont('Arial','',11);
 	$pdf->SetY(205); //****SUBTOTAL
 	$pdf->Cell(140);
@@ -287,7 +288,7 @@ $totalSinIva=0;
 	$pdf->Cell(10);
 	$pdf->Cell(185,128,'',1,0,'R');
 
-	$pdf->SetY(205); 
+	$pdf->SetY(205);
 	$pdf->Cell(10);
 	$pdf->Cell(30,5,'Son:',0,0,'L');
 		$pdf->SetFont('Arial','',9);
@@ -297,7 +298,7 @@ $totalSinIva=0;
 		$pdf->SetY(203); //**********CUADRO "son:"
 		$pdf->Cell(10);
    		$pdf->Cell(130,18,"$_POST[letras] MCTE",0,'2','L');
-			   $pdf->SetY(213); 
+			   $pdf->SetY(213);
  		   	  $pdf->Cell(10);
   			  //$pdf->Cell(30,5,' MCTE',0,0,'L');
 		$pdf->SetFont('Arial','',9);
@@ -323,21 +324,21 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		$pdf->SetFont('Arial','B',18);
 		$pdf->SetY(10);
 		$pdf->SetX(52);
-		$pdf->Cell(96,7,''.$razon,0,0,'C'); 
+		$pdf->Cell(96,7,''.replaceChar($razon),0,0,'C');
 		$pdf->SetFont('Arial','B',11);
   		$pdf->SetY(27);
 		$pdf->SetX(52);
 		$pdf->Cell(96,6,'Nit. '.$nit.'',0,0,'C','0');
 		$pdf->SetFont('Arial','B',9);
-		$pdf->SetY(32); 
+		$pdf->SetY(32);
 		$pdf->SetX(52);
 		$pdf->Cell(96,6,''.$direccion,0,0,'C');
-		$pdf->SetY(36); 
+		$pdf->SetY(36);
 		$pdf->SetX(52);
 		$pdf->Cell(96,6,'Tels: '.$telefono,0,0,'C');
 		//$pdf->Cell(50,10,'Calle 33 No. 39-30 Barrio Barzal Alto Tels: 670 18 80 - 670 53 02 Cel: 314 443 89 42 - Villavicencio - Colombia');
 		 $pdf->SetFont('Arial','',9);
-		
+
 		 $pdf->SetY(229);
 		 $pdf->Cell(10);
 		 $pdf->Cell(185,5,'Autoriza DIAN 18764015033052, Fecha: 2021-07-12, Prefijo MC, Factura 501 al 3000.',0,0,'J');
@@ -346,7 +347,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		$pdf->Cell(185,5,'Liquidacion de recaudo asociado: '.$_POST['idcomp'],0,0,'J');
 
 //************************************************************************************************************************************************
-		$pdf->SetFont('Arial','',10);		
+		$pdf->SetFont('Arial','',10);
 
 		$pdf->SetY(239);
 		$pdf->Cell(10);
@@ -368,7 +369,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 			$pdf->SetY(249);
 			$pdf->Cell(10);
 			$pdf->Cell(30,10,' ',1,0,'C');//cuadro de " Elabor�"
-		
+
 		$pdf->SetY(249);
 		$pdf->Cell(40);
 		$pdf->Cell(27,5,'Elaboro',0,1,'L');
@@ -389,7 +390,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 			$pdf->SetY(249);
 			$pdf->Cell(94);
 			$pdf->Cell(28,10,' ',1,0,'C');//cuadro de "contabilizo"
-//*****************************************************************************************************	
+//*****************************************************************************************************
 //**********************************************************************************************************
 //**********************************************************************************************************
 $pdf->Output();
