@@ -47,25 +47,22 @@ class Plantilla{
         die();
     }
     public function selectCabecera($id){
-        $sql = "SELECT
-        id_abono as idabono,
-        idacuerdo,
-        tercero,
-        valortotal,
-        concepto,
-        cierre as liquidacion,
-        tipomovimiento,
-        recibo,
-        DATE_FORMAT(fecha,'%d/%m/%Y')  as fecha
-        FROM tesoabono WHERE id_abono = $id";
+
+        $sql = "SELECT tb.id_abono as idabono,tb.idacuerdo,tb.concepto, tb.valortotal,
+            tb.cierre as liquidacion,tb.recibo, ta.codcatastral, ta.tercero,
+            DATE_FORMAT(tb.fecha,'%d/%m/%Y') as fecha,tb.tipomovimiento
+            FROM tesoabono tb
+            INNER JOIN tesoacuerdopredial ta ON tb.idacuerdo = ta.idacuerdo
+            WHERE tb.estado = 'S' AND tb.id_abono = $id";
         $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
         $documento = strClean($request['tercero']);
         $idAcuerdo = strClean($request['idacuerdo']);
+        $codigoCatastro = strClean($request['codcatastral']);
         $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
                     FROM tesoacuerdopredial tp
                     INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
                     INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
-                    WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento'";
+                    WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento' AND p.codigo_catastro = '$codigoCatastro'";
         $request['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
 
         $request['codigo'] = mysqli_query($this->linkbd,"SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo = '$request[idacuerdo]'")->fetch_assoc()['codcatastral'];

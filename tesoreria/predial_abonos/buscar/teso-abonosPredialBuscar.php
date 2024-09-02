@@ -30,21 +30,25 @@
             die();
         }
         public function selectData(){
-            $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total,
-            cierre,recibo,
-            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,tipomovimiento
-            FROM tesoabono WHERE estado = 'S' ORDER BY id_abono DESC";
+            $sql = "SELECT tb.id_abono as idabono,tb.idacuerdo,tb.concepto, tb.valortotal as total,
+            tb.cierre,tb.recibo, ta.codcatastral, ta.tercero as documento,
+            DATE_FORMAT(tb.fecha,'%d/%m/%Y') as fecha,tb.tipomovimiento
+            FROM tesoabono tb
+            INNER JOIN tesoacuerdopredial ta ON tb.idacuerdo = ta.idacuerdo
+            WHERE tb.estado = 'S'
+            ORDER BY tb.id_abono DESC";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($arrData);
             if($total>0){
                 for ($i=0; $i < $total ; $i++) {
                     $documento = strClean($arrData[$i]['documento']);
                     $idAcuerdo = strClean($arrData[$i]['idacuerdo']);
+                    $codigoCatastro = strClean($arrData[$i]['codcatastral']);
                     $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
                     FROM tesoacuerdopredial tp
                     INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
                     INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
-                    WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento'";
+                    WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento' AND p.codigo_catastro = '$codigoCatastro'";
                     $arrData[$i]['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
                     $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
                     $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
