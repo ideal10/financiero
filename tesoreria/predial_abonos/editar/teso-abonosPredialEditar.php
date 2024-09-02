@@ -59,12 +59,13 @@ class Plantilla{
         DATE_FORMAT(fecha,'%d/%m/%Y')  as fecha
         FROM tesoabono WHERE id_abono = $id";
         $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-
+        $documento = strClean($request['tercero']);
+        $idAcuerdo = strClean($request['idacuerdo']);
         $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
                     FROM tesoacuerdopredial tp
                     INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
                     INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
-                    WHERE tp.idacuerdo = '{$request['idacuerdo']}' AND pp.documento = '{$request['documento']}'";
+                    WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento'";
         $request['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
 
         $request['codigo'] = mysqli_query($this->linkbd,"SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo = '$request[idacuerdo]'")->fetch_assoc()['codcatastral'];
