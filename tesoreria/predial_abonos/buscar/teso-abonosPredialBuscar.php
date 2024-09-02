@@ -38,11 +38,6 @@
             $total = count($arrData);
             if($total>0){
                 for ($i=0; $i < $total ; $i++) {
-                    $nombre ="";
-                    /*$sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
-                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
-                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-                    ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '{$arrData[$i]['documento']}'";*/
                     $documento = strClean($arrData[$i]['documento']);
                     $idAcuerdo = strClean($arrData[$i]['idacuerdo']);
                     $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
