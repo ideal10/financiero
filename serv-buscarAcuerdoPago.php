@@ -49,7 +49,7 @@
                     <tr><?php menu_desplegable("ccpet");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='serv-crearAcuerdoPago.php'">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='serv-crearAcuerdoPago'">
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
                     </button>
