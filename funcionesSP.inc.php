@@ -1005,7 +1005,7 @@
         $sqlValue = "SELECT SUM(credito) AS valueCredito, SUM(debito) AS valueDebito FROM srvdetalles_facturacion WHERE numero_facturacion = $numFactura AND tipo_movimiento = '101'";
         $rowValue = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlValue));
         $valorFactura = $rowValue["valueCredito"] - $rowValue["valueDebito"];
-        $valorFactura = round($valorFactura, 2);
+        $valorFactura = bcdiv($valorFactura, '1', 2);
         return $valorFactura;
     }
     function searchValueIntereses($numFactura) {

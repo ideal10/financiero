@@ -22,9 +22,6 @@
                 $rs=$row[1];
                 $nalca=$row[6];
             }
-            $strCodigo = $_GET['codigo_recaudo'];
-            $strFecha = $_GET['fecha'];
-            $detallegreso = $_POST['detallegreso'];
             //Parte Izquierda
             $this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
             $this->SetFont('helvetica','B',8);
@@ -126,22 +123,7 @@
             $this->SetFont('helvetica','',6);
             // Header
             $w = array(25, 20, 50,20,20,20,20,50,20,32);
-            // $header =array(
-            //     "Consecutivo de recaudo",
-            //     "Código de usuario",
-            //     "Nombre",
-            //     "Número de factura",
-            //     "Fecha de recaudo",
-            //     "Descuento",
-            //     "Medio de pago",
-            //     "Realiza",
-            //     "Estado",
-            //     "Valor pago"
-            // );
-            // $num_headers = count($header);
-            // for ($i=0; $i < $num_headers; $i++) { 
-            //     $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
-            // }
+       
             $this->Ln();
             // Color and font restoration
             $this->SetFillColor(245,245,245);
@@ -150,21 +132,7 @@
             // Data
             $fill = 0;
             $total = 0;
-            // foreach($data as $row) {
-            //     $this->Cell($w[0], 6, $row['consecutivo'], '', 0, 'C', $fill);
-            //     $this->Cell($w[1], 6, $row['cod_usuario'], '', 0, 'C', $fill);
-            //     $this->Cell($w[2], 6, strtoupper($row['nombre']), '', 0, 'C', $fill);
-            //     $this->Cell($w[3], 6, $row['numero_factura'], '', 0, 'C', $fill);
-            //     $this->Cell($w[4], 6, $row['fecha_recaudo'], '', 0, 'C', $fill);
-            //     $this->Cell($w[5], 6, $row['descuento'], '', 0, 'C', $fill);
-            //     $this->Cell($w[6], 6, $row['medio_pago'], '', 0, 'C', $fill);
-            //     $this->Cell($w[7], 6, strtoupper($row['realiza']), '', 0, 'C', $fill);
-            //     $this->Cell($w[8], 6, $row['estado'], '', 0, 'C', $fill);
-            //     $this->Cell($w[9], 6, '$'.number_format($row['valor_pago']), '', 0, 'R', $fill);
-            //     $this->Ln();
-            //     $total += $row['valor_pago'];
-            //     $fill=!$fill;
-            // }
+            
             $this->Cell(array_sum($w), 0, '', '');
             $this->Ln();
             $this->SetFont('helvetica','B',8);
@@ -178,6 +146,16 @@
         $linkbd = conectar_v7();
         $linkbd->set_charset("utf8");
         $intId = intval($_GET['id']);
+
+              
+        $bancos = json_decode($_POST['bancos'],true);
+
+        foreach ($bancos as $key => $data) {
+            if ($data["cuentaContable"] == $_POST['banco']) {
+                $nameBanco = $data["nombre"];
+                $cuentaBancaria = $data["cuentaBancaria"];
+            }
+        }
 
         // if($intId > 0){
             // $request = mysqli_query($linkbd,"SELECT *, DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo FROM srv_recaudo_factura WHERE id = $intId")->fetch_assoc();
@@ -220,7 +198,7 @@
                 $pdf->Cell(42, 6, "Fecha de recaudo:", '', 0, 'C', 0);
                 $pdf->setY(55);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(110, 6, $_POST["fecha"], '', 0, 'C', 0);
+                $pdf->Cell(110, 6, $_POST["fechaAcuerdo"], '', 0, 'C', 0);
                 $pdf->setY(70);
                 $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
                 $pdf->setY(75);
@@ -240,22 +218,22 @@
                 $pdf->Cell(25, 6, "Número de factura:", '', 0, 'L', 0);
                 $pdf->setY(95);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->setX(55);
-                $pdf->Cell(180, 6, $_POST["numeroFactura"], '', 0, 'L', 0);
+                $pdf->setX(50);
+                $pdf->Cell(180, 6, $_POST["numFactura"], '', 0, 'L', 0);
                 $pdf->setY(105);
                 $pdf->SetFont('helvetica', '', 12);
                 $pdf->Cell(25, 6, "Nombre:", '', 0, 'C', 0);
                 $pdf->setY(105);
                 $pdf->SetFont('helvetica', '', 12);
                 $pdf->setX(33);
-                $pdf->Cell(180, 6, $_POST["nombreSuscriptor"], '', 0, 'L', 0);
+                $pdf->Cell(180, 6, $_POST["name"], '', 0, 'L', 0);
                 $pdf->setY(115);
                 $pdf->SetFont('helvetica', '', 12);
                 $pdf->Cell(25, 6, "CC/NIT:", '', 0, 'C', 0);
                 $pdf->setY(115);
                 $pdf->SetFont('helvetica', '', 12);
                 $pdf->setX(33);
-                $pdf->Cell(180, 6, $_POST["codUsuario"], '', 0, 'L', 0);
+                $pdf->Cell(180, 6, $_POST["document"], '', 0, 'L', 0);
                 $pdf->setY(125);
                 $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
                 $pdf->setY(135);
@@ -264,17 +242,17 @@
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->Cell(36, 6, "CONCEPTO:", '', 0, 'C', 0);
                 $pdf->setY(155);
-                $pdf->SetFont('helvetica', '', 12);
+                $pdf->SetFont('helvetica', '', 11);
                 $pdf->setX(15);
-                $pdf->Cell(36, 6, "Habilitar abono a la factura $_POST[numeroFactura] para realizar acuerdo de pago con la entidad", '', 0, 'L', 0);
+                $pdf->Cell(36, 6, "La entidad autoriza el pago imparcial de factura $_POST[numFactura] para realizar acuerdo de pago con la entidad", '', 0, 'L', 0);
                 $pdf->setY(165);
                 $pdf->setX(15);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->Cell(36, 6, "Descuento de intereses:", '', 0, 'L', 0);
                 $pdf->setY(165);
-                $pdf->setX(70);
+                $pdf->setX(65);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, "0%", '', 0, 'L', 0);
+                $pdf->Cell(36, 6, $_POST["porcentajeDes"] . "%", '', 0, 'L', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->setY(175);
                 $pdf->setX(15);
@@ -282,7 +260,7 @@
                 $pdf->setY(175);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, $_POST["modoRecaudo"] . " - " . $_POST["banco"] . " - " . $_POST["nbanco"], '', 0, 'L', 0);
+                $pdf->Cell(36, 6, $_POST["medioPago"] . " - " . $cuentaBancaria . " - " . $nameBanco, '', 0, 'L', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->setY(185);
                 $pdf->setX(15);
@@ -290,7 +268,7 @@
                 $pdf->setY(185);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, '$'.number_format($_POST["valorFactura"]), '', 0, 'L', 0);
+                $pdf->Cell(36, 6, '$'.number_format($_POST["valueFactura"]), '', 0, 'L', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->setY(195);
                 $pdf->setX(15);
@@ -298,13 +276,13 @@
                 $pdf->setY(195);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, '$'.number_format($_POST["valorAbono"]), '', 0, 'L', 0);
+                $pdf->Cell(36, 6, '$'.number_format($_POST["valueAbono"]), '', 0, 'L', 0);
                 $pdf->setY(215);
                 $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->setY(250);
                 $pdf->setX(50);
-                $pdf->Cell(120, 6, "RECIBIDO Y SELLO", 'T', 0, 'C', 0);
+                $pdf->Cell(120, 6, "SELLO AUTORIZACIÓN", 'T', 0, 'C', 0);
                 if($request['estado']=="REVERSADO"){
                     $pdf->Image('imagenes/reversado02.png',60,120,100,30);
                 }
