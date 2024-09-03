@@ -65,7 +65,7 @@
             <script type="text/javascript" src="css/programas.js"></script>
             <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
             <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-            
+
         </head>
 
         <body>
@@ -75,9 +75,9 @@
                 <tr>
                     <script>barra_imagenes("cont");</script>
                     <?php cuadro_titulos();?>
-                </tr>	 
+                </tr>
                 <tr>
-                    <?php menu_desplegable("cont");?>  
+                    <?php menu_desplegable("cont");?>
                 </tr>
                 <tr>
                     <td colspan="3" class="cinta">
@@ -92,18 +92,18 @@
                 </tr>
             </table>
             <tr>
-                <td colspan="3" class="tablaprin"> 
+                <td colspan="3" class="tablaprin">
                     <?php
                         $vigencia=date('Y');
                         if(!$_POST['oculto'])
                         {
                             $fec=date("d/m/Y");
-                            $_POST['fecha']=$fec; 	
+                            $_POST['fecha']=$fec;
                             $_POST['vigencia']=$vigencia;
                             $_POST['valoradicion']=0;
                             $_POST['valorreduccion']=0;
-                            $_POST['valortraslados']=0;		 		  			 
-                            $_POST['valor']=0;		 
+                            $_POST['valortraslados']=0;
+                            $_POST['valor']=0;
                         }
                     ?>
                     <form name="form2" method="post" action="">
@@ -115,13 +115,13 @@
                             <tr>
                                 <td>
                                     <ol id="lista2">
-                                        <li onclick="location.href='hum-buscavariablesretenciones.php'" style="cursor:pointer;">Concepto contable retencion - tercero</li>
-                                        <li onclick="location.href='hum-buscafuncionamiento.php'" style="cursor:pointer;">Funcionamiento permanente</li>
-                                        <li onclick="location.href='hum-buscafuncionamientotemporal.php'" style="cursor:pointer;">Funcionamiento temporal</li>
-                                        <li onclick="location.href='hum-buscainversion.php'" style="cursor:pointer;">Inversi&oacute;n permanente</li>
-                                        <li onclick="location.href='hum-buscainversiontemporal.php'" style="cursor:pointer;">Inversi&oacute;n temporal</li>
-                                        <li onclick="location.href='hum-buscaGastosComercializacionPermanente.php'" style="cursor:pointer;">Comercializaci&oacute;n Permanente</li>
-                                        <li onclick="location.href='hum-buscaGastosComercializacionTemporal.php'" style="cursor:pointer;">Comercializaci&oacute;n Temporal</li>
+                                        <li onclick="location.href='cont-programacionHumanaTercerosBuscar'" style="cursor:pointer;">Concepto contable retencion - tercero</li>
+                                        <li onclick="location.href='cont-programacionHumanaBuscarFp'" style="cursor:pointer;">Funcionamiento permanente</li>
+                                        <li onclick="location.href='cont-programacionHumanaBuscarFt'" style="cursor:pointer;">Funcionamiento temporal</li>
+                                        <li onclick="location.href='cont-programacionHumanaBuscarIp'" style="cursor:pointer;">Inversi&oacute;n permanente</li>
+                                        <li onclick="location.href='cont-programacionHumanaBuscarIt'" style="cursor:pointer;">Inversi&oacute;n temporal</li>
+                                        <li onclick="location.href='cont-programacionHumanaBuscarCp'" style="cursor:pointer;">Comercializaci&oacute;n Permanente</li>
+                                        <li onclick="location.href='cont-programacionHumanaBuscarCt'" style="cursor:pointer;">Comercializaci&oacute;n Temporal</li>
                                     </ol>
                                 </td>
                             </tr>
