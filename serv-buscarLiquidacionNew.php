@@ -22,6 +22,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
