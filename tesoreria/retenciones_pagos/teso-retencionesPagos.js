@@ -206,6 +206,7 @@ var app = new Vue({
                     this.selectConceptoSgr = detalle[0].conceptosgr == -1 ? "" : detalle[0].conceptosgr;
                     if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
                         console.log(detalle[0].cuentapres);
+                        console.log(this.arrCuentas.filter(e=>e.codigo==detalle[0].cuentapres)[0]);
                         this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentas.filter(e=>e.codigo==detalle[0].cuentapres)[0]));
                     }
                     if(detalle[0].cuenta_clasificadora != ""){
