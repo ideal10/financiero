@@ -117,7 +117,7 @@
                                     <td class="text-center">{{data.numFactura}}</td>
                                     <td class="text-center">{{formatNumero(data.valueFactura)}}</td>
                                     <td class="text-center">{{formatNumero(data.valueAbono)}}</td>
-                                    <td class="text-center">{{data.numCuotas}}</td>
+                                    <td class="text-center">{{data.cuotasFacturadas}} / {{data.numCuotas}}</td>
                                     <td class="text-center">{{formatNumero(data.valueCuota)}}</td>
                                     <td class="text-center">{{data.numCuotasFacturadas}}</td>
                                     <td class="text-center">

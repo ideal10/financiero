@@ -69,7 +69,10 @@
 	$i=3;
     
 	foreach ($acuerdos as $key => $acuerdo) {
+
+		// $cuotas = $acuerdo["cuotasFacturadas"]."/".$acuerdo["numCuotas"];
 		$objPHPExcel->setActiveSheetIndex(0)
+
 		->setCellValueExplicit ("A$i", $acuerdo["codAcuerdo"], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $acuerdo["fecha"], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $acuerdo["codUsuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -77,7 +80,7 @@
         ->setCellValueExplicit ("E$i", $acuerdo["numFactura"], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("F$i", $acuerdo["valueFactura"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("G$i", $acuerdo["valueAbono"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", $acuerdo["numCuotas"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", $acuerdo["cuotasFacturadas"]."/".$acuerdo["numCuotas"], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("I$i", $acuerdo["valueCuota"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("J$i", $acuerdo["numCuotasFacturadas"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("K$i", $acuerdo["estado_acuerdo"], PHPExcel_Cell_DataType :: TYPE_STRING);
