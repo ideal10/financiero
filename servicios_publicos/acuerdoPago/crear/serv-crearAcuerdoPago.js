@@ -14,7 +14,7 @@ var app = new Vue({
             valorIntereses: 0,
             descuentoIntereses: false,
             porcentajeDescuento: 0,
-            valorAbono: 0.0,
+            valorAbono: 0,
             valorAcuerdo: 0,
             numeroCuotas: 0,
             valorCuota: 0,
@@ -76,8 +76,15 @@ var app = new Vue({
 
         calculateDiscount: function() {
 
+            this.porcentajeDescuento = parseFloat(this.porcentajeDescuento);
+            this.valorFacturaAcuerdo = parseFloat(this.valorFacturaAcuerdo);
+            this.valorIntereses = parseFloat(this.valorIntereses);
+            this.valorFacturaAcuerdo = parseFloat(this.dataUsu.valorFacturaAcuerdo);
+
             if (this.porcentajeDescuento > 0) {
-                let porcentaje, valorDescuento, valorPago;
+                let porcentaje = 0
+                let valorDescuento = 0 
+                let valorPago = 0;
                 this.valorAbono = this.valorAcuerdo = this.numeroCuotas = this.valorCuota = 0;
 
                 porcentaje = this.porcentajeDescuento / 100;
@@ -97,14 +104,14 @@ var app = new Vue({
             let porcentaje = 0;
             let valorMinimo = 0;
             this.valorAcuerdo = this.valorCuota = this.numeroCuotas = 0;
+            this.valorAbono = parseFloat(this.valorAbono);
+            this.valorFacturaAcuerdo = parseFloat(this.valorFacturaAcuerdo);
 
             porcentaje = this.porcentajeMinimo / 100;
             valorMinimo = this.valorFacturaAcuerdo * porcentaje;
             valorMinimo = Number(valorMinimo.toFixed(2));
-
             if (this.valorAbono >= valorMinimo) {
                 if (this.valorAbono > 0 && this.numFactura != "" && this.valorFacturaAcuerdo > 0) {
-    
                     if (this.valorAbono < this.valorFacturaAcuerdo) {
     
                         this.valorAcuerdo = this.numeroCuotas = this.valorCuota = 0;
@@ -125,6 +132,9 @@ var app = new Vue({
         },
 
         calculateValueCuota: function() {
+
+            this.valorAcuerdo = parseFloat(this.valorAcuerdo);
+            this.numeroCuotas = parseInt(this.numeroCuotas);
 
             if (this.valorAcuerdo > 0 && this.numeroCuotas > 0) {
 
@@ -256,7 +266,7 @@ var app = new Vue({
                             await axios.post(URL+'?action=saveFinalizar', formData).then((response) => {
                                 // console.log(response.data);
                                 if (response.data.error == false) {
-                                    Swal.fire("Anulado","Acuerdo de pago finalizado","success");
+                                    Swal.fire("Finalizado","Acuerdo de pago finalizado","success");
                                     setTimeout(function(){
                                         location.reload();
                                         // window.location.href='teso-abonosPredialEditar.php?id='+objData.consecutivo;
