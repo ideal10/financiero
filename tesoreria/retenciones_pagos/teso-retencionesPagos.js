@@ -168,6 +168,7 @@ var app = new Vue({
             });
         },
         getEdit:async function(){
+            const vueThis = this;
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
             formData.append("action","edit");
@@ -207,9 +208,9 @@ var app = new Vue({
                     if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
                         let cuentaTemp = detalle[0].cuentapres;
                         console.log(cuentaTemp);
-                        console.log(this.arrCuentas);
-                        console.log(this.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]);
-                        this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]));
+                        console.log(vueThis.arrCuentas);
+                        console.log(vueThis.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]);
+                        vueThis.objCuenta = JSON.parse(JSON.stringify(vueThis.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]));
                     }
                     if(detalle[0].cuenta_clasificadora != ""){
                         const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == app.objCuenta.codigo});
