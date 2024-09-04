@@ -962,7 +962,7 @@ table.table.table-base{
     .btn {
         --bs-btn-padding-y: 0.10rem !important;
     }
-    label,table,p,span, table th, table td, .nav-item{
+    label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem !important;
     }
 }
