@@ -266,7 +266,7 @@ var app = new Vue({
                             await axios.post(URL+'?action=saveFinalizar', formData).then((response) => {
                                 // console.log(response.data);
                                 if (response.data.error == false) {
-                                    Swal.fire("Anulado","Acuerdo de pago finalizado","success");
+                                    Swal.fire("Finalizado","Acuerdo de pago finalizado","success");
                                     setTimeout(function(){
                                         location.reload();
                                         // window.location.href='teso-abonosPredialEditar.php?id='+objData.consecutivo;

@@ -177,6 +177,7 @@
     
                     $sqlDetalle = "SELECT id_servicio AS servicioId, SUM(credito) AS valueCredito, SUM(debito) AS valueDebito FROM srvdetalles_facturacion WHERE numero_facturacion = $numFactura AND tipo_movimiento = '101' GROUP BY id_servicio;";
                     $resDetalle = mysqli_query($linkbd, $sqlDetalle);
+                    $valorAbonadoSub = $valorAbonoSubAnt = 0;
                     while ($rowDetalle = mysqli_fetch_assoc($resDetalle)) {
                         $valorServicio = $abonoServicio = $valorCuotaServicio = 0;
                         $valorServicio = $rowDetalle["valueCredito"] - $rowDetalle["valueDebito"];
@@ -192,7 +193,8 @@
                 
                         $valorServicio = round($valorServicio, 2);
                         $abonoValorServicio = ($valorServicio / $valorFacturaAcuerdo) * $valorAbono;
-                        $abonoValorServicio = round($abonoValorServicio, 2);
+                        $abonoValorServicio = ceil($abonoValorServicio);
+                        $valorAbonadoSub = $valorAbonadoSub + $abonoValorServicio;
                         $valorServicioMenosAbono = $valorServicio - $abonoValorServicio;
                         $valorServicioMenosAbono = round($valorServicioMenosAbono, 2);
                         $valorCuotaServicio = $valorServicioMenosAbono / $numeroCuotas;
@@ -201,6 +203,10 @@
                         $sqlAcuerdoDet = "INSERT INTO srv_acuerdo_det (codigo_acuerdo, id_servicio, valor_cuota_servicio) VALUES ($consecutivo, $rowDetalle[servicioId], $valorCuotaServicio)";
                         mysqli_query($linkbd, $sqlAcuerdoDet);
       
+                        if ($valorAbonadoSub > $valorAbono) {
+                            $abonoValorServicio = $valorAbono - $valorAbonoSubAnt;
+                        }
+
                         //save presupuesto
                         $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $rowDetalle[servicioId]";
                         $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
@@ -226,6 +232,8 @@
                         $sqlAbono = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
                             VALUES ('$tipoComprobante $consecutivo', '$cuentaAcuerdo', '$documento', '$row[1]', 'Abono inicial de acuerdo de pago', '', 0, $abonoValorServicio, '1', '$vigencia')";
                         mysqli_query($linkbd,$sqlAbono);
+
+                        $valorAbonoSubAnt = $valorAbonoSubAnt + $abonoValorServicio;
                     }
     
                     //contabilidad
