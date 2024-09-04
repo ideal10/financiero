@@ -66,6 +66,7 @@ date_default_timezone_set('America/Bogota')
                             <li onClick="location.href='serv-reporteRecaudosPorServicio'" style="cursor:pointer;">Reporte de recaudo por servicio y periodo</li>
                             <li onClick="location.href='serv-reporteDesincentivoAcueducto'" style="cursor:pointer;">Reporte de desincentivo en acueducto por periodo liquidado</li>
                             <li onClick="location.href='serv-reporteVIATAseo'" style="cursor:pointer;">Reporte de VIAT en aseo por periodo liquidado</li>
+                            <li onClick="location.href='serv-reporteSeguimientoRecaudos'" style="cursor:pointer;">Informe de seguimiento de recaudos</li>
                         </ol>
                     </td>
                 </tr>
