@@ -33,7 +33,18 @@
                 $id = strClean($_POST['codigo']);
                 $request = $this->selectInfo($id);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->selectConsecutivos());
+                    $arrResponse = array(
+                        "status"=>true,
+                        "data"=>$request,
+                        "consecutivos"=>$this->selectConsecutivos(),
+                        "conceptos"=>$this->selectConceptos(),
+                        "cuentas"=>$this->selectCuentas(),
+                        "clasificadores"=>$this->selectClasificadores(),
+                        "servicios"=>$this->selectServicios(),
+                        "bienes"=>$this->selectBienes(),
+                        "cuin"=>$this->selectCuin(),
+                        "fuentes"=>$this->selectFuentes()
+                    );
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
                 }

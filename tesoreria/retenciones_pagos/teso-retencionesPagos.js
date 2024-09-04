@@ -61,7 +61,6 @@ var app = new Vue({
         }else if(this.intPageVal == 2){
             this.getSearchData();
         }else if(this.intPageVal == 3){
-            this.getData();
             this.getEdit();
         }
     },
@@ -177,6 +176,19 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                this.arrCuentas = objData.cuentas;
+                this.arrCuentasCopy = objData.cuentas;
+                this.arrFuentes = objData.fuentes;
+                this.arrFuentesCopy = objData.fuentes;
+                this.arrConceptosCausa = objData.conceptos.filter(function(e){return e.tipo == "RE"});
+                this.arrConceptosIngreso = objData.conceptos.filter(function(e){return e.tipo == "RI"});
+                this.arrConceptosSgr = objData.conceptos.filter(function(e){return e.tipo == "SR"});
+                this.arrClasificadores = objData.clasificadores;
+                this.objCuentasClasificadores = {
+                    1:{nombre:"CUIN",cuentas:objData.cuin},
+                    2:{nombre:"Bienes transportables",cuentas:objData.bienes},
+                    3:{nombre:"Servicios",cuentas:objData.servicios}
+                };
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtConsecutivo = objData.data.codigo;
                 this.txtCodigo = objData.data.id;
@@ -208,9 +220,9 @@ var app = new Vue({
                     if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
                         let cuentaTemp = detalle[0].cuentapres;
                         console.log(cuentaTemp);
-                        console.log(vueThis.arrCuentas);
-                        console.log(vueThis.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]);
-                        vueThis.objCuenta = JSON.parse(JSON.stringify(vueThis.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]));
+                        console.log(this.arrCuentas);
+                        console.log(this.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]);
+                        this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentas.filter(e=>e.codigo==cuentaTemp)[0]));
                     }
                     if(detalle[0].cuenta_clasificadora != ""){
                         const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == app.objCuenta.codigo});
