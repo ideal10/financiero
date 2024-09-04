@@ -2,9 +2,9 @@
 	require_once "tcpdf/tcpdf_include.php";
 	require 'comun.inc';
     session_start();
-	class MYPDF extends TCPDF 
+	class MYPDF extends TCPDF
 	{
-        public function Header() 
+        public function Header()
 		{
             $linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -16,12 +16,12 @@
 				$rs=$row[1];
 				$nalca=$row[6];
 			}
-			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false); 
+			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
             $this->RoundedRect(10, 10, 190, 29, 1,'1111' );
 			$this->Cell(0.1);
-			$this->Cell(30,29,'','R',0,'L'); 
+			$this->Cell(30,29,'','R',0,'L');
 			$this->SetY(8);
 			$this->SetX(58);
 			$this->SetFont('helvetica','B',12);
@@ -38,7 +38,7 @@
 			$this->SetY(8);
 			$this->Cell(50.1);
 			//************************************
-			$this->SetFont('helvetica','B',10);
+			$this->SetFont('helvetica','B',6);
 			$this->SetY(25);
 			$this->Cell(150);
 			$this->Cell(40,14,'','TL',0,'L');
@@ -46,24 +46,24 @@
 			$this->Cell(162);
 			$this->SetY(26);
 			$this->Cell(152);
-			$this->Cell(37,6,'VIGENCIA F.: '.$_POST['vigencias'],0,0,'L');
+			$this->Cell(37,6,'PERIODO: '.$_POST['fecha'].'-'.$_POST['fecha2'],0,0,'L');
 			$this->SetY(32);
 			$this->Cell(152);
 			$this->Cell(37,6,'FECHA: '.date('d/m/Y'),0,0,'L');
-			
+
 			$this->SetY(25);
 			$this->Cell(30.1);
 			$this->SetFont('helvetica','B',12);
-			$this->Cell(120,14,'CERTIFICADO DE RETENCION','T',0,'C'); 
+			$this->Cell(120,14,'CERTIFICADO DE RETENCION','T',0,'C');
 
         }
-        public function Footer() 
+        public function Footer()
         {
             $linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			$user = $_SESSION['nickusu'];	
+			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
@@ -82,7 +82,7 @@
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
-			
+
 			$txt = <<<EOD
 			$vardirec $vartelef
 			$varemail $varpagiw
@@ -97,11 +97,11 @@
 			$this->Cell(50, 7, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(25, 7, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
- 
+
         }
     }
     $pdf = new MYPDF('P','mm','Letter', true, 'utf8', false);
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetDocInfoUnicode (true);
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('IDEAL10');
@@ -113,7 +113,7 @@
     $pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
@@ -131,19 +131,19 @@
 	}
     $pdf->SetFont('Helvetica','B',12);
 	$pdf->ln(1);
-    $pdf->Cell(190,12,'CERTIFICA:',0,1,'C');	
+    $pdf->Cell(190,12,'CERTIFICA:',0,1,'C');
     $pdf->SetFont('times','',10);
     if($_POST['fecha1']!="" && $_POST['fecha2']!=""){
         $cond=" y entre el periodo de $_POST[fecha1] al $_POST[fecha2], ";
     }
-    $pdf->MultiCell(190,10,"Durante el año gravable de ".$_POST['vigencias']." ".$cond."practicó en el ".$rs.", Retención en la Fuente al Proveedor ".$_POST['ntercero']." con Nit/Cc ".$_POST['tercero'].'.'."\n",0,'J',false,1);
-	$pdf->ln(5);	
-    $yy=$pdf->GetY();	
+    $pdf->MultiCell(190,10,"Durante el periodo gravable de ".$_POST['fecha']." al ".$_POST['fecha2']." ".$cond."practicó en el ".$rs.", Retención en la Fuente al Proveedor ".$_POST['ntercero']." con Nit/Cc ".$_POST['tercero'].'.'."\n",0,'J',false,1);
+	$pdf->ln(5);
+    $yy=$pdf->GetY();
     $pdf->SetY($yy);
-    $yy=$pdf->GetY();	
+    $yy=$pdf->GetY();
     $pdf->SetFillColor(222,222,222);
     $pdf->SetFont('helvetica','B',7);
-    $pdf->Cell(35,5,'Código',0,0,'C',1); 
+    $pdf->Cell(35,5,'Código',0,0,'C',1);
     $pdf->SetY($yy);
     $pdf->Cell(36);
     $pdf->Cell(70,5,'Retención',0,0,'C',1);
@@ -154,8 +154,8 @@
     $pdf->Cell(158);
     $pdf->Cell(32,5,'Valor',0,1,'C',1);
     $pdf->SetFont('helvetica','',6);
-    $pdf->ln(1);	
-    
+    $pdf->ln(1);
+
     $con=0;
     $yy = $pdf -> GetY();
     $pdf->SetY($yy-3);
@@ -168,7 +168,7 @@
             $pdf->SetFillColor(245,245,245);
         }
         if($vv>=170)
-        { 
+        {
             $pdf->AddPage();
             $vv=$pdf->gety();
         }
@@ -200,5 +200,5 @@
     $pdf->ln(2);
 
     $pdf->MultiCell(190,4,"NO REQUIERE FIRMA AUTOGRAFA ART. 10 DECRETO 836/91 \n",0,'J');
-    
+
     $pdf->Output();

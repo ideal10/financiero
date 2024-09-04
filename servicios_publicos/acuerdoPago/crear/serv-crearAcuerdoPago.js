@@ -1,4 +1,5 @@
-const URL ='servicios_publicos/acuerdoPago/crear/serv-crearAcuerdoPago.php';
+const URL = 'servicios_publicos/acuerdoPago/crear/serv-crearAcuerdoPago.php';
+const URLPDF = 'serv-acuerdoPagoCobroPDF.php';
 
 var app = new Vue({
     el:"#myapp",
@@ -21,7 +22,13 @@ var app = new Vue({
             bancos: [],
             banco: '',
             dataUsu: [],
+            porcentajeMinimo: 0,
             tipoMov: '101',
+            codAcuerdoRev: '',
+            dataUsuRev: [],
+            valorRev: 0,
+            codAcuerdoFinalizar: '',
+            dataUsuFinalizar: [],
         }
     },
     mounted() {
@@ -32,6 +39,7 @@ var app = new Vue({
             await axios.post(URL+'?action=getData').then((response) => {
                 this.bancos = response.data.bancos;
                 this.codAcuerdo = response.data.consecutivo;
+                this.porcentajeMinimo = response.data.porcentajeMinimo;
             });
         },
 
@@ -63,7 +71,7 @@ var app = new Vue({
 
         changeStateDiscount: function() {
             this.valorCuota = this.numeroCuotas = this.valorAcuerdo = this.valorAbono = 0;
-            this.valorFacturaAcuerdo = this.valorFactura;
+            this.valorFacturaAcuerdo = this.dataUsu.valorFacturaAcuerdo;
         },
 
         calculateDiscount: function() {
@@ -74,34 +82,45 @@ var app = new Vue({
 
                 porcentaje = this.porcentajeDescuento / 100;
                 valorDescuento = this.valorIntereses * porcentaje; 
-                valorPago = this.valorFactura - valorDescuento;
+                valorPago = this.valorFacturaAcuerdo - valorDescuento;
                 valorPago = Math.ceil(valorPago / 100) * 100;
                 this.valorFacturaAcuerdo = valorPago;
             }
             else {
-                this.valorFacturaAcuerdo = this.valorFactura;    
+                this.valorFacturaAcuerdo = this.dataUsu.valorFacturaAcuerdo;    
                 this.valorAbono = this.valorAcuerdo = this.numeroCuotas = this.valorCuota = 0;
             }
         },
 
         calculateValorAcuerdo: function() {
 
-            this.valorAcuerdo = 0;
+            let porcentaje = 0;
+            let valorMinimo = 0;
+            this.valorAcuerdo = this.valorCuota = this.numeroCuotas = 0;
 
-            if (this.valorAbono > 0 && this.numFactura != "" && this.valorFacturaAcuerdo > 0) {
+            porcentaje = this.porcentajeMinimo / 100;
+            valorMinimo = this.valorFacturaAcuerdo * porcentaje;
+            valorMinimo = Number(valorMinimo.toFixed(2));
 
-                if (this.valorAbono < this.valorFacturaAcuerdo) {
-
-                    this.valorAcuerdo = this.numeroCuotas = this.valorCuota = 0;
-                    this.valorAcuerdo = this.valorFacturaAcuerdo - this.valorAbono;
-                    this.valorAcuerdo = Number(this.valorAcuerdo.toFixed(2));
+            if (this.valorAbono >= valorMinimo) {
+                if (this.valorAbono > 0 && this.numFactura != "" && this.valorFacturaAcuerdo > 0) {
+    
+                    if (this.valorAbono < this.valorFacturaAcuerdo) {
+    
+                        this.valorAcuerdo = this.numeroCuotas = this.valorCuota = 0;
+                        this.valorAcuerdo = this.valorFacturaAcuerdo - this.valorAbono;
+                        this.valorAcuerdo = Number(this.valorAcuerdo.toFixed(2));
+                    }
+                    else {
+                        Swal.fire("Error","El valor de abono no puede ser mayor o igual al valor de factura","error");
+                    }
                 }
                 else {
-                    Swal.fire("Error","El valor de abono no puede ser mayor o igual al valor de factura","error");
+                    Swal.fire("Error","El valor de abono debe ser mayor a cero","error");
                 }
             }
             else {
-                Swal.fire("Error","El valor de abono debe ser mayor a cero","error");
+                Swal.fire("Error","El valor de abono no cumple con el porcentaje minimo para realizar el acuerdo de pago","error");
             }
         },
 
@@ -119,7 +138,6 @@ var app = new Vue({
         },
 
         save: async function() {
-            
             if (this.tipoMov == '101') {
                 //validaciones de guardado
                 if (this.fechaAcuerdo != "" && this.numFactura && this.valorFactura > 0 && this.valorFacturaAcuerdo > 0 && this.valorAbono > 0 && this.valorAcuerdo > 0 && this.numeroCuotas > 0 && this.valorCuota && this.medioPago != "") {
@@ -161,10 +179,8 @@ var app = new Vue({
                         }).then(async function(result){
                             if(result.isConfirmed){
                                 await axios.post(URL+'?action=save', formData).then((response) => {
-                                    console.log(response.data);
                                     if (response.data.error == false) {
                                         Swal.fire("Guardado","Acuerdo de pago creado","success");
-                                        // location.reload();
                                         setTimeout(function(){
                                             location.reload();
                                             // window.location.href='teso-abonosPredialEditar.php?id='+objData.consecutivo;
@@ -186,18 +202,167 @@ var app = new Vue({
                     Swal.fire("Error","Todos los campos con * son obligatorios","error");
                 }
             }
+            else if (this.tipoMov == '102') {
+                if (this.codAcuerdoRev != "" && this.valorRev !=  "") {
+                    const formData = new FormData();
+                    formData.append("codAcuerdo",this.codAcuerdoRev);
+                    formData.append("numFactura",this.dataUsuRev.numFactura);
+                    formData.append("fecha",this.dataUsuRev.fecha);
+                    Swal.fire({
+                        title:"¿Estás segur@ de anular?",
+                        text:"",
+                        icon: 'warning',
+                        showCancelButton:true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText:"Sí, anular",
+                        cancelButtonText:"No, cancelar"
+                    }).then(async function(result){
+                        if(result.isConfirmed){
+                            await axios.post(URL+'?action=saveAnular', formData).then((response) => {
+                                if (response.data.error == false) {
+                                    Swal.fire("Anulado","Acuerdo de pago anulado","success");
+                                    setTimeout(function(){
+                                        location.reload();
+                                        // window.location.href='teso-abonosPredialEditar.php?id='+objData.consecutivo;
+                                    },1500);
+                                }
+                                else {
+                                    let msgError = response.data.msgError;
+                                    Swal.fire("Error",msgError,"error");        
+                                }
+                            });
+                        }
+                    });
+                }
+            }
+            else if (this.tipoMov == '103') {
+                if (this.codAcuerdoFinalizar != "" && this.dataUsuFinalizar.cuotasPendientes > 0 && this.dataUsuFinalizar.codUsuario != "") {
+                    const formData = new FormData();
+                    formData.append("codAcuerdo",this.codAcuerdoFinalizar);
+                    formData.append("cuotasPendientes",this.dataUsuFinalizar.cuotasPendientes);
+                    formData.append("codUsuario",this.dataUsuFinalizar.codUsuario);
+                    Swal.fire({
+                        title:"¿Estás segur@ de finalizar acuerdo?",
+                        text:"",
+                        icon: 'warning',
+                        showCancelButton:true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText:"Sí, anular",
+                        cancelButtonText:"No, cancelar"
+                    }).then(async function(result){
+                        if(result.isConfirmed){
+                            await axios.post(URL+'?action=saveFinalizar', formData).then((response) => {
+                                // console.log(response.data);
+                                if (response.data.error == false) {
+                                    Swal.fire("Anulado","Acuerdo de pago finalizado","success");
+                                    setTimeout(function(){
+                                        location.reload();
+                                        // window.location.href='teso-abonosPredialEditar.php?id='+objData.consecutivo;
+                                    },1500);
+                                }
+                                else {
+                                    let msgError = response.data.msgError;
+                                    Swal.fire("Error",msgError,"error");        
+                                }
+                            });
+                        }
+                    });
+                }
+            }
+        },
+
+        searchAcuerdo: function(){
+
+            if (this.codAcuerdoRev != "") {
+                this.dataUsuRev = [];
+                const formData = new FormData();
+                formData.append("codAcuerdo",this.codAcuerdoRev);
+    
+                axios.post(URL+'?action=searchAcuerdoPago', formData).then((response) => {
+                    if (response.data.error == false) {
+                        this.dataUsuRev = response.data.datosUsuRev;
+                        this.valorRev = this.dataUsuRev.valor;
+                    }
+                    else {
+                        let msgError = response.data.msgError;
+                        Swal.fire("Error",msgError,"error");        
+                    }
+                });
+            }
+            else {
+                Swal.fire("Error","Debe colocar algún consecutivo de acuerdo de pago","error");
+            }
+        },
+
+        searchAcuerdoFinalizar: function(){
+
+            if (this.codAcuerdoFinalizar != "") {
+                this.dataUsuFinalizar = [];
+
+                const formData = new FormData();
+                formData.append("codAcuerdo",this.codAcuerdoFinalizar);
+    
+                axios.post(URL+'?action=searchCodFinalizar', formData).then((response) => {
+                    if (response.data.error == false) {
+                        this.dataUsuFinalizar = response.data.datosAcuerdo;
+                    }
+                    else {
+                        let msgError = response.data.msgError;
+                        Swal.fire("Error",msgError,"error");        
+                    }
+                });
+            }
+            else {
+                Swal.fire("Error","Debe colocar algún consecutivo de acuerdo de pago","error");
+            }
+        },
+
+        pdf: function() {
+            if (this.tipoMov == '101') {
+                if (this.fechaAcuerdo != "" && this.numFactura != "" && this.medioPago != "" && this.valorFacturaAcuerdo != "" && this.valorAbono != "") {
+                    const form = document.createElement("form");
+                    form.method = "post";
+                    form.target = "_blank";
+                    form.action = URLPDF;
+        
+                    function addField(name,value){
+                        const input = document.createElement("input");
+                        input.type="hidden";
+                        input.name=name;
+                        input.value = value;
+                        form.appendChild(input);
+                    }
+        
+                    addField("fechaAcuerdo",this.fechaAcuerdo);
+                    addField("codUsuario", this.dataUsu.codUsuario);
+                    addField("numFactura", this.numFactura);
+                    addField("name", this.dataUsu.name);
+                    addField("document", this.dataUsu.documento);
+                    addField("porcentajeDes", this.porcentajeDescuento);
+                    addField("medioPago", this.medioPago);
+                    addField("bancos", JSON.stringify(this.bancos));
+                    addField("banco", this.banco);
+                    addField("valueFactura", this.valorFacturaAcuerdo);
+                    addField("valueAbono", this.valorAbono);
+        
+                    document.body.appendChild(form);
+                    form.submit();
+                    document.body.removeChild(form);
+                }
+                else {
+                    Swal.fire("Error","Faltan datos * por llenar para generar el PDF","error");
+                }
+            }
+            else {
+                Swal.fire("Error","El PDF solo es para la creación del acuerdo","error");
+            }
         },
 
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
-        },
-
-        toFormData: function(obj){
-            var form_data = new FormData();
-            for(var key in obj){
-                form_data.append(key, obj[key]);
-            }
-            return form_data;
+            
         },
     },
     computed:{
