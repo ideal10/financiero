@@ -1751,4 +1751,16 @@ img.valign{
 .navmenu li:not(:hover) > a + ul.subsmenu{
     display: none !important;
 }
+@media only screen and (max-width : 1400px) {
+    .navmenu{
+        flex-wrap: wrap;
+    }
+    .navmenu li a{
+        padding: 2.5px 10px;
+    }
+    .navmenu li{
+        margin: 1px;
+    }
+}
+
 

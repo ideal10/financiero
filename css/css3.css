@@ -3811,3 +3811,15 @@ input[type='date'][readonly]
 	50% { opacity: 0.0; }
 	100% { opacity: 1.0; }
 }
+
+@media only screen and (max-width : 1400px) {
+    .navmenu{
+        flex-wrap: wrap;
+    }
+    .navmenu li a{
+        padding: 2.5px 10px;
+    }
+    .navmenu li{
+        margin: 1px;
+    }
+}

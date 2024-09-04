@@ -168,7 +168,7 @@ table.table.table-base{
     resize: vertical;
 }
 .table-sm {
-    height: 17rem !important;
+    height: 17rem;
 }
 /***********************MODAL**********************/
 .modal{
@@ -921,8 +921,32 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-
-@media only screen and (max-width : 1280px) {
+@media only screen and (max-width : 1400px) {
+    .table-responsive{
+        height: 5rem;
+    }
+    .table thead tr th{
+        text-wrap: nowrap;
+    }
+    p{
+        margin-top: 1px;
+        margin-bottom: 1px;
+    }
+    .form-switch,.form-switch span::before{
+        height: 1rem;
+        width: 1rem;
+    }
+    .form-label{
+        margin-bottom: 1px;
+    }
+    .titulos{
+        font-size: 14px;
+        height: 18px;
+    }
+    .nav-item{
+        margin-bottom: 2px;
+        padding: 2.5px;
+    }
     .form-control{
         margin: 0.2rem;
     }
@@ -938,27 +962,12 @@ table.table.table-base{
     .btn {
         --bs-btn-padding-y: 0.10rem !important;
     }
-    label,table,p,span, table th, table td{
+    label,table,p,span, table th, table td, .nav-item{
         font-size: 0.8rem !important;
-    }
-}
-@media only screen and (min-width : 980px) {
-    .table-responsive{
-        height: 12rem;
-    }
-}
-@media only screen and (min-width : 1040px) {
-    .table-responsive{
-        height: 16rem;
-    }
-}
-@media only screen and (min-width : 1280px) {
-    .table-responsive{
-        height: 18rem;
     }
 }
 @media only screen and (min-width : 1500px) {
     .table-responsive{
-        height: 24rem;
+        height: 15rem;
     }
 }
