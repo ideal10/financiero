@@ -15,8 +15,10 @@
                 "ED"=>"entradas por donacion",
                 "EA"=>"entradas por ajuste",
                 "AT"=>"entradas por traslado",
-                "CP"=>"comercializacion permanente",
-                "CT"=>"comercializacion temporal"
+                "AG"=>"gasto",
+                "AC"=>"costo",
+                "AI"=>"inversion",
+                "AP"=>"propiedad planta y equipo"
             );
         }
         public function selectCuentas(){

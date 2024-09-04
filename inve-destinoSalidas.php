@@ -29,7 +29,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
     		<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
  				<td colspan="3" class="cinta">
@@ -52,10 +52,10 @@
     			<tr>
 					<td>
 						<ol id="lista2">
-						    <li onClick="location.href='inve-buscar-conceptosContables-gastos.php'" style="cursor:pointer;">Parametros Contables Gastos </li>
-							<li onClick="location.href='inve-buscar-conceptosContables-costos.php'" style="cursor:pointer;">Parametros Contables Costos </li>
-							<li onClick="location.href='inve-buscar-conceptosContables-inversion.php'" style="cursor:pointer;"> Parametros Contables Inversión </li>
-							<li onClick="location.href='inve-buscar-conceptosContables-PPE.php'" style="cursor:pointer;">Parametros Contables Propiedad Planta y Equipo </li>
+						    <li onClick="location.href='cont-programacionAlmacenBuscarAg'" style="cursor:pointer;">Parametros Contables Gastos </li>
+							<li onClick="location.href='cont-programacionAlmacenBuscarAc'" style="cursor:pointer;">Parametros Contables Costos </li>
+							<li onClick="location.href='cont-programacionAlmacenBuscarAi'" style="cursor:pointer;"> Parametros Contables Inversión </li>
+							<li onClick="location.href='cont-programacionAlmacenBuscarAp'" style="cursor:pointer;">Parametros Contables Propiedad Planta y Equipo </li>
 						</ol>
 					</td>
 				</tr>
