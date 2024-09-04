@@ -1,15 +1,15 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-  
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
-  
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-  
+
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -29,7 +29,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
     		<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
  				<td colspan="3" class="cinta">
@@ -52,11 +52,11 @@
     			<tr>
 					<td>
 						<ol id="lista2">
-						    <li onClick="location.href='inve-buscaconceconentalmacen.php'" style="cursor:pointer;">Parametros Contables Entradas de Almacen </li>
+						    <li onClick="location.href='cont-programacionAlmacenBuscarAe'" style="cursor:pointer;">Parametros Contables Entradas de Almacen </li>
 							<li onClick="location.href='inve-destinoSalidas.php'" style="cursor:pointer;">Parametros Contables Destino Salidas de Almacen</li>
-							<li onClick="location.href='inve-buscaconcecondonacion.php' " style="cursor:pointer;">Parametros Contables Entrada por Donacion</li>
-							<li onClick="location.href='inve-buscaconceconajuste.php'" style="cursor:pointer;">Parametros Contables Entrada por Ajuste</li>
-							<li onClick="location.href='inve-buscarConceptosSalidaTraslado'" style="cursor:pointer;">Parametros Contables Salida por traslado</li>
+							<li onClick="location.href='cont-programacionAlmacenBuscarEd' " style="cursor:pointer;">Parametros Contables Entrada por Donacion</li>
+							<li onClick="location.href='cont-programacionAlmacenBuscarEa'" style="cursor:pointer;">Parametros Contables Entrada por Ajuste</li>
+							<li onClick="location.href='cont-programacionAlmacenBuscarAt'" style="cursor:pointer;">Parametros Contables Salida por traslado</li>
 						</ol>
 					</td>
 				</tr>
