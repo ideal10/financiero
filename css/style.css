@@ -921,10 +921,8 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media only screen and (max-width : 1279px) {
-    .table-responsive{
-        height: 12rem;
-    }
+
+@media only screen and (max-width : 1280px) {
     .form-control{
         margin: 0.2rem;
     }
@@ -940,6 +938,19 @@ table.table.table-base{
     .btn {
         --bs-btn-padding-y: 0.10rem !important;
     }
+    label,table,p,span, table th, table td{
+        font-size: 0.8rem !important;
+    }
+}
+@media only screen and (min-width : 980px) {
+    .table-responsive{
+        height: 12rem;
+    }
+}
+@media only screen and (min-width : 1040px) {
+    .table-responsive{
+        height: 16rem;
+    }
 }
 @media only screen and (min-width : 1280px) {
     .table-responsive{
@@ -948,6 +959,6 @@ table.table.table-base{
 }
 @media only screen and (min-width : 1500px) {
     .table-responsive{
-        height: 25rem;
+        height: 24rem;
     }
 }
