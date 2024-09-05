@@ -12,7 +12,7 @@ var app = new Vue({
             txtCuentaClasificadora:"",
             txtResultadosClasificador:"",
             txtNombre:"",
-            txtRetencion:0,
+            txtRetencion:100,
             txtCompRetencion:0,
             txtResultados:"",
             txtResultadosFuente:"",
@@ -200,10 +200,9 @@ var app = new Vue({
                 this.checkIva = objData.data.iva == 1 ? true : false;
                 const detalle = objData.data.detalle;
                 const fuentes = objData.data.fuentes;
-
                 if(detalle.length>0){
                     if(detalle[0].cuentapres != "" && detalle[0].cuentapres != undefined){
-                        if(fuentes.length > 0){
+                        if(fuentes != null && fuentes.length > 0){
                             fuentes.forEach(function(e){
                                 app.arrDetallesFuente.push(
                                     app.arrFuentesCopy.filter(function(f){return e.fuente==f.codigo})[0]
