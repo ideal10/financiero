@@ -1840,7 +1840,7 @@ img.valign {
 	left:0;
 	overflow:hidden;
 	position:absolute;
-	top:32px;
+	top:100%;
 	border-radius: 0 0 5px 5px;
 	box-shadow: 0 0 2px #222;
 	z-index: 10;
