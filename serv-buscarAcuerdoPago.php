@@ -46,7 +46,7 @@
             </div>
             <nav>
                 <table>
-                    <tr><?php menu_desplegable("ccpet");?></tr>
+                    <tr><?php menu_desplegable("serv");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
                     <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='serv-crearAcuerdoPago'">
