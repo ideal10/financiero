@@ -24,24 +24,23 @@
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else{
                         $intId = strClean($_POST['consecutivo']);
-                        $intModulo = intval(strClean($_POST['modulo']));
-                        $strNombre = strtoupper(strClean(replaceChar($_POST['nombre'])));
-                        $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
+                        $strClase = strClean($_POST['clase']);
+                        $strNombre = strClean($_POST['nombre']);
+                        $strGrupo = strClean($_POST['grupo']);
+                        $strTipo = strClean($_POST['tipo']);
+                        $strTipoDet = $strClase.$strGrupo.$strTipo;
                         $arrData = json_decode($_POST['data'],true);
 
                         if(count($arrData) > 0){
                             if($intId == ""){
                                 $option = 1;
-                                $request = $this->insertData($strNombre,$strTipo,$intModulo);
+                                $request = $this->insertData($strNombre);
                             }else{
                                 $option = 2;
-                                $request = $this->updateData($intId,$strNombre,$strTipo,$intModulo);
-                                if($request > 0){
-                                    $request = $intId;
-                                }
+                                $request = $this->updateData($intId,$strNombre);
                             }
-                            if($request > 0 || $request != ""){
-                                $request_det = $this->insertDataDetalle($request,$strTipo,$arrData,$intModulo);
+                            if($request > 0 && $request != ""){
+                                $request_det = $this->insertDataDetalle($request,$arrData,$strTipoDet);
                                 if($request_det > 0){
                                     if($option == 1){
                                         $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.","id"=>$request);
@@ -52,7 +51,7 @@
                                     $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en el detalle.");
                                 }
                             }else if($request=="existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"El nombre ya existe, pruebe con otro.");
+                                $arrResponse = array("status"=>false,"msg"=>"El activo ya existe, pruebe con otro.");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo.");
                             }
@@ -67,9 +66,26 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
-                $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
-                $intModulo = intval(strClean($_POST['modulo']));
-                $request = $this->selectSearch($strTipo,$intModulo);
+                $arrActivos = $this->selectActivos();
+                $request = $this->selectSearch();
+                if(!empty($request)){
+                    $total = count($request);
+                    for ($i=0; $i < $total ; $i++) {
+                        $element = $request[$i];
+                        $nombreClase = strtolower(array_values(array_filter($arrActivos,function($e) use($element){
+                            return $e['codigo']==$element['clase'] && $e['niveluno'] == 0;
+                        }))[0]['nombre']);
+                        $nombreGrupo = array_values(array_filter($arrActivos,function($e) use($element){
+                            return $e['codigo']==$element['grupo'] && $e['niveluno'] == $element['clase'];
+                        }))[0]['nombre'];
+                        $nombreTipo = array_values(array_filter($arrActivos,function($e) use($element){
+                            return $e['codigo']==$element['tipo'] && $e['niveluno'] == $element['grupo'] && $e['niveldos'] == $element['clase'];
+                        }))[0]['nombre'];
+                        $request[$i]['clase_nombre'] = ucfirst(strtolower($nombreClase));
+                        $request[$i]['grupo_nombre'] = ucfirst(strtolower($nombreGrupo));
+                        $request[$i]['tipo_nombre'] = ucfirst(strtolower($nombreTipo));
+                    }
+                }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -95,6 +111,20 @@
             }
             die();
         }
+        public function changeData(){
+            if(!empty($_SESSION)){
+                $id = strClean($_POST['id']);
+                $estado = strClean($_POST['estado']);
+                $request = $this->updateStatus($id,$estado);
+                if($request == 1){
+                    $arrResponse = array("status"=>true);
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
     if($_POST){
         $obj = new ActivosController();
@@ -106,6 +136,8 @@
             $obj->getSearch();
         }else if($_POST['action']=="edit"){
             $obj->getInfoEdit();
+        }else if($_POST['action']=="change"){
+            $obj->changeData();
         }
     }
 

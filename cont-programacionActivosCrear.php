@@ -42,8 +42,6 @@
 
         <main id="myapp" v-cloak>
             <input type="hidden" value = "1" ref="pageType">
-            <input type="hidden" value = "AC" ref="txtType">
-            <input type="hidden" value = "5" ref="txtModule">
             <input type="hidden" value = "cont-programacionAlmacenEditarAc" ref="txtRoute">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
@@ -61,7 +59,7 @@
                         <span>Guardar</span>
                         <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='cont-programacionAlmacenBuscarAc'">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='cont-programacionActivosBuscar'">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
                     </button>
@@ -69,7 +67,7 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='cont-programacionAlmacenBuscarAc'">
+                    <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='cont-programacionActivosBuscar'">
                         <span>Atrás</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
                     </button>
@@ -109,25 +107,47 @@
                                 <input type="date" v-model="txtFecha">
                             </div>
                             <div class="form-control w-25">
-                                <label class="form-label">Tipo de cuenta:</label>
-                                <select v-model="selectTipo">
-                                    <option value="1">Débito</option>
-                                    <option value="2">Crédito</option>
+                                <label class="form-label">Disposicion de los activos:</label>
+                                <select v-model="selectDisposicion">
+                                    <option v-for="(data,index) in arrDisposiciones" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
                                 </select>
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label" for="">Cuenta contable:</label>
-                                <div class="d-flex">
-                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true;" v-model="objCuenta.codigo" @change="search('cod_cuenta')">
-                                    <input type="text" disabled readonly v-model="objCuenta.nombre">
-                                </div>
                             </div>
                             <div class="form-control w-50">
                                 <label class="form-label" for="">Centro de costos:</label>
+                                <select v-model="selectCentro">
+                                    <option v-for="(data,index) in arrCentros" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label" for="">Cuenta de activos:</label>
                                 <div class="d-flex">
-                                    <select v-model="selectCentro">
-                                        <option v-for="(data,index) in arrCentros" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
-                                    </select>
+                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true;tipoCuenta=1;" v-model="objCuentaActivo.codigo" @change="search('cod_activo')">
+                                    <input type="text" disabled readonly v-model="objCuentaActivo.nombre">
+                                </div>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label" for="">Cuenta de recuperación:</label>
+                                <div class="d-flex">
+                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true;tipoCuenta=2;" v-model="objCuentaRecuperacion.codigo" @change="search('cod_recuperacion')">
+                                    <input type="text" disabled readonly v-model="objCuentaRecuperacion.nombre">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label" for="">Cuenta de pérdida:</label>
+                                <div class="d-flex">
+                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true;tipoCuenta=3;" v-model="objCuentaPerdida.codigo" @change="search('cod_perdida')">
+                                    <input type="text" disabled readonly v-model="objCuentaPerdida.nombre">
+                                </div>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label" for="">Cuenta de retiro:</label>
+                                <div class="d-flex">
+                                    <input type="text"  class="colordobleclik w-25" @dblclick="isModal=true;tipoCuenta=4;" v-model="objCuentaRetiro.codigo" @change="search('cod_retiro')">
+                                    <input type="text" disabled readonly v-model="objCuentaRetiro.nombre">
                                     <button type="button" class="btn btn-primary" @click="add()" >Agregar</button>
                                 </div>
                             </div>
@@ -140,20 +160,24 @@
                                     <th>Item</th>
                                     <th>Fecha</th>
                                     <th>Centro de costos</th>
-                                    <th>Cuenta</th>
-                                    <th>Débito</th>
-                                    <th>Crédito</th>
+                                    <th>Disposición de activos</th>
+                                    <th>Cuenta de activos</th>
+                                    <th>Cuenta de recuperación</th>
+                                    <th>Cuenta de pérdida</th>
+                                    <th>Cuenta de retiro</th>
                                     <th>Opciones</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="(data,index) in arrDetalles" :key="index">
                                     <td>{{index+1}}</td>
-                                    <td>{{data.fecha}}</td>
+                                    <td class="text-nowrap">{{data.fecha}}</td>
                                     <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
-                                    <td>{{data.cuenta.codigo+"-"+data.cuenta.nombre}}</td>
-                                    <td>{{data.debito}}</td>
-                                    <td>{{data.credito}}</td>
+                                    <td>{{data.disposicion.codigo+"-"+data.disposicion.nombre}}</td>
+                                    <td>{{data.cuenta_activo.codigo+"-"+data.cuenta_activo.nombre}}</td>
+                                    <td>{{data.cuenta_recuperacion.codigo+"-"+data.cuenta_recuperacion.nombre}}</td>
+                                    <td>{{data.cuenta_perdida.codigo+"-"+data.cuenta_perdida.nombre}}</td>
+                                    <td>{{data.cuenta_retiro.codigo+"-"+data.cuenta_retiro.nombre}}</td>
                                     <td><button type="button" class="btn btn-sm btn-danger" @click="del(index)">Eliminar</button></td>
                                 </tr>
                             </tbody>

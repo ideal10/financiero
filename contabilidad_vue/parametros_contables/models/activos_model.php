@@ -2,24 +2,16 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
     class ActivosModel extends Mysql{
         private $strNombre;
         private $strTipo;
         private $strId;
         private $intModulo;
-        private $arrTipo;
         function __construct(){
             parent::__construct();
-            $this->arrTipo = array(
-                "AE"=>"entradas de almacen",
-                "ED"=>"entradas por donacion",
-                "EA"=>"entradas por ajuste",
-                "AT"=>"entradas por traslado",
-                "AG"=>"gasto",
-                "AC"=>"costo",
-                "AI"=>"inversion",
-                "AP"=>"propiedad planta y equipo"
-            );
         }
         public function selectCuentas(){
             $sql ="SELECT cuenta as codigo,nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
@@ -37,71 +29,64 @@
             return $request;
         }
         public function selectDisposiciones(){
-            $sql="SELECT * FROM acti_disposicionactivos WHERE estado='S'";
+            $sql="SELECT id as codigo,nombre FROM acti_disposicionactivos WHERE estado='S'";
             $request = $this->select_all($sql);
             return $request;
         }
-        public function insertData(string $strNombre, string $strTipo,int $intModulo){
-            $this->intModulo = $intModulo;
-            $this->strNombre = $strNombre;
-            $this->strTipo = $strTipo;
-            $this->strId = $this->selectConsecutivo($this->strTipo,$this->intModulo)+1;
+        public function insertData(string $strNombre){
+            $this->strNombre = $strNombre;;
             $return = "";
-            $sql = "SELECT * FROM conceptoscontables WHERE nombre = '$this->strNombre' AND modulo = '$this->intModulo' AND tipo = '$this->strTipo'";
+            $sql = "SELECT * FROM acti_activos_cab WHERE nombre = '$this->strNombre'";
             $request = $this->select_all($sql);
             if(empty($request)){
-                $sql = "INSERT INTO conceptoscontables(codigo,nombre,modulo,tipo) VALUES(?,?,?,?)";
-                $arrData = array($this->strId,$this->strNombre,$this->intModulo,$this->strTipo);
-                $this->insert($sql,$arrData);
-                $return = $this->strId;
-                insertAuditoria("cont_auditoria","cont_funciones_id",3,"Crear ".$this->arrTipo[$this->strTipo],$return);
+                $sql = "INSERT INTO acti_activos_cab(nombre,estado) VALUES(?,?)";
+                $arrData = array($this->strNombre,"S");
+                $return = $this->insert($sql,$arrData);
+                insertAuditoria("cont_auditoria","cont_funciones_id",3,"Crear activo",$return);
             }else{
                 $return = "existe";
             }
             return $return;
         }
-        public function updateData(string $strId,string $strNombre,string $strTipo,int $intModulo){
-            $this->intModulo = $intModulo;
+        public function updateData(string $strId,string $strNombre){
             $this->strNombre = $strNombre;
             $this->strId = $strId;
-            $this->strTipo = $strTipo;
             $return = "";
-            $sql = "SELECT * FROM conceptoscontables
-            WHERE nombre = '$this->strNombre' AND tipo = '$this->strTipo' AND modulo = '$this->intModulo' AND codigo != '$this->strId'";
+            $sql = "SELECT * FROM acti_activos_cab
+            WHERE nombre = '$this->strNombre' AND id != '$this->strId'";
             $request = $this->select_all($sql);
             if(empty($request)){
-                $sql = "UPDATE conceptoscontables SET nombre =?
-                WHERE  tipo = '$this->strTipo'  AND modulo = '$this->intModulo' AND codigo = '$this->strId'";
+                $sql = "UPDATE acti_activos_cab SET nombre =?
+                WHERE id = '$this->strId'";
                 $arrData = array($this->strNombre);
                 $return = $this->update($sql,$arrData);
-                insertAuditoria("cont_auditoria","cont_funciones_id",3,"Editar ".$this->arrTipo[$this->strTipo],$strId);
+                insertAuditoria("cont_auditoria","cont_funciones_id",3,"Editar activo",$strId);
             }else{
                 $return = "existe";
             }
             return $return;
         }
-        public function insertDataDetalle(string $strId,string $strTipo,array $data,int $intModulo){
-            $this->intModulo = $intModulo;
+        public function insertDataDetalle(string $strId,array $data,string $strTipo){
             $this->strId = $strId;
             $this->strTipo = $strTipo;
-            $sql = "DELETE FROM conceptoscontables_det
-            WHERE codigo = '$this->strId' AND modulo = '$this->intModulo' AND tipo = '$this->strTipo'";
+            $sql = "DELETE FROM acti_activos_det WHERE id_cab = '$this->strId'";
             $this->delete($sql);
             $request = "";
             foreach ($data as $d) {
-                $sql = "INSERT INTO conceptoscontables_det(codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial)
+                $sql = "INSERT INTO acti_activos_det(id_cab,fechainicial,cuenta_activo,cuenta_perdida,
+                cuenta_recuperacion,cuenta_retiro,disposicion_activos,centro_costos,estado,tipo)
                 VALUES(?,?,?,?,?,?,?,?,?,?)";
                 $arrData = array(
                     $this->strId,
-                    $this->strTipo,
-                    "N",
-                    $d['cuenta']['codigo'],
+                    $d['fecha'],
+                    $d['cuenta_activo']['codigo'],
+                    $d['cuenta_perdida']['codigo'],
+                    $d['cuenta_recuperacion']['codigo'],
+                    $d['cuenta_retiro']['codigo'],
+                    $d['disposicion']['codigo'],
                     $d['centro']['codigo'],
-                    $d['debito'],
-                    $d['credito'],
-                    "S",
-                    $this->intModulo,
-                    $d['fecha']
+                    'S',
+                    $this->strTipo
                 );
                 $request = $this->insert($sql,$arrData);
             }
@@ -121,11 +106,30 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectSearch($strTipo,int $intModulo){
-            $this->strTipo = $strTipo;
-            $this->intModulo = $intModulo;
-            $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
+        public function selectSearch(){
+            $sql = "SELECT id as codigo, nombre,estado FROM acti_activos_cab";
             $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $id = $request[$i]['codigo'];
+                    $sql = "SELECT tipo FROM acti_activos_det WHERE id_cab=$id GROUP BY tipo";
+                    $request_det = $this->select($sql);
+                    $clase ="";
+                    $grupo ="";
+                    $tipo ="";
+                    if(!empty($request_det)){
+                        $res = $request_det['tipo'];
+                        $clase = substr($res,0,1);
+                        $grupo = substr($res,1,2);
+                        $tipo = substr($res,3,3);
+                    }
+                    $request[$i]['clase'] = $clase;
+                    $request[$i]['grupo'] = $grupo;
+                    $request[$i]['tipo'] = $tipo;
+                    $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+                }
+            }
             return $request;
         }
         public function selectInfo(string $strId,string $strTipo,int $intModulo){
@@ -140,6 +144,12 @@
                 WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND estado = 'S' AND modulo = '$this->intModulo' AND cuenta != ''";
                 $request['detalle'] = $this->select_all($sql);
             }
+            return $request;
+        }
+        public function updateStatus($id,$estado){
+            insertAuditoria("cont_auditoria","cont_funciones_id",3,"Editar estado de activos",$id);
+            $sql = "UPDATE acti_activos_cab SET estado = ? WHERE id = $id";
+            $request = $this->update($sql,array($estado));
             return $request;
         }
     }
