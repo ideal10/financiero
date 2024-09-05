@@ -921,9 +921,9 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media only screen and (max-width : 1400px) {
+@media only screen and (min-width : 768px){
     .table-responsive{
-        height: 5rem;
+        height: 6rem;
     }
     .table thead tr th{
         text-wrap: nowrap;
@@ -952,22 +952,52 @@ table.table.table-base{
     }
     .form-control input, .form-control select{
         height: 1.5rem;
-        border-radius: 5px;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
         width: 100%;
-        box-shadow: none;
-        background-color: var(--color-white);
     }
     .btn {
-        --bs-btn-padding-y: 0.10rem !important;
+        --bs-btn-padding-y: 0.10rem ;
     }
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
-        font-size: 0.8rem !important;
+        font-size: 0.8rem ;
     }
 }
-@media only screen and (min-width : 1500px) {
+@media only screen and (min-width : 1600px) {
+    .nav-item{
+        padding: 5px;
+    }
+    .titulos{
+        font-size: 16px;
+        height: 24px;
+    }
+    .form-switch,.form-switch span::before{
+        height: 1.5rem;
+        width: 1.5rem;
+    }
+    .form-control{
+        margin: 0.5rem;
+    }
+
+    .form-control input, .form-control select{
+        height: 2rem;
+        font-size: 0.8rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
     .table-responsive{
         height: 15rem;
+    }
+    .btn{
+        --bs-btn-padding-y: 0.32rem;
+    }
+    .form-label{
+        margin-bottom: 0.5rem;
+    }
+    label,table,p:not(.text-loading),span, table th, table td, .nav-item{
+        font-size: 0.815rem;
+    }
+    .table thead tr th{
+        text-wrap: wrap;
     }
 }
