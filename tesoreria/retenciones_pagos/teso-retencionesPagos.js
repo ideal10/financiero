@@ -99,7 +99,7 @@ var app = new Vue({
                         tipo:app.selectCompDestino,
                         nombre: nombreDestino
                     },
-                    porcentaje:app.txtCompRetencion
+                    porcentaje:100
                 };
 
             }
