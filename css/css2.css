@@ -1834,7 +1834,7 @@ img.valign {
 
 .navmenu ul{
 	height:auto;
-	width:180px;
+	width:200px;
 	padding-left: 15px;
 	padding-right:5px;
 	left:0;
@@ -1908,4 +1908,18 @@ img.valign {
 
 .subsmenu{
 	background-color:rgb(38,171,215,0.5);
+}
+@media only screen and (min-width : 768px){
+    .navmenu ul{
+        padding: 0 0 0 28px;
+    }
+    .navmenu ul li{
+        margin: 0;
+    }
+}
+@media only screen and (min-width : 1600px) {
+    .navmenu ul{
+        padding-left: 15px;
+	    padding-right:5px;
+    }
 }
