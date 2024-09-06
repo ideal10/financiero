@@ -42,7 +42,7 @@
                 $sql = "INSERT INTO acti_activos_cab(nombre,estado) VALUES(?,?)";
                 $arrData = array($this->strNombre,"S");
                 $return = $this->insert($sql,$arrData);
-                insertAuditoria("cont_auditoria","cont_funciones_id",3,"Crear activo",$return);
+                insertAuditoria("cont_auditoria","cont_funciones_id",4,"Crear activo",$return);
             }else{
                 $return = "existe";
             }
@@ -60,7 +60,7 @@
                 WHERE id = '$this->strId'";
                 $arrData = array($this->strNombre);
                 $return = $this->update($sql,$arrData);
-                insertAuditoria("cont_auditoria","cont_funciones_id",3,"Editar activo",$strId);
+                insertAuditoria("cont_auditoria","cont_funciones_id",4,"Editar activo",$strId);
             }else{
                 $return = "existe";
             }
@@ -152,7 +152,7 @@
             return $request;
         }
         public function updateStatus($id,$estado){
-            insertAuditoria("cont_auditoria","cont_funciones_id",3,"Editar estado de activos",$id);
+            insertAuditoria("cont_auditoria","cont_funciones_id",4,"Editar estado de activos",$id);
             $sql = "UPDATE acti_activos_cab SET estado = ? WHERE id = $id";
             $request = $this->update($sql,array($estado));
             return $request;
