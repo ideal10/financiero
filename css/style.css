@@ -921,10 +921,10 @@ table.table.table-base{
 /***********************MEDIA QUERIES**********************/
 @media only screen and (min-width : 768px){
     .table-responsive{
-        height: 6rem;
+        height: 20rem;
     }
     .table-sm {
-        height: 20rem;
+        height: 6rem;
     }
     .table thead tr th{
         text-wrap: nowrap;
@@ -965,6 +965,9 @@ table.table.table-base{
     }
 }
 @media only screen and (min-width : 1600px) {
+    .table-sm {
+        height: 15rem;
+    }
     .nav-item{
         padding: 5px;
     }
@@ -987,7 +990,7 @@ table.table.table-base{
         padding-right: 1rem;
     }
     .table-responsive{
-        height: 15rem;
+        height: 23rem;
     }
     .btn{
         --bs-btn-padding-y: 0.32rem;
