@@ -1325,13 +1325,15 @@ var app = new Vue({
                 const detalle = vueContext.detalles[i];
                 let credito = isNaN (detalle[15]) || detalle[15] == "" || detalle[15] == undefined ? 0 : detalle[15];
                 let contraCredito = isNaN (detalle[16])|| detalle[16]=="" || detalle[15] == undefined ? 0 : detalle[16];
+                credito = Math.round(parseFloat(credito));
+                contraCredito = Math.round(parseFloat(contraCredito));
                 if(vueContext.arrFuentes.length > 0){
                     let flag = false;
                     for (let j = 0; j < vueContext.arrFuentes.length; j++) {
                         const fuente = vueContext.arrFuentes[j];
                         if(fuente.fuente == detalle[13]){
-                            fuente.credito+=parseFloat(credito);
-                            fuente.contra_credito+=parseFloat(contraCredito);
+                            fuente.credito+=credito;
+                            fuente.contra_credito+=contraCredito;
                             fuente.saldo = parseFloat(fuente.credito) - parseFloat(fuente.contra_credito)
                             flag = true;
                             break;
