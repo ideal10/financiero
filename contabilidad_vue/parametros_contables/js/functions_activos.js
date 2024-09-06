@@ -133,7 +133,7 @@ var app = new Vue({
             if(type=="modal"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultados = this.arrCuentasCopy.length;
-            }else if(type == "cod_cuenta"){
+            }else if(type == "cod_activo"){
                 this.objCuentaActivo = {};
                 this.objCuentaActivo = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==search)[0]));
             }else if(type == "cod_recuperacion"){
