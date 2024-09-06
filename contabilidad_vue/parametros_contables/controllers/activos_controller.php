@@ -38,8 +38,11 @@
                             }else{
                                 $option = 2;
                                 $request = $this->updateData($intId,$strNombre);
+                                if($request > 0){
+                                    $request = $intId;
+                                }
                             }
-                            if($request > 0 && $request != ""){
+                            if($request > 0){
                                 $request_det = $this->insertDataDetalle($request,$arrData,$strTipoDet);
                                 if($request_det > 0){
                                     if($option == 1){
@@ -93,19 +96,19 @@
         public function getInfoEdit(){
             if(!empty($_SESSION)){
                 $id = strClean($_POST['codigo']);
-                $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
-                $intModulo = intval(strClean($_POST['modulo']));
-                $request = $this->selectInfo($id,$strTipo,$intModulo);
+                $request = $this->selectInfo($id);
                 if(!empty($request)){
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
-                        "consecutivos"=>$this->selectConsecutivos($strTipo,$intModulo),
+                        "consecutivos"=>$this->selectConsecutivos(),
                         "cuentas"=>$this->selectCuentas(),
-                        "centros"=>$this->selectCentroCostos()
+                        "centros"=>$this->selectCentroCostos(),
+                        "disposiciones"=>$this->selectDisposiciones(),
+                        "activos"=>$this->selectActivos()
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo($strTipo,$intModulo));
+                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

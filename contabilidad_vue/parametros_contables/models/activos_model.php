@@ -92,17 +92,13 @@
             }
             return $request;
         }
-        public function selectConsecutivo(string $strTipo,int $intModulo){
-            $this->strTipo = $strTipo;
-            $this->intModulo = $intModulo;
-            $sql = "SELECT MAX(CAST(codigo AS UNSIGNED)) as codigo FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
+        public function selectConsecutivo(){
+            $sql = "SELECT MAX(id) as codigo FROM acti_activos_cab";
             $request = $this->select($sql)['codigo'];
             return $request;
         }
-        public function selectConsecutivos(string $strTipo,int $intModulo){
-            $this->strTipo = $strTipo;
-            $this->intModulo = $intModulo;
-            $sql = "SELECT codigo as id FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
+        public function selectConsecutivos(){
+            $sql = "SELECT id FROM acti_activos_cab";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -132,17 +128,26 @@
             }
             return $request;
         }
-        public function selectInfo(string $strId,string $strTipo,int $intModulo){
+        public function selectInfo(string $strId){
             $this->strId = $strId;
-            $this->strTipo = $strTipo;
-            $this->intModulo = $intModulo;
-            $sql = "SELECT nombre,codigo FROM conceptoscontables WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
+            $sql = "SELECT id as codigo, nombre,estado FROM acti_activos_cab WHERE id = $this->strId";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial
-                FROM conceptoscontables_det
-                WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND estado = 'S' AND modulo = '$this->intModulo' AND cuenta != ''";
-                $request['detalle'] = $this->select_all($sql);
+                $sql = "SELECT * FROM acti_activos_det WHERE id_cab=$this->strId GROUP BY tipo";
+                $detalle = $this->select_all($sql);
+                $clase ="";
+                $grupo ="";
+                $tipo ="";
+                if(!empty($detalle)){
+                    $res = $detalle[0]['tipo'];
+                    $clase = substr($res,0,1);
+                    $grupo = substr($res,1,2);
+                    $tipo = substr($res,3,3);
+                }
+                $request['clase'] = $clase;
+                $request['grupo'] = $grupo;
+                $request['tipo'] = $tipo;
+                $request['detalle'] = $detalle;
             }
             return $request;
         }

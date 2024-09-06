@@ -74,7 +74,7 @@
                         </div>
                         <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
                     </div>
-                    <div class="table-responsive table-sm">
+                    <div class="table-responsive">
                         <table class="table table-hover fw-normal">
                             <thead>
                                 <tr>

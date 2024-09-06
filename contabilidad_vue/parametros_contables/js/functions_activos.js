@@ -81,11 +81,11 @@ var app = new Vue({
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        /*if(objData.id){
+                        if(objData.id){
                             setTimeout(function(){
                                 window.location.href=app.txtRuta+'?id='+objData.id;
                             },1500);
-                        }*/
+                        }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -155,8 +155,6 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
-            formData.append("tipo",this.txtTipo);
-            formData.append("modulo",this.txtModulo);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -164,27 +162,34 @@ var app = new Vue({
                 this.arrCentros = objData.centros;
                 this.arrCuentas = objData.cuentas;
                 this.arrCuentasCopy = objData.cuentas;
+                this.arrActivos = objData.activos;
+                this.arrClases = objData.activos.filter(e=>e.niveluno ==0);
+                this.selectClase = objData.data.clase;
+                this.arrGrupos = this.arrActivos.filter(e=>e.niveluno == this.selectClase);
+                this.selectGrupo = objData.data.grupo
+                this.arrTipos = this.arrActivos.filter(e=>e.niveluno == this.selectGrupo && e.niveldos == this.selectClase);
+                this.selectTipoActivo = objData.data.tipo;
+                this.arrDisposiciones = objData.disposiciones;
+                this.selectDisposicion = this.arrDisposiciones[0].codigo;
                 this.txtResultados = this.arrCuentasCopy.length;
                 this.selectCentro = this.arrCentros[0].codigo;
                 this.txtConsecutivo = objData.data.codigo;
-                this.txtNombre = objData.data.nombre;
                 this.arrConsecutivos = objData.consecutivos;
                 const detalle = objData.data.detalle;
                 if(detalle.length > 0){
                     detalle.forEach(det => {
-                        let cuentas = app.arrCuentas.filter(e=>e.codigo==det.cuenta);
-                        let cuenta ={codigo:"",nombre:""};
-                        if(cuentas.length > 0){
-                            cuenta = cuentas[0];
-                        }else if(det.cuenta != ""){
-                            cuenta.codigo = det.cuenta;
-                        }
+                        let cuentaActivo = app.arrCuentas.filter(function(e){return det.cuenta_activo == e.codigo});
+                        let cuentaPerdida = app.arrCuentas.filter(function(e){return det.cuenta_perdida == e.codigo});
+                        let cuentaRecuperacion = app.arrCuentas.filter(function(e){return det.cuenta_recuperacion == e.codigo});
+                        let cuentaRetiro = app.arrCuentas.filter(function(e){return det.cuenta_retiro == e.codigo});
                         this.arrDetalles.push({
                             fecha:det.fechainicial,
-                            cuenta: cuenta,
-                            centro:app.arrCentros.filter(e=>e.codigo == det.cc)[0],
-                            debito: det.debito,
-                            credito: det.credito
+                            cuenta_activo:cuentaActivo.length > 0 ? cuentaActivo[0] : {codigo:"",nombre:""},
+                            cuenta_perdida:cuentaPerdida.length > 0 ? cuentaPerdida[0] : {codigo:"",nombre:""},
+                            cuenta_recuperacion:cuentaRecuperacion.length > 0 ? cuentaRecuperacion[0] : {codigo:"",nombre:""},
+                            cuenta_retiro:cuentaRetiro.length > 0 ? cuentaRetiro[0] : {codigo:"",nombre:""},
+                            centro:app.arrCentros.filter(function(e){return det.centro_costos == e.codigo})[0],
+                            disposicion:app.arrDisposiciones.filter(function(e){return det.disposicion_activos == e.codigo})[0]
                         });
                     });
                 }

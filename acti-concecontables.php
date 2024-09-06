@@ -25,7 +25,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -47,13 +47,13 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='acti-creacionactivos.php'" style="cursor:pointer;">Creacion de Activos</li>
+							<li onClick="location.href='cont-programacionActivosBuscar'" style="cursor:pointer;">Creacion de Activos</li>
 							<li onClick="location.href='acti-creaciondepreciacionactivos.php'" style="cursor:pointer;">Depreciacion de Activos</li>
 							<li onClick="location.href='acti-creaciondeterioro.php'" style="cursor:pointer;">Correccion por Deterioro </li>
 							<li onClick="location.href='acti-creaciontransito.php'" style="cursor:pointer;">Activos en Transito</li>
 						</ol>
-				</td>                 
-				</tr>							
+				</td>
+				</tr>
 			</table>
 		</form>
 	</body>

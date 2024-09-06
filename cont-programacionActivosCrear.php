@@ -42,7 +42,7 @@
 
         <main id="myapp" v-cloak>
             <input type="hidden" value = "1" ref="pageType">
-            <input type="hidden" value = "cont-programacionAlmacenEditarAc" ref="txtRoute">
+            <input type="hidden" value = "cont-programacionActivosEditar" ref="txtRoute">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
