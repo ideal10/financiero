@@ -167,9 +167,7 @@ table.table.table-base{
     -webkit-overflow-scrolling: touch;
     resize: vertical;
 }
-.table-sm {
-    height: 17rem;
-}
+
 /***********************MODAL**********************/
 .modal{
     position: fixed;
@@ -924,6 +922,9 @@ table.table.table-base{
 @media only screen and (min-width : 768px){
     .table-responsive{
         height: 6rem;
+    }
+    .table-sm {
+        height: 20rem;
     }
     .table thead tr th{
         text-wrap: nowrap;
