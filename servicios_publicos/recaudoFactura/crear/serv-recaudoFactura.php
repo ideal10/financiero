@@ -499,7 +499,9 @@
         
                     $valorServicio = 0;
                     $valorServicio = $cargoFijo[$i] + $consumo[$i] + $contribucion[$i] + $acuerdoPago[$i] + $interesMoratorio[$i] + $saldoInicial[$i] + $desincentivo[$i];
-        
+                    $valorServicio = ceil($valorServicio / 100);
+                    $valorServicio = $valorServicio * 100;  
+
                     $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $i";
                     $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
         
@@ -543,9 +545,6 @@
                             $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
                                 VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Ajuste al valor', '', 0, $diferencia, '1', '$vigencia')";
                             mysqli_query($linkbd,$sqlr);
-
-                            $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, 1, $diferencia, '$vigencia', '$row[3]', '$row[4]', '$row[5]', '$row[6]', 'CSF', '1')";
-                            mysqli_query($linkbd, $sqlRecaudoPresupuesto);
                         }
                         else {
                             $diferencia = abs($diferencia);
