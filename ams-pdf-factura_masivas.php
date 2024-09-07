@@ -181,6 +181,8 @@ $bomberil_intereses = [];
 $ambiental_intereses = [];
 $descuento_intereses = [];
 $codigo_catastros = [];
+$vig_ant = [];
+$dedua_ant = [];
 
 $csv = fopen($_GET['input'], 'r');
 
