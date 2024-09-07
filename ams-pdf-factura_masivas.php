@@ -351,10 +351,10 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
             $pdf->Cell(34, 4, number_format($total_liquidaciones[$i], 2), 'R', true, 'C');
         }
 
-        if($vig_ant != ''){
-            $pdf->Cell(10, 4, $vig_ant, 'RL', false, 'C');
+        if($vig_ant[$v] != ''){
+            $pdf->Cell(10, 4, $vig_ant[$v], 'RL', false, 'C');
             $pdf->Cell(100, 4, 'IMPUESTO PREDIAL UNIFICADO VIGENCIAS ANTERIORES (FACTURACION 2023)', 'R', false, 'C');
-            $pdf->Cell(34, 4, number_format($aval_ant, 2), 'R', false, 'C');
+            $pdf->Cell(34, 4, number_format($aval_ant[$v], 2), 'R', false, 'C');
         }
 
         $posy2 = $pdf->GetY();
