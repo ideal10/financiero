@@ -357,7 +357,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $pdf->Line(10, $posy2, 209, $posy2);
 
         $posy = $pdf->GetY();
-        $pdf->SetY($posy+1);
+        $pdf->SetY($posy+0.4);
 
         if($vig_ant[$v] != ''){
             $pdf->Cell(10, 4, $vig_ant[$v], 'RL', false, 'C');
