@@ -356,7 +356,7 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         if($vig_ant[$v] != ''){
             $pdf->Cell(10, 4, $vig_ant[$v], 'RL', false, 'C');
             $pdf->Cell(158, 4, 'IMPUESTO PREDIAL UNIFICADO VIGENCIAS ANTERIORES (FACTURACION 2023)', 'R', false, 'C');
-            $pdf->Cell(34, 4, number_format($dedua_ant[$v], 2), 'R', false, 'C');
+            $pdf->Cell(34, 4, number_format($dedua_ant[$v], 2), 'R', true, 'C');
         }
 
         $posy2 = $pdf->GetY();
