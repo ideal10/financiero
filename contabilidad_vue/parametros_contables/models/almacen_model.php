@@ -11,6 +11,7 @@
         function __construct(){
             parent::__construct();
             $this->arrTipo = array(
+                "CT"=>"activos en transito",
                 "AE"=>"entradas de almacen",
                 "ED"=>"entradas por donacion",
                 "EA"=>"entradas por ajuste",

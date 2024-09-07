@@ -49,8 +49,8 @@
 						<ol id="lista2">
 							<li onClick="location.href='cont-programacionActivosBuscar'" style="cursor:pointer;">Creacion de Activos</li>
 							<li onClick="location.href='cont-programacionActivosDepreciacionBuscar'" style="cursor:pointer;">Depreciacion de Activos</li>
-							<li onClick="location.href='acti-creaciondeterioro.php'" style="cursor:pointer;">Correccion por Deterioro </li>
-							<li onClick="location.href='acti-creaciontransito.php'" style="cursor:pointer;">Activos en Transito</li>
+							<li onClick="location.href='cont-programacionActivosDeterioroBuscar'" style="cursor:pointer;">Correccion por Deterioro </li>
+							<li onClick="location.href='cont-programacionActivosTransitoBuscar'" style="cursor:pointer;">Activos en Transito</li>
 						</ol>
 				</td>
 				</tr>
