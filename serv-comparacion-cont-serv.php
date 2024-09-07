@@ -11,8 +11,8 @@
 
 	session_start();
     date_default_timezone_set("America/Bogota");
-    $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechafin'] : date("d/m/Y");
-    $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
+    // $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechafin'] : date("d/m/Y");
+    // $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
 ?>
 <!DOCTYPE >
 <html lang="en">
