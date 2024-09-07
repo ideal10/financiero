@@ -181,6 +181,8 @@ $bomberil_intereses = [];
 $ambiental_intereses = [];
 $descuento_intereses = [];
 $codigo_catastros = [];
+$vig_ant = [];
+$dedua_ant = [];
 
 $csv = fopen($_GET['input'], 'r');
 
@@ -212,6 +214,8 @@ while ($line = fgetcsv($csv)) {
     array_push($ambiental_intereses, $line[16]); // ambiental_intereses
     array_push($descuento_intereses, $line[18]); // descuento_intereses
     array_push($codigo_catastros, $codigo_catastro); // codigo_catastro
+    array_push($vig_ant, $line[20]);//deuda anterior vigencas
+    array_push($dedua_ant, $line[21]);//Total deuda anterior
 }
 
 $result = mysqli_query($linkdb, "SELECT * FROM configbasica WHERE estado = 'S'");
@@ -346,7 +350,19 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
             $pdf->Cell(14, 4, number_format($ambientals[$i], 2), 'R', false, 'C');
             $pdf->Cell(18, 4, number_format($ambiental_intereses[$i], 2), 'R', false, 'C');
             $pdf->Cell(17, 4, number_format($descuento_intereses[$i], 2), 'R', false, 'C');
-            $pdf->Cell(34, 4, number_format($total_liquidaciones[$i], 2), 'R', true, 'C');
+            $pdf->Cell(31, 4, number_format($total_liquidaciones[$i], 2), 'R', true, 'C');
+        }
+
+        $posy2 = $pdf->GetY();
+        $pdf->Line(10, $posy2, 209, $posy2);
+
+        $posy = $pdf->GetY();
+        $pdf->SetY($posy+0.4);
+
+        if($vig_ant[$v] != ''){
+            $pdf->Cell(10, 4, $vig_ant[$v], 'RL', false, 'C');
+            $pdf->Cell(158, 4, 'IMPUESTO PREDIAL UNIFICADO VIGENCIAS ANTERIORES (FACTURACION 2023)', 'R', false, 'C');
+            $pdf->Cell(31, 4, number_format($dedua_ant[$v], 2), 'R', true, 'C');
         }
 
         $posy2 = $pdf->GetY();

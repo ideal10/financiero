@@ -46,7 +46,8 @@
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
-				$request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+				$request[$i]['is_status'] = $request[$i]['estado'] == "S"? 1 : 0;
+				$request[$i]['is_yellow'] = $request[$i]['id_cc'] == $_POST['id_gia']? 1 : 0;
 			}
 			return $request;
 		}
