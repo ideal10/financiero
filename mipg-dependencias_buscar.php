@@ -41,8 +41,8 @@
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
 				<div class="loading-container" v-show="isLoading" >
-                    <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
-                </div>
+					<p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+				</div>
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("meci");?></tr>
@@ -74,7 +74,7 @@
 									<tr>
 										<th class="text-center">Código</th>
 										<th>Nombre</th>
-                                        <th class="text-center">Pertenece a</th>
+										<th class="text-center">Pertenece a</th>
 										<th class="text-center">Estado</th>
 										<th class="text-center">Opciones</th>
 									</tr>
@@ -83,7 +83,7 @@
 									<tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="editItem(data.codarea)">
 										<td class="text-center">{{data.codarea}}</td>
 										<td>{{data.nombrearea}}</td>
-                                        <td>{{data.is_padre}}</td>
+										<td>{{data.is_padre}}</td>
 										<td class="text-center">
 											<span :class="[data.estado =='S' || data.estado =='A'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span>
 										</td>
