@@ -8,7 +8,8 @@ var app = new Vue({
 			txtResults:0,
 			txtSearch:"",
 			arrData:[],
-			arrDataCopy:[]
+			arrDataCopy:[],
+			highlightedId: null
 		}
 	},
 	mounted() {
@@ -16,8 +17,11 @@ var app = new Vue({
 	},
 	methods: {
 		getData: async function(){
+			const urlParams = new URLSearchParams(window.location.search);
+			const id = urlParams.get('id');
 			const formData = new FormData();
 			formData.append("action","get");
+			formData.append("id_gia",id);
 			this.isLoading = true;
 			const response = await fetch(URL,{method:"POST",body:formData});
 			const objData = await response.json();

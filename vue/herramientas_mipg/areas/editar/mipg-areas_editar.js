@@ -78,6 +78,10 @@ var app = new Vue({
 			}
 			window.location.href="mipg-areas_editar?id="+id;
 		},
+		iratras:function(type){
+			let id = this.txtConsecutivo;
+			window.location.href="mipg-areas_buscar?id="+id;
+		},
 	},
 	computed:{
 
