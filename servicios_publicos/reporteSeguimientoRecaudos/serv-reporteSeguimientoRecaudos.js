@@ -68,6 +68,7 @@ var app = new Vue({
             }
 
             formData.append("consecutivo",consecutivo);
+            this.isLoading = true;
             
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -78,6 +79,7 @@ var app = new Vue({
                         dato.value_cont = objData.value_cont;
                     }
                 });
+                this.isLoading = false;;
             }
             else {
                 Swal.fire("Error",objData.msg,"error");
