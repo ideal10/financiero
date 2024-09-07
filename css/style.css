@@ -805,6 +805,9 @@ table.table.table-base{
 .bg-secondary{
     background-color: var(--color-secondary) !important;
 }
+.bg-warning{
+    background-color: var(--color-warning) !important;
+}
 .overflow-auto{
     overflow: auto!important;
 }
