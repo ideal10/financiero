@@ -406,10 +406,10 @@
         
                         if ($porcentajeDescuento != "") {
                         
-                            $porcentaje = 0;
+                            $porcentaje = $descuento = 0;
                             $porcentaje = $porcentajeDescuento / 100;
-        
-                            $interesMoratorio[$i] = $interesMoratorio[$i] * $porcentaje;
+                            $descuento = $interesMoratorio[$i] * $porcentaje;
+                            $interesMoratorio[$i] = $interesMoratorio[$i] - $descuento;
                         }   
         
                         $sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = $i ";

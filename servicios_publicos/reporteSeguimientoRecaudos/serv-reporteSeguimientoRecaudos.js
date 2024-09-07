@@ -35,6 +35,55 @@ var app = new Vue({
             }
         },
 
+        reflejarPresu: async function(tipo, consecutivo) {
+
+            const formData = new FormData();
+            if (tipo == "Recaudo") {
+                formData.append("action","reflejaPresu01");
+            }
+            else if (tipo == "Acuerdo") {
+                formData.append("action","reflejaPresu02");    
+            }
+
+            formData.append("consecutivo",consecutivo);
+            
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            
+            this.datos.forEach(dato => {
+                if (dato.tipoRecaudo == tipo && dato.consecutivo == consecutivo) {
+                    dato.value_ppto = objData.value_ppto;
+                }
+            });
+        },
+
+        reflejarCont: async function(tipo, consecutivo) {
+            
+            const formData = new FormData();
+            if (tipo == "Recaudo") {
+                formData.append("action","reflejaCont01");
+            }
+            else if (tipo == "Acuerdo") {
+                formData.append("action","reflejaCont02");    
+            }
+
+            formData.append("consecutivo",consecutivo);
+            
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if (objData.status == true) {
+                this.datos.forEach(dato => {
+                    if (dato.tipoRecaudo == tipo && dato.consecutivo == consecutivo) {
+                        dato.value_cont = objData.value_cont;
+                    }
+                });
+            }
+            else {
+                Swal.fire("Error",objData.msg,"error");
+            }
+        },
+
         // downloadFormat: function(format) {
         //     const form = document.createElement("form");
         //     form.method = "post";

@@ -46,7 +46,7 @@
             </div>
             <nav>
                 <table>
-                    <tr><?php menu_desplegable("ccpet");?></tr>
+                    <tr><?php menu_desplegable("serv");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
                     <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('serv-principal.php','',''); mypop.focus();">
@@ -57,10 +57,10 @@
                         <span>Exportar PDF</span>
                         <svg viewBox="0 0 512 512"><path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"/></svg>
                     </button> -->
-                    <button type="button" class="btn btn-success btn-success-hover d-flex justify-between align-items-center" @click="">
+                    <!-- <button type="button" class="btn btn-success btn-success-hover d-flex justify-between align-items-center" @click="">
                         <span>Exportar Excel</span>
                         <svg class="fill-black group-hover:fill-white w-4 h-4" viewBox="0 0 384 512"><path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"/></svg>
-                    </button>
+                    </button> -->
                     <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="location.href='serv-menuInformes'">
                         <span>Atrás</span>
                         <svg viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
@@ -92,14 +92,16 @@
                     <div class="table-responsive">
                         <table class="table table-hover fw-normal">
                             <thead>
-                                <tr>
+                                <tr class="text-center">
                                     <th>Id</th>
                                     <th>Tipo de recaudo</th>
                                     <th>Consecutivo</th>
                                     <th>Fecha</th>
                                     <th>Servicios publicos</th>
                                     <th>Presupuesto</th>
+                                    <th>Reflejar</th>
                                     <th>Contabilidad</th>
+                                    <th>Reflejar</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -109,15 +111,21 @@
                                     <td class="text-center">{{dato.consecutivo}}</td>
                                     <td class="text-center">{{dato.fecha}}</td>
                                     <td class="text-center">{{formatNumero(dato.value_sp)}}</td>
-                                    <td class="text-center">
-                                        <span v-bind:class="[dato.value_ppto != dato.value_sp ? ' badge badge-danger' : '']">
+                                    <td class="text-right">
+                                        <span v-bind:class="[dato.value_ppto != dato.value_sp ? 'text-danger' : '']">
                                             {{formatNumero(dato.value_ppto)}}
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <span v-bind:class="[dato.value_cont != dato.value_sp ? ' badge badge-danger' : '']">
+                                        <button type="button" class="btn btn-primary btn-sm" v-if="dato.value_ppto != dato.value_sp" @click="reflejarPresu(dato.tipoRecaudo, dato.consecutivo)" >Reflejar</button>
+                                    </td>
+                                    <td class="text-right">
+                                        <span v-bind:class="[dato.value_cont != dato.value_sp ? 'text-danger' : '']">
                                             {{formatNumero(dato.value_cont)}}
                                         </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-primary btn-sm" v-if="dato.value_cont != dato.value_sp" @click="reflejarCont(dato.tipoRecaudo, dato.consecutivo)" >Reflejar</button>
                                     </td>
                                 </tr>
                             </tbody>
