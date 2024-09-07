@@ -352,6 +352,10 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
             $pdf->Cell(17, 4, number_format($descuento_intereses[$i], 2), 'R', false, 'C');
             $pdf->Cell(31, 4, number_format($total_liquidaciones[$i], 2), 'R', true, 'C');
         }
+
+        $posy2 = $pdf->GetY();
+        $pdf->Line(10, $posy2, 209, $posy2);
+
         $posy = $pdf->GetY();
         $pdf->SetY($posy+1);
 
