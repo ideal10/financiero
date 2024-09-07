@@ -75,7 +75,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Activos - editar activo</h2>
+                    <h2 class="titulos m-0">Activos fijos - editar activo</h2>
                     <p class="mb-0 ms-2 ">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                     <div class="d-flex w-75">
                         <div class="form-control w-50">
