@@ -38,7 +38,6 @@
 				<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
-
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
 				<div class="loading-container" v-show="isLoading" >
@@ -76,7 +75,7 @@
 							</div>
 							<h2 class="titulos m-0">.: Resultados: {{ txtResults }} </h2>
 						</div>
-						<div class="overflow-auto max-vh-50 overflow-x-hidden p-2">
+						<div class="overflow-auto max-vh-50 overflow-x-hidden p-2" ref="tableContainer">
 							<table class="table table-hover fw-normal">
 							<thead>
 								<tr>
@@ -87,7 +86,7 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr v-for="(data, index) in arrDataCopy" :key="index" v-bind:class="{ 'bg-warning': data.is_yellow == 1 }"  @dblclick="editItem(data.id_cc)">
+								<tr v-for="(data, index) in arrDataCopy" :key="index" v-bind:class="{ 'bg-warning': data.is_yellow == 1 }" ref="highlightedRow" @dblclick="editItem(data.id_cc)">
 									<td class="text-center">{{ data.id_cc }}</td>
 									<td>{{ data.nombre }}</td>
 									<td class="text-center">
@@ -109,16 +108,12 @@
 						</div>
 					</div>
 				</article>
-				
-				
 			</section>
 		</form>
-
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="vue/herramientas_mipg/areas/buscar/mipg-areas_buscar.js?<?= date('d_m_Y_h_i_s');?>"></script>
-
 	</body>
 </html>

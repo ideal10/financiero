@@ -8,8 +8,7 @@ var app = new Vue({
 			txtResults:0,
 			txtSearch:"",
 			arrData:[],
-			arrDataCopy:[],
-			highlightedId: null
+			arrDataCopy:[]
 		}
 	},
 	mounted() {
@@ -29,6 +28,17 @@ var app = new Vue({
 			this.arrDataCopy = objData;
 			this.txtResults = this.arrData.length;
 			this.isLoading = false;
+
+			this.$nextTick(() => {
+				const highlightedRow = this.$refs.highlightedRow;
+				if (highlightedRow && highlightedRow.length > 0) {
+					const row = highlightedRow.find(row => row.classList.contains('bg-warning'));
+					if (row) {
+						row.scrollIntoView({ behavior: 'auto', block: 'center' });
+					}
+				}
+			});
+
 		},
 		search:function(){
 			let search = this.txtSearch.toLowerCase();
