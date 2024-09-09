@@ -49,6 +49,7 @@
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+				$request[$i]['is_yellow'] = $request[$i]['codarea'] == $_POST['id_gia']? 1 : 0;
 				$sqlt = "SELECT nombrearea FROM planacareas WHERE codarea = '".$request[$i]['codpadrearea']."'";
 				$rest = mysqli_query($linkbd,$sqlt);
 				$rowt = mysqli_fetch_row($rest);

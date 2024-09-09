@@ -83,6 +83,10 @@ var app = new Vue({
 			}
 			window.location.href="mipg-dependencias_editar?id="+id;
 		},
+		iratras:function(type){
+			let id = this.txtConsecutivo;
+			window.location.href="mipg-dependencias_buscar.php?id="+id;
+		},
 	},
 	computed:{
 
