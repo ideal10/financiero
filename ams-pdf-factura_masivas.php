@@ -411,7 +411,9 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
         $posy3=$pdf->GetY();
         $imagePath = 'imagenes/firma_factura_masiva.png';
 
-        $pdf->addImageIfExists($imagePath, 80, $posy3 - 30, 60, 30);
+        $posyImage = $vig_ant[$v] != '' ? $posy3 - 35 : $posy3 - 25;
+
+        $pdf->addImageIfExists($imagePath, 80, $posyImage, 60, 30);
         //$pdf->ln(4);
         $pdf->SetFont('times', '', 8);
         //$pdf->multicell(199,4,'* Contra la presente liquidaci'.mb_convert_encoding(ó).'n procede el recurso de reconsideraci'.mb_convert_encoding(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.mb_convert_encoding(ó).'n',0);
