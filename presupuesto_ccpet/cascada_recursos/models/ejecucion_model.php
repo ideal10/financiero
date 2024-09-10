@@ -1,0 +1,296 @@
+<?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
+    session_start();
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
+    class EjecucionModel extends Mysql{
+        private $intVigencia;
+        private $intMes;
+        function __construct(){
+            parent::__construct();
+        }
+
+        public function selectInicial($intVigencia,$strPago,$strGasto){
+            $this->intVigencia = $intVigencia;
+            $sqlPago = "COALESCE(SUM(pp.valorcsf)+SUM(pp.valorssf),0)";
+            if($strPago =="CSF"){
+                $sqlPago = "COALESCE(SUM(pp.valorcsf),0)";
+            }else if($strPago =="SSF"){
+                $sqlPago = "COALESCE(SUM(pp.valorssf),0)";
+            }
+            $sql = "SELECT $sqlPago  as total
+            FROM ccpproyectospresupuesto p
+            INNER JOIN ccpproyectospresupuesto_presupuesto pp ON p.id = pp.codproyecto
+            WHERE p.estado = 'S' AND p.vigencia = '$this->intVigencia' AND pp.vigencia_gasto like '$strGasto%'";
+            $request = $this->select($sql)['total'];
+            return $request;
+        }
+        public function selectInicialGastos($intVigencia,$strPago,$strGasto,$tipo ="funcionamiento"){
+            $this->intVigencia = $intVigencia;
+            if($tipo=="funcionamiento"){
+                $sqlTipo = "cuenta like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "cuenta like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "cuenta like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(valor),0) as total FROM ccpetinicialgastosfun
+            WHERE vigencia = '$this->intVigencia' AND $sqlTipo AND medio_pago like '$strPago%'
+            AND vigencia_gasto like '$strGasto%' ";
+            $request = $this->select($sql)['total'];
+            return $request;
+        }
+        public function selectAdiciones($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion"){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            if($tipo=="inversion"){
+                $sqlTipo = "bpim != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "cuenta like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "cuenta like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "cuenta like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(valor),0) as total
+            FROM ccpet_adiciones
+            WHERE estado='S' AND $sqlTipo AND MONTH(fecha) BETWEEN 1 AND $this->intMes
+            AND medio_pago like '$strPago%' AND codigo_vigenciag like '$strGasto%' AND vigencia = '$this->intVigencia'";
+            $request = $this->select($sql)['total'];
+            return $request;
+        }
+        public function selectReducciones($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion"){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            if($tipo=="inversion"){
+                $sqlTipo = "bpim != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "cuenta like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "cuenta like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "cuenta like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(valor),0) as total FROM ccpet_reducciones WHERE estado='S' AND $sqlTipo
+            AND medio_pago like '$strPago%' AND codigo_vigenciag like '$strGasto%' AND MONTH(fecha) BETWEEN 1 AND $this->intMes
+            AND vigencia = '$this->intVigencia'";
+            $request = $this->select($sql)['total'];
+            return $request;
+        }
+        public function selectTraslados($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion"){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            if($tipo=="inversion"){
+                $sqlTipo = "bpim != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "cuenta like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "cuenta like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "cuenta like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(valor),0) as total
+            FROM ccpet_traslados
+            WHERE estado='S' AND tipo = 'C' AND $sqlTipo
+            AND medio_pago like '$strPago%' AND codigo_vigenciag like '$strGasto%'
+            AND MONTH(fecha) BETWEEN 1 AND $this->intMes AND vigencia = '$this->intVigencia'";
+
+            $sql2 = "SELECT COALESCE(SUM(valor),0) as total
+            FROM ccpet_traslados
+            WHERE estado='S' AND tipo = 'R' AND $sqlTipo
+            AND medio_pago like '$strPago%' AND codigo_vigenciag like '$strGasto%'
+            AND MONTH(fecha) BETWEEN 1 AND $this->intMes AND vigencia = '$this->intVigencia'";
+            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            return $request;
+        }
+        public function selectCdp($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            $tipoBusqueda = "AND MONTH(cab.fecha) BETWEEN 1 AND $this->intMes";
+            if(!$flag){
+                $tipoBusqueda = "AND MONTH(cab.fecha) = $this->intMes";
+            }
+            if($tipo=="inversion"){
+                $sqlTipo = "det.bpim != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "det.cuenta like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "det.cuenta like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "det.cuenta like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM ccpetcdp cab
+            INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
+            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+
+            $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM ccpetcdp cab
+            INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
+            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            return $request;
+        }
+        public function selectRp($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            $tipoBusqueda = "AND MONTH(cab.fecha) BETWEEN 1 AND $this->intMes";
+            if(!$flag){
+                $tipoBusqueda = "AND MONTH(cab.fecha) = $this->intMes";
+            }
+            if($tipo=="inversion"){
+                $sqlTipo = "det.bpim != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "det.cuenta like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "det.cuenta like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "det.cuenta like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM ccpetrp cab
+            INNER JOIN  ccpetrp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
+            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+
+            $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM ccpetrp cab
+            INNER JOIN  ccpetrp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
+            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            return $request;
+        }
+        public function selectOrdenPago($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            $tipoBusqueda = "AND MONTH(cab.fecha) BETWEEN 1 AND $this->intMes";
+            if(!$flag){
+                $tipoBusqueda = "AND MONTH(cab.fecha) = $this->intMes";
+            }
+            if($tipo=="inversion"){
+                $sqlTipo = "det.bpim != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "det.cuentap like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "det.cuentap like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "det.cuentap like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM tesoordenpago cab
+            INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
+            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+
+            $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM tesoordenpago cab
+            INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
+            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            return $request;
+        }
+        public function selectNomina($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            $tipoBusqueda = "AND MONTH(cab.fecha) BETWEEN 1 AND $this->intMes";
+            if(!$flag){
+                $tipoBusqueda = "AND MONTH(cab.fecha) = $this->intMes";
+            }
+            if($tipo=="inversion"){
+                $sqlTipo = "det.bpin != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "det.cuenta like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "det.cuenta like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "det.cuenta like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM humnomina_aprobado cab
+            INNER JOIN  humnom_presupuestal det ON cab.id_nom =det.id_nom
+            WHERE det.estado='P' AND cab.vigencia = $this->intVigencia AND cab.estado != 'N'
+            AND det.medio_pago like '$strPago%' AND det.vigencia_gasto like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+            $request = $this->select($sql)['total'];
+            return $request;
+        }
+        public function selectEgresos($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            $tipoBusqueda = "AND MONTH(cab.fecha) BETWEEN 1 AND $this->intMes";
+            if(!$flag){
+                $tipoBusqueda = "AND MONTH(cab.fecha) = $this->intMes";
+            }
+            if($tipo=="inversion"){
+                $sqlTipo = "det.bpim != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "det.cuentap like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "det.cuentap like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "det.cuentap like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM tesoegresos cab
+            INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
+            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+
+            $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
+            FROM tesoegresos cab
+            INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
+            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
+            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            return $request;
+        }
+        public function selectEgresosNomina($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            $tipoBusqueda = "AND MONTH(cab.fecha) BETWEEN 1 AND $this->intMes";
+            if(!$flag){
+                $tipoBusqueda = "AND MONTH(cab.fecha) = $this->intMes";
+            }
+            if($tipo=="inversion"){
+                $sqlTipo = "det.bpin != ''";
+            }else if($tipo=="funcionamiento"){
+                $sqlTipo = "det.cuentap like '2.1%'";
+            }else if($tipo=="operacion"){
+                $sqlTipo = "det.cuentap like '2.4%'";
+            }else if($tipo=="deuda"){
+                $sqlTipo = "det.cuentap like '2.2%'";
+            }
+            $sql = "SELECT COALESCE(SUM(det.valordevengado),0) as total
+            FROM tesoegresosnomina cab
+            INNER JOIN  tesoegresosnomina_det det ON cab.id_egreso =det.id_egreso
+            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
+            AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
+            AND det.medio_pago like '$strPago%' AND det.vigencia_gasto like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+
+            $sql2 = "SELECT COALESCE(SUM(det.valordevengado),0) as total
+            FROM tesoegresosnomina cab
+            INNER JOIN  tesoegresosnomina_det det ON cab.id_egreso =det.id_egreso
+            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
+            AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
+            AND det.medio_pago like '$strPago%' AND det.vigencia_gasto like '$strGasto%'
+            $tipoBusqueda AND $sqlTipo";
+            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            return $request;
+        }
+    }
+?>
