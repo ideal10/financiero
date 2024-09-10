@@ -184,7 +184,7 @@
 					$_POST['sanciones'] = $r2[5];
 					$_POST['retenciones'] = $r2[4];
 					$_POST['bomberil'] = $r2[3];
-					$_POST['valortotal'] = $r2[7];
+					$_POST['valortotal'] = $r2[30];
 					$_POST['intereses'] = $r2[25];
 					$_POST['interesesind'] = $r2[26];
 					$_POST['interesesavi'] = $r2[27];
