@@ -188,9 +188,12 @@
             $sql = "SELECT COALESCE(SUM(det.valor),0) as total
             FROM tesoordenpago cab
             INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
-            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
-            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia
+            AND cab.tipo_mov = '201' AND det.vigencia = $this->intVigencia AND cab.estado != 'R'
+            AND cab.estado != 'N' AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+
             $tipoBusqueda AND $sqlTipo";
+
 
             $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
             FROM tesoordenpago cab

@@ -17,11 +17,7 @@
                 $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto)+
                 $this->selectReducciones($intVigencia,$intMes,$strPago,$strGasto)+
                 $this->selectTraslados($intVigencia,$intMes,$strPago,$strGasto);
-                /*
-                dep($this->selectInicial($intVigencia,$strPago,$strGasto));
-                dep($this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto));
-                dep($this->selectReducciones($intVigencia,$intMes,$strPago,$strGasto));
-                dep($this->selectTraslados($intVigencia,$intMes,$strPago,$strGasto));exit;*/
+
 
                 $funcionamientoInicial =
                 $this->selectInicialGastos($intVigencia,$strPago,$strGasto,"funcionamiento")+
@@ -74,6 +70,7 @@
                 $deudaObligacion = $this->selectOrdenPago($intVigencia,$intMes,$strPago,$strGasto,"deuda",false)+
                 $this->selectNomina($intVigencia,$intMes,$strPago,$strGasto,"deuda",false);
                 $totalObligacion = $inversionObligacion+$funcionamientoObligacion+$operacionObligacion+$deudaObligacion;
+
 
                 //Pagos
                 $inversionPagos = $this->selectEgresos($intVigencia,$intMes,$strPago,$strGasto,"inversion",false)+
