@@ -869,7 +869,7 @@ window.addEventListener("load", function(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
     if(!vueFlag){
         document.querySelector(".cinta").style.display = "none";
+        setNewStyleFile();
     }
     getNavInfo();
-    setNewStyleFile();
 });
