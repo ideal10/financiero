@@ -197,8 +197,8 @@ var app = new Vue({
                 if(!flag){
                     this.arrDetalles.push({
                         fecha:app.txtFecha,
-                        cuenta_debito:app.objCuentaDebito,
-                        cuenta_credito:app.objCuentaCredito,
+                        cuenta_debito:JSON.parse(JSON.stringify(app.objCuentaDebito)),
+                        cuenta_credito:JSON.parse(JSON.stringify(app.objCuentaCredito)),
                         centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                     });
                 }else{
@@ -208,8 +208,8 @@ var app = new Vue({
             }else{
                 this.arrDetalles.push({
                     fecha:app.txtFecha,
-                    cuenta_debito:app.objCuentaDebito,
-                    cuenta_credito:app.objCuentaCredito,
+                    cuenta_debito:JSON.parse(JSON.stringify(app.objCuentaDebito)),
+                    cuenta_credito:JSON.parse(JSON.stringify(app.objCuentaCredito)),
                     centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                 });
             }

@@ -222,10 +222,10 @@ var app = new Vue({
                 if(!flag){
                     this.arrDetalles.push({
                         fecha:app.txtFecha,
-                        cuenta_activo:app.objCuentaActivo,
-                        cuenta_perdida:app.objCuentaPerdida,
-                        cuenta_recuperacion:app.objCuentaRecuperacion,
-                        cuenta_retiro:app.objCuentaRetiro,
+                        cuenta_activo:JSON.parse(JSON.stringify(app.objCuentaActivo)),
+                        cuenta_perdida:JSON.parse(JSON.stringify(app.objCuentaPerdida)),
+                        cuenta_recuperacion:JSON.parse(JSON.stringify(app.objCuentaRecuperacion)),
+                        cuenta_retiro:JSON.parse(JSON.stringify(app.objCuentaRetiro)),
                         centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                         disposicion:app.arrDisposiciones.filter(function(e){return app.selectDisposicion == e.codigo})[0]
                     });
@@ -236,10 +236,10 @@ var app = new Vue({
             }else{
                 this.arrDetalles.push({
                     fecha:app.txtFecha,
-                    cuenta_activo:app.objCuentaActivo,
-                    cuenta_perdida:app.objCuentaPerdida,
-                    cuenta_recuperacion:app.objCuentaRecuperacion,
-                    cuenta_retiro:app.objCuentaRetiro,
+                    cuenta_activo:JSON.parse(JSON.stringify(app.objCuentaActivo)),
+                    cuenta_perdida:JSON.parse(JSON.stringify(app.objCuentaPerdida)),
+                    cuenta_recuperacion:JSON.parse(JSON.stringify(app.objCuentaRecuperacion)),
+                    cuenta_retiro:JSON.parse(JSON.stringify(app.objCuentaRetiro)),
                     centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                     disposicion:app.arrDisposiciones.filter(function(e){return app.selectDisposicion == e.codigo})[0]
                 });

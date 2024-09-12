@@ -114,7 +114,7 @@ var app = new Vue({
                 this.txtResultados = this.arrCuentasCopy.length;
             }else if(type == "cod_cuenta"){
                 this.objCuenta = {};
-                this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==search)[0]));
+                this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentas.filter(e=>e.codigo==search)[0]));
             }else if(type == "search"){
                 this.arrSearchCopy = [...this.arrSearch.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultados = this.arrSearchCopy.length;
@@ -181,7 +181,7 @@ var app = new Vue({
                 if(!flag){
                     this.arrDetalles.push({
                         fecha:app.txtFecha,
-                        cuenta:app.objCuenta,
+                        cuenta:JSON.parse(JSON.stringify(app.objCuenta)),
                         centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                         debito: app.selectTipo == 1 ? "S" : "N",
                         credito: app.selectTipo == 2 ? "S" : "N"
@@ -193,7 +193,7 @@ var app = new Vue({
             }else{
                 this.arrDetalles.push({
                     fecha:app.txtFecha,
-                    cuenta:app.objCuenta,
+                    cuenta:JSON.parse(JSON.stringify(app.objCuenta)),
                     centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                     debito: app.selectTipo == 1 ? "S" : "N",
                     credito: app.selectTipo == 2 ? "S" : "N"

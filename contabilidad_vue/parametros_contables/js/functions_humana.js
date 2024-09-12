@@ -181,7 +181,7 @@ var app = new Vue({
                 if(!flag){
                     this.arrDetalles.push({
                         fecha:app.txtFecha,
-                        cuenta:app.objCuenta,
+                        cuenta:JSON.parse(JSON.stringify(app.objCuenta)),
                         centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                         debito: app.selectTipo == 1 ? "S" : "N",
                         credito: app.selectTipo == 2 ? "S" : "N"
@@ -193,7 +193,7 @@ var app = new Vue({
             }else{
                 this.arrDetalles.push({
                     fecha:app.txtFecha,
-                    cuenta:app.objCuenta,
+                    cuenta:JSON.parse(JSON.stringify(app.objCuenta)),
                     centro:app.arrCentros.filter(function(e){return app.selectCentro == e.codigo})[0],
                     debito: app.selectTipo == 1 ? "S" : "N",
                     credito: app.selectTipo == 2 ? "S" : "N"
