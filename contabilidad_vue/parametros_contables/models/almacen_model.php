@@ -23,7 +23,7 @@
             );
         }
         public function selectCuentas(){
-            $sql ="SELECT cuenta as codigo,nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
+            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }

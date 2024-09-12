@@ -123,6 +123,7 @@ var app = new Vue({
             }else if(type == "cod_cuenta"){
                 this.objCuenta = {};
                 this.objCuenta = JSON.parse(JSON.stringify(this.arrCuentasCopy.filter(e=>e.codigo==search)[0]));
+                this.selectTipo = this.objCuenta.naturaleza == "DEBITO" ? 1 : 2;
             }else if(type == "cod_tercero"){
                 this.objTercero = {};
                 this.objTercero = JSON.parse(JSON.stringify(this.arrTercerosCopy.filter(e=>e.codigo==search)[0]));
@@ -252,6 +253,7 @@ var app = new Vue({
                 this.isModalTercero = false;
             }else{
                 this.objCuenta = item;
+                this.selectTipo = item.naturaleza == "DEBITO" ? 1 : 2;
                 this.isModal = false;
             }
         },
