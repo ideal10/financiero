@@ -138,7 +138,7 @@
 
 					while ($row =mysqli_fetch_row($resp))
 					{
-						if ($row[8] == 2) {
+						if ($row[7] == 2 && $row[8] == 2) {
 							//Debe validar que tiene cuenta presupuestal
 
 							if ($row[2] == 'S') {
@@ -180,7 +180,7 @@
 								}
 							}
 						}
-						else if ($row[7] == 1) {
+						else if ($row[7] == 1 || $row[8] == 1) {
 							$validacion = true;
 						}
 						else {
