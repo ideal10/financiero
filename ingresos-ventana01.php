@@ -22,7 +22,7 @@
 			function ponprefijo(pref,opc,parametros,contabiliza)
 			{
 				if (parametros == true) {
-					
+
 					parent.document.form2.codingreso.value =pref;
 					parent.document.form2.ningreso.value =opc ;
 					parent.document.form2.bin.value =1 ;
@@ -37,9 +37,9 @@
 				else {
 					alert("Parametriza correctamente el código de ingreso");
 				}
-				
-			} 
-		</script> 
+
+			}
+		</script>
 		<?php titlepag();?>
 	</head>
 	<body >
@@ -75,7 +75,7 @@
 				<?php
 					$crit1=" ";
 					$crit2=" ";
-					
+
 					if (@ $_POST['nombre']!="") {
 						$crit1 = "AND concat_ws(' ', nombre,codigo) LIKE '%".$_POST['nombre']."%'";
 					}
@@ -93,7 +93,7 @@
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px;cursor:default;'>";
 					}
-					else 
+					else
 					{
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px;cursor:pointer;' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px;cursor:pointer;' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -131,27 +131,28 @@
 							<td class='titulos2' width='80%'>Nombre</td>
 							<td class='titulos2' width='10%'>Tipo</td>
 							<td class='titulos2' width='10%'>Parametrización</td>
-						</tr>";	
+						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$validacion = true;
 
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp))
 					{
-						if ($row[4] == "") {
+                        var_dump($row);
+						if ($row[8] == 2) {
 							//Debe validar que tiene cuenta presupuestal
-							
+
 							if ($row[2] == 'S') {
-								
+
 								$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 								$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
-								
+
 								$sqlFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
 								$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
-								
+
 								if ($rowDetalle[0] == "" && $rowFuente[0] == "") {
 									$validacion = false;
-								}	
+								}
 								else {
 									$validacion = true;
 								}
@@ -180,7 +181,7 @@
 								}
 							}
 						}
-						else if ($row[4] == "N" || $row[4] == "D" || $row[4] == "M") {
+						else if ($row[7] == 1) {
 							$validacion = true;
 						}
 						else {
