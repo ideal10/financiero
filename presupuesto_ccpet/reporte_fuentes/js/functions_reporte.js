@@ -70,6 +70,35 @@ var app = new Vue({
                 e.is_checked = this.isCheckAll;
             });
         },
+        exportPdf:function(){
+
+        },
+        exportExcel:function(){
+            if(app.arrData.length == 0){
+                Swal.fire("Atención!","Debe generar el reporte para generar el excel.","warning");
+                return false;
+            }
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action= URL;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("fecha_inicial",this.txtFechaInicial);
+            addField("fecha_final",this.txtFechaFinal);
+            addField("action","excel");
+            addField("data",JSON.stringify(this.arrData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
