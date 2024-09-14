@@ -138,7 +138,6 @@
 
 					while ($row =mysqli_fetch_row($resp))
 					{
-                        var_dump($row);
 						if ($row[8] == 2) {
 							//Debe validar que tiene cuenta presupuestal
 
