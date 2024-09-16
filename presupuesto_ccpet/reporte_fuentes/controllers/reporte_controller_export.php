@@ -359,6 +359,7 @@
                     foreach ($arrData as $data) {
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',6);
+                        $pdf->SetTextColor(0,0,0);
                         $strVigencia = $pdf->getNumLines($data['vigencia'],22);
                         $strFuente = $pdf->getNumLines($data['nombre'],20);
                         $max = max($strVigencia,$strFuente);
