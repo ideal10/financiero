@@ -14,26 +14,26 @@
                 //Inicial
                 $inversionInicial =
                 $this->selectInicial($intVigencia,$strPago,$strGasto)+
-                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto)+
+                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto)-
                 $this->selectReducciones($intVigencia,$intMes,$strPago,$strGasto)+
                 $this->selectTraslados($intVigencia,$intMes,$strPago,$strGasto);
 
 
                 $funcionamientoInicial =
                 $this->selectInicialGastos($intVigencia,$strPago,$strGasto,"funcionamiento")+
-                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto,"funcionamiento")+
+                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto,"funcionamiento")-
                 $this->selectReducciones($intVigencia,$intMes,$strPago,$strGasto,"funcionamiento") +
                 $this->selectTraslados($intVigencia,$intMes,$strPago,$strGasto,"funcionamiento");
 
                 $operacionInicial =
                 $this->selectInicialGastos($intVigencia,$strPago,$strGasto,"operacion")+
-                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto,"operacion")+
+                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto,"operacion")-
                 $this->selectReducciones($intVigencia,$intMes,$strPago,$strGasto,"operacion") +
                 $this->selectTraslados($intVigencia,$intMes,$strPago,$strGasto,"operacion");
 
                 $deudaInicial =
                 $this->selectInicialGastos($intVigencia,$strPago,$strGasto,"deuda")+
-                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto,"deuda")+
+                $this->selectAdiciones($intVigencia,$intMes,$strPago,$strGasto,"deuda")-
                 $this->selectReducciones($intVigencia,$intMes,$strPago,$strGasto,"deuda") +
                 $this->selectTraslados($intVigencia,$intMes,$strPago,$strGasto,"deuda");
 
