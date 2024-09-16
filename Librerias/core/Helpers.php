@@ -146,8 +146,21 @@
         $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
         $con->insert($sql,$arrData);
     }
-    function formatNum(int $num,$decimales=0,$separador_decimal=",",$separador_millar="."){
-        $num = number_format($num,$decimales,$separador_decimal,$separador_millar);
+    function formatNum(int $num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
+        $div = $divisa ? "$" : "";
+        $num = $div.number_format($num,$decimales,$separador_decimal,$separador_millar);
         return $num;
+    }
+    function configBasica(){
+        $con = new Mysql();
+        $sql = "SELECT * FROM configbasica WHERE estado='S'";
+        $request = $con->select($sql);
+        return $request;
+    }
+    function searchUser(string $cedula){
+        $con = new Mysql();
+        $sql = "SELECT * FROM usuarios WHERE cc_usu = '$cedula'";
+        $request = $con->select($sql);
+        return $request;
     }
 ?>
