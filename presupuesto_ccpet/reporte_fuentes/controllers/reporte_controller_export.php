@@ -317,29 +317,29 @@
                     $pdf->SetFillColor(51, 153, 204);
                     $pdf->SetTextColor(255,255,255);
                     $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(40,4,"Fecha","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(53,4,"Fecha","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
-                    $pdf->MultiCell(237,4,"Desde ".$strFechaInicial." Hasta ".$strFechaFinal,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(224,4,"Desde ".$strFechaInicial." Hasta ".$strFechaFinal,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->ln();
                     $pdf->SetFillColor(51, 153, 204);
                     $pdf->SetTextColor(255,255,255);
                     $pdf->SetFont('Helvetica','b',7);
-                    $pdf->MultiCell(57,4,"","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(53,4,"","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(35,4,"Inicial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(35,4,"Adición","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(35,4,"Reducción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(35,4,"Traslados","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(35,4,"Definitivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(45,4,"","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(49,4,"","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(153,221,255);
                     $pdf->SetFont('helvetica','B',6);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->MultiCell(22,$intAltoHead,"Vigencia del gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(15,$intAltoHead,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(11,$intAltoHead,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(20,$intAltoHead,"Nombre fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(17.5,$intAltoHead,"Ingresos","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(17.5,$intAltoHead,"Egresos","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -351,9 +351,9 @@
                     $pdf->MultiCell(17.5,$intAltoHead,"Contracrédito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(17.5,$intAltoHead,"Ingresos","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(17.5,$intAltoHead,"Egresos","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(15,$intAltoHead,"Recaudo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(15,$intAltoHead,"Pago","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(15,$intAltoHead,"Diferencia (Recaudo-pago)","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(16,$intAltoHead,"Recaudo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(16,$intAltoHead,"Pago","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(17,$intAltoHead,"Diferencia (Recaudo-pago)","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $fill = true;
                     foreach ($arrData as $data) {
@@ -365,7 +365,7 @@
                         $max = max($strVigencia,$strFuente);
                         $height = $intAltoHead*$max;
                         $pdf->MultiCell(22,$height,$data['vigencia'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(15,$height,$data['codigo'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(11,$height,$data['codigo'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                         if(!$data['inicial_estado']){
                             $pdf->SetFillColor(255,0,0);
@@ -416,8 +416,8 @@
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetTextColor(0,0,0);
 
-                        $pdf->MultiCell(15,$height,formatNum($data['recaudo'],0,",",".",true),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(15,$height,formatNum($data['pago'],0,",",".",true),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(16,$height,formatNum($data['recaudo'],0,",",".",true),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(16,$height,formatNum($data['pago'],0,",",".",true),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                         if(!$data['diferencia_estado']){
                             $pdf->SetFillColor(255,0,0);
                             $pdf->SetTextColor(255,255,255);
@@ -425,7 +425,7 @@
                             $pdf->SetFillColor(245,245,245);
                             $pdf->SetTextColor(0,0,0);
                         }
-                        $pdf->MultiCell(15,$height,formatNum($data['diferencia'],0,",",".",true),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(17,$height,formatNum($data['diferencia'],0,",",".",true),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                         $fill = !$fill;
                         $pdf->ln();
                         if($pdf->GetY()>165){
