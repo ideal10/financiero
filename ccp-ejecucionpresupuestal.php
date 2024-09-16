@@ -51,6 +51,7 @@
 							<li onClick="location.href='ccp-ejecucionpresupuestal-inv.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - Por Sectores - Inversión</li>
 							<!-- <li onClick="location.href='ccp-auxiliarGastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Auxiliar por Cuentas Gastos</li> -->
 							<li onClick="location.href='ccp-ejecuPresuGastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - CPC - Funcionamiento, Servicio de la deuda</li>
+                            <li onClick="location.href='ccp-reporteFuentesRecursos'" style="cursor:pointer;">Reporte por fuente de recursos</li>
 							<!-- <li onClick="location.href='ccp-ejecucioningresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto ingresos</li> -->
 							<!-- <li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos a nivel cuentas</li>
 							<li onClick="location.href='ccp-estadoregistro.php'" style="cursor:pointer;">Estado de registros</li>
