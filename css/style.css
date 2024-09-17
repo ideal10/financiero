@@ -919,6 +919,9 @@ table.table.table-base{
 .fs-5{
     font-size: calc(3 * var(--spacer)) !important;
 }
+.cursor-pointer{
+    cursor: pointer;
+}
 
 
 /***********************MEDIA QUERIES**********************/
