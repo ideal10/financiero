@@ -241,7 +241,7 @@
 						$fec = explode("/", $_POST['fechafin']);
 						$fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
 						
-						$sqlReciboCaja = "SELECT id, valor_total, id_cliente, fecha FROM srvrecaudo_anticipo WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
+						$sqlReciboCaja = "SELECT id, valor_total, id_cliente, fecha FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
 						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
 
