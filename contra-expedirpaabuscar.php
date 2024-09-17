@@ -1,4 +1,6 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
@@ -15,6 +17,9 @@
 		<title>:: IDEAL 10 - Contrataci&oacute;n</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
@@ -66,7 +71,7 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "contra-modalidad.php";}
+			function funcionmensaje(){document.location.href = "contra-expedirpaabuscar.php";}
 			function respuestaconsulta(estado,pregunta)
 			{
 				if(estado=="S")
@@ -89,6 +94,25 @@
 			}
 			function buscar(){
 				document.form2.submit();
+			}
+
+			function eliminar(consec) {
+				Swal.fire({
+					title:"¿Estás segur@ de eliminar?",
+					text:"",
+					icon: 'warning',
+					showCancelButton:true,
+					confirmButtonColor: '#3085d6',
+					cancelButtonColor: '#d33',
+					confirmButtonText:"Sí, eliminar",
+					cancelButtonText:"No, cancelar"
+				}).then(async function(result){
+					if(result.isConfirmed){
+						document.form2.consec.value = consec;
+						document.form2.deleted.value = '2';
+						document.form2.submit();
+					}
+				});
 			}
 		</script>
 		<?php titlepag();?>
@@ -224,7 +248,7 @@
 			if ($_POST['descripcion']!=""){$crit2=" AND descripcion LIKE '%$_POST[descripcion]%' ";}
 			if ($_POST['estado']!=""){$crit3=" AND estado LIKE '%$_POST[estado]%' ";}
 			//sacar el consecutivo 
-			$sqlr="SELECT * FROM contrasolicitudpaa WHERE codigo>0 AND estado<>'S' ".$crit1.$crit2.$crit3." ORDER BY CAST(codigo AS UNSIGNED)";
+			$sqlr="SELECT * FROM contrasolicitudpaa WHERE codigo>0 AND estado<>'S' ".$crit1.$crit2.$crit3." ORDER BY CAST(codigo AS UNSIGNED) DESC";
 			$resp = mysqli_query($linkbd,$sqlr);
 			$ntr = mysqli_num_rows($resp);
 			$_POST['numtop']=$ntr;
@@ -245,6 +269,7 @@
 						<td class='titulos2' style=\"width:8%\" rowspan='2'>Vigencia</td>
 						<td class='titulos2' style=\"width:10%\" align=\"middle\" colspan='5' >Estado</td>
 						<td class='titulos2' width='3%' align=\"middle\"  rowspan='2'>Editar</td>
+						<td class='titulos2' width='3%' align=\"middle\"  rowspan='2'>Eliminar</td>
 					</tr>
 					<tr>
 						
@@ -308,6 +333,7 @@
 						<td align=\"middle\" style='font-weight: bold;text-align:center;text-rendering: optimizeLegibility;' ><img src='$ruta4' width='16' height='16'></td>
 						<td align=\"middle\" style='font-weight: bold;text-align:center;text-rendering: optimizeLegibility;' ><img src='$ruta5' width='16' height='16'></td>
 						<td align=\"middle\"><a $url><img src='imagenes/$imagen' $estilo></a></td>
+						<td align=\"middle\"><a onclick='eliminar($row[0])'><img src='imagenes/eliminar.png' style='width: 20px;height: 20px'></a></td>
 					</tr>";
 				 $con+=1;
 				 $aux=$iter;
@@ -325,10 +351,22 @@ if ($_POST['numtop']==0)
 	</table>";
 }
  echo"</table>";
-
 ?>
 			</div>
+			<input type="hidden" name="consec" id="consec" value="">
+			<input type="hidden" name="deleted" id="deleted" value="1">
             <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
+
+		<?php 
+		if($_POST['deleted'] == "2") {
+			$sql_delete = "DELETE FROM contrasolicitudpaa WHERE codigo = '$_POST[consec]'";
+			mysqli_query($linkbd, $sql_delete);
+			echo "
+			<script>
+				despliegamodalm('visible','1','Solicitud eliminada');
+			</script>";
+		}
+		?>
 		</form>
 	</body>
 </html>
