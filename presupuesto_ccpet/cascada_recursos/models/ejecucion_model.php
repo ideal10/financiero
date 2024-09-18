@@ -248,17 +248,10 @@
             $sql = "SELECT COALESCE(SUM(det.valor),0) as total
             FROM tesoegresos cab
             INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
-            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
+            WHERE cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia AND cab.estado NOT IN ('R','N')
             AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
             $tipoBusqueda AND $sqlTipo";
-
-            $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
-            FROM tesoegresos cab
-            INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
-            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
-            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
-            $tipoBusqueda AND $sqlTipo";
-            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            $request = $this->select($sql)['total'];
             return $request;
         }
         public function selectEgresosNomina($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
@@ -277,22 +270,15 @@
             }else if($tipo=="deuda"){
                 $sqlTipo = "det.cuentap like '2.2%'";
             }
+
             $sql = "SELECT COALESCE(SUM(det.valordevengado),0) as total
             FROM tesoegresosnomina cab
             INNER JOIN  tesoegresosnomina_det det ON cab.id_egreso =det.id_egreso
-            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
+            WHERE cab.vigencia = $this->intVigencia AND cab.estado = 'S'
             AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
             AND det.medio_pago like '$strPago%' AND det.vigencia_gasto like '$strGasto%'
             $tipoBusqueda AND $sqlTipo";
-
-            $sql2 = "SELECT COALESCE(SUM(det.valordevengado),0) as total
-            FROM tesoegresosnomina cab
-            INNER JOIN  tesoegresosnomina_det det ON cab.id_egreso =det.id_egreso
-            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
-            AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
-            AND det.medio_pago like '$strPago%' AND det.vigencia_gasto like '$strGasto%'
-            $tipoBusqueda AND $sqlTipo";
-            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            $request = $this->select($sql)['total'] ;
             return $request;
         }
     }
