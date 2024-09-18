@@ -54,7 +54,7 @@
             LEFT JOIN terceros tb ON cta.tercero = tb.cedulanit
             WHERE det.tipo_mov='201' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal') AND det.estado = 'S' AND cab.estado = 'S'
-            AND cab.tipo_mov='201' AND det.fuente like '$this->strFuente%' AND pro.estado = 'S' AND cab.tercero like '$this->strTercero%'
+            AND cab.tipo_mov='201' AND det.fuente like '$this->strFuente%' AND cab.tercero like '$this->strTercero%'
             AND cab.id_egreso like '$this->intEgreso%'
             GROUP BY cab.id_egreso, cab.banco, det.cuentap, det.fuente, det.medio_pago, det.codigo_vigenciag,
             det.bpim,det.indicador_producto
