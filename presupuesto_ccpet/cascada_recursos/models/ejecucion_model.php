@@ -108,33 +108,83 @@
         public function selectCdp($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
             $this->intVigencia = $intVigencia;
             $this->intMes = $intMes;
+            $sql ="";
             $tipoBusqueda = "AND MONTH(cab.fecha) BETWEEN 1 AND $this->intMes";
             if(!$flag){
                 $tipoBusqueda = "AND MONTH(cab.fecha) = $this->intMes";
             }
-            if($tipo=="inversion"){
-                $sqlTipo = "det.bpim != ''";
-            }else if($tipo=="funcionamiento"){
-                $sqlTipo = "det.cuenta like '2.1%'";
-            }else if($tipo=="operacion"){
+            if($tipo=="operacion"){
                 $sqlTipo = "det.cuenta like '2.4%'";
             }else if($tipo=="deuda"){
                 $sqlTipo = "det.cuenta like '2.2%'";
+            }else if($tipo=="inversion"){
+                $sqlTipo = "det.cuenta like '2.3%'";
             }
-            $sql = "SELECT COALESCE(SUM(det.valor),0) as total
+            $sql = "SELECT
+            det.seccion_presupuestal,
+            det.bpim,
+            det.fuente,
+            det.medio_pago,
+            det.indicador_producto,
+            COALESCE(SUM(det.valor),0) as valor,
+            det.codigo_vigenciag,
+            cab.consvigencia,
+            cab.vigencia
             FROM ccpetcdp cab
-            INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
-            WHERE det.tipo_mov='201' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '201'
-            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
-            $tipoBusqueda AND $sqlTipo";
+            INNER JOIN ccpetcdp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+            WHERE  det.vigencia = '$this->intVigencia' AND cab.vigencia = '$this->intVigencia' AND $sqlTipo
+            AND cab.tipo_mov = '201' AND det.tipo_mov = '201' AND det.codigo_vigenciag like '$strGasto%'  $tipoBusqueda
+            GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago,
+            det.indicador_producto, det.codigo_vigenciag, cab.consvigencia, cab.vigencia;";
 
-            $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
-            FROM ccpetcdp cab
-            INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
-            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
-            AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
-            $tipoBusqueda AND $sqlTipo";
-            $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
+            if($tipo=="funcionamiento"){
+                $sql = "SELECT DISTINCT
+                det.cuenta, det.fuente,
+                det.seccion_presupuestal, det.codigo_vigenciag,
+                det.medio_pago, SUM(det.valor) as valor, cab.consvigencia, cab.vigencia
+                FROM ccpetcdp cab
+                INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
+                WHERE cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia
+                AND (det.cuenta like '2.1%' OR det.cuenta like '2.2%' OR det.cuenta like det.cuenta like '2.4%')
+                AND cab.tipo_mov = '201' AND det.tipo_mov = '201' AND det.codigo_vigenciag like '$strGasto%'
+                $tipoBusqueda GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal,
+                det.codigo_vigenciag, det.medio_pago";
+            }
+            $totalCdp = 0;
+            $totalCdpRev = 0;
+            if($sql != ""){
+                $arrCdp = $this->select_all($sql);
+                if(!empty($arrCdp)){
+                    foreach ($arrCdp as $cdp) {
+                        $totalCdp+= $cdp['valor'];
+                        $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
+                        FROM ccpetcdp cab
+                        INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
+                        WHERE det.tipo_mov like '4%' AND cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia
+                        AND cab.tipo_mov like '4%' AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
+                        $tipoBusqueda AND $sqlTipo AND det.seccion_presupuestal = '$cdp[seccion_presupuestal]'
+                        AND det.fuente = '$cdp[fuente]' AND det.medio_pago = '$cdp[medio_pago]' AND det.bpim = '$cdp[bpim]'
+                        AND det.codigo_vigenciag = '$cdp[codigo_vigenciag]' AND det.indicador_producto = '$cdp[indicador_producto]'
+                        AND det.consvigencia = '$cdp[consvigencia]' AND det.vigencia = '$cdp[vigencia]'
+                        GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago, det.indicador_producto,
+                        det.codigo_vigenciag, cab.consvigencia, cab.vigencia,det.cuenta";
+
+                        if($tipo=="funcionamiento"){
+                            $sql = "SELECT SUM(DET.valor) as valor
+                            FROM ccpetcdp cab
+                            INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
+                            WHERE cab.vigencia = '$this->intVigencia'
+                            AND det.vigencia = '$this->intVigencia' AND det.cuenta = '$cdp[cuenta]'
+                            AND cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%' AND det.fuente = '$cdp[fuente]'
+                            AND det.seccion_presupuestal = '$cdp[seccion_presupuestal]' AND det.codigo_vigenciag = '$cdp[codigo_vigenciag]'
+                            AND det.medio_pago = '$cdp[medio_pago]' $tipoBusqueda
+                            GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago";
+                        }
+                        $totalCdpRev += $this->select($sql)['valor'];
+                    }
+                }
+            }
+            $request = $totalCdp - $totalCdpRev;
             return $request;
         }
         public function selectRp($intVigencia,$intMes,$strPago,$strGasto,$tipo ="inversion",$flag=true){
@@ -163,7 +213,7 @@
             $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
             FROM ccpetrp cab
             INNER JOIN  ccpetrp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
-            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
+            WHERE det.tipo_mov like '4%' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov like '4%'
             AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
             $tipoBusqueda AND $sqlTipo";
             $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
@@ -198,7 +248,7 @@
             $sql2 = "SELECT COALESCE(SUM(det.valor),0) as total
             FROM tesoordenpago cab
             INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
-            WHERE det.tipo_mov='401' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov = '401'
+            WHERE det.tipo_mov like '4%' AND cab.vigencia = $this->intVigencia AND cab.tipo_mov like '4%'
             AND det.medio_pago like '$strPago%' AND det.codigo_vigenciag like '$strGasto%'
             $tipoBusqueda AND $sqlTipo";
             $request = $this->select($sql)['total'] - $this->select($sql2)['total'];
@@ -281,5 +331,6 @@
             $request = $this->select($sql)['total'] ;
             return $request;
         }
+
     }
 ?>
