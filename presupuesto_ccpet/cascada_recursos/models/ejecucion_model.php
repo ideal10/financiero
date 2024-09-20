@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    ini_set('display_errors', '1');
+    /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
+    error_reporting(E_ALL);*/
     class EjecucionModel extends Mysql{
         private $intVigencia;
         private $intMes;
@@ -170,7 +170,7 @@
                         det.codigo_vigenciag, cab.consvigencia, cab.vigencia,det.cuenta";
 
                         if($tipo=="funcionamiento"){
-                            $sql = "SELECT SUM(DET.valor) as valor
+                            $sql = "SELECT SUM(det.valor) as valor
                             FROM ccpetcdp cab
                             INNER JOIN  ccpetcdp_detalle det ON cab.vigencia =det.vigencia AND cab.consvigencia = det.consvigencia
                             WHERE cab.vigencia = '$this->intVigencia'
