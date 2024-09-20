@@ -313,9 +313,21 @@ table.table.table-base{
     padding-right: 1rem;
     width: 100%;
     box-shadow: none;
+    border-color: var(--color-gray);
     background-color: var(--color-white);
 }
-.form-control input:focus{
+.form-control textarea{
+    font-size: 0.8rem;
+    border-radius: 5px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    width: 100%;
+    box-shadow: none;
+    border-color: var(--color-gray);
+    background-color: var(--color-white);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+.form-control input:focus,.form-control textarea:focus{
     outline: none;
     transition: none;
     -webkit-transition: none;
@@ -963,6 +975,9 @@ table.table.table-base{
         padding-right: 0.7rem;
         width: 100%;
     }
+    .form-number span{
+        height: 1.4rem;
+    }
     .btn {
         --bs-btn-padding-y: 0.10rem ;
     }
@@ -988,7 +1003,9 @@ table.table.table-base{
     .form-control{
         margin: 0.5rem;
     }
-
+    .form-number span{
+        height: 1.9rem;
+    }
     .form-control input, .form-control select{
         height: 2rem;
         font-size: 0.8rem;
