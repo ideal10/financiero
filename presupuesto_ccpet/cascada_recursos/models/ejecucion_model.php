@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ALL);
     class EjecucionModel extends Mysql{
         private $intVigencia;
         private $intMes;
