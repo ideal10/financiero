@@ -1,0 +1,225 @@
+<?php
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
+	session_start();
+    if(empty($_SESSION)){
+        header("location: index.php");
+    }
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+?>
+<!DOCTYPE >
+<html lang=es>
+	<head>
+    <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorería</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+        <script type="text/javascript" src="css/programas.js"></script>
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+	</head>
+	<body>
+		<header>
+			<table>
+				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+			</table>
+		</header>
+
+        <main id="myapp" v-cloak>
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+            <nav>
+                <table>
+                    <tr><?php menu_desplegable("teso");?></tr>
+                </table>
+                <div class="bg-white group-btn p-1" id="newNavStyle">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                    </button>
+                    <button type="button" @click="mypop=window.open('teso-teso-ingresosLiquidacionIngresos','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <span class="group-hover:text-white">Duplicar pantalla</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+                    </button>
+                </div>
+            </nav>
+            <section class="bg-white">
+                <div>
+                    <div>
+                        <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
+                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+                        <div class="d-flex w-75">
+                            <div class="form-control w-25">
+                                <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="date" v-model="txtFecha">
+                            </div>
+                            <div class="form-control w-25">
+                                <label class="form-label">Causación contable <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectCausacion">
+                                    <option value="1">Si</option>
+                                    <option value="2">No</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+                                <div class="d-flex">
+                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true" @change="search('cod_tercero')" >
+                                    <input type="text" v-model="objTercero.nombre" disabled>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex w-75">
+                            <div class="form-control">
+                                <label class="form-label">Concepto <span class="text-danger fw-bolder">*</span>:</label>
+                                <textarea rows="3" v-model="txtConcepto"></textarea>
+                            </div>
+                        </div>
+                        <h2 class="titulos m-0">Detalle</h2>
+                        <div class="d-flex w-75">
+                            <div class="form-control">
+                                <label class="form-label">Código de ingreso:</label>
+                                <div class="d-flex">
+                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objIngreso.codigo" @dblclick="isModalIngreso=true" @change="search('cod_ingreso')" >
+                                    <input type="text" v-model="objIngreso.nombre" disabled>
+                                </div>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Centro de costos:</label>
+                                <select v-model="selectCentro">
+                                    <option v-for="(data,index) in arrCentros" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
+                                </select>
+                            </div>
+                            <div class="form-control w-50">
+                                <label class="form-label" for="">Valor:</label>
+                                <div class="form-number number-primary">
+                                    <span></span>
+                                    <input type="number" v-model="txtValor">
+                                    <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive table-sm">
+                            <table class="table">
+                                <thead class="text-center">
+                                    <tr>
+                                        <th>Ingreso</th>
+                                        <th>Centro de costo</th>
+                                        <th>Valor</th>
+                                        <th>Opciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-normal ">
+                                    <tr v-for="(data,index) in arrData" :key="index">
+                                        <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
+                                        <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
+                                        <td class="text-right">{{formatNum(data.valor)}}</td>
+                                        <td><button type="button" class="btn btn-sm btn-danger">Eliminar</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div v-show="isModalTercero" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar terceros</h5>
+                            <button type="button" @click="isModalTercero=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchTercero" @keyup="search('modal_tercero')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosTercero}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Código</th>
+                                            <th>Nombre</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrTercerosCopy" :key="index" @dblclick="selectItem(data)">
+                                            <td>{{index+1}}</td>
+                                            <td>{{data.codigo}}</td>
+                                            <td>{{data.nombre}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-show="isModalIngreso" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar ingresos</h5>
+                            <button type="button" @click="isModalIngreso=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchIngreso" @keyup="search('modal_ingreso')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosIngreso}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Código</th>
+                                            <th>Nombre</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr  v-for="(data,index) in arrIngresosCopy" :key="index" @dblclick="selectItem(data,'ingreso')">
+                                            <td>{{index+1}}</td>
+                                            <td>{{data.codigo}}</td>
+                                            <td>{{data.nombre}}</td>
+                                            <td><span class="badge" :class="data.is_status ? 'badge-success' : 'badge-danger'">{{data.is_status ? "Parametrizado" : "No parametrizado"}}</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="tesoreria/ingresos/js/functions_liquidacion_ingreso.js?<?= date('d_m_Y_h_i_s');?>"></script>
+	</body>
+</html>
