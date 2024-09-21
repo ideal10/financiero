@@ -1,151 +1,16 @@
 <?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
+    session_start();
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    date_default_timezone_set("America/Bogota");
-    require_once '../../../comun.inc';
-    require '../../../funciones.inc';
-    require '../../../funcionesSP.inc.php';
-    require '../../../conversor.php';
+    class DeclaracionRetencionesModel extends Mysql{
 
-    session_start();
-    if($_POST){
-        $obj = new Plantilla();
-        if($_POST['action']=="get"){
-            $obj->getData();
-        }else if($_POST['action']=="calcular"){
-            $obj->calcular();
+        function __construct(){
+            parent::__construct();
         }
-    }
 
-    class Plantilla{
-        private $linkbd;
-        public function __construct() {
-            $this->linkbd = conectar_v7();
-            $this->linkbd->set_charset("utf8");
-        }
-        public function getData(){
-            if(!empty($_SESSION)){
-                $request =$this->selectData();
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-        public function calcular(){
-            if(!empty($_SESSION)){
-                $arrInfo = [];
-                $arrData = json_decode($_POST['data'],true);
-                $strFechaInicial = $_POST['fecha_inicial'];
-                $strFechaFinal = $_POST['fecha_final'];
-                $strDestino = $_POST['destino'];
-                $parametros = $this->selectParametros();
-                $totalData= count($arrData);
-                for ($i=0; $i < $totalData ; $i++) {
-                    $data = $arrData[$i];
-                    if($data['sigla']=="R"){
-                        if($data['id']=="34"){
-                            $arrRete34 = $this->selectRete34($strFechaInicial,$strFechaFinal,$data);
-                            array_push($arrInfo,$arrRete34);
-                        }
-                        $arrOrden = $this->selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros);
-                        $arrPagoTerceros = $this->selectPagoTerceros($strFechaInicial,$strFechaFinal,$data,$strDestino);
-                        if(!empty($arrOrden)){
-                            array_push($arrInfo,$arrOrden);
-                        }
-                        if(!empty($arrPagoTerceros)){
-                            array_push($arrInfo,$arrPagoTerceros);
-                        }
-                    }else if($data['sigla']=="I"){
-                        $arrRecaudo = $this->selectRecaudos($strFechaInicial,$strFechaFinal,$data);
-                        $arrRecaudoPropio = $this->selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data);
-                        $arrRecaudoTransferencia = $this->selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data);
-                        if(!empty($arrRecaudo)){
-                            array_push($arrInfo,$arrRecaudo);
-                        }
-                        if(!empty($arrRecaudoPropio)){
-                            array_push($arrInfo,$arrRecaudoPropio);
-                        }
-                        if(!empty($arrRecaudoTransferencia)){
-                            array_push($arrInfo,$arrRecaudoTransferencia);
-                        }
-                    }
-                }
-                $arrInfo = $this->fixArrayInfo($arrInfo);
-                $arrResponse = array("data"=>$arrInfo,"html"=>$this->getHtml($arrInfo['data']));
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-        public function fixArrayInfo(array $arrInfo){
-            $arrData = [];
-            $total = 0;
-            $cuentas = 0;
-            foreach ($arrInfo as $cab) {
-                foreach ($cab as $det) {
-                    if($det['cuentas']>0 || $det['valor']>0){
-                        $total+=$det['valor'];
-                        $cuentas+=$det['cuentas'];
-                        array_push($arrData,$det);
-                    }
-                }
-            }
-            return array(
-                "total_cuentas"=>$cuentas,
-                "total_valor"=>$total,
-                "total_valor_letras"=>convertir($total)." PESOS M/CTE",
-                "data"=>$arrData
-            );
-        }
-        public function getHtml($data){
-            $total = count($data);
-            $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
-            $acumulador = 0;
-            $baseTotalRete = 0;
-            $html ="";
-            for ($i=0; $i < $total ; $i++) {
-                $row = $data[$i];
-                if($retencion != $row['nombre_descuentos']){
-                    $html.= '
-                    <tr class = "bg-success text-white">
-                        <td colspan = "6" > Total de retencion/ingreso '.$retencion.'</td>
-                        <td>'.number_format(round($baseTotalRete,0),0).'</td>
-                        <td>'.number_format(round($acumulador,0),0).'</td>
-                    </tr>';
-                    $acumulador = 0;
-                    $baseTotalRete = 0;
-                }
-                $html.='
-                    <tr>
-                        <td class="text-nowrap">'.$row['nombre'].'</td>
-                        <td class="w-15">'.$row['tercero'].'</td>
-                        <td class="text-nowrap">'.$row['nombre_tercero'].'</td>
-                        <td>'.$row['bancos'].'</td>
-                        <td>'.$row['cuenta_bancos'].'</td>
-                        <td>'.$row['concepto'].'</td>
-                        <td>'.number_format($row['cuentas']).'</td>
-                        <td>'.number_format($row['valor']).'</td>
-                    </tr>';
-                $retencion = $row['nombre_descuentos'];
-                $acumulador += round($row['valor'],0);
-                $baseTotalRete += round($row['cuentas'],0);
-                if($i == $total - 1){
-                    $html.= '<tr class = "bg-success text-white" >
-                            <td colspan = "6" >
-                                Total de retencion/ingreso '.$retencion.'
-                            </td>
-                            <td>
-                                '.number_format(round($baseTotalRete,0),0).'
-                            </td>
-                            <td>
-                                '.number_format(round($acumulador,0),0).'
-                            </td>
-                        </tr>';
-                    $acumulador = 0;
-                    $baseTotalRete = 0;
-                }
-            }
-            return $html;
-        }
         public function selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data){
             $arrData = [];
             $sql="SELECT DISTINCT tesorecaudotransferencia_det.ingreso,
@@ -162,20 +27,20 @@
             AND tesorecaudotransferencia_det.ingreso='$data[codigo]'
             AND tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo
             GROUP BY tesorecaudotransferencia_det.ingreso";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
-                $request_ingreso = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_ingreso),MYSQLI_ASSOC);
+                $request_ingreso = $this->select_all($sql_ingreso);
                 $totalRecaudo = count($request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND cuenta LIKE '2%' ORDER BY fechainicial DESC";
-                    $arrConcepto = mysqli_query($this->linkbd,$sql_concepto)->fetch_assoc();
+                    $arrConcepto =$this->select($sql_concepto);
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
@@ -184,9 +49,9 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
-                        $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                     }
@@ -201,6 +66,7 @@
             tesosinreciboscaja.cuentabanco,
             tesosinreciboscaja.cuentacaja,
             tesosinreciboscaja.id_recibos,
+            tesosinreciboscaja.id_recaudo,
             tesosinrecaudos.tercero,
             tesosinrecaudos.concepto
             FROM tesosinreciboscaja_det,tesosinreciboscaja,tesosinrecaudos
@@ -210,14 +76,14 @@
             AND tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos
             AND tesosinreciboscaja.id_recaudo=tesosinrecaudos.id_recaudo
             GROUP BY tesosinreciboscaja.id_recibos";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
-                $request_ingreso = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_ingreso),MYSQLI_ASSOC);
+                $request_ingreso = $this->select_all($sql_ingreso);
                 $totalRecaudo = count($request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
@@ -225,7 +91,7 @@
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
                     OR cuenta LIKE '4%' OR cuenta LIKE '3%' OR cuenta LIKE '1%')
                     ORDER BY fechainicial DESC";
-                    $arrConcepto = mysqli_query($this->linkbd,$sql_concepto)->fetch_assoc();
+                    $arrConcepto = $this->select($sql_concepto);
                     if(!empty($arrConcepto)){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
@@ -234,9 +100,9 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
-                        $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                         break;
@@ -261,20 +127,20 @@
             AND tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo
             AND tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo
             AND tesoreciboscaja.tipo=3";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
-                $request_ingreso = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_ingreso),MYSQLI_ASSOC);
+                $request_ingreso =  $this->select_all($sql_ingreso);
                 $totalRecaudo = count($request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND cuenta LIKE '2%' ORDER BY fechainicial DESC";
-                    $arrConcepto = mysqli_query($this->linkbd,$sql_concepto)->fetch_assoc();
+                    $arrConcepto = $this->select($sql_concepto);
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
@@ -283,9 +149,9 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = buscatercero($arrRecaudo['tercero']);
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
-                        $element['nombre_descuentos'] = buscaingreso($arrRecaudo['ingreso']);
+                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['concepto'] = $arrRecaudo['concepto'];
                         array_push($arrData,$element);
                     }
@@ -309,14 +175,14 @@
             AND tesopagotercerosvigant.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tesopagotercerosvigant_retenciones.id_retencion='$data[id]'
             ORDER BY tesopagotercerosvigant.id_pago";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
                 $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$arrOrden[id_retencion]' $condicion ORDER BY porcentaje DESC";
-                $request_ret = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_ret),MYSQLI_ASSOC);
+                $request_ret = $this->select_all($sql_ret);
                 $totalRet = count($request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
@@ -330,9 +196,9 @@
                     $element['bancos'] = $arrOrden['id_orden'];
                     $element['cuenta_bancos'] = "CXP";
                     $element['tercero'] = $arrOrden['tercero'];
-                    $element['nombre_tercero'] = buscatercero($arrOrden['tercero']);
+                    $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
-                    $element['nombre_descuentos'] = buscaretencion($arrOrden['id_retencion']);
+                    $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
                     $element['concepto'] = $arrOrden['concepto'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
@@ -384,7 +250,7 @@
                 AND tesoegresos.tipo_mov='201'
                 AND tesoordenpago.tipo_mov='201' ORDER BY tesoegresos.id_egreso";
             }
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
@@ -398,7 +264,7 @@
                     AND tesoretenciones.id=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
                 }
 
-                $request_ret = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_ret),MYSQLI_ASSOC);
+                $request_ret = $this->select_all($sql_ret);
                 $totalRet = count($request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
@@ -412,9 +278,9 @@
                     $element['bancos'] = $arrOrden['id_orden'];
                     $element['cuenta_bancos'] = "CXP";
                     $element['tercero'] = $arrOrden['tercero'];
-                    $element['nombre_tercero'] = buscatercero($arrOrden['tercero']);
+                    $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
-                    $element['nombre_descuentos'] = buscaretencion($arrOrden['id_retencion']);
+                    $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
                     $element['concepto'] = $arrOrden['conceptoorden'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
@@ -435,7 +301,7 @@
             $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
             FROM hum_retencionesfun
             WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = $this->select($sql);
             $arrData['nombre'] = $data['nombre'];
             $arrData['valor'] = $request['total'];
             $arrData['cuentas'] = 0;
@@ -444,12 +310,12 @@
             $arrData['tercero'] = $request['docfuncionario'];
             $arrData['nombre_tercero'] = $request['nomfuncionario'];
             $arrData['descuentos'] = 35;
-            $arrData['nombre_descuentos'] = buscaretencion(34);
+            $arrData['nombre_descuentos'] = getNombreRetencion(34);
             return [$arrData];
         }
         public function selectParametros(){
             $sql="SELECT conta_pago FROM tesoparametros";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['conta_pago'];
+            $request = $this->select($sql)['conta_pago'];
             return $request;
         }
         public function selectData(){
@@ -460,7 +326,7 @@
         }
         public function selectRetenciones(){
             $sql = "SELECT id,codigo,nombre,tipo,destino FROM tesoretenciones WHERE estado = 'S' ORDER BY codigo";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = count($request);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
@@ -473,7 +339,7 @@
         }
         public function selectIngresos(){
             $sql = "SELECT codigo,nombre,tipo,terceros as destino FROM tesoingresos WHERE estado = 'S' ORDER BY codigo";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = count($request);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {

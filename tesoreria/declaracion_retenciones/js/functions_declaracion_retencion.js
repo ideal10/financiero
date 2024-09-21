@@ -1,6 +1,5 @@
-const URL ='tesoreria/declaracion_retenciones/visualizar/teso-declaracionRetenciones.php';
-const URLPDF = 'teso-declaracionRetencionesDetPdf.php';
-const URLEXCEL = 'teso-declaracionRetencionesDetExcel.php';
+const URL ='tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesController.php';
+const URLEXPORT = 'tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesExportController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -100,6 +99,7 @@ var app = new Vue({
                 const objData = await response.json();
                 this.isLoading = false;
                 this.arrInfo = objData.data;
+
                 this.$refs.tableData.innerHTML = objData.html;
                 this.txtTotal = this.arrInfo.total_valor;
                 this.txtTotalLetras = this.arrInfo.total_valor_letras;
@@ -115,7 +115,7 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=this.selectMode == 1 ? URLPDF : URLEXCEL;
+            form.action=URLEXPORT;
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -124,10 +124,10 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
+            addField("action",this.selectMode == 1 ? "pdf" : "excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
-            addField("destino",this.selectDestino);
-            addField("data",JSON.stringify(this.arrRetenciones));
+            addField("data",JSON.stringify(this.arrInfo));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
