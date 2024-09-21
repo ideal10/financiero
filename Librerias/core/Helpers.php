@@ -72,6 +72,7 @@
         $string = str_ireplace("]","",$string);
         $string = str_ireplace("==","",$string);
         $string = str_ireplace("#","",$string);
+        $string = str_ireplace("°","",$string);
         return $string;
     }
     function replaceChar(string $cadena){
@@ -196,5 +197,12 @@
             $strNombre = $request['nombre'];
         }
         return $strNombre;
+    }
+    function checkBlock (string $cedula, string $fecha) {
+        $con = new Mysql();
+        $sql_bloqueo = "SELECT COUNT(*) AS valor FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_final <= '$fecha' AND dom.valor_inicial = '$cedula'";
+        $request = $con->select($sql_bloqueo);
+        if ($request["valor"] >= 1) {$resp = true;} else {$resp = false;}
+        return $resp;
     }
 ?>

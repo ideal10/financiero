@@ -74,7 +74,7 @@
                                     <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Retiro</li>
                                 </td>
                                 <td style="width:50%;">
-                                    <li onClick="location.href='acti-depreciaractivos.php'" style="cursor:pointer;">
+                                    <li onClick="location.href='acti-creaDepreciacion'" style="cursor:pointer;">
                                         Depreciacion</li>
                                     <li onClick="location.href='acti-deterioro.php'" style="cursor:pointer;">Deterioro
                                     </li>

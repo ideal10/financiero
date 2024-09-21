@@ -9,7 +9,6 @@ var app = new Vue({
             fecha: '',
             mes: '',
             activos: [],
-            ac: [],
         }
     },
     mounted() {
@@ -40,6 +39,7 @@ var app = new Vue({
                     this.activos = objData.activos;
                 }
                 else {
+                    this.activos = [];
                     Swal.fire("Error",objData.msg,"error");
                 }
             }
@@ -74,6 +74,49 @@ var app = new Vue({
             }
             else {
                 Swal.fire("Error","Primero debe buscar los activos","error");
+            }
+        },
+
+        save: async function() {
+
+            if (this.activos.length > 0) {
+                Swal.fire({
+                    title:"¿Estás segur@ de guardar?",
+                    text:"",
+                    icon: 'warning',
+                    showCancelButton:true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText:"Sí, guardar",
+                    cancelButtonText:"No, cancelar"
+                }).then(async function(result){
+                    if(result.isConfirmed) {
+                        const formData = new FormData();
+                        formData.append("action","save");
+                        formData.append("activos", JSON.stringify(app.activos));
+                        formData.append("fechaDocumento",app.fecha);
+                        formData.append("fechaDepreciacion",app.mes);
+                        formData.append("consecutivo",app.consecutivo);
+
+                        app.isLoading = true;
+                        const response = await fetch(URL,{method:"POST",body:formData});
+                        const objData = await response.json();
+                        app.isLoading = false;
+
+                        if (objData.status == true) {
+                            Swal.fire("Guardado","Depreciacion realizada con exito","success");
+                            setTimeout(function(){
+                                location.reload();
+                            },1500);
+                        }
+                        else {
+                            Swal.fire("Error",objData.msg,"warning");
+                        }
+                    }
+                });
+            }
+            else {
+                Swal.fire("Error","Primero debe buscar los activos y calcular los valores","error");
             }
         },
 
