@@ -852,8 +852,8 @@
 			$pdf->ln(14);
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
-			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(140,0,'SEÑOR USUARIO, COMPROMETASE CON EL ASEO DE SU SECTOR, SU PARTICIPACIÓN ES CLAVE PARA QUE SU VEREDA SE VEA MÁS LIMPIA, RECUERDE ESTAR AL DÍA CON EL PAGO DE SU FACTURA.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
+			$pdf->SetFont('helvetica', 'B', 9);
+			$pdf->MultiCell(140,0,'Le invitamos a comprometerse con el mantenimiento y la limpieza de su sector. Su participación es fundamental para que su vereda luzca más ordenada y agradable. Además, le recordamos la importancia de mantener al día el pago de su factura; si acumula dos facturas vencidas, se procederá a la suspensión de los servicios públicos.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
