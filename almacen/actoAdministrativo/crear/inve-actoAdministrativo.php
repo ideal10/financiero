@@ -74,15 +74,11 @@
 
             if ($rowUnidad[0] != null && $rowUnidad != "") {
                 $unidad = $rowUnidad[0];
+                $datosTemp[] = $codArticulo;
+                $datosTemp[] = $nombre;
+                $datosTemp[] = $unidad;
+                array_push($articulos, $datosTemp);
             }
-            else {
-                $unidad = "";
-            }
-
-            $datosTemp[] = $codArticulo;
-            $datosTemp[] = $nombre;
-            $datosTemp[] = $unidad;
-            array_push($articulos, $datosTemp);
         }
 
         $out['terceros'] = $terceros;
@@ -123,11 +119,9 @@
         $descripcion = $_POST['descripcion'];
         $total = $_POST['total'];
         $listadoArticulos = $_POST['listaArticulos'];
+        $subtotal = 0;
 
         $id = selconsecutivo('almactoajusteent', 'id');
-
-        $sqlActoCab = "INSERT INTO almactoajusteent (id, fecha, doctercero, nomtercero, valortotal, ciudad, lugarfisico, motivo, otrosdetalles, estado, tipo_mov, consecutivo, valorsaldo) VALUES ($id, '$fecha', '$tercero', '$nomTercero', $total, '$ciudad', '$lugar', '$motivo', '$descripcion', 'A', '$tipoMov', '$consecutivo', $total)";
-        mysqli_query($linkbd, $sqlActoCab);
         
         foreach ($listadoArticulos as $key => $articulos) {
             
@@ -151,7 +145,12 @@
 
             $sqlActoArticulos = "INSERT INTO almactoajusteentarticu (id, idacto, codigo, descripcion, unumedida, cantidad, valor, estadou, estado, tipo_mov, bodega, cc) VALUES ($idDet, '$consecutivo', '$codArticulo', '$nomArticulo', '$unidadMedida', $cantidad, $valorUnidad, '$estadoArticulo', 'S', '$tipoMov', '$bodega', '$cc')";
             mysqli_query($linkbd, $sqlActoArticulos);
+
+            $subtotal += $valorTotal;
         }
+
+        $sqlActoCab = "INSERT INTO almactoajusteent (id, fecha, doctercero, nomtercero, valortotal, ciudad, lugarfisico, motivo, otrosdetalles, estado, tipo_mov, consecutivo, valorsaldo) VALUES ($id, '$fecha', '$tercero', '$nomTercero', $total, '$ciudad', '$lugar', '$motivo', '$descripcion', 'A', '$tipoMov', '$consecutivo', $subtotal)";
+        mysqli_query($linkbd, $sqlActoCab);
 
         $sqlr="SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
         $res=mysqli_query($linkbd,$sqlr);
