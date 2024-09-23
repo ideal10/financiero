@@ -72,7 +72,7 @@
                     $arrResponse = array("status"=>true);
                 }
                 else {
-                    $arrResponse = array("status"=>false,"msg"=>"Fecha bloqueada no puede realizar depreciacion");
+                    $arrResponse = array("status"=>false,"msg"=>"Fecha bloqueada no puede realizar esta acción");
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

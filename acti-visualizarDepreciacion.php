@@ -49,13 +49,9 @@
                     <tr><?php menu_desplegable("acti");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='acti-creaDepreciacion'">
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
-                    </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
-                        <span>Guardar</span>
-                        <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
                     <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='acti-buscarDepreciacion'">
                         <span>Buscar</span>
@@ -75,17 +71,17 @@
                         <div class="d-flex">
                             <div class="form-control w-15">
                                 <label class="form-label m-0" for="">Consecutivo documento: </label>
-                                <input type="text" class="text-center" v-model="consecutivo" readonly>
+                                <input type="text" class="text-center" v-model="data.consecutivo" readonly>
                             </div>
 
                             <div class="form-control w-15">
                                 <label class="form-label m-0" for="">Fecha creación:</label>
-                                <input type="date" class="text-center" v-model="fecha" readonly>
+                                <input type="date" class="text-center" v-model="data.fecha" readonly>
                             </div>
 
                             <div class="form-control w-15">
                                 <label class="form-label m-0" for="">Mes y año:</label>
-                                <input type="month" v-model="mes" readonly>
+                                <input type="month" v-model="data.fechaDep" readonly>
                             </div>
                         </div>
                     </div>
@@ -112,11 +108,7 @@
                                     <td>{{activo.nombre}}</td>
                                     <td class="text-center">{{activo.fechaCompra}}</td>
                                     <td class="text-right">{{formatNumero(activo.valorActivo)}}</td>
-                                    <td class="text-right">
-                                        <span v-bind:class="[activo.valorDepreciado > activo.valorActivo ? 'text-danger' : '']">
-                                            {{formatNumero(activo.valorDepreciado)}}        
-                                        </span>
-                                    </td>
+                                    <td class="text-right">{{formatNumero(activo.valorDepreciado)}}</td>
                                     <td class="text-right">{{formatNumero(activo.valorADepreciar)}}</td>
                                     <td class="text-right">{{formatNumero(activo.valorDepreciarMensual)}}</td>
                                 </tr>
@@ -131,7 +123,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="activos_fijos/depreciacion/crear/acti-creaDepreciacion.js"></script>
+		<script type="module" src="activos_fijos/depreciacion/visualizar/acti-visualizarDepreciacion.js"></script>
 
 	</body>
 </html>

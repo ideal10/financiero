@@ -107,7 +107,7 @@ var app = new Vue({
                             Swal.fire("Guardado","Depreciacion realizada con exito","success");
                             setTimeout(function(){
                                 location.reload();
-                            },1500);
+                            },2500);
                         }
                         else {
                             Swal.fire("Error",objData.msg,"warning");
