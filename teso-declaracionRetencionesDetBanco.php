@@ -46,6 +46,9 @@
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
 				<nav>
+                    <table>
+						<tr><?php menu_desplegable("teso");?></tr>
+					</table>
                     <div class="bg-white group-btn p-1">
                         <button type="button" onclick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                             <span>Nueva ventana</span>
