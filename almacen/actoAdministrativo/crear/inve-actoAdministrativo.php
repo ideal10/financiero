@@ -3,6 +3,7 @@
     header("Content-Type: text/html;charset=utf8");
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
+    require '../../../funcionesSP.inc.php';
     require '../../../conversor.php';
     session_start();
 
@@ -111,12 +112,12 @@
         $consecutivo = $_POST['consecutivo'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
         $fecha = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-        $motivo = $_POST['motivo'];
-        $ciudad = $_POST['ciudad'];
-        $lugar = $_POST['lugar'];
+        $motivo = strClean(replaceChar($_POST['motivo']));
+        $ciudad = strClean(replaceChar($_POST['ciudad']));
+        $lugar = strClean(replaceChar($_POST['lugar']));
         $tercero = $_POST['tercero'];
         $nomTercero = $_POST['nomTercero'];
-        $descripcion = $_POST['descripcion'];
+        $descripcion = strClean(replaceChar($_POST['descripcion']));
         $total = $_POST['total'];
         $listadoArticulos = $_POST['listaArticulos'];
         $subtotal = 0;
