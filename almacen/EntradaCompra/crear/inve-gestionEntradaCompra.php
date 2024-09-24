@@ -271,7 +271,7 @@
             $arrRegistros = [];
             $requestRD = mysqli_fetch_all(mysqli_query(
                 $this->linkbd,
-                "SELECT idrp, SUM(valor) as total, vigencia,cuenta_debito as credito, LEFT(productoservicio, 1) as tipo_producto
+                "SELECT idrp, SUM(valor) as total, vigencia,cuenta_debito as credito
                 FROM ccpetdc_detalle
                 WHERE vigencia='$this->strVigencia' AND destino_compra='01' GROUP BY idrp"),MYSQLI_ASSOC
             );
