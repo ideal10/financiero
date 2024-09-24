@@ -273,7 +273,7 @@
                 $this->linkbd,
                 "SELECT idrp, SUM(valor) as total, vigencia,cuenta_debito as credito, LEFT(productoservicio, 1) as tipo_producto
                 FROM ccpetdc_detalle
-                WHERE vigencia='$this->strVigencia' AND LEFT(productoservicio, 1) <= 4 AND destino_compra='01' GROUP BY idrp"),MYSQLI_ASSOC
+                WHERE vigencia='$this->strVigencia' AND destino_compra='01' GROUP BY idrp"),MYSQLI_ASSOC
             );
             $totalResult = count($requestRD);
 
