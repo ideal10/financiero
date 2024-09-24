@@ -109,7 +109,7 @@
                                     <th>No</th>
                                     <th>Placa</th>
                                     <th>Nombre</th>
-                                    <th>Fecha compra</th>
+                                    <th>Fecha ingreso</th>
                                     <th>Valor activo</th>
                                     <th>Valor depreaciado</th>
                                     <th>Valor por depreciar</th>
