@@ -1,0 +1,120 @@
+<?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
+    session_start();
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
+    class ConciliacionModel extends Mysql{
+        private $strFechaInicial;
+        private $strFechaFinal;
+        private $strCuenta;
+        function __construct(){
+            parent::__construct();
+        }
+        public function selectCuentas(){
+            $sql = "SELECT
+            TB2.razonsocial as nombre,
+            TB1.cuenta as codigo,
+            TB1.ncuentaban as cuenta_banco,
+            TB1.tipo
+            FROM tesobancosctas TB1
+            INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+            INNER JOIN cuentasnicsp TB3  ON TB1.cuenta=TB3.cuenta
+            WHERE TB1.estado='S'";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectConciliacionCab(string $strFechaInicial,string $strFechaFinal,string $strCuenta){
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strCuenta = $strCuenta;
+            $sql = "SELECT extractobanc as saldo_extracto,diferencia FROM conciliacion_cab
+            WHERE cuenta ='$this->strCuenta' AND periodo1 = '$this->strFechaInicial' AND periodo2 = '$this->strFechaFinal'";
+            $request = $this->select($sql);
+            return $request;
+        }
+        public function selectSaldoInicial(string $strFechaInicial,string $strCuenta){
+            $arrFecha = explode("-",$strFechaInicial);
+            $this->strFechaInicial = date("Y-m-d",mktime(0,0,0,$arrFecha[1],$arrFecha[2],$arrFecha[0])-(24*60*60));
+            $this->strCuenta = $strCuenta;
+            $sql = "SELECT coalesce((sum(T2.valdebito) - sum(T2.valcredito)),0) AS saldo
+            FROM comprobante_cab AS T1
+            INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo
+            WHERE T2.cuenta = '$this->strCuenta' AND T1.estado = '1' AND T2.cuenta != '' AND T1.fecha BETWEEN ''
+            AND '$this->strFechaInicial' ORDER BY T1.tipo_comp, T1.numerotipo, T2.id_det, T1.fecha";
+            $request = $this->select($sql)['saldo'];
+            return $request;
+        }
+        public function selectSaldoFinal(string $strFechaInicial,string $strFechaFinal,string $strCuenta,int $intSaldoFinal){
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strCuenta = $strCuenta;
+            $sql = "SELECT coalesce(sum(T2.valdebito),0) as debito,
+            coalesce(sum(T2.valcredito),0) as credito
+            FROM comprobante_cab AS T1
+            INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp
+            AND T2.numerotipo = T1.numerotipo
+            WHERE T2.cuenta = '$this->strCuenta' AND T1.estado = '1' AND T1.tipo_comp <> '7'
+            AND T1.tipo_comp <> '102' AND T2.cuenta != '' AND T1.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+            GROUP BY T1.tipo_comp, T1.numerotipo,T2.id_det";
+            $request = $this->select_all($sql);
+            $debito = 0;
+            $credito = 0;
+            if(!empty($request)){
+                foreach ($request as $e) {
+                    $debito+=$e['debito'];
+                    $credito+=$e['credito'];
+                }
+            }
+            return ($debito-$credito)+$intSaldoFinal;
+        }
+        public function selectComprobantes(string $strFechaInicial,string $strFechaFinal,string $strCuenta){
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strCuenta = $strCuenta;
+            $condicion ="";
+            if(strtotime("2018-01-01")< strtotime($this->strFechaInicial)){
+                $condicion = ",'104'";
+            }
+            $sql = "SELECT cab.id_comp,
+            det.id_comp as id_comp_det,
+            cab.numerotipo,
+            cab.tipo_comp,
+            cab.fecha,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_format,
+            cab.concepto,
+            det.id_det,
+            det.cuenta,
+            det.tercero,
+            det.centrocosto,
+            det.cheque,
+            coalesce(sum(det.valdebito),0) as debito,
+            coalesce(sum(det.valcredito),0) as credito,
+            tipo.nombre as nombre_comp,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre_tercero
+            FROM comprobante_cab cab
+            INNER JOIN comprobante_det  det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
+            LEFT JOIN tipo_comprobante  tipo ON tipo.codigo = cab.tipo_comp
+            LEFT JOIN terceros  t ON t.cedulanit = det.tercero
+            WHERE det.cuenta = '$this->strCuenta' AND cab.estado = '1' AND cab.tipo_comp NOT IN('7','102','103'$condicion)
+            AND cab.fecha BETWEEN '' AND '$this->strFechaFinal' GROUP BY det.tipo_comp, det.numerotipo  ORDER BY cab.fecha";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectConciliado(string $strFechaInicial,string $strFechaFinal,string $strCuenta){
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strCuenta = $strCuenta;
+            $sql = "SELECT id_comp
+            FROM conciliacion
+            WHERE cuenta = '$this->strCuenta' AND periodo2 BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
+            $sql2 = "SELECT id_comp
+            FROM conciliacion
+            WHERE cuenta = '$this->strCuenta' AND periodo2 <='$this->strFechaInicial'";
+            return array("periodo_actual"=>$this->select_all($sql),"periodo_anterior"=>$this->select_all($sql2));
+        }
+    }
+?>
