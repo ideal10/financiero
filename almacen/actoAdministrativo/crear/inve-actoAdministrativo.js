@@ -278,7 +278,7 @@ var app = new Vue({
                 }).then((result) => {
                 if (result.isConfirmed) {
 
-                    this.totalValores = parseFloat(this.totalValores) - parseFloat(articulo[7]);
+                    this.totalValores = parseFloat(this.totalValores) - parseFloat(articulo[8]);
 
                     var i = this.listaArticulos.indexOf( articulo );
                     

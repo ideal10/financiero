@@ -437,6 +437,8 @@ var app = new Vue({
             if ( i !== -1 ) {
                 this.detalleInventario.splice( i, 1 );
             }
+            
+            this.valorTotal = parseFloat(this.valorTotal) - parseFloat(item[10]);
         },
 
         guardar: function() {

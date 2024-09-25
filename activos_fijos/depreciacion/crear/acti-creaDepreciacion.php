@@ -32,7 +32,7 @@
 
                 if ($request["valor"] == 0) {
 
-                    $sql_activos = "SELECT placa, nombre, fechacom AS fechaCompra, valor AS valorActivo, bloque FROM acticrearact_det WHERE fechact <= '$fechaDepreciar' AND estado = 'S'";
+                    $sql_activos = "SELECT placa, nombre, fechact AS fechaCompra, valor AS valorActivo, bloque FROM acticrearact_det WHERE fechact <= '$fechaDepreciar' AND estado = 'S'";
                     $activos = $this->select_all($sql_activos);
 
                     $sql_comprobante = "SELECT numacti AS placa, SUM(valdebito) AS valorDepreciado FROM comprobante_det WHERE (tipo_comp = 22 OR tipo_comp = 78) AND valdebito != 0 GROUP BY numacti";

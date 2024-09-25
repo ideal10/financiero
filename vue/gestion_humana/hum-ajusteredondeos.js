@@ -53,7 +53,7 @@ var app = new Vue({
 				case '6':{
 					if(this.valsaludtotal[index] != ''){
 						const saldo = Math.abs(this.valsaludtotal[index]  - app.infonomina[index][6]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valsaludtotal[index] = app.infonomina[index][6];
 							this.valsaludtotal = Object.values(this.valsaludtotal);
 							Swal.fire(
@@ -88,7 +88,7 @@ var app = new Vue({
 				case '9':{
 					if(this.valpensiontotal[index] != ''){
 						const saldo = Math.abs(this.valpensiontotal[index]  - app.infonomina[index][9]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valpensiontotal[index] = app.infonomina[index][9];
 							this.valpensiontotal = Object.values(this.valpensiontotal);
 							Swal.fire(
@@ -123,7 +123,7 @@ var app = new Vue({
 				case '10':{
 					if(this.valfondosoli[index] != ''){
 						const saldo = Math.abs(this.valfondosoli[index]  - app.infonomina[index][10]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valfondosoli[index] = app.infonomina[index][10];
 							this.valfondosoli = Object.values(this.valfondosoli);
 							Swal.fire(
@@ -158,7 +158,7 @@ var app = new Vue({
 				case '11':{
 					if(this.valarl[index] != ''){
 						const saldo = Math.abs(this.valarl[index]  - app.infonomina[index][11]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valarl[index] = app.infonomina[index][11];
 							this.valarl = Object.values(this.valarl);
 							Swal.fire(
@@ -193,7 +193,7 @@ var app = new Vue({
 				case '12':{
 					if(this.valccf[index] != ''){
 						const saldo = Math.abs(this.valccf[index]  - app.infonomina[index][12]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valccf[index] = app.infonomina[index][12];
 							this.valccf = Object.values(this.valccf);
 							Swal.fire(
@@ -228,7 +228,7 @@ var app = new Vue({
 				case '13':{
 					if(this.valsena[index] != ''){
 						const saldo = Math.abs(this.valsena[index]  - app.infonomina[index][13]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valsena[index] = app.infonomina[index][13];
 							this.valsena = Object.values(this.valsena);
 							Swal.fire(
@@ -263,7 +263,7 @@ var app = new Vue({
 				case '14':{
 					if(this.valicbf[index] != ''){
 						const saldo = Math.abs(this.valicbf[index]  - app.infonomina[index][14]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valicbf[index] = app.infonomina[index][14];
 							this.valicbf = Object.values(this.valicbf);
 							Swal.fire(
@@ -298,7 +298,7 @@ var app = new Vue({
 				case '15':{
 					if(this.valinte[index] != ''){
 						const saldo = Math.abs(this.valinte[index]  - app.infonomina[index][15]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valinte[index] = app.infonomina[index][15];
 							this.valinte = Object.values(this.valinte);
 							Swal.fire(
@@ -333,7 +333,7 @@ var app = new Vue({
 				case '16':{
 					if(this.valesap[index] != ''){
 						const saldo = Math.abs(this.valesap[index]  - app.infonomina[index][16]);
-						if(saldo > 200){
+						if(saldo > 22222200){
 							this.valesap[index] = app.infonomina[index][16];
 							this.valesap = Object.values(this.valesap);
 							Swal.fire(

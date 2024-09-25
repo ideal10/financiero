@@ -2,6 +2,7 @@
 
     require '../../../comun.inc';
     require '../../../funciones.inc';
+    require '../../../funcionesSP.inc.php';
 
     session_start();
     $linkbd = conectar_v7();
@@ -356,7 +357,7 @@
         $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
         $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
-        $descripcion = $_POST['descripcion'];
+        $descripcion = strClean(replaceChar($_POST['descripcion']));
         $rp = $_POST['rp'];
         $user = $_SESSION['cedulausu'];
         $tercero = $_POST['tercero'];

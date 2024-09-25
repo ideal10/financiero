@@ -121,7 +121,7 @@
                         INNER JOIN almginventario i ON i.consec = d.codigo AND i.estado = 'S' AND CONCAT(d.tipomov,d.tiporeg) = CONCAT(i.tipomov,i.tiporeg)
                         INNER JOIN centrocosto c ON c.id_cc = d.cc
                         INNER JOIN almtipomov t ON CONCAT(d.tipomov,d.tiporeg) = CONCAT(t.tipom,t.codigo)
-                        WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
+                        WHERE d.bodega='$bodega' AND d.codart = $idArt $dateRange
                         ORDER BY fechaorden ASC;"),MYSQLI_ASSOC
                     );
                     $totalMov = count($movimientos);
@@ -136,7 +136,13 @@
                             "203"=>62,
                             "204"=>63,
                             "205"=>64,
-                            "206"=>65
+                            "206"=>65,
+                            "301"=>2050,
+                            "304"=>2053,
+                            "306"=>2054,
+                            "307"=>2051,
+                            "403"=>2062,
+                            "406"=>2065
                         );
                         for ($j=0; $j < $totalMov ; $j++) {
                             $cantidad += $movimientos[$j]['entrada'];
