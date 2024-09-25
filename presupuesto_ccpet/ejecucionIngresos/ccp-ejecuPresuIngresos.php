@@ -55,35 +55,26 @@
         }
         return $detalles;
     }
-    function selectNombreClasificador(string $codigo, string $cuenta){
+    function selectNombreClasificador(string $codigo){
         $linkbd = conectar_v7();
         $linkbd -> set_charset("utf8");
-        $sql = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
+        $sql = "SELECT  nombre FROM ccpet_catalogocomp_ingresos WHERE codigo='$codigo'";
         $request = mysqli_query($linkbd,$sql)->fetch_assoc();
-        $strNombre ="";
-        if(!empty($request)){
-            $clasificador =$request['clasificador'];
-            if($clasificador == 4){
-                $sql = "SELECT  coalesce(nombre,'') as nombre FROM ccpet_catalogocomp_ingresos WHERE codigo='$codigo'";
-                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
-                $strNombre = $request['nombre'];
-            }else if($request == 5 ){
-                $sql = "SELECT  coalesce(nombre,'') as nombre FROM ccpet_catalogo_superavit WHERE codigo='$codigo'";
-                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
-                $strNombre = $request['nombre'];
-            }else if($request == 2){
-                $sql = "SELECT coalesce(titulo,'') as nombre FROM ccpetbienestransportables
+        if(empty($request)){
+            $sql = "SELECT  nombre FROM ccpet_catalogo_superavit WHERE codigo='$codigo'";
+            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+            if(empty($request)){
+                $sql = "SELECT titulo as nombre FROM ccpetbienestransportables
                 WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo = '$codigo'";
                 $request = mysqli_query($linkbd,$sql)->fetch_assoc();
-                $strNombre = $request['nombre'];
-            }else if($request == 3){
-                $sql = "SELECT coalesce(titulo,'') as nombre FROM ccpetservicios
-                WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo = '$codigo'";
-                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
-                $strNombre = $request['nombre'];
+                if(empty($request)){
+                    $sql = "SELECT titulo as nombre FROM ccpetservicios
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND grupo = '$codigo'";
+                    $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                }
             }
         }
-        return $strNombre;
+        return !empty($request) ? $request['nombre'] : "";
     }
     function validaArray($arrayNuevo, $arrayBase)
     {
@@ -343,7 +334,7 @@
                             array_push($prueba, "0"); //Valor inicial
                             array_push($prueba, $adicion[$i][5]); //adicion
                             $prueba[19]=$adicion[$i][6];
-                            $prueba[20]=selectNombreClasificador($consulta[$i][7],$_POST["cuentas"][$x][0]);
+                            $prueba[20]=selectNombreClasificador($adicion[$i][6]);
                             array_push($datosBase, $prueba);
                         }
                         else {
@@ -627,7 +618,7 @@
                             array_push($prueba, "0"); //reservas
                             array_push($prueba, $consulta[$i][5]); //recaudo consulta
                             $prueba[19]=$consulta[$i][7];
-                            $prueba[20]=selectNombreClasificador($consulta[$i][7],$_POST["cuentas"][$x][0]);
+                            $prueba[20]=selectNombreClasificador($consulta[$i][7]);
                             array_push($datosBase, $prueba);
                         }
                         else {
@@ -1046,7 +1037,7 @@
                             array_push($prueba, "0"); //reservas
                             array_push($prueba, $superavit[$i][5]); //recaudo consulta
                             $prueba[19]=$superavit[$i][7];
-                            $prueba[20]=selectNombreClasificador($consulta[$i][7],$_POST["cuentas"][$x][0]);
+                            $prueba[20]=selectNombreClasificador($superavit[$i][7]);
                             array_push($datosBase, $prueba);
                         }
                         else {
