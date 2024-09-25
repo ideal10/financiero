@@ -1,59 +1,31 @@
 <?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
 
-	require_once '../../../comun.inc';
-    require '../../../funciones.inc';
-    require '../../../funcionesSP.inc.php';
-    require '../../../conversor.php';
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
     session_start();
 
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
+    class retiraActivo extends Mysql {
+        
+        public function getData(){
+            if(!empty($_SESSION)){
+                $consecutivo = searchConsec("acti_retiro", "consecutivo");
 
-    $out = array('error' => false);
-
-    $action = "show";
-
-    if(isset($_GET['action'])){
-        $action = $_GET['action'];
+                $arrResponse = array("status"=>true, "consecutivo"=>$consecutivo);
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            die();
+        }
     }
 
-    if ($action == "datosIni") {
+    if($_POST){
+        $obj = new retiraActivo();
 
-        $activos = [];
-
-        //Activos
-        $sqlActivos = "SELECT placa, nombre, valor, referencia, modelo, serial, prototipo AS prototipoId, area AS dependenciaId, ubicacion AS ubicacionId, fechacom, fechact FROM acticrearact_det WHERE estado = 'S' ORDER BY codigo ASC";
-        $resActivos = mysqli_query($linkbd, $sqlActivos);
-        while ($rowActivos = mysqli_fetch_assoc($resActivos)) {
-            
-            $datosTemp = [];
-
-            $sqlPrototipo = "SELECT nombre AS prototipo FROM acti_prototipo WHERE id = $rowActivos[prototipoId] AND estado = 'S'";
-            $rowPrototipo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlPrototipo));
-
-            $sqlDependencia = "SELECT nombrearea AS dependencia FROM planacareas WHERE codarea = $rowActivos[dependenciaId] AND estado = 'S'";
-            $rowDependencia = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDependencia));
-
-            $sqlUbicaciones = "SELECT nombre AS ubicacion FROM actiubicacion WHERE id_cc = $rowActivos[ubicacionId] AND estado = 'S'";
-            $rowUbicaciones = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUbicaciones));
-            
-            $datosTemp[] = $rowActivos['placa'];
-            $datosTemp[] = $rowActivos['nombre'];
-            $datosTemp[] = (string) $rowPrototipo['prototipo'];
-            $datosTemp[] = (string) $rowDependencia['dependencia'];
-            $datosTemp[] = (string) $rowUbicaciones['ubicacion'];
-            $datosTemp[] = (string) $rowActivos['referencia'];
-            $datosTemp[] = (string) $rowActivos['modelo'];
-            $datosTemp[] = (string) $rowActivos['serial'];
-            $datosTemp[] = $rowActivos['fechacom'];
-            $datosTemp[] = $rowActivos['fechact'];
-            $datosTemp[] = $rowActivos['valor'];
-            array_push($activos, $datosTemp);
+        if($_POST['action'] == "getData"){
+            $obj->getData();
         }
-
-        $out['activos'] = $activos;
     }
 
     header("Content-type: application/json");
-    echo json_encode($out);
     die();

@@ -205,4 +205,11 @@
         if ($request["valor"] >= 1) {$resp = true;} else {$resp = false;}
         return $resp;
     }
+    function searchConsec(string $tabla, string $campo) {
+        $con = new Mysql();
+        $sql_consecutivo = "SELECT MAX(CONVERT($campo, INT)) AS consecutivo FROM $tabla";
+        $request = $con->select($sql_consecutivo);
+        $consecutivo = $request["consecutivo"] + 1;
+        return $consecutivo;
+    }
 ?>

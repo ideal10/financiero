@@ -72,7 +72,7 @@
                                         style="cursor:pointer;">Traslado de Responsable</li>
                                     <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Adicionar Al
                                         Principal</li>
-                                    <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Retiro</li>
+                                    <li onClick="location.href='acti-creaRetiro'" style="cursor:pointer;">Retiro</li>
                                 </td>
                                 <td style="width:50%;">
                                     <li onClick="location.href='acti-creaDepreciacion'" style="cursor:pointer;">
