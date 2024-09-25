@@ -944,6 +944,9 @@ table.table.table-base{
     .table-sm {
         height: 6rem;
     }
+    .table-md {
+        height: 10rem;
+    }
     .table thead tr th{
         text-wrap: nowrap;
     }
@@ -988,6 +991,9 @@ table.table.table-base{
 @media only screen and (min-width : 1600px) {
     .table-sm {
         height: 15rem;
+    }
+    .table-md {
+        height: 18rem;
     }
     .nav-item{
         padding: 5px;
