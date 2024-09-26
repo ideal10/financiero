@@ -2,6 +2,7 @@
 
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
+    require '../../../funcionesSP.inc.php';
     require '../../../conversor.php';
     session_start();
 
@@ -354,7 +355,7 @@
             for ($i=0; $i < count($_POST['activosGuardar']); $i++) { 
                 
                 $placa = $_POST['activosGuardar'][$i][0];
-                $nombre = $_POST['activosGuardar'][$i][1];
+                $nombre = strClean(replaceChar($_POST['activosGuardar'][$i][1]));
                 $clase = $_POST['activosGuardar'][$i][2];
                 $grupo = $_POST['activosGuardar'][$i][3];
                 $tipo = $_POST['activosGuardar'][$i][4];
@@ -364,9 +365,9 @@
                 $centroCosto = $_POST['activosGuardar'][$i][8];
                 $disposicion = $_POST['activosGuardar'][$i][9];
                 $valor = $_POST['activosGuardar'][$i][10];
-                $referencia = $_POST['activosGuardar'][$i][11];
-                $modelo = $_POST['activosGuardar'][$i][12];
-                $serial = $_POST['activosGuardar'][$i][13];
+                $referencia = strClean(replaceChar($_POST['activosGuardar'][$i][11]));
+                $modelo = strClean(replaceChar($_POST['activosGuardar'][$i][12]));
+                $serial = strClean(replaceChar($_POST['activosGuardar'][$i][13]));
                 $estadoActivo = $_POST['activosGuardar'][$i][14];
                 //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][15], $f);
                 $fechaCompra =  $_POST["activosGuardar"][$i][15];
