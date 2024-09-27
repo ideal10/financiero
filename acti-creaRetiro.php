@@ -53,7 +53,7 @@
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
                         <span>Guardar</span>
                         <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
@@ -65,8 +65,8 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='acti-gestiondelosactivos'">
-                        <span>Atras</span>
+                    <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='acti-gestiondelosactivos'">
+                        <span>Atrás</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
                     </button>
                 </div>
@@ -101,41 +101,41 @@
     
                                 <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="date" class="text-center">
+                                    <input type="date" v-model="fecha" class="text-center">
                                 </div>
     
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text">
+                                    <input type="text" v-model="descripcion">
                                 </div>
                             </div>
 
                             <div class="d-flex">
                                 <div class="form-control W-25">
                                     <label class="form-label m-0" for="">Placa <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text" v-on:dblclick="modalActivos=true;" class="colordobleclik" readonly>
+                                    <input type="text" v-model="activo.placa" v-on:dblclick="modalActivos=true;" class="colordobleclik" readonly>
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Nombre:</label>
-                                    <input type="text" readonly>
+                                    <input type="text" v-model="activo.nombre" readonly>
                                 </div>
 
                                 <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Ubicación:</label>
-                                    <input type="text" readonly>
+                                    <input type="text" v-model="activo.ubicacion" readonly>
                                 </div>
 
                                 <div class="form-control w-75">
                                     <label class="form-label m-0" for="">Responsable:</label>
-                                    <input type="text" readonly>
+                                    <input type="text" v-model="activo.name" readonly>
                                 </div>
                             </div>
 
                             <div class="d-flex">
                                 <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Estado de activo <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select>
+                                    <select v-model="estado">
                                         <option value="">Seleccione</option>
                                         <option value="Bueno">Bueno</option>
                                         <option value="Regular">Regular</option>
@@ -145,7 +145,7 @@
 
                                 <div class="form-control w-50">
                                     <label class="form-label m-0" for="">Motivo de baja <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select>
+                                    <select v-model="motivo">
                                         <option value="">Seleccione</option>
                                         <option value="Inservible">Inservible</option>
                                         <option value="Desgaste">Desgaste</option>
@@ -159,7 +159,7 @@
 
                                 <div class="form-control w-50">
                                     <label class="form-label m-0" for="">Destino de activo <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select>
+                                    <select v-model="destino">
                                         <option value="">Seleccione</option>
                                         <option value="Donacion">Donacion</option>
                                         <option value="Destruccion">Destruccion</option>
@@ -170,7 +170,7 @@
 
                                 <div class="form-control justify-between w-25">
                                     <label for=""></label>
-                                    <button type="button" class="btn btn-primary" @click="">Agregar activo</button>
+                                    <button type="button" class="btn btn-primary" @click="addActive()">Agregar activo</button>
                                 </div>
                             </div>
                         </div>
@@ -192,8 +192,31 @@
                                         <th>Estado</th>
                                         <th>Motivo de baja</th>
                                         <th>Destino</th>
+                                        <th>Eliminar</th>
                                     </tr>
                                 </thead>
+                                <tbody>
+                                    <tr v-for="(activo,index) in retiroActivos" :key="index">
+                                        <td>{{activo.placa}}</td>
+                                        <td>{{activo.nombre}}</td>
+                                        <td class="text-center">{{formatFecha(activo.fechaCompra)}}</td>
+                                        <td class="text-center">{{formatFecha(activo.fechaIngreso)}}</td>
+                                        <td>{{activo.dependencia}}</td>
+                                        <td>{{activo.ubicacion}}</td>
+                                        <td>{{activo.name}}</td>
+                                        <td class="text-center">{{formatNumero(activo.valorActivo)}}</td>
+                                        <td class="text-center">{{formatNumero(activo.valorDepreciado)}}</td>
+                                        <td class="text-center">{{formatNumero(activo.valorADepreciar)}}</td>
+                                        <td>{{activo.estado}}</td>
+                                        <td>{{activo.motivo}}</td>
+                                        <td>{{activo.destino}}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm m-1" @click="deleteActive(index)">
+                                                Eliminar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
 
@@ -207,11 +230,10 @@
                                 <div class="modal-body">
                                     <div class="d-flex flex-column">
                                         <div class="form-control m-0 mb-3">
-                                            <!-- <input type="search" v-model="txtSearch" @keyup="search('modal')" placeholder="Buscar por código catastral, documento, nombre o dirección"> -->
-                                             <input type="text" placeholder="Busca por placa o nombre">
+                                            <input type="search" v-model="txtSearch" @keyup="searchData()" placeholder="Busca por placa, nombre o responsable">
                                         </div>
                                         <div class="form-control m-0 p-2">
-                                            <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold"></span></label>
+                                            <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultados}}</span></label>
                                         </div>
                                     </div>
                                     <div class="overflow-auto max-vh-50 overflow-x-hidden" >
@@ -226,12 +248,12 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <!-- <tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="selectItem(data)"> -->
-                                                <tr>
-                                                    <!-- <td>{{ data.codigo_catastro}}</td>
-                                                    <td>{{ data.nombre_propietario}}</td>
-                                                    <td>{{ data.documento}}</td>
-                                                    <td>{{ data.direccion}}</td> -->
+                                                <tr v-for="(activo,index) in listadoActivosCopy" :key="index" @click="selecAct(activo)">
+                                                    <td>{{ activo.placa}}</td>
+                                                    <td>{{ activo.nombre}}</td>
+                                                    <td>{{ activo.dependencia}}</td>
+                                                    <td>{{ activo.ubicacion}}</td>
+                                                    <td>{{ activo.name}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
