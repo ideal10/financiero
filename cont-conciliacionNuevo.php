@@ -50,13 +50,9 @@
 						<tr><?php menu_desplegable("cont");?></tr>
 					</table>
                     <div class="bg-white group-btn p-1">
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
                             <span>Guardar</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path></svg>
-                        </button>
-                        <button type="button" onclick="mypop=window.open('plan-agenda','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span class="group-hover:text-white">Agenda</span>
-                            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z"></path></svg>
                         </button>
                         <button type="button" onclick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                             <span>Nueva ventana</span>
@@ -109,7 +105,14 @@
                                 <tbody>
                                     <tr>
                                         <td colspan="5" class="fw-bold">Saldo extracto bancario</td>
-                                        <td class="text-right">{{formatNum(txtSaldoExtracto)}}</td>
+                                        <td class="text-right d-flex">
+                                            <div class="form-control">
+                                                <div class="form-number number-primary">
+                                                    <span></span>
+                                                    <input type="number" v-model="txtSaldoExtracto" @change="changeDiferencia()" class="text-right">
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td colspan="3" class="fw-bold">Diferencia</td>
                                         <td class="text-right">{{formatNum(txtDiferencia)}}</td>
                                     </tr>
@@ -152,6 +155,7 @@
                                         <th>Cheque</th>
                                         <th>Débito</th>
                                         <th>Crédito</th>
+                                        <th>Fecha conciliación</th>
                                         <th class="d-flex justify-center">
                                             <div class="d-flex align-items-center ">
                                                 <label for="labelCheckAll" class="form-switch">
@@ -174,8 +178,9 @@
                                         <td class="text-center">{{data.cheque}}</td>
                                         <td class="text-right">{{formatNum(data.debito)}}</td>
                                         <td class="text-right">{{formatNum(data.credito)}}</td>
+                                        <td class="text-center">{{data.periodo_format}}</td>
                                         <td class="d-flex justify-center">
-                                            <div class="d-flex align-items-center">
+                                            <div class="d-flex align-items-center" v-if="data.is_show">
                                                 <label :for="'labelCheckName'+index" class="form-switch">
                                                     <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_checked" @change="changeStatus(index)">
                                                     <span></span>

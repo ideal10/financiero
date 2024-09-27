@@ -8,6 +8,9 @@
     class ConciliacionModel extends Mysql{
         private $strFechaInicial;
         private $strFechaFinal;
+        private $floatExtractoBanco;
+        private $floatExtractoCalculado;
+        private $floatDiferencia;
         private $strCuenta;
         function __construct(){
             parent::__construct();
@@ -108,13 +111,79 @@
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strCuenta = $strCuenta;
-            $sql = "SELECT id_comp
+            $sql = "SELECT id_comp,periodo2,periodo1,DATE_FORMAT(periodo2,'%d/%m/%Y') as periodo_format
             FROM conciliacion
             WHERE cuenta = '$this->strCuenta' AND periodo2 BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
-            $sql2 = "SELECT id_comp
+            $sql2 = "SELECT id_comp,periodo2,periodo1,DATE_FORMAT(periodo2,'%d/%m/%Y') as periodo_format
             FROM conciliacion
             WHERE cuenta = '$this->strCuenta' AND periodo2 <='$this->strFechaInicial'";
             return array("periodo_actual"=>$this->select_all($sql),"periodo_anterior"=>$this->select_all($sql2));
+        }
+        public function insertCab(string $strCuenta,float $floatExtractoBanco,float $floatExtractoCalculado,float $floatDiferencia,string $strFechaInicial,string $strFechaFinal){
+            $this->floatExtractoBanco = $floatExtractoBanco;
+            $this->floatExtractoCalculado = $floatExtractoCalculado;
+            $this->floatDiferencia = $floatDiferencia;
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strCuenta = $strCuenta;
+            $sql = "DELETE FROM conciliacion_cab WHERE cuenta = '$this->strCuenta' AND periodo1 = '$this->strFechaInicial' AND periodo2 = '$this->strFechaFinal'";
+            $this->delete($sql);
+            $sql = "INSERT INTO conciliacion_cab(cuenta,extractobanc,extractocalc,diferencia,fecha,vigencia,periodo1,periodo2) VALUES(?,?,?,?,?,?,?,?)";
+            $arrData = array(
+                $this->strCuenta,
+                $this->floatExtractoBanco,
+                $this->floatExtractoCalculado,
+                $this->floatDiferencia,
+                date("Y-m-d"),
+                date("Y"),
+                $this->strFechaInicial,
+                $this->strFechaFinal
+            );
+            $request = $this->insert($sql,$arrData);
+            return $request;
+        }
+        public function insertDet(array $arrData,string $strFechaInicial,string $strFechaFinal){
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            if(!empty($arrData)){
+                foreach ($arrData as $data) {
+                    if($data['is_show']){
+                        $sql = "DELETE FROM conciliacion
+                        WHERE id_comp = '$data[id_comp_det]' AND cuenta = '$this->strCuenta'
+                        AND periodo2 BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
+                        $this->delete($sql);
+                        if($data['is_checked']){
+                            $sql="INSERT INTO conciliacion (id_comp, cuenta, id_det, valordeb, valorcred, fecha, vigencia, periodo1, periodo2)
+                            VALUES (?,?,?,?,?,?,?,?,?)";
+                            $arrValues = array(
+                                $data['id_comp_det'],
+                                $data['cuenta'],
+                                $data['id_det'],
+                                $data['debito'],
+                                $data['credito'],
+                                date('Y-m-d'),
+                                date('Y'),
+                                $strFechaInicial,
+                                $data['periodo_final'] == "" ? $strFechaFinal : $data['periodo_final']
+                            );
+                            $this->insert($sql,$arrValues);
+                        }
+                    }
+                }
+            }else{
+                $sql = "DELETE FROM conciliacion WHERE cuenta = '$this->strCuenta' AND periodo2 BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
+                $this->delete($sql);
+            }
+        }
+        public function selectConciliacionFecha(string $strCuenta,string $strFechaInicial,string $strFechaFinal){
+            $arrFecha = explode("-",$strFechaInicial);
+            $this->strFechaInicial = $arrFecha[0]."-01-01";
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strCuenta = $strCuenta;
+            $sql="SELECT id_comp,periodo2, DATE_FORMAT(periodo2,'%d/%m/%Y') as periodo_format FROM conciliacion
+            WHERE cuenta='$this->strCuenta' AND periodo2 NOT BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
+            $request = $this->select_all($sql);
+            return $request;
         }
     }
 ?>
