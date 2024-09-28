@@ -42,30 +42,6 @@ tbody, td, tfoot, th, thead, tr {
     border-color: var(--color-warning) !important;
     box-shadow: none !important;
 }
-/***********************LOGIN**********************/
-.login-body *{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-.login-body{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-primary);
-    min-height: 100vh;
-    margin: 0;
-}
-.login-about,.login-container{
-    min-height: inherit;
-    width: 50%;
-}
-.login-about{
-    background-color: var(--color-success);
-}
-.login-container{
-    background-color: var(--color-white);
-}
 /***********************TABS**********************/
 .nav-tabs{
     display: flex;
@@ -239,6 +215,47 @@ table.table.table-base{
 .modal-xl{
     width: 1140px;
 }
+/***********************LOGIN**********************/
+.login-body *{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    position: relative;
+}
+.login-container{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    min-height: 100vh;
+    background-color: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.login-form{
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    width: 500px;
+    height: 600px;
+    border-radius: 10px 10px 10px 10px;
+    -moz-border-radius: 10px 10px 10px 10px;
+    -webkit-border-radius: 10px 10px 10px 10px;
+    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    background-color: var(--color-white);
+}
+.login-img{
+    height: 200px;
+}
+.login-img img{
+    height: 100%;
+}
+.login-img img:hover{
+    box-shadow: none;
+}
 /***********************LOADING**********************/
 .loading-container{
     position: absolute;
@@ -368,12 +385,18 @@ table.table.table-base{
 .form-control select:disabled{
     background-color: var(--color-gray-light) !important;
 }
-.form-number{
+.form-number,.form-icon{
     display: flex;
     justify-content: center;
     align-items: center;
 }
-.form-number span{
+.form-icon span svg{
+    height: 1.4rem;
+    width: 1.2rem;
+    margin-left: 0.3rem;
+    fill:var(--color-black);
+}
+.form-number span,.form-icon span{
     position: relative;
     display: flex;
     justify-content: center;
@@ -940,6 +963,9 @@ table.table.table-base{
 .cursor-pointer{
     cursor: pointer;
 }
+.cursor-none{
+    cursor: none;
+}
 
 
 /***********************MEDIA QUERIES**********************/
@@ -984,7 +1010,7 @@ table.table.table-base{
         padding-right: 0.7rem;
         width: 100%;
     }
-    .form-number span{
+    .form-number span,.form-icon span{
         height: 1.4rem;
     }
     .btn {
@@ -1015,7 +1041,7 @@ table.table.table-base{
     .form-control{
         margin: 0.5rem;
     }
-    .form-number span{
+    .form-number span,.form-icon span{
         height: 1.9rem;
     }
     .form-control input, .form-control select{
