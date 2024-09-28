@@ -149,8 +149,7 @@
         $con->insert($sql,$arrData);
     }
     function formatNum(int $num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
-        $div = $divisa ? "$" : "";
-        $num = $div.number_format($num,$decimales,$separador_decimal,$separador_millar);
+        $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
     function configBasica(){
