@@ -132,6 +132,8 @@
                 ];
 
                 foreach ($activos as $activo) {
+                    $tipo = substr($activo['placa'],0,6);
+
                     $sql_retiro_det = "INSERT INTO acti_retiro_det (consecutivo, placa, nombre, fecha_compra, fecha_ingreso, dependencia, ubicacion, responsable, valor_activo, valor_depreciado, valor_a_depreciar, estado_activo, motivo, destino) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
                     $values_retiro_det = [
@@ -153,6 +155,23 @@
 
                     $sql_estado = "UPDATE acticrearact_det SET estado = ? WHERE placa = '$activo[placa]'";
                     $value_estado = ["N"];
+
+                    $sql_comprobante_det = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+                    if ($activo["valorADepreciar"] > 0) {
+
+                    }
+                    else {
+                        $sql_cuentas_depreciacion = "SELECT cuenta_credito, centro_costos FROM acti_depreciacionactivos_det WHERE tipo = '$tipo'";
+                        $cuentas_depreciacion = $this->select($sql_cuentas_depreciacion);
+
+                        $sql_cuentas_activos = "SELECT cuenta_activo FROM sql_cuentas_depreciacion WHERE tipo = '$tipo'";
+                        $cuentas_activos = $this->select($sql_cuentas_activos);
+
+                        $value_debito = [
+                            
+                        ];
+                    }
                 }
 
                 $arrResponse = array("status"=>true);
