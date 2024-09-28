@@ -7,6 +7,7 @@ var app = new Vue({
             isLoading:false,
             isModal:false,
             isCheckAll:false,
+            isExport:0,
             txtSearch:"",
             txtResultados:0,
             txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
@@ -90,6 +91,65 @@ var app = new Vue({
             }else{
                 Swal.fire("Error",objData.msg,"error");
             }
+        },
+        exportData:function(type=1){
+            if(this.objCuenta.codigo == ""){
+                Swal.fire("Atención!","debe seleccionar la cuenta a conciliar.","warning");
+                return false;
+            }
+            if(app.arrData.length == 0){
+                Swal.fire("Atención!","Debe generar las cuentas a conciliar.","warning");
+                return false;
+            }
+            let arrData = [...this.arrData];
+            arrData = arrData.filter(function(e){
+                if(app.isExport){
+                    return e.periodo_format != "" && e.is_show;
+                }else{
+                    return e.periodo_format =="" && e.is_show;
+                }
+            });
+
+            let totalDebito = 0;
+            let totalCredito = 0;
+            arrData.forEach(e => {
+                totalDebito+=parseFloat(e.debito);
+                totalCredito+=parseFloat(e.credito);
+            });
+
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URLEXPORT;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("action",type == 1 ? "pdf" : "excel");
+            addField("fecha_inicial",this.txtFechaInicial);
+            addField("fecha_final",this.txtFechaFinal);
+            addField("data",JSON.stringify(arrData));
+            addField("extracto_calculado",this.txtSaldoExtractoCalculo);
+            addField("extracto_banco",this.txtSaldoExtracto);
+            addField("diferencia",this.txtDiferencia);
+            addField("cuenta",this.objCuenta.codigo);
+            addField("nombre",this.objCuenta.nombre);
+            addField("saldo_inicial",this.txtSaldoInicial);
+            addField("saldo_final",this.txtSaldoFinal);
+            addField("credito_conciliado",this.txtCreditoConciliado);
+            addField("credito_noconciliado",this.txtCreditoNoConciliado);
+            addField("debito_conciliado",this.txtDebitoConciliado);
+            addField("debito_noconciliado",this.txtDebitoNoConciliado);
+            addField("total_credito",totalCredito);
+            addField("total_debito",totalDebito);
+            addField("type",app.isExport);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
         generate:async function(){
             if(this.objCuenta.codigo ==""){

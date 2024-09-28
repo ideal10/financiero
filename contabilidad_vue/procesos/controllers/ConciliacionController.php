@@ -51,6 +51,7 @@
                             $e['is_show'] = 0;
                             $e['periodo_final']="";
                             $e['periodo_inicial']="";
+                            $e['periodo_format']="";
                             $intFechaComprobante = strtotime($e['fecha']);
                             $flagActual = in_array($e['id_comp_det'],$arrConcilioActual);
                             if($flagActual){
@@ -86,7 +87,7 @@
                                     }
                                 }
                                 if(!$e['is_show'] && in_array($e['id_comp_det'],$arrConcilioFechas)){
-                                    $data = array_values(array_filter($arrConcilioFechas,function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
+                                    $data = array_values(array_filter($arrConciliadoFecha,function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
                                     $e['periodo_final'] = $data['periodo2'];
                                     $e['periodo_format'] = $data['periodo_format'];
                                 }else{

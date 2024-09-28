@@ -180,7 +180,7 @@
             $this->strFechaInicial = $arrFecha[0]."-01-01";
             $this->strFechaFinal = $strFechaFinal;
             $this->strCuenta = $strCuenta;
-            $sql="SELECT id_comp,periodo2, DATE_FORMAT(periodo2,'%d/%m/%Y') as periodo_format FROM conciliacion
+            $sql="SELECT id_comp,periodo2,id_det, DATE_FORMAT(periodo2,'%d/%m/%Y') as periodo_format FROM conciliacion
             WHERE cuenta='$this->strCuenta' AND periodo2 NOT BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
             $request = $this->select_all($sql);
             return $request;
