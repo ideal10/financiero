@@ -300,7 +300,7 @@
             $strFechaFinal = substr($arrFechaFinal[1],1,1);
             $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
             FROM hum_retencionesfun
-            WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N'";
+            WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N' AND vigencia = $arrFechaFinal[0]";
             $request = $this->select($sql);
             $arrData['nombre'] = $data['nombre'];
             $arrData['valor'] = $request['total'];
