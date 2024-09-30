@@ -5,7 +5,7 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
-            tipoMov: '',
+            tipoMov: '101',
             consecutivo: 0,
             fecha: '',
             descripcion: '',
@@ -88,36 +88,45 @@ var app = new Vue({
         },
 
         save: async function() {
-
-            console.log(this.retiroActivos);
-            // if (this.retiroActivos.length > 0 && this.consecutivo > 0 && this.fecha != "" && this.descripcion != "") {
-            //     Swal.fire({
-            //         title:"¿Estás segur@ de guardar?",
-            //         text:"",
-            //         icon: 'warning',
-            //         showCancelButton:true,
-            //         confirmButtonColor: '#3085d6',
-            //         cancelButtonColor: '#d33',
-            //         confirmButtonText:"Sí, guardar",
-            //         cancelButtonText:"No, cancelar"
-            //     }).then(async function(result){
-            //         if(result.isConfirmed) {
-            //             const formData = new FormData();
-            //             formData.append("action","save");
-            //             formData.append("consecutivo",app.consecutivo);
-            //             formData.append("fecha", app.fecha)
-            //             formData.append("descripcion", app.descripcion);
-            //             formData.append("activos", JSON.stringify(app.retiroActivos));
+            if (this.retiroActivos.length > 0 && this.consecutivo > 0 && this.fecha != "" && this.descripcion != "") {
+                Swal.fire({
+                    title:"¿Estás segur@ de guardar?",
+                    text:"",
+                    icon: 'warning',
+                    showCancelButton:true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText:"Sí, guardar",
+                    cancelButtonText:"No, cancelar"
+                }).then(async function(result){
+                    if(result.isConfirmed) {
+                        const formData = new FormData();
+                        formData.append("action","save");
+                        formData.append("consecutivo",app.consecutivo);
+                        formData.append("fecha", app.fecha)
+                        formData.append("descripcion", app.descripcion);
+                        formData.append("activos", JSON.stringify(app.retiroActivos));
         
-            //             // this.isLoading = true;
-            //             const response = await fetch(URL,{method:"POST",body:formData});
-            //             const objData = await response.json();
-            //         }
-            //     });
-            // }
-            // else {
-            //     Swal.fire("Error","Todos los campos con * son obligatorios","error");
-            // }
+                        app.isLoading = true;
+                        const response = await fetch(URL,{method:"POST",body:formData});
+                        const objData = await response.json();
+                        app.isLoading = false;
+                        if (objData.status == true) {
+                            Swal.fire("Guardado","Retiro realizado con exito","success");
+                            setTimeout(function(){
+                                location.reload();
+                            },2500);
+                        }
+                        else {
+                            let msgError = response.data.msgError;
+                            Swal.fire("Error",msgError,"warning");
+                        }
+                    }
+                });
+            }
+            else {
+                Swal.fire("Error","Todos los campos con * son obligatorios","error");
+            }
         },
 
         formatNumero: function(valor){
