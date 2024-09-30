@@ -93,17 +93,20 @@
                                 }else{
                                     $e['is_show'] = 1;
                                 }
-                                $e['concepto'] = strtoupper($e['concepto']);
                                 array_push($arrFilterData,$e);
                             }
                         }
-                        //dep($arrFilterData);exit;
-                        $saldoExtracto = round($arrConciliacion['saldo_extracto']);
-                        $intSaldoInicial = round($intSaldoInicial);
-                        $intSaldoFinal = round($intSaldoFinal);
+
+                        $saldoExtracto = round($arrConciliacion['saldo_extracto'],2);
+                        $intSaldoInicial = round($intSaldoInicial,2);
+                        $intSaldoFinal = round($intSaldoFinal,2);
                         $intSaldoCalculado = $intSaldoFinal-$debitoNoConciliado+$creditoNoConciliado;
                         $diferencia = $saldoExtracto-$intSaldoCalculado;
-                        usort($arrFilterData,function($a,$b){return $a['id_det'] > $b['id_det'];});
+                        usort($arrFilterData,function($a,$b){
+                            $strFecha1 = strtotime($a['fecha']);
+                            $strFecha2 = strtotime($b['fecha']);
+                            return $strFecha1 > $strFecha2;
+                        });
                         $arrData = array (
                             "saldo_extracto"=>$saldoExtracto,
                             "diferencia"=>$diferencia,

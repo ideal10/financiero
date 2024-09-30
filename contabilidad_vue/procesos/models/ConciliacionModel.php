@@ -16,15 +16,7 @@
             parent::__construct();
         }
         public function selectCuentas(){
-            $sql = "SELECT
-            TB2.razonsocial as nombre,
-            TB1.cuenta as codigo,
-            TB1.ncuentaban as cuenta_banco,
-            TB1.tipo
-            FROM tesobancosctas TB1
-            INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
-            INNER JOIN cuentasnicsp TB3  ON TB1.cuenta=TB3.cuenta
-            WHERE TB1.estado='S'";
+            $sql ="SELECT cuenta as codigo,nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }

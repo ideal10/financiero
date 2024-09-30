@@ -114,7 +114,7 @@
                             <table class="table fw-normal">
                                 <tbody>
                                     <tr>
-                                        <td colspan="5" class="fw-bold">Saldo extracto bancario</td>
+                                        <td  class="fw-bold">Saldo extracto bancario</td>
                                         <td class="text-right d-flex">
                                             <div class="form-control">
                                                 <div class="form-number number-primary">
@@ -123,20 +123,20 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td colspan="3" class="fw-bold">Diferencia</td>
-                                        <td class="text-right">{{formatNum(txtDiferencia)}}</td>
+                                        <td class="fw-bold">Diferencia</td>
+                                        <td class="text-right" colspan="2">{{formatNum(txtDiferencia)}}</td>
+                                        <td class="fw-bold">Estado</td>
+                                        <td class="text-center" colspan="2"><span class="badge" :class="txtDiferencia == 0 ? 'badge-success' : 'badge-danger'">{{txtDiferencia == 0 ? 'Conciliado' : 'No conciliado'}}</span></td>
+                                        <td class="fw-bold" colspan="2">Débitos NC</td>
+                                        <td class="text-right">{{ formatNum(txtDebitoNoConciliado)}}</td>
+                                        <td class="fw-bold" colspan="2">Créditos NC</td>
+                                        <td class="text-right">{{ formatNum(txtCreditoNoConciliado)}}</td>
                                     </tr>
                                     <tr>
-                                        <td class="fw-bold">Débitos NC</td>
-                                        <td class="text-right">{{ formatNum(txtDebitoNoConciliado)}}</td>
-                                        <td class="fw-bold">Créditos NC</td>
-                                        <td class="text-right">{{ formatNum(txtCreditoNoConciliado)}}</td>
                                         <td class="fw-bold">Débitos C</td>
                                         <td class="text-right">{{formatNum(txtDebitoConciliado)}}</td>
-                                        <td class="fw-bold" colspan="3">Créditos C</td>
+                                        <td class="fw-bold" >Créditos C</td>
                                         <td class="text-right" >{{formatNum(txtCreditoConciliado)}}</td>
-                                    </tr>
-                                    <tr>
                                         <td class="fw-bold">Saldo I libros</td>
                                         <td class="text-right">{{formatNum(txtSaldoInicial)}}</td>
                                         <td class="fw-bold">Saldo F libros</td>
@@ -145,11 +145,12 @@
                                         <td class="text-right">{{ formatNum(txtDebitoNoConciliado)}}</td>
                                         <td class="fw-bold">+ Créditos NC</td>
                                         <td class="text-right">{{ formatNum(txtCreditoNoConciliado)}}</td>
-                                        <td class="fw-bold">Saldo extracto calculado</td>
-                                        <td class="text-right">{{ formatNum(txtSaldoExtractoCalculo)}}</td>
+                                        <td class="fw-bold" >Saldo extracto calculado</td>
+                                        <td class="text-right" >{{ formatNum(txtSaldoExtractoCalculo)}}</td>
                                     </tr>
                                 </tbody>
                             </table>
+                            <h2 class="titulos m-0">Detalle</h2>
                         </div>
                         <div class="table-responsive" style="height:45vh">
                             <table  class="table fw-normal">
@@ -232,8 +233,6 @@
                                                     <th class="text-center">Item</th>
                                                     <th class="text-center">Nombre</th>
                                                     <th class="text-center">Cuenta</th>
-                                                    <th class="text-center">Cuenta bancaria</th>
-                                                    <th class="text-center">Tipo</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -241,8 +240,6 @@
                                                     <td>{{index+1}}</td>
                                                     <td>{{data.nombre}}</td>
                                                     <td>{{data.codigo}}</td>
-                                                    <td>{{data.cuenta_banco}}</td>
-                                                    <td>{{data.tipo}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

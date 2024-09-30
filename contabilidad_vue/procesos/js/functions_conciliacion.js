@@ -110,22 +110,6 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe generar las cuentas a conciliar.","warning");
                 return false;
             }
-            let arrData = [...this.arrData];
-            arrData = arrData.filter(function(e){
-                if(app.isExport){
-                    return e.periodo_format != "" && e.is_show;
-                }else{
-                    return e.periodo_format =="" && e.is_show;
-                }
-            });
-
-            let totalDebito = 0;
-            let totalCredito = 0;
-            arrData.forEach(e => {
-                totalDebito+=parseFloat(e.debito);
-                totalCredito+=parseFloat(e.credito);
-            });
-
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -141,7 +125,7 @@ var app = new Vue({
             addField("action",type == 1 ? "pdf" : "excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
-            addField("data",JSON.stringify(arrData));
+            addField("data",JSON.stringify(this.arrData));
             addField("extracto_calculado",this.txtSaldoExtractoCalculo);
             addField("extracto_banco",this.txtSaldoExtracto);
             addField("diferencia",this.txtDiferencia);
@@ -153,8 +137,6 @@ var app = new Vue({
             addField("credito_noconciliado",this.txtCreditoNoConciliado);
             addField("debito_conciliado",this.txtDebitoConciliado);
             addField("debito_noconciliado",this.txtDebitoNoConciliado);
-            addField("total_credito",totalCredito);
-            addField("total_debito",totalDebito);
             addField("type",app.isExport);
             document.body.appendChild(form);
             form.submit();
@@ -187,6 +169,11 @@ var app = new Vue({
                 this.txtTotalCredito = objData.data.total_credito;
                 this.txtSaldoExtractoCalculo = objData.data.saldo_extracto_calculado;
                 this.arrData = objData.data.data;
+                this.arrData.forEach(function(e){
+                    e.concepto = e.concepto.toLowerCase();
+                    e.nombre_comp = e.nombre_comp.toLowerCase();
+                    e.nombre_tercero = e.nombre_tercero.toLowerCase();
+                });
                 const flag = this.arrData.every((e)=>e.is_checked && e.is_show);
                 this.isCheckAll = flag;
             }else{

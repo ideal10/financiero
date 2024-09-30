@@ -12,8 +12,10 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
-                    $strTitle = $_POST['type'] == "true" ? "Conciliados" : "No conciliados";
+                    $strType = $_POST['type'];
                     $arrData = json_decode($_POST['data'],true);
+                    $arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
+                    $arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'];});
                     $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                     $arrFechaFinal = explode("-",$_POST['fecha_final']);
                     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
@@ -31,7 +33,6 @@
                     $floatDebitoNoConciliado = floatval($_POST['debito_noconciliado']);
                     $floatTotalDebito = floatval($_POST['total_debito']);
                     $floatTotalCredito = floatval($_POST['total_credito']);
-                    $arrDet = $arrData;
 
                     $objPHPExcel = new PHPExcel();
                     $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
@@ -61,6 +62,7 @@
                     ->mergeCells('A6:C6')
                     ->mergeCells('A7:C7')
                     ->mergeCells('A8:G8')
+                    ->mergeCells('A9:K9')
                     ->mergeCells('D3:E3')
                     ->mergeCells('D4:E4')
                     ->mergeCells('D5:E5')
@@ -79,13 +81,14 @@
                     ->mergeCells('H7:K7')
                     ->mergeCells('H8:K8')
                     ->setCellValue('A1', 'CONTABILIDAD')
-                    ->setCellValue('A2', 'CONCILIACIÓN BANCARIA'."-".strtoupper($strTitle))
+                    ->setCellValue('A2', 'CONCILIACIÓN BANCARIA')
                     ->setCellValue('A3', 'FECHA')
                     ->setCellValue('A4', 'SALDO EXTRACTO BANCARIO')
                     ->setCellValue('A5', 'DEBITOS NC')
                     ->setCellValue('A6', 'DEBITOS C')
                     ->setCellValue('A7', 'SALDO I')
                     ->setCellValue('A8', 'SALDO EXTRACTO CALCULADO (SALDO F - DÉBITOS NC + CRÉDITOS NC)')
+                    ->setCellValue('A9', 'NO CONCILIADOS')
                     ->setCellValue('F3', 'CUENTA')
                     ->setCellValue('F4', 'DIFERENCIA')
                     ->setCellValue('F5', 'CRÉDITOS NC')
@@ -169,6 +172,12 @@
                     -> getStartColor ()
                     -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A9")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('3399cc');
+                    $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A1")
                     -> getFill ()
                     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
@@ -187,7 +196,11 @@
                     -> getAlignment ()
                     -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
                     $objPHPExcel-> getActiveSheet ()
-                    -> getStyle ('A9:K9')
+                    -> getStyle ('A9')
+                    -> getAlignment ()
+                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ('A10:K10')
                     -> getAlignment ()
                     -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
                     $objPHPExcel-> getActiveSheet ()
@@ -205,25 +218,25 @@
                     );
 
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValue('A9', 'Id')
-                    ->setCellValue('B9', "Fecha")
-                    ->setCellValue('C9', "Nombre comprobante")
-                    ->setCellValue('D9', "Tipo Comprobante")
-                    ->setCellValue('E9', "Centro de costo")
-                    ->setCellValue('F9', "Tercero")
-                    ->setCellValue('G9', "Detalle")
-                    ->setCellValue('H9', "Cheque")
-                    ->setCellValue('I9', "Fecha de conciliación")
-                    ->setCellValue('J9', "Débito")
-                    ->setCellValue('K9', "Crédito");
+                    ->setCellValue('A10', 'Id')
+                    ->setCellValue('B10', "Fecha")
+                    ->setCellValue('C10', "Nombre comprobante")
+                    ->setCellValue('D10', "Tipo Comprobante")
+                    ->setCellValue('E10', "Centro de costo")
+                    ->setCellValue('F10', "Tercero")
+                    ->setCellValue('G10', "Detalle")
+                    ->setCellValue('H10', "Cheque")
+                    ->setCellValue('I10', "Fecha de conciliación")
+                    ->setCellValue('J10', "Débito")
+                    ->setCellValue('K10', "Crédito");
                     $objPHPExcel-> getActiveSheet ()
-                        -> getStyle ("A9:K9")
+                        -> getStyle ("A10:K10")
                         -> getFill ()
                         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('99ddff');
 
-                    $objPHPExcel->getActiveSheet()->getStyle("A9:K9")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A10:K10")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle('A1:K1')->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle('A2:K2')->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle('A3:K3')->applyFromArray($borders);
@@ -233,6 +246,7 @@
                     $objPHPExcel->getActiveSheet()->getStyle('A7:K7')->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle('A8:K8')->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle('A9:K9')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A10:K10')->applyFromArray($borders);
 
                     $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->getColor()->setRGB("ffffff");
@@ -240,6 +254,7 @@
                     $objPHPExcel->getActiveSheet()->getStyle("A6")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("A7")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("A8")->getFont()->getColor()->setRGB("ffffff");
+                    $objPHPExcel->getActiveSheet()->getStyle("A9")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("F3")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("F4")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("F5")->getFont()->getColor()->setRGB("ffffff");
@@ -253,41 +268,99 @@
                     $objPHPExcel->getActiveSheet()->getStyle("A6")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A7")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A8")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A9")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("F3")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("F4")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("F5")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("F6")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("F7")->getFont()->setBold(true);
-                    $row = 10;
-                    foreach ($arrDet as $data) {
-
+                    $row = 11;
+                    if(!empty($arrNoConciliados)){
+                        $floatTotalDebito = 0;
+                        $floatTotalCredito = 0;
+                        foreach ($arrNoConciliados as $data) {
+                            $floatTotalDebito += $data['debito'];
+                            $floatTotalCredito += $data['credito'];
+                            $objPHPExcel->setActiveSheetIndex(0)
+                            ->setCellValueExplicit ("A$row", $data['id_det'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("B$row", $data['fecha_format'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("C$row", $data['nombre_comp'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("D$row", $data['numerotipo'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("E$row", $data['centrocosto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("F$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("G$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("H$row", $data['cheque'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("I$row", $data['periodo_format'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("J$row", $data['debito'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                            ->setCellValueExplicit ("K$row", $data['credito'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                            $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+                            $row++;
+                        }
                         $objPHPExcel->setActiveSheetIndex(0)
-                        ->setCellValueExplicit ("A$row", $data['id_det'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("B$row", $data['fecha_format'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("C$row", $data['nombre_comp'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("D$row", $data['numerotipo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("E$row", $data['centrocosto'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("F$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("G$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("H$row", $data['cheque'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("I$row", $data['periodo_format'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("J$row", $data['debito'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                        ->setCellValueExplicit ("K$row", $data['credito'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        ->mergeCells("A$row:I$row")
+                        ->setCellValue("A$row", "Total")
+                        ->setCellValue("J$row", $floatTotalDebito)
+                        ->setCellValue("K$row", $floatTotalCredito);
+                        $objPHPExcel-> getActiveSheet ()
+                        -> getStyle ("A$row:I$row")
+                        -> getFill ()
+                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> getStartColor ()
+                        -> setRGB ('99ddff');
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
                         $row++;
                     }
-                    $objPHPExcel->setActiveSheetIndex(0)
-                    ->mergeCells("A$row:I$row")
-                    ->setCellValue("A$row", "Total")
-                    ->setCellValue("J$row", $floatTotalDebito)
-                    ->setCellValue("K$row", $floatTotalCredito);
-                    $objPHPExcel-> getActiveSheet ()
-                    -> getStyle ("A$row:I$row")
-                    -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-                    -> getStartColor ()
-                    -> setRGB ('99ddff');
-                    $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+                    if(!empty($arrConciliados) && $strType == "true"){
+                        $objPHPExcel->setActiveSheetIndex(0)
+                        ->mergeCells("A$row:K$row")
+                        ->setCellValue("A$row", 'Conciliados');
+                        $objPHPExcel-> getActiveSheet ()
+                        -> getStyle ("A$row:K$row")
+                        -> getAlignment ()
+                        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                        $objPHPExcel-> getActiveSheet ()
+                        -> getStyle ("A$row")
+                        -> getFill ()
+                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> getStartColor ()
+                        -> setRGB ('3399cc');
+                        $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+                        $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->getColor()->setRGB("ffffff");
+                        $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->setBold(true);
+                        $row++;
+                        $floatTotalDebito = 0;
+                        $floatTotalCredito = 0;
+                        foreach ($arrConciliados as $data) {
+                            $floatTotalDebito += $data['debito'];
+                            $floatTotalCredito += $data['credito'];
+                            $objPHPExcel->setActiveSheetIndex(0)
+                            ->setCellValueExplicit ("A$row", $data['id_det'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("B$row", $data['fecha_format'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("C$row", $data['nombre_comp'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("D$row", $data['numerotipo'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("E$row", $data['centrocosto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("F$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("G$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("H$row", $data['cheque'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("I$row", $data['periodo_format'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("J$row", $data['debito'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                            ->setCellValueExplicit ("K$row", $data['credito'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                            $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+                            $row++;
+                        }
+                        $objPHPExcel->setActiveSheetIndex(0)
+                        ->mergeCells("A$row:I$row")
+                        ->setCellValue("A$row", "Total")
+                        ->setCellValue("J$row", $floatTotalDebito)
+                        ->setCellValue("K$row", $floatTotalCredito);
+                        $objPHPExcel-> getActiveSheet ()
+                        -> getStyle ("A$row:I$row")
+                        -> getFill ()
+                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> getStartColor ()
+                        -> setRGB ('99ddff');
+                        $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+                    }
                     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(20);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setWidth(20);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setWidth(50);
@@ -307,8 +380,11 @@
         }
         public function exportPdf(){
             if(!empty($_SESSION)){
-                $strTitle = $_POST['type'] == "true" ? "Conciliados" : "No conciliados";
+
+                $strType = $_POST['type'];
                 $arrData = json_decode($_POST['data'],true);
+                $arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
+                $arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'];});
                 $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                 $arrFechaFinal = explode("-",$_POST['fecha_final']);
                 $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
@@ -324,9 +400,7 @@
                 $floatCreditoNoConciliado = floatval($_POST['credito_noconciliado']);
                 $floatDebitoConciliado = floatval($_POST['debito_conciliado']);
                 $floatDebitoNoConciliado = floatval($_POST['debito_noconciliado']);
-                $floatTotalDebito = floatval($_POST['total_debito']);
-                $floatTotalCredito = floatval($_POST['total_credito']);
-                $arrDet = $arrData;
+
 
                 $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                 $pdf->SetDocInfoUnicode (true);
@@ -445,10 +519,12 @@
                 $pdf->SetFillColor(51, 153, 204);
                 $pdf->SetTextColor(255,255,255);
                 $pdf->SetFont('Helvetica','b',9);
-                $pdf->MultiCell(190,4,$strTitle,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(190,4,"No conciliados","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
-                if(!empty($arrDet)){
+                if(!empty($arrNoConciliados)){
+                    $floatTotalDebito = 0;
+                    $floatTotalCredito = 0;
                     $pdf->SetFillColor(153,221,255);
                     $pdf->SetFont('helvetica','B',6);
                     $pdf->SetTextColor(0,0,0);
@@ -465,7 +541,72 @@
                     $pdf->MultiCell(20,6,"Crédito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $fill = true;
-                    foreach ($arrDet as $data) {
+                    foreach ($arrNoConciliados as $data) {
+                        $floatTotalDebito += $data['debito'];
+                        $floatTotalCredito += $data['credito'];
+                        $pdf->SetFillColor(245,245,245);
+                        $pdf->SetFont('helvetica','',6);
+                        $nombre = $pdf->getNumLines($data['nombre_comp'],30);
+                        $concepto = $pdf->getNumLines($data['concepto'],25);
+                        $nombreTercero = $pdf->getNumLines($data['nombre_tercero'],25);
+                        $max = max($nombre,$nombreTercero,$concepto);
+                        $height = 3*$max;
+                        $pdf->MultiCell(10,$height,$data['id_det'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(15,$height,$data['fecha_format'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,$height,$data['nombre_comp'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(10,$height,$data['numerotipo'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(10,$height,$data['centrocosto'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(25,$height,$data['nombre_tercero'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(25,$height,$data['concepto'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(10,$height,$data['cheque'],"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(15,$height,$data['periodo_format'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,$height,formatNum($data['debito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,$height,formatNum($data['credito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $fill = !$fill;
+                        if($pdf->GetY()>230){
+                            $pdf->AddPage();
+                        }
+                    }
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFont('helvetica','B',6);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->MultiCell(150,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+                    $pdf->SetFillColor(255,255,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->MultiCell(20,4,formatNum($floatTotalDebito),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,4,formatNum($floatTotalCredito),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                }
+                if(!empty($arrConciliados) && $strType =="true"){
+                    $floatTotalDebito = 0;
+                    $floatTotalCredito = 0;
+                    $pdf->ln();
+                    $pdf->ln();
+                    $pdf->SetFillColor(51, 153, 204);
+                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFont('Helvetica','b',9);
+                    $pdf->MultiCell(190,4,"Conciliados","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFont('helvetica','B',6);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->MultiCell(10,6,"Id","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(15,6,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,6,"Nombre comp","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(10,6,"Tipo comp","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(10,6,"Centro costo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,6,"Tercero","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,6,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(10,6,"cheque","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(15,6,"Fecha conciliación","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,6,"Débito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,6,"Crédito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $fill = true;
+                    foreach ($arrConciliados as $data) {
+                        $floatTotalDebito += $data['debito'];
+                        $floatTotalCredito += $data['credito'];
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',6);
                         $nombre = $pdf->getNumLines($data['nombre_comp'],30);
