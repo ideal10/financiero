@@ -151,7 +151,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div class="table-responsive">
+                        <div class="table-responsive" style="height:45vh">
                             <table  class="table fw-normal">
                                 <thead>
                                     <tr class="text-center">
