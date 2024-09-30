@@ -324,14 +324,7 @@
                     debe indicarle el nombre de la tabla y un array con los nuevos registros
                     */
                     insertFuncionesAuditoria("teso_funciones",["Otros tributos","Retenciones pago","Abono por acuerdo predial","Acuerdo predial"]);
-                    insertFuncionesAuditoria("cont_funciones",[
-                        "Programacion contable tesoreria",
-                        "Programacion contable gestion humana",
-                        "Programacion contable almacen",
-                        "Programacion contable activos fijos",
-                        "Programacion contable presupuesto",
-                        "Programacion contable CCPET"
-                    ]);
+                    insertFuncionesAuditoria("cont_funciones",["Conciliacion bancaria"]);
                 ?>
             </form>
         </div>

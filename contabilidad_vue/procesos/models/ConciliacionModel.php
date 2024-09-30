@@ -140,6 +140,7 @@
                 $this->strFechaFinal
             );
             $request = $this->insert($sql,$arrData);
+            insertAuditoria("cont_auditoria","cont_funciones_id",7,"Crear",$request);
             return $request;
         }
         public function insertDet(array $arrData,string $strFechaInicial,string $strFechaFinal){
