@@ -30,6 +30,7 @@ var app = new Vue({
         }
     },
     mounted() {
+        const codigo = new URLSearchParams(window.location.search).get('id');
         this.getData();
     },
     methods: {
@@ -41,6 +42,14 @@ var app = new Vue({
             this.arrCuentas = objData.cuentas;
             this.arrCuentasCopy = objData.cuentas;
             this.txtResultados = this.arrCuentasCopy.length;
+            if(new URLSearchParams(window.location.search).get('cod')){
+                const codigo = new URLSearchParams(window.location.search).get('cod');
+                this.txtFechaInicial = new URLSearchParams(window.location.search).get('fec');
+                this.txtFechaFinal = new URLSearchParams(window.location.search).get('fec1');
+                const data = [...this.arrCuentas.filter(e=>e.codigo == codigo)];
+                this.objCuenta = JSON.parse(JSON.stringify(data[0]));
+                this.generate();
+            }
         },
         search: function(type=""){
             let search = "";
