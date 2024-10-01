@@ -147,7 +147,7 @@
                             </table>
                             <h2 class="titulos m-0">Conciliar Cuentas</h2>
                         </div>
-                        <div class="table-responsive" style="height:45vh">
+                        <div class="table-responsive" style="height:55vh">
                             <table  class="table fw-normal">
                                 <thead>
                                     <tr class="text-center">

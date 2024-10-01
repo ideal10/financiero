@@ -136,8 +136,8 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $arrData = json_decode($_POST['data'],true);
-                    if(empty($arrData)){
-                        $arrResponse = array("status"=>false,"msg"=>"No hay cuentas a conciliar");
+                    if(!is_array($arrData)){
+                        $arrResponse = array("status"=>false,"msg"=>"Los datos no son válidos.");
                     }else{
                         $strFechaInicial = strClean($_POST['fecha_inicial']);
                         $arrFechaInicial = explode("-",$strFechaInicial);
@@ -152,7 +152,9 @@
                         $floatDiferencia = floatval($_POST['diferencia']);
                         $request = $this->insertCab($strCuenta,$floatExtractoBanco,$floatExtractoCalculado,$floatDiferencia,$strFechaInicial,$strFechaFinal);
                         if($request > 0){
-                            $this->insertDet($arrData,$strFechaInicial,$strFechaFinal);
+                            if(!empty($arrData)){
+                                $this->insertDet($arrData,$strFechaInicial,$strFechaFinal);
+                            }
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
 
                         }else{

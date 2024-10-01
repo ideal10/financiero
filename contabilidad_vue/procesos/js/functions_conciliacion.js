@@ -70,36 +70,47 @@ var app = new Vue({
                 Swal.fire("Atención!","debe seleccionar la cuenta a conciliar.","warning");
                 return false;
             }
-            if(app.arrData.length == 0){
-                Swal.fire("Atención!","Debe generar las cuentas a conciliar.","warning");
-                return false;
-            }
-            const formData = new FormData();
-            formData.append("action","save");
-            formData.append("fecha_inicial",this.txtFechaInicial);
-            formData.append("fecha_final",this.txtFechaFinal);
-            formData.append("extracto_calculado",this.txtSaldoExtractoCalculo);
-            formData.append("extracto_banco",this.txtSaldoExtracto);
-            formData.append("diferencia",this.txtDiferencia);
-            formData.append("cuenta",this.objCuenta.codigo);
-            formData.append("data",JSON.stringify(this.arrData));
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            if(objData.status){
-                let arrFecha = app.txtFechaFinal.split("-");
-                const arrData = [...this.arrData];
-                arrData.forEach(function(e){
-                    if(e.is_checked){
-                        e.periodo_format = arrFecha[2]+"/"+arrFecha[1]+"/"+arrFecha[0];
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","save");
+                    formData.append("fecha_inicial",app.txtFechaInicial);
+                    formData.append("fecha_final",app.txtFechaFinal);
+                    formData.append("extracto_calculado",app.txtSaldoExtractoCalculo);
+                    formData.append("extracto_banco",app.txtSaldoExtracto);
+                    formData.append("diferencia",app.txtDiferencia);
+                    formData.append("cuenta",app.objCuenta.codigo);
+                    formData.append("data",JSON.stringify(app.arrData));
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        let arrFecha = app.txtFechaFinal.split("-");
+                        const arrData = [...app.arrData];
+                        arrData.forEach(function(e){
+                            if(e.is_checked){
+                                e.periodo_format = arrFecha[2]+"/"+arrFecha[1]+"/"+arrFecha[0];
+                            }else{
+                                e.periodo_format = "";
+                            }
+                        });
+                        app.arrData = arrData;
+                        Swal.fire("Guardado",objData.msg,"success");
                     }else{
-                        e.periodo_format = "";
+                        Swal.fire("Error",objData.msg,"error");
                     }
-                });
-                this.arrData = arrData;
-                Swal.fire("Guardado",objData.msg,"success");
-            }else{
-                Swal.fire("Error",objData.msg,"error");
-            }
+                }
+            });
         },
         exportData:function(type=1){
             if(this.objCuenta.codigo == ""){
@@ -166,9 +177,9 @@ var app = new Vue({
                 this.txtSaldoExtractoCalculo = objData.data.saldo_extracto_calculado;
                 this.arrData = objData.data.data;
                 this.arrData.forEach(function(e){
-                    e.concepto = e.concepto.toLowerCase();
-                    e.nombre_comp = e.nombre_comp.toLowerCase();
-                    e.nombre_tercero = e.nombre_tercero.toLowerCase();
+                    e.concepto = e.concepto != "" ? e.concepto.toLowerCase() : e.concepto;
+                    e.nombre_comp = e.nombre_comp != "" ? e.nombre_comp.toLowerCase() : e.nombre_comp;
+                    e.nombre_tercero = e.nombre_tercero != "" ? e.nombre_tercero.toLowerCase() : e.nombre_tercero;
                 });
                 const flag = this.arrData.every((e)=>e.is_checked && e.is_show);
                 this.isCheckAll = flag;
