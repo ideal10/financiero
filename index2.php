@@ -90,7 +90,7 @@
                 <div class="form-control fw-bold mb-5">
                     <button class="mt-2 btn btn-primary w-100" onClick="document.form1.submit();">Iniciar sesión</button>
                 </div>
-                <p class="text-center" style="font-size:12px">Este Software es de Propiedad de IDEAL 10 SAS, su uso debe ser autorizado.</p>
+                <p class="text-center" style="font-size:12px">Este Software es propiedad de IDEAL 10 SAS, su uso debe ser autorizado.</p>
                 <?php
                     if($_POST['oculto'] == ""){
                         $_POST['vistab'] = 'hidden';
