@@ -96,7 +96,6 @@
                                 array_push($arrFilterData,$e);
                             }
                         }
-
                         $saldoExtracto = round($arrConciliacion['saldo_extracto'],2);
                         $intSaldoInicial = round($intSaldoInicial,2);
                         $intSaldoFinal = round($intSaldoFinal,2);
