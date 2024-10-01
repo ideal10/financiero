@@ -8,14 +8,21 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
-<html lang="es">
+<html lang="es" style="background:#f5f5f5;">
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: FINANCIERO</title>
+        <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<?php titlepag();?>
 	</head>
-	<body style="background-color:darkseagreen; display: flex; justify-content: center; align-items: center;" >
+	<body >
+        <div class="loading-container" >
+            <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+        </div>
 		<script>
 			function recarga()
 			{
@@ -25,6 +32,5 @@
 			}
 			setTimeout ("recarga()", 3000);
 		</script>
-		<div style="align-content: center;"><img src="imagenes/FONDO-2.png" align="absmiddle" style="width: 100%;"></div>
 	</body>
 </html>
