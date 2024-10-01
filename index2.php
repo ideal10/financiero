@@ -18,6 +18,8 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$datin = datosiniciales();
+    $sqlr="select *from configbasica where estado='S' ";
+	$razonsocial=strtoupper(mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial']);
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -65,7 +67,7 @@
                 <div class="login-img d-flex justify-center mb-3">
                     <img src="./assets/img/logo_ideal.jpeg" alt="">
                 </div>
-                <h2 class="text-center">BIENVENIDO DE NUEVO!</h2>
+                <h2 class="text-center">BIENVENIDO A <?=$razonsocial?>!</h2>
                 <p class="mb-0 mt-2 text-center" >Inicia sesión para acceder a nuestros módulos.</p>
                 <div class="form-control mt-4 mb-3">
                     <label class="form-label m-0" for="">Nombre de usuario</label>
