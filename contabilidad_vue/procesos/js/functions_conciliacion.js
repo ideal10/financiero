@@ -58,7 +58,7 @@ var app = new Vue({
 
             if(type=="modal"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
-                    || e.cuenta_banco.toLowerCase().includes(search))];
+                    || e.cuenta_banco.toLowerCase().includes(search)  )];
                 this.txtResultados = this.arrCuentasCopy.length;
             }else if(type == "cod_cuenta"){
                 const data = [...this.arrCuentas.filter(e=>e.codigo == search)];

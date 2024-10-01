@@ -70,6 +70,18 @@
                             <span>Exportar Excel</span>
                             <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"></path></svg>
                         </button>
+                        <button type="button" @click="redirect()" class="btn btn-primary btn-primary-hover d-flex justify-between align-items-center">
+                            <span>Auxiliar contable</span>
+                        </button>
+                        <div class="form-control flex-row w-25 align-items-center m-0">
+                            <label for="labelCheckExport" class="me-2">Exportar conciliados: </label>
+                            <div class="d-flex align-items-center ">
+                                <label for="labelCheckExport" class="form-switch">
+                                    <input type="checkbox" id="labelCheckExport" v-model="isExport">
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
 				</nav>
 				<article>
@@ -77,80 +89,63 @@
                         <div>
                             <h2 class="titulos m-0">Conciliacion Bancaria NICSP</h2>
                             <div class="d-flex">
-                                <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Fecha inicial:</label>
-                                    <input type="date" v-model="txtFechaInicial">
+                                <div class="form-control align-items-center flex-row w-50">
+                                    <label class="form-label m-0 w-50" for="">Fecha inicial:</label>
+                                    <input type="date" v-model="txtFechaInicial" class="w-75">
                                 </div>
-                                <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Fecha final:</label>
-                                    <input type="date" v-model="txtFechaFinal">
+                                <div class="form-control align-items-center flex-row w-50">
+                                    <label class="form-label m-0 w-50" for="">Fecha final:</label>
+                                    <input type="date" v-model="txtFechaFinal" class="w-75">
                                 </div>
-                                <div class="form-control">
+                                <div class="form-control align-items-center flex-row">
                                     <label class="form-label m-0" for="">Cuenta:</label>
-                                    <div class="d-flex">
+                                    <div class="d-flex w-100">
                                         <input type="text" class="bg-warning w-25 cursor-pointer" @dblclick="isModal=true" v-model="objCuenta.codigo" @change="search('cod_cuenta')">
                                         <input type="text" disabled v-model="objCuenta.nombre">
                                     </div>
                                 </div>
-                                <div class="form-control justify-between w-25">
-                                    <label for="labelCheckExport" class="me-2">Exportar conciliados: </label>
-                                    <div class="d-flex align-items-center ">
-                                        <label for="labelCheckExport" class="form-switch">
-                                            <input type="checkbox" id="labelCheckExport" v-model="isExport">
-                                            <span></span>
-                                        </label>
+                                <div class="form-control align-items-center flex-row w-50">
+                                    <label class="form-label m-0 w-50" for="">Saldo extracto bancario:</label>
+                                    <div class="form-number number-primary">
+                                        <span></span>
+                                        <input type="number" v-model="txtSaldoExtracto" @change="changeDiferencia()" class="text-right">
                                     </div>
                                 </div>
-                                <div class="form-control justify-between">
+                                <div class="form-control flex-row w-25">
                                     <label class="form-label m-0" for=""></label>
-                                    <div class="d-flex">
-                                        <button type="button" class="btn btn-primary me-2" @click="generate()">Conciliar</button>
-                                        <button type="button" class="btn btn-primary" @click="redirect()">Auxiliar contable</button>
-                                    </div>
+                                    <button type="button" class="btn btn-primary me-2" @click="generate()">Conciliar</button>
                                 </div>
-
                             </div>
-                            <h2 class="titulos m-0">Conciliar Cuentas</h2>
                             <table class="table fw-normal">
                                 <tbody>
                                     <tr>
-                                        <td  class="fw-bold">Saldo extracto bancario</td>
-                                        <td class="text-right d-flex">
-                                            <div class="form-control">
-                                                <div class="form-number number-primary">
-                                                    <span></span>
-                                                    <input type="number" v-model="txtSaldoExtracto" @change="changeDiferencia()" class="text-right">
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="fw-bold">Diferencia</td>
-                                        <td class="text-right" colspan="2">{{formatNum(txtDiferencia)}}</td>
-                                        <td class="fw-bold">Estado</td>
-                                        <td class="text-center" colspan="2"><span class="badge" :class="txtDiferencia == 0 ? 'badge-success' : 'badge-danger'">{{txtDiferencia == 0 ? 'Conciliado' : 'No conciliado'}}</span></td>
-                                        <td class="fw-bold" colspan="2">Débitos NC</td>
-                                        <td class="text-right">{{ formatNum(txtDebitoNoConciliado)}}</td>
-                                        <td class="fw-bold" colspan="2">Créditos NC</td>
-                                        <td class="text-right">{{ formatNum(txtCreditoNoConciliado)}}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="fw-bold">Débitos C</td>
-                                        <td class="text-right">{{formatNum(txtDebitoConciliado)}}</td>
-                                        <td class="fw-bold" >Créditos C</td>
-                                        <td class="text-right" >{{formatNum(txtCreditoConciliado)}}</td>
-                                        <td class="fw-bold">Saldo I libros</td>
+                                        <td class="fw-bold" >Saldo I libros</td>
                                         <td class="text-right">{{formatNum(txtSaldoInicial)}}</td>
                                         <td class="fw-bold">Saldo F libros</td>
                                         <td class="text-right">{{formatNum(txtSaldoFinal)}}</td>
-                                        <td class="fw-bold">- Débitos NC</td>
+                                        <td class="fw-bold bg-primary text-white" >No conciliados:</td>
+                                        <td class="fw-bold" >Débito</td>
                                         <td class="text-right">{{ formatNum(txtDebitoNoConciliado)}}</td>
-                                        <td class="fw-bold">+ Créditos NC</td>
+                                        <td class="fw-bold" >Crédito</td>
                                         <td class="text-right">{{ formatNum(txtCreditoNoConciliado)}}</td>
+                                        <td class="fw-bold bg-primary text-white" >Conciliados:</td>
+                                        <td class="fw-bold" >Débito</td>
+                                        <td class="text-right">{{ formatNum(txtDebitoConciliado)}}</td>
+                                        <td class="fw-bold" >Crédito</td>
+                                        <td class="text-right">{{ formatNum(txtCreditoConciliado)}}</td>
+                                    </tr>
+                                    <tr>
+
                                         <td class="fw-bold" >Saldo extracto calculado</td>
                                         <td class="text-right" >{{ formatNum(txtSaldoExtractoCalculo)}}</td>
+                                        <td class="fw-bold">Diferencia</td>
+                                        <td class="text-right" >{{formatNum(txtDiferencia)}}</td>
+                                        <td class="fw-bold">Estado</td>
+                                        <td class="text-center" ><span class="badge" :class="txtDiferencia == 0 ? 'badge-success' : 'badge-danger'">{{txtDiferencia == 0 ? 'Conciliado' : 'No conciliado'}}</span></td>
                                     </tr>
                                 </tbody>
                             </table>
-                            <h2 class="titulos m-0">Detalle</h2>
+                            <h2 class="titulos m-0">Conciliar Cuentas</h2>
                         </div>
                         <div class="table-responsive" style="height:45vh">
                             <table  class="table fw-normal">
@@ -159,11 +154,10 @@
                                         <th>Id</th>
                                         <th>Fecha</th>
                                         <th>Nombre comprobante</th>
-                                        <th>Tipo Comprobante</th>
-                                        <th>Centro de costo</th>
+                                        <th>Nro</th>
+                                        <th>C.C</th>
                                         <th>Tercero</th>
                                         <th>Detalle</th>
-                                        <th>Cheque</th>
                                         <th>Débito</th>
                                         <th>Crédito</th>
                                         <th>Fecha conciliación</th>
@@ -186,7 +180,6 @@
                                         <td class="text-center">{{data.centrocosto}}</td>
                                         <td>{{data.nombre_tercero}}</td>
                                         <td>{{data.concepto}}</td>
-                                        <td class="text-center">{{data.cheque}}</td>
                                         <td class="text-right">{{formatNum(data.debito)}}</td>
                                         <td class="text-right">{{formatNum(data.credito)}}</td>
                                         <td class="text-center">{{data.periodo_format}}</td>
@@ -233,6 +226,7 @@
                                                     <th class="text-center">Item</th>
                                                     <th class="text-center">Nombre</th>
                                                     <th class="text-center">Cuenta</th>
+                                                    <th class="text-center">Cuenta banco</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -240,6 +234,7 @@
                                                     <td>{{index+1}}</td>
                                                     <td>{{data.nombre}}</td>
                                                     <td>{{data.codigo}}</td>
+                                                    <td>{{data.cuenta_banco}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

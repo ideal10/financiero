@@ -16,7 +16,12 @@
             parent::__construct();
         }
         public function selectCuentas(){
-            $sql ="SELECT cuenta as codigo,nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
+            $sql ="SELECT nic.cuenta as codigo,
+            nic.nombre,
+            ban.ncuentaban as cuenta_banco
+            FROM cuentasnicsp nic
+            INNER JOIN tesobancosctas AS ban ON ban.cuenta = nic.cuenta
+            WHERE nic.tipo = 'Auxiliar' AND LENGTH(nic.cuenta) = 9 AND nic.estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -41,7 +46,7 @@
             $request = $this->select($sql)['saldo'];
             return $request;
         }
-        public function selectSaldoFinal(string $strFechaInicial,string $strFechaFinal,string $strCuenta,int $intSaldoFinal){
+        public function selectSaldoFinal(string $strFechaInicial,string $strFechaFinal,string $strCuenta,float $intSaldoFinal){
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strCuenta = $strCuenta;
