@@ -15,10 +15,13 @@ var app = new Vue({
         clases: [],
         clase: '',
         prototipos: [],
+        prototipos_copy: [],
         prototipo: '',
         dependencias: [],
+        dependencias_copy: [],
         dependencia: '',
         ubicaciones: [],
+        ubicaciones_copy: [],
         ubicacion: '',
         centroCostos: [],
         centroCosto: '',
@@ -57,7 +60,12 @@ var app = new Vue({
         terceroscopia: [],
         showModalResponsables: false,
         searchCedula: '',
-
+        modalPrototipos: false,
+        txtSearchPro: '',
+        modalDependencias: false,
+        txtSearchDep: '',
+        modalUbicaciones: false,
+        txtSearchUbi: '',
         //Variables reversion
         ordenRev: '',
         fechaRev: '',
@@ -118,8 +126,11 @@ var app = new Vue({
                 this.origenes = response.data.origenes;
                 this.clases = response.data.clases;
                 this.prototipos = response.data.prototipos;
+                this.prototipos_copy = response.data.prototipos;
                 this.dependencias = response.data.dependencias;
+                this.dependencias_copy = response.data.dependencias;
                 this.ubicaciones = response.data.ubicaciones;
+                this.ubicaciones_copy = response.data.ubicaciones;
                 this.centroCostos = response.data.centroCostos;
                 this.disposiciones = response.data.disposiciones;
                 this.codigoOrden = response.data.codigoOrden;
@@ -244,6 +255,7 @@ var app = new Vue({
             }
         },
 
+        
         formarPlaca: async function(clase, grupo, tipo) {
 
             if (clase != '' && grupo != '' && tipo != '') {
@@ -280,6 +292,48 @@ var app = new Vue({
 
                 this.placa = text;
             }
+        },
+
+        searchPrototipo: async function() {
+            let search = "";
+            search = this.txtSearchPro.toLowerCase();
+            
+            this.prototipos_copy = [...this.prototipos.filter(e=>e[0].toLowerCase().includes(search) || e[1].toLowerCase().includes(search))];
+        },
+
+        selectPrototipo: async function(item) {
+            this.prototipo = item;
+            this.prototipos_copy = this.prototipos;
+            this.txtSearchPro = "";
+            this.modalPrototipos = false;
+        },
+
+        searchDependencia: async function() {
+            let search = "";
+            search = this.txtSearchDep.toLowerCase();
+            
+            this.dependencias_copy = [...this.dependencias.filter(e=>e[0].toLowerCase().includes(search) || e[1].toLowerCase().includes(search))];
+        },
+
+        selectDepen: async function(item) {
+            this.dependencia = item;
+            this.dependencias_copy = this.dependencias;
+            this.txtSearchDep = "";
+            this.modalDependencias = false;
+        },
+
+        searchUbicancion: async function() {
+            let search = "";
+            search = this.txtSearchUbi.toLowerCase();
+            
+            this.ubicaciones_copy = [...this.ubicaciones.filter(e=>e[0].toLowerCase().includes(search) || e[1].toLowerCase().includes(search))];
+        },
+
+        selectUbicacion: async function(item) {
+            this.ubicacion = item;
+            this.ubicaciones_copy = this.ubicaciones;
+            this.txtSearchUbi = "";
+            this.modalUbicaciones = false;
         },
 
         obtenerFoto: async function(e) {

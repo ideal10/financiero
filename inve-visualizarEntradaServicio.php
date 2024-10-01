@@ -182,7 +182,7 @@
 
                                         <td class="textonew01" style="width: 10%;">Fecha: </td>
                                         <td style="width: 10%;">
-                                            <input type="text" v-model="fecha" style="text-align: center;" readonly>
+                                            <input type="text" name="fecha" v-model="fecha" style="text-align: center;" readonly>
                                         </td>
 
                                         <td class="textonew01" style="width: 8%;">Descripción: </td>

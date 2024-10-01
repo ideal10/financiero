@@ -96,7 +96,7 @@
 
         $ubicaciones = array();
         
-        $sqlUbicaciones = "SELECT id_cc, nombre FROM actiubicacion WHERE estado = 'S'";
+        $sqlUbicaciones = "SELECT id_cc, nombre FROM actiubicacion WHERE estado = 'S' ORDER BY CONVERT(id_cc, INT) ASC";
         $resUbicaciones = mysqli_query($linkbd, $sqlUbicaciones);
         while ($rowUbicaciones = mysqli_fetch_row($resUbicaciones)){
             
