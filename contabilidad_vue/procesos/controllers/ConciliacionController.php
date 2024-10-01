@@ -100,7 +100,7 @@
                         $intSaldoInicial = round($intSaldoInicial,2);
                         $intSaldoFinal = round($intSaldoFinal,2);
                         $intSaldoCalculado = $intSaldoFinal-$debitoNoConciliado+$creditoNoConciliado;
-                        $diferencia = $saldoExtracto-$intSaldoCalculado;
+                        $diferencia = $intSaldoCalculado-$intSaldoFinal;
                         usort($arrFilterData,function($a,$b){
                             $strFecha1 = strtotime($a['fecha']);
                             $strFecha2 = strtotime($b['fecha']);
