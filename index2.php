@@ -19,7 +19,7 @@
 	$linkbd -> set_charset("utf8");
 	$datin = datosiniciales();
     $sqlr="select *from configbasica where estado='S' ";
-	$razonsocial=strtoupper(mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial']);
+	$razonsocial=strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial'])));
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -65,9 +65,9 @@
                 <input type="hidden" name="vistab" id="vistab" value="<?php echo $_POST['vistab'];?>"/>
                 <input type="hidden" name="oculto" id="oculto" value="1"/>
                 <div class="login-img d-flex justify-center mb-3">
-                    <img src="./assets/img/logo_ideal.jpeg" alt="">
+                    <img src="./assets/img/logo_ideal.jpeg" alt="" height="100px">
                 </div>
-                <h2 class="text-center">BIENVENIDO A <?=$razonsocial?>!</h2>
+                <h2 class="text-center fs-3">BIENVENIDO A <?=$razonsocial?>!</h2>
                 <p class="mb-0 mt-2 text-center" >Inicia sesión para acceder a nuestros módulos.</p>
                 <div class="form-control mt-4 mb-3">
                     <label class="form-label m-0" for="">Nombre de usuario</label>
