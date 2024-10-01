@@ -37,7 +37,7 @@
                 det.estado_activo, 
                 det.motivo, 
                 det.destino,
-                CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS nombre,
+                CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS nombreTercero,
                 t.razonsocial,
                 t.tipodoc
                 FROM acti_retiro_det AS det INNER JOIN terceros AS t ON det.responsable = t.cedulanit
@@ -50,7 +50,7 @@
                         $dataDet[$key]["name"] = $activo["razonsocial"];
                     }
                     else {
-                        $dataDet[$key]["name"] = $activo["nombre"];
+                        $dataDet[$key]["name"] = $activo["nombreTercero"];
                     }
         
                     foreach ($dependencias as $dependencia) {
