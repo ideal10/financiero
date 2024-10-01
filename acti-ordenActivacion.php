@@ -20,6 +20,7 @@
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
@@ -265,33 +266,18 @@
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Prototipo:</td>
-                                            <td style="width: 11%;">
-                                                <select v-model="prototipo" style="width: 90%; font-size: 10px; margin-top:4px">
-                                                    <option value="">Seleccionar prototipo</option>
-                                                    <option v-for="proto in prototipos" v-bind:value="proto">
-                                                        {{ proto[0] }} - {{ proto[1] }}
-                                                    </option>
-                                                </select>
+                                            <td>
+                                                <input type="text" v-model="prototipo" v-on:dblclick="modalPrototipos=true;" class="colordobleclik text-left" style="width: 90%;" readonly>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Dependencia:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="dependencia" style="width: 90%; font-size: 10px; margin-top:4px">
-                                                    <option value="">Seleccionar dependencia</option>
-                                                    <option v-for="depen in dependencias" v-bind:value="depen">
-                                                        {{ depen[0] }} - {{ depen[1] }}
-                                                    </option>
-                                                </select>
+                                                <input type="text" v-model="dependencia" v-on:dblclick="modalDependencias=true;" class="colordobleclik text-left" style="width: 90%;" readonly>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Ubicación:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="ubicacion" style="width: 99%; font-size: 10px; margin-top:4px">
-                                                    <option value="">Seleccionar ubicación</option>
-                                                    <option v-for="ubi in ubicaciones" v-bind:value="ubi">
-                                                        {{ ubi[0] }} - {{ ubi[1] }}
-                                                    </option>
-                                                </select>
+                                                <input type="text" v-model="ubicacion" v-on:dblclick="modalUbicaciones=true;" class="colordobleclik text-left" style="width: 90%;" readonly>
                                             </td>
                                         </tr>
 
@@ -609,6 +595,108 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <div v-show="modalPrototipos" class="modal">
+                        <div class="modal-dialog modal-sm" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Listado de prototipos</h5>
+                                    <button type="button" @click="modalPrototipos=false;" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearchPro" @keyup="searchPrototipo()" placeholder="Busca por codigo o nombre">
+                                        </div>
+                                    </div>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Codigo</th>
+                                                    <th>Nombre</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(data,index) in prototipos_copy" :key="index" @click="selectPrototipo(data)">
+                                                    <td>{{data[0]}}</td>
+                                                    <td>{{data[1]}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-show="modalDependencias" class="modal">
+                        <div class="modal-dialog modal-sm" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Listado de dependencias</h5>
+                                    <button type="button" @click="modalDependencias=false;" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearchDep" @keyup="searchDependencia()" placeholder="Busca por codigo o nombre">
+                                        </div>
+                                    </div>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Codigo</th>
+                                                    <th>Nombre</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(data,index) in dependencias_copy" :key="index" @click="selectDepen(data)">
+                                                    <td>{{data[0]}}</td>
+                                                    <td>{{data[1]}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-show="modalUbicaciones" class="modal">
+                        <div class="modal-dialog modal-sm" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Listado de ubicaciones</h5>
+                                    <button type="button" @click="modalUbicaciones=false;" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearchUbi" @keyup="searchUbicancion()" placeholder="Busca por codigo o nombre">
+                                        </div>
+                                    </div>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Codigo</th>
+                                                    <th>Nombre</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(data,index) in ubicaciones_copy" :key="index" @click="selectUbicacion(data)">
+                                                    <td>{{data[0]}}</td>
+                                                    <td>{{data[1]}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

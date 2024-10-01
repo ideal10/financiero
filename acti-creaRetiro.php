@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Servicios publicos</title>
+		<title>:: IDEAL 10 - Activos fijos</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -57,7 +57,7 @@
                         <span>Guardar</span>
                         <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href=''">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='acti-buscarRetiro'">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
                     </button>
@@ -72,21 +72,6 @@
                 </div>
             </nav>
             <article>
-                <div class="bg-white">
-                    <div>
-                        <h2 class="titulos m-0">Tipo de movimiento</h2>
-                        <div class="d-flex">
-                            <div class="form-control">
-                                <select class="w-25" v-model="tipoMov">
-                                    <option value="101">Crear retiro</option>
-                                    <option value="103">Reversar retiro</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
                 <div class="bg-white">
                     <div>
                         <h2 class="titulos m-0">Crear acta de retiro</h2>
@@ -106,7 +91,7 @@
     
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text" v-model="descripcion">
+                                    <textarea v-model="descripcion" style="max-height: 7vh; resize:vertical"></textarea>
                                 </div>
                             </div>
 
@@ -175,7 +160,7 @@
                             </div>
                         </div>
 
-                        <div class="table-responsive table-md" style="height: 13rem;">
+                        <div class="table-responsive" style="max-height: 32vh;">
                             <table class="table table-hover fw-normal">
                                 <thead>
                                     <tr class="text-center">
@@ -249,11 +234,11 @@
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(activo,index) in listadoActivosCopy" :key="index" @click="selecAct(activo)">
-                                                    <td>{{ activo.placa}}</td>
-                                                    <td>{{ activo.nombre}}</td>
-                                                    <td>{{ activo.dependencia}}</td>
-                                                    <td>{{ activo.ubicacion}}</td>
-                                                    <td>{{ activo.name}}</td>
+                                                    <td>{{activo.placa}}</td>
+                                                    <td>{{activo.nombre}}</td>
+                                                    <td>{{activo.dependencia}}</td>
+                                                    <td>{{activo.ubicacion}}</td>
+                                                    <td>{{activo.name}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -264,6 +249,8 @@
                     </div>
 
                     </div>                       
+                </div>
+
                 </div>
             </article>
         </section>
