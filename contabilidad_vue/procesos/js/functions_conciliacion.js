@@ -106,10 +106,6 @@ var app = new Vue({
                 Swal.fire("Atención!","debe seleccionar la cuenta a conciliar.","warning");
                 return false;
             }
-            if(app.arrData.length == 0){
-                Swal.fire("Atención!","Debe generar las cuentas a conciliar.","warning");
-                return false;
-            }
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
