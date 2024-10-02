@@ -182,6 +182,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			$pdf->MultiCell(25,$value,"$".number_format($articulo[9], 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 			
 			$index++;
+			if ($pdf->GetY()>210) $pdf-> addPage();
             $pdf->ln();
             $fill = !$fill;
         }
