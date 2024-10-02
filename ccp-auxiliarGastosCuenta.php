@@ -160,7 +160,7 @@
                         </div>
                         <div>
                             <h2 class="titulos m-0">Detalles informe</h2>
-                            <div class="table-responsive table-sm">
+                            <div class="table-responsive" style="height:35vh">
                                 <table  class="table table-hover fw-normal">
                                     <thead>
                                         <tr>

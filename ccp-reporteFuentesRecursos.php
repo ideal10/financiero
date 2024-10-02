@@ -104,7 +104,7 @@
                             <button type="button" class="btn btn-primary" @click="generate()">Generar</button>
                         </div>
                     </div>
-                    <div class="table-responsive">
+                    <div class="table-responsive" style="height:60vh">
                         <table class="table fw-normal">
                             <thead>
                                 <tr class="text-center">
