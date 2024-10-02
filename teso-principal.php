@@ -8,7 +8,7 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	software();	
+	software();
 	//*** verificar el username y el pass
 	if (!isset($_SESSION["usuario"])){
 		$users = $_POST['user'];
@@ -24,10 +24,7 @@
 			$dirfoto=$r[4];
 		}
 		if ($user == ""){
-			//login incorrecto 
-			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
-			echo "<TR bgcolor='#F7E39C' colspan='1'><td>";
-			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contrase�a Incorrecta, para volver a intentarlo da <a href=principal.php >click aqui</a></font></h3></center></td></TR></table></center>");
+			header("location: index2.php");
 		}else{
    			//login correcto
 			$_SESSION["usuario"] = array();
@@ -48,7 +45,7 @@
 			$res = mysqli_query($linkbd,$sqlr);
 			while($roww = mysqli_fetch_row($res)){
 				$_SESSION['linksette'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'  <span style="float:right">'.$roww[3].'</span></a></li>';
-			}  
+			}
 		}
 	}else{
 		$_SESSION["linksette"] = array();
@@ -60,7 +57,7 @@
 		while($roww = mysqli_fetch_row($res)) {
 			$_SESSION['linksette'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'  <span style="float:right">'.$roww[3].'</span></a></li>';
 		}
-	}	
+	}
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -79,7 +76,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 		</table>
 		<table width="50%" class="tablaprin" >
@@ -92,6 +89,6 @@
 					?>
 				</td>
 			</tr>
-		</table>  
+		</table>
 	</body>
 </html>

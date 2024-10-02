@@ -26,11 +26,9 @@
 			$nick=$r[5];
 			$dirfoto=$r[4];
 		}
-		if ($user == "")//login incorrecto 
+		if ($user == "")//login incorrecto
 		{
-			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
-			echo "<TR bgcolor='#F7E39C' colspan='1'><td>";
-			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contrase�a Incorrecta, para volver a intentarlo da <a href=index2.php >click aqui</a></font></h3></center></td></TR></table></center>");
+			header("location: index2.php");
 		}
 		else //login correcto
 		{
@@ -84,7 +82,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("serv");?></tr>
 		</table>
 	</body>

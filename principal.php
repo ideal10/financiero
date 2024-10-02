@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require "funciones.inc";
+    require 'funcionesSP.inc.php';
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -10,6 +11,23 @@
 	date_default_timezone_set("America/Bogota");
 	$fec = date("d/m/Y");
 	software();
+    $sqlr="select *from configbasica where estado='S' ";
+	$razonsocial=strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial'])));
+    $vigencia = date("Y");
+    $arrAgenda = [];
+    $arrPublicacion = [];
+    $totalAgenda = 0;
+    $totalPublicacion = 0;
+
+    $sqlr="SELECT DATE_FORMAT(tb1.fechasig,'%d/%m/%Y') as fecha,tb2.descripcionr as tarea,
+    tb1.codigo,tb1.codradicacion,tb1.proceso,tb1.tipot,tb1.estado
+    FROM planacresponsables tb1
+    INNER JOIN planacradicacion tb2 ON tb2.numeror = tb1.codradicacion
+    WHERE tb1.estado='AN' AND tb1.usuariocon = '$_SESSION[cedulausu]' AND YEAR(tb1.fechasig) = '$vigencia'
+    AND tb2.usuarior = '$_SESSION[cedulausu]'
+    ORDER BY tb1.codigo ASC;";
+    $arrTareas = mysqli_fetch_all(mysqli_query($linkbd,$sqlr),MYSQLI_ASSOC);
+    $totalTareas = count($arrTareas);
 	if (!isset($_SESSION['usuario'])){
 		$sqlr = "SELECT * FROM parametros WHERE estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
@@ -29,11 +47,9 @@
 			$cedusu = $r[6];
 		}
 		if ($user == ""){
-			//login incorrecto
-			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>IDEAL 10</b></font></center></td></tr>";
-			echo "<TR bgcolor='#99bbcc' colspan='1'><td>";
-			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o Contrase&ntilde;a Incorrecta, para volver a intentarlo da <a href=index.php >click aqui</a></font></h3></center></td></TR></table></center>");
+            header("location: index2.php");
 		}else{
+
 			//login correcto
 			$_SESSION['vigencia'] = $vigencia;
 			$_SESSION['usuario'] = array();
@@ -45,7 +61,7 @@
 			$_SESSION['nivel'] = $niv;
 			$_SESSION['linkmod'] = array();
 			if($dirfoto == ""){
-				$_SESSION['fotousuario'] = "imagenes/usuario_on.png"; 
+				$_SESSION['fotousuario'] = "imagenes/usuario_on.png";
 			}else{
 				$_SESSION["fotousuario"] = "informacion/fotos_usuarios/$dirfoto";
 			}
@@ -82,7 +98,7 @@
 			//***** NUEVO REVISION DE LOS MODULOS ***************
 			$sqlr = "SELECT DISTINCT (modulos.nombre),modulos.id_modulo,modulos.libre FROM modulos, modulo_rol WHERE modulo_rol.id_rol = $niv AND modulos.id_modulo = modulo_rol.id_modulo GROUP BY (modulos.nombre),modulos.id_modulo,modulos.libre ORDER BY modulos.id_modulo";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($roww = mysqli_fetch_row($res)){ 
+			while($roww = mysqli_fetch_row($res)){
 				$_SESSION['linkmod'][$roww[1]].=$roww[2];
 			}
 			//verificació de tipo de caracteres
@@ -110,7 +126,9 @@
 			$accion = "USUARIO INICIA SESION EN EL SISTEMA";
 			$origen = getUserIpAddr();
 			generaLogs($_SESSION['nickusu'],'PRI','V',$accion,$origen);
-		}
+
+
+        }
 	}
 ?>
 <!DOCTYPE >
@@ -119,381 +137,138 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: FINANCIERO</title>
+		<title>FINANCIERO</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<style>
-			body	{
-				background:url("imagenes/FONDOAGUA-NEW-1.jpg?<?php echo date('d_m_Y_h_i_s');?>");
-				background-size:cover !important;
-				margin: 0 !important;
-			}
-			.damascus-button {
-				font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-				background-image: url('imagenes/botoninicio.png');
-				background-repeat: no-repeat;
-				background-size:auto;
-				border: none;
-				color: #f5f5f5;
-				width: 100%;
-				height: 100%;
-				padding: 19px 20px;
-				font-size: 22px;
-				text-align: center;
-				text-decoration: none;
-				display: inline-block;
-				box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
-				transition: opacity 0.3s ease;
-				border: 3px solid #555;
-				border-radius: 10px;
-				box-shadow: 0px 0px 4px #888;
-				text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-				font-weight: bold;
-				cursor: pointer;
-			}
-			.damascus-button:hover {
-			opacity: 0.5;
-			}
-			.damascus-button {
-			animation: damascus-animation 10s linear infinite;
-			}
-			.damascus-button2 {
-				font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-				background-image: url('imagenes/botoninicio.png');
-				background-repeat: no-repeat;
-				background-size:auto;
-				border: none;
-				color: #f5f5f5;
-				width: 100%;
-				height: 100%;
-				padding: 6px 20px;
-				font-size: 22px;
-				text-align: center;
-				text-decoration: none;
-				display: inline-block;
-				box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
-				transition: opacity 0.3s ease;
-				border: 3px solid #555;
-				border-radius: 10px;
-				box-shadow: 0px 0px 4px #888;
-				text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-				font-weight: bold;
-				cursor: pointer;
-			}
-			.damascus-button2:hover {
-			opacity: 0.5;
-			}
-			.damascus-button2 {
-			animation: damascus-animation 10s linear infinite;
-			}
-			.contenedor {
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				height: 100vh;
-			}
-			.float-button {
-				position: fixed;
-				right: 10px; 
-				bottom: 10px; 
-				transition: all 0.2s ease-in 0s;
-				z-index: 9999;
-				cursor: pointer;
-			}
-			.float-button:hover {
-				right: 10px;
-				bottom: 10px;
-			}
-			.fab {
-			background: url('imagenes/infointeres08.jpg') no-repeat center;
-			background-size: cover;
-			width: 150px;
-			height: 150px;
-			border-radius: 50%;
-			border: none;
-			outline: none;
-			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-			transition: transform 0.3s ease-in-out;
-			cursor: pointer;
-			}
-			.plus {
-			font-size: 36px;
-			color: white;
-			line-height: 70px;
-			margin-left: 22px;
-			}
-			.fab:hover {
-				opacity: 1;
-				transform: translateX(0);
-			}
-			.fab:hover {
-				transform: scale(1.2);
-			}
-
-		</style>
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="funcioneshf.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-		<script type="text/javascript" src="JQuery/jquery.ripples.js"></script>
 		<script>$(document).ready(function(){$('body').ripples({resolution: 512,dropRadius: 10,perturbance: 0.04});});</script>
-		<script language="javascript">
-			var infecha= new Array();
-			var idtarea= new Array();
-			var tiptarea= new Array();
-			var pagtarea= new Array();
-			var inhorain= new Array();
-			var inevento= new Array();
-			var indescripc=new Array();
-			var inprioridad= new Array();
-			var colorprio= new Array();
-			var contarmen=0;
-			var ainfecha= new Array();
-			var ainhorain= new Array();
-			var ainevento= new Array();
-			var aindescripc=new Array();
-			var ainprioridad= new Array();
-			var acolorprio= new Array();
-			var acontarmen=0;
-			var infid=new Array();
-			var inftitulos=new Array();
-			var infcontarmen=0;
-			var idgeneral;
-			var idgeneral;
-			function detenermar(marqid){
-				document.getElementById(marqid).scrollAmount=0;
-			}
-			function arrancarmar(marqid){
-				document.getElementById(marqid).scrollAmount=2;
-			}
-			function despliegamodal(_valor){
-				document.getElementById("bgventanamodal").style.visibility=_valor;
-			}
-			function despliegamodalm(_valor,mensa){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-				}else{
-					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;
-				}
-			}
-			function tipopresupuesto(_valor){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-				}else{
-					document.getElementById('ventanam').src="ventana-tipopresupuesto.php";
-				}
-			}
-			function presupuesto_normal(){
-				if(document.getElementById('npresupuesto').value!=''){
-					location.href=document.getElementById('npresupuesto').value;
-				}
-			}
-			function presupuesto_ccpet(){
-				if(document.getElementById('npresupuestoccpet').value!=''){
-					location.href=document.getElementById('npresupuestoccpet').value;
-				}
-			}
-			function irpagina(){
-				window.open('https://ideal-10.com/web/index.php/enlaces-de-interes', '_blank');
-			}
-		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<div class="float-button" onclick="irpagina();">
-			<button class="fab" ></button>
-		</div>
-		<div class="contenedor">
-			<table class="tablaprin" >
-				<tr>
-					<td><img src="imagenes/FONDO-1.png" style="width:100%; height:280px; opacity: 0.5;border-radius: 10px;"/></td>
-					<td style="width: 60%;">
-						<table style="width: 100%;">
-							<tr>
-								<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][1];?>'">Contabilidad</button></td>
-								<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][8];?>'">Contratación</button></td>
-								<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][2];?>'">Gestión Humana</button></td>
-							</tr>
-							<tr>
-								<td><button class="damascus-button2" onclick="window.location.href='<?php echo $_SESSION['linkmod'][9];?>'">Planeación Estratégica</button></td>
-								<td><button class="damascus-button" onClick="tipopresupuesto('visible');">Presupuesto</button></td>
-								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][7];?>'">Herramientas MIPG</button></td>
-							</tr>
-							<tr>
-								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][4];?>'">Tesorería</button></td>
-								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][6];?>'">Control de Activos</button></td>
-								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][5];?>'">Almacén</button></td>
-							</tr>
-							<tr>
-								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][10];?>'">Servicios Públicos</button></td>
-								<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][0];?>'">Administración</button></td>
-								<td><button class="damascus-button" onclick="window.location.href='index2.php'">Salir</button></td>
-							</tr>
-						</table>
-					</td>
-				</tr>
-				<input type="hidden" name="npresupuesto" id="npresupuesto" value="<?php echo @ $_SESSION['linkmod'][3];?>"/>
-				<input type="hidden" name="npresupuestoccpet" id="npresupuestoccpet" value="<?php echo @ $_SESSION['linkmod'][11];?>"/>
-				<tr>
-					<td valign="top" colspan="2">
-					<div  class="inicio" style=" width:99.2%; height:10%;" ><img src="imagenes/Principalideal.png" alt="informacion digital estrategica administrativa en linea" style=" width:55%; height:100%;">
-							<?php
-							echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: ".vigencia_usuarios($_SESSION['cedulausu'])." <img src='imagenes\confirm.png'> ::::</label>";
-							?>
-							<li style="vertical-align:bottom; line-height: 25px; float:right" ><a href="#">Ir a: <input id="atajos" name="atajos" type="search" size="11" placeholder="Digite atajo..." onKeyPress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
-						</div>
-					</td>
-				</tr>
-				<?php //***Tareas***
-					$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
-					if($res=mysqli_query($linkbd,$sqlr)){
-						while ($rowEmp = mysqli_fetch_row($res)){
-							$fechamen = $rowEmp[0];
-							$rescod = $rowEmp[1]-1;
-							$idtarea = $rowEmp[1];
-							$idpag = $rowEmp[2];
-							$tipotarea = $rowEmp[4];
-							$desevento = $rowEmp[3];
-							echo"
-							<script>
-							{
-								infecha[contarmen] = '$fechamen';
-								indescripc[contarmen] ='$desevento';
-								idtarea[contarmen] = '$idtarea';
-								pagtarea[contarmen] = '$idpag';
-								tiptarea[contarmen] = '$tipotarea';
-								contarmen++;
-							}
-							</script>";
-						}
-					}
-					$sqlr = "SELECT * FROM agenda WHERE fechaevento>=CURDATE() AND usrecibe='".$_SESSION['cedulausu']."'";
-					$res = mysqli_query($linkbd,$sqlr);
-					while ($rowEmp = mysqli_fetch_assoc($res)){
-						$fechamen = $rowEmp['fechaevento'];
-						$fechven = $rowEmp['horainicial'];
-						$nomeven = $rowEmp['evento'];
-						$desevento = $rowEmp['descripcion'];
-						$prioeven = $rowEmp['prioridad'];
-						$sqlr3 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
-						$res3 = mysqli_query($linkbd,$sqlr3);
-						$temensa = mysqli_fetch_assoc($res3);
-						$texmensaje = $temensa['descripcion_valor'];
-						$sqlr2 = "SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'";
-						$res2 = mysqli_query($linkbd,$sqlr2);
-						$colmensa = mysqli_fetch_assoc($res2);
-						$colorevento = $colmensa['valor_final'];
-						echo"
-						<script>
-						{
-							ainfecha[acontarmen]= '$fechamen';
-							ainhorain[acontarmen]= '$fechven';
-							ainevento[acontarmen]= '$texmensaje';
-							aindescripc[acontarmen]='$desevento';
-							ainprioridad[acontarmen]= '$prioeven';
-							acolorprio[acontarmen]='$colorevento';
-							acontarmen++;
-						}
-						</script>";
-					}
-					$fec = date("Y-m-d");
-					$sqlr = "SELECT * FROM infor_interes WHERE '$fec' BETWEEN fecha_inicio AND fecha_fin AND estado='S'";
-					$res = mysqli_query($linkbd,$sqlr);
-					while ($rowEmp = mysqli_fetch_assoc($res)){
-						$infoid = $rowEmp['indices'];
-						$infotitulos = $rowEmp['titulos'];
-						echo"
-						<script>
-						{
-							infid[infcontarmen]= '$infoid';
-							inftitulos[infcontarmen]= '$infotitulos';
-							infcontarmen++;
-						}
-						</script>";
-					}
-				?>
-				<tr>
-					<td colspan="2">
-						<table class="inicio" style=" width:99%;">
-							<tr>
-								<td>
-									<div class="cmarquesina" >
-										<img src="imagenes\tareas.png">
-										<a href="plan-actareasbusca" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: TAREAS IDEAL 10::: </a>
-										<label class="etiq1">(<script>document.write(contarmen);</script>)</label><br>
-										<marquee  id="cmarquesina"  direction="up" scrollamount="2" scrolldelay="100" height="60">
-											<script>
-												for(var xx=0;xx<contarmen;xx++){
-													document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-actareasresponder.php?idradicado='+pagtarea[xx]+'&idresponsable='+idtarea[xx]+'&tipoe=AN&tiporad='+tiptarea[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina\').stop()" onMouseOut="document.getElementById(\'cmarquesina\').start()"><label>:&middot </label>'+infecha[xx]+'<label> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+indescripc[xx].substring(0,100)+'...(ver mas)</label></a></div><br>');
-												}
-											</script>
-										</marquee>
-									</div>
-								</td>
-								<td>
-									<div class="cmarquesina">
-										<img src="imagenes\agenda.png">
-										<a href="plan-agenda?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
-										<label class="etiq1">(<script>document.write(acontarmen);</script>)</label>
-										<marquee  id="cmarquesina2"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
-											<script>
-												for(var xx=0;xx<acontarmen;xx++){
-													document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-agenda.php?pagini=principal.php&fechamen='+ainfecha[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina2\').stop()" onMouseOut="document.getElementById(\'cmarquesina2\').start()"><label style="color:'+acolorprio[xx]+'">:&middot </label>'+ainfecha[xx]+' - '+ainevento[xx]+'<label style="color:'+acolorprio[xx]+'"> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+aindescripc[xx].substring(0,20)+'...(ver mas)</label></a></div><br>');
-												}
-											</script>
-										</marquee>
-									</div>
-								</td>
-								<td>
-									<div class="cmarquesina"><img src="imagenes\infoma.png">
-										<a href="#" style="font-size:13px; font-weight:normal; background-color: #F90; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: PUBLICACIONES IDEAL 10 :::</a>
-										<label class="etiq1">(<script>document.write(infcontarmen);</script>)</label><br>
-										<marquee  id="cmarquesina3"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
-											<script>
-												for(var xx=0;xx<infcontarmen;xx++){
-													document.write('<div class="mmensajes"><a class="letmar"  href="#" id="letmar"  onClick="document.nuevomen.idoculto.value='+infid[xx]+'; cargarpagina(); despliegamodal(\'visible\');"  onMouseOver="document.getElementById(\'cmarquesina3\').stop()" onMouseOut="document.getElementById(\'cmarquesina3\').start()"><label>:&middot </label>'+inftitulos[xx]+'<label> &middot:</label><br></a></div><br>');
-												}
-											</script>
-										</marquee>
-									</div>
-								</td>
-							</tr>
-						</table>
-					</td>
-				</tr>
-			</table>
-		</div>
-		<div id="bgventanamodalm" class="bgventanamodalm">
-			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden; border-radius:5px;"></IFRAME>
+		<div class="main-container">
+			<div class="main-content flex-column">
+                <div class="d-flex h-100">
+                    <div class="h-100 main-card d-flex flex-column align-items-center justify-between w-50 me-2">
+                        <div class="text-center m">
+                            <img class="mt-3 mb-2" src="./assets/img/logo_ideal.jpeg" alt="" height="150">
+                            <h3 class="fs-3 fw-bold text-black"><?=$razonsocial?></h3>
+                            <p class="fs-3 text-black">Hola! <?=ucwords(strtolower($_SESSION['usuario']))?></p>
+                        </div>
+                        <div class="bg-white group-btn p-1">
+                            <button type="button" onclick="window.open('https://ideal-10.com/web/index.php/enlaces-de-interes', '_blank')" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                                <span class="group-hover:text-white">Enlaces de interés</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="#000"><path d="M838-65 720-183v89h-80v-226h226v80h-90l118 118-56 57ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 20-2 40t-6 40h-82q5-20 7.5-40t2.5-40q0-20-2.5-40t-7.5-40H654q3 20 4.5 40t1.5 40q0 20-1.5 40t-4.5 40h-80q3-20 4.5-40t1.5-40q0-20-1.5-40t-4.5-40H386q-3 20-4.5 40t-1.5 40q0 20 1.5 40t4.5 40h134v80H404q12 43 31 82.5t45 75.5q20 0 40-2.5t40-4.5v82q-20 2-40 4.5T480-80ZM170-400h136q-3-20-4.5-40t-1.5-40q0-20 1.5-40t4.5-40H170q-5 20-7.5 40t-2.5 40q0 20 2.5 40t7.5 40Zm34-240h118q9-37 22.5-72.5T376-782q-55 18-99 54.5T204-640Zm172 462q-18-34-31.5-69.5T322-320H204q29 51 73 87.5t99 54.5Zm28-462h152q-12-43-31-82.5T480-798q-26 36-45 75.5T404-640Zm234 0h118q-29-51-73-87.5T584-782q18 34 31.5 69.5T638-640Z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-container bg-transparent d-flex justify-between flex-wrap">
+                        <div class="d-flex w-100">
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1 me-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][1];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M400-400h160v-80H400v80Zm0-120h320v-80H400v80Zm0-120h320v-80H400v80Zm-80 400q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56.5-23.5T80-160v-560h80v560h560v80H160Zm160-720v480-480Z"/></svg>
+                                <span class="fs-3 fw-bold">Contabilidad</span>
+                            </div>
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1 me-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][8];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M240-80q-50 0-85-35t-35-85v-120h120v-560h600v680q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-600H320v480h360v120q0 17 11.5 28.5T720-160ZM360-600v-80h360v80H360Zm0 120v-80h360v80H360ZM240-160h360v-80H200v40q0 17 11.5 28.5T240-160Zm0 0h-40 400-360Z"/></svg>
+                                <span class="fs-3 fw-bold">Contratación</span>
+                            </div>
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][2];?>'">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M400-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM80-160v-112q0-33 17-62t47-44q51-26 115-44t141-18h14q6 0 12 2-8 18-13.5 37.5T404-360h-4q-71 0-127.5 18T180-306q-9 5-14.5 14t-5.5 20v32h252q6 21 16 41.5t22 38.5H80Zm560 40-12-60q-12-5-22.5-10.5T584-204l-58 18-40-68 46-40q-2-14-2-26t2-26l-46-40 40-68 58 18q11-8 21.5-13.5T628-460l12-60h80l12 60q12 5 22.5 11t21.5 15l58-20 40 70-46 40q2 12 2 25t-2 25l46 40-40 68-58-18q-11 8-21.5 13.5T732-180l-12 60h-80Zm40-120q33 0 56.5-23.5T760-320q0-33-23.5-56.5T680-400q-33 0-56.5 23.5T600-320q0 33 23.5 56.5T680-240ZM400-560q33 0 56.5-23.5T480-640q0-33-23.5-56.5T400-720q-33 0-56.5 23.5T320-640q0 33 23.5 56.5T400-560Zm0-80Zm12 400Z"/></svg>
+                                <span class="fs-3 fw-bold">Gestión humana</span>
+                            </div>
+                        </div>
+                        <div class="d-flex w-100">
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1 me-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][9];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960"  fill="#000"><path d="M220-520 80-600v-160l140-80 140 80v160l-140 80Zm0-92 60-34v-68l-60-34-60 34v68l60 34Zm440 123v-93l140 82v280L560-80 320-220v-280l140-82v93l-60 35v188l160 93 160-93v-188l-60-35Zm-140 89v-480h360l-80 120 80 120H600v240h-80Zm40 69ZM220-680Z"/></svg>
+                                <span class="fs-3 fw-bold">Planeación estratégica</span>
+                            </div>
+                            <div onclick="window.location.href='ccp-principal.php'" class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1 me-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M440-200h80v-40h40q17 0 28.5-11.5T600-280v-120q0-17-11.5-28.5T560-440H440v-40h160v-80h-80v-40h-80v40h-40q-17 0-28.5 11.5T360-520v120q0 17 11.5 28.5T400-360h120v40H360v80h80v40ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-560v-160H240v640h480v-480H520ZM240-800v160-160 640-640Z"/></svg>
+                                <span class="fs-3 fw-bold">Presupuesto</span>
+                            </div>
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][7];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M756-120 537-339l84-84 219 219-84 84Zm-552 0-84-84 276-276-68-68-28 28-51-51v82l-28 28-121-121 28-28h82l-50-50 142-142q20-20 43-29t47-9q24 0 47 9t43 29l-92 92 50 50-28 28 68 68 90-90q-4-11-6.5-23t-2.5-24q0-59 40.5-99.5T701-841q15 0 28.5 3t27.5 9l-99 99 72 72 99-99q7 14 9.5 27.5T841-701q0 59-40.5 99.5T701-561q-12 0-24-2t-23-7L204-120Z"/></svg>
+                                <span class="fs-3 fw-bold">Herramientas MIPG</span>
+                            </div>
+                        </div>
+                        <div class="d-flex w-100">
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1 me-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][4];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M336-120q-91 0-153.5-62.5T120-336q0-38 13-74t37-65l142-171-97-194h530l-97 194 142 171q24 29 37 65t13 74q0 91-63 153.5T624-120H336Zm144-200q-33 0-56.5-23.5T400-400q0-33 23.5-56.5T480-480q33 0 56.5 23.5T560-400q0 33-23.5 56.5T480-320Zm-95-360h190l40-80H345l40 80Zm-49 480h288q57 0 96.5-39.5T760-336q0-24-8.5-46.5T728-423L581-600H380L232-424q-15 18-23.5 41t-8.5 47q0 57 39.5 96.5T336-200Z"/></svg>
+                                <span class="fs-3 fw-bold">Tesorería</span>
+                            </div>
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1 me-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][6];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960"  fill="#000"><path d="M760-400v-260L560-800 360-660v60h-80v-100l280-200 280 200v300h-80ZM560-800Zm20 160h40v-40h-40v40Zm-80 0h40v-40h-40v40Zm80 80h40v-40h-40v40Zm-80 0h40v-40h-40v40ZM280-220l278 76 238-74q-5-9-14.5-15.5T760-240H558q-27 0-43-2t-33-8l-93-31 22-78 81 27q17 5 40 8t68 4q0-11-6.5-21T578-354l-234-86h-64v220ZM40-80v-440h304q7 0 14 1.5t13 3.5l235 87q33 12 53.5 42t20.5 66h80q50 0 85 33t35 87v40L560-60l-280-78v58H40Zm80-80h80v-280h-80v280Z"/></svg>
+                                <span class="fs-3 fw-bold">Activos fijos</span>
+                            </div>
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center mb-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][5];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960"  fill="#000"><path d="M160-200h80v-320h480v320h80v-426L480-754 160-626v426Zm-80 80v-560l400-160 400 160v560H640v-320H320v320H80Zm280 0v-80h80v80h-80Zm80-120v-80h80v80h-80Zm80 120v-80h80v80h-80ZM240-520h480-480Z"/></svg>
+                                <span class="fs-3 fw-bold">Almacén</span>
+                            </div>
+                        </div>
+                        <div class="d-flex w-100">
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center me-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][10];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" height="35px" fill="#000"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M352 256H313.4c-15.7-13.4-35.5-23.1-57.4-28V180.4l-32-3.4-32 3.4V228c-21.9 5-41.7 14.6-57.4 28H16A16 16 0 0 0 0 272v96a16 16 0 0 0 16 16h92.8C129.4 421.7 173 448 224 448s94.6-26.3 115.2-64H352a32 32 0 0 1 32 32 32 32 0 0 0 32 32h64a32 32 0 0 0 32-32A160 160 0 0 0 352 256zM81.6 159.9l142.4-15 142.4 15c9.4 1 17.6-6.8 17.6-16.8V112.9c0-10-8.2-17.8-17.6-16.8L256 107.7V80a16 16 0 0 0 -16-16H208a16 16 0 0 0 -16 16v27.7L81.6 96.1C72.2 95.1 64 102.9 64 112.9v30.2C64 153.1 72.2 160.9 81.6 159.9z"/></svg>
+                                <span class="fs-3 fw-bold">Servicios públicos</span>
+                            </div>
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center  me-1" onclick="window.location.href='<?php echo $_SESSION['linkmod'][0];?>'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M680-280q25 0 42.5-17.5T740-340q0-25-17.5-42.5T680-400q-25 0-42.5 17.5T620-340q0 25 17.5 42.5T680-280Zm0 120q31 0 57-14.5t42-38.5q-22-13-47-20t-52-7q-27 0-52 7t-47 20q16 24 42 38.5t57 14.5ZM480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v227q-19-8-39-14.5t-41-9.5v-147l-240-90-240 90v188q0 47 12.5 94t35 89.5Q310-290 342-254t71 60q11 32 29 61t41 52q-1 0-1.5.5t-1.5.5Zm200 0q-83 0-141.5-58.5T480-280q0-83 58.5-141.5T680-480q83 0 141.5 58.5T880-280q0 83-58.5 141.5T680-80ZM480-494Z"/></svg>
+                                <span class="fs-3 fw-bold">Administración</span>
+                            </div>
+                            <div class="cursor-pointer card d-flex flex-column align-items-center justify-center " onclick="window.location.href='index2.php'">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960"     fill="#000"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
+                                <span class="fs-3 fw-bold">Cerrar sesión</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-between border-radius shadow-b mt-3 p-3 bg-white">
+                    <div class="w-100">
+                        <div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('plan-actareasbusca.php','','');mypop.focus()">
+                            <span class="me-1 fs-3">Tareas</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M655-200 513-342l56-56 85 85 170-170 56 57-225 226Zm0-320L513-662l56-56 85 85 170-170 56 57-225 226ZM80-280v-80h360v80H80Zm0-320v-80h360v80H80Z"/></svg>
+                            <span class="ms-1 fs-3">(<?=$totalTareas?>)</span>
+                        </div>
+                        <div class="border border-radius overflow-hidden relative" style="height:4rem;">
+                            <ul class="marquee" >
+                                <?php for ($i=0; $i < $totalTareas ; $i++) {
+                                    $url="plan-actareasresponder.php?idradicado=".$arrTareas[$i]['codradicacion']."&idresponsable=".
+                                    $arrTareas[$i]['codigo']."&tipoe=".$arrTareas[$i]['estado']."&tiporad=".$arrTareas[$i]['tipot']
+                                ?>
+                                <li><a href="<?=$url?>" class="fs-3 fw-normal"><?=$arrTareas[$i]['fecha']." - ". $arrTareas[$i]['tarea']?></a></li>
+                                <?php } ?>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="w-100 me-3 ms-3">
+                        <div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()">
+                            <span class="me-1 fs-3">Agenda</span>
+                            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960">
+                                <path d="M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z">
+                                </path>
+                            </svg>
+                            <span class="ms-1 fs-3">(0)</span>
+                        </div>
+                        <div class="border border-radius overflow-hidden relative" style="height:4rem;">
+                            <ul class="marquee" >
+
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="w-100">
+                        <div class="d-flex align-items-center cursor-pointer" >
+                            <span class="me-1 fs-3">Publicaciones</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
+                            <span class="ms-1 fs-3">(0)</span>
+                        </div>
+                        <div class="border border-radius overflow-hidden relative" style="height:4rem;">
+                            <ul class="marquee" >
+                            </ul>
+                        </div>
+                    </div>
+                </div>
 			</div>
 		</div>
-		<form id="nuevomen" name="nuevomen" method="post">
-		<div id="bgventanamodal">
-			<div id="ventanamodal">
-				<a href="javascript:despliegamodal('hidden');" style="position: absolute; left: 810px; top: 8px; z-index: 100;"><img src="imagenes/exit.png" alt="cerrar" width=27 height=27>Cerrar</a>
-				<input id="idoculto" name="idoculto" type="hidden" value="<?php echo @$_POST['idoculto']?>"/>
-				<div id="formdesplegable">
-					<script>
-						function cargarpagina(){
-							document.getElementById('formdesplegable').innerHTML=('<IFRAME src="plan-mostrainformacion.php?idinfo='+document.nuevomen.idoculto.value+'" name="otras" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana1" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>');
-						}
-					</script>
-				</div>
-			</div>
-		</div>
-		<div id="bgventanamodalm" class="bgventanamodalm">
-			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
-				</IFRAME>
-			</div>
-		</div>
-		<script>
-			document.getElementById("atajos").focus();
-		</script>
-		</form>
 	</body>
 </html>

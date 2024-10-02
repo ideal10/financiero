@@ -28,10 +28,7 @@
 			$dirfoto = $r[4];
 		}
 		if($user == ""){
-			//login incorrecto 
-			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
-			echo "<TR bgcolor='#ffffff' colspan='1'><td>";
-			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseña Incorrecta, para volver a intentarlo da <a href=principal.php >click aqui</a></font></h3></center></td></TR></table></center>");
+			header("location: index2.php");
 		}else{
 			//login correcto
 			$_SESSION["usuario"] = array();
@@ -91,7 +88,7 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/funciones.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="chat/js/chat.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<?php titlepag();?>
 	</head>
 	<body>

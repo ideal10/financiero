@@ -17,7 +17,7 @@
 		$users=$_POST['user'];
 		$pass=$_POST['pass'];
 		$sqlr="
-		SELECT T1.nom_usu,T2.nom_rol,T1.id_rol,T1.id_usu,T1.foto_usu,T1.usu_usu 
+		SELECT T1.nom_usu,T2.nom_rol,T1.id_rol,T1.id_usu,T1.foto_usu,T1.usu_usu
 		FROM usuarios AS T1
 		INNER JOIN roles AS T2
 		ON T1.id_rol=T2.id_rol
@@ -32,11 +32,9 @@
 			$nick=$r[5];
 			$dirfoto=$r[4];
 		}
-		if ($user == "")//login incorrecto 
+		if ($user == "")//login incorrecto
 		{
-			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
-			echo "<TR bgcolor='#F7E39C' colspan='1'><td>";
-			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseña incorrecta, para volver a intentarlo da <a href=index2.php >click aqui</a></font></h3></center></td></TR></table></center>");
+			header("location: index2.php");
 		}
 		else//login correcto
 		{
@@ -66,12 +64,12 @@
 		$niv=$_SESSION["nivel"];
 		$sqlr="";
 		$sqlr="
-		SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando 
+		SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando
 		FROM rol_priv AS T1
 		INNER JOIN opciones AS T2
 		ON T2.id_opcion = T1.id_opcion
-		WHERE T1.id_rol=$niv AND T2.modulo=2 
-		GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando 
+		WHERE T1.id_rol=$niv AND T2.modulo=2
+		GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando
 		ORDER BY T2.orden";
 		$linksethu[$x]="";
 		$res=mysqli_query($linkbd,$sqlr);

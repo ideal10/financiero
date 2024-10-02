@@ -33,10 +33,7 @@
  	   }
       if($user == "")
       {
-         //login incorrecto 
-         echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>SPID</b></font></center></td></tr>";
-         echo "<TR bgcolor='#99bbcc' colspan='1'><td>";
-         die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o Contrase&ntilde;a Incorrecta, para volver a intentarlo da <a href=index.php >click aqui</a></font></h3></center></td></TR></table></center>");
+        header("location: index2.php");
       }
       else
       {
@@ -72,7 +69,7 @@
 	      while($roww=mysqli_fetch_row($res))
          {
 	         $_SESSION['linksetad'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
-	      }  
+	      }
       }
    }
    else
@@ -91,7 +88,7 @@
 	      $_SESSION['linksetad'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
          //echo "<br>".$_SESSION[linkset][$roww[2]];
 	   }
-   }	
+   }
    //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
    ?>
    <!DOCTYPE >
@@ -110,7 +107,7 @@
 	      <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 	      <span id="todastablas2"></span>
          <table>
-               <tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>	 
+               <tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("adm");?></tr>
          </table>
       </body>

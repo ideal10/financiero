@@ -19,6 +19,9 @@
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
+img:hover{
+    box-shadow: none;
+}
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -215,6 +218,74 @@ table.table.table-base{
 .modal-xl{
     width: 1140px;
 }
+/***********************PRINCIPAL**********************/
+.main-container{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    min-height: 100vh;
+    background-color: #99bbcc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.main-content{
+    display: flex;
+    padding: 2rem;
+    width: 1300px;
+    height: 500px;
+    gap: 5px;
+}
+.main-card{
+    height: 100%;
+    width: 100%;
+    border-radius: 10px 10px 10px 10px;
+    -moz-border-radius: 10px 10px 10px 10px;
+    -webkit-border-radius: 10px 10px 10px 10px;
+    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    background-color: var(--color-white);
+}
+.card-container{
+    height: 100%;
+    width: 100%;
+}
+.card{
+    width: 100%;
+    border-radius: 10px 10px 10px 10px;
+    -moz-border-radius: 10px 10px 10px 10px;
+    -webkit-border-radius: 10px 10px 10px 10px;
+    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    background: rgb(255,255,255);
+    transition: 0.5s all ease;
+}
+
+.card:hover{
+    background-color: var(--color-primary);
+    color:var(--color-white);
+}
+.card:hover svg{
+    fill:var(--color-white);
+}
+/***********************SHADOWS**********************/
+.shadow-b{
+    -moz-border-radius: 10px 10px 10px 10px;
+    -webkit-border-radius: 10px 10px 10px 10px;
+    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+}
+/***********************BORDERS**********************/
+.border-radius{
+    border-radius: 10px 10px 10px 10px;
+}
+.border{
+    border: 1px solid var(--color-gray);
+}
 /***********************LOGIN**********************/
 .login-body *{
     margin: 0;
@@ -228,7 +299,7 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #f5f5f5;
+    background-color: #99bbcc;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -641,7 +712,50 @@ table.table.table-base{
     --bs-badge-color: var(--color-black);
     --bs-badge-bg: var(--color-warning);
 }
+/***********************KEYFRAMES**********************/
+.marquee{
+    margin: 0;
+    position: absolute;
+    bottom: -100%;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    padding: 0 0.5rem;
+    -webkit-animation: animMarquee 5s linear 0s infinite normal;
+    -moz-animation: animMarquee 5s linear 0s infinite normal;
+    -o-animation: animMarquee 5s linear 0s infinite normal;
+    animation: animMarquee 5s linear 0s infinite normal;
+
+}
+.marquee li{
+    margin-bottom: 5px;
+}
+.marquee:hover{
+    -webkit-animation-play-state:paused;
+    -moz-animation-play-state:paused;
+    -o-animation-play-state:paused;
+    animation-play-state:paused;
+}
+@keyframes animMarquee {
+    0%{
+        bottom: -100%;
+    }50%{
+        bottom: 0;
+    }100%{
+        bottom: 150%;
+    }
+}
 /***********************UTILITIES**********************/
+.d-none{
+    display: none;
+}
+.overflow-hidden{
+    overflow: hidden;
+}
+.overflow-y{
+    overflow-y: auto;
+    overflow-x: hidden;
+}
 .relative{
     position: relative;
 }
@@ -824,6 +938,9 @@ table.table.table-base{
 }
 .p-5{
     padding: calc(3* var(--spacer)) !important;
+}
+.bg-transparent{
+    background-color: transparent !important;
 }
 .bg-white{
     background-color: var(--color-white) !important;
