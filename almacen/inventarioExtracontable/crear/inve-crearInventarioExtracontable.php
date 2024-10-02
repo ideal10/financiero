@@ -64,10 +64,12 @@
                 $unidad = "";
             }
 
-            $datosTemp[] = $codArticulo;
-            $datosTemp[] = $nombre;
-            $datosTemp[] = $unidad;
-            array_push($articulos, $datosTemp);
+            if ($unidad != "") {
+                $datosTemp[] = $codArticulo;
+                $datosTemp[] = $nombre;
+                $datosTemp[] = $unidad;
+                array_push($articulos, $datosTemp);
+            }
         }
         
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";

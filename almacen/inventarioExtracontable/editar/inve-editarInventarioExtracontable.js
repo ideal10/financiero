@@ -223,7 +223,6 @@ var app = new Vue({
                                 var formData = new FormData();
 
                                 formData.append("id", this.id);
-                                formData.append("codArticulo", this.codArticulo);
                                 formData.append("fechaCompra", fechaCompra);
                                 formData.append("dependencia", this.dependencia);
                                 formData.append("responsable", this.tercero);

@@ -21,6 +21,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
@@ -28,15 +29,6 @@
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 
-		<script>
-            function pdf(){
-				document.form2.action = "inve-inventarioExtracontablePDF.php";
-				document.form2.target = "_BLANK";
-				document.form2.submit(); 
-				document.form2.action = "";
-				document.form2.target = "";
-			}
-        </script>
 	</head>
 	<body>
 		<header>
@@ -56,7 +48,7 @@
 								<img src="imagenes/guardad.png" @click="" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarInventarioExtracontable'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-								<a onclick="pdf()"><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
+								<a @click="pdf()"><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
 							</td>
 						</tr>
 					</table>
@@ -77,7 +69,7 @@
                             <tr>
                                 <td class="textonew01" style="width:3.5cm;">.: Responsable:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" name="tercero" v-model="tercero" style="text-align: center;" @dblclick="despliegaModalTerceros" class="colordobleclik" readonly>
+                                    <input type="text" name="tercero" v-model="tercero" style="text-align: center;" @dblclick="showModalResponsables=true" class="colordobleclik" readonly>
                                 </td>
                                 <td>
                                     <input type="text" name="nomTercero" v-model="nomTercero" style="width: 100%;" readonly>
@@ -93,6 +85,16 @@
 									</select>
 								</td>
 
+								<td class="textonew01" style="width:3.5cm;">.: Fecha inicial:</td>
+								<td>
+									<input type="date" v-model="fechaIni">
+								</td>
+
+								<td class="textonew01" style="width:3.5cm;">.: Fecha final:</td>
+								<td>
+									<input type="date" v-model="fechaFin">
+								</td>
+
                                 <td>
 									<button type="button" @click="buscarInventario" class="botonflechaverde">Buscar</button>
 								</td>
@@ -104,27 +106,33 @@
                                     <tr>
                                         <th width="6%" class="titulosnew00">Fecha compra</th>
                                         <th width="10%" class="titulosnew00">Articulo</th>
-                                        <th width="25%" class="titulosnew00">Nombre articulo</th>
+                                        <th width="20%" class="titulosnew00" style="text-align:left;">Nombre articulo</th>
                                         <th width="10%" class="titulosnew00">Unidad medida</th>
 										<th width="10%" class="titulosnew00">Responsable</th>
 										<th width="10%" class="titulosnew00">Dependencia</th>
                                         <th width="10%"class="titulosnew00">Cantidad</th>
                                         <th width="10%" class="titulosnew00">Valor unitario</th>
                                         <th width="10%" class="titulosnew00">Valor total</th>
+										<th width="5%" class="titulosnew00">Eliminar</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
-                                    <tr v-for="(articulo,index) in listaArticulos"  v-on:dblclick="visualizar(articulo)" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
+                                    <tr v-for="(articulo,index) in listaArticulos" :key="index" v-on:dblclick="visualizar(articulo)" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
                                         <td style="text-align:center; width:6%;">{{ articulo[1] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[2] }}</td>
-                                        <td style="text-align:center; width:25%;">{{ articulo[3] }}</td>
+                                        <td style="width:25%;">{{ articulo[3] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[4] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[5] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[6] }}</td>
 										<td style="text-align:center; width:10%;">{{ articulo[7] }}</td>
                                         <td style="text-align:center; width:10%;">{{ formatonumero(articulo[8]) }}</td>
                                         <td style="text-align:center; width:10%;">{{ formatonumero(articulo[9]) }}</td>
+										<td>
+                                            <button type="button" class="btn btn-danger btn-sm m-1" @click="deleteArticulo(articulo, index)">
+                                                Eliminar
+                                            </button>
+                                        </td>
 
 										<input type='hidden' name='fecha[]' v-model="articulo[1]">	
 										<input type='hidden' name='codArticulo[]' v-model="articulo[2]">	

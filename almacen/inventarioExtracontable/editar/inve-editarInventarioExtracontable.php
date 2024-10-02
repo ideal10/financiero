@@ -134,7 +134,6 @@
         $cantidad = $valorUnitario = $valorTotal = 0;
 
         $id = isset($_POST['id']);
-        $codArticulo = $_POST['codArticulo'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaCompra'], $f);
         $fechaCompra = $f[3]."-".$f[2]."-".$f[1];
         $dependencia = $_POST['dependencia'];
@@ -143,7 +142,7 @@
         $valorUnitario = $_POST['valorUnitario'];
         $valorTotal = $_POST['valorTotal'];
 
-        $sqlUpdate = "UPDATE alm_extra_contable SET cod_articulo = '$codArticulo', fecha_compra = '$fechaCompra', dependencia = '$dependencia', responsable = '$responsable', cantidad = $cantidad, valor_unitario = $valorUnitario, valor_total = $valorTotal WHERE id = $id";
+        $sqlUpdate = "UPDATE alm_extra_contable SET fecha_compra = '$fechaCompra', dependencia = '$dependencia', responsable = '$responsable', cantidad = $cantidad, valor_unitario = $valorUnitario, valor_total = $valorTotal WHERE id = $id";
         if(mysqli_query($linkbd, $sqlUpdate) !== False){
             $out['result'] = true;
         }else{

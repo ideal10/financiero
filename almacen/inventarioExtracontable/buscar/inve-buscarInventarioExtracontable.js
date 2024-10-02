@@ -1,4 +1,5 @@
 const URL = 'almacen/inventarioExtracontable/buscar/inve-buscarInventarioExtracontable.php';
+const URLPDF = "inve-inventarioExtracontablePDF.php";
 import { filtroEnArrayDeObjetos } from './../../../funciones.js';
 
 var app = new Vue({
@@ -19,6 +20,8 @@ var app = new Vue({
         dependencia: '',
         nomTercero: '',
         
+        fechaIni: '',
+        fechaFin: '',
     },
 
     mounted: function(){
@@ -60,11 +63,6 @@ var app = new Vue({
             });
         },
 
-        despliegaModalTerceros: function() {
-
-            this.showModalResponsables = true;
-        },
-
         filtroCedulaResponsable: async function () {
 
             const data = this.terceroscopy;
@@ -91,11 +89,63 @@ var app = new Vue({
             var formData = new FormData();
             formData.append("documento", this.tercero);
             formData.append("dependencia", this.dependencia);
+            formData.append("fechaIni", this.fechaIni);
+            formData.append("fechaFin", this.fechaFin);
 
             await axios.post(URL+'?action=buscaInventario', formData).then((response) => {
                 
                 this.listaArticulos = response.data.articulos;
             });
+        },
+
+        deleteArticulo: async function(item, index) {
+            Swal.fire({
+                title:"¿Estás segur@ de eliminar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, eliminar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed) {
+
+                    const formData = new FormData();
+                    formData.append("action","eliminar");
+                    formData.append("id",item[0]);
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    // const objData = await response.json();
+
+                    if (response.status == 200) {
+                        app.listaArticulos.splice(index, 1);
+                    }
+                    else {
+                        Swal.fire("Error",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+         
+            addField("data", JSON.stringify(this.listaArticulos));
+        
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 
         visualizar: function(articulo) {

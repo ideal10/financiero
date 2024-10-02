@@ -9,8 +9,6 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
-
     $action = "show";
 
     if(isset($_GET['action'])){
@@ -57,25 +55,26 @@
 
         $documento = $_POST['documento'];
         $codDepen = $_POST['dependencia'];
+        $fechaIni = $_POST["fechaIni"];
+        $fechaFin = $_POST["fechaFin"];
+        $filtro01 = $filtro02 = $filtro03 = "";
 
         if ($documento != "") {
 
             $filtro01 = "AND responsable = '$documento' ";
         }
-        else {
-            $filtro01 = "";
-        }
 
         if ($codDepen != "") {
             $filtro02 = "AND dependencia = '$codDepen' ";
         }
-        else {
-            $filtro02 = "";
+    
+        if ($fechaIni != "" && $fechaFin != "") {
+            $filtro03 = "AND fecha_compra BETWEEN '$fechaIni' AND '$fechaFin'";
         }
 
         $articulos = [];
 
-        $sqlSearch = "SELECT id, cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total FROM alm_extra_contable WHERE valor_unitario != 0 $filtro01 $filtro02 ORDER BY id ASC";
+        $sqlSearch = "SELECT id, cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total FROM alm_extra_contable WHERE valor_unitario != 0 $filtro01 $filtro02 $filtro03 ORDER BY id ASC";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
         while ($rowSearch = mysqli_fetch_row($resSearch)) {
             
@@ -119,10 +118,22 @@
             $datosTemp[] = $cantidad;
             $datosTemp[] = $valorUnitario;
             $datosTemp[] = $valorTotal;
+            $datosTemp[] = $nomDependencia;
+            $datosTemp[] = $nomResponsable;
             array_push($articulos, $datosTemp);
         }
 
         $out['articulos'] = $articulos;
+    }
+
+    if ($_POST["action"] == "eliminar") {
+        $id = (int) $_POST["id"];
+       
+        $sql = "DELETE FROM alm_extra_contable WHERE id = $id";
+        mysqli_query($linkbd, $sql);
+
+        $arrResponse = array("status"=>true);
+        echo json_encode($arrResponse);
     }
 
     header("Content-type: application/json");

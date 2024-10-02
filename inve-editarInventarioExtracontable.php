@@ -114,7 +114,7 @@
                             <tr>
                                 <td class="textonew01" style="width:3.5cm;">.: Articulo: </td>
                                 <td style="width: 11%;">
-                                    <input type="text" v-model="codArticulo" @dblclick="despliegaModalArticulos" class="colordobleclik" readonly>
+                                    <input type="text" v-model="codArticulo" readonly>
                                 </td>
                                 <td colspan="6">
                                     <input type="text" v-model="nomArticulo" style="width: 90%;" readonly>
