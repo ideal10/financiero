@@ -43,9 +43,9 @@
             }
 
             input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -131,7 +131,7 @@
         </style>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        
+
     </head>
     <body>
         <!-- <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME> -->
@@ -156,7 +156,7 @@
 					</tr>
 				</table>
 			</nav>
-        
+
             <article>
 
                 <table class="inicio ancho">
@@ -179,7 +179,7 @@
                         </td>
                         <td class="tamano01" style="width:2cm">Acumulado:</td>
                         <td style="width:5%">
-                            <input type="checkbox"  id="checkbox" v-model="checked" @click="reiniciarVariable">
+                            <input type="checkbox"  id="checkbox" v-model="checked" v:on:change="reiniciarVariable">
                             <label for="checkbox" id="t9" >
                             </label>
                         </td>
@@ -229,7 +229,7 @@
                             </tr>
                         </thead>
                         <tbody v-if="!checked">
-                            
+
                             <tr v-if="!existeInformacion">
                                 <td colspan="18">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
@@ -259,7 +259,7 @@
                             </tr>
                         </tbody>
                         <tbody v-else>
-                            
+
                             <tr v-show="!existeInformacion">
                                 <td colspan="18">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
