@@ -179,7 +179,7 @@
                         </td>
                         <td class="tamano01" style="width:2cm">Acumulado:</td>
                         <td style="width:5%">
-                            <input type="checkbox"  id="checkbox" v-model="checked" @click="reiniciarVariable">
+                            <input type="checkbox"  id="checkbox" v-model="checked" v:on:change="reiniciarVariable">
                             <label for="checkbox" id="t9" >
                             </label>
                         </td>
