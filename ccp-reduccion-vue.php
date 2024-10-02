@@ -616,7 +616,7 @@
                             </div>
                         </div>
 
-                        <div class="subpantalla estilos-scroll" style="height:330px; width:99.6%; overflow-x:hidden; resize: vertical;">
+                        <div class="subpantalla estilos-scroll" style="height:250px; width:99.6%; overflow-x:hidden; resize: vertical;">
                             <div class="col-12">
                                 <table>
                                     <thead>
