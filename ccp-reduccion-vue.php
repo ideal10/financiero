@@ -580,7 +580,7 @@
                             </div>
                         </div>
 
-                        <div class="subpantalla estilos-scroll" style="height:330px; width:99.6%; overflow-x:hidden; resize: vertical;">
+                        <div class="row" style="margin: -2px 0px 2px 0px">
                             <div class="col-12">
                                 <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
@@ -616,7 +616,7 @@
                             </div>
                         </div>
 
-                        <div class="row" style="margin: 10px -5px 0px; height:280px; width:99.6%; overflow-x:hidden;" >
+                        <div class="subpantalla estilos-scroll" style="height:330px; width:99.6%; overflow-x:hidden; resize: vertical;">
                             <div class="col-12">
                                 <table>
                                     <thead>
