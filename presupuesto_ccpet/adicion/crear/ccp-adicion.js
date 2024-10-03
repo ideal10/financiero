@@ -277,6 +277,7 @@ var app = new Vue({
                     this.cargarTiposDeGasto();
                 }
             }else{
+                this.tiposDeGasto = [];
                 this.mostrarTipoGasto = false;
             }
         },
