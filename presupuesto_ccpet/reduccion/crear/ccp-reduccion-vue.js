@@ -241,6 +241,7 @@ var app = new Vue({
                     await this.cargarTiposDeGasto();
                 }
             }else{
+                this.tiposDeGasto = [];
                 this.mostrarTipoGasto = false;
             }
             this.cambiaParametro();
@@ -849,9 +850,10 @@ var app = new Vue({
                     this.mostrarFuncionamiento = true;
                     this.mostrarInversion = false;
                 }
+            }else{
+                this.mostrarFuncionamiento = true;
+                this.mostrarInversion = false;
             }
-
-
         },
 
         ventanaCuenta: function(){
@@ -1348,6 +1350,7 @@ var app = new Vue({
                 if(clave == 'tipoObjeto'){
                     if (tipoGastos[partesRubroPresupuestal[clave]] == 5){
                         this.tipo_cuenta = 'I';
+                        await this.cambiaTipoCuenta(false);
                     }else{
                         await this.cargarTiposDeGasto();
                         this.tipo_cuenta = 'G';
