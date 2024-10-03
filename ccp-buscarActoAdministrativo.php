@@ -83,7 +83,7 @@
                             </td>
 
                             <td>
-								<input type="text" name="fechaInicial" id="fc_1198971545" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaInicial" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" ondblclick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off">
+								<input type="text" name="fechaInicial" id="fc_1198971545" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaInicial" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off">
                             </td>
 
                             <td class="textoNewR">
@@ -91,7 +91,7 @@
                             </td>
 
                             <td>
-								<input type="text" name="fechaFinal" id="fc_1198971546" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaFinal" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" ondblclick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off">
+								<input type="text" name="fechaFinal" id="fc_1198971546" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaFinal" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off">
                             </td>
 
                             <td style="padding-bottom:0px">
