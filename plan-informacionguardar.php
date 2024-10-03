@@ -1,21 +1,21 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
 	sesion();
-	$linkbd=conectar_v7();
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>::SPID-Planeacion Estrategica</title>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - PlaneaciÃ³n Estrategica</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
@@ -23,18 +23,15 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function despliegaimagen(_estado)
-			{
+			function despliegaimagen(_estado){
 				document.getElementById("imagencm").style.visibility=_estado;
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				}else{
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
@@ -42,40 +39,39 @@
 					}
 				}
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
 					case "1":	document.getElementById('oculto').value="1";
 								document.form2.submit();break;
 				}
 			}
-			function funcionmensaje(){document.location.href = "plan-informacionguardar.php";}
-			function guardar()
-			{
-				var validacion01=document.getElementById('gratitulo').value;
-				if (validacion01.trim()!='' && document.getElementById('fc_1198971545').value!="" && document.getElementById('fc_1198971546').value!="" &&document.form2.gradescr.value!="Escribe aquí la Información de interés" )
-				{
-					if(document.getElementById('fc_1198971545').value > document.getElementById('fc_1198971546').value)
-					{despliegamodalm('visible','2','La fecha inicial no puede ser mayor que la fecha final');}
-					else {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				}
-				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+			function funcionmensaje(){
+				document.location.href = "plan-informacionguardar.php";
 			}
-			function borrarinicio()
-			{
-				if(document.getElementById('gradescr').value=="Escribe aquí la Información de interés")
-				document.getElementById('gradescr').value="";
+			function guardar(){
+				var validacion01 = document.getElementById('gratitulo').value;
+				if (validacion01.trim() !='' && document.getElementById('fc_1198971545').value != "" && document.getElementById('fc_1198971546').value != "" &&document.form2.gradescr.value != "Escribe aquÃ­ la InformaciÃ³n de interÃ©s" ){
+					if(document.getElementById('fc_1198971545').value > document.getElementById('fc_1198971546').value){
+						despliegamodalm('visible','2','La fecha inicial no puede ser mayor que la fecha final');
+					}else{
+						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+					}
+				}else{
+					despliegamodalm('visible','2','Faltan datos para completar el registro');
+				}
+			}
+			function borrarinicio(){
+				if(document.getElementById('gradescr').value=="Escribe aquÃ­ la InformaciÃ³n de interÃ©s"){
+					document.getElementById('gradescr').value="";
+				}
 			}
 		</script>
 		<?php 
 			titlepag();
-			function eliminarDir()
-			{
+			function eliminarDir(){
 				$usersave=$_SESSION['cedulausu'];
 				$carpeta="informacion/temp/us$usersave";
-				foreach(glob($carpeta . "/*") as $archivos_carpeta)
-				{
+				foreach(glob($carpeta . "/*") as $archivos_carpeta){
 					if (is_dir($archivos_carpeta)){eliminarDir($archivos_carpeta);}
 					else{unlink($archivos_carpeta);}
 				}
@@ -103,11 +99,10 @@
 			<input type="hidden" name="dirimag" id="dirimag" value="<?php echo @ $_POST['dirimag'];?>" onChange="document.form2.submit();"/>
 			<img id="imagencm" src="imagenes/nofoto.jpg" style="height:260px; width:260px;  position: fixed; top: 160px; left: 820px; visibility: hidden;"/>
 			<?php
-				if(@ $_POST['oculto']=="")
-				{
+				if($_POST['oculto']==""){
 					$usersave=$_SESSION['cedulausu'];
 					$rutaad="informacion/temp/us$usersave/";
-					$_POST['gradescr']="Escribe aquí la Información de interés";
+					$_POST['gradescr']="Escribe aquÃ­ la InformaciÃ³n de interÃ©s";
 					if(!file_exists($rutaad)){mkdir ($rutaad);}
 					else {eliminarDir();mkdir ($rutaad);}
 					echo "<script>document.getElementById('dirimag').value='imagenes/nofoto.jpg';</script>";
@@ -265,7 +260,7 @@
 						echo"
 						<script>
 							document.getElementById('nomarch').value='".$_FILES['adjuntom']['name']."';
-							despliegamodalm('visible','3','Archivo Adjunto Cargado Con Éxito');
+							despliegamodalm('visible','3','Archivo Adjunto Cargado Con ï¿½xito');
 						</script>";
 					}
 					else
@@ -287,7 +282,7 @@
 							document.getElementById('nimagen').value='".$_FILES['adnimagen']['name']."';
 							document.getElementById('dirimag').value='$destino';
 							document.getElementById('dirimag').scr='$destino';
-							despliegamodalm('visible','3','Imagen Cargada Con Éxito');
+							despliegamodalm('visible','3','Imagen Cargada Con Exito');
 						</script>";
 					}
 					else
@@ -327,7 +322,7 @@
 					$titulo=$_POST['gratitulo'];
 					$sqlr="INSERT INTO infor_interes VALUES ('$codigo','".$_SESSION['cedulausu']."','$titulo', '".$_POST['nimagen']."',NULL,'$texnombre',NULL,'$fechai','$fechaf', '".$_POST['nomarch']."','S', '".$_POST['tple01']."','".$_POST['flle01']."','".$_POST['ttle01']."', '".$_POST['colorl1']."','".$_POST['colorf1']."','".$_POST['tple02']."','".$_POST['flle02']."', '".$_POST['ttle02']."','".$_POST['colorl2']."','".$_POST['colorf2']."')";
 					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}
-					else {echo"<script>despliegamodalm('visible','1','La información se Guardo con exito');</script>";}
+					else {echo"<script>despliegamodalm('visible','1','La informaciÃ³n se Guardo con exito');</script>";}
 				}
 			?>
 		</form>
