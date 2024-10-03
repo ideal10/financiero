@@ -171,8 +171,8 @@ var app = new Vue({
 
         buscarActos: async function() {
 
-            var fechaInicial = document.getElementById('fechaInicial').value;
-            var fechaFinal = document.getElementById('fechaFinal').value;
+            var fechaInicial = document.getElementById('fc_1198971545').value;
+            var fechaFinal = document.getElementById('fc_1198971546').value;
 
             if (this.numero != '' || (fechaInicial != "" && fechaFinal != "")) {
 

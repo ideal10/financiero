@@ -26,9 +26,9 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -83,7 +83,7 @@
                             </td>
 
                             <td>
-								<input type="text" name="fechaInicial" id="fechaInicial" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaInicial" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" ondblclick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off">
+								<input type="text" name="fechaInicial" id="fc_1198971545" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaInicial" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" ondblclick="displayCalendarFor('fechaInicial');" class="colordobleclik" autocomplete="off">
                             </td>
 
                             <td class="textoNewR">
@@ -91,9 +91,9 @@
                             </td>
 
                             <td>
-								<input type="text" name="fechaFinal" id="fechaFinal" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaFinal" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" ondblclick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off">
+								<input type="text" name="fechaFinal" id="fc_1198971546" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" id="fechaFinal" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;" ondblclick="displayCalendarFor('fechaFinal');" class="colordobleclik" autocomplete="off">
                             </td>
-                            
+
                             <td style="padding-bottom:0px">
                                 <em class="botonflechaverde" v-on:Click="buscarActos">Buscar</em>
                             </td>
@@ -117,7 +117,7 @@
                                     <th class="titulosnew00" style="width:5%;">Anular</th>
 								</tr>
 							</thead>
-                            
+
 							<tr v-show="!existeInformacion">
                                 <td colspan="7">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
@@ -155,10 +155,10 @@
 				</article>
 			</section>
 		</form>
-		
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="presupuesto_ccpet/actoAdministrativo/buscar/ccp-buscarActoAdminsitrativo.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        
+
 	</body>
 </html>
