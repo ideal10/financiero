@@ -241,6 +241,7 @@ var app = new Vue({
                     await this.cargarTiposDeGasto();
                 }
             }else{
+                this.tipoGasto = '';
                 this.tiposDeGasto = [];
                 this.mostrarTipoGasto = false;
             }
@@ -1016,7 +1017,6 @@ var app = new Vue({
         },
 
         ventanaFuente: function(){
-
             if(this.tipoGasto != '3'){
                 if(this.cuenta != ''){
                     app.showModal_fuentes = true;
@@ -1344,6 +1344,11 @@ var app = new Vue({
 
             let claves = Object.keys(partesRubroPresupuestal);
 
+            if( claves.length == 0 ){
+                await this.cambiaTipoCuenta(false);
+                return;
+            }
+
             for(let i = 0; i < claves.length; i++){
                 let clave = claves[i];
 
@@ -1399,7 +1404,6 @@ var app = new Vue({
                 }
 
             }
-
 
         },
 
