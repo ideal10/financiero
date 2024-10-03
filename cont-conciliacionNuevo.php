@@ -195,9 +195,11 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td class="fw-bold text-right" colspan="8">Total:</td>
-                                        <td class="text-right">{{formatNum(txtTotalDebito)}}</td>
-                                        <td class="text-right">{{formatNum(txtTotalCredito)}}</td>
+                                        <td class="fw-bold text-right bg-secondary" colspan="7">Total:</td>
+                                        <td class="text-right bg-secondary">{{formatNum(txtTotalDebito)}}</td>
+                                        <td class="text-right bg-secondary">{{formatNum(txtTotalCredito)}}</td>
+                                        <td class="bg-secondary"></td>
+                                        <td class="bg-secondary"></td>
                                     </tr>
                                 </tfoot>
                             </table>
