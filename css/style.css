@@ -1189,7 +1189,7 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media only screen and (min-width : 768px){
+@media only screen and (min-width : 768px) and (max-width: 1599px){
     .table-responsive{
         height: 20rem;
     }
@@ -1240,8 +1240,38 @@ table.table.table-base{
         font-size: 0.8rem ;
     }
     .container{
-        margin-left: 5rem;
-        margin-right: 5rem;
+        margin-left: 8rem;
+        margin-right: 8rem;
+    }
+    .card div{
+        padding: 2px !important;
+    }
+    .card div svg{
+        height: 20px !important;
+    }
+    .card div h2{
+        font-size: 12px !important;
+    }
+    .card div p{
+        font-size: 9px !important;
+    }
+    .header-logo {
+        padding: 7px !important;
+    }
+    .header-logo img{
+        height: 40px;
+    }
+    .header-content h2{
+        font-size: 15px;
+    }
+    .header-content h3{
+        font-size: 12px !important;
+    }
+    .info-content svg{
+        height: 20px !important;
+    }
+    .info-content p,.info-content span,.info-content a{
+        font-size: 9px !important;
     }
 }
 @media only screen and (min-width : 1600px) {
