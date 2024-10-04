@@ -237,8 +237,8 @@ table.table.table-base{
     object-fit: contain;
 }
 .container{
-    margin-left: 5rem;
-    margin-right: 5rem;
+    margin-left: 20rem;
+    margin-right: 20rem;
 }
 .main-container{
     position: absolute;
@@ -246,12 +246,12 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #99bbcc;
+    background-color: #f3f4f6;
 }
 .main-content{
     display: flex;
     width: 100%;
-    gap: 5px;
+    gap: 10px;
 }
 .main-card{
     height: 100%;
@@ -271,17 +271,21 @@ table.table.table-base{
 .card{
     width: 100%;
     border-radius: 10px 10px 10px 10px;
-    -moz-border-radius: 10px 10px 10px 10px;
-    -webkit-border-radius: 10px 10px 10px 10px;
-    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    border:1px solid var(--color-primary);
+
     background: rgb(255,255,255);
     transition: 0.5s all ease;
+
+}
+.card h2{
+    color: var(--color-primary);
 }
 
 .card:hover{
     background-color: var(--color-primary);
+    color:var(--color-white);
+}
+.card:hover h2{
     color:var(--color-white);
 }
 .card:hover svg{
@@ -289,11 +293,7 @@ table.table.table-base{
 }
 /***********************SHADOWS**********************/
 .shadow-b{
-    -moz-border-radius: 10px 10px 10px 10px;
-    -webkit-border-radius: 10px 10px 10px 10px;
-    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: rgba(25, 134, 84, 0.5) 0px 1px 2px 0px;
 }
 /***********************BORDERS**********************/
 .border-rounded{
@@ -333,7 +333,7 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #99bbcc;
+    background-color: #f3f4f6;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -345,11 +345,7 @@ table.table.table-base{
     width: 500px;
     height: 600px;
     border-radius: 10px 10px 10px 10px;
-    -moz-border-radius: 10px 10px 10px 10px;
-    -webkit-border-radius: 10px 10px 10px 10px;
-    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: rgba(25, 134, 84, 0.5) 0px 1px 2px 0px;
     background-color: var(--color-white);
 }
 .login-img{
@@ -975,76 +971,76 @@ table.table.table-base{
     padding: calc(3* var(--spacer)) !important;
 }
 .pe-0{
-    padding: calc(0 * var(--spacer)) !important;
+    padding-right: calc(0 * var(--spacer)) !important;
 }
 .pe-1{
-    padding: calc(0.25* var(--spacer)) !important;
+    padding-right: calc(0.25* var(--spacer)) !important;
 }
 .pe-2{
-    padding: calc(0.5* var(--spacer)) !important;
+    padding-right: calc(0.5* var(--spacer)) !important;
 }
 .pe-3{
-    padding: calc(var(--spacer)) !important;
+    padding-right: calc(var(--spacer)) !important;
 }
 .pe-4{
-    padding: calc(1.5 * var(--spacer)) !important;
+    padding-right: calc(1.5 * var(--spacer)) !important;
 }
 .pe-5{
-    padding: calc(3* var(--spacer)) !important;
+    padding-right: calc(3* var(--spacer)) !important;
 }
 .ps-0{
     padding: calc(0 * var(--spacer)) !important;
 }
 .ps-1{
-    padding: calc(0.25* var(--spacer)) !important;
+    padding-left: calc(0.25* var(--spacer)) !important;
 }
 .ps-2{
-    padding: calc(0.5* var(--spacer)) !important;
+    padding-left: calc(0.5* var(--spacer)) !important;
 }
 .ps-3{
-    padding: calc(var(--spacer)) !important;
+    padding-left: calc(var(--spacer)) !important;
 }
 .ps-4{
-    padding: calc(1.5 * var(--spacer)) !important;
+    padding-left: calc(1.5 * var(--spacer)) !important;
 }
 .ps-5{
-    padding: calc(3* var(--spacer)) !important;
+    padding-left: calc(3* var(--spacer)) !important;
 }
 .pt-0{
-    padding: calc(0 * var(--spacer)) !important;
+    padding-top: calc(0 * var(--spacer)) !important;
 }
 .pt-1{
-    padding: calc(0.25* var(--spacer)) !important;
+    padding-top: calc(0.25* var(--spacer)) !important;
 }
 .pt-2{
-    padding: calc(0.5* var(--spacer)) !important;
+    padding-top: calc(0.5* var(--spacer)) !important;
 }
 .pt-3{
-    padding: calc(var(--spacer)) !important;
+    padding-top: calc(var(--spacer)) !important;
 }
 .pt-4{
-    padding: calc(1.5 * var(--spacer)) !important;
+    padding-top: calc(1.5 * var(--spacer)) !important;
 }
 .pt-5{
-    padding: calc(3* var(--spacer)) !important;
+    padding-top: calc(3* var(--spacer)) !important;
 }
 .pb-0{
-    padding: calc(0 * var(--spacer)) !important;
+    padding-bottom: calc(0 * var(--spacer)) !important;
 }
 .pb-1{
-    padding: calc(0.25* var(--spacer)) !important;
+    padding-bottom: calc(0.25* var(--spacer)) !important;
 }
 .pb-2{
-    padding: calc(0.5* var(--spacer)) !important;
+    padding-bottom: calc(0.5* var(--spacer)) !important;
 }
 .pb-3{
-    padding: calc(var(--spacer)) !important;
+    padding-bottom: calc(var(--spacer)) !important;
 }
 .pb-4{
-    padding: calc(1.5 * var(--spacer)) !important;
+    padding-bottom: calc(1.5 * var(--spacer)) !important;
 }
 .pb-5{
-    padding: calc(3* var(--spacer)) !important;
+    padding-bottom: calc(3* var(--spacer)) !important;
 }
 .bg-transparent{
     background-color: transparent !important;
@@ -1193,7 +1189,7 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media only screen and (min-width : 768px){
+@media only screen and (min-width : 768px) and (max-width: 1599px){
     .table-responsive{
         height: 20rem;
     }
@@ -1242,6 +1238,40 @@ table.table.table-base{
     }
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
+    }
+    .container{
+        margin-left: 8rem;
+        margin-right: 8rem;
+    }
+    .card div{
+        padding: 4px !important;
+    }
+    .card div svg{
+        height: 20px !important;
+    }
+    .card div h2{
+        font-size: 12px !important;
+    }
+    .card div p{
+        font-size: 9px !important;
+    }
+    .header-logo {
+        padding: 7px !important;
+    }
+    .header-logo img{
+        height: 40px;
+    }
+    .header-content h2{
+        font-size: 15px;
+    }
+    .header-content h3{
+        font-size: 12px !important;
+    }
+    .info-content svg{
+        height: 20px !important;
+    }
+    .info-content p,.info-content span,.info-content a{
+        font-size: 9px !important;
     }
 }
 @media only screen and (min-width : 1600px) {
