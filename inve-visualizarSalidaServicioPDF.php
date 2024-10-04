@@ -157,7 +157,7 @@ EOD;
 				<td style="font-size:12px;font-weight:normal;text-align:justify;">
 					<p style="margin:0">
 						El suscrito <b>'.$fulanito3.'</b> en calidad del '.$cargof3.' del '.$pdf->rs.'
-						se permite realizar el '.$descripcion1.', de SUMINISTRO a la dirección
+						se permite realizar el '.$descripcion1.', de SUMINISTRO a la dirección o ubicación
 						<span>________________________________________________, denominado: </span>
 						<b>'.$descripcion2.'</b>, de la siguiente manera:
 					</p>

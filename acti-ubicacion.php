@@ -63,18 +63,18 @@
   <?php
  if($_POST['oculto']=='')
 {
- 		 $fec=date("d/m/Y");
-		 $_POST['fecha']=$fec; 	
- 	 	 $_POST['vigencia']=$vigencia;
-		  $sqlr="select MAX(id_cc) from actiubicacion  order by id_cc Desc";
+ 	$fec=date("d/m/Y");
+	$_POST['fecha']=$fec; 	
+	$_POST['vigencia']=$vigencia;
+	$sqlr="SELECT MAX(CONVERT(id_cc, INT)) from actiubicacion  order by id_cc Desc";
 		// echo $sqlr;
-		  $res=mysqli_query($linkbd,$sqlr);
-		  $row=mysqli_fetch_row($res);
-		  $_POST['codigo']=$row[0]+1;
-		  if(strlen($_POST['codigo'])==1)
-		   {
-			   $_POST['codigo']='0'.$_POST['codigo'];
-			}
+	$res=mysqli_query($linkbd,$sqlr);
+	$row=mysqli_fetch_row($res);
+	$_POST['codigo']=$row[0]+1;
+	if(strlen($_POST['codigo'])==1)
+	{
+		$_POST['codigo']='0'.$_POST['codigo'];
+	}
 }
 ?>
      <table class="inicio" align="center" >
