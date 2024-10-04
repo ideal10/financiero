@@ -16,12 +16,52 @@
             }
             die();
         }
+        public function save(){
+            if(!empty($_SESSION)){
+                if(empty($_POST['concepto']) || empty($_POST['tercero'])){
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }
+                $arrData = json_decode($_POST['data'],true);
+                if(!is_array($arrData) || empty($arrData)){
+                    $arrResponse = array("status"=>false,"msg"=>"No hay ingresos para guardar.");
+                }else{
+                    $intCausacion = intval($_POST['causacion']);
+                    $strFecha = strClean($_POST['fecha']);
+                    $strConcepto = strClean(replaceChar($_POST['concepto']));
+                    $strConcepto = $intCausacion == 2 ? "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$strConcepto : $strConcepto;
+                    $strConcepto = strtoupper($strConcepto);
+                    $strTercero = strClean($_POST['tercero']);
+                    $floatTotal = floatval($_POST['total']);
+                    $intConsecutivo = searchConsec("tesosinrecaudos", "id_recaudo");
+                    $request = $this->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
+                    if($request > 0){
+                        $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero);
+                        if($request > 0){
+                            $request = $this->insertLiquidacionDet($request,$arrData);
+                            if($request > 0){
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"");
+                            }
+                        }else{
+                            $arrResponse =  array("status"=>false,"msg"=>"Error en la cabecera del recaudo");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                    }
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
         $obj = new LiquidacionIngresoController();
         if($_POST['action'] == "get"){
             $obj->initialData();
+        }else if($_POST['action']=="save"){
+            $obj->save();
         }
     }
 

@@ -6,7 +6,11 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     class LiquidacionIngresoModel extends Mysql{
-
+        private $intConsecutivo;
+        private $strFecha;
+        private $strTercero;
+        private $strConcepto;
+        private $floatTotal;
         function __construct(){
             parent::__construct();
         }
@@ -32,19 +36,63 @@
                 for ($i=0; $i < $total ; $i++) {
                     $isStatus = false;
                     $codigo = $request[$i]['codigo'];
+                    $arrFuentes = [];
                     if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2){
-                        $sqlCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
-                        $sqlFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
-                        $cuentas = $this->select($sqlCuenta)['total'];
-                        $fuentes = $this->select($sqlFuente)['total'];
-                        if($cuentas > 0 && $fuentes > 0){
+                        $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
+                        $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
+                        $totalCuentas = $this->select($sqlTotalCuenta)['total'];
+                        $totalFuentes = $this->select($sqlTotalFuente)['total'];
+                        $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre
+                        FROM tesoingresos_fuentes tf
+                        INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                        WHERE codigo = '$codigo' AND estado = 'S' ";
+                        //dep($sqlFuentes);exit;
+                        $arrFuentes = $this->select_all($sqlFuentes);
+                        if($totalCuentas > 0 && $totalFuentes > 0){
                             $isStatus = true;
+
                         }
                     }else if($request[$i]['is_cuenta']==1 || $request[$i]['is_tercero'] == 1){
                         $isStatus = true;
                     }
                     $request[$i]['is_status'] = $isStatus;
+                    $request[$i]['fuentes'] = $arrFuentes;
                 }
+            }
+            return $request;
+        }
+        public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->strFecha = $strFecha;
+            $this->strConcepto = $strConcepto;
+            $this->floatTotal = $floatTotal;
+            $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
+            VALUES(?,?,?,?,?,?,?,?,?)";
+            $arrData = [$this->intConsecutivo,26,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,1];
+            $request = $this->insert($sql,$arrData);
+            return $request;
+        }
+        public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->strFecha = $strFecha;
+            $this->strConcepto = $strConcepto;
+            $this->floatTotal = $floatTotal;
+            $this->strTercero = $strTercero;
+            $strYear = explode("-",$strFecha)[0];
+            $sql="INSERT INTO tesosinrecaudos (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado)
+            VALUES(?,?,?,?,?,?,?)";
+            $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strTercero,$this->floatTotal,$this->strConcepto,"S"];
+            $request = $this->insert($sql,$arrData);
+            return $request;
+        }
+        public function insertLiquidacionDet(int $intConsecutivo,array $arrData){
+            $this->intConsecutivo = $intConsecutivo;
+            $request = 0;
+            foreach ($arrData as $data) {
+                $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente)
+                VALUES(?,?,?,?,?,?)";
+                $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$data['centro']['codigo'],$data['fuente']['codigo']];
+                $request = $this->insert($sql,$arrValues);
             }
             return $request;
         }
