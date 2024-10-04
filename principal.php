@@ -156,7 +156,7 @@
                             </div>
                             <div >
                                 <h2 class="text-success fw-bold m-0">IDEAL 10 SAS</h2>
-                                <p class="text-primary">Información Digital Estratégica Administrativa en Línea</p>
+                                <p class="text-primary m-0">Información Digital Estratégica Administrativa en Línea</p>
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
