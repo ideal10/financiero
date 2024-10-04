@@ -14,20 +14,19 @@
     $sqlr="select *from configbasica where estado='S' ";
 	$razonsocial=strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial'])));
     $vigencia = date("Y");
-    $arrAgenda = [];
-    $arrPublicacion = [];
-    $totalAgenda = 0;
-    $totalPublicacion = 0;
 
-    $sqlr="SELECT DATE_FORMAT(tb1.fechasig,'%d/%m/%Y') as fecha,tb2.descripcionr as tarea,
+    $sqlTareas="SELECT DATE_FORMAT(tb1.fechasig,'%d/%m/%Y') as fecha,tb2.descripcionr as tarea,
     tb1.codigo,tb1.codradicacion,tb1.proceso,tb1.tipot,tb1.estado
     FROM planacresponsables tb1
     INNER JOIN planacradicacion tb2 ON tb2.numeror = tb1.codradicacion
     WHERE tb1.estado='AN' AND tb1.usuariocon = '$_SESSION[cedulausu]' AND YEAR(tb1.fechasig) = '$vigencia'
     AND tb2.usuarior = '$_SESSION[cedulausu]'
     ORDER BY tb1.codigo ASC;";
-    $arrTareas = mysqli_fetch_all(mysqli_query($linkbd,$sqlr),MYSQLI_ASSOC);
+    $sqlPublicacion = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes ORDER BY DATE(fecha_inicio) DESC";
+    $arrPublicacion = mysqli_fetch_all(mysqli_query($linkbd,$sqlPublicacion),MYSQLI_ASSOC);
+    $arrTareas = mysqli_fetch_all(mysqli_query($linkbd,$sqlTareas),MYSQLI_ASSOC);
     $totalTareas = count($arrTareas);
+    $totalPublicacion = count($arrPublicacion);
 	if (!isset($_SESSION['usuario'])){
 		$sqlr = "SELECT * FROM parametros WHERE estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
@@ -290,7 +289,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="cursor-pointer card mb-3 ms-3 me-3 pe-4 ps-4" onclick="window.location.href='<?php echo $_SESSION['linkmod'][0];?>'">
+                                    <div class="cursor-pointer card mb-3 ms-4 me-4 pe-4 ps-4" onclick="window.location.href='<?php echo $_SESSION['linkmod'][0];?>'">
                                         <div class="d-flex align-items-center p-4">
                                             <div class="me-4 p-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M680-280q25 0 42.5-17.5T740-340q0-25-17.5-42.5T680-400q-25 0-42.5 17.5T620-340q0 25 17.5 42.5T680-280Zm0 120q31 0 57-14.5t42-38.5q-22-13-47-20t-52-7q-27 0-52 7t-47 20q16 24 42 38.5t57 14.5ZM480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v227q-19-8-39-14.5t-41-9.5v-147l-240-90-240 90v188q0 47 12.5 94t35 89.5Q310-290 342-254t71 60q11 32 29 61t41 52q-1 0-1.5.5t-1.5.5Zm200 0q-83 0-141.5-58.5T480-280q0-83 58.5-141.5T680-480q83 0 141.5 58.5T880-280q0 83-58.5 141.5T680-80ZM480-494Z"/></svg>
@@ -322,7 +321,7 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M655-200 513-342l56-56 85 85 170-170 56 57-225 226Zm0-320L513-662l56-56 85 85 170-170 56 57-225 226ZM80-280v-80h360v80H80Zm0-320v-80h360v80H80Z"/></svg>
                                     <span class="ms-1 fs-3">(<?=$totalTareas?>)</span>
                                 </div>
-                                <div class="border border-radius overflow-hidden relative" style="height:4rem;">
+                                <div class="border border-radius overflow-hidden relative" style="height:7rem;">
                                     <ul class="marquee" >
                                         <?php for ($i=0; $i < $totalTareas ; $i++) {
                                             $url="plan-actareasresponder.php?idradicado=".$arrTareas[$i]['codradicacion']."&idresponsable=".
@@ -342,20 +341,25 @@
                                     </svg>
                                     <span class="ms-1 fs-3">(0)</span>
                                 </div>
-                                <div class="border border-radius overflow-hidden relative" style="height:4rem;">
+                                <div class="border border-radius overflow-hidden relative" style="height:7rem;">
                                     <ul class="marquee" >
 
                                     </ul>
                                 </div>
                             </div>
-                            <div class="w-100">
-                                <div class="d-flex align-items-center cursor-pointer" >
+                            <div class="w-100" >
+                                <div class="d-flex align-items-center" >
                                     <span class="me-1 fs-3">Publicaciones</span>
                                         <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
-                                    <span class="ms-1 fs-3">(0)</span>
+                                    <span class="ms-1 fs-3">(<?=$totalPublicacion?>)</span>
                                 </div>
-                                <div class="border border-radius overflow-hidden relative" style="height:4rem;">
-                                    <ul class="marquee" >
+                                <div class="border border-radius overflow-hidden relative" style="height:7rem;">
+                                 <ul class="marquee" >
+                                        <?php for ($i=0; $i < $totalPublicacion ; $i++) {
+                                            $url="plan-informacioneditar.php?codigo=".$arrPublicacion[$i]['indices'];
+                                        ?>
+                                        <li><a href="<?=$url?>" class="fs-3 fw-normal"><?=$arrPublicacion[$i]['fecha']." - ". $arrPublicacion[$i]['titulos']?></a></li>
+                                        <?php } ?>
                                     </ul>
                                 </div>
                             </div>

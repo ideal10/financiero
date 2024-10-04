@@ -345,11 +345,7 @@ table.table.table-base{
     width: 500px;
     height: 600px;
     border-radius: 10px 10px 10px 10px;
-    -moz-border-radius: 10px 10px 10px 10px;
-    -webkit-border-radius: 10px 10px 10px 10px;
-    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: rgba(25, 134, 84, 0.5) 0px 1px 2px 0px;
     background-color: var(--color-white);
 }
 .login-img{
@@ -1242,6 +1238,10 @@ table.table.table-base{
     }
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
+    }
+    .container{
+        margin-left: 5rem;
+        margin-right: 5rem;
     }
 }
 @media only screen and (min-width : 1600px) {
