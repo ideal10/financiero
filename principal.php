@@ -149,9 +149,9 @@
 		<div class="main-container">
             <div class="d-flex flex-column justify-between h-100">
                 <div class="bg-white w-100 pt-2 pb-2 shadow-b ">
-                    <header class="container d-flex justify-between">
+                    <header class="header-content container d-flex justify-between">
                         <div class="d-flex align-items-center">
-                            <div class="border-rounded border-success p-3 me-3">
+                            <div class="border-rounded border-success p-3 me-3 header-logo">
                                 <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="50">
                             </div>
                             <div >
@@ -215,7 +215,7 @@
                                             </div>
                                             <div>
                                                 <h2 class="fs-3 fw-bold m-0">Planeación estratégica</h2>
-                                                <p>Proceso de desarrollo e implementación de planes estratégicos</p>
+                                                <p>Proceso de desarrollo de planes estratégicos</p>
                                             </div>
                                         </div>
                                     </div>
@@ -307,14 +307,14 @@
                                             </div>
                                             <div>
                                                 <h2 class="fs-3 fw-bold m-0">Enlaces de interés</h2>
-                                                <p>Enlaces y archivos de interés actualizados vigentes a la fecha</p>
+                                                <p>Enlaces y archivos de interés actualizados</p>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex justify-between border-radius mt-3 p-3 bg-white">
+                        <div class="info-content d-flex justify-between border-radius mt-3 p-3 bg-white">
                             <div class="w-100">
                                 <div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('plan-actareasbusca.php','','');mypop.focus()">
                                     <span class="me-1 fs-3">Tareas</span>
