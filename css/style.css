@@ -19,8 +19,13 @@
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
+img{
+    border:none;
+}
 img:hover{
-    box-shadow: none;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: none !important;
 }
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
@@ -219,6 +224,22 @@ table.table.table-base{
     width: 1140px;
 }
 /***********************PRINCIPAL**********************/
+.img-fluid{
+    width: 100%;
+}
+.img-fill{
+    object-fit: fill;
+}
+.img-cover{
+    object-fit: cover;
+}
+.img-contain{
+    object-fit: contain;
+}
+.container{
+    margin-left: 5rem;
+    margin-right: 5rem;
+}
 .main-container{
     position: absolute;
     top: 0;
@@ -226,15 +247,10 @@ table.table.table-base{
     width: 100%;
     min-height: 100vh;
     background-color: #99bbcc;
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
 .main-content{
     display: flex;
-    padding: 2rem;
-    width: 1300px;
-    height: 500px;
+    width: 100%;
     gap: 5px;
 }
 .main-card{
@@ -280,11 +296,29 @@ table.table.table-base{
     box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
 }
 /***********************BORDERS**********************/
+.border-rounded{
+    border-radius: 50%;
+}
 .border-radius{
     border-radius: 10px 10px 10px 10px;
 }
 .border{
     border: 1px solid var(--color-gray);
+}
+.border-primary{
+    border: 1px solid var(--color-primary);
+}
+.border-secondary{
+    border: 1px solid var(--color-secondary);
+}
+.border-success{
+    border: 1px solid var(--color-success);
+}
+.border-warning{
+    border: 1px solid var(--color-warning);
+}
+.border-danger{
+    border: 1px solid var(--color-danger);
 }
 /***********************LOGIN**********************/
 .login-body *{
@@ -831,6 +865,7 @@ table.table.table-base{
 .flex-nowrap{
     flex-wrap: nowrap!important;
 }
+
 .m-0{
     margin: calc(0 * var(--spacer)) !important;
 }
@@ -937,6 +972,78 @@ table.table.table-base{
     padding: calc(1.5 * var(--spacer)) !important;
 }
 .p-5{
+    padding: calc(3* var(--spacer)) !important;
+}
+.pe-0{
+    padding: calc(0 * var(--spacer)) !important;
+}
+.pe-1{
+    padding: calc(0.25* var(--spacer)) !important;
+}
+.pe-2{
+    padding: calc(0.5* var(--spacer)) !important;
+}
+.pe-3{
+    padding: calc(var(--spacer)) !important;
+}
+.pe-4{
+    padding: calc(1.5 * var(--spacer)) !important;
+}
+.pe-5{
+    padding: calc(3* var(--spacer)) !important;
+}
+.ps-0{
+    padding: calc(0 * var(--spacer)) !important;
+}
+.ps-1{
+    padding: calc(0.25* var(--spacer)) !important;
+}
+.ps-2{
+    padding: calc(0.5* var(--spacer)) !important;
+}
+.ps-3{
+    padding: calc(var(--spacer)) !important;
+}
+.ps-4{
+    padding: calc(1.5 * var(--spacer)) !important;
+}
+.ps-5{
+    padding: calc(3* var(--spacer)) !important;
+}
+.pt-0{
+    padding: calc(0 * var(--spacer)) !important;
+}
+.pt-1{
+    padding: calc(0.25* var(--spacer)) !important;
+}
+.pt-2{
+    padding: calc(0.5* var(--spacer)) !important;
+}
+.pt-3{
+    padding: calc(var(--spacer)) !important;
+}
+.pt-4{
+    padding: calc(1.5 * var(--spacer)) !important;
+}
+.pt-5{
+    padding: calc(3* var(--spacer)) !important;
+}
+.pb-0{
+    padding: calc(0 * var(--spacer)) !important;
+}
+.pb-1{
+    padding: calc(0.25* var(--spacer)) !important;
+}
+.pb-2{
+    padding: calc(0.5* var(--spacer)) !important;
+}
+.pb-3{
+    padding: calc(var(--spacer)) !important;
+}
+.pb-4{
+    padding: calc(1.5 * var(--spacer)) !important;
+}
+.pb-5{
     padding: calc(3* var(--spacer)) !important;
 }
 .bg-transparent{
