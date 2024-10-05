@@ -19,6 +19,16 @@
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
+
+#todastablas2 + table tr td{
+    background-color: var(--color-white) !important;
+}
+.divmenu{
+    box-shadow: rgba(25, 134, 84, 0.5) 0px -1px 2px 0px !important;
+}
+html{
+    background-color: #f3f4f6 !important;
+}
 img{
     border:none;
 }
@@ -240,6 +250,15 @@ table.table.table-base{
     margin-left: 20rem;
     margin-right: 20rem;
 }
+.container-left{
+    margin-left: 20rem;
+}
+.container-right{
+    margin-right: 20rem;
+}
+.header-content{
+    background-color: var(--color-white);
+}
 .main-container{
     position: absolute;
     top: 0;
@@ -293,7 +312,7 @@ table.table.table-base{
 }
 /***********************SHADOWS**********************/
 .shadow-b{
-    box-shadow: rgba(25, 134, 84, 0.5) 0px 1px 2px 0px;
+    box-shadow: rgba(25, 134, 84, 0.5) 0px 1px 2px 0px !important;
 }
 /***********************BORDERS**********************/
 .border-rounded{
@@ -631,6 +650,8 @@ table.table.table-base{
 }
 .group-btn{
     display: flex;
+    margin-top: calc(0.25 * var(--spacer)) !important;
+    margin-bottom: calc(0.25 * var(--spacer)) !important;
 }
 .group-btn button{
     margin-right: 0.3rem;
@@ -751,14 +772,18 @@ table.table.table-base{
     height: 100%;
     width: 100%;
     padding: 0 0.5rem;
-    -webkit-animation: animMarquee 5s linear 0s infinite normal;
-    -moz-animation: animMarquee 5s linear 0s infinite normal;
-    -o-animation: animMarquee 5s linear 0s infinite normal;
-    animation: animMarquee 5s linear 0s infinite normal;
+    -webkit-animation: animMarquee 10s linear 0s infinite normal;
+    -moz-animation: animMarquee 10s linear 0s infinite normal;
+    -o-animation: animMarquee 10s linear 0s infinite normal;
+    animation: animMarquee 10s linear 0s infinite normal;
 
 }
 .marquee li{
     margin-bottom: 5px;
+}
+.marquee li:hover{
+    background-color: var(--color-primary);
+    color:var(--color-white);
 }
 .marquee:hover{
     -webkit-animation-play-state:paused;
@@ -1243,6 +1268,12 @@ table.table.table-base{
         margin-left: 8rem;
         margin-right: 8rem;
     }
+    .container-left{
+        margin-left: 8rem;
+    }
+    .container-right{
+        margin-right: 8rem;
+    }
     .card div{
         padding: 4px !important;
     }
@@ -1271,7 +1302,7 @@ table.table.table-base{
         height: 20px !important;
     }
     .info-content p,.info-content span,.info-content a{
-        font-size: 9px !important;
+        font-size: 12px !important;
     }
 }
 @media only screen and (min-width : 1600px) {

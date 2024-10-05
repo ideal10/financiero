@@ -22,11 +22,17 @@
     WHERE tb1.estado='AN' AND tb1.usuariocon = '$_SESSION[cedulausu]' AND YEAR(tb1.fechasig) = '$vigencia'
     AND tb2.usuarior = '$_SESSION[cedulausu]'
     ORDER BY tb1.codigo ASC;";
-    $sqlPublicacion = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes ORDER BY DATE(fecha_inicio) DESC";
+
+    $dateNow = date("Y-m-d");
+    $sqlPublicacion = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes
+    WHERE fecha_fin >= '$dateNow'
+    ORDER BY DATE(fecha_inicio) DESC";
     $arrPublicacion = mysqli_fetch_all(mysqli_query($linkbd,$sqlPublicacion),MYSQLI_ASSOC);
     $arrTareas = mysqli_fetch_all(mysqli_query($linkbd,$sqlTareas),MYSQLI_ASSOC);
     $totalTareas = count($arrTareas);
     $totalPublicacion = count($arrPublicacion);
+    $activeTareas = $totalTareas > 0 ? 'text-danger' : "" ;
+    $activePublicacion = $totalPublicacion > 0 ? 'text-danger' : "";
 	if (!isset($_SESSION['usuario'])){
 		$sqlr = "SELECT * FROM parametros WHERE estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
@@ -148,11 +154,11 @@
 	<body>
 		<div class="main-container">
             <div class="d-flex flex-column justify-between h-100">
-                <div class="bg-white w-100 pt-2 pb-2 shadow-b ">
+                <div class="bg-white w-100 pt-1 pb-1 shadow-b ">
                     <header class="header-content container d-flex justify-between">
                         <div class="d-flex align-items-center">
-                            <div class="border-rounded border-success p-3 me-3 header-logo">
-                                <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="50">
+                            <div class="border-rounded border-success p-2 me-3 header-logo">
+                                <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
                             </div>
                             <div >
                                 <h2 class="text-success fw-bold m-0">IDEAL 10 SAS</h2>
@@ -319,7 +325,7 @@
                                 <div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('plan-actareasbusca.php','','');mypop.focus()">
                                     <span class="me-1 fs-3">Tareas</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M655-200 513-342l56-56 85 85 170-170 56 57-225 226Zm0-320L513-662l56-56 85 85 170-170 56 57-225 226ZM80-280v-80h360v80H80Zm0-320v-80h360v80H80Z"/></svg>
-                                    <span class="ms-1 fs-3">(<?=$totalTareas?>)</span>
+                                    <span class="ms-1 fs-3">(<span class="<?=$activeTareas?>"><?=$totalTareas?></span>)</span>
                                 </div>
                                 <div class="border border-radius overflow-hidden relative" style="height:7rem;">
                                     <ul class="marquee" >
@@ -351,10 +357,10 @@
                                 <div class="d-flex align-items-center" >
                                     <span class="me-1 fs-3">Publicaciones</span>
                                         <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
-                                    <span class="ms-1 fs-3">(<?=$totalPublicacion?>)</span>
+                                    <span class="ms-1 fs-3">(<span class="<?=$activePublicacion?>"><?=$totalPublicacion?></span>)</span>
                                 </div>
                                 <div class="border border-radius overflow-hidden relative" style="height:7rem;">
-                                 <ul class="marquee" >
+                                    <ul class="marquee" >
                                         <?php for ($i=0; $i < $totalPublicacion ; $i++) {
                                             $url="plan-mostrainformacion.php?idinfo=".$arrPublicacion[$i]['indices'];
                                         ?>
