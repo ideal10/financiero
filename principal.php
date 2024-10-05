@@ -356,7 +356,7 @@
                                 <div class="border border-radius overflow-hidden relative" style="height:7rem;">
                                  <ul class="marquee" >
                                         <?php for ($i=0; $i < $totalPublicacion ; $i++) {
-                                            $url="plan-informacioneditar.php?codigo=".$arrPublicacion[$i]['indices'];
+                                            $url="plan-mostrainformacion.php?idinfo=".$arrPublicacion[$i]['indices'];
                                         ?>
                                         <li><a href="<?=$url?>" class="fs-3 fw-normal"><?=$arrPublicacion[$i]['fecha']." - ". $arrPublicacion[$i]['titulos']?></a></li>
                                         <?php } ?>
