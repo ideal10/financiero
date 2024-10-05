@@ -1,10 +1,12 @@
-<?php //V 1001 19/12/16 HAFR?> 
 <?php 
-	require"comun.inc";
-	require"funciones.inc";
-	$linkbd=conectar_bd();
-	session_start();
-	header("Cache-control: private"); // Arregla IE 6
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
+	sesion();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
 	date_default_timezone_set("America/Bogota");
 ?>
 
@@ -39,10 +41,10 @@
 	<body >
     	<form name="formulario">
 			<?php 
-				$_POST[oculto]=$_GET[idinfo];
+				$_POST['oculto']=$_GET['idinfo'];
 				$sqlr="SELECT * FROM infor_interes WHERE indices='$_POST[oculto]'";
-				$res=mysql_query($sqlr,$linkbd);
-				$rowEmp = mysql_fetch_assoc($res);
+				$res=mysqli_query($linkbd,$sqlr);
+				$rowEmp = mysqli_fetch_assoc($res);
 				$titulos= strtoupper($rowEmp['titulos']);
 				if($rowEmp['imgnombre']==""){$imagenes="imagenes/cartelera02.png";}
 				else {$imagenes="informacion/imagenes/".$rowEmp['imgnombre'];}
@@ -64,7 +66,7 @@
 				{
 					$linea=fgets($ar);
 					$lineasalto=nl2br($linea);
-					$_POST[gradescr]=$_POST[gradescr].str_replace ('<br />','',$lineasalto);
+					$_POST['gradescr']=$_POST['gradescr'].str_replace ('<br />','',$lineasalto);
 				}
 				fclose($ar);
 				
@@ -79,7 +81,7 @@
 				<tr style="height:15%;">
                 	<td class="titulos">Publicaciones Spid</td>
                     <td class="cerrar" style="width:7%" onClick="parent.despliegamodal('hidden');">Cerrar</td>
-              	</tr>
+				</tr>
             </table>
             <table class="martitulo">
                 <tr>
@@ -89,7 +91,7 @@
 				</tr>
 				<tr >
 					<td class="subpantallac7" style="height:340px; width:65%; overflow:hidden;" > 	
-                    	<textarea id="gradescr" name="gradescr" style="height:100%; width:100%; resize:none;<?php echo"font-family:$tipoletratx; font-style:$formatoletratx; font-size:$tamanoletratx; color:$colorletratx;background-color:$colorfondotx; "; ?>"  readonly><?php echo $_POST[gradescr];?>
+                    	<textarea id="gradescr" name="gradescr" style="height:100%; width:100%; resize:none;<?php echo"font-family:$tipoletratx; font-style:$formatoletratx; font-size:$tamanoletratx; color:$colorletratx;background-color:$colorfondotx; "; ?>"  readonly><?php echo $_POST['gradescr'];?>
                         </textarea>
                   	</td>
                   <td class="subpantallac7" <?php echo"style='background:url($imagenes);background-repeat:no-repeat;  background-size: 100% 100% ;overflow:hidden;'";?>></td>
@@ -100,7 +102,7 @@
 						<div class="resaltado"><?php if($arcadjunto!="") echo "Archivo Adjunto:<a href='informacion/adjuntos/$arcadjunto' download>".$arcadjunto." <img src='imagenes/descargar.png'></a>";?></div>
 					</td>
 				</tr>
-				<input id="oculto" name="oculto" type="hidden" value="<?php echo $_POST[oculto];?>" >
+				<input id="oculto" name="oculto" type="hidden" value="<?php echo $_POST['oculto'];?>" >
 			
 			</table>
     </form>
