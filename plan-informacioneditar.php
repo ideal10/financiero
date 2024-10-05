@@ -149,8 +149,8 @@
 						$txtarchivo="informacion/archivos/$row[5]";
 						$ar=fopen($txtarchivo,"r") or die("No se pudo abrir el archivo");
 						while (!feof($ar)){
-							$linea=fgets($ar);
-							$lineasalto=nl2br($linea);
+							$linea = fgets($ar);
+							$lineasalto = nl2br($linea);
 							$_POST['gradescr']=$_POST['gradescr'].str_replace ('<br />','',$lineasalto);
 						}
 						fclose($ar);
@@ -341,7 +341,13 @@
 						unlink("informacion/imagenes/$_POST[noimin]");
 						$adnombre=$_POST['nimagen'];
 						$temarchivo="informacion/temp/us$usersave/$adnombre";
-						copy($temarchivo, "informacion/imagenes/$adnombre");
+						$destino = "informacion/imagenes/$adnombre";
+						// Verificar si la carpeta 'informacion/imagenes' existe, si no, crearla
+						if (!file_exists('informacion/imagenes')) {
+							mkdir('informacion/imagenes', 0777, true);
+						}
+						copy($temarchivo, $destino);
+						
 						$_POST['noimin']=$adnombre;
 						$_POST['imaini']='1';
 						$dat01="imgnombre='$_POST[nimagen]',";
