@@ -125,10 +125,9 @@
 					</td>
 					<?php
 						if($imagenes != ''){
-							echo "<td class='subpantallac7' style='background:url($imagenes);background-repeat:no-repeat; background-size: 100% 100% ;overflow:hidden;'></td>";
+							echo "<td class='subpantallac7' style=\"background:url('$imagenes');background-repeat:no-repeat; background-size: 100% 100% ;overflow:hidden;\"></td>";
 						}
 					?>
-					
 				</tr>
 				<tr>
 					<td>   
