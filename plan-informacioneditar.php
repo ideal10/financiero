@@ -145,6 +145,7 @@
 						$_POST['ttle02']=$row[18];
 						$_POST['colorl2']=$row[19];
 						$_POST['colorf2']=$row[20];
+						$_POST['link_nom'] = $row[21];
 						
 						$txtarchivo="informacion/archivos/$row[5]";
 						$ar=fopen($txtarchivo,"r") or die("No se pudo abrir el archivo");
@@ -222,6 +223,10 @@
 							<img src='imagenes/upload01.png' style="width:23px"/> 
 							</div> 
 						</td>
+				</tr>
+				<tr >
+					<td class="tamano01" style="width:2.5cm">:&middot; link:</td>
+					<td style="width:55%" colspan="4"><input type="text" name="link_nom" id="link_nom" style="width:100%; text-transform:uppercase;" class="tamano02" value="<?php echo  $_POST['link_nom'];?>" placeholder="Introduce un enlace" onclick="openLink()"/></td>
 				</tr>
 				<tr>   
 					<td class="tamano01" style="width:9%">:&middot; Descripci&oacute;n:</td>
@@ -339,7 +344,7 @@
 					//almacenar en el servidor imagen
 					if($_POST['imaini']=="2" && $_POST['nimagen']!=""){
 						unlink("informacion/imagenes/$_POST[noimin]");
-						$adnombre=$_POST['nimagen'];
+						$adnombre = $_POST['nimagen'];
 						$temarchivo="informacion/temp/us$usersave/$adnombre";
 						$destino = "informacion/imagenes/$adnombre";
 						// Verificar si la carpeta 'informacion/imagenes' existe, si no, crearla
@@ -348,9 +353,9 @@
 						}
 						copy($temarchivo, $destino);
 						
-						$_POST['noimin']=$adnombre;
+						$_POST['noimin'] = $adnombre;
 						$_POST['imaini']='1';
-						$dat01="imgnombre='$_POST[nimagen]',";
+						$dat01="imgnombre='$adnombre',";
 					}
 					//archivar
 					$texnombre="archivo$_POST[codigo].txt";
@@ -359,7 +364,7 @@
 					fputs($ar,"\n");
 					fclose($ar);
 					$titulo=$_POST['gratitulo'];
-					$sqlr="UPDATE infor_interes SET titulos='$_POST[gratitulo]', $dat01 texnombre='$texnombre',fecha_inicio='$_POST[fechaini]', fecha_fin='$_POST[fechafin]' $dat02,tipoletrat='$_POST[tple01]',formatoletrat='$_POST[flle01]',tamanoletrat='$_POST[ttle01]', colorletrat='$_POST[colorl1]',colorfondot='$_POST[colorf1]',tipoletrad='$_POST[tple02]',formatoletrad='$_POST[flle02]', 	tamanoletrad='$_POST[ttle02]',colorletrad='$_POST[colorl2]',colorfondod='$_POST[colorf2]' WHERE indices='$_POST[codigo]'";
+					$sqlr="UPDATE infor_interes SET titulos='$_POST[gratitulo]', $dat01 texnombre='$texnombre',fecha_inicio='$_POST[fechaini]', fecha_fin='$_POST[fechafin]' $dat02,tipoletrat='$_POST[tple01]',formatoletrat='$_POST[flle01]',tamanoletrat='$_POST[ttle01]', colorletrat='$_POST[colorl1]',colorfondot='$_POST[colorf1]',tipoletrad='$_POST[tple02]',formatoletrad='$_POST[flle02]', 	tamanoletrad='$_POST[ttle02]',colorletrad='$_POST[colorl2]',colorfondod='$_POST[colorf2]', link='".$_POST['link_nom']."' WHERE indices='$_POST[codigo]'";
 					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}	
 					else {echo"<script>despliegamodalm('visible','3','La información se Modifico con exito');</script>";}
 					echo"<script>document.getElementById('oculto').value='0';</script>";

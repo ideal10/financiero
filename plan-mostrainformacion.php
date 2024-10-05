@@ -83,6 +83,7 @@
 				$tamanoletratx = $rowEmp['tamanoletrad'];
 				$colorletratx = $rowEmp['colorletrad'];
 				$colorfondotx = $rowEmp['colorfondod'];
+				$nombreLink = $rowEmp['link'];
 				$sicaptura = 0; // Inicializamos la variable
 				try {
 					$ar = fopen($txtarchivo, "r");
@@ -131,7 +132,11 @@
 				</tr>
 				<tr>
 					<td>   
-						<div class="resaltado"><?php if($arcadjunto!="") echo "Archivo Adjunto:<a href='informacion/adjuntos/$arcadjunto' download>".$arcadjunto." <img src='imagenes/descargar.png'></a>";?></div>
+						<div class="resaltado">
+							<?php if($nombreLink!="") echo "Link:<a href='$nombreLink' target='_blank'</a>";?>
+							<?php if($arcadjunto!="") echo "Archivo Adjunto:<a href='informacion/adjuntos/$arcadjunto' download>".$arcadjunto." <img src='imagenes/descargar.png'></a>";?>
+							
+						</div>
 					</td>
 				</tr>
 				<input id="oculto" name="oculto" type="hidden" value="<?php echo $_POST['oculto'];?>" >

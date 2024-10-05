@@ -65,6 +65,15 @@
 					document.getElementById('gradescr').value="";
 				}
 			}
+			function openLink() {
+				const input = document.getElementById('link_nom').value;
+				if (input) {
+				window.open(input, '_blank');
+				} else {
+					alert('Por favor, introduce un enlace válido.');
+				}
+			}
+
 		</script>
 		<?php 
 			titlepag();
@@ -96,7 +105,7 @@
 			</div>
 		</div>
 		<form  name="form2" method="post" enctype="multipart/form-data" action="#"> 
-			<input type="hidden" name="dirimag" id="dirimag" value="<?php echo @ $_POST['dirimag'];?>" onChange="document.form2.submit();"/>
+			<input type="hidden" name="dirimag" id="dirimag" value="<?php echo  $_POST['dirimag'];?>" onChange="document.form2.submit();"/>
 			<img id="imagencm" src="imagenes/nofoto.jpg" style="height:260px; width:260px;  position: fixed; top: 160px; left: 820px; visibility: hidden;"/>
 			<?php
 				if($_POST['oculto']==""){
@@ -118,9 +127,9 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm">:&middot; Fecha inicio:</td>
-					<td style="width:12%"><input type="search" name="fechaini" id="fc_1198971545" class="tamano02" value="<?php echo @ $_POST['fechaini'];?>" title="DD/MM/YYYY" style="width:75%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td style="width:12%"><input type="search" name="fechaini" id="fc_1198971545" class="tamano02" value="<?php echo  $_POST['fechaini'];?>" title="DD/MM/YYYY" style="width:75%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
 					<td class="tamano01" style="width:2.5cm">:&middot; Fecha Final:</td>
-					<td style="width:35%"><input type="search" name="fechafin" id="fc_1198971546" class="tamano02" value="<?php echo @ $_POST['fechafin'];?>" title="DD/MM/YYYY" style="width:25%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+					<td style="width:35%"><input type="search" name="fechafin" id="fc_1198971546" class="tamano02" value="<?php echo  $_POST['fechafin'];?>" title="DD/MM/YYYY" style="width:25%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
 					<td></td>
 					<td rowspan="7" colspan="2" style="text-align:center">
 						<img id="imagencm" src="imagenes/cartelera03.png" style="height:260px; " >
@@ -128,7 +137,7 @@
 				</tr>
 				<tr >
 					<td class="tamano01" style="width:2.5cm">:&middot; Titulo:</td>
-					<td style="width:55%" colspan="4"><input type="text" name="gratitulo" id="gratitulo" style="width:100%; text-transform:uppercase;" class="tamano02" value="<?php echo @ $_POST['gratitulo'];?>"/></td>
+					<td style="width:55%" colspan="4"><input type="text" name="gratitulo" id="gratitulo" style="width:100%; text-transform:uppercase;" class="tamano02" value="<?php echo  $_POST['gratitulo'];?>"/></td>
 				</tr>
 				<tr >
 					<td class="tamano01" >:&middot; Formato: </td>
@@ -139,7 +148,7 @@
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									if(@ $_POST['tple01']==$row[0])
+									if( $_POST['tple01']==$row[0])
 									{
 										echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 										$_POST['tletra1']=$row[2];
@@ -149,25 +158,25 @@
 							?>
 						</select>
 						<select name="flle01" id="flle01" class="tamano02" style="width:18%;float:left;margin-left:2px;text-transform:uppercase;">
-							<option value="normal" style="font-style:normal;" <?php if(@ $_POST['flle01']=="normal"){echo "SELECTED";}?>>Normal</option>
-							<option value="italic" style="font-style:italic;"<?php if(@ $_POST['flle01']=="italic"){echo "SELECTED";}?>>Italica</option>
-							<option value="oblique" style="font-style:oblique;"<?php if(@ $_POST['flle01']=="oblique"){echo "SELECTED";}?>>Cursiva</option>
+							<option value="normal" style="font-style:normal;" <?php if( $_POST['flle01']=="normal"){echo "SELECTED";}?>>Normal</option>
+							<option value="italic" style="font-style:italic;"<?php if( $_POST['flle01']=="italic"){echo "SELECTED";}?>>Italica</option>
+							<option value="oblique" style="font-style:oblique;"<?php if( $_POST['flle01']=="oblique"){echo "SELECTED";}?>>Cursiva</option>
 						</select>
-						<input type="number" name="ttle01" id="ttle01" value="<?php echo @ $_POST['ttle01'];?>" class="tamano02" min="20" max="50" step="5" style=" width:10%;float:left; margin-left:2px"/>
+						<input type="number" name="ttle01" id="ttle01" value="<?php echo  $_POST['ttle01'];?>" class="tamano02" min="20" max="50" step="5" style=" width:10%;float:left; margin-left:2px"/>
 												
 					</td>
 				</tr>
 				<tr>
 					<td class="tamano01" >:&middot; Color Letra: </td>
-					<td><input type="color" name="colorl1" id="colorl1" style=" width:100%;float:left; margin-left:2px" value="<?php echo @ $_POST['colorl1'];?>" class="tamano02" title="Color Letra"/></td>
+					<td><input type="color" name="colorl1" id="colorl1" style=" width:100%;float:left; margin-left:2px" value="<?php echo  $_POST['colorl1'];?>" class="tamano02" title="Color Letra"/></td>
 					<td class="tamano01" >:&middot; Color Fondo: </td>
-					<td><input type="color" name="colorf1" id="colorf1" style=" width:30%;float:left; margin-left:2px" value="<?php echo @ $_POST['colorf1'];?>" class="tamano02" title="Color Fondo"/></td>
+					<td><input type="color" name="colorf1" id="colorf1" style=" width:30%;float:left; margin-left:2px" value="<?php echo  $_POST['colorf1'];?>" class="tamano02" title="Color Fondo"/></td>
 					<td></td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2cm;">:&middot; Adjunto:</td>
 					<td colspan="4" >
-						<input type="text" name="nomarch" id="nomarch"  style="width:95%" value="<?php echo @ $_POST['nomarch']?>" class="tamano02" readonly/>
+						<input type="text" name="nomarch" id="nomarch"  style="width:95%" value="<?php echo  $_POST['nomarch']?>" class="tamano02" readonly/>
 						<div class='upload' style="height:24px;float:right !important;">
 							<input type="file" name="adjuntom" onChange="document.form2.submit();" title="Cargar Archivo"/>
 							<img src='imagenes/upload01.png' style="width:23px"/> 
@@ -177,16 +186,20 @@
 				<tr>
 					<td class="tamano01" style="width:2cm;">:&middot; Imagen:</td>
 					<td colspan="4">
-						<input type="text" name="nimagen" id="nimagen" style="width:95%" value="<?php echo @ $_POST['nimagen']?>" class="tamano02"  readonly/>
+						<input type="text" name="nimagen" id="nimagen" style="width:95%" value="<?php echo  $_POST['nimagen']?>" class="tamano02"  readonly/>
 						<div class='upload' style="height:24px;float:right !important;">
 							<input type="file" name="adnimagen" id="adnimagen" onChange="document.form2.submit();" title="Cargar Imagen" onMouseMove="despliegaimagen('visible');" onMouseOut="despliegaimagen('hidden');" />
 							<img src='imagenes/upload01.png' style="width:23px"/>
 						</div> 
 					</td>
 				</tr>
+				<tr >
+					<td class="tamano01" style="width:2.5cm">:&middot; link:</td>
+					<td style="width:55%" colspan="4"><input type="text" name="link_nom" id="link_nom" style="width:100%; text-transform:uppercase;" class="tamano02" value="<?php echo  $_POST['link_nom'];?>" placeholder="Introduce un enlace" onclick="openLink()"/></td>
+				</tr>
 				<tr>
 					<td class="tamano01" style="width:9%">:&middot; Descripci&oacute;n:</td>
-					<td id="areadetexto" colspan="4" ><textarea id="gradescr" name="gradescr" onClick="borrarinicio();" style="width:100%; height:150px;resize:none;" ><?php echo @ $_POST['gradescr'];?></textarea></td>
+					<td id="areadetexto" colspan="4" ><textarea id="gradescr" name="gradescr" onClick="borrarinicio();" style="width:100%; height:150px;resize:none;" ><?php echo  $_POST['gradescr'];?></textarea></td>
 				</tr>
 				<tr >
 					<td class="tamano01" style="width:3.5cm">:&middot; Formato Des.: </td>
@@ -197,7 +210,7 @@
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									if(@ $_POST['tple02']==$row[0])
+									if( $_POST['tple02']==$row[0])
 									{
 										echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 										$_POST['tletra2']=$row[2];
@@ -207,18 +220,18 @@
 							?>
 						</select>
 						<select name="flle02" id="flle02" class="tamano02" style="width:18%;float:left;margin-left:2px;text-transform:uppercase;">
-							<option value="normal" style="font-style:normal;" <?php if(@ $_POST['flle02']=="normal"){echo "SELECTED";}?>>Normal</option>
-							<option value="italic" style="font-style:italic;"<?php if(@ $_POST['flle02']=="italic"){echo "SELECTED";}?>>Italica</option>
-							<option value="oblique" style="font-style:oblique;"<?php if(@ $_POST['flle02']=="oblique"){echo "SELECTED";}?>>Cursiva</option>
+							<option value="normal" style="font-style:normal;" <?php if( $_POST['flle02']=="normal"){echo "SELECTED";}?>>Normal</option>
+							<option value="italic" style="font-style:italic;"<?php if( $_POST['flle02']=="italic"){echo "SELECTED";}?>>Italica</option>
+							<option value="oblique" style="font-style:oblique;"<?php if( $_POST['flle02']=="oblique"){echo "SELECTED";}?>>Cursiva</option>
 						</select>
-						<input type="number" name="ttle02" id="ttle02" value="<?php echo @ $_POST['ttle02'];?>" class="tamano02" min="12" max="40" step="1"  style="width:10%;float:left; margin-left:2px"/>	
+						<input type="number" name="ttle02" id="ttle02" value="<?php echo  $_POST['ttle02'];?>" class="tamano02" min="12" max="40" step="1"  style="width:10%;float:left; margin-left:2px"/>	
 					</td>
 				</tr>
 				<tr>
 					<td class="tamano01" >:&middot; Color Letra: </td>
-					<td><input type="color" name="colorl2" id="colorl2" style=" width:100%;float:left; margin-left:2px" value="<?php echo @ $_POST['colorl2'];?>" class="tamano02" title="Color letra"/></td>
+					<td><input type="color" name="colorl2" id="colorl2" style=" width:100%;float:left; margin-left:2px" value="<?php echo  $_POST['colorl2'];?>" class="tamano02" title="Color letra"/></td>
 					<td class="tamano01" >:&middot; Color Fondo: </td>
-					<td><input type="color" name="colorf2" id="colorf2" style=" width:30%;float:left; margin-left:2px" value="<?php echo @ $_POST['colorf2'];?>" class="tamano02" title="Color Fondo"/></td>
+					<td><input type="color" name="colorf2" id="colorf2" style=" width:30%;float:left; margin-left:2px" value="<?php echo  $_POST['colorf2'];?>" class="tamano02" title="Color Fondo"/></td>
 					<td></td>
 				</tr>
 			</table>
@@ -249,7 +262,7 @@
 				addLoadEvent(preloader);
 			</script>
 			<?php
-				if (@ is_uploaded_file($_FILES['adjuntom']['tmp_name'])) 
+				if ( is_uploaded_file($_FILES['adjuntom']['tmp_name'])) 
 				{
 					$archivo = $_FILES['adjuntom']['name'];
 					$tipo = $_FILES['adjuntom']['type'];
@@ -269,7 +282,7 @@
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 					} 
 				}
-				if (@ is_uploaded_file($_FILES['adnimagen']['tmp_name'])) 
+				if ( is_uploaded_file($_FILES['adnimagen']['tmp_name'])) 
 				{
 					$archivo = $_FILES['adnimagen']['name'];
 					$tipo = $_FILES['adnimagen']['type'];
@@ -291,7 +304,7 @@
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 					} 
 				}
-				if(@ $_POST['oculto']=="1")
+				if( $_POST['oculto']=="1")
 				{
 					$codigo=selconsecutivo('infor_interes','indices');
 					$usersave=$_SESSION['cedulausu'];
@@ -324,7 +337,7 @@
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 					$titulo=$_POST['gratitulo'];
-					$sqlr="INSERT INTO infor_interes VALUES ('$codigo','".$_SESSION['cedulausu']."','$titulo', '".$_POST['nimagen']."',NULL,'$texnombre',NULL,'$fechai','$fechaf', '".$_POST['nomarch']."','S', '".$_POST['tple01']."','".$_POST['flle01']."','".$_POST['ttle01']."', '".$_POST['colorl1']."','".$_POST['colorf1']."','".$_POST['tple02']."','".$_POST['flle02']."', '".$_POST['ttle02']."','".$_POST['colorl2']."','".$_POST['colorf2']."')";
+					$sqlr="INSERT INTO infor_interes VALUES ('$codigo','".$_SESSION['cedulausu']."','$titulo', '".$_POST['nimagen']."',NULL,'$texnombre',NULL,'$fechai','$fechaf', '".$_POST['nomarch']."','S', '".$_POST['tple01']."','".$_POST['flle01']."','".$_POST['ttle01']."', '".$_POST['colorl1']."','".$_POST['colorf1']."','".$_POST['tple02']."','".$_POST['flle02']."', '".$_POST['ttle02']."','".$_POST['colorl2']."','".$_POST['colorf2']."', '".$_POST['link_nom']."')";
 					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}
 					else {echo"<script>despliegamodalm('visible','1','La información se Guardo con exito');</script>";}
 				}
