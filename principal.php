@@ -145,11 +145,11 @@
 	<body>
 		<div class="main-container">
 			<div class="d-flex flex-column justify-between h-100">
-				<div class="bg-white w-100 pt-2 pb-2 shadow-b ">
+				<div class="bg-white w-100 pt-1 pb-1 shadow-b ">
 					<header class="header-content container d-flex justify-between">
 						<div class="d-flex align-items-center">
-							<div class="border-rounded border-success p-3 me-3 header-logo">
-								<img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="50">
+							<div class="border-rounded border-success p-2 me-3 header-logo">
+								<img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
 							</div>
 							<div >
 								<h2 class="text-success fw-bold m-0">IDEAL 10 SAS</h2>
