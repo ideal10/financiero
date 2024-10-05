@@ -133,7 +133,7 @@
 				<tr>
 					<td>   
 						<div class="resaltado">
-							<?php if($nombreLink!="") echo "Link:<a href='$nombreLink' target='_blank'</a>";?>
+							<?php if($nombreLink!="") echo "Link:<a href='$nombreLink' target='_blank'>$nombreLink</a>";?>
 							<?php if($arcadjunto!="") echo "Archivo Adjunto:<a href='informacion/adjuntos/$arcadjunto' download>".$arcadjunto." <img src='imagenes/descargar.png'></a>";?>
 							
 						</div>
