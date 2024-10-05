@@ -296,18 +296,22 @@
 					$codigo=selconsecutivo('infor_interes','indices');
 					$usersave=$_SESSION['cedulausu'];
 					//almacenar en el servidor archivo
-					if(@ $_POST['nomarch']!="")
+					if($_POST['nomarch']!="")
 					{
 						$adnombre=$_POST['nomarch'];
 						$temarchivo="informacion/temp/us$usersave/$adnombre";
 						copy($temarchivo, "informacion/adjuntos/$adnombre");
 					}
 					//almacenar en el servidor imagen
-					if(@ $_POST['nimagen']!="")
-					{
-						$adnombre=$_POST['nimagen'];
-						$temarchivo="informacion/temp/us$usersave/$adnombre";
-						copy($temarchivo, "informacion/imagenes/$adnombre");
+					if ($_POST['nimagen'] != "") {
+						$adnombre = $_POST['nimagen'];
+						$temarchivo = "informacion/temp/us$usersave/$adnombre";
+						$destino = "informacion/imagenes/$adnombre";
+						// Verificar si la carpeta 'informacion/imagenes' existe, si no, crearla
+						if (!file_exists('informacion/imagenes')) {
+							mkdir('informacion/imagenes', 0777, true);
+						}
+						copy($temarchivo, $destino);
 					}
 					//archivar
 					$texnombre="archivo$codigo.txt";
