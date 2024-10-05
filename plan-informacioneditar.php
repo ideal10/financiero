@@ -224,10 +224,6 @@
 							</div> 
 						</td>
 				</tr>
-				<tr >
-					<td class="tamano01" style="width:2.5cm">:&middot; link:</td>
-					<td style="width:55%" colspan="4"><input type="text" name="link_nom" id="link_nom" style="width:100%; text-transform:uppercase;" class="tamano02" value="<?php echo  $_POST['link_nom'];?>" placeholder="Introduce un enlace" onclick="openLink()"/></td>
-				</tr>
 				<tr>   
 					<td class="tamano01" style="width:9%">:&middot; Descripci&oacute;n:</td>
 					<td id="areadetexto"  colspan="3" ><textarea id="gradescr" name="gradescr" onClick="borrarinicio();" style="width:100%; height:150px;resize:none;" ><?php echo $_POST['gradescr'];?></textarea></td>
@@ -259,6 +255,10 @@
 						<input type="color" name="colorl2" id="colorl2" style=" width:10%;float:left; margin-left:2px" value="<?php echo $_POST['colorl2'];?>" class="tamano02" title="Color letra"/>
 						<input type="color" name="colorf2" id="colorf2" style=" width:10%;float:left; margin-left:2px" value="<?php echo $_POST['colorf2'];?>" class="tamano02" title="Color Fondo"/>
 					</td>
+				</tr>
+				<tr >
+					<td class="tamano01" style="width:2.5cm">:&middot; link:</td>
+					<td style="width:55%" colspan="4"><input type="text" name="link_nom" id="link_nom" style="width:100%; text-transform:uppercase;" class="tamano02" value="<?php echo  $_POST['link_nom'];?>" placeholder="Introduce un enlace" onclick="openLink()"/></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="0"/>
