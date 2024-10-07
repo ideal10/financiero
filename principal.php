@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require "funciones.inc";
-	require 'funcionesSP.inc.php';
+    require 'funcionesSP.inc.php';
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -11,9 +11,9 @@
 	date_default_timezone_set("America/Bogota");
 	$fec = date("d/m/Y");
 	software();
-	$sqlr="select *from configbasica where estado='S' ";
+    $sqlr="select *from configbasica where estado='S' ";
 	$razonsocial=strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial'])));
-	$vigencia = date("Y");
+    $vigencia = date("Y");
 
 	$sqlTareas="SELECT DATE_FORMAT(tb1.fechasig,'%d/%m/%Y') as fecha,tb2.descripcionr as tarea,
 	tb1.codigo,tb1.codradicacion,tb1.proceso,tb1.tipot,tb1.estado
@@ -46,8 +46,9 @@
 			$cedusu = $r[6];
 		}
 		if ($user == ""){
-			header("location: index2.php");
+            header("location: index2.php");
 		}else{
+
 			//login correcto
 			$_SESSION['vigencia'] = $vigencia;
 			$_SESSION['usuario'] = array();
@@ -124,7 +125,9 @@
 			$accion = "USUARIO INICIA SESION EN EL SISTEMA";
 			$origen = getUserIpAddr();
 			generaLogs($_SESSION['nickusu'],'PRI','V',$accion,$origen);
-		}
+
+
+        }
 	}
 ?>
 <!DOCTYPE >

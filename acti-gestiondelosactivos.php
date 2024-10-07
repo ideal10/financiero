@@ -83,7 +83,7 @@
                                         Correcci&oacute;n a Valor Real</li>
                                     <li onClick="location.href='acti-estadoactivo.php'" style="cursor:pointer;">Estado
                                         de Cuenta del Activo</li>
-                                    <li onClick="location.href='acti-creaDepreciacionInicial'" style="cursor:pointer;">
+                                    <li onClick="location.href='acti-depreciarinicial.php'" style="cursor:pointer;">
                                         Depreciacion Inicial</li>
                                     <li onClick="location.href='acti-traslados.php'" style="cursor:pointer;">
                                         Traslado Ant
