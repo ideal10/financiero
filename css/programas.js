@@ -433,34 +433,21 @@ function barra_imagenes(modulo)
 	var imgmodulo;
 	switch(modulo)
 	{
-		case "plan":	imgmodulo="PLANEACIÓN ESTRATÉGICA";break;
-		case "acti":	imgmodulo="ACTIVOS FIJOS";break;
-		case "adm":		imgmodulo="ADMINISTRACIÓN";break;
-		case "cont":	imgmodulo="CONTABILIDAD";break;
-		case "contra":	imgmodulo="CONTRATACION";break;
-		case "hum":		imgmodulo="GESTION HUMANA";break;
-		case "presu":	imgmodulo="PRESUPUESTO";break;
-		case "inve":	imgmodulo="ALMACEN";break;
-		case "meci":	imgmodulo="HERRAMIENTAS MIPG";break;
-		case "serv":	imgmodulo="SERVICIOS PUBLICOS";break;
-		case "teso":	imgmodulo="TESORERIA";break;
-		case "ccpet":	imgmodulo="PRESUPUESTO";break;
-		case "ayuda":	imgmodulo="AYUDA";break;
+		case "plan":	imgmodulo="NuevosLogos/logoplaneacionv2.png";break;
+		case "acti":	imgmodulo="NuevosLogos/logocontrolactv2.png";break;
+		case "adm":		imgmodulo="NuevosLogos/logoadministracionv2.png";break;
+		case "cont":	imgmodulo="NuevosLogos/logocontabilidadv2.png";break;
+		case "contra":	imgmodulo="NuevosLogos/logocontratacionv2.png";break;
+		case "hum":		imgmodulo="NuevosLogos/logogestionhv2.png";break;
+		case "presu":	imgmodulo="NuevosLogos/logopresupuestov2.png";break;
+		case "inve":	imgmodulo="NuevosLogos/logoalmacenv2.png";break;
+		case "meci":	imgmodulo="NuevosLogos/logocalidadv2.png";break;
+		case "serv":	imgmodulo="NuevosLogos/logoserviciosprv2.png";break;
+		case "teso":	imgmodulo="NuevosLogos/logoatesoreriav2.png";break;
+		case "ccpet":	imgmodulo="NuevosLogos/logoccpetv2.png";break;
+		case "ayuda":	imgmodulo="NuevosLogos/logoayudaidealv2.png";break;
 	}
-    let html =`
-        <td class="header-content">
-            <div class="d-flex align-items-center container-left pt-1 pb-1">
-                <div class="border-rounded border-success p-2 me-3 header-logo">
-                    <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
-                </div>
-                <div>
-                    <h2 class="text-success fw-bold m-0">IDEAL 10 SAS - ${imgmodulo}</h2>
-                    <p class="text-primary m-0 fw-normal">Información Digital Estratégica Administrativa en Línea</p>
-                </div>
-            </div>
-        </td>
-    `;
-	document.write(html);
+	document.write('<td style="background:url(imagenes/'+imgmodulo+'); background-repeat:no-repeat; background-position:center; background-size: 100% 95%;height:50px; width:33%;border-radius:4px;"></td>');
 }
 //FIN CARGA BARRA DE IMAGENES
 
