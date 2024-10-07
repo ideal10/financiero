@@ -725,6 +725,10 @@ table.table.table-base{
     -moz-animation: animMarquee 5s linear 0s infinite normal;
     -o-animation: animMarquee 5s linear 0s infinite normal;
     animation: animMarquee 5s linear 0s infinite normal;
+    -webkit-animation: animMarquee 5s linear 0s infinite normal;
+    -moz-animation: animMarquee 5s linear 0s infinite normal;
+    -o-animation: animMarquee 5s linear 0s infinite normal;
+    animation: animMarquee 5s linear 0s infinite normal;
 
 }
 .marquee li{

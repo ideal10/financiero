@@ -85,7 +85,6 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="chat/css/chat.csss?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"  media="all"/>
 		<link href="chat/css/screen.csss?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" media="all"/>
-        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/funciones.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="chat/js/chat.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
