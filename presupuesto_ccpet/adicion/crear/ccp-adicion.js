@@ -1014,7 +1014,7 @@ var app = new Vue({
             if(this.cuenta != ''){
                 if(this.tipo_cuenta != '-1'){
                     if(this.tipo_cuenta == 'I'){
-                        await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCuentaIngreso&cuenta=' + this.cuenta)
+                        await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=buscarCuentaIngreso&cuenta=' + this.cuenta)
                         .then((response) => {
                             if(response.data.resultBusquedaCuenta.length > 0){
                                 if(response.data.resultBusquedaCuenta[0][1] == 'C'){
