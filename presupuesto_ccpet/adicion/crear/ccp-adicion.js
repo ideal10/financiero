@@ -281,6 +281,7 @@ var app = new Vue({
                 this.tiposDeGasto = [];
                 this.mostrarTipoGasto = false;
             }
+            this.cambiaParametro();
         },
 
         actosAdministrativos: function(){
@@ -1352,7 +1353,14 @@ var app = new Vue({
                 'ingresos': 5
             }
 
+            /* let claves = Object.keys(partesRubroPresupuestal); */
+
             let claves = Object.keys(partesRubroPresupuestal);
+
+            if( claves.length == 0 ){
+                await this.cambiaTipoCuenta(false);
+                return;
+            }
 
             for(let i = 0; i < claves.length; i++){
                 let clave = claves[i];
@@ -1360,6 +1368,7 @@ var app = new Vue({
                 if(clave == 'tipoObjeto'){
                     if (tipoGastos[partesRubroPresupuestal[clave]] == 5){
                         this.tipo_cuenta = 'I';
+                        await this.cambiaTipoCuenta(false);
                     }else{
                         await this.cargarTiposDeGasto();
                         this.tipo_cuenta = 'G';
