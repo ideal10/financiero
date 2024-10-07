@@ -841,6 +841,18 @@ table.table.table-base{
     }
 }
 /***********************UTILITIES**********************/
+.resize-both{
+    resize: both;
+}
+.resize-horizontal{
+    resize: horizontal;
+}
+.resize-vertical{
+    resize: vertical;
+}
+.resize-none{
+    resize: none;
+}
 .d-none{
     display: none;
 }
