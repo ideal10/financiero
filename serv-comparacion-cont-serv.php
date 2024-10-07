@@ -277,7 +277,7 @@
 									<img src='imagenes/find02.png' class='icoop' title='Visualizar' onclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['codigo_recaudo'] ?>);" />
 								</td>
 								<td style='text-align:center;'>
-									<img src='imagenes/reflejar1.png' class='icoop' title='Reflejar'/>
+									<img src='imagenes/reflejar1.png' class='icoop' title='Reflejar' onclick="reflejar(<?php echo $diferencia ?>, <?php echo $rowReciboCaja['codigo_recaudo'] ?>)"/>
 								</td>
 							</tr>
 
@@ -301,79 +301,79 @@
 			<input type="hidden" name="codigoComprobante" id="codigoComprobante" value="0">
 
 			<?php
-				// if ($_POST['oculto'] == '3') {
+				if ($_POST['oculto'] == '3') {
 
-				// 	if ($_POST['codigoComprobante'] != "0") {
+					if ($_POST['codigoComprobante'] != "0") {
 
-				// 		$validacion01 = 1;
+						$validacion01 = 1;
 
-				// 		$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo) FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
-				// 		$rowsp = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlsp));
+						$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo) FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
+						$rowsp = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlsp));
 
-				// 		$vigencia = $rowsp['YEAR(fecha_recaudo)'];
+						$vigencia = $rowsp['YEAR(fecha_recaudo)'];
 
-				// 		$sqlcont = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[codigoComprobante]' AND tipo_comp = '$codigoComprobante'";
-				// 		$rowcont = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlcont));
-				// 		$validacion01 = mysqli_num_rows(mysqli_query($linkbd, $sqlcont));
+						$sqlcont = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[codigoComprobante]' AND tipo_comp = '$codigoComprobante'";
+						$rowcont = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlcont));
+						$validacion01 = mysqli_num_rows(mysqli_query($linkbd, $sqlcont));
 
-				// 		if ($validacion01 == 0) {
+						if ($validacion01 == 0) {
 
-				// 			$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$_POST[codigoComprobante]', $codigoComprobante, '$rowsp[fecha_recaudo]', '$rowsp[concepto]', '1')";
-				// 			mysqli_query($linkbd, $sqlComprobanteCab);
-				// 		}
+							$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$_POST[codigoComprobante]', $codigoComprobante, '$rowsp[fecha_recaudo]', '$rowsp[concepto]', '1')";
+							mysqli_query($linkbd, $sqlComprobanteCab);
+						}
 
-				// 		$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
-				// 		$resServicio = mysqli_query($linkbd,$sqlServicio);
-				// 		$rowServicio = mysqli_fetch_row($resServicio);
+						$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
+						$resServicio = mysqli_query($linkbd,$sqlServicio);
+						$rowServicio = mysqli_fetch_row($resServicio);
 
-				// 		$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$rowsp['fecha_recaudo']);
+						$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$rowsp['fecha_recaudo']);
 
-				// 		for ($i=0; $i < count($concepto); $i++)
-				// 		{
-				// 			if($concepto[$i][2] == 'S')
-				// 			{
-				// 				$cuentaDebito = $concepto[$i][0];
-				// 			}
-				// 		}
+						for ($i=0; $i < count($concepto); $i++)
+						{
+							if($concepto[$i][2] == 'S')
+							{
+								$cuentaDebito = $concepto[$i][0];
+							}
+						}
 
-				// 		$cuentaBancaria = "111005001";
+						$cuentaBancaria = "111005001";
 
-				// 		if($_POST['diferencia'] > 0) {
+						if($_POST['diferencia'] > 0) {
 
-				// 			$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
-				// 			mysqli_query($linkbd, $sqlComprobanteDet);
+							$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
+							mysqli_query($linkbd, $sqlComprobanteDet);
 
-				// 			$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
-				// 			mysqli_query($linkbd, $sqlComprobanteDet);
-				// 		}
-				// 		else {
+							$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
+							mysqli_query($linkbd, $sqlComprobanteDet);
+						}
+						else {
 
-				// 			$_POST['diferencia'] = $_POST['diferencia'] * -1;
+							$_POST['diferencia'] = $_POST['diferencia'] * -1;
 
-				// 			$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
-				// 			mysqli_query($linkbd, $sqlComprobanteDet);
+							$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
+							mysqli_query($linkbd, $sqlComprobanteDet);
 
-				// 			$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
-				// 			mysqli_query($linkbd, $sqlComprobanteDet);
-				// 		}
+							$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
+							mysqli_query($linkbd, $sqlComprobanteDet);
+						}
 
-				// 		echo "
-				// 			<script>
-				// 				document.form2.submit();
-				// 			</script>";
-				// 	}
-				// 	else {
+						echo "
+							<script>
+								document.form2.submit();
+							</script>";
+					}
+					else {
 
-				// 		echo "
-				// 				<script>
-				// 					Swal.fire({
-				// 						icon: 'error',
-				// 						title: 'Error en reflejar, codigo comprobante'
-				// 					})
-				// 				</script>
-				// 			";
-				// 	}
-				// }
+						echo "
+								<script>
+									Swal.fire({
+										icon: 'error',
+										title: 'Error en reflejar, codigo comprobante'
+									})
+								</script>
+							";
+					}
+				}
 
 				if ($_POST['oculto'] == '4') {
 
