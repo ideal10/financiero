@@ -46,11 +46,11 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = $arrRecaudo['tercero'] != "" ? getNombreTercero($arrRecaudo['tercero']) : "";
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
-                        $element['tercero_banco'] = $arrRecaudo['tercero_banco'] !="" ? getNombreTercero($arrRecaudo['tercero_banco']) : $arrRecaudo['tercero_banco'];
+                        $element['tercero_banco'] = getNombreTercero($arrRecaudo['tercero_banco']);
                         array_push($arrData,$element);
                     }
                 }
@@ -97,11 +97,11 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = $arrRecaudo['tercero'] !="" ? getNombreTercero($arrRecaudo['tercero']) : $arrRecaudo['tercero'];
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
-                        $element['tercero_banco'] = $arrRecaudo['tercero_banco'] != "" ? getNombreTercero($arrRecaudo['tercero_banco']) : "";
+                        $element['tercero_banco'] = getNombreTercero($arrRecaudo['tercero_banco']);
                         array_push($arrData,$element);
                         break;
                     }
@@ -148,9 +148,9 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = $arrRecaudo['tercero'] != "" ? getNombreTercero($arrRecaudo['tercero']) : "";
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
-                        $element['tercero_banco'] = $arrRecaudo['tercero_banco'] != "" ? getNombreTercero($arrRecaudo['tercero_banco']) : "";
+                        $element['tercero_banco'] = getNombreTercero($arrRecaudo['tercero_banco']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         array_push($arrData,$element);
@@ -195,9 +195,9 @@
                     $element['bancos'] = $arrOrden['id_pago'];
                     $element['cuenta_bancos'] = "CXP";
                     $element['cuenta_banco'] = $arrOrden['cuenta_banco'];
-                    $element['tercero_banco'] = $arrOrden['tercero_banco'] != "" ? getNombreTercero($arrOrden['tercero_banco']) : "";
+                    $element['tercero_banco'] = getNombreTercero($arrOrden['tercero_banco']);
                     $element['tercero'] = $arrOrden['tercero'];
-                    $element['nombre_tercero'] = $arrOrden['tercero'] != "" ? getNombreTercero($arrOrden['tercero']) : "";
+                    $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
                     if($data['tipo'] == "C"){
@@ -276,8 +276,8 @@
                     $element['cuenta_bancos'] = "CXP";
                     $element['tercero'] = $arrOrden['tercero'];
                     $element['cuenta_banco'] = $arrOrden['cuenta_banco'];
-                    $element['tercero_banco'] = $arrOrden['tercero_banco'] != "" ? getNombreTercero($arrOrden['tercero_banco']) :"";
-                    $element['nombre_tercero'] = $arrOrden['tercero'] != "" ? getNombreTercero($arrOrden['tercero']) : "";
+                    $element['tercero_banco'] = getNombreTercero($arrOrden['tercero_banco']);
+                    $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
                     if($data['tipo'] == "C"){
