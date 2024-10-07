@@ -284,6 +284,31 @@ var app = new Vue({
             this.cambiaParametro();
         },
 
+        cambiaParametro: function(){
+            this.cuenta = '';
+            this.nombreCuenta = '';
+            this.fuente = '';
+            this.nombreFuente = '';
+            this.valor = '';
+            this.programatico = '';
+            this.nombreProgramatico = '';
+            this.codProyecto = '';
+            this.nombreProyecto = '';
+            this.saldo = 0;
+            if(this.tiposDeGasto.length > 0){
+                if(this.tiposDeGasto[this.tipoGasto-1][2] == 2.3){
+                    this.mostrarInversion = true;
+                    this.mostrarFuncionamiento = false;
+                }else{
+                    this.mostrarFuncionamiento = true;
+                    this.mostrarInversion = false;
+                }
+            }else{
+                this.mostrarFuncionamiento = true;
+                this.mostrarInversion = false;
+            }
+        },
+
         actosAdministrativos: function(){
             const fechat = document.getElementById('fecha').value;
             const fechatAr = fechat.split('/');
@@ -974,13 +999,26 @@ var app = new Vue({
             this.codProyecto = '';
             this.nombreProyecto = '';
 
-            if(this.tiposDeGasto[this.tipoGasto-1][2] == 2.3){
+            if(this.tiposDeGasto.length > 0){
+                if(this.tiposDeGasto[this.tipoGasto-1][2] == 2.3){
+                    this.mostrarInversion = true;
+                    this.mostrarFuncionamiento = false;
+                }else{
+                    this.mostrarFuncionamiento = true;
+                    this.mostrarInversion = false;
+                }
+            }else{
+                this.mostrarFuncionamiento = true;
+                this.mostrarInversion = false;
+            }
+
+            /* if(this.tiposDeGasto[this.tipoGasto-1][2] == 2.3){
                 this.mostrarInversion = true;
                 this.mostrarFuncionamiento = false;
             }else{
                 this.mostrarFuncionamiento = true;
                 this.mostrarInversion = false;
-            }
+            } */
 
         },
 
@@ -1379,6 +1417,7 @@ var app = new Vue({
 
 
                     await this.cambiaTipoDeGasto();
+                    await this.cambiaParametro();
                 }
 
                 if(clave == 'cuenta'){
