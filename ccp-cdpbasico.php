@@ -24,11 +24,7 @@
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-
-        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
-        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
-        <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 
         <script>
             function cambiaFecha(){
@@ -39,7 +35,7 @@
         </script>
 
         <style>
-            
+
 
             [v-cloak]{
                 display : none;
@@ -50,8 +46,8 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 margin-top: 4px !important;
             }
 
@@ -83,140 +79,72 @@
                         </tr>
                     </table>
                 </div>
-
-                <div class="row">
-					<div class="col-12">
-						<h6 style="padding-left:30px; padding-top:1px; padding-bottom:1px; background-color: #559CFC; color:white">.: Certificado de Disponibilidad Presupuestal</h6>
-					</div>
-				</div>
-
-                <div class="row" style="margin: -6px 0px 2px 0px">
-                    <div class="col-12">
-						<div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-							<div class="col-md-2" style="display: grid; align-content:center;">
-								<label for="" style="margin-bottom: 0; ">Tipo de movimiento:</label>
-							</div>
-							<div class="col-md-2" style="padding: 4px">
-                                <select v-model="tipoMovimiento" class="form-control select" v-on:change="seleccionarFormulario()" style = "font-size: 8px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
-                                    <option v-for="tipoDeMovimiento in tiposDeMovimiento" v-bind:value = "tipoDeMovimiento[0]">
-                                        {{ tipoDeMovimiento[0] }} - {{ tipoDeMovimiento[1] }}
-                                    </option>
-                                </select>
+                <h2 class="titulos m-0">Certificado de Disponibilidad Presupuestal</h2>
+                <div class="d-flex w-25">
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Tipo de movimiento:</label>
+                        <select v-model="tipoMovimiento"  v-on:change="seleccionarFormulario()">
+                            <option v-for="tipoDeMovimiento in tiposDeMovimiento" v-bind:value = "tipoDeMovimiento[0]">
+                                {{ tipoDeMovimiento[0] }} - {{ tipoDeMovimiento[1] }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div v-show="mostrarCrearCdp">
+                    <div class="d-flex">
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Consecutivo:</label>
+                            <input type="text" id="consecutivo" name="consecutivo" class="text-center"  v-model="consecutivo" readonly disabled>
+                        </div>
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Fecha:</label>
+                            <div class="d-flex align-items-center">
+                                <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="cambiaFecha();">
+                                <a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
                             </div>
-						</div>
-					</div>
+                        </div>
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Vigencia:</label>
+                            <input type="text" id="vigencia" name="vigencia" readonly disabled>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label m-0" for="">Solicita:</label>
+                            <input type="text" id="solicita" name="solicita" v-model = "solicita">
+                        </div>
+                    </div>
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label m-0" for="">Objeto:</label>
+                            <textarea id="objeto" name="objeto" rows="5" v-model="objeto"></textarea>
+                        </div>
+                    </div>
+                    <h2 class="titulos m-0">Cuenta CCPET y clasificadores complementarios</h2>
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label m-0" for="">Rubro <span class="text-secondary fw-bold">(Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago)</span>:</label>
+                            <input type="text" id="rubroPresupuestal" name="rubroPresupuestal"  v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label m-0" for="">Tipo de Gasto:</label>
+                            <select v-model="tipoGasto" class="form-control select" v-on:change="cambiaTipoDeGasto">
+                                <option v-for="tipoDeGasto in tiposDeGasto" v-bind:value = "tipoDeGasto[0]">{{ tipoDeGasto[1] }}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label m-0" for="">Sección presupuestal:</label>
+                            <select v-model="selectUnidadEjecutora" v-on:change="parametrosCompletos">
+                                <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
+                                    {{ unidad[0] }} - {{ unidad[1] }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
                 <div v-show="mostrarCrearCdp">
-                    <div class="row">
-                        <div class="col-12">
-                            <h6 style=" background-color: #559CFC;"></h6>
-                        </div>
-                    </div>
-
-                    <div class="row" style="margin: -6px 0px 2px 0px">
-                        <div class="col-12">
-
-                            <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Consecutivo:</label>
-                                </div>
-                                <div class="col-md-1" style="padding: 1px">
-                                    <input type="text" id="consecutivo" name="consecutivo" class="form-control" style = " text-align:center;" v-model="consecutivo" readonly>
-                                </div>
-
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Fecha:</label>
-                                </div>
-                                <div class="col-md-2" style="padding: 1px">
-                                    <div class="row">
-                                        <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-                                            <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="cambiaFecha();">
-                                        </div>
-                                        <div class="col-md-2" style="padding: 2px; padding-top: 8px">
-                                            <a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
-                                        </div>
-                                    </div>
-                                    
-                                </div>
-
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Vigencia:</label>
-                                </div>
-                                <div class="col-md-1" style="padding: 1px">
-                                    <input type="text" id="vigencia" name="vigencia" class="form-control" style = "text-align:center;" readonly>
-                                </div>
-                            
-                                
-
-                            </div>
-
-                            <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Solicita:</label>
-                                </div>
-                                <div class="col-md-3" style="padding: 1px">
-                                    <input type="text" id="solicita" name="solicita" class="form-control" v-model = "solicita">
-                                </div>
-
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Objeto:</label>
-                                </div>
-                                <div class="col-md-7" style="padding: 1px">
-                                    <input type="text" id="objeto" name="objeto" class="form-control" v-model="objeto">
-                                </div>
-
-
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-12">
-                            <h6 style="padding-left:30px; padding-top:4px; padding-bottom:1px; background-color: #559CFC; color:white">.: Cuenta CCPET y clasificadores complementarios.</h6>
-                        </div>
-                    </div>
-
                     <div class="row" style="margin: -6px 0px 2px 0px">
                         <div class="col-12">
                             <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Rubro:</label>
-                                </div>
-
-                                <div class="col-md-3" style="padding: 2px">
-                                    <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                </div>
-                                <div class="col-md-6" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
-                                    <label for="" style="margin-bottom: 0;">Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago</label>
-                                </div>
-                            </div>
-                            <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Tipo de Gasto:</label>
-                                </div>
-                                <div class="col-md-2" style="padding: 1px">
-                                    <select v-model="tipoGasto" class="form-control select" v-on:change="cambiaTipoDeGasto" style = "font-size: 10px; margin-top:4px;">
-                                        <option v-for="tipoDeGasto in tiposDeGasto" v-bind:value = "tipoDeGasto[0]">
-                                            {{ tipoDeGasto[1] }}
-                                        </option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-2" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Secci&oacute;n Presupuestal: </label>
-                                </div>
-                                <div class="col-md-2" style="padding: 1px">
-                                    <select v-model="selectUnidadEjecutora" v-on:change="parametrosCompletos" class="form-control select" style = "font-size: 10px; margin-top:4px">
-                                        <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
-                                            {{ unidad[0] }} - {{ unidad[1] }}
-                                        </option>
-                                    </select>
-                                </div>
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0;">Medio pago: </label>
                                 </div>
@@ -247,7 +175,7 @@
                     <div class="row" style="margin: -2px 0px 2px 0px">
                         <div class="col-12">
                             <div v-show = "mostrarFuncionamiento">
-    
+
                                 <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
                                     <div class="col-md-1" style="display: grid; align-content:center;">
@@ -302,7 +230,7 @@
 
                                 <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
-                                    
+
 
                                     <div class="col-md-1" style="display: grid; align-content:center;">
                                         <label for="" style="margin-bottom: 0;">Fuente:</label>
@@ -318,7 +246,7 @@
                                     <div class="col-md-1" style="display: grid; align-content:center;">
                                         <label for="" style="margin-bottom: 0;">Valor:</label>
                                     </div>
-                                    
+
                                     <div class="col-md-1" style="padding: 1px">
                                         <input type="text" id="valor" name="valor" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px); text-align:right; font-size: 14px;" v-model="valor">
                                     </div>
@@ -331,7 +259,7 @@
                                         <span class="saldo">{{ formatonumero(saldo) }}</span>
                                     </div>
 
-                                    
+
 
                                     <div class="col-md-3" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
                                         <label for="" style="margin-bottom: 0;">Los siguientes clasificadores no afectan el saldo:</label>
@@ -347,16 +275,16 @@
                         <div class="col-12">
                             <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
-                                
+
                                 <!-- <div class="col-md-1" style="padding: 1px">
                                     <input type="text" id="totalCdp" name="totalCdp" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);  text-align:right; font-size: 14px; color: #9D9E9D;" v-model="totalCdp" readonly>
                                 </div> -->
                                 <!-- <div class="col-md-5" > -->
-                                    
+
                                         <div v-show = "mostrarFuncionamiento" class="col-md-1" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Valor:</label>
                                         </div>
-                                        
+
                                         <div v-show = "mostrarFuncionamiento" class="col-md-1" style="padding: 1px">
                                             <input type="text" id="valor" name="valor" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px); text-align:right; font-size: 14px;" v-model="valor">
                                         </div>
@@ -369,12 +297,12 @@
                                             <span class="saldo">{{ formatonumero(saldo) }}</span>
                                         </div>
 
-                                        
+
 
                                         <div v-show = "mostrarFuncionamiento" class="col-md-3" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
                                             <label for="" style="margin-bottom: 0;">Los siguientes clasificadores no afectan el saldo:</label>
                                         </div>
-                                    
+
 
                                     <div v-show = "cuentaConCpc != ''  && mostrarFuncionamiento" class="col-md-1" style="display: grid; align-content:center;">
                                         <label for="" style="margin-bottom: 0;">CPC:</label>
@@ -387,7 +315,7 @@
                                         <input type="text" id="nombreCodigoCpc" name="nombreCodigoCpc" class="form-control" v-model='nombreCodigoCpc' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                     </div>
                                 <!-- </div> -->
-                                
+
                             </div>
 
                             <div v-show = "mostrarInversion" class="row" style="border-radius:2px; background-color: #F6F6F6; ">
@@ -499,7 +427,7 @@
                                 </tbody>
                                 <tfoot>
                                 <tr class='saludo1'>
-                                    <td colspan = '11' style='font-size:14px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>   
+                                    <td colspan = '11' style='font-size:14px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
                                     <td align="right" style='font-size:12px;'>  {{ formatonumero(totalCdp) }}</td>
                                     <td></td>
                                 </tr>
@@ -527,7 +455,7 @@
                                                         <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">Cuenta:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" style="font: sans-serif; " v-on:keyup="searchMonitorCuenta" v-model="searchCuenta.keywordCuenta">
                                                         </div>
@@ -592,7 +520,7 @@
                                                         <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">Proyecto:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por nombre o BPIM" style="font: sans-serif; " v-on:keyup="searchMonitorProyecto" v-model="searchProyecto.keywordProyecto">
                                                         </div>
@@ -651,7 +579,7 @@
                                             <div class="modal-body">
                                                 <div style="margin: 2px 0 0 0;">
                                                     <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
-                                                        
+
                                                     </div>
                                                     <table>
                                                         <thead>
@@ -711,7 +639,7 @@
                                                         <div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">C&oacute;digo o nombre:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la fuente" style="font: sans-serif; " v-on:keyup="searchMonitorFuente" v-model="searchFuente.keywordFuente">
                                                         </div>
@@ -774,7 +702,7 @@
                                                         <div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">C&oacute;digo o nombre:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo divipola" style="font: sans-serif; " v-on:keyup="searchMonitorDivipola" v-model="searchDivipola.keywordDivipola">
                                                         </div>
@@ -837,7 +765,7 @@
                                                         <div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">C&oacute;digo o nombre:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo CHIP" style="font: sans-serif; " v-on:keyup="searchMonitorChip" v-model="searchChip.keywordChip">
                                                         </div>
@@ -893,10 +821,10 @@
                                                 <div class="row">
                                                     <div class="col-12">
                                                         <h5 class="modal-title">Clasificador Bienes transportables Sec. 0-4</h5>
-                                                    </div> 
+                                                    </div>
                                                 </div>
-                                                
-                                                
+
+
                                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                     <span aria-hidden="true" @click="showModal_bienes_transportables = false">&times;</span>
                                                 </button>
@@ -907,7 +835,7 @@
                                                         <div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">Buscar Producto:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6" style="padding: 4px">
                                                             <input type="text" class="form-control" style="height: auto; border-radius:2px;" placeholder="Ej: 1800001" v-on:keyup.enter="buscarGeneral"  v-model="searchGeneral.keywordGeneral">
                                                         </div>
@@ -942,7 +870,7 @@
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                                 <label for="">Grupos:</label>
                                                             </div>
-                                                            
+
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                                 <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de grupo" v-on:keyup="searchMonitorGrupos" v-model="searchGrupo.keywordGrupo">
                                                             </div>
@@ -983,7 +911,7 @@
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                                 <label for="">Clases:</label>
                                                             </div>
-                                                            
+
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                                 <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de clase" v-on:keyup="searchMonitorClases" v-model="searchClase.keywordClase">
                                                             </div>
@@ -1024,7 +952,7 @@
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                                 <label for="">Subclase:</label>
                                                             </div>
-                                                            
+
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                                 <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de subclase" v-on:keyup="searchMonitorSubClases" v-model="searchSubClase.keywordSubClase">
                                                             </div>
@@ -1085,7 +1013,7 @@
                                                     <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 100px; overflow: scroll; overflow-x: hidden; background: white; ">
                                                         <table class='inicio inicio--no-shadow'>
                                                             <tbody>
-                                                                <tr v-for="subclase in subClases_captura" v-on:click="seleccionarBienes(subclase)"  
+                                                                <tr v-for="subclase in subClases_captura" v-on:click="seleccionarBienes(subclase)"
                                                                 v-on:dblclick="seleccionarCpc"
                                                                 v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" style='text-rendering: optimizeLegibility; cursor: pointer !important; cursor: hand;'>
                                                                     <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
@@ -1098,8 +1026,8 @@
                                                 </div>
                                                 <span id="end_page"> </span>
                                             </div>
-                                            
-                                            
+
+
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-primary" v-on:click="seleccionarCpc">Seleccionar Producto</button>
                                                 <button type="button" class="btn btn-secondary" @click="showModal_bienes_transportables = false">Cerrar</button>
@@ -1121,21 +1049,21 @@
                                                 <div class="row">
                                                     <div class="col-12">
                                                         <h5 class="modal-title">Clasificador Servicios Sec. 5-9</h5>
-                                                    </div> 
+                                                    </div>
                                                 </div>
                                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                     <span aria-hidden="true" @click="showModal_servicios = false">&times;</span>
                                                 </button>
                                             </div>
                                             <div class="modal-body" style = "height: 400px; overflow: scroll; overflow-x: hidden;">
-                                                
+
                                                 <div v-show="mostrarDivisionServicios">
                                                     <div style="margin: 2px 0 0 0;">
                                                         <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                                 <label for="">Divisi&oacute;n:</label>
                                                             </div>
-                                                            
+
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                                 <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de divisi&oacute;n" v-on:keyup.enter="buscarGeneral2" v-model="searchGeneral2.keywordGeneral">
                                                             </div>
@@ -1179,7 +1107,7 @@
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                                 <label for="">Grupos:</label>
                                                             </div>
-                                                            
+
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                                 <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de grupo" v-on:keyup="searchMonitorGrupos" v-model="searchGrupoServicios.keywordGrupoServicios">
                                                             </div>
@@ -1220,7 +1148,7 @@
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                                 <label for="">Clases:</label>
                                                             </div>
-                                                            
+
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                                 <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de clase" v-on:keyup="searchMonitorClases" v-model="searchClaseServicios.keywordClaseServicios">
                                                             </div>
@@ -1261,7 +1189,7 @@
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                                 <label for="">Subclase:</label>
                                                             </div>
-                                                            
+
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                                 <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de subclase" v-on:keyup="searchMonitorSubClases" v-model="searchSubClase.keywordSubClase">
                                                             </div>
@@ -1285,7 +1213,7 @@
                                                                     $co ='zebra1';
                                                                     $co2='zebra2';
                                                                 ?>
-                                                                <tr v-for="subclase in subClasesServicios" v-on:click="seleccionarServicios(subclase)"  
+                                                                <tr v-for="subclase in subClasesServicios" v-on:click="seleccionarServicios(subclase)"
                                                                 v-on:dblclick="seleccionarServicioCpc"
                                                                 v-bind:class="subclase[0] === subClaseServicios_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                                     <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
@@ -1306,7 +1234,7 @@
                                                 </div>
                                                 <span id="end_page_servicios"> </span>
                                             </div>
-                                            
+
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-primary" v-on:click="seleccionarServicioCpc">Seleccionar servicio</button>
                                                 <button type="button" class="btn btn-secondary" @click="showModal_servicios = false">Cerrar</button>
@@ -1344,11 +1272,11 @@
                                 <td  style = "width: 10%;">
                                     <input type="text"  style = "width: 80%;" class="colordobleclik" v-model = "numCdpRev" @dblclick="ventanaCdpRev" @change="validarCdpRev">
                                 </td>
-                                
+
                                 <td class = "textoNewR"  style = "width: 8%;">
                                     <label class="labelR">
                                         Descripci&oacute;n:
-                                    </label> 
+                                    </label>
                                 </td>
                                 <td>
                                     <input type="text" style = "width: 100%;" v-model = "descripcionRev">
@@ -1401,7 +1329,7 @@
                                         <th class="titulosnew00" style="width:8%;">Divipola</th>
                                         <th class="titulosnew00" style="width:8%;">CHIP</th>
                                         <th class="titulosnew00" style="width:8%;">Saldo</th>
-                                        <th style="width:1%;"></th> 
+                                        <th style="width:1%;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1441,7 +1369,7 @@
                                                         <!-- <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">Cdp:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por objeto o numero de CDP" style="font: sans-serif; " v-on:keyup="searchMonitorCdpRev" v-model="searchCdpRev.keywordCdpRev">
                                                         </div> -->
@@ -1466,7 +1394,7 @@
                                                             <tr v-for="cdp in cdps_rev" v-on:click="seleccionarCdpRev(cdp)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                                 <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ cdp[0] }}</td>
                                                                 <td  style="font: 120% sans-serif; padding-left:10px">{{ cdp[2] }}</td>
-                                                                
+
                                                                 <td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ formatonumero(cdp[3]) }}</td>
                                                                 <?php
                                                                 $aux=$co;
@@ -1500,7 +1428,7 @@
         <!-- <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script> -->
 
         <!-- <script src="https://unpkg.com/vue-swal"></script> -->
-        
+
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/presupuesto_ccp/ccp-cdpbasico.js?<?php echo date('d_m_Y_h_i_s');?>" type="module"></script>
@@ -1508,4 +1436,4 @@
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 
     </body>
-</html> 
+</html>
