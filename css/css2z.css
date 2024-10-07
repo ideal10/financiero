@@ -1,8 +1,13 @@
 html{
-	background-color: #f3f4f6;
+	/*height: 100%;*/
+	background:-moz-linear-gradient(#99bbcc, #B6CEDA);
+	background:-webkit-linear-gradient(#99bbcc, #B6CEDA);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#99bbcc), to(#B6CEDA));
+	background:-o-linear-gradient(#99bbcc, #B6CEDA);
+	background:linear-gradient(#99bbcc, #B6CEDA);
+    background-repeat:no-repeat;
 }
 body{
-
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	scrollbar-arrow-color: white;
 	scrollbar-base-color: white;
@@ -13,7 +18,6 @@ body{
 	border:0;
 	margin-top:0px;
 	min-height: 100vh;
-    margin: 0;
 	/*min-height: 100%;*/
 }
 header{
@@ -31,8 +35,10 @@ table{
 	font-weight:bold;
 	color:#222;
 	border:#CCC hidden;
-    border-spacing: 0;
-
+	margin-left:1px;
+	margin-bottom:1px;
+	margin-top:1px;
+	padding-left:1px;
 }
 option{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -882,12 +888,20 @@ input[type=range]:focus::-ms-fill-upper{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
 	background-color:#fff;
-	width:100%;
+	width:99.8%;
 	font-weight:bold;
 	color:#222;
 	border: #FFFFFF 1px solid;
-	margin: 0;
-	box-shadow: none;
+	margin-left:3px;
+	margin-right:1px;
+	margin-bottom:1px;
+	margin-top:1px;
+	padding-left:1px;
+	padding-right:1px;
+    border-radius: 2px;
+	box-shadow: 0 1px 2px #222;
+    -webkit-box-shadow: 0 0 5px #222;
+    -moz-box-shadow: 0 1px 2px #222;
 }
 .iniciop{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -1016,9 +1030,15 @@ input[type=range]:focus::-ms-fill-upper{
 	margin-top:5px;
 	height:315px;
 	overflow: scroll;
-	width:100% !important;
-	border:none;
-	box-shadow: none;
+	width:99.8%;
+	margin-left:3px;
+	border:#CCC;
+	border-style:solid;
+	border-width:thin;
+	box-shadow: 0 0 5px #222;
+	-webkit-box-shadow: 0 0 5px #222;
+	-moz-box-shadow: 0 0 5px #222;
+	border-radius: 5px;
 }
 #subpantallaPredial{
 	height: 400px !important;
@@ -1139,9 +1159,14 @@ input[type=range]:focus::-ms-fill-upper{
 	margin-top:5px;
 	height:400px;
 	overflow:scroll;
-	width:100%;
-	border:none;
-	box-shadow: none;
+	width:99.8%;
+	border:#CCC;
+	border-style:solid;
+	border-width:thin;
+	box-shadow: 0 0 5px #222;
+	-webkit-box-shadow: 0 0 5px #222;
+	-moz-box-shadow: 0 0 5px #222;
+	border-radius: 5px;
 }
 .subpantallac{
 	margin-top:5px;

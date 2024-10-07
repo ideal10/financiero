@@ -19,7 +19,7 @@
     --btn-hover-color-warning: #eeb302;
 }
 
-html,body {overflow:hidden;background-color: #f3f4f6 !important;}
+html,body {overflow:hidden;}
 
 #bgventanamodal
 {
@@ -3764,7 +3764,10 @@ input[type='date'][readonly]
 
 .divmenu{
     background-color: var(--color-white) !important;
+    width: 100% !important;
     padding: calc(0.25* var(--spacer)) !important;
+    margin-top: calc(0.25* var(--spacer)) !important;
+    margin-bottom: calc(0.25* var(--spacer)) !important;
     border-radius:0 !important;
     border: none !important;
     box-shadow: none !important;
