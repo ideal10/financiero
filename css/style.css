@@ -246,14 +246,14 @@ table.table.table-base{
 .img-contain{
     object-fit: contain;
 }
-.container{
+.containernew{
     margin-left: 20rem;
     margin-right: 20rem;
 }
-.container-left{
+.containernew-left{
     margin-left: 20rem;
 }
-.container-right{
+.containernew-right{
     margin-right: 20rem;
 }
 .header-content{
@@ -1264,14 +1264,14 @@ table.table.table-base{
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
     }
-    .container{
+    .containernew{
         margin-left: 8rem;
         margin-right: 8rem;
     }
-    .container-left{
+    .containernew-left{
         margin-left: 8rem;
     }
-    .container-right{
+    .containernew-right{
         margin-right: 8rem;
     }
     .card div{

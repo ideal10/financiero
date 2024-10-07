@@ -149,7 +149,7 @@
 		<div class="main-container">
             <div class="d-flex flex-column justify-between h-100">
                 <div class="bg-white w-100 pt-1 pb-1 shadow-b ">
-                    <header class="header-content container d-flex justify-between">
+                    <header class="header-content containernew d-flex justify-between">
                         <div class="d-flex align-items-center">
                             <div class="border-rounded border-success p-2 me-3 header-logo">
                                 <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
@@ -168,7 +168,7 @@
                         </div>
                     </header>
                 </div>
-                <div class="container mt-5">
+                <div class="containernew mt-5">
                     <div class="main-content flex-column">
                         <div class="d-flex flex-column h-100">
                             <div class="card-container bg-transparent d-flex justify-between flex-wrap">
