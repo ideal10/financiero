@@ -141,7 +141,7 @@
                                         <td class="fw-bold">Diferencia</td>
                                         <td class="text-right" >{{formatNum(txtDiferencia)}}</td>
                                         <td class="fw-bold">Estado</td>
-                                        <td class="text-center" ><span class="badge" :class="txtDiferencia == 0 ? 'badge-success' : 'badge-danger'">{{txtDiferencia == 0 ? 'Conciliado' : 'No conciliado'}}</span></td>
+                                        <td class="text-center" ><span class="badge" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado'}}</span></td>
                                     </tr>
                                 </tbody>
                             </table>

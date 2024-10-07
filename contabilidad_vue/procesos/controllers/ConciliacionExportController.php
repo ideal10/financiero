@@ -95,7 +95,7 @@
                     ->setCellValue('J7', $floatCreditoConciliado)
                     ->setCellValue('E8', $floatExtractoCalculado)
                     ->setCellValue('G8', $floatDiferencia)
-                    ->setCellValue('J8', $floatDiferencia == 0 ? "Conciliado" : "No conciliado");
+                    ->setCellValue('J8', $floatDiferencia >= 0 && $floatDiferencia <= 1  ? "Conciliado" : "No conciliado");
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A3")
                     -> getFill ()
@@ -593,7 +593,7 @@
                 $pdf->SetFillColor(255,255,255);
                 $pdf->SetTextColor(0,0,0);
                 $pdf->SetFont('Helvetica','',9);
-                $pdf->MultiCell(25 ,4,$floatDiferencia == 0 ? "Conciliado" : "No conciliado","RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25 ,4,$floatDiferencia >= 0 && $floatDiferencia <= 1 ? "Conciliado" : "No conciliado","RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 if(!empty($arrNoConciliados)){

@@ -39,91 +39,87 @@
                     $arrComprobantes = $this->selectComprobantes($strFechaInicial,$strFechaFinal,$strCuenta);
                     $arrConciliado = $this->selectConciliado($strFechaInicial,$strFechaFinal,$strCuenta);
                     $arrConciliadoFecha = $this->selectConciliacionFecha($strCuenta,$strFechaInicial,$strFechaFinal);
-                    if(!empty($arrComprobantes)){
-                        $total = count($arrComprobantes);
-                        $arrConcilioActual = array_values(array_column($arrConciliado['periodo_actual'],"id_comp"));
-                        $arrConcilioAnterior = array_values(array_column($arrConciliado['periodo_anterior'],"id_comp"));
-                        $arrConcilioFechas = array_values(array_column($arrConciliadoFecha,"id_comp"));
-                        for ($i=0; $i < $total; $i++) {
-                            $e = $arrComprobantes[$i];
-                            $e['is_status'] = 0;
-                            $e['is_checked'] = 0;
-                            $e['is_show'] = 0;
-                            $e['periodo_final']="";
-                            $e['periodo_inicial']="";
-                            $e['periodo_format']="";
-                            $intFechaComprobante = strtotime($e['fecha']);
-                            $flagActual = in_array($e['id_comp_det'],$arrConcilioActual);
-                            if($flagActual){
+                    $total = count($arrComprobantes);
+                    $arrConcilioActual = array_values(array_column($arrConciliado['periodo_actual'],"id_comp"));
+                    $arrConcilioAnterior = array_values(array_column($arrConciliado['periodo_anterior'],"id_comp"));
+                    $arrConcilioFechas = array_values(array_column($arrConciliadoFecha,"id_comp"));
+                    for ($i=0; $i < $total; $i++) {
+                        $e = $arrComprobantes[$i];
+                        $e['is_status'] = 0;
+                        $e['is_checked'] = 0;
+                        $e['is_show'] = 0;
+                        $e['periodo_final']="";
+                        $e['periodo_inicial']="";
+                        $e['periodo_format']="";
+                        $intFechaComprobante = strtotime($e['fecha']);
+                        $flagActual = in_array($e['id_comp_det'],$arrConcilioActual);
+                        if($flagActual){
+                            $e['is_status'] = 1;
+                            $e['is_checked'] = 1;
+                            $data = array_values(array_filter($arrConciliado['periodo_actual'],function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
+                            $e['periodo_final'] = $data['periodo2'];
+                            $e['periodo_format']=$data['periodo_format'];
+                            $e['periodo_inicial'] = $data['periodo1'];
+                        }else {
+                            if ($intFechaComprobante > $intFechaInicial){
                                 $e['is_status'] = 1;
-                                $e['is_checked'] = 1;
-                                $data = array_values(array_filter($arrConciliado['periodo_actual'],function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
-                                $e['periodo_final'] = $data['periodo2'];
-                                $e['periodo_format']=$data['periodo_format'];
-                                $e['periodo_inicial'] = $data['periodo1'];
-                            }else {
-                                if ($intFechaComprobante > $intFechaInicial){
-                                    $e['is_status'] = 1;
-                                }else{
-                                    $e['is_status'] =  $flagActual ? 0 : 1;
-                                    if(in_array($e['id_comp_det'],$arrConcilioAnterior)){
-                                        $e['is_status'] = 0;
-                                    }
+                            }else{
+                                $e['is_status'] =  $flagActual ? 0 : 1;
+                                if(in_array($e['id_comp_det'],$arrConcilioAnterior)){
+                                    $e['is_status'] = 0;
                                 }
-                            }
-                            if($e['is_status']){
-                                $totalCredito +=$e['credito'];
-                                $totalDebito +=$e['debito'];
-                                if($e['is_checked']){
-                                    $debitoConciliado+=$e['debito'];
-                                    $creditoConciliado+=$e['credito'];
-                                }else{
-                                    $debitoNoConciliado+=$e['debito'];
-                                    $creditoNoConciliado+=$e['credito'];
-                                }
-                                if($e['periodo_final'] != ""){
-                                    if($intFechaFinalCompare >=  strtotime($e['periodo_final'])){
-                                        $e['is_show'] = 1;
-                                    }
-                                }
-                                if(!$e['is_show'] && in_array($e['id_comp_det'],$arrConcilioFechas)){
-                                    $data = array_values(array_filter($arrConciliadoFecha,function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
-                                    $e['periodo_final'] = $data['periodo2'];
-                                    $e['periodo_format'] = $data['periodo_format'];
-                                }else{
-                                    $e['is_show'] = 1;
-                                }
-                                array_push($arrFilterData,$e);
                             }
                         }
-                        $saldoExtracto = round($arrConciliacion['saldo_extracto'],2);
-                        $intSaldoInicial = round($intSaldoInicial,2);
-                        $intSaldoFinal = round($intSaldoFinal,2);
-                        $intSaldoCalculado = $intSaldoFinal-$debitoNoConciliado+$creditoNoConciliado;
-                        $diferencia = $saldoExtracto - $intSaldoCalculado;
-                        usort($arrFilterData,function($a,$b){
-                            $strFecha1 = strtotime($a['fecha']);
-                            $strFecha2 = strtotime($b['fecha']);
-                            return $strFecha1 > $strFecha2;
-                        });
-                        $arrData = array (
-                            "saldo_extracto"=>$saldoExtracto,
-                            "diferencia"=>$diferencia,
-                            "saldo_inicial"=>$intSaldoInicial,
-                            "saldo_final"=>$intSaldoFinal,
-                            "debito_conciliado"=>$debitoConciliado,
-                            "credito_conciliado"=>$creditoConciliado,
-                            "debito_noconciliado"=>$debitoNoConciliado,
-                            "credito_noconciliado"=>$creditoNoConciliado,
-                            "total_debito"=>$totalDebito,
-                            "total_credito"=>$totalCredito,
-                            "saldo_extracto_calculado"=>$intSaldoCalculado,
-                            "data"=>$arrFilterData
-                        );
-                        $arrResponse = array("status"=>true,"data"=>$arrData);
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No hay datos.");
+                        if($e['is_status']){
+                            $totalCredito +=$e['credito'];
+                            $totalDebito +=$e['debito'];
+                            if($e['is_checked']){
+                                $debitoConciliado+=$e['debito'];
+                                $creditoConciliado+=$e['credito'];
+                            }else{
+                                $debitoNoConciliado+=$e['debito'];
+                                $creditoNoConciliado+=$e['credito'];
+                            }
+                            if($e['periodo_final'] != ""){
+                                if($intFechaFinalCompare >=  strtotime($e['periodo_final'])){
+                                    $e['is_show'] = 1;
+                                }
+                            }
+                            if(!$e['is_show'] && in_array($e['id_comp_det'],$arrConcilioFechas)){
+                                $data = array_values(array_filter($arrConciliadoFecha,function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
+                                $e['periodo_final'] = $data['periodo2'];
+                                $e['periodo_format'] = $data['periodo_format'];
+                            }else{
+                                $e['is_show'] = 1;
+                            }
+                            array_push($arrFilterData,$e);
+                        }
                     }
+                    $saldoExtracto = round($arrConciliacion['saldo_extracto'],2);
+                    $intSaldoInicial = round($intSaldoInicial,2);
+                    $intSaldoFinal = round($intSaldoFinal,2);
+                    $intSaldoCalculado = $intSaldoFinal-$debitoNoConciliado+$creditoNoConciliado;
+                    $diferencia = $saldoExtracto - $intSaldoCalculado;
+                    usort($arrFilterData,function($a,$b){
+                        $strFecha1 = strtotime($a['fecha']);
+                        $strFecha2 = strtotime($b['fecha']);
+                        return $strFecha1 > $strFecha2;
+                    });
+                    $arrData = array (
+                        "saldo_extracto"=>$saldoExtracto,
+                        "diferencia"=>$diferencia,
+                        "saldo_inicial"=>$intSaldoInicial,
+                        "saldo_final"=>$intSaldoFinal,
+                        "debito_conciliado"=>$debitoConciliado,
+                        "credito_conciliado"=>$creditoConciliado,
+                        "debito_noconciliado"=>$debitoNoConciliado,
+                        "credito_noconciliado"=>$creditoNoConciliado,
+                        "total_debito"=>$totalDebito,
+                        "total_credito"=>$totalCredito,
+                        "saldo_extracto_calculado"=>$intSaldoCalculado,
+                        "data"=>$arrFilterData
+                    );
+                    $arrResponse = array("status"=>true,"data"=>$arrData);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
