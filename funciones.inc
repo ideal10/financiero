@@ -3536,12 +3536,12 @@
 		echo"
 		<td style='height:50px; width:36%;margin-right:0px;padding-right:0px'>
 			<img src='imagenes/escudo.jpg'  style='width:14%;height:131%;float:left;margin-top:1px;'/>
-			<table style='width:85%;height:100%; background: -webkit-linear-gradient($ttcolor1,$ttcolor2);float:left; border-top-right-radius:4px; border-bottom-right-radius:4px;'>
+			<table style='width:85%;height:100%; background: #fff;float:left; border-top-right-radius:4px; border-bottom-right-radius:4px;'>
 				<tr>
-					<td style='font-family:$ttletra1;font-style:$ttflle01;text-align:center;font-size:$ttle01;color:$ttcolorl1;'>$ttentidad</td>
+					<td style='font-family:$ttletra1;font-style:$ttflle01;text-align:center;font-size:$ttle01;color:#26abd7;'>$ttentidad</td>
 				</tr>
 				<tr>
-					<td style='font-family:$ttletra2;font-style:$ttflle02;text-align:center;font-size:$ttle02;color:$ttcolorl2;'>$ttlema</td>
+					<td style='font-family:$ttletra2;font-style:$ttflle02;text-align:center;font-size:$ttle02;color:#26abd7;'>$ttlema</td>
 				</tr>
 			</table>
 		</td>";
