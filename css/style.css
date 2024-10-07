@@ -234,6 +234,46 @@ table.table.table-base{
     width: 1140px;
 }
 /***********************PRINCIPAL**********************/
+.dropdown-container{
+    position: relative;
+}
+.dropdown-content{
+    position: absolute;
+    top:100% ;
+    min-width: 150px;
+    z-index: 10;
+}
+.dropdown-content ul{
+    margin: 0;
+    padding: 10px;
+    list-style: none;
+}
+.dropdown-content ul li{
+    border: 1px solid var(--color-white);
+    border-radius: 10px 10px 10px 10px;
+    padding: 2px 5px;
+    margin-bottom: 2px;
+    font-weight: normal;
+    cursor: pointer;
+}
+.dropdown-content ul li:hover,
+.dropdown-content ul li:hover a,
+.dropdown-content ul li:hover svg{
+    background: var(--color-primary);
+    color: var(--color-white);
+    fill:var(--color-white);
+}
+.dropdown-content svg{
+    height: 1.4rem;
+    width: 1.2rem;
+    margin-left: 0.3rem;
+    fill: var(--color-black);
+}
+.dropdown-content ul li a{
+    font-size:inherit;
+    font-weight: normal;
+}
+
 .img-fluid{
     width: 100%;
 }
@@ -246,14 +286,14 @@ table.table.table-base{
 .img-contain{
     object-fit: contain;
 }
-.container{
+.containernew{
     margin-left: 20rem;
     margin-right: 20rem;
 }
-.container-left{
+.containernew-left{
     margin-left: 20rem;
 }
-.container-right{
+.containernew-right{
     margin-right: 20rem;
 }
 .header-content{
@@ -1264,14 +1304,14 @@ table.table.table-base{
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
     }
-    .container{
+    .containernew{
         margin-left: 8rem;
         margin-right: 8rem;
     }
-    .container-left{
+    .containernew-left{
         margin-left: 8rem;
     }
-    .container-right{
+    .containernew-right{
         margin-right: 8rem;
     }
     .card div{

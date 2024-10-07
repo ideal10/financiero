@@ -449,7 +449,7 @@ function barra_imagenes(modulo)
 	}
     let html =`
         <td class="header-content">
-            <div class="d-flex align-items-center container-left pt-1 pb-1">
+            <div class="d-flex align-items-center containernew-left pt-1 pb-1">
                 <div class="border-rounded border-success p-2 me-3 header-logo">
                     <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
                 </div>
@@ -461,6 +461,14 @@ function barra_imagenes(modulo)
         </td>
     `;
 	document.write(html);
+}
+function showDropdown(element){
+    const nextElement = element.nextElementSibling;
+    if(nextElement.classList.contains("d-none")){
+        nextElement.classList.remove("d-none")
+    }else{
+        nextElement.classList.add("d-none")
+    }
 }
 //FIN CARGA BARRA DE IMAGENES
 
