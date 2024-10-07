@@ -19,8 +19,23 @@
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
+
+#todastablas2 + table tr td{
+    background-color: var(--color-white) !important;
+}
+.divmenu{
+    box-shadow: rgba(25, 134, 84, 0.5) 0px -1px 2px 0px !important;
+}
+html{
+    background-color: #f3f4f6 !important;
+}
+img{
+    border:none;
+}
 img:hover{
-    box-shadow: none;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: none !important;
 }
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
@@ -219,23 +234,43 @@ table.table.table-base{
     width: 1140px;
 }
 /***********************PRINCIPAL**********************/
+.img-fluid{
+    width: 100%;
+}
+.img-fill{
+    object-fit: fill;
+}
+.img-cover{
+    object-fit: cover;
+}
+.img-contain{
+    object-fit: contain;
+}
+.container{
+    margin-left: 20rem;
+    margin-right: 20rem;
+}
+.container-left{
+    margin-left: 20rem;
+}
+.container-right{
+    margin-right: 20rem;
+}
+.header-content{
+    background-color: var(--color-white);
+}
 .main-container{
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #99bbcc;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    background-color: #f3f4f6;
 }
 .main-content{
     display: flex;
-    padding: 2rem;
-    width: 1300px;
-    height: 500px;
-    gap: 5px;
+    width: 100%;
+    gap: 10px;
 }
 .main-card{
     height: 100%;
@@ -255,17 +290,21 @@ table.table.table-base{
 .card{
     width: 100%;
     border-radius: 10px 10px 10px 10px;
-    -moz-border-radius: 10px 10px 10px 10px;
-    -webkit-border-radius: 10px 10px 10px 10px;
-    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    border:1px solid var(--color-primary);
+
     background: rgb(255,255,255);
     transition: 0.5s all ease;
+
+}
+.card h2{
+    color: var(--color-primary);
 }
 
 .card:hover{
     background-color: var(--color-primary);
+    color:var(--color-white);
+}
+.card:hover h2{
     color:var(--color-white);
 }
 .card:hover svg{
@@ -273,18 +312,32 @@ table.table.table-base{
 }
 /***********************SHADOWS**********************/
 .shadow-b{
-    -moz-border-radius: 10px 10px 10px 10px;
-    -webkit-border-radius: 10px 10px 10px 10px;
-    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: rgba(25, 134, 84, 0.5) 0px 1px 2px 0px !important;
 }
 /***********************BORDERS**********************/
+.border-rounded{
+    border-radius: 50%;
+}
 .border-radius{
     border-radius: 10px 10px 10px 10px;
 }
 .border{
     border: 1px solid var(--color-gray);
+}
+.border-primary{
+    border: 1px solid var(--color-primary);
+}
+.border-secondary{
+    border: 1px solid var(--color-secondary);
+}
+.border-success{
+    border: 1px solid var(--color-success);
+}
+.border-warning{
+    border: 1px solid var(--color-warning);
+}
+.border-danger{
+    border: 1px solid var(--color-danger);
 }
 /***********************LOGIN**********************/
 .login-body *{
@@ -299,7 +352,7 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #99bbcc;
+    background-color: #f3f4f6;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -311,11 +364,7 @@ table.table.table-base{
     width: 500px;
     height: 600px;
     border-radius: 10px 10px 10px 10px;
-    -moz-border-radius: 10px 10px 10px 10px;
-    -webkit-border-radius: 10px 10px 10px 10px;
-    -webkit-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    -moz-box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
-    box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
+    box-shadow: rgba(25, 134, 84, 0.5) 0px 1px 2px 0px;
     background-color: var(--color-white);
 }
 .login-img{
@@ -601,6 +650,8 @@ table.table.table-base{
 }
 .group-btn{
     display: flex;
+    margin-top: calc(0.25 * var(--spacer)) !important;
+    margin-bottom: calc(0.25 * var(--spacer)) !important;
 }
 .group-btn button{
     margin-right: 0.3rem;
@@ -721,18 +772,18 @@ table.table.table-base{
     height: 100%;
     width: 100%;
     padding: 0 0.5rem;
-    -webkit-animation: animMarquee 5s linear 0s infinite normal;
-    -moz-animation: animMarquee 5s linear 0s infinite normal;
-    -o-animation: animMarquee 5s linear 0s infinite normal;
-    animation: animMarquee 5s linear 0s infinite normal;
-    -webkit-animation: animMarquee 5s linear 0s infinite normal;
-    -moz-animation: animMarquee 5s linear 0s infinite normal;
-    -o-animation: animMarquee 5s linear 0s infinite normal;
-    animation: animMarquee 5s linear 0s infinite normal;
+    -webkit-animation: animMarquee 10s linear 0s infinite normal;
+    -moz-animation: animMarquee 10s linear 0s infinite normal;
+    -o-animation: animMarquee 10s linear 0s infinite normal;
+    animation: animMarquee 10s linear 0s infinite normal;
 
 }
 .marquee li{
     margin-bottom: 5px;
+}
+.marquee li:hover{
+    background-color: var(--color-primary);
+    color:var(--color-white);
 }
 .marquee:hover{
     -webkit-animation-play-state:paused;
@@ -835,6 +886,7 @@ table.table.table-base{
 .flex-nowrap{
     flex-wrap: nowrap!important;
 }
+
 .m-0{
     margin: calc(0 * var(--spacer)) !important;
 }
@@ -942,6 +994,78 @@ table.table.table-base{
 }
 .p-5{
     padding: calc(3* var(--spacer)) !important;
+}
+.pe-0{
+    padding-right: calc(0 * var(--spacer)) !important;
+}
+.pe-1{
+    padding-right: calc(0.25* var(--spacer)) !important;
+}
+.pe-2{
+    padding-right: calc(0.5* var(--spacer)) !important;
+}
+.pe-3{
+    padding-right: calc(var(--spacer)) !important;
+}
+.pe-4{
+    padding-right: calc(1.5 * var(--spacer)) !important;
+}
+.pe-5{
+    padding-right: calc(3* var(--spacer)) !important;
+}
+.ps-0{
+    padding: calc(0 * var(--spacer)) !important;
+}
+.ps-1{
+    padding-left: calc(0.25* var(--spacer)) !important;
+}
+.ps-2{
+    padding-left: calc(0.5* var(--spacer)) !important;
+}
+.ps-3{
+    padding-left: calc(var(--spacer)) !important;
+}
+.ps-4{
+    padding-left: calc(1.5 * var(--spacer)) !important;
+}
+.ps-5{
+    padding-left: calc(3* var(--spacer)) !important;
+}
+.pt-0{
+    padding-top: calc(0 * var(--spacer)) !important;
+}
+.pt-1{
+    padding-top: calc(0.25* var(--spacer)) !important;
+}
+.pt-2{
+    padding-top: calc(0.5* var(--spacer)) !important;
+}
+.pt-3{
+    padding-top: calc(var(--spacer)) !important;
+}
+.pt-4{
+    padding-top: calc(1.5 * var(--spacer)) !important;
+}
+.pt-5{
+    padding-top: calc(3* var(--spacer)) !important;
+}
+.pb-0{
+    padding-bottom: calc(0 * var(--spacer)) !important;
+}
+.pb-1{
+    padding-bottom: calc(0.25* var(--spacer)) !important;
+}
+.pb-2{
+    padding-bottom: calc(0.5* var(--spacer)) !important;
+}
+.pb-3{
+    padding-bottom: calc(var(--spacer)) !important;
+}
+.pb-4{
+    padding-bottom: calc(1.5 * var(--spacer)) !important;
+}
+.pb-5{
+    padding-bottom: calc(3* var(--spacer)) !important;
 }
 .bg-transparent{
     background-color: transparent !important;
@@ -1090,7 +1214,7 @@ table.table.table-base{
 
 
 /***********************MEDIA QUERIES**********************/
-@media only screen and (min-width : 768px){
+@media only screen and (min-width : 768px) and (max-width: 1599px){
     .table-responsive{
         height: 20rem;
     }
@@ -1140,8 +1264,51 @@ table.table.table-base{
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
     }
+    .container{
+        margin-left: 8rem;
+        margin-right: 8rem;
+    }
+    .container-left{
+        margin-left: 8rem;
+    }
+    .container-right{
+        margin-right: 8rem;
+    }
+    .card div{
+        padding: 4px !important;
+    }
+    .card div svg{
+        height: 20px !important;
+    }
+    .card div h2{
+        font-size: 15px !important;
+    }
+    .card div p{
+        font-size: 12px !important;
+    }
+    .header-logo {
+        padding: 7px !important;
+    }
+    .header-logo img{
+        height: 40px;
+    }
+    .header-content h2{
+        font-size: 15px;
+    }
+    .header-content h3{
+        font-size: 12px !important;
+    }
+    .info-content svg{
+        height: 20px !important;
+    }
+    .info-content p,.info-content span,.info-content a{
+        font-size: 12px !important;
+    }
 }
 @media only screen and (min-width : 1600px) {
+    .card p{
+        margin: 0;
+    }
     .table-sm {
         height: 15rem;
     }
