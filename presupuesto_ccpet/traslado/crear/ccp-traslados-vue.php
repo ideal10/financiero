@@ -314,6 +314,36 @@
 
         $out['programaticos'] = $programaticos;
     }
+
+    if($action == 'cargarProyectosCredito'){
+
+        $proyectosProgramaticos = [];
+
+        $vigencia = $_GET['vigencia'];
+        $sqlr = "SELECT id, codigo, nombre FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia'";
+        $res = mysqli_query($linkbd, $sqlr);
+
+        while($row = mysqli_fetch_row($res)){
+            $sqlrP = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$row[0]' GROUP BY indicador";
+            $resP = mysqli_query($linkbd, $sqlrP);
+            $programatico = array();
+            while($rowP = mysqli_fetch_row($resP)){
+                $programatico = array();
+                $sqlrNom = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowP[0]'";
+                $resNom = mysqli_query($linkbd, $sqlrNom);
+                $rowNom = mysqli_fetch_row($resNom);
+                array_push($programatico, $rowP[0]."-".$row[1]);
+                array_push($programatico, $rowNom[0]."-".$row[2]);
+
+                array_push($proyectosProgramaticos, $programatico);
+
+            }
+
+        }
+
+
+        $out['proyectosProgramaticos'] = $proyectosProgramaticos;
+    }
     if($action == 'guardarAd'){
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);

@@ -398,7 +398,11 @@
                                         <label for="" style="margin-bottom: 0;">Rubro:</label>
                                     </div>
 
-                                    <div class="col-md-3" style="padding: 2px">
+                                    <div class="col-md-3" style="padding: 2px" v-if = "mostrarRubroContra">
+                                        <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaRubroCredito" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                    </div>
+
+                                    <div class="col-md-3" style="padding: 2px" v-else>
                                         <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
                                     </div>
                                     <div class="col-md-6" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
@@ -747,6 +751,69 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" @click="showModal_cuentas = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+
+                <div v-show="showModal_programaticoProyectos">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Programatico - Proyecto</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="showModal_programaticoProyectos = false">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Programtico-Bpim:</label>
+                                                    </div>
+
+                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo del indicador programatico o bpim" style="font: sans-serif; " v-on:keyup="searchMonitorProgramaticoProyecto" v-model="buscarProgramaticoProyecto">
+                                                    </div>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Programatico - BPIM</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">Programatico - Proyecto</td>
+
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                <table class='inicio inicio--no-shadow'>
+                                                    <tbody>
+                                                        <?php
+                                                            $co ='zebra1';
+                                                            $co2='zebra2';
+                                                        ?>
+                                                        <tr v-for="cuenta in proyectosProgramaticos" v-on:click="seleccionarProgramaticoProyecto(cuenta)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ cuenta[0] }}</td>
+                                                            <td  style="font: 120% sans-serif; padding-left:10px">{{ cuenta[1] }}</td>
+                                                            <?php
+                                                            $aux=$co;
+                                                            $co=$co2;
+                                                            $co2=$aux;
+                                                            ?>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" @click="showModal_programaticoProyectos = false">Cerrar</button>
                                         </div>
                                     </div>
                                 </div>

@@ -1,4 +1,5 @@
-import { divideRubro } from "../../../funciones.js";
+import { divideRubro, filtroEnArrayDeObjetos } from "../../../funciones.js";
+/* import { ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos } from './../../funciones.js' */
 
 var app = new Vue({
     el: '#myapp',
@@ -50,6 +51,11 @@ var app = new Vue({
         nombreProgramatico: '',
         showModal_programatico: false,
         programaticos: [],
+
+        mostrarRubroContra: false,
+        showModal_programaticoProyectos: false,
+        buscarProgramaticoProyecto : '',
+        proyectosProgramaticos: [],
 
         tipo_traslado: '-1',
         tipos_traslado: [
@@ -822,21 +828,36 @@ var app = new Vue({
         },
 
         cambiaTipoTraslado: function(){
-            this.cuenta = '';
-            this.nombreCuenta = '';
-            this.fuente = '';
-            this.nombreFuente = '';
-            this.valor = '';
-            this.programatico = '';
-            this.nombreProgramatico = '';
-            this.codProyecto = '';
-            this.nombreProyecto = '';
 
-            if(this.tipo_traslado == 'R'){
-                this.mostrarSaldo = true;
+            if(this.acto_administrativo != ''){
+                this.cuenta = '';
+                this.nombreCuenta = '';
+                this.fuente = '';
+                this.nombreFuente = '';
+                this.valor = '';
+                this.programatico = '';
+                this.nombreProgramatico = '';
+                this.codProyecto = '';
+                this.nombreProyecto = '';
+                this.rubroPresupuestal = '';
+
+                if(this.tipo_traslado == 'R'){
+                    this.mostrarSaldo = true;
+                    this.mostrarRubroContra = false;
+                }else{
+                    this.mostrarSaldo = false;
+                    this.mostrarRubroContra = true;
+                }
             }else{
-                this.mostrarSaldo = false;
+                this.tipo_traslado = '-1';
+                Swal.fire(
+                    'Falta escoger el acto adm.',
+                    'Escoger el acto administrativo.',
+                    'warning'
+                    );
             }
+
+
         },
 
         ventanaCuenta: function(){
@@ -857,6 +878,33 @@ var app = new Vue({
                     );
             }
 
+
+        },
+
+        ventanaRubroCredito: function(){
+                app.showModal_programaticoProyectos = true;
+                axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=cargarProyectosCredito&vigencia=' + this.vigencia)
+                    .then((response) => {
+                        app.proyectosProgramaticos = response.data.proyectosProgramaticos;
+                        this.resultsBuscar = [...this.proyectosProgramaticos];
+                    });
+        },
+
+        searchMonitorProgramaticoProyecto: async function(){
+            //var keywordCuenta = app.toFormData(app.searchCuenta);
+
+            this.proyectosProgramaticos = [];
+            this.checkTodo = false;
+            var text = this.buscarProgramaticoProyecto;
+            const data = this.resultsBuscar;
+            this.proyectosProgramaticos = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+
+            /* axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
+            .then((response) => {
+                //console.log(response.data);
+                app.cuentasCcpet = response.data.cuentasCcpet;
+
+            }); */
 
         },
 
@@ -939,6 +987,12 @@ var app = new Vue({
 
             }
             this.parametrosCompletos();
+        },
+
+        seleccionarProgramaticoProyecto: function(cuentaSelec){
+            this.rubroPresupuestal = cuentaSelec [0];
+            this.showModal_programaticoProyectos = false;
+            this.buscarRubroPresupuestal();
         },
 
         searchMonitorCuenta: function(){
