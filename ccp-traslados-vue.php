@@ -613,7 +613,7 @@
 
                             </div>
                         </div>
-                        <div class="overflow-auto max-vh-25 overflow-x-hidden p-2">
+                        <div class="overflow-auto max-vh-33 overflow-x-hidden p-2">
                             <table>
                                 <thead>
                                     <tr>
