@@ -207,26 +207,6 @@
                             </div>
                             <div class="d-flex">
                                 <div class="form-control flex-row align-items-center">
-                                    <label class="form-label m-0 w-15" for="">Cuenta:</label>
-                                    <div class="d-flex w-100">
-                                        <input type="text" id="cuenta" name="cuenta" class="bg-warning w-25 cursor-pointer" v-on:dblclick="ventanaCuenta" v-on:change = "buscarCta"  v-model="cuenta" autocomplete="off">
-                                        <input type="text" id="nombreCuenta" name="nombreCuenta"  v-model='nombreCuenta' readonly disabled>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="w-100">
-                            <div class="d-flex">
-                                <div class="form-control flex-row align-items-center">
-                                    <label class="form-label m-0 w-15" for="">Programatico:</label>
-                                    <div class="d-flex w-100">
-                                        <input type="text" id="programatico" name="programatico"  class="bg-warning w-25 cursor-pointer" v-on:dblclick="ventanaProgramatico" v-on:change = "buscarProgramatico"  v-model="programatico" autocomplete="off" >
-                                        <input type="text" id="nombreProgramatico" name="nombreProgramatico" v-model='nombreProgramatico' disabled>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-flex">
-                                <div class="form-control flex-row align-items-center">
                                     <label class="form-label m-0 w-25" for="">Fuente:</label>
                                     <div class="d-flex w-100">
                                         <input type="text" id="fuente" name="fuente" class="bg-warning w-25 cursor-pointer" v-on:dblclick="ventanaFuente" v-on:change = "buscarFuente" v-model="fuente"  autocomplete="off">
@@ -243,6 +223,27 @@
                                     <input type="text" :value="formatonumero(saldo)" disabled>
                                 </div>
                             </div>
+                        </div>
+                        <div class="w-100">
+                            <div class="d-flex">
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-0 w-15" for="">Programatico:</label>
+                                    <div class="d-flex w-100">
+                                        <input type="text" id="programatico" name="programatico"  class="bg-warning w-25 cursor-pointer" v-on:dblclick="ventanaProgramatico" v-on:change = "buscarProgramatico"  v-model="programatico" autocomplete="off" >
+                                        <input type="text" id="nombreProgramatico" name="nombreProgramatico" v-model='nombreProgramatico' disabled>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-0 w-15" for="">Cuenta:</label>
+                                    <div class="d-flex w-100">
+                                        <input type="text" id="cuenta" name="cuenta" class="bg-warning w-25 cursor-pointer" v-on:dblclick="ventanaCuenta" v-on:change = "buscarCta"  v-model="cuenta" autocomplete="off">
+                                        <input type="text" id="nombreCuenta" name="nombreCuenta"  v-model='nombreCuenta' readonly disabled>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                     <span class="ms-2 text-primary fw-bold">Los siguientes clasificadores no afectan el saldo:</span>
@@ -274,7 +275,7 @@
                             </div>
                         </div>
                      </div>
-                     <div class="table-responsive" style="height:55vh">
+                     <div class="table-responsive" style="max-height:55vh">
                         <table  class="table fw-normal">
                             <thead>
                                 <tr class="text-center">
