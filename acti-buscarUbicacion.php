@@ -73,7 +73,7 @@
                                 <input type="search" v-model="txtSearch" @keyup="searchData()" placeholder="buscar por consecutivo o nombre">
                             </div>
                         </div>
-                        <h2 class="titulos m-0">Depreciaciones creadas:</h2>
+                        <h2 class="titulos m-0">Ubicaciones creadas:</h2>
                     </div>
 
                     <div class="table-responsive">

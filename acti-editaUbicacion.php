@@ -73,7 +73,7 @@
                 <div class="bg-white">
 
                     <div>
-                        <h2 class="titulos m-0">Crear ubicación</h2>
+                        <h2 class="titulos m-0">Editar ubicación</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
 
                         <div class="d-flex">
