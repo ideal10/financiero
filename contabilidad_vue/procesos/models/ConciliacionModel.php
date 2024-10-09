@@ -20,7 +20,7 @@
             nic.nombre,
             ban.ncuentaban as cuenta_banco
             FROM cuentasnicsp nic
-            INNER JOIN tesobancosctas AS ban ON ban.cuenta = nic.cuenta
+            LEFT JOIN tesobancosctas AS ban ON ban.cuenta = nic.cuenta
             WHERE nic.tipo = 'Auxiliar' AND LENGTH(nic.cuenta) = 9 AND nic.estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
