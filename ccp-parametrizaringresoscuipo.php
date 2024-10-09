@@ -112,7 +112,7 @@
 						</table>
 					</div>
 				</div>
-				<div class="d-flex w-100" >
+				<div class="d-flex w-100" style="max-height:60vh" >
 					<div class="w-50">
                         <div class="d-flex">
                             <div class="form-control">
@@ -147,7 +147,7 @@
 								</thead>
 							</table>
 						</div>
-						<div class="table-responsive" style="max-height:60vh">
+						<div class="table-responsive" >
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados">
 
@@ -223,7 +223,7 @@
                                 </div>
                             </div>
                         </div>
-						<div class="table-responsive" style="max-height:30vh">
+						<div class="table-responsive">
 							<table>
 								<thead>
 									<tr>
