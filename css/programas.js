@@ -433,19 +433,19 @@ function barra_imagenes(modulo)
 	var imgmodulo;
 	switch(modulo)
 	{
-		case "plan":	imgmodulo="NuevosLogos/logoplaneacionv2.png";break;
-		case "acti":	imgmodulo="NuevosLogos/logocontrolactv2.png";break;
-		case "adm":		imgmodulo="NuevosLogos/logoadministracionv2.png";break;
-		case "cont":	imgmodulo="NuevosLogos/logocontabilidadv2.png";break;
-		case "contra":	imgmodulo="NuevosLogos/logocontratacionv2.png";break;
-		case "hum":		imgmodulo="NuevosLogos/logogestionhv2.png";break;
-		case "presu":	imgmodulo="NuevosLogos/logopresupuestov2.png";break;
-		case "inve":	imgmodulo="NuevosLogos/logoalmacenv2.png";break;
-		case "meci":	imgmodulo="NuevosLogos/logocalidadv2.png";break;
-		case "serv":	imgmodulo="NuevosLogos/logoserviciosprv2.png";break;
-		case "teso":	imgmodulo="NuevosLogos/logoatesoreriav2.png";break;
-		case "ccpet":	imgmodulo="NuevosLogos/logoccpetv2.png";break;
-		case "ayuda":	imgmodulo="NuevosLogos/logoayudaidealv2.png";break;
+		case "plan":	imgmodulo="Planeacion estrategica";break;
+		case "acti":	imgmodulo="Activos fijos";break;
+		case "adm":		imgmodulo="Administracion";break;
+		case "cont":	imgmodulo="Contabilidad";break;
+		case "contra":	imgmodulo="Contratacion";break;
+		case "hum":		imgmodulo="Gestion humana";break;
+		case "presu":	imgmodulo="Presupuesto";break;
+		case "inve":	imgmodulo="Almacen";break;
+		case "meci":	imgmodulo="Herramientas MIPG";break;
+		case "serv":	imgmodulo="Servicios publicos";break;
+		case "teso":	imgmodulo="Tesoreria";break;
+		case "ccpet":	imgmodulo="Presupuesto";break;
+		case "ayuda":	imgmodulo="Ayuda";break;
 	}
     let html =`
         <td class="header-content">
@@ -455,7 +455,7 @@ function barra_imagenes(modulo)
                 </div>
                 <div>
                     <h2 class="text-success fw-bold m-0">IDEAL 10 SAS - ${imgmodulo}</h2>
-                    <p class="text-primary m-0 fw-normal">Información Digital Estratégica Administrativa en Línea</p>
+                    <p class="text-primary m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
                 </div>
             </div>
         </td>

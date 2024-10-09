@@ -19,6 +19,10 @@
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
+body{
+    background-color: #f3f4f6 !important;
+    margin: 0;
+}
 h2{
     font-size: initial;
 }

@@ -3570,25 +3570,6 @@
             </td>
         ';
 		echo $html;
-		/*
-        echo('
-		<td style="margin-left:0px;padding-left:0px ">
-			<table class="inicio" style="width:100%;margin-left:0px;padding-left:0px">
-				<tr>
-					<td class="saludot"  style="width:1.5cm;" >Usuario: </td>
-					<td>'.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).'</td>
-					<td class="saludot" style="width:1.5cm;">Perfil: </td>
-					<td>'.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'</td>
-					<td rowspan="2"><img class="marco01" id="imagencmS" src="'.$_SESSION["fotousuario"].'" style="height:57px; width:50px;" /></td>
-				</tr>
-				<tr>
-					<td class="saludot" style="width:1.5cm;">Fecha ingreso:</td>
-					<td>'.' '.$fec=date("d-m-Y").'</td>
-					<td class="saludot" style="width:1.5cm;">Hora Ingreso: </td>
-					<td>'.' '.date ( "h:i:s" , $hora ).'</td>
-				</tr>
-			</table>
-		</td>');
 	}
 	//FIN CARGA CUADRO DE TITULOS
 	//****BUSQUEDA RECURSIVA
