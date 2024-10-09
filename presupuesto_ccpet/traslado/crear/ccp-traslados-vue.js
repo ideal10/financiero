@@ -72,6 +72,8 @@ var app = new Vue({
         saldo : 0,
         detalles: [],
 
+        detallesEliminados: [],
+
         rubroPresupuestal: '',
 
         isModalPrograma:false,
@@ -113,6 +115,7 @@ var app = new Vue({
             this.txtResultadosProgramas = this.arrProgramas.length;
             this.txtResultadosSectores = this.arrSectores.length;
             this.selectOrden = objData.data.orden;
+            console.log(objData.data.orden);
         },
         search:function(type=""){
             let search = "";
@@ -588,7 +591,7 @@ var app = new Vue({
             array2.push(a2); */
             array1 = array1.slice(0,-3);
             array2 = array2.slice(0,-3);
-
+            /* console.log(array1, array2) */
             return Array.isArray(array1) &&
                     Array.isArray(array2) &&
                     array1.length === array2.length &&
@@ -616,12 +619,38 @@ var app = new Vue({
         },
 
         eliminarDetalle: async function(item){
+
             if(!this.checked){
                 await this.quitarValor(item);
                 var i = this.detalles.indexOf( item );
 
                 if ( i !== -1 ) {
+
+                    let existeItenEliminado = false;
+                    this.detallesEliminados.forEach(function(elemento){
+                        if(elemento[2] === item[2] && elemento[4] === item[4] && elemento[5] === item[5] && elemento[7] === item[7] && elemento[9] === item[9] && elemento[13] === item[13]){
+                            existeItenEliminado = true
+                        }
+                        /* let result = app.comparaArrays(elemento, item);
+                        if(result){
+                            existeItenEliminado = true
+
+                        } */
+                    });
+
+
+                    if(!existeItenEliminado){
+                        this.detallesEliminados.push(this.detalles[i]);
+                    }
+
+
+                    /* let j = this.detallesEliminados.indexOf( item );
+                    if(j == -1){
+                        this.detallesEliminados.push(this.detalles[i]);
+                    } */
+
                     this.detalles.splice( i, 1 );
+                    this.parametrosCompletos();
                 }
 
                 this.diferenciaAd();
@@ -1117,13 +1146,17 @@ var app = new Vue({
                 .then((response) => {
                     if(response.data.resultBusquedaProyecto.length > 0){
                             app.nombreProyecto = response.data.resultBusquedaProyecto[0][0];
+                            this.buscarProgramatico();
                     }else{
                         Swal.fire(
                             'Proyecto incorrecto.',
-                            'Este proyecto no existe.',
+                            'Este proyecto no existe; radicar proyecto en el módulo de planeación estratégica',
                             'warning'
                             ).then((result) => {
+                                this.codProyecto = '';
                                 app.nombreProyecto = '';
+                                this.buscarProgramatico();
+
                             });
                     }
 
@@ -1165,17 +1198,17 @@ var app = new Vue({
         },
 
         buscarProgramatico: async function(bandera = false){
-            if(this.programatico != ''){
+            if(this.programatico != '' && this.codProyecto != ''){
                 if(this.codProyecto != '' || bandera){
-                    await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarProgramatico&programatico=' + this.programatico)
+                    await axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=buscarProgramatico&programatico=' + this.programatico + '&vigencia=' + this.vigencia + '&bpim=' + this.codProyecto)
                     .then((response) => {
                         if(response.data.resultBusquedaProgramatico.length > 0){
                             app.nombreProgramatico = response.data.resultBusquedaProgramatico[0][0];
                             this.changeProgramatico();
                         }else{
                             Swal.fire(
-                                'Proyecto incorrecto.',
-                                'Este proyecto no existe.',
+                                'Program&aacute;tico incorrecto.',
+                                'Este program&aacute;tico no existe; agregar program&aacute;tico al proyecto en el módulo de planeación estratégica',
                                 'warning'
                                 ).then((result) => {
                                     app.nombreProgramatico = '';
@@ -1195,6 +1228,7 @@ var app = new Vue({
 
             }else{
                 this.nombreProgramatico = '';
+                this.programatico = '';
             }
             this.parametrosCompletos();
         },
@@ -1282,10 +1316,10 @@ var app = new Vue({
 
         calcularSaldoConDetallesInv: function(){
 
-            this.detalles.forEach(function(elemento){
-
-                if(app.codProyecto == elemento[6] && app.programatico == elemento[8] && app.fuente == elemento[12] && app.selectUnidadEjecutora == elemento[1] && app.selectMedioPago == elemento[3] && app.selectVigenciaGasto == elemento[4]){
-                    app.saldo -= elemento[18];
+            this.detallesEliminados.forEach(function(elemento){
+                //console.log(elemento);
+                if(app.codProyecto == elemento[7] && app.programatico == elemento[9] && app.fuente == elemento[13] && app.selectUnidadEjecutora == elemento[2] && app.selectMedioPago == elemento[4] && app.selectVigenciaGasto == elemento[5]){
+                    app.saldo += Number(elemento[16]);
                 }
             });
 
@@ -1328,8 +1362,8 @@ var app = new Vue({
 
                 if(clave == 'programatico'){
                     this.programatico = partesRubroPresupuestal[clave];
-                    this.buscarProgramatico(true);
-                    this.changeProgramatico();
+                    /* this.buscarProgramatico(true);
+                    this.changeProgramatico(); */
                 }
 
 

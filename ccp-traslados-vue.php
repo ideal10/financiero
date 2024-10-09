@@ -491,36 +491,36 @@
 
                                 <div v-show = "mostrarInversion">
                                     <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="display: grid; align-content:center;">
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Sector:</label>
                                         </div>
 
-                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
                                             <input type="text" v-model="objSector.codigo" @change="search('cod_sector');" @dblclick="isModalSector=true" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-3" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
+                                        <div class="col-md-3" v-show="selectOrden == 2" style="padding: 2px">
                                             <input type="text"  class="form-control" v-model="objSector.nombre" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
-                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="display: grid; align-content:center;">
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Programa:</label>
                                         </div>
 
-                                        <div class="col-md-1" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
                                             <input v-model="objPrograma.codigo" @change="search('cod_programa');changePrograma()" @dblclick="isModalPrograma=true" type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-5" v-show="selectOrden == 2 && rubroPresupuestal != ''" style="padding: 2px">
+                                        <div class="col-md-5" v-show="selectOrden == 2" style="padding: 2px">
                                             <input v-model="objPrograma.nombre" type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
-                                        <div class="col-md-1" style="display: grid; align-content:center;">
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Program&aacute;tico:</label>
                                         </div>
 
-                                        <div class="col-md-1" style="padding: 2px">
+                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
                                             <input type="text" id="programatico" name="programatico" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProgramatico" v-on:change = "buscarProgramatico"  v-model="programatico" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-3" style="padding: 2px">
+                                        <div class="col-md-3" v-show="selectOrden == 2" style="padding: 2px">
                                             <input type="text" id="nombreProgramatico" name="nombreProgramatico" class="form-control" v-model='nombreProgramatico' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
                                         <div class="col-md-1" style="display: grid; align-content:center;">
@@ -532,6 +532,17 @@
                                         </div>
                                         <div class="col-md-5" style="padding: 2px">
                                             <input type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" v-model='nombreProyecto' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
+                                        </div>
+
+                                        <div class="col-md-1" v-show="selectOrden != 2" style="display: grid; align-content:center;">
+                                            <label for="" style="margin-bottom: 0;">Program&aacute;tico:</label>
+                                        </div>
+
+                                        <div class="col-md-1" v-show="selectOrden != 2" style="padding: 2px">
+                                            <input type="text" id="programatico" name="programatico" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProgramatico" v-on:change = "buscarProgramatico"  v-model="programatico" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                        </div>
+                                        <div class="col-md-3" v-show="selectOrden != 2" style="padding: 2px">
+                                            <input type="text" id="nombreProgramatico" name="nombreProgramatico" class="form-control" v-model='nombreProgramatico' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
                                     </div>
@@ -613,22 +624,22 @@
 
                             </div>
                         </div>
-                        <div class="overflow-auto max-vh-33 overflow-x-hidden p-2">
+                        <div class="overflow-auto max-vh-25 overflow-x-hidden p-2">
                             <table>
                                 <thead>
                                     <tr>
-                                        <td width="5%" class='titulos' style="font: 110% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Tipo traslado</td>
-                                        <td width="5%" class='titulos' style="font: 110% sans-serif; ">Tipo de gasto</td>
-                                        <td width="10%" class='titulos' style="font: 110% sans-serif; ">Sec. Presupuestal</td>
-                                        <td width="5%" class='titulos' style="font: 110% sans-serif; ">Medio pago</td>
-                                        <td width="7%" class='titulos' style="font: 110% sans-serif; ">Vig. del gasto</td>
-                                        <td width="10%" class='titulos' style="font: 110% sans-serif; ">Proyecto</td>
-                                        <td width="10%" class='titulos' style="font: 110% sans-serif; ">Program&aacute;tico</td>
-                                        <td width="10%" class='titulos' style="font: 110% sans-serif; ">Cuenta</td>
-                                        <td width="10%" class='titulos' style="font: 110% sans-serif; ">Fuente</td>
-                                        <td width="15%" class='titulos' style="font: 110% sans-serif; "> Credito</td>
-                                        <td width="20%" class='titulos' style="font: 110% sans-serif; "> Contracredito</td>
-                                        <td width="8%" class='titulos' style="font: 110% sans-serif; padding-right:5px;">Quitar</td>
+                                        <td width="5%" class='titulos' style="font: 80% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Tipo traslado</td>
+                                        <td width="5%" class='titulos' style="font: 80% sans-serif; ">Tipo de gasto</td>
+                                        <td width="10%" class='titulos' style="font: 80% sans-serif; ">Sec. Presupuestal</td>
+                                        <td width="5%" class='titulos' style="font: 80% sans-serif; ">Medio pago</td>
+                                        <td width="7%" class='titulos' style="font: 80% sans-serif; ">Vig. del gasto</td>
+                                        <td width="10%" class='titulos' style="font: 80% sans-serif; ">Proyecto</td>
+                                        <td width="10%" class='titulos' style="font: 80% sans-serif; ">Program&aacute;tico</td>
+                                        <td width="10%" class='titulos' style="font: 80% sans-serif; ">Cuenta</td>
+                                        <td width="10%" class='titulos' style="font: 80% sans-serif; ">Fuente</td>
+                                        <td width="15%" class='titulos' style="font: 80% sans-serif; text-align: center;"> Credito</td>
+                                        <td width="20%" class='titulos ' style="font: 80% sans-serif; text-align: center;"> Contracredito</td>
+                                        <td width="8%" class='titulos' style="font: 80% sans-serif; padding-right:5px;">Quitar</td>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -636,20 +647,20 @@
                                         $co ='zebra1';
                                         $co2='zebra2';
                                     ?>
-                                    <tr v-for="detalle in detalles"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; height: 10px; cursor: pointer !important; style=\"cursor: hand\";'>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[0] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[1] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[2] }} - {{ detalle[3]}}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }} - {{ detalle[6] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[7] }} - {{ detalle[8] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[9] }} - {{ detalle[10] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }} - {{ detalle[12] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[13] }} - {{ detalle[14] }}</td>
-                                        <td align="right" style="font: 110% sans-serif; padding-right:20px">{{ formatonumero(detalle[15]) }}</td>
-                                        <td align="right" style="font: 110% sans-serif; padding-right:20px">{{ formatonumero(detalle[16]) }}</td>
+                                    <tr v-for="detalle in detalles"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; height: 6px; font-size: 9px; cursor: pointer !important; style=\"cursor: hand\";'>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[0] }}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[1] }}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[2] }} - {{ detalle[3]}}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[5] }} - {{ detalle[6] }}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[7] }} - {{ detalle[8] }}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[9] }} - {{ detalle[10] }}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[11] }} - {{ detalle[12] }}</td>
+                                        <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[13] }} - {{ detalle[14] }}</td>
+                                        <td align="right" style="font: 90% sans-serif; padding-right:20px">{{ formatonumero(detalle[15]) }}</td>
+                                        <td align="right" style="font: 90% sans-serif; padding-right:20px">{{ formatonumero(detalle[16]) }}</td>
                                         <td>
-                                            <button type="button" class="btn btn-danger btn-sm" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
                                         </td>
                                         <?php
                                         $aux=$co;

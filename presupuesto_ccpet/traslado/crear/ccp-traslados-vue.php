@@ -310,10 +310,40 @@
             }
 
         }
-
-
         $out['programaticos'] = $programaticos;
     }
+
+    if($action == 'buscarProgramatico'){
+
+        $programatico = $_GET['programatico'];
+
+        $proyecto = $_GET['bpim'];
+        $vigencia = $_GET['vigencia'];
+        $resultBusquedaProgramatico = array();
+
+        $sqlr = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$proyecto' AND vigencia = '$vigencia'";
+        $res = mysqli_query($linkbd, $sqlr);
+
+        while($row = mysqli_fetch_row($res)){
+            $sqlrP = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$row[0]' AND indicador = '$programatico' GROUP BY indicador";
+            $resP = mysqli_query($linkbd, $sqlrP);
+            $programatico = array();
+            while($rowP = mysqli_fetch_row($resP)){
+                $programatico = array();
+                $sqlrNom = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowP[0]'";
+                $resNom = mysqli_query($linkbd, $sqlrNom);
+                $rowNom = mysqli_fetch_row($resNom);
+                array_push($programatico, $rowNom[0]);
+
+                array_push($resultBusquedaProgramatico, $programatico);
+
+            }
+
+        }
+        $out['resultBusquedaProgramatico'] = $resultBusquedaProgramatico;
+
+    }
+
 
     if($action == 'cargarProyectosCredito'){
 
