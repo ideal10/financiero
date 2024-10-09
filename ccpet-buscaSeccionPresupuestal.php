@@ -21,8 +21,9 @@
     <link href="css/css4.css" rel="stylesheet" type="text/css"/>
     <link href="css/cssSP.css" rel="stylesheet" type="text/css"/>
     <script type="text/javascript" src="css/programas.js"></script>
-    <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+    <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
     <script type="text/javascript" src="css/calendario.js"></script>
+    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
@@ -60,7 +61,7 @@
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "4":	document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -89,7 +90,7 @@
     <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
     <span id="todastablas2"></span>
     <table>
-        <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+        <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
         <tr><?php menu_desplegable("ccpet");?></tr>
         <tr>
             <td colspan="3" class="cinta">
@@ -168,7 +169,7 @@
                 </td>
 
                 <td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
-            </tr> 
+            </tr>
         </table>
 
         <div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
@@ -178,7 +179,7 @@
             {
                 $crit1 = "WHERE concat_ws(' ',SP.id_seccion_presupuestal,SP.nombre) LIKE '%".$_POST['nombre']."%'";
             }
-            else 
+            else
             {
                 $crit1 = '';
             }
@@ -195,14 +196,14 @@
 
             if (@ $_POST['numres'] != "-1")
             {
-                $cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+                $cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
             }
 
             $sqlr = "SELECT SP.id_seccion_presupuestal, SP.nombre, UJ.nombre, SP.estado FROM pptoseccion_presupuestal AS SP INNER JOIN pptouniejecu AS UJ ON SP.id_unidad_ejecutora = UJ.id_cc $crit1 ORDER BY SP.id_seccion_presupuestal $cond2";
             $resp = mysqli_query($linkbd,$sqlr);
 
             $con = 1;
-            
+
             $numcontrol = $_POST['nummul'] + 1;
 
             if(($nuncilumnas == $numcontrol) || (@ $_POST['numres'] == "-1"))
@@ -210,7 +211,7 @@
                 $imagenforward = "<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";
                 $imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px;cursor:default;' >";
             }
-            else 
+            else
             {
                 $imagenforward = "<img src='imagenes/forward01.png' style='width:17px;cursor:pointer;' title='Siguiente' onClick='numsiguiente()'>";
                 $imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px;cursor:pointer;' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -269,19 +270,19 @@
                             $imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
                             $coloracti = "#C00";
                         }
-                        
+
                         if($gidcta != "")
                         {
                             if($gidcta == $row[0])
                             {
                                 $estilo ='background-color:yellow';
                             }
-                            else 
+                            else
                             {
                                 $estilo = "";
                             }
                         }
-                        else 
+                        else
                         {
                             $estilo = "";
                         }
@@ -345,7 +346,7 @@
                 {
                     echo"<a onClick='saltocol(\"$numx\")'; style='color:#24D915;cursor:pointer;'> $numx </a>";
                 }
-                else 
+                else
                 {
                     echo"<a onClick='saltocol(\"$numx\")'; style='color:#000000;cursor:pointer;'> $numx </a>";
                 }
@@ -354,7 +355,7 @@
                             &nbsp;<a>$imagensforward</a>
                         </td>
                     </tr>
-                </table>";	
+                </table>";
         ?>
 
         <input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>"/>

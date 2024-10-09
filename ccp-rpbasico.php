@@ -28,7 +28,7 @@
 
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
-
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script>
             function cambiaFecha(){
                 var fecha = document.getElementById('fecha').value;
@@ -45,7 +45,7 @@
 				{
 					document.getElementById('ventana2').src="";
 				}
-				else 
+				else
 				{
 					switch(_nomve)
 					{
@@ -132,7 +132,7 @@
                 background-color: white !important;
             }
 
-            
+
 
             .background_active_color{
 				background: #16a085;
@@ -156,14 +156,14 @@
 				box-shadow: none;
 			}
 			.btn-delete{
-				background: red; 	
+				background: red;
 				color: white;
 				border-radius: 5px;
 				border: none;
 				font-size: 13px;
 			}
 			.btn-delete:hover, .btn-delete:focus{
-				background: white; 	
+				background: white;
 				color: red;
 			}
 			.modal-mask {
@@ -242,8 +242,8 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 margin-top: 4px !important;
             }
 
@@ -268,7 +268,7 @@
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
                                 <a onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                                 <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-                                
+
                             </td>
                         </tr>
                     </table>
@@ -280,7 +280,7 @@
 					</div>
 				</div>
 
-                
+
 
                 <div class="row" style="margin: -6px 0px 2px 0px">
                     <div class="col-12">
@@ -330,7 +330,7 @@
                                             <a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
                                         </div>
                                     </div>
-                                    
+
                                 </div>
 
                                 <div class="col-md-1" style="display: grid; align-content:center;">
@@ -393,7 +393,7 @@
                                     <input type="text" id="objeto" name="objeto" class="form-control" v-model="objeto">
                                 </div>
 
-                                
+
 
                             </div>
 
@@ -487,7 +487,7 @@
                                                         <div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">Consecutivo u objeto:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por nombre u objeto de cdp" style="font: sans-serif; " v-on:keyup="searchMonitorCdp" v-model="searchCdp.keywordCdp">
                                                         </div>
@@ -533,7 +533,7 @@
                             </div>
                         </transition>
                     </div>
-                    
+
 
                     <div class="row" style="margin: 10px -5px 0px; height:300px; width:99.6%; overflow-x:hidden;" >
                         <div class="col-12">
@@ -574,7 +574,7 @@
                                         <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:#29FFA3;" align="right" v-on:dblclick="cambiarValor(index)" >
                                             {{ formatonumero(valorReg[index]) }}
                                         </td>
-                                        
+
                                         <?php
                                         $aux=$co;
                                         $co=$co2;
@@ -584,7 +584,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr class='saludo1'>
-                                        <td colspan = '11' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>   
+                                        <td colspan = '11' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
                                         <td align="right" style='font-size:14px;'> {{ formatonumero(totalRp()) }}</td>
                                     </tr>
                                 </tfoot>
@@ -618,11 +618,11 @@
                                 <td style = "width: 10%;">
                                     <input type="text"  style = "width: 80%;" class="colordobleclik" v-model = "numRpRev" @dblclick="ventanaRpRev" @change="validarRpRev">
                                 </td>
-                                
+
                                 <td class = "textoNewR"  style = "width: 8%;">
                                     <label class="labelR">
                                         Descripci&oacute;n:
-                                    </label> 
+                                    </label>
                                 </td>
                                 <td>
                                     <input type="text" style = "width: 100%;" v-model = "descripcionRev">
@@ -678,7 +678,7 @@
                                         <th class="titulosnew00" style="width:8%;">Divipola</th>
                                         <th class="titulosnew00" style="width:8%;">CHIP</th>
                                         <th class="titulosnew00" style="width:8%;">Saldo</th>
-                                        <th style="width:1%;"></th> 
+                                        <th style="width:1%;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -718,7 +718,7 @@
                                                         <!-- <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                             <label for="">Cdp:</label>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por objeto o numero de CDP" style="font: sans-serif; " v-on:keyup="searchMonitorCdpRev" v-model="searchCdpRev.keywordCdpRev">
                                                         </div> -->
@@ -778,7 +778,7 @@
 
         <div id="bgventanamodal2">
             <div id="ventanamodal2">
-                <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
                 </IFRAME>
             </div>
         </div>

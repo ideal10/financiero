@@ -1,13 +1,13 @@
 <?php
 	require "comun.inc";
-	require "funciones.inc"; 
+	require "funciones.inc";
 	session_start();
 	cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
-	header("Cache-control: private"); // Arregla IE 6 
+	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es"> 
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
@@ -21,8 +21,8 @@
 
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
-		
-		<?php titlepag();?> 
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<?php titlepag();?>
 
 		<style>
 			.background_active_color{
@@ -52,14 +52,14 @@
 				box-shadow: none;
 			}
 			.btn-delete{
-				background: red; 	
+				background: red;
 				color: white;
 				border-radius: 5px;
 				border: none;
 				font-size: 13px;
 			}
 			.btn-delete:hover, .btn-delete:focus{
-				background: white; 	
+				background: white;
 				color: red;
 			}
 			.modal-mask {
@@ -128,7 +128,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
@@ -222,7 +222,7 @@
 											{{ formatonumero(valorIngresoCuenta[ingreso[0]]) }}
 										</td>
 										<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> {{ formatonumero(valorIngresoCuenta[ingreso[0]])	 }} </td>
-										
+
 										<?php
 										$aux=$co;
 										$co=$co2;
@@ -239,7 +239,7 @@
 						</div>
 					</div>
 				</div>
-				
+
 				<div v-show="showModal">
 					<transition name="modal">
 						<div class="modal-mask">
@@ -254,13 +254,13 @@
 										</div>
 										<div class="modal-body">
 											<!-- Default unchecked -->
-											
+
 											<!-- <span>Checked names: {{ checkedClasificadores | json }}</span> -->
 											<div class="row" style="margin: 2px 0 0 0; border-radius:4px; background-color: #E1E2E2; ">
 												<div class="col-md-4" style="padding: 12px 0px 0px 30px; font: 120% sans-serif;">
 													<label for="">Buscar por nombre o nit</label>
 												</div>
-											
+
 												<div class="col-md-6" style="padding: 4px">
 													<input type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Ej: Instituto de Casas Fiscales del Ejercito" v-on:keyup.enter="searchMonitorCuin"  v-model="searchCuin.keywordCuin">
 												</div>
@@ -298,7 +298,7 @@
 														<input type="number" v-model="valorCuin" class="form-control mx-sm-3">
 
 														<button type="button" class="btn btn-primary" v-on:click="agregaCuin">Agregar CUIN</button>
-														
+
 													</div>
 												</form>
 
@@ -308,9 +308,9 @@
 															<input type="number" v-model="valorTotal" class="form-control mx-sm-3" readonly>
 													</div>
 												</form>
-												
+
 											</div>
-												
+
 										</div>
 										<div class="modal-intermetio">
 											<div class="row">
@@ -375,7 +375,7 @@
                                                     <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
                                                         <label for="">Fuente:</label>
                                                     </div>
-                                                    
+
                                                     <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                         <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la fuente" v-on:keyup="searchMonitorFuente" v-model="searchFuente.keywordFuente">
                                                     </div>
@@ -402,7 +402,7 @@
                                                             <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[1] }}</td>
                                                             <td style="font: 120% sans-serif; padding-left:10px">{{ fuente[2] }}</td>
                                                             <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ formatonumero(valorIngreso[fuente[1]]) }}</td>
-                                                            
+
                                                             <?php
                                                             $aux=$co;
                                                             $co=$co2;
@@ -436,7 +436,7 @@
                                                 </div>
                                                 <div class="col-2">
                                                     <button type="button" class="btn btn-secondary" v-on:click="buscarFuente()">Volver</button>
-                                                </div>  
+                                                </div>
                                             </div>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 												<span aria-hidden="true" @click="showModal_Solo_Presupuesto = false">&times;</span>
@@ -478,7 +478,7 @@
 											</button>
 										</div>
 										<div class="modal-body">
-											
+
 											<div v-if="!show_table_search" class="loader-table">
 												<div class="spinner"></div>
 											</div>
@@ -507,7 +507,7 @@
 														<input type="number" v-model="valorClasificador" class="form-control mx-sm-3">
 
 														<button type="button" class="btn btn-primary" v-on:click="agregaClasificador">Agregar cuenta</button>
-														
+
 													</div>
 												</form>
 
@@ -517,9 +517,9 @@
 															<input type="number" v-model="valorTotalClasificador" class="form-control mx-sm-3" readonly>
 													</div>
 												</form>
-												
+
 											</div>
-												
+
 										</div>
 										<div class="modal-intermetio">
 											<div class="row">
@@ -561,8 +561,8 @@
 					</transition>
 				</div>
 				<span id="end_page"> </span>
-			</div>	
-		
+			</div>
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/ccp-crearpresupuestoingresos.js"></script>
