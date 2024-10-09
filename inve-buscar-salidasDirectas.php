@@ -21,6 +21,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -184,13 +185,13 @@
 					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' AND estado = 'S' $crit1 $crit2 ORDER BY codigo DESC";
+				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' $crit1 $crit2 ORDER BY codigo DESC";
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
-				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' AND estado = 'S' $crit1 $crit2 ORDER BY codigo DESC $cond2";
+				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' $crit1 $crit2 ORDER BY codigo DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				
 				$con = 1;

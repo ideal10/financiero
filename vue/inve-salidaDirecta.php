@@ -615,6 +615,8 @@
             
             $sqlContCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, estado) VALUES ($consecutivo, '$tipoComprobante', '$fecha', '$descripcion', $total, '1')";
 
+            $sql_update = "UPDATE almginventario SET estado = 'R' WHERE tipomov = 2 AND tiporeg = '06' AND consec = $documento";
+
             foreach ($listaArticulos as $i => $articulos) {
                 
                 $bodega = $cc = $codArticulo = $unidadMedidad = "";
@@ -641,6 +643,7 @@
 
             mysqli_query($linkbd, $sqlInveCab);
             mysqli_query($linkbd, $sqlContCab);
+            mysqli_query($linkbd, $sql_update);
             mysqli_query($linkbd, $sqlInve);
             mysqli_query($linkbd, $sqlCont);
 
