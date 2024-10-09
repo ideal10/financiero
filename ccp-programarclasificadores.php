@@ -1,9 +1,9 @@
 <?php
 	require "comun.inc";
-	require "funciones.inc"; 
+	require "funciones.inc";
 	session_start();
 	cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
-	header("Cache-control: private"); // Arregla IE 6 
+	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -20,7 +20,7 @@
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
-		
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<?php titlepag();?>
 
 		<style>
@@ -39,7 +39,7 @@
 				justify-items: center;
 				align-items: center;
 				height: 40px;
-				margin-bottom: 10px; 
+				margin-bottom: 10px;
 				/* border-radius: 5px; */
 				background: #3a3a3a;
 			}
@@ -100,7 +100,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
@@ -145,7 +145,7 @@
 									?>
 
 								</tr>
-							
+
 						</tbody>
 					</table>
 				</div>
@@ -174,7 +174,7 @@
 							<table class='inicio inicio--no-shadow'>
 								<tbody c>
 									<?php
-										$co ='zebra1'; 
+										$co ='zebra1';
 										$co2='zebra2';
 									?>
 									<tr v-for="nivel in nivel_3" v-bind:class="nivel[1] === padreNivel_4 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
@@ -196,12 +196,12 @@
 								</tbody>
 							</table>
                         </div>
-						
-                        
+
+
 					</div>
 				</div>
 				<div v-show="mostrarNivel_4">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Nivel 4</label>
@@ -250,7 +250,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_5">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Nivel 5</label>
@@ -299,7 +299,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_6">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Nivel 6</label>
@@ -316,7 +316,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
 							<table class='inicio inicio--no-shadow'>
@@ -347,7 +347,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_7">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Nivel 7</label>
@@ -364,7 +364,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
 							<table class='inicio inicio--no-shadow'>
@@ -401,7 +401,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Nivel 8</label>
 							</div>
-						</div>	
+						</div>
 						<table>
 							<thead>
 								<tr>
@@ -413,7 +413,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>		
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
 							<table class='inicio inicio--no-shadow'>
@@ -450,7 +450,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Nivel 9</label>
 							</div>
-						</div>	
+						</div>
 						<table>
 							<thead>
 								<tr>
@@ -462,7 +462,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
 							<table class='inicio inicio--no-shadow'>
@@ -492,14 +492,14 @@
 							</table>
 						</div>
 					</div>
-				</div>		
+				</div>
 				<div v-show="mostrarNivel_10">
 					<div style="margin: 0px 50px 0 50px;">
 						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Nivel 10</label>
 							</div>
-						</div>	
+						</div>
 						<table>
 							<thead>
 								<tr>
@@ -511,7 +511,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
 							<table class='inicio inicio--no-shadow'>
@@ -528,7 +528,7 @@
 										<td v-on:click="mostrarModal(nivel)" width="20%" style='font: 120% sans-serif; text-align:center; background: #FFFFFF;'>
 											<button type="button" class="btn btn-default">
 												<i class="fas fa-plus-square"></i>
-											</button> 
+											</button>
 										</td>
 
 										<?php
@@ -541,7 +541,7 @@
 							</table>
 						</div>
 					</div>
-				</div>	
+				</div>
 
                 <div v-show="showModal">
 					<transition name="modal">
@@ -560,7 +560,7 @@
 										<div v-for="clasificador in listClasi" class="custom-control custom-checkbox">
 											<input type="checkbox" class="custom-control-input" :value="clasificador[0]" v-model="checkedClasificadores" style="z-index: 2000;">
 											<label class="custom-control-label" for="ingresos">{{ clasificador[1] }}</label>
-										</div>	
+										</div>
 										<!-- <span>Checked names: {{ checkedClasificadores | json }}</span> -->
 										<h5 class="modal-title" style="text-align:center; padding-top:30px;padding-bottom:30px;">Se asginaran los clasificadores seleccionados a las siguientes cuentas</h5>
 										<table class="table table-hover">
@@ -847,7 +847,7 @@
 				<span id="end_page"> </span>
 			</div>
 		</div>
-		
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/ccp-programarclasificadores.js"></script>

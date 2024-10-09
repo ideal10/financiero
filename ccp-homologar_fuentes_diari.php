@@ -25,64 +25,7 @@
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-
-		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
-		<style>
-			.inicio--no-shadow{
-				box-shadow: none;
-			}
-
-			[v-cloak]{
-				display : none;
-			}
-
-			.seleccionarTodos {
-				padding: 4px 0px 4px 10px;
-				background: linear-gradient(#337CCF, #1450A3);
-				border: 1px solid;
-				border-top-color: #0A6EBD;
-				border-right-color: #0A6EBD;
-				border-bottom-color: #337CCF;
-				border-left-color: #337CCF;
-				box-shadow: 4px 4px 2px #368eb880;
-				border-radius: 5px;
-				display: flex;
-				align-items: center;
-				flex-direction: row;
-				text-align: center;
-				gap: 5px;
-				color: #fff;
-				cursor: pointer;
-				font-size: 0.8rem;
-			}
-
-			.span-check{
-				margin-right: 0.5em;
-				text-align: center;
-				width: 1.5rem;
-				height: 1.5rem;
-				background-color: rgb(12, 176, 252);
-				border: 2px solid;
-				border-color: rgb(46, 136, 238);
-				border-radius: 5px;
-				cursor: pointer;
-			}
-
-			.span-check-completed {
-				margin-right: 0.5em;
-				text-align: center;
-				width: 1.5rem;
-				height: 1.5rem;
-				background-color: rgb(12, 176, 252);
-				border: 2px solid;
-				border-color: rgb(46, 136, 238);
-				border-radius: 5px;
-				cursor: pointer;
-				background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
-				background-size:auto;
-			}
-		</style>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
     </head>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -100,89 +43,67 @@
 				</td>
         	</tr>
 		</table>
-		<div class="subpantalla" style="height:78%; width:99.6%; overflow:hidden; resize: vertical;">
+		<div class="h-100" >
 			<div id="myapp" v-cloak>
-				<div class="row">
-					<div class="col-12">
-						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Homologar fuentes DIARI:</h4>
-					</div>
-				</div>
-				<div style="height:100%;">
+                <h2 class="titulos m-0">Homologar fuentes DIARI</h2>
+                <div class="d-flex">
+                    <div class="form-control">
+                        <label class="form-label">Buscar fuente:</label>
+                        <input v-on:keyup="buscarFuente" v-model="buscar_fuente" type="text" placeholder="Buscar Fuente.">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Vigencia:</label>
+                        <select v-model="vigencia"  v-on:Change="cargarParametros">
+                            <option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+                        </select>
+                    </div>
+                </div>
+                <button v-show="puedeGuardar" class="btn btn-success ms-2 mt-1 mb-1" @click = "guardarFuentesf04">Guardar Cambios</button>
+                <div class="overflow-y" style="height:60%">
+                    <table>
+                        <thead>
+                            <tr>
+                                <td class='titulos' width="20%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">Fuente CUIPO</td>
+                                <td class='titulos' style="font: 160% sans-serif;">
+                                    Nombre
+                                </td>
+                                <td class='titulos' width = "20%" style="text-align: center;">
+                                    Fuente Diari
+                                </td>
 
-					<div class="row" style="margin: 0px 50px 0; border-radius: 2px; background-color: #E1E2E2; ">
-						<div class="col-md-10" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-                            <label for="">Buscar Fuente. <span style="font-size: 12px; font-weight: bold;"><i>(filtre por fuente o nombre fuente.)</i></span></label>
-						</div>
-						<div class="col-md-2" style="padding: 4px" v-show="puedeGuardar">
-							<button class="col btn btn-success" @click = "guardarFuentesf04">Guardar Cambios</button>
-						</div>
-					</div>
-					<div class="row" style="margin:0px 50px 0; border-radius: 2px; background-color: #E1E2E2;">
-						<div class="col-md-10" style="padding: 4px">
-							<input v-on:keyup="buscarFuente" v-model="buscar_fuente" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Buscar Fuente.">
-						</div>
-						<div class="col-md-2" style="padding: 4px">
-							<select v-model="vigencia" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
-								<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
-							</select>
-						</div>
-					</div>
+                                <td class='titulos' width = "1%"></td>
+                            </tr>
+                        </thead>
+                        <tbody v-if="show_resultados">
 
-					<div style="margin: 10px 50px 0">
-						<table>
-							<thead>
-								<tr>
-									<td class='titulos' width="20%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">Fuente CUIPO</td>
-									<td class='titulos' style="font: 160% sans-serif;">
-										Nombre
-									</td>
-                                    <td class='titulos' width = "20%" style="text-align: center;">
-										Fuente Diari
-									</td>
+                            <tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
+                                <td width="20%" style="font: 160% sans-serif; padding: 5px;">{{ result[0].split('-')[0] }}</td>
+                                <td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
 
-									<td class='titulos' width = "1%"></td>
-								</tr>
-							</thead>
-						</table>
-					</div>
-					<div class="estilos-scroll" style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 62%; overflow: scroll; overflow-x: hidden; background: white;">
-						<table class='inicio inicio--no-shadow'>
-							<tbody v-if="show_resultados">
+                                <td width="20%" style="text-align: center;">
+                                    <div v-on:dblclick="agregarFuenteDiari(result[0],result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                        {{ selFuenteHomologar && selFuenteHomologar[result[0]] }}
+                                    </div>
+                                </td>
 
-								<tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
-									<td width="20%" style="font: 160% sans-serif; padding: 5px;">{{ result[0].split('-')[0] }}</td>
-									<td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
-
-                                    <td width="20%" style="text-align: center;">
-										<div v-on:dblclick="agregarFuenteDiari(result[0],result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
-											{{ selFuenteHomologar && selFuenteHomologar[result[0]] }}
-										</div>
-									</td>
-
-								</tr>
-							</tbody>
-							<tbody v-else>
-								<tr>
-									<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-
-				</div>
-
-
+                            </tr>
+                        </tbody>
+                        <tbody v-else>
+                            <tr>
+                                <td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 				<div v-show="showModal_fuentes_diari">
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">{{ rubroVentanaEmergente }}</h5>
-                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                <span aria-hidden="true" @click="showModal_fuentes_diari = false">&times;</span>
-                                            </button>
+                                            <button type="button" @click="showModal_fuentes_diari = false" class="btn btn-close p-2"><div></div><div></div></button>
                                         </div>
                                         <div class="modal-body">
                                             <div style="margin: 2px 0 0 0;">
@@ -225,7 +146,7 @@
                                                 </table>
                                             </div>
                                         </div>
-                                        <div class="modal-footer">
+                                        <div class="modal-footer d-flex justify-end p-2">
                                             <button type="button" class="btn btn-secondary" @click="showModal_fuentes_diari = false">Cerrar</button>
                                         </div>
                                     </div>

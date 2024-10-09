@@ -26,7 +26,7 @@
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <style>
             [v-cloak]{
                 display : none;
@@ -37,8 +37,8 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 /* margin-top: 4px !important; */
             }
         </style>
@@ -81,7 +81,7 @@
                             <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
                         </tr>
                         <tr>
-                            
+
                             <td class = "textoNewR" style = "width: 25%;">
                                 <label class="labelR">
                                     Clasificador de cuentas Ingresos CCPET:
@@ -112,7 +112,7 @@
                                     <td style="border-right: 1px solid black; padding-left: 10px;">{{ det[1] }}</td>
                                     <td style="width:10%; text-align:center;">{{ det[2] }}</td>
 
-                                    
+
 
                                 </tr>
                             </tbody>
@@ -131,7 +131,7 @@
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important; height: 600px !important;" role="document">
                                     <div class="modal-content"  style = "width: 1200px !important; height: 600px !important;" scrollable>
                                         <div class="modal-header" style="background-color: #E1E2E2; ">
-                                            
+
                                             <h5 class="modal-title">Rubros seleccionados</h5>
 
                                             <div class="close" style = "opacity: 1; display: flex; gap: 10px;">
@@ -143,11 +143,11 @@
                                                 <span aria-hidden="true" @click="mostarRubrosSeleccionados = false">&times;</span>
                                             </button>
                                         </div>
-                                        
+
                                         <div class="modal-body">
                                             <div style="margin: 2px 0 0 0;">
                                                 <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-                                                    
+
                                                 </div>
                                                 <table>
                                                     <thead>
@@ -162,7 +162,7 @@
                                             <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 400px; overflow: scroll; overflow-x: hidden; background: white; ">
                                                 <table class='inicio inicio--no-shadow'>
                                                     <tbody>
-                                                        
+
                                                         <tr v-for="(rubroSel, index) in rubrosSeleccionadosModal" style="font-size: large;" :style = "rubroSel[2] === 'A' ? 'font-weight: bold' : 'cursor: pointer'" v-bind:class="[(index % 2 ? 'contenidonew00' : 'contenidonew01')]">
 
                                                             <td style="width:20%; padding-left: 10px; border-right: 1px solid black">{{ rubroSel[0] }}</td>
@@ -172,7 +172,7 @@
                                                             <input type='hidden' name='rubro[]' v-model="rubroSel[0]">
                                                             <input type='hidden' name='nombreRubro[]' v-model="rubroSel[1]">
                                                             <input type='hidden' name='tipo[]' v-model="rubroSel[2]">
-                                                        
+
                                                         </tr>
                                                     </tbody>
                                                 </table>
