@@ -108,14 +108,15 @@
 			</tr>
 			<tr>
 				<td style="width:5%" class="saludo1">Seleccionar Informe:</td>
-				<td >
-					<select id="tinforme" name="tinforme" class="elementosmensaje" style="width:30%"  onKeyUp="return tabular(event,this)"  onChange="cargarinforme();" >
+				<td style="width:25%">
+					<select id="tinforme" name="tinforme" class="elementosmensaje" style="width:100%"  onKeyUp="return tabular(event,this)"  onChange="cargarinforme();" >
 						<option onChange="" value="0" <?php if($_POST['tinforme']=="0"){echo " SELECTED";}?>   >Seleccione....</option>
 						<option onChange="" value="1" <?php if($_POST['tinforme']=="1"){echo " SELECTED";}?>  >Listado por Procesos</option>
 						<option onChange="" value="2"<?php if($_POST['tinforme']=="2"){echo " SELECTED";}?>   >Listado por Documentos</option>
 					</select> 
 				</td>
-				<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" id="botonaux" onClick="">Buscar</em></td>
+				<td style="padding-bottom:0px"><em class="botonflechaverde" id="botonaux" onClick="">Buscar</em></td>
+				<td></td>
 		</tr>                       
 		</table>
 		<input name="menubotones" id="menubotones" type="hidden" value="<?php echo $_POST['menubotones']?>">
