@@ -3533,19 +3533,45 @@
 			$ttle02="$row[9]%";
 			$ttcolorl2=$row[10];
 		}
-		echo"
-		<td style='height:50px; width:36%;margin-right:0px;padding-right:0px'>
-			<img src='imagenes/escudo.jpg'  style='width:14%;height:131%;float:left;margin-top:1px;'/>
-			<table style='width:85%;height:100%; background: #fff;float:left; border-top-right-radius:4px; border-bottom-right-radius:4px;'>
-				<tr>
-					<td style='font-family:$ttletra1;font-style:$ttflle01;text-align:center;font-size:$ttle01;color:#26abd7;'>$ttentidad</td>
-				</tr>
-				<tr>
-					<td style='font-family:$ttletra2;font-style:$ttflle02;text-align:center;font-size:$ttle02;color:#26abd7;'>$ttlema</td>
-				</tr>
-			</table>
-		</td>";
-		echo('
+        $htmlBtn = '
+            <button type="button" onclick="showDropdown(this)" class="btn btn-primary btn-primary-hover d-flex justify-between align-items-center">
+                <span class="group-hover:text-white">Perfil</span>
+                <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
+            </button>
+            <div class="d-none dropdown-content border border-radius bg-white">
+                <ul>
+                    <li>Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).'</li>
+                    <li>Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'</li>
+                    <li>Fecha ingreso: '.' '.$fec=date("d/m/Y").'</li>
+                    <li>Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
+                    <hr>
+                    <li class="d-flex align-items-center">
+                        <a href="index2.php"> Cerrar sesion</a>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
+                    </li>
+                </ul>
+            </div>
+        ';
+        if(empty($_SESSION)){
+            $htmlBtn = '
+            <button type="button" onclick="window.location.href='."'index2.php'".'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span class="group-hover:text-white">Iniciar sesion</span>
+            </button>
+        ';
+        }
+        $html = '
+            <td class="header-content">
+                <div class="containernew-right">
+                    <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
+                        <h3 class="fs-3 fw-bold text-primary me-3">'.$ttentidad.'</h3>
+                        <div class="dropdown-container">'.$htmlBtn.'</div>
+                    </div>
+                </div>
+            </td>
+        ';
+		echo $html;
+		/*
+        echo('
 		<td style="margin-left:0px;padding-left:0px ">
 			<table class="inicio" style="width:100%;margin-left:0px;padding-left:0px">
 				<tr>

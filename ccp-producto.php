@@ -2,7 +2,7 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
-	require "funciones.inc"; 
+	require "funciones.inc";
 	session_start();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -21,7 +21,7 @@
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
 		<link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<style>
 			.background_active{
 				color: white;
@@ -42,7 +42,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -56,13 +56,13 @@
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 			<div id="myapp" v-cloak>
-				
+
 				<div style="margin: 20px 50px 0 50px; border-radius: 5px !important;">
 					<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
 						<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 							<label for="">Sectores:</label>
 						</div>
-						
+
 						<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 							<input type="text" class="form-control" placeholder="Buscar por nombre de sector" v-on:keyup="searchMonitor" v-model="search.keyword">
 						</div>
@@ -105,7 +105,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Programas:</label>
 							</div>
-							
+
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 								<input type="text" class="form-control" placeholder="Buscar por nombre de programa" v-on:keyup="searchMonitorPrograms" v-model="searchProgram.keywordProgram">
 							</div>
@@ -152,7 +152,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Productos:</label>
 							</div>
-							
+
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 								<input type="text" class="form-control" placeholder="Buscar por nombre de producto" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct">
 							</div>
@@ -203,7 +203,7 @@
 				<span id="end_page"> </span>
 			</div>
 		</div>
-		
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/ccp-producto.js"></script>

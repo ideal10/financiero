@@ -2,7 +2,7 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
-	require "funciones.inc"; 
+	require "funciones.inc";
 	session_start();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -21,7 +21,7 @@
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
 		<link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-		
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<?php titlepag();?>
 
 		<style>
@@ -62,7 +62,7 @@
 				justify-items: center;
 				align-items: center;
 				height: 40px;
-				margin-bottom: 10px; 
+				margin-bottom: 10px;
 				border-radius: 5px;
 				/* border-radius: 5px; */
 				background: #3a3a3a;
@@ -97,7 +97,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -121,7 +121,7 @@
 					<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 						<label for="">Buscar subclase:</label>
 					</div>
-					
+
 					<div class="col-md-6" style="padding: 4px">
 						<input type="text" class="form-control" style="height: auto; border-radius:2px;" placeholder="Ej: Edificios" v-on:keyup.enter="buscarGeneral"  v-model="searchGeneral.keywordGeneral">
 					</div>
@@ -129,14 +129,14 @@
 						<button type="submit" class="btn btn-dark" value="Buscar" style="height: auto; border-radius:5px;" v-on:click="buscarGeneral">Buscar</button>
 					</div>
 				</div>
-				
+
 				<div v-show="mostrarSeccion">
 					<div style="margin: 20px 50px 0 50px; border-radius: 5px !important;">
 						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Secci&oacute;n:</label>
 							</div>
-							
+
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de secci&oacute;n" v-on:keyup="searchMonitor" v-model="search.keyword">
 							</div>
@@ -150,7 +150,7 @@
 							</thead>
 						</table>
 					</div>
-				
+
 					<div style='margin: 0px 50px 20px; border-radius: 0 0 5px 5px; height: 136px; overflow: scroll; overflow-x: hidden; background: white;'>
 						<table class='inicio inicio--no-shadow'>
 							<tbody>
@@ -178,7 +178,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Divisi&oacute;n:</label>
 							</div>
-							
+
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de divisi&oacute;n" v-on:keyup="searchMonitorDivision" v-model="searchDivision.keywordDivision">
 							</div>
@@ -219,7 +219,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Grupos:</label>
 							</div>
-							
+
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de grupo" v-on:keyup="searchMonitorGrupos" v-model="searchGrupo.keywordGrupo">
 							</div>
@@ -260,7 +260,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Clases:</label>
 							</div>
-							
+
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de clase" v-on:keyup="searchMonitorClases" v-model="searchClase.keywordClase">
 							</div>
@@ -301,7 +301,7 @@
 							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 								<label for="">Subclase:</label>
 							</div>
-							
+
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de subclase" v-on:keyup="searchMonitorSubClases" v-model="searchSubClase.keywordSubClase">
 							</div>
@@ -370,7 +370,7 @@
 				</div>
 
 				<div v-show="show_table_search" id="show_table_search">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<hr>
 						<div class="head-results">
 							<p>Resultados</p>
@@ -384,8 +384,8 @@
 									<td width="20%" class='titulos_search' style="font: 160% sans-serif; ">CPC 2 A.C.</td>
 								</tr>
 							</thead>
-						</table> 
-					</div>	
+						</table>
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height:auto; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
 							<tbody v-if="show_resultados">
@@ -414,12 +414,12 @@
 					</div>
 				</div>
 				<!-- <button @click="showModal = true">Click</button> -->
-				
+
 				<!-- end test -->
 				<span id="end_page"> </span>
 			</div>
 		</div>
-		
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/ccp-servicios.js"></script>

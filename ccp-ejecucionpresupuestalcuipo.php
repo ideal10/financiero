@@ -19,6 +19,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
@@ -98,7 +99,7 @@
 			{
 				var fechai = document.form2.fechai.value;
 				var fechaf = document.form2.fechaf.value;
-				
+
 				if(fechai != '' && fechaf != '')
 				{
 					if (!comparar_dos_fechas(fechai, fechaf))
@@ -386,7 +387,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -399,7 +400,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -467,7 +468,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -480,7 +481,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -550,7 +551,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -621,7 +622,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -724,7 +725,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -738,7 +739,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -751,7 +752,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -822,7 +823,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -837,7 +838,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -850,7 +851,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -916,7 +917,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -930,7 +931,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -943,7 +944,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -993,7 +994,7 @@
 								$cx = 0;
 								$sqlReduccion = "
 								SELECT T1.valor, T1.id, T1.vigencia_gasto, T1.indicador_producto, T1.bpin, T1.clasificador, T1.fuente, T1.medio_pago, T1.politica_publica
-								FROM ccpetreduccion AS T1 
+								FROM ccpetreduccion AS T1
 								INNER JOIN ccpetacuerdos AS T2
 								ON T1.acuerdo = T2.id_acuerdo AND T1.vigencia = T2.vigencia
 								WHERE T1.rubro = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";
@@ -1015,7 +1016,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1030,7 +1031,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1043,7 +1044,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -1109,7 +1110,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1124,7 +1125,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1137,7 +1138,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -1202,7 +1203,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1218,7 +1219,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1231,7 +1232,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -1283,7 +1284,7 @@
 								FROM ccpetcdp_detalle AS T1
 								INNER JOIN ccpetcdp AS T2
 								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
-								WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
+								WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY consvigencia";
 								$rescdp = mysqli_query($linkmulti, $sqlcdp);
 								$totalcx = mysqli_num_rows($rescdp);
@@ -1303,7 +1304,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1317,7 +1318,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1329,7 +1330,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = '';
@@ -1384,7 +1385,7 @@
 								FROM ccpetrp_detalle AS T1
 								INNER JOIN ccpetrp AS T2
 								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov
-								WHERE T1.vigencia = '$vigusu' AND T1.cuenta = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
+								WHERE T1.vigencia = '$vigusu' AND T1.cuenta = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY consvigencia";
 								$resrp = mysqli_query($linkmulti, $sqlrp);
 								$totalcx=mysqli_num_rows($resrp);
@@ -1404,7 +1405,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1419,7 +1420,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1432,7 +1433,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -1506,7 +1507,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1521,7 +1522,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1534,7 +1535,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[]= 'NO APLICA';
@@ -1610,7 +1611,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1625,7 +1626,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1638,7 +1639,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -1711,7 +1712,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1726,7 +1727,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1739,7 +1740,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -1814,7 +1815,7 @@
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = 'NO APLICA';
@@ -1829,7 +1830,7 @@
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varcpc[] = 'NO APLICA';
 										$varcpc2[] = 'NO APLICA';
@@ -1842,7 +1843,7 @@
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
-									else 
+									else
 									{
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
@@ -1969,7 +1970,7 @@
 					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 					while ($rowredglobal = mysqli_fetch_row($resredglobal))
-					{ 
+					{
 						//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
 						//$resty = mysqli_query($linkbd,$sqlty);
 						//while ($rowty = mysqli_fetch_row($resty))
@@ -2027,7 +2028,7 @@
 									FROM $nombretablatemporal
 									WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$rowredglobal[0]'
 									GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
-									ORDER BY seccpresupuestal, vigenciagastos, id ASC"; 
+									ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 									$resver = mysqli_query($linkbd,$sqlver);
 									$totalcli = mysqli_num_rows($resver);
 									while ($rowver = mysqli_fetch_row($resver))

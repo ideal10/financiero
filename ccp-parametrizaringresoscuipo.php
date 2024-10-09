@@ -17,7 +17,7 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: Ideal - Presupuesto</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-		
+
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -25,8 +25,7 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-
-		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 
 		<style>
 			.inicio--no-shadow{
@@ -89,7 +88,7 @@
 		<span id="todastablas2"></span>
 		<div id="myapp" v-cloak>
 			<table>
-				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
 				<tr>
 					<td colspan="3" class="cinta">
@@ -102,7 +101,7 @@
 				</tr>
 			</table>
 			<div class="subpantalla" style="height:78%; width:99.6%; overflow:hidden; resize: vertical;">
-			
+
 				<div class="row">
 					<div class="col-12">
 						<table class="inicio">
@@ -113,30 +112,27 @@
 						</table>
 					</div>
 				</div>
-				<div class="row" style="height:100%;">
-					<div class="col-6">
-						<div class="row" style="margin:20px 50px 0; border-radius: 2px; background-color: #E1E2E2; ">
-							<div class="col" style="padding: 12px 0px 0px 30px; font: 120% sans-serif;">
-								<label for="">Buscar Rubro. <span style="font-size: 12px; font-weight: bold;"><i>(filtre por cuenta ccpet, fuente, nombre cuenta ccpet o nombre fuente.)</i></span></label>
-							</div>
-						</div>
-						<div class="row" style="margin:0px 50px 0; border-radius: 2px; background-color: #E1E2E2;">
-							<div class="col-md-10" style="padding: 4px">
-								<input v-on:keyup="buscarRubro" v-model="buscar_rubro" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Buscar Rubro.">
-							</div>
-							<div class="col-md-2" style="padding: 4px">
-								<select v-model="vigencia" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
-								</select>
-							</div>
-							<div class="col-md-12" style="padding: 4px">
-								<select v-model="SecPresupuestal" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option v-for="SelSecPresup in SecPresup" :value="SelSecPresup[5]">{{ SelSecPresup[0] }} - {{ SelSecPresup[1] }}</option>
-								</select>
-							</div>
-						</div>
-
-						<div style="margin: 10px 50px 0">
+				<div class="d-flex w-100" style="max-height:60vh" >
+					<div class="w-50">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Buscar Rubro:</label>
+                                <input type="search" placeholder="filtre por cuenta ccpet, fuente, nombre cuenta ccpet o nombre fuente" v-on:keyup="buscarRubro" v-model="buscar_rubro">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Vigencia:</label>
+                                <select v-model="vigencia"  v-on:Change="cargarParametros" >
+                                        <option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Seccion:</label>
+                                <select v-model="SecPresupuestal"  v-on:Change="cargarParametros">
+                                        <option v-for="SelSecPresup in SecPresup" :value="SelSecPresup[5]">{{ SelSecPresup[0] }} - {{ SelSecPresup[1] }}</option>
+                                </select>
+                            </div>
+                        </div>
+						<div>
 							<table>
 								<thead>
 									<tr>
@@ -151,14 +147,14 @@
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 51%; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div class="table-responsive" >
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados">
-									
+
 									<tr v-for="(result, index) in results" v-on:click="seleccionaCodigos(result[0])" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer;">
 										<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
 										<td style="font: 160% sans-serif;">{{ result[1] }}</td>
-										
+
 									</tr>
 								</tbody>
 								<tbody v-else>
@@ -170,57 +166,64 @@
 						</div>
 					</div>
 
-					<div class="col-6">
-						<div class="row" style="margin:20px 10px 0 0; border-radius: 2px; background-color: #E1E2E2; ">
-							
-							<div class="col-md-12" style="padding: 5px 10px 0px">
-								<select v-model="detSectorial" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Detalle Sectorial...</option>
-									<option v-for="SeldetSecto in detSecto" :value="SeldetSecto[0]">{{ SeldetSecto[0] }} - {{ SeldetSecto[1] }}</option>
-								</select>
-							</div>
-
-							<div class="col-md-4" style="padding: 5px 10px 0px">
-								<select v-model="destEspecifica" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px"  v-on:change="valida_destEspecifica">
-									<option disabled value="">Destinación Especifica...</option>
-									<option value='SI'>SI</option>
-									<option value='NO'>NO</option>
-								</select>
-							</div>
-						
-							<div class="col-md-8" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
-								<select v-model="tiponorma" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Tipo de Norma...</option>
-									<option v-for="SeltNorma in tNorma" :value="SeltNorma[0]">{{ SeltNorma[0] }} - {{ SeltNorma[1] }}</option>
-								</select>
-							</div>
-						
-							<div class="col-md-12" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
-								<select v-model="numFuente" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Fuente...</option>
-									<option v-for="SelnFuente in nFuente" :value="SelnFuente[0]">{{ SelnFuente[0] }} - {{ SelnFuente[1] }}</option>
-								</select>
-							</div>
-
-							<div class="col-md-6" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
-								<input v-model="numeroNorma" type="text" style="width:100%;height:35px" class="form-control" style="height: auto; border-radius:4px;" placeholder="Número de la norma">
-							</div>
-
-							<div class="col-md-6" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
-								<input type="text" id="fecha" name="fecha" style="width:100%;height:35px" class="form-control colordobleclik" title="DD/MM/YYYY" placeholder="Fecha Norma" onchange=""  onDblClick="displayCalendarFor('fecha');" readonly autocomplete="off">
-							</div>
-							<div class="col-md-6" style="padding: 5px 10px 5px" v-show="show_destEspecifica">
-								<input v-model="valorPorcentaje" type="text" style="width:100%;height:35px" class="form-control" style="height: auto; border-radius:4px;" placeholder="Porcentaje">
-							</div>
-							<div class="col-md-6" style="padding: 5px 10px 5px" v-show="show_destEspecifica">
-								<select v-model="tipoValor" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Tipo de Valor...</option>
-									<option value='0'>Porcentaje</option>
-									<option value='1'>Valor</option>
-								</select>
-							</div>
-						</div>
-						<div style="margin: 0px 10px 0px 0px">
+					<div class="w-50">
+						<div class="d-flex" >
+                            <div class="form-control">
+                                <label class="form-label">Detalle Sectorial:</label>
+                                <select v-model="detSectorial" >
+                                    <option v-for="SeldetSecto in detSecto" :value="SeldetSecto[0]">{{ SeldetSecto[0] }} - {{ SeldetSecto[1] }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Destinación Especifica:</label>
+                                <select v-model="destEspecifica" v-on:change="valida_destEspecifica">
+                                    <option value='SI'>SI</option>
+                                    <option value='NO'>NO</option>
+                                </select>
+                            </div>
+                            <div class="form-control" v-show="show_destEspecifica">
+                                <label class="form-label">Tipo de Norma:</label>
+                                <select  v-model="tiponorma">
+                                    <option v-for="SeltNorma in tNorma" :value="SeltNorma[0]">{{ SeltNorma[0] }} - {{ SeltNorma[1] }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div v-show="show_destEspecifica">
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Fuente:</label>
+                                    <select  v-model="numFuente">
+                                        <option v-for="SelnFuente in nFuente" :value="SelnFuente[0]">{{ SelnFuente[0] }} - {{ SelnFuente[1] }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Número de norma:</label>
+                                    <input v-model="numeroNorma" type="text"  placeholder="Número de la norma">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Fecha de norma:</label>
+                                    <input type="text" id="fecha" name="fecha"  class="bg-warning cursor-pointer" title="DD/MM/YYYY" placeholder="Fecha Norma" onDblClick="displayCalendarFor('fecha');" readonly autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Porcentaje:</label>
+                                    <input v-model="valorPorcentaje" type="text" placeholder="Porcentaje">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Valor:</label>
+                                    <select v-model="tipoValor">
+                                        <option value='0'>Porcentaje</option>
+                                        <option value='1'>Valor</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+						<div class="table-responsive">
 							<table>
 								<thead>
 									<tr>
@@ -234,27 +237,23 @@
 									<th class="titulosnew01">Porcentaje</th>
 									</tr>
 								</thead>
-							</table>
-						</div>
-						<div style="margin: 0 10px 0 0; border-radius: 0 0 0 5px; height: 43%; overflow: scroll; overflow-x: hidden; background: white; ">
-							<table>
-								<tbody v-if="show_resultados_seleccionados">
-									<tr v-for="(result2, index) in results_seleccionadosOrd" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
-										<td width="20%"  style=" padding: 5px;">{{ result2[0] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[1] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[2] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[3] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[4] }}</td>
-										<td style="width:15%;text-align:Center;">{{ result2[5] }}</td>
-										<td style="width:15%;text-align:Center;">{{ result2[6] }}</td>
-										<td style="text-align:Center;">{{ result2[7] }}</td>
-									</tr>
-								</tbody>
-								<tbody v-else>
-									<tr>
-										<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin Información Almacenada</td>
-									</tr>
-								</tbody>
+                                <tbody v-if="show_resultados_seleccionados">
+                                    <tr v-for="(result2, index) in results_seleccionadosOrd" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
+                                        <td width="20%"  style=" padding: 5px;">{{ result2[0] }}</td>
+                                        <td style="width:10%;text-align:Center;">{{ result2[1] }}</td>
+                                        <td style="width:10%;text-align:Center;">{{ result2[2] }}</td>
+                                        <td style="width:10%;text-align:Center;">{{ result2[3] }}</td>
+                                        <td style="width:10%;text-align:Center;">{{ result2[4] }}</td>
+                                        <td style="width:15%;text-align:Center;">{{ result2[5] }}</td>
+                                        <td style="width:15%;text-align:Center;">{{ result2[6] }}</td>
+                                        <td style="text-align:Center;">{{ result2[7] }}</td>
+                                    </tr>
+                                </tbody>
+                                <tbody v-else>
+                                    <tr>
+                                        <td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin Información Almacenada</td>
+                                    </tr>
+                                </tbody>
 							</table>
 						</div>
 					</div>
@@ -264,7 +263,7 @@
 					<span>Cargando...</span>
 				</div>
 
-			</div>	
+			</div>
 		</div>
 
 		<script type="module" src="./presupuesto_ccpet/clasificadores/ccp-parametrizaringresoscuipo.js"></script>

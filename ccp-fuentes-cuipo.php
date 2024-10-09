@@ -1,9 +1,9 @@
 <?php
 	require "comun.inc";
-	require "funciones.inc"; 
+	require "funciones.inc";
 	session_start();
 	cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
-	header("Cache-control: private"); // Arregla IE 6 
+	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 
@@ -19,11 +19,11 @@
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
         <link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-		
-		<?php titlepag();?> 
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<?php titlepag();?>
 
 		<style>
-			
+
 			.inicio--no-shadow{
 				box-shadow: none;
 			}
@@ -35,8 +35,8 @@
 				justify-items: center;
 				align-items: center;
 				height: 40px;
-				margin-bottom: 10px; 
-				border-radius: 5px; 
+				margin-bottom: 10px;
+				border-radius: 5px;
 				background: #3a3a3a;
 			}
 			.head-results p{
@@ -70,7 +70,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
@@ -88,7 +88,7 @@
 					<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 						<label for="">Buscar por entidad o fuente</label>
 					</div>
-					
+
 					<div class="col-md-6" style="padding: 4px">
 						<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Ej: Proposito General Libre Destinacion" v-on:keyup.enter="searchMonitor"  v-model="search.keyword">
 					</div>
@@ -98,7 +98,7 @@
 				</div>
 				<span id="start_page"> </span>
 				<div>
-					
+
 					<div>
 						<div style="margin: 4px 50px 0">
 							<table>
@@ -137,11 +137,11 @@
 						</div>
 					</div>
 				</div>
-				
+
 				<span id="end_page"> </span>
 			</div>
 		</div>
-		
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/ccp-fuentes-cuipo.js"></script>

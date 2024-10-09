@@ -17,7 +17,7 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: Ideal - Presupuesto</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-        
+
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -25,9 +25,8 @@
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<style>
 			.inicio--no-shadow{
 				box-shadow: none;
@@ -36,7 +35,7 @@
 			[v-cloak]{
 				display : none;
 			}
-			
+
 			.seleccionarTodos {
 				padding: 4px 0px 4px 10px;
 				background: linear-gradient(#337CCF, #1450A3);
@@ -88,7 +87,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
@@ -123,7 +122,7 @@
 									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
 								</select>
 								<!-- <button v-on:click="buscarRubro" type="submit" class="col btn btn-primary" value="Buscar"  style="height: auto; border-radius:5px;">Buscar</button> -->
-							</div>	
+							</div>
 						</div>
 
 						<div style="margin: 10px 50px 0">
@@ -146,11 +145,11 @@
 						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 62%; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados">
-									
+
 									<tr v-for="(result, index) in results" v-on:click="seleccionaCodigos(result)" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer;">
 										<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
 										<td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
-										
+
 									</tr>
 								</tbody>
 								<tbody v-else>
@@ -192,7 +191,7 @@
 						<div style="margin: 0 50px 0 0; border-radius: 0 0 0 5px; height: 62%; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados_seleccionados">
-									
+
 									<tr v-for="(result, index) in results_seleccionadosOrd" v-on:click="seleccionaCodigos(result)" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
 										<td width="30%" :style="result[2] == 'A' ? myStyleMayor : ''" style=" padding: 5px;">{{ result[0] }}</td>
 										<td :style="result[2] == 'A' ? myStyleMayor : ''">{{ result[1] }}</td>
@@ -213,7 +212,7 @@
                     <span>Cargando...</span>
                 </div>
 
-			</div>	
+			</div>
 		</div>
 
         <script type="module" src="./presupuesto_ccpet/clasificadores/ccp-generarclasificadorgastos.js"></script>

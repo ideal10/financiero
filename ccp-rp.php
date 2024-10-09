@@ -9,7 +9,7 @@
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	
+
 ?>
 <html lang="es">
     <head>
@@ -23,6 +23,7 @@
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<script>
 
 			function guardar()
@@ -51,9 +52,9 @@
 					}else{
 						despliegamodalm('visible','2','Falta saldo en el CDP');
 					}
-					
+
 				}else if(document.form2.tipomovimiento.value=='401' || document.form2.tipomovimiento.value=='402'){
-					
+
 					if (document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.objetorp.value!='')
 					{
 						despliegamodalm('visible','4','Esta Seguro de REVERSAR','1');
@@ -68,24 +69,24 @@
 					}else{
 						despliegamodalm('visible','2','La fecha del documento debe coincidir con su vigencia');
 					}
-					
-					
+
+
 				}
-			
-				
+
+
 			}
 			function validar(formulario)
 			{
 				var fec = document.form2.fecha.value;
 				if(fec!='')
 				{
-					document.form2.oculto.value=1;	
+					document.form2.oculto.value=1;
 					document.form2.action="ccp-rp.php";
 					document.form2.submit();
 				}
 				else
 				{
-					document.form2.numerocdp.value=-1;	
+					document.form2.numerocdp.value=-1;
 					despliegamodalm('visible','2','Debe escoger la fecha del registro');
 				}
 			}
@@ -93,7 +94,7 @@
 			{
 				document.form2.action="pdfrprecom.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -102,20 +103,20 @@
 				if (document.form2.tercero.value!="")
 				{
 					document.form2.bt.value='1';
-					document.form2.oculto.value='0'; 
+					document.form2.oculto.value='0';
 					document.form2.submit();
 				}
 		 	}
-			function resumar() 
-			{ 
+			function resumar()
+			{
  				cali=document.getElementsByName('dcuentas[]');
  				valrubro=document.getElementsByName('dgastos[]');
  				valrubro2=document.getElementsByName('dcdpgastos[]');
  				sumar=0;
  				errores=0;
 				// document.form2.todos.checked=chkbox.checked;
-				for (var i=0;i < cali.length;i++) 
-				{ 
+				for (var i=0;i < cali.length;i++)
+				{
 					//alert('si'+i+' '+cali.item(i).value);
 					//cali.item(i).checked = true;
 					if(parseFloat(valrubro.item(i).value)<=parseFloat(valrubro2.item(i).value))
@@ -129,13 +130,13 @@
 					}
 					//alert("cabio"+habdesv.item(i).value);
 					//alert("cabio"+habdesv.item(i).value);
-				} 
+				}
 				document.form2.cuentagas2.value=sumar;
 				document.form2.valorrp.value=sumar;
 				document.form2.cuentagas.value=sumar;
 				document.form2.oculto.value=0;
 				if (errores==0){document.form2.submit();}
-			} 
+			}
 			function despliegamodal2(_valor,v)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
@@ -151,7 +152,7 @@
 					}else if(v==3){
 						document.getElementById('ventana2').src="registro-ventana03.php?vigencia="+document.form2.vigencia.value;
 					}
-					
+
 				}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -169,7 +170,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -201,22 +202,33 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("ccpet");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta">
-					<a onClick="location.href='ccp-rp.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a onClick="location.href='ccp-buscarp.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a href="#" <?php if($_POST['oculto']==2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" title="Imprimir" style="width:29px; height:25px;"></a>
-				</td>
-			</tr>
      	</table>
+        <div class="bg-white group-btn p-1">
+            <button type="button" onclick="location.href='ccp-rp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Nuevo</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
+            </button><button type="button" onclick="guardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Guardar</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path></svg>
+            </button><button type="button" onclick="location.href='ccp-buscarp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Buscar</span>
+                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
+            </button><button type="button" onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span class="group-hover:text-white">Agenda</span>
+                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z"></path></svg>
+            </button><button type="button" onclick="window.open('ccp-principal');" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Nueva ventana</span>
+                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
+            </button><button type="button" onclick="window.location.href='#'" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+                <span>Exportar PDF</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path></svg>
+            </button>
+        </div>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -227,7 +239,7 @@
 			}
 
             $maxVersion = ultimaVersionGastosCCPET();
-			
+
 			/*$valorcontra=busca_cdpcontrato($_POST[numerocdp],$vigusu,'CDP');
 			$_POST[ncontrato]=$valorcontra[0];
 			$_POST[tercero]=$valorcontra[1];
@@ -242,7 +254,7 @@
 			//**** busca cuenta
 			if($_POST['bc']!='')
 			{
-				$nresul=buscacuentaccpetgastos($_POST['cuenta'], $maxVersion);			
+				$nresul=buscacuentaccpetgastos($_POST['cuenta'], $maxVersion);
 			  	if($nresul!='')
 			   	{
 			  		$_POST['ncuenta']=$nresul;
@@ -260,8 +272,8 @@
 				$_POST['dgastos']=array();
 				$_POST['diferencia']=0;
 				$_POST['cuentagas']=0;
-				$_POST['cuentaing']=0;																			
-			}	 
+				$_POST['cuentaing']=0;
+			}
 			// echo $_POST[tipomovimiento];
 		?>
 		<form name="form2" method="post" action="#">
@@ -279,7 +291,7 @@
 				<tr>
 					<td>
 						<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" >
-							<?php 
+							<?php
 								$user=$_SESSION['cedulausu'];
 								$sql="SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 								$res=mysqli_query($linkbd, $sql);
@@ -287,7 +299,7 @@
 								if($num==1){
 									$sqlr="select * from tipo_movdocumentos where estado='S' and modulo=3 AND (id='2' OR id='4')";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row =mysqli_fetch_row($resp)) 
+									while ($row =mysqli_fetch_row($resp))
 									{
 										if($_POST['tipomovimiento']==$row[0].$row[1]){
 											echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
@@ -306,7 +318,7 @@
 										}
 									}
 								}
-								
+
 							?>
 						</select>
 					</td>
@@ -325,16 +337,16 @@
 				 if(isset($_POST['numerocdp'])){
 					 if(!empty($_POST['numerocdp'])){
 						// $_POST[saldocdp]=generaSaldoCDPccpet($_POST[numerocdp],$vigusu,$fechaf1);
-	
+
 					 }
 				 }
 				 if($_POST['oculto']!="")
-				{		
-					
+				{
+
 					$fec=date("d/m/Y");
-					//$_POST[fecha]=$fec; 	
-					$_POST['valor']=0; 	
-					// $_POST[valorrp]=0; 			 
+					//$_POST[fecha]=$fec;
+					$_POST['valor']=0;
+					// $_POST[valorrp]=0;
 					$_POST['cuentaing']=0;
 					$_POST['cuentagas']=0;
 					$_POST['cuentaing2']=0;
@@ -376,7 +388,7 @@
 					?>
 						<td style="width:15%;">
 							<input type="text" name="rp" id="rp" value="<?php echo $_POST['rp'] ?>" style="width:80%;" readonly/>
-							<a href="#" onClick="despliegamodal2('visible',1);" title="Buscar Registro"><img src="imagenes/find02.png" style="width:20px;"></a>  
+							<a href="#" onClick="despliegamodal2('visible',1);" title="Buscar Registro"><img src="imagenes/find02.png" style="width:20px;"></a>
 						</td>
 						<input type="hidden" name="tercero" id="tercero" value="<?php echo $_POST['tercero']?>">
 						<input type="hidden" name="cdp" id="cdp" value="<?php echo $_POST['cdp'] ?>">
@@ -386,7 +398,7 @@
 					?>
 						<td style="width:15%;">
 							<input type="text" name="rp" id="rp" value="<?php echo $_POST['rp'] ?>" style="width:80%;" readonly/>
-							<a href="#" onClick="despliegamodal2('visible',3);" title="Buscar Registro"><img src="imagenes/find02.png" style="width:20px;"></a>  
+							<a href="#" onClick="despliegamodal2('visible',3);" title="Buscar Registro"><img src="imagenes/find02.png" style="width:20px;"></a>
 						</td>
 						<input type="hidden" name="tercero" id="tercero" value="<?php echo $_POST['tercero']?>">
 						<input type="hidden" name="cdp" id="cdp" value="<?php echo $_POST['cdp'] ?>">
@@ -397,7 +409,7 @@
                     <td style="width:15%;"><input  type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia'] ?>" style="width:80%;" readonly/> </td>
                     <td rowspan="7" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>
                 </tr>
-               	
+
 				<?php
 				if($_POST['tipomovimiento']=='201')
 				{
@@ -407,8 +419,8 @@
 						<td ><input id="ncontrato" type="text" name="ncontrato" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)"  value="<?php echo $_POST['ncontrato']?>" style="width:80%;" /></td>
 						<td class="saludo1">Nomina:</td>
 						<td >
-							<?php 
-								
+							<?php
+
 								if(isset($_POST['numerocdp']) && $_POST['numerocdp']!='-1'){
 									$sqlrNom = 'SELECT * FROM hum_nom_cdp_rp WHERE cdp = '.$_POST['numerocdp'].' AND vigencia='.$_POST['vigencia'];
 									$resultNom = mysqli_query($linkbd, $sqlrNom);
@@ -426,10 +438,10 @@
 								else {$chk2='';}
 							?>
 							<input type="checkbox" name="nomina" id="nomina" value="1" <?php echo $chk2 ?> onChange="document.form2.submit();"/>
-								  
+
 						</td>
 						<td class="saludo1" style="width:10%">Destino de compra:</td>
-            <td width="21%"> 
+            <td width="21%">
 							<select name="destcompra" id="destcompra" style="width: 95%">
 								<?php
 									$sql="SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
@@ -440,11 +452,11 @@
 										}else{
 											echo "<option value='$row[0]'>$row[1]</option>";
 										}
-										
+
 									}
 								?>
 							</select>
-						</td> 
+						</td>
 					</tr>
 					<tr>
 						<td class="saludo1">Numero CDP:</td>
@@ -464,25 +476,25 @@
 										where  tb1.tipo_mov='201'
 										and tb1.vigencia='$vigusu'";
 										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
-										
+
 									}
-										
+
 										$resp = mysqli_query($linkbd, $sqlr);
 										$valorCDP = 0;
-										while ($row =mysqli_fetch_row($resp)) 
+										while ($row =mysqli_fetch_row($resp))
 										{
 											$valorCDP = generaSaldoCDPccpet($row[2],$row[1],$fechaf1);
 											if($valorCDP>0){
 												if($row[2]==$_POST['numerocdp'])
 												{
 													if ($_POST['oculto']==1)
-													{	
+													{
 														$_POST['solicita']=$row[6];
 														$_POST['fechacdp']=$row[3];
                                                         preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fechacdp'], $fecha);
-														$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];	 
-														$_POST['fechacdp']=$fechaf;		
-														$_POST['vigenciaCDP']=$fecha[1];		 				
+														$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
+														$_POST['fechacdp']=$fechaf;
+														$_POST['vigenciaCDP']=$fecha[1];
 														$_POST['objetorp']=$row[7];
 														$_POST['valorrp']=$valorCDP;
 														$_POST['scdp']=$valorCDP;
@@ -492,9 +504,9 @@
 												}
 												else{echo "<option value='$row[2]'>$row[2]</option>";}
 											}
-										
-										}			
-									?> 
+
+										}
+									?>
 							</select>
 							<input type="hidden" name="scdp" id="scdp" value="<?php echo $_POST['scdp']; ?>" >
 						</td>
@@ -504,10 +516,10 @@
 						<td><input name="saldocdp" type="text" id="saldocdp"  value="<?php echo $_POST['saldocdp']; ?>"  maxlength="10" style="width:80%;" readonly></td>
 
 					</tr>
-					<tr> 
+					<tr>
 						<td class="saludo1">Tercero:</td>
 						<td>
-							<input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" style="width:80%">&nbsp;<a onClick="despliegamodal2('visible',2);" title="Listado Terceros"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a> 
+							<input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" style="width:80%">&nbsp;<a onClick="despliegamodal2('visible',2);" title="Listado Terceros"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
 							<input type="hidden" value="0" name="bt">
 						</td>
 						<td colspan="4">
@@ -540,7 +552,7 @@
 			  		$nresul=buscatercero($_POST['tercero']);
 			  		if($nresul!='')
 			   		{
-						
+
 			  			$_POST['ntercero']=$nresul;
   						echo"
 						<script>
@@ -556,17 +568,17 @@
 							despliegamodalm('visible','2','Tercero Incorrecto');
 							document.form2.tercero.value='';
 							document.form2.tercero.select();
-		  					document.form2.tercero.focus();	
+		  					document.form2.tercero.focus();
 			  			</script>";
 			  		}
-					
+
 				}
 			?>
-			<?php 
+			<?php
 				if($_POST['tipomovimiento']=='201')
 				{
 			?>
-				<div class="subpantalla" style="height:34.5%; width:99.6%; overflow-x:hidden;">   
+				<div class="subpantalla" style="height:34.5%; width:99.6%; overflow-x:hidden;">
 					<table class="inicio" width="99%">
 						<tr><td class="titulos" colspan="7">Detalle RP</td></tr>
 						<tr>
@@ -577,7 +589,7 @@
 							<td class="titulos2">Indicador Producto</td>
 							<td class="titulos2">Medio de Pago</td>
 							<td class="titulos2" style='width:10%'>Valor</td>
-							
+
 						</tr>
 						<?php
 							if ($_POST['oculto']==1)
@@ -598,7 +610,7 @@
 								{
 									$sqlr="Select * from ccpetcdp_detalle  where vigencia=$_POST[vigenciaCDP] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row =mysqli_fetch_row($resp)) 
+									while ($row =mysqli_fetch_row($resp))
 									{
 
 										 $_POST['dcuentas'][]=$row[3];
@@ -618,7 +630,7 @@
 										$_POST['bpim'][] = $row[16];
 
 										$_POST['medioPago'][] = $row[12];
-										
+
 
 										$nproductoservicio = buscaservicioccpetgastos($row[4]);
 
@@ -635,7 +647,7 @@
 								{
 									$sqlr="Select * from ccpetcdp_detalle  where vigencia='".$_POST['vigenciaCDP']."' and consvigencia='".$_POST['numerocdp']."' AND tipo_mov='201' order by consvigencia";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row =mysqli_fetch_row($resp)) 
+									while ($row =mysqli_fetch_row($resp))
 									{
 										$_POST['dcuentas'][]=$row[3];
 										$nresul=buscacuentaccpetgastos($row[3], $maxVersion);
@@ -683,7 +695,7 @@
 									<td>".$_POST['dcindicador'][$x]."</td>
 									<td>".$_POST['medioPago'][$x]."</td>
 									<td><input type='text' name='dgastos[]' value='".$_POST['dgastos'][$x]."' style='text-align:right; width:100%' class='inpnovisibles' onBlur='resumar()' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)'/></td>
-									
+
 								</tr>";
 								//$cred= $vc[$x]*1;
 								$gas=$_POST['dgastos'][$x];
@@ -710,11 +722,11 @@
 							</tr>
 							<tr class='titulos2'>
 								<td>Son:</td>
-								<td colspan= '7'>$_POST[letras]</td>	
+								<td colspan= '7'>$_POST[letras]</td>
 							</tr>
 							<script>
 								//alert('Tercero Incorrecta');document.form2.tercero.select();
-								document.form2.valorrp.value=document.form2.cuentagas.value;	
+								document.form2.valorrp.value=document.form2.cuentagas.value;
 							</script>";
 						?>
 					</table>
@@ -738,19 +750,19 @@
 						$_POST['dcuentas']=array();
 						$_POST['dncuentas']=array();
 						$_POST['dgastos']=array();
-						$_POST['dfuentes']=array();	
+						$_POST['dfuentes']=array();
 						$_POST['dcfuentes']=array();
 						$_POST['dindicador']=array();
 						$_POST['dcindicador']=array();
-						$_POST['medioPago']=array();		 			 			 			 		   
+						$_POST['medioPago']=array();
 						$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[rp] AND tipo_mov='201' order by CUENTA";
 						//echo $sqlr;
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row =mysqli_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp))
 						{
 							$_POST['dcuentas'][]=$row[3];
-							$nresul=buscacuentaccpetgastos($row[3], $maxVersion);			
-							$_POST['dncuentas'][]=$nresul;				 
+							$nresul=buscacuentaccpetgastos($row[3], $maxVersion);
+							$_POST['dncuentas'][]=$nresul;
 							$_POST['dgastos'][]=generaSaldoRPxcuenta($_POST['rp'],$row[3],$vigusu);
 							$nfuente=buscafuenteppto($row[3],$vigusu);
 							$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
@@ -764,7 +776,7 @@
 							// $_POST[medioPago][]=$row[12];
 						}
 						$co="zebra1";
-						$co2="zebra2";						
+						$co2="zebra2";
 						for ($x=0;$x< count($_POST['dcuentas']);$x++)
 						{
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -813,7 +825,7 @@
 					?>
 				</table>
 			</div>
-			<?php 
+			<?php
 			}
 			?>
   				<?php
@@ -827,7 +839,7 @@
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);
 						if($bloq>=1)
-						{	
+						{
 							$sqlr="select count(*) from ccpetrp where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero] AND tipo_mov='201'";
 							$res=mysqli_query($linkbd, $sqlr);
 							while($r=mysqli_fetch_row($res))
@@ -836,7 +848,7 @@
 							}
 	  						if($numerorecaudos==0)
 	 						{
- 								$nr="1";				
+ 								$nr="1";
 								$totalrp=0;
 								$totalrp=array_sum($_POST['dgastos']);
 								$_POST['valorrp']=0+$totalrp;
@@ -852,38 +864,38 @@
   								else
   		 						{
 		  							$sqlr="insert into contrasolicitudcdpppto (proceso, ndoc, tipodoc, vigencia, estado) values ('$_POST[ncontrato]','$_POST[numero]','RP','$_POST[vigencia]','S')";
-		 							 mysqli_query($linkbd, $sqlr);  
-		  							
-									
+		 							 mysqli_query($linkbd, $sqlr);
+
+
 									$sqlr="update ccpetcdp set saldo=saldo-".$_POST['valorrp']." where vigencia=".$vigusu." and consvigencia=$_POST[numerocdp] AND tipo_mov='201'";
 									mysqli_query($linkbd, $sqlr);
-									
-									$sqlr="select sum(saldo) from ccpetcdp_detalle where consvigencia=$_POST[numerocdp] and vigencia=$_POST[vigencia] AND tipo_mov='201' ";	
+
+									$sqlr="select sum(saldo) from ccpetcdp_detalle where consvigencia=$_POST[numerocdp] and vigencia=$_POST[vigencia] AND tipo_mov='201' ";
 									$res=mysqli_query($linkbd, $sqlr);
-									$row =mysqli_fetch_row($res); 
-									
+									$row =mysqli_fetch_row($res);
+
 									if($row[0]==$_POST['valorrp']){
 										$sqlr="update ccpetcdp set estado='C' where vigencia=".$vigusu." and consvigencia=$_POST[numerocdp] and tipo_mov='201'";
-										mysqli_query($linkbd, $sqlr); 
+										mysqli_query($linkbd, $sqlr);
 									}
-									
+
 									for($x=0;$x<count($_POST['dgastos']);$x++)
 			 						{
 			 							//$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
-			 							//mysql_query($sqlr,$linkbd); 
+			 							//mysql_query($sqlr,$linkbd);
 										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, proyecto, bpim) values('$_POST[vigencia]','$_POST[numero]','".$_POST['dcuentas'][$x]."','".$_POST['dServProduct'][$x]."','".$_POST['dfuentes'][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'201','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."','".$_POST['dproyecto'][$x]."', '".$_POST['bpim'][$x]."')";
-										mysqli_query($linkbd, $sqlr); 
-										 
+										mysqli_query($linkbd, $sqlr);
+
 			 							$sqlr="update ccpetcdp_detalle set saldo=saldo-".$_POST['dgastos'][$x]." where  cuenta='".$_POST['dcuentas'][$x]."' and consvigencia=$_POST[numerocdp] and  vigencia=".$vigusu." and tipo_mov='201' ";
 			  							mysqli_query($linkbd, $sqlr);
-			  									 
+
 			 						}
 			 						if($_POST['nomina']=='1')
 			  						{
 										$sqlrco ="UPDATE hum_nom_cdp_rp SET rp='$_POST[numero]' WHERE cdp='$_POST[numerocdp]' AND vigencia='$_POST[vigencia]'";
 										mysqli_query($linkbd, $sqlrco);
 			  						}
-								 	echo "<script>despliegamodalm('visible','1','Se ha almacenado el Registro Presupuestal con Exito ');</script>"; 
+								 	echo "<script>despliegamodalm('visible','1','Se ha almacenado el Registro Presupuestal con Exito ');</script>";
 		  						}
 								//********* creacion del cdp ****************
 	  						}
@@ -896,7 +908,7 @@
 					}//*** if de control de guardado
 				}else if($_POST['tipomovimiento']=='401' or $_POST['tipomovimiento']=='402')
 				{
-					
+
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//***************PARTE PARA REVERSAR LA INFORMACION CDP y REGISTRO PRESUPUESTAL
@@ -907,13 +919,13 @@
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);
 						if($bloq>=1)
-						{	
-							$nr="1";				
+						{
+							$nr="1";
 							$totalrp=0;
 							$totalrp=array_sum($_POST['dgastos']);
 							$_POST['valorrp']=0+$totalrp;
 							//************** modificacion del presupuesto **************
-									
+
 									$gfecha=getdate();
 									$d=$gfecha['mday'];
 									if($d<10){
@@ -927,18 +939,18 @@
 									$gfecha=$a."-".$m."-".$d;
 									// echo $gfecha;
 								if($_POST['tipomovimiento']=='401'){
-									
+
 									$sqlr="insert into ccpetrp (vigencia,consvigencia,idcdp,estado,fecha,detalle,user,tipo_mov) values (".$vigusu.",'$_POST[rp]','$_POST[cdp]','R','$fechaf','$_POST[objetorp]','".$_SESSION['nickusu']."','401')";
 									mysqli_query($linkbd, $sqlr);
 									$sql="UPDATE ccpetrp SET estado='R' where consvigencia='$_POST[rp]' AND vigencia='$vigusu'  ";
 									mysqli_query($linkbd, $sql);
-									
+
 								}else if($_POST['tipomovimiento']=='402'){
-									
+
 									$sqlr="insert into ccpetrp (vigencia,consvigencia,idcdp,fecha,detalle,user,tipo_mov) values (".$vigusu.",'$_POST[rp]','$_POST[cdp]','$fechaf','$_POST[objetorp]','".$_SESSION['nickusu']."','402')";
 									mysqli_query($linkbd, $sqlr);
 									// echo $sqlr."<br><br>";
-									
+
 								}
 							for($x=0;$x<count($_POST['dgastos']);$x++)
 							{
@@ -950,14 +962,14 @@
 									mysqli_query($linkbd, $sqlr);
 
 									$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago) values('$_POST[vigencia]','$_POST[rp]','".$_POST['dcuentas'][$x]."','".$_POST['dcfuentes'][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'401','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."')";
-									mysqli_query($linkbd, $sqlr); 
+									mysqli_query($linkbd, $sqlr);
 									// echo $sqlr."<br><br>";
-									 
+
 									// // echo $sqlr."<br>";
-									 
-									
+
+
 									// echo $sqlr."<br><br>";
-									
+
 								}else if($_POST['tipomovimiento']=='402'){
 									$sqlr="update ccpetrp set saldo=saldo-".$_POST['dgastos'][$x].", estado='RP' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and tipo_mov='201' ";
 									mysqli_query($linkbd, $sqlr);
@@ -965,19 +977,19 @@
 									$sqlr="update ccpetrp_detalle set saldo=saldo-".$_POST['dgastos'][$x].", estado='RP' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and cuenta='".$_POST['dcuentas'][$x]."' and tipo_mov='201' ";
 									mysqli_query($linkbd, $sqlr);
 									$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov,indicador_producto, medio_pago) values('$_POST[vigencia]','$_POST[rp]','".$_POST['dcuentas'][$x]."','".$_POST['dcfuentes'][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'402','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."')";
-									mysqli_query($linkbd, $sqlr); 
-									
+									mysqli_query($linkbd, $sqlr);
+
 								}
-								
+
 								$sqlr="update ccpetcdp_detalle set saldo=saldo+".$_POST['dgastos'][$x]." where  cuenta='".$_POST['dcuentas'][$x]."' and consvigencia=$_POST[cdp] and  vigencia=".$vigusu." and tipo_mov='201' ";
 								mysqli_query($linkbd, $sqlr);
 								// echo $sqlr."<br><br>";
 								$sqlr="update ccpetcdp set estado='S', saldo=saldo+".$_POST['dgastos'][$x]." where consvigencia='$_POST[cdp]' and  vigencia='".$vigusu."' and tipo_mov='201'";
 								mysqli_query($linkbd, $sqlr);
 								// echo $sqlr."<br><br>";
-								//****modifica el comprobante ppto inicial ******		 
+								//****modifica el comprobante ppto inicial ******
 							}
-							echo "<script>despliegamodalm('visible','1','Se ha reversado el Registro Presupuestal con Exito ');</script>"; 
+							echo "<script>despliegamodalm('visible','1','Se ha reversado el Registro Presupuestal con Exito ');</script>";
 		  				}
 						else
 						{
@@ -986,16 +998,16 @@
 						// sleep(1);
 						echo "<script>funcionmensaje();</script>";
 					}//*** if de control de guardado
-					
+
 				}
 				echo "<script>
 						document.form2.oculto.value=1;
 				</script>";
-			?> 
-			
+			?>
+
             <div id="bgventanamodal2">
                 <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
                     </IFRAME>
                 </div>
        	 	</div>
@@ -1006,7 +1018,7 @@
   var user ="<?php echo $_SESSION['cedulausu']; ?>";
   var bloque='';
   $.post('peticionesjquery/seleccionavigencia.php',{usuario: user},selectresponse);
-  
+
 
  $('#cambioVigencia').change(function(event) {
    var valor= $('#cambioVigencia').val();
@@ -1025,11 +1037,11 @@
     }else{
       $.post('peticionesjquery/cambiovigencia.php',{valor: valor,usuario: user},updateresponse);
     }
-    
+
    }else{
    	location.reload();
    }
-   
+
  });
 
  function updateresponse(data){
@@ -1041,12 +1053,12 @@
   }
   location.reload();
  }
- function selectresponse(data){ 
+ function selectresponse(data){
   json=eval(data);
   $('#cambioVigencia').val(json[0].vigencia);
   bloqueo=json[0].bloqueo;
  }
 
- }); 
+ });
 </script>
 </html>

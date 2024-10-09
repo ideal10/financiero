@@ -447,7 +447,28 @@ function barra_imagenes(modulo)
 		case "ccpet":	imgmodulo="NuevosLogos/logoccpetv2.png";break;
 		case "ayuda":	imgmodulo="NuevosLogos/logoayudaidealv2.png";break;
 	}
-	document.write('<td style="background:url(imagenes/'+imgmodulo+'); background-repeat:no-repeat; background-position:center; background-size: 100% 95%;height:50px; width:33%;border-radius:4px;"></td>');
+    let html =`
+        <td class="header-content">
+            <div class="d-flex align-items-center containernew-left pt-1 pb-1">
+                <div class="border-rounded border-success p-2 me-3 header-logo">
+                    <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
+                </div>
+                <div>
+                    <h2 class="text-success fw-bold m-0">IDEAL 10 SAS - ${imgmodulo}</h2>
+                    <p class="text-primary m-0 fw-normal">Información Digital Estratégica Administrativa en Línea</p>
+                </div>
+            </div>
+        </td>
+    `;
+	document.write(html);
+}
+function showDropdown(element){
+    const nextElement = element.nextElementSibling;
+    if(nextElement.classList.contains("d-none")){
+        nextElement.classList.remove("d-none")
+    }else{
+        nextElement.classList.add("d-none")
+    }
 }
 //FIN CARGA BARRA DE IMAGENES
 
@@ -869,7 +890,7 @@ window.addEventListener("load", function(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
     if(!vueFlag){
         document.querySelector(".cinta").style.display = "none";
-        setNewStyleFile();
     }
+    setNewStyleFile();
     getNavInfo();
 });

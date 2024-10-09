@@ -25,9 +25,7 @@
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-
-		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<style>
 			.inicio--no-shadow{
 				box-shadow: none;
@@ -100,36 +98,24 @@
 				</td>
         	</tr>
 		</table>
-		<div class="subpantalla" style="height:78%; width:99.6%; overflow:hidden; resize: vertical;">
+		<div class="h-100">
 			<div id="myapp" v-cloak>
-				<div class="row">
-					<div class="col-12">
-						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Homologar detalle sectorial para la programaci&oacute;n de gastos CUIPO:</h4>
-					</div>
-				</div>
-				<div style="height:100%;">
-
-					<div class="row" style="margin: 0px 50px 0; border-radius: 2px; background-color: #E1E2E2; ">
-						<div class="col-md-10" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-							<label for="">Buscar Rubro. <span style="font-size: 12px; font-weight: bold;"><i>(filtre por fuente, nombre fuente, indicador program&aacute;tico para inversi&oacute;n, c&oacute;digo BPIM, nombre program&aacute;tico para inversi&oacute;n o nombre del proyecto.)</i></span></label>
-						</div>
-						<div class="col-md-2" style="padding: 4px" v-show="puedeGuardar">
-							<button class="col btn btn-success" @click = "guardarRubroSGR">Guardar Cambios</button>
-						</div>
-					</div>
-					<div class="row" style="margin:0px 50px 0; border-radius: 2px; background-color: #E1E2E2;">
-						<div class="col-md-10" style="padding: 4px">
-							<input v-on:keyup="buscarRubro" v-model="buscar_rubro" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Buscar Rubro.">
-						</div>
-						<div class="col-md-2" style="padding: 4px">
-							<select v-model="vigencia" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
+                <h2 class="titulos m-0">Homologar detalle sectorial para la programación de gastos CUIPO</h2>
+				<div class="h-100">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Buscar Rubro:</label>
+                            <input v-on:keyup="buscarRubro" v-model="buscar_rubro" type="text" placeholder="Buscar Rubro.">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Vigencia:</label>
+                            <select v-model="vigencia" v-on:Change="cargarParametros" >
 								<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
 							</select>
-							<!-- <button v-on:click="buscarRubro" type="submit" class="col btn btn-primary" value="Buscar"  style="height: auto; border-radius:5px;">Buscar</button> -->
-						</div>
-					</div>
-
-					<div style="margin: 10px 50px 0">
+                        </div>
+                    </div>
+                    <button v-show="puedeGuardar" class="btn btn-success ms-2 mt-1 mb-1" @click = "guardarRubroSGR">Guardar Cambios</button>
+					<div class="overflow-y" style="height:60%">
 						<table>
 							<thead>
 								<tr>
@@ -145,44 +131,35 @@
 									<td class='titulos' width = "1%"></td>
 								</tr>
 							</thead>
+                            <tbody v-if="show_resultados">
+                                <tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
+                                    <td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
+                                    <td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
+                                    <td width="10%" style="text-align: center;">
+                                        <div v-on:dblclick="agregarRubroSGR(result[0],  result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                            {{ cuentaSelSGR[result[0]] }}
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            </tbody>
+                            <tbody v-else>
+                                <tr>
+                                    <td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
+                                </tr>
+                            </tbody>
 						</table>
 					</div>
-					<div class="estilos-scroll" style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 62%; overflow: scroll; overflow-x: hidden; background: white;">
-						<table class='inicio inicio--no-shadow'>
-							<tbody v-if="show_resultados">
-
-								<tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
-									<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
-									<td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
-									<td width="10%" style="text-align: center;">
-										<div v-on:dblclick="agregarRubroSGR(result[0],  result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
-											{{ cuentaSelSGR[result[0]] }}
-										</div>
-									</td>
-
-								</tr>
-							</tbody>
-							<tbody v-else>
-								<tr>
-									<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-
 				</div>
-
 				<div v-show="showModal_cuentas">
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">{{ rubroVentanaEmergente }}</h5>
-                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                <span aria-hidden="true" @click="showModal_cuentas = false">&times;</span>
-                                            </button>
+                                            <button type="button" @click="showModal_cuentas = false" class="btn btn-close p-2"><div></div><div></div></button>
                                         </div>
                                         <div class="modal-body">
                                             <div style="margin: 2px 0 0 0;">
@@ -225,7 +202,7 @@
                                                 </table>
                                             </div>
                                         </div>
-                                        <div class="modal-footer">
+                                        <div class="modal-footer d-flex justify-end p-2">
                                             <button type="button" class="btn btn-secondary" @click="showModal_cuentas = false">Cerrar</button>
                                         </div>
                                     </div>

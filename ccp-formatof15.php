@@ -24,7 +24,7 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <style>
 
             .titulo-form{
@@ -43,9 +43,9 @@
             }
 
             input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -131,7 +131,7 @@
         </style>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        
+
     </head>
     <body>
         <!-- <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME> -->
@@ -157,7 +157,7 @@
 					</tr>
 				</table>
 			</nav>
-        
+
             <article>
 
                 <table class="inicio ancho">
@@ -201,7 +201,7 @@
                                 </option>
                             </select>
                         </td> -->
-                        
+
                         <td colspan="2" style="padding-bottom:0px">
                             <em class="botonflechaverde" @click="buscarSaldos">Buscar</em>
                         </td>
@@ -222,11 +222,11 @@
                                 <th class="titulosnew00" >Fuente Financiacion</th>
                                 <th class="titulosnew00" >Valor Neto</th>
                                 <th class="titulosnew00" >Valor Descuentos</th>
-                                
+
                             </tr>
                         </thead>
                         <tbody>
-                            
+
                             <tr v-if="!existeInformacion">
                                 <td colspan="18">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">

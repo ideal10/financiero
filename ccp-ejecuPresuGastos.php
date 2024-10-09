@@ -26,8 +26,9 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <script>
-            
+
         </script>
 		<style>
 			.c9 input[type="checkbox"]:not(:checked),
@@ -111,9 +112,9 @@
 			}
 
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -169,7 +170,7 @@
             .colorFila1:hover{
                 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
             }
-            
+
             .agregado{
 				color: black !important;
                 font-weight: 700 !important;
@@ -329,7 +330,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-									
+
                                     <!-- <tr v-for="(det,index) in detalles" v-bind:class="(det[0] == 'A' ? 'saludo2a' : (det[0] == 'C' ? 'saludo3a' : 'saludo1a'))" v-on:dblclick="auxiliarDetalle(det)"> -->
                                     <tr v-for="(det,index) in detalles" :style="esBienesServicios(det[3]) == true ? myStyle : ''" v-bind:class="[det[0] === 'C' ? 'captura' : (det[0] === 'D' ? 'bienesServicios' : 'agregado'), parseInt(det[18]) < 0 ? 'colorFila1' : (parseInt(det[14]) < parseInt(det[15]) ? 'colorFila1' : (parseInt(det[15]) < parseInt(det[16]) ? 'colorFila1' : (parseInt(det[16]) < parseInt(det[17]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]" v-on:dblclick="auxiliarDetalle(det)">
 										<td style="width:3%; text-align:center; ">{{ det[1] }}</td>
@@ -396,6 +397,6 @@
 		<!-- <script src="Librerias/vue/vue.min.js"></script> -->
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.js?"></script>
-        
+
 	</body>
 </html>

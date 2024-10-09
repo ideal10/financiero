@@ -21,7 +21,8 @@
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
         <link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-		<style>
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <style>
 			.background_active{
 				color: white;
 				background: gray;
@@ -37,7 +38,7 @@
 				justify-items: center;
 				align-items: center;
 				height: 40px;
-				margin-bottom: 10px; 
+				margin-bottom: 10px;
 				/* border-radius: 5px; */
 				background: #3a3a3a;
 			}
@@ -92,7 +93,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -110,7 +111,7 @@
 					<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 						<label for="">Buscar cuenta de captura:</label>
 					</div>
-					
+
 					<div class="col-md-6" style="padding: 4px">
 						<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Ej: Paquetes de software" v-on:keyup.enter="searchMonitor"  v-model="search.keyword">
 					</div>
@@ -149,7 +150,7 @@
 									?>
 
 								</tr>
-							
+
 						</tbody>
 					</table>
 				</div>
@@ -191,7 +192,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_4">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<table>
 							<thead>
 								<tr >
@@ -229,7 +230,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_5">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<table>
 							<thead>
 								<tr>
@@ -267,7 +268,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_6">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<table>
 							<thead>
 								<tr>
@@ -280,7 +281,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 25%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
 							<tbody>
@@ -305,7 +306,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_7">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<table>
 							<thead>
 								<tr>
@@ -318,8 +319,8 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
-					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 25%; overflow: scroll; overflow-x: hidden; background: white; ">	
+					</div>
+					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 25%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
 							<tbody>
 								<?php
@@ -343,7 +344,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_8">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<table>
 							<thead>
 								<tr>
@@ -356,8 +357,8 @@
 								</tr>
 							</thead>
 						</table>
-					</div>		
-					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 25%; overflow: scroll; overflow-x: hidden; background: white; ">		
+					</div>
+					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 25%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
 							<tbody>
 								<?php
@@ -380,7 +381,7 @@
 					</div>
 				</div>
 				<div v-show="mostrarNivel_9">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<table>
 							<thead>
 								<tr>
@@ -393,7 +394,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 25%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
 							<tbody>
@@ -415,9 +416,9 @@
 							</tbody>
 						</table>
 					</div>
-				</div>		
+				</div>
 				<div v-show="mostrarNivel_10">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<table>
 							<thead>
 								<tr>
@@ -430,7 +431,7 @@
 								</tr>
 							</thead>
 						</table>
-					</div>	
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 25%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
 							<tbody>
@@ -452,10 +453,10 @@
 							</tbody>
 						</table>
 					</div>
-				</div>	
+				</div>
 
 				<div v-show="show_table_search" id="show_table_search">
-					<div style="margin: 0px 50px 0 50px;">	
+					<div style="margin: 0px 50px 0 50px;">
 						<hr>
 						<div class="head-results">
 							<p>Resultados</p>
@@ -468,8 +469,8 @@
 									<td class='titulos_search' style="font: 160% sans-serif;">Tipo</td>
 								</tr>
 							</thead>
-						</table> 
-					</div>	
+						</table>
+					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height:auto; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
 							<tbody v-if="show_resultados">
