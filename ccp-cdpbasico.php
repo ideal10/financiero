@@ -121,7 +121,7 @@
                     <div class="d-flex">
                         <div class="form-control">
                             <label class="form-label m-0" for="">Objeto:</label>
-                            <textarea class="resize-vertical" id="objeto" name="objeto" rows="3" v-model="objeto"></textarea>
+                            <textarea class="resize-vertical" id="objeto" name="objeto" rows="3" v-model="objeto" style="max-height:100px"></textarea>
                         </div>
                     </div>
                     <h2 class="titulos m-0">Cuenta CCPET y clasificadores complementarios</h2>
@@ -275,7 +275,7 @@
                             </div>
                         </div>
                      </div>
-                     <div class="table-responsive" style="max-height:55vh">
+                     <div class="table-responsive" style="max-height:25vh">
                         <table  class="table fw-normal">
                             <thead>
                                 <tr class="text-center">
