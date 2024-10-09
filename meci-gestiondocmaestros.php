@@ -60,13 +60,15 @@
 					case "1":
 						var winat="derogados";
 						var pagaux="meci-gestionmaestrospro.php";
-						document.getElementById('botbuscar').innerHTML='<img src="imagenes/busca.png" title="Buscar" onclick="parent.derogados.funbuscar();">';
+						document.getElementById('botonaux').setAttribute('onclick', 'parent.derogados.funbuscar();');
+						//document.getElementById('botbuscar').innerHTML='<img src="imagenes/busca.png" title="Buscar" onclick="parent.derogados.funbuscar();">';
 						///document.getElementById('botpdf').innerHTML='<img src="imagenes/print.png" title="pdf" onclick="parent.derogados.pdf();">';
 						break;
 					case "2":
 						var winat="enmejora";
 						var pagaux="meci-gestionmaestrosdoc.php";
-						document.getElementById('botbuscar').innerHTML='<img src="imagenes/busca.png" title="Buscar" onclick="parent.enmejora.funbuscar();">';
+						document.getElementById('botonaux').setAttribute('onclick', 'parent.enmejora.funbuscar();');
+						//document.getElementById('botbuscar').innerHTML='<img src="imagenes/busca.png" title="Buscar" onclick="parent.enmejora.funbuscar();">';
 						break;
 					default:
 						document.form1.submit();
@@ -99,7 +101,7 @@
 			</tr>
 		</table>	
 		<form name="form1" method="post" action="#">
-		<table  class="inicio"">
+		<table  class="inicio ancho">
 			<tr>
 				<td class="titulos" colspan="3" style="width:90%">:: Listado Maestro de Documentos </td>
 				<td width="10%" class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
@@ -113,6 +115,7 @@
 						<option onChange="" value="2"<?php if($_POST['tinforme']=="2"){echo " SELECTED";}?>   >Listado por Documentos</option>
 					</select> 
 				</td>
+				<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" id="botonaux" onClick="">Buscar</em></td>
 		</tr>                       
 		</table>
 		<input name="menubotones" id="menubotones" type="hidden" value="<?php echo $_POST['menubotones']?>">
