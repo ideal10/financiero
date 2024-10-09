@@ -3563,7 +3563,7 @@
             <td class="header-content">
                 <div class="containernew-right">
                     <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
-                        <h3 class="fs-3 fw-bold text-primary me-3">'.$ttentidad.'</h3>
+                        <h3 class="fs-3 fw-bold text-primary m-0 me-3">'.$ttentidad.'</h3>
                         <div class="dropdown-container">'.$htmlBtn.'</div>
                     </div>
                 </div>

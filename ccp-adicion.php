@@ -293,7 +293,7 @@
     <body>
 
         <div id="myapp" style="height:inherit;" v-cloak>
-            <div class="row">
+            <div>
                 <table>
                     <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
                     <tr><?php menu_desplegable("ccpet");?></tr>
