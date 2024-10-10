@@ -2905,7 +2905,7 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
+                        <span>Parametros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetac'][1],'ac',1);
@@ -3213,7 +3213,7 @@
 					<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
+                        <span>Parametros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetser'][1],'ser',1);
@@ -3361,7 +3361,7 @@
 						<ul class="navmenu">
 						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
+                        <span>Parametros</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetin'][1],'in',1);
@@ -3371,7 +3371,7 @@
 							</ul>
 						</li>
 						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
+                        <span>Movimientos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                         </a>');
 							$estilos=ajustar_menu($_SESSION['linksetin'][2],'in',2);
