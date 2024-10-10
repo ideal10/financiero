@@ -205,6 +205,11 @@ table.table.table-base{
     display: flex;
     flex-direction: column;
 }
+.modal-footer{
+    padding: 1rem;
+    display: flex;
+    justify-content: end;
+}
 .modal-title{
     font-size: 1.25rem;
     font-weight: 500;
