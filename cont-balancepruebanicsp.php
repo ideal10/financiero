@@ -11,7 +11,8 @@ $linkbd_v7->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
-
+$_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/".date("Y");
+$_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
 ?>
 <!DOCTYPE>
 <html lang="es">
