@@ -200,12 +200,11 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(app.arrData));
                     formData.append("action","save");
-                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
-                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
+                        app.getData();
                     }else{
                         Swal.fire("Guardado",objData.msg,"error");
                     }

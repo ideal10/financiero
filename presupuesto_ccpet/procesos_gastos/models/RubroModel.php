@@ -33,7 +33,7 @@
             INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
             INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            WHERE cp.estado = 'S'";
+            WHERE cp.estado = 'S' ORDER BY cpp.id DESC";
             $request = $this->select_all($sql);
             return $request;
         }
