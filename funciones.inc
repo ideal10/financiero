@@ -3419,20 +3419,21 @@
 								'.$filas.'
 							</ul>
 						</li>
-                        <li><a href="#" style="cursor:pointer;" >
+						<li><a href="#" style="cursor:pointer;" >
                         <span>Modificaciones</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
                          </a>');
 							$estilos=ajustar_menu($_SESSION['linksetccp'][2],'cc',6);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Proceso ingreso</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                         </a>');
+							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][6]);
+
+                            echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
+                                    '.$filas.'
+                                </ul>
+                            </li>
+                            <li><a href="#" style="cursor:pointer;" >
+                            <span>Proceso ingreso</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                            </a>');
 							$estilos=ajustar_menu($_SESSION['linksetccp'][2],'cc',2);
 							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][2]);
 							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
