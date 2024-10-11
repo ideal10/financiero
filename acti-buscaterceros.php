@@ -1,291 +1,121 @@
-<!--V 1.0 24/02/2015-->
 <?php
-	require "comun.inc";
-	require "funciones.inc";
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
 	session_start();
-	$linkbd=conectar_v7();	
+    if(empty($_SESSION)){
+        header("location: index.php");
+    }
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang=es>
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Control de activos</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+    <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Activos fijos</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
-		<script>
-			function verUltimaPos(idcta, filas, filtro){
-				var scrtop=$('#divdet').scrollTop();
-				var altura=$('#divdet').height();
-				var numpag=$('#nummul').val();
-				var limreg=$('#numres').val();
-				if((numpag<=0)||(numpag==""))
-					numpag=0;
-				if((limreg==0)||(limreg==""))
-					limreg=10;
-				numpag++;
-				location.href="acti-editaterceros.php?idter="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
-			}
-		</script>
-		<script>
-		function cambioswitch(id,valor)
-		{
-			if(valor==1)
-			{
-				if (confirm("Desea activar Estado")){document.form2.cambioestado.value="1";}
-				else{document.form2.nocambioestado.value="1"}
-			}
-			else
-			{
-				if (confirm("Desea Desactivar Estado")){document.form2.cambioestado.value="0";}
-				else{document.form2.nocambioestado.value="0"}
-			}
-			document.getElementById('idestado').value=id;
-			document.form2.submit();
-		}
-        </script>
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+	</head>
+	<body>
+		<header>
+			<table>
+				<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
+			</table>
+		</header>
 
-<?php titlepag();?>
-        <?php
-		$scrtop=$_GET['scrtop'];
-		if($scrtop=="") $scrtop=0;
-		echo"<script>
-			window.onload=function(){
-				$('#divdet').scrollTop(".$scrtop.")
-			}
-		</script>";
-		$gidcta=$_GET['idcta'];
-		if(isset($_GET['filtro']))
-			$_POST['nombre']=$_GET['filtro'];
-		?>
-</head>
-<body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-   	<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
-    <tr><?php menu_desplegable("acti");?></tr>
-	<tr>
-		<td colspan="3" class="cinta">
-			<a href="acti-terceros.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-			<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-			<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-            <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-		</td>
-	</tr>
-</table>
-<?php
-if($_GET['numpag']!=""){
-	$oculto=$_POST['oculto'];
-	if($oculto!=2){
-		$_POST['numres']=$_GET['limreg'];
-		$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-		$_POST['nummul']=$_GET['numpag']-1;
-	}
-}
-else{
-	if($_POST['nummul']==""){
-		$_POST['numres']=10;
-		$_POST['numpos']=0;
-		$_POST['nummul']=0;
-	}
-}
-?>
- <form name="form2" method="post" action="acti-buscaterceros.php">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
- 			<?php
-				if($_POST['oculto2']=="")
-				{
-					$_POST['oculto2']="0";
-					$_POST['cambioestado']="";
-					$_POST['nocambioestado']="";
-				}
-				//*****************************************************************
-				if($_POST['cambioestado']!="")
-				{
-					if($_POST['cambioestado']=="1")
-					{
-                        $sqlr="UPDATE terceros SET estado='S' WHERE id_tercero='".$_POST['idestado']."'";
-                     	mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
-					}
-					else 
-					{
-                        $sqlr="UPDATE terceros SET estado='N' WHERE id_tercero='".$_POST['idestado']."'";
-                     	mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
-					}
-				}
-				//*****************************************************************
-				if($_POST['nocambioestado']!="")
-				{
-					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
-					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
-					$_POST['nocambioestado']="";
-				}
- 			?>
-<table  class="inicio" align="center" >
-      <tr >
-        <td class="titulos" colspan="2">:: Buscar Tercero</td>
-        <td style="width:7%" class="cerrar" ><a href="acti-principal.php">Cerrar</a></td>
-      </tr>
-      <tr >
-		<td style="width:3.5cm" class="saludo1">:. N&deg; Documento o Nombre:</td>
-        <td style="width:80%">
-        	<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST['nombre']; ?>">
-        	<input name="oculto" id="oculto" type="hidden" value="1"> 
-       	</td>
-        <td style="width:7%"></td>
-       </tr>                       
-    </table>    
-    <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
-    <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
-    <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
-    <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
-	<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
-      <?php
-		$oculto=$_POST['oculto'];
-		$crit1="";
-		if ($_POST['nombre']!="")
-		$crit1="where concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$_POST[nombre]%'";
-			$sqlr="select * from terceros ".$crit1." order by apellido1,apellido2,nombre1,nombre2,razonsocial";
-			$resp = mysqli_query($linkbd,$sqlr);
-			$ntr = mysqli_num_rows($resp);
-					$_POST['numtop']=$ntr;
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+        <section id="myapp" v-cloak>
+			<input type="hidden" value = "2" ref="pageType">
 
-					$cond2="";
-					if ($_POST['numres']!="-1"){ 
-						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
-					}
-					$sqlr="SELECT * from terceros ".$crit1." order by apellido1,apellido2,nombre1,nombre2,razonsocial ".$cond2;
-					$resp = mysqli_query($linkbd,$sqlr);
-					$con=1;
-					$numcontrol=$_POST['nummul']+1;
-		if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
-			$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-			$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
-		}
-		else{
-			$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-			$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-		}
-		if(($_POST['numpos']==0)||($_POST['numres']=="-1")){
-			$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-			$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-		}
-		else{
-			$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-			$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
-		}
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+            <nav>
+                <table>
+                    <tr><?php menu_desplegable("acti");?></tr>
+                </table>
+                <div class="bg-white group-btn p-1" id="newNavStyle">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='acti-terceros'">
+                        <span>Nuevo</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('acti-principal.php','',''); mypop.focus();">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                    </button>
+					<button type="button" class="btn btn-success btn-success-hover d-flex justify-between align-items-center" @click="downloadFormat()">
+                        <span>Exportar Excel</span>
+                        <svg class="fill-black group-hover:fill-white w-4 h-4" viewBox="0 0 384 512"><path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"/></svg>
+                    </button>
+                </div>
+            </nav>
+            <article>
+                <div class="bg-white">
+                    <div>
+                        <div class="d-flex">
+                            <div class="form-control w-50">
+                                <label class="form-label">Buscar tercero:</label>
+                                <input type="search" v-model="txtSearchTercero" @keyup="searchData()" placeholder="buscar por documento o nombre">
+                            </div>
+                        </div>
+                        <h2 class="titulos m-0">Terceros encontrados: {{txtResultados}}</h2>
+                    </div>
 
-			$con=1;
-			echo "<table class='inicio' align='center' width='99%'>
-				<tr>
-					<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
-							<td class='submenu'>
-								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-								</select>
-							</td>
-				</tr>
-				<tr>
-					<td colspan='10'>Terceros Encontrados: $ntr</td>
-				</tr>
-				<tr>
-					<td class='titulos2' width='2%'>Item</td>
-					<td class='titulos2' width='30%'>RAZON SOCIAL</td>
-					<td class='titulos2' width='10%'>PRIMER APELLIDO</td>
-					<td class='titulos2' width='10%'>SEGUNDO APELLIDO</td>
-					<td class='titulos2' width='10%'>PRIMER NOMBRE</td>
-					<td class='titulos2' width='10%'>SEGUNDO NOMBRE</td>
-					<td class='titulos2' width='4%'>DOCUMENTO</td>
-					<td class='titulos2' colspan='2' style='width:6%;'>ESTADO</td>
-					<td class='titulos2' width='3%'>EDITAR</td>
-				</tr>";	
-			$iter='saludo1a';
-			$iter2='saludo2';
-			$filas=1;
- 			while ($row =mysqli_fetch_row($resp)) 
- 			{
-				if($row[21]=='S')
-	  				{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch1'][$row[0]]=0;}
-				else
-					{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST['lswitch1'][$row[0]]=1;}
-						if($gidcta!=""){
-							if($gidcta==$row[0]){
-								$estilo='background-color:yellow';
-							}
-							else{
-								$estilo="";
-							}
-						}
-						else{
-							$estilo="";
-						}	
-						$idcta="'".$row[0]."'";
-						$numfil="'".$filas."'";
-						$filtro="'".$_POST['nombre']."'";
-						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-				<td >$con</td>
-				<td>$row[5]</td>
-				<td>$row[3]</td>
-				<td>$row[4]</td>
-				<td>$row[1]</td>
-				<td>$row[2]</td>
-				<td>$row[12] </td>
-				<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-				<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>";
-								$idcta="'".$row[0]."'";
-								$numfil="'".$filas."'";
-								echo"<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-									</a>
-								</td>
-							</tr>";
-			   $con+=1;
-			   $aux=$iter;
-			   $iter=$iter2;
-			   $iter2=$aux;
-			   $filas++;
- 			}
- 					echo"
-						</table>
-						<table class='inicio'>
-							<tr>
-								<td style='text-align:center;'>
-									<a href='#'>$imagensback</a>&nbsp;
-									<a href='#'>$imagenback</a>&nbsp;&nbsp;";
-					if($nuncilumnas<=9){$numfin=$nuncilumnas;}
-					else{$numfin=9;}
-					for($xx = 1; $xx <= $numfin; $xx++)
-					{
-						if($numcontrol<=9){$numx=$xx;}
-						else{$numx=$xx+($numcontrol-9);}
-						if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
-						else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
-					}
-					echo "		&nbsp;&nbsp;<a href='#'>$imagenforward</a>
-									&nbsp;<a href='#'>$imagensforward</a>
-								</td>
-							</tr>
-						</table>";
-		
-?></div>
- </form>
-</body>
+                    <div class="table-responsive">
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Item</th>
+                                    <th class="text-center">Documento</th>
+									<th>Razón social</th>
+									<th>Nombre</th>
+									<th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(data,index) in terceros_copy" :key="index" @dblclick="window.location.href='acti-editaterceros?id='+data.id_tercero">
+                                    <td class="text-center">{{index+1}}</td>
+                                    <td class="text-center">{{data.cedulanit}}</td>
+									<td>{{data.razonsocial}}</td>
+                                    <td>{{data.nombre}}</td>
+									<td class="text-center">
+                                        <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']" class="badge">
+                                            {{ data.estado == "S" ? "Activo" : "Desactivado" }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="vue/terceros/js/terceros.js"></script>
+
+	</body>
 </html>

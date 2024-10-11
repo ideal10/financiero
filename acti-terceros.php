@@ -1,373 +1,328 @@
-<!--V 1.0 24/02/2015-->
 <?php
-	require "comun.inc";
-	require "funciones.inc";
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
 	session_start();
-	$linkbd=conectar_v7();	
+    if(empty($_SESSION)){
+        header("location: index.php");
+    }
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang=es>
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Control de activos</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Activos fijos</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
-		<script>
-			function buscater(e){if (document.form2.documento.value!=""){document.form2.bt.value='1';document.form2.submit();}}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+
+		<style>
+			.w-96{
+				width: 96%!important;
 			}
-function guardar()
-{
-	if (document.form2.documento.value!=''){if (confirm("Esta Seguro de Guardar")){document.form2.oculto.value=2;document.form2.submit();}}
-  	else{alert('Faltan datos para completar el registro');}
- }
+		</style>
+	</head>
+	<body>
+		<header>
+			<table>
+				<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
+			</table>
+		</header>
 
-function validar(formulario){document.form2.action="acti-terceros.php";document.form2.submit();}
+        <section id="myapp" v-cloak>
+            <input type="hidden" value = "1" ref="pageType">
 
-function cleanForm()
-{
-	document.form2.nombre1.value="";
-	document.form2.nombre2.value="";
-	document.form2.apellido1.value="";
-	document.form2.apellido2.value="";
-	document.form2.documento.value="";
-	document.form2.codver.value="";
-	document.form2.telefono.value="";
-	document.form2.direccion.value="";
-	document.form2.email.value="";
-	document.form2.web.value="";
-	document.form2.celular.value="";
-	document.form2.razonsocial.value="";
-}
-</script>
-<?php titlepag();?>
-</head>
-<body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-   	<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
-    <tr><?php menu_desplegable("acti");?></tr>
-	<tr>
-		<td colspan="3" class="cinta">
-			<a href="acti-terceros.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo" /></a>
-			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
-			<a href="acti-buscaterceros.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a>
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-            <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-            <a href="acti-buscaterceros.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-		</td>
-	</tr>
-</table>
-<div id="bgventanamodalm" class="bgventanamodalm">
-	<div id="ventanamodalm" class="ventanamodalm">
-		<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-		</IFRAME>
-	</div>
-</div>
- <form name="form2" method="post" action="">
-    <table class="inicio" align="center" width="80%" >
-      <tr >
-        <td class="titulos" colspan="4">.: Agregar Terceros</td><td class="cerrar" ><a href="acti-principal.php">&nbsp;Cerrar</a></td>
-      </tr>
-	   <tr  >
-        <td class="saludo1">.: Tipo Persona:
-        </td>
-        <td><select name="persona"  onChange="validar()">
-		<option value="-1">...</option>
-		 <?php
-  		   $sqlr="Select * from personas where estado='1'";
-			// echo $sqlr;
-		 			$resp = mysqli_query($linkbd,$sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
-				    {
-					echo "<option value=$row[0] ";
-					$i=$row[0];
-					 if($i==$_POST['persona'])
-			 			{
-						 echo "SELECTED";
-						 }
-					  echo ">".$row[1]."</option>";	  
-					}
-  
-		  ?>
-		</select>
-        </td><td class="saludo1">.: Regimen:
-        </td>
-        <td><select name="regimen" >
-		 <?php
-  		   $sqlr="Select * from regimen where estado='1' order by id_regimen";
-			// echo $sqlr;
-		 			$resp = mysqli_query($linkbd,$sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
-				    {
-echo "<option value=$row[0] ";
-					$i=$row[0];
-					 if($i==$_POST['regimen'])
-			 			{
-						 echo "SELECTED";
-						 }
-					  echo ">".$row[1]."</option>";	  
-					} 
-		  ?>
-		</select>
-        </td></tr>
-		   <tr >
-        <td class="saludo1">.: Tipo Doc:
-        </td>
-        <td><select name="tipodoc">
-		 <?php
-  		   $sqlr="Select docindentidad.id_tipodocid,docindentidad.nombre from  docindentidad, documentopersona where docindentidad.estado='1' and documentopersona.persona=$_POST[persona] and documentopersona.tipodoc=docindentidad.id_tipodocid";
-			// echo $sqlr;
-		 			$resp = mysqli_query($linkbd,$sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
-				    {
-echo "<option value=$row[0] ";
-					$i=$row[0];
-					 if($i==$_POST['tipodoc'])
-			 			{
-						 echo "SELECTED";
-						 }
-					  echo ">".$row[1]."</option>";	  
-					}
-  
-		  ?>
-		</select>
-        </td><td class="saludo1">.: Documento:
-        </td><td><input name="documento" type="text" value="<?php echo $_POST['documento']?>" size="20"  onBlur="buscater(event)" onKeyPress="codigover()"  onKeyUp="return tabular(event,this)">-
-          <input name="codver" type="text" id="codver" size="1" maxlength="1" value="<?php echo $_POST['codver']?>" readonly>
-        </td>
-		   </tr>
-		 <tr>
-        <td class="saludo1">.: Primer Apellido:
-        </td>
-        <td><input id="apellido1" name="apellido1" type="text" value="<?php echo $_POST['apellido1']?>" size="40"  onKeyUp="return tabular(event,this)" >
-        </td>
-         <td class="saludo1">.: Segundo Apellido:
-        </td>
-        <td><input id="apellido2" name="apellido2" type="text" value="<?php echo $_POST['apellido2']?>" size="40"  onKeyUp="return tabular(event,this)">
-        </td>
-        </tr>
-		<tr>
-        <td class="saludo1">.: Primer Nombre:
-        </td>
-        <td><input id="nombre1" name="nombre1" type="text" value="<?php echo $_POST['nombre1']?>" size="40"  onKeyUp="return tabular(event,this)">
-        </td>
-		<td class="saludo1">.: Segundo Nombre:
-        </td>
-        <td><input id="nombre2" name="nombre2" type="text" value="<?php echo $_POST['nombre2']?>" size="40"  onKeyUp="return tabular(event,this)">
-        </td>
-	  </tr>
-	   <tr >
-        <td class="saludo1">.: Razon Social:
-        </td>
-        <td colspan="3"><input name="razonsocial" type="text" value="<?php echo $_POST['razonsocial']?>" size="80" onKeyUp="return tabular(event,this)">
-        </td>	</tr>  
-	   <tr  >
-        <td class="saludo1">.: Direccion:
-        </td>
-        <td colspan="3"><input name="direccion" type="text" value="<?php echo $_POST['direccion']?>" size="70" onKeyUp="return tabular(event,this)">
-        </td>
-		</tr>
-		<tr>
-         <td class="saludo1">.: Telefono:
-        </td>
-        <td><input name="telefono" type="text" value="<?php echo $_POST['telefono']?>" size="40" onKeyUp="return tabular(event,this)">
-        </td>
-		 <td class="saludo1">.: Celular:
-        </td>
-        <td><input name="celular" type="text" value="<?php echo $_POST['celular']?>" size="40" onKeyUp="return tabular(event,this)">
-        </td>
-       </tr>  
-	    <tr  >
-        <td class="saludo1">.: E-mail:
-        </td>
-        <td><input name="email" type="text" value="<?php echo $_POST['email']?>" size="40" onKeyUp="return tabular(event,this)">
-        </td>
-         <td class="saludo1">.: Pagina Web:
-        </td>
-        <td><input name="web" type="text" value="<?php echo $_POST['web']?>" size="40" onKeyUp="return tabular(event,this)">
-        </td>
-       </tr> 
-	   <tr>
-        <td class="saludo1">:: Dpto :
-          </td>
-        <td><select name="dpto" id="dpto" onChange="validar()">
-                    <option value="-1">:::: Seleccione Departamento :::</option>
-            <?php
-  		   $sqlr="Select * from danedpto order by nombredpto";
-			// echo $sqlr;
-		 			$resp = mysqli_query($linkbd,$sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
-				    {
-echo "<option value=$row[1] ";
-					$i=$row[1];
-					 if($i==$_POST['dpto'])
-			 			{
-						 echo "SELECTED";
-						 }
-					  echo ">".$row[2]."</option>";	  
-					}
-  
-		  ?>
-          </select>
-        </td>
-        <td class="saludo1">:: Municipio :
-          </td>
-        <td><select name="mnpio" id="mnpio">
-			<option value="-1">:::: Seleccione Municipio ::::</option>
-              <?php
-  		   $sqlr="Select * from danemnpio where  danemnpio.danedpto=".$_POST['dpto']." order by nom_mnpio";
-		  					$resp = mysqli_query($linkbd,$sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
-				    {
-echo "<option value=$row[2] ";
-					$i=$row[2];
-					 if($i==$_POST['mnpio'])
-			 			{
-						 echo "SELECTED";
-						 }
-					  echo ">".$row[3]."</option>";	  
-					}
-		?>        
-        </select><input name="oculto" type="hidden" value="1">  </td>
-      </tr> 
-	       <tr  >
-        <td class="saludo1">.: Tipo Tercero: 
-        </td>
-        <td colspan="3" > :: Contribuyente:<input name="contribuyente" type="checkbox" value="1">         
-		 :: Proveedor:<input name="proveedor" type="checkbox" value="1">
-  		 :: Empleado:<input name="empleado" type="checkbox" value="1">
-        </td>    </tr>               
-    </table>
-    <input type="hidden" value="0" name="bt"/>
-<?php
-//***** busca tercero
-			 	if($_POST['bt']=='1')
-			 	{
-			  		$nresul=buscatercero($_POST['documento']);
-			  		if($nresul!='')
-			 		{			  
-			  			echo"
-			  				<script>
-								despliegamodalm('visible','2','Tercero ya Existe');
-								document.getElementById('valfocus').value='2';
-			  				</script>";
-			  		}
-			 	}	
-$valor=$_POST['persona'];
-switch ($valor) { 
-   	case '-1': 
-//			alert("cambia");
-      	 break ;
-   	case '1': 
-	//			alert("cambia"+valor);
-		?><script>
-			document.form2.nombre1.disabled = true;
-			document.form2.nombre1.value = "";
-			document.form2.nombre2.disabled = true;
-			document.form2.nombre2.value = "";
-			document.form2.apellido1.disabled = true;
-			document.form2.apellido1.value = "";		
-			document.form2.apellido2.disabled = true;
-			document.form2.apellido2.value = "";		
-			document.form2.razonsocial.disabled = false;	
-			</script>
-		<?php
-//ap1.disabled=true;
-//ap1.value="true";
-      	 break ;
-   	case '2': 
-			//alert("cambia"+valor);
-				?><script>
-				document.form2.nombre1.disabled = false;
-			document.form2.nombre2.disabled = false;
-			document.form2.apellido1.disabled = false;
-			document.form2.apellido2.disabled = false;
-			document.form2.razonsocial.disabled = true;
-			document.form2.razonsocial.value = "";	
-			</script>
-		<?php	
-				//					document.form2.nombre1.disabled = true;
-//ap2.disabled=true;
-//ap2.value="true";
-      	 break ;
-   	default: 
-      	 //Sentencias a ejecutar si el valor no es ninguno de los anteriores 
-} 
-?>	
-    </form>
-  <?php
-//$oculto=$_POST['oculto'];
-if($_POST['oculto']=='2')
-{
-if ($_POST['documento']!="")
- {
- $nr="1";
- $mxa=selconsecutivo('terceros','id_tercero');
-$sqlr="INSERT INTO terceros (id_tercero,nombre1,nombre2,apellido1,apellido2,razonsocial,direccion,telefono,celular,email,web,tipodoc,cedulanit,codver,depto,mnpio,persona,regimen, contribuyente,proveedor,empleado,estado)VALUES ('$mxa','".$_POST['nombre1']."','".$_POST['nombre2']."','".$_POST['apellido1']."','".$_POST['apellido2']."','".$_POST['razonsocial']."','".$_POST['direccion']."','$_POST[telefono]','$_POST[celular]','$_POST[email]','$_POST[web]',$_POST[tipodoc],'$_POST[documento]','$_POST[codver]','$_POST[dpto]','$_POST[mnpio]',$_POST[persona],$_POST[regimen],'$_POST[contribuyente]','$_POST[proveedor]','$_POST[empleado]','S')";
- //echo "sqlr:".$sqlr;
-  if (!mysqli_query($linkbd,$sqlr))
-	{
-	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-//	 $e =mysql_error($respquery);
-	 echo "Ocurri� el siguiente problema:<br>";
-  	 //echo htmlentities($e['message']);
-  	 echo "<pre>";
-     ///echo htmlentities($e['sqltext']);
-    // printf("\n%".($e['offset']+1)."s", "^");
-     echo "</pre></center></td></tr></table>";
-	}
-  else
-  {
-  echo "<table><tr><td class='saludo1'><center><h2>Se ha almacenado con Exito</h2></center></td></tr></table>";
-  $_POST['nombre1']="";
-  $_POST['nombre2']="";
-  $_POST['apellido1']="";
-  $_POST['apellido2']="";
-  $_POST['documento']="";
-  $_POST['codver']="";
-  $_POST['razonsocial']="";
-  $_POST['direccion']="";
-  $_POST['telefono']="";
-  $_POST['celular']="";
-  $_POST['email']="";
-  $_POST['web']="";
-  $_POST['oculto']="1";
-    ?><script>
-cleanForm();
-</script><?php
-  }
- }
-else
- {
-  echo "<table><tr><td class='saludo1'><center><H2>Falta informacion para Crear el Tercero</H2></center></td></tr></table>";
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+            <nav>
+                <table>
+                    <tr><?php menu_desplegable("acti");?></tr>
+                </table>
+                <div class="bg-white group-btn p-1" id="newNavStyle">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
+                        <span>Nuevo</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="saveCreate()">
+                        <span>Guardar</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='acti-buscaterceros'">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('acti-principal.php','',''); mypop.focus();">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                    </button>
+                </div>
+            </nav>
+            <article>
+                <div ref="rTabs" class="nav-tabs bg-white p-1">
+                    <div class="nav-item" :class="infoTercero == true ? 'active' : ''" @click="infoTercero=true;infoBancario=false;">Información tercero</div>
+                    <div class="nav-item" :class="infoTercero == false ? 'active' : ''" @click="infoTercero=false;infoBancario=true;">Información bancaria</div>
+                </div>
 
- }
-}
-?>
-</body>
+                <div class="bg-white" v-show="infoTercero">
+                    <div>
+                        <h2 class="titulos m-0">Creación de tercero</h2>
+                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Tipo persona<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="persona">
+                                    <option value="">Seleccione</option>
+                                    <option v-for="persona in personas" :key="persona" :value="persona">{{ persona.nombre }}</option>
+                                </select>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Regimen<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="regimen">
+									<option value="">Seleccione</option>
+                                    <option v-for="regimen in regimenes" :key="regimen" :value="regimen">{{ regimen.nombre }}</option>
+                                </select>
+                            </div>
+
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Tipo documento<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="tipoDocumento">
+									<option value="">Seleccione</option>
+                                    <option v-for="documento in documentos" :key="documento" :value="documento" v-if="documento.personaId == persona.personaId">{{ documento.nombre }}</option>
+                                </select>
+                            </div>
+
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Documento<span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="number" v-model="documento" @change="validateDocument(documento)" placeholder="digitar sin puntos ni digito de verificación">
+                            </div>
+
+							<div class="form-control justify-between w-15">
+								<label for=""></label>
+								<input type="text" v-model="digitoVerificacion" readonly>
+							</div>
+                        </div>
+
+						<div class="d-flex w-96">
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Primer nombre<span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="text" v-model="datos.primerNombre" :disabled="persona.personaId == 1">
+                            </div>
+							
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Segundo nombre:</label>
+                                <input type="text" v-model="datos.segundoNombre" :disabled="persona.personaId == 1">
+                            </div>
+
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Primer apellido<span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="text" v-model="datos.primerApellido" :disabled="persona.personaId == 1">
+                            </div>
+
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Segundo apellido:</label>
+                                <input type="text" v-model="datos.segundoApellido" :disabled="persona.personaId == 1">
+                            </div>
+						</div>
+
+						<div class="d-flex w-96">
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Razón social<span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="text" v-model="datos.razonsocial" :disabled="persona.personaId == 2">
+                            </div>
+						</div>
+
+						<div class="d-flex w-96">
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Dirección<span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="text" v-model="datos.direccion">
+                            </div>
+
+							<div class="form-control w-50">
+                                <label class="form-label m-0" for="">Telefono:</label>
+                                <input type="number" v-model="datos.telefono">
+                            </div>
+
+							<div class="form-control w-50">
+                                <label class="form-label m-0" for="">Celular:</label>
+                                <input type="number" v-model="datos.celular">
+                            </div>
+						</div>
+
+						<div class="d-flex w-96">
+							<div class="form-control">
+                                <label class="form-label m-0" for="">E-mail:</label>
+                                <input type="email" v-model="datos.email" placeholder="usuario@gmail.com">
+                            </div>
+
+							<div class="form-control">
+                                <label class="form-label m-0" for="">Pagina web:</label>
+                                <input type="text" v-model="datos.paginaWeb">
+                            </div>
+						</div>
+
+						<div class="d-flex w-96">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Departamento:<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="departamento">
+									<option value="">Seleccione</option>
+                                    <option v-for="departamento in departamentos" :key="departamento" :value="departamento">{{ departamento.nombre }}</option>
+                                </select>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Municipio<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="municipio">
+									<option value="">Seleccione</option>
+                                    <option v-for="municipio in municipios" :key="municipio" :value="municipio" v-if="municipio.departamentoId == departamento.departamentoId">{{ municipio.nombre }}</option>
+                                </select>
+                            </div>
+
+							<div class="form-control flex-row align-items-center w-50">
+								<label for=""></label>
+                                <label class="form-label m-0" for="">Tipo tercero<span class="text-danger fw-bolder">*</span>:</label>
+                            </div>
+
+							<div class="form-control flex-row align-items-center">
+								<label class="form-label m-0" for="">Contribuyente:</label>
+								<input type="checkbox" v-model="datos.contribuyente">
+							</div>
+
+							<div class="form-control flex-row align-items-center">
+								<label class="form-label m-0" for="">Proveedor:</label>
+								<input type="checkbox" v-model="datos.proveedor">
+							</div>
+
+							<div class="form-control flex-row align-items-center">
+								<label class="form-label m-0" for="">Empleado:</label>
+								<input type="checkbox" v-model="datos.empleado">
+							</div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="bg-white" v-show="infoBancario">
+                    <div>
+                        <h2 class="titulos m-0">Creación de bancos</h2>
+                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+
+                        <div class="d-flex">
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Tipo de cuenta:<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="tipoCuenta">
+                                    <option value="">Seleccione</option>
+                                    <option value="Ahorros">Ahorros</option>
+                                    <option value="Corriente">Corriente</option>
+                                </select>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Banco<span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="text" v-model="banco.nombre" @dblclick="modalBanco = true;" class="colordobleclik" readonly>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Número de cuenta<span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="number" v-model="numeroCuenta" placeholder="Número de cuenta sin puntos ni guiones">
+                            </div>
+
+                            <div class="form-control justify-between w-25">
+                                <label for=""></label>
+                                <button type="button" class="btn btn-primary" @click="agregarBanco()">Agregar cuenta</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Tipo cuenta</th>
+                                        <th>Banco</th>
+                                        <th>Número de cuenta</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(banco,index) in listaBancos" :key="index">
+                                        <td class="text-center">{{banco.tipoCuenta}}</td>        
+                                        <td>{{banco.nombreBanco}}</td>    
+                                        <td class="text-center">{{banco.numeroCuenta}}</td>  
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-danger btn-sm m-1" @click="deleteBanco(index)">
+                                                Eliminar
+                                            </button>
+                                        </td>  
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- modales -->
+            <div v-show="modalBanco" class="modal">
+                <div class="modal-dialog modal-lm" >
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Listado de bancos</h5>
+                            <button type="button" @click="modalBanco=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" v-model="txtSearchBanco" @keyup="searchDataBancos()" placeholder="Busca por codigo o nombre de banco">
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Nombre</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(banco,index) in bancos_copy" :key="index" @click="selectBanco(banco)">
+                                            <td class="text-center">{{banco.codigo}}</td>
+                                            <td>{{banco.nombre}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="vue/terceros/js/terceros.js"></script>
+
+	</body>
 </html>
