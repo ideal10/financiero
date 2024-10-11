@@ -175,7 +175,7 @@
                                             <td>{{data.fuente+"-"+data.nombre_fuente}}</td>
                                             <td>{{data.vigencia+"-"+data.nombre_vigencia}}</td>
                                             <td>{{data.seccion+"-"+data.nombre_seccion}}</td>
-                                            <td><button class="btn btn-danger btn-sm" type="button" @click="del(index)">Eliminar</button></td>
+                                            <td><button class="btn btn-danger btn-sm" v-if="!data.is_saved" type="button" @click="del(index)">Eliminar</button></td>
                                         </tr>
                                     </tbody>
                                 </table>

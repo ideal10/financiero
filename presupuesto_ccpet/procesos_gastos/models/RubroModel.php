@@ -24,17 +24,17 @@
             p.producto as nombre_producto,
             cpp.id_fuente as fuente,
             secp.id_seccion_presupuestal as seccion,
-            secp.nombre as nombre_seccion
+            secp.nombre as nombre_seccion,
+            cpp.vigencia_gasto as vigencia
             FROM ccpproyectospresupuesto cp
+            LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
             INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
             INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
             INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
             INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
             WHERE cp.estado = 'S'";
             $request = $this->select_all($sql);
-            $request = array_values(array_filter($request,function($e){return $e['fuente'] == "";}));
             return $request;
         }
         public function selectSectores(){
@@ -58,13 +58,15 @@
         public function insertData(array $data){
             $return = 0;
             foreach ($data as $d) {
-                $id = searchConsec("ccpproyectospresupuesto_presupuesto", "id");
-                $sql = "INSERT INTO ccpproyectospresupuesto_presupuesto(id,codproyecto,id_fuente,medio_pago,valorcsf,valorssf,estado,indicador_producto,
-                metas,politicas_publicas,vigencia_gasto) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-                $arrValues = [$id,$d['id'],$d['fuente'],$d['pago'],0,0,"S",$d['indicador'],0,1000,$d['vigencia']];
-                $this->insert($sql,$arrValues);
-                $return = $id;
-                insertAuditoria("ccpet_auditoria","ccpet_funciones_id",1,"Crear",$id);
+                if(!$d['is_saved']){
+                    $id = searchConsec("ccpproyectospresupuesto_presupuesto", "id");
+                    $sql = "INSERT INTO ccpproyectospresupuesto_presupuesto(id,codproyecto,id_fuente,medio_pago,valorcsf,valorssf,estado,indicador_producto,
+                    metas,politicas_publicas,vigencia_gasto) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                    $arrValues = [$id,$d['id'],$d['fuente'],$d['pago'],0,0,"S",$d['indicador'],0,1000,$d['vigencia']];
+                    $this->insert($sql,$arrValues);
+                    $return = $id;
+                    insertAuditoria("ccpet_auditoria","ccpet_funciones_id",1,"Crear",$id);
+                }
             }
             return $return;
         }

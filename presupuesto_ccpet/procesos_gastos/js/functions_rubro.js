@@ -66,6 +66,8 @@ var app = new Vue({
             this.arrSectoresData = objData.sectores;
             this.arrFuentesCopy = objData.fuentes;
             this.arrBpimCopy = objData.bpim;
+            this.arrData = objData.proyectos;
+            this.arrDataCopy = objData.proyectos;
             this.txtResultadosFuentes = this.arrFuentes.length;
             this.txtResultadosBpim = this.arrBpim.length;
             this.selectVigencias = this.arrVigencias[0].codigo;
@@ -117,6 +119,7 @@ var app = new Vue({
                 return false;
             }
             let arrVigencia = [...this.arrVigencias.filter(e=>{return e.codigo == app.selectVigencias})][0];
+            this.objRubro.is_saved = 0;
             this.objRubro.fuente = this.objFuente.codigo;
             this.objRubro.nombre_fuente = this.objFuente.nombre;
             this.objRubro.vigencia = arrVigencia['codigo'];
@@ -160,10 +163,14 @@ var app = new Vue({
                 producto:"",
                 nombre_producto:""
             }
+            this.arrData.sort(function(a, b) {
+                return a.is_saved - b.is_saved;
+            });
             this.arrDataCopy = this.arrData;
             this.selectSectorData=0;
             this.selectProgramaData=0;
             this.selectProductoData=0;
+
             this.filterData();
         },
         del:function(index){
@@ -227,6 +234,7 @@ var app = new Vue({
             }
         },
         filterData:function(type=""){
+
             if(type=="sector" && this.selectSectorData != 0){
                 this.arrProductosData = [];
                 this.arrDataCopy = [...this.arrData.filter((e)=>{return e.sector==app.selectSectorData})];
