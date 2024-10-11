@@ -328,6 +328,7 @@
                     insertFuncionesAuditoria("teso_funciones",["Otros tributos","Retenciones pago","Abono por acuerdo predial","Acuerdo predial"]);
                     insertFuncionesAuditoria("cont_funciones",["Conciliacion bancaria"]);
                     insertFuncionesAuditoria("ccpet_funciones",["Creacion de rubro"]);
+                    insertFuncionesAuditoria("gen_funciones", ["Terceros"]);
                 ?>
             </form>
         </div>
