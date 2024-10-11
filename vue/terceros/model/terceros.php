@@ -142,6 +142,10 @@
                         }
                     }
 
+                    $sql_funcion = "SELECT id FROM gen_funciones WHERE nombre = 'Terceros'";
+                    $funcion = $this->select($sql_funcion);
+                    insertAuditoria("gen_funciones","gen_funciones_id",$funcion["id"],"Crear",$consecutivo);
+
                     $arrResponse = ["status" => true];
                 }
                 else {
@@ -322,6 +326,10 @@
                         $this->insert($sql_bancos, $values_banco);
                     }
                 }
+
+                $sql_funcion = "SELECT id FROM gen_funciones WHERE nombre = 'Terceros'";
+                $funcion = $this->select($sql_funcion);
+                insertAuditoria("gen_funciones","gen_funciones_id",$funcion["id"],"Editar",$terceroId);
 
                 $arrResponse = ["status" => true, "msg" => "Editado con exito"];
             }
