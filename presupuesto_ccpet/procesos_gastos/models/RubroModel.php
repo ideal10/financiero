@@ -62,8 +62,9 @@
                 $sql = "INSERT INTO ccpproyectospresupuesto_presupuesto(id,codproyecto,id_fuente,medio_pago,valorcsf,valorssf,estado,indicador_producto,
                 metas,politicas_publicas,vigencia_gasto) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
                 $arrValues = [$id,$d['id'],$d['fuente'],$d['pago'],0,0,"S",$d['indicador'],0,1000,$d['vigencia']];
-                $request = $this->insert($sql,$arrValues);
+                $this->insert($sql,$arrValues);
                 $return = $id;
+                insertAuditoria("ccpet_auditoria","ccpet_funciones_id",1,"Crear",$id);
             }
             return $return;
         }
