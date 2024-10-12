@@ -2214,7 +2214,8 @@ var app = new Vue({
 				});
 		},
 		seleccionarProgramaticoProyecto: function(idini){
-			this.idproyecto = idini;
+			this.idproyecto = this.idproyectoaux = idini;
+			
 			this.inicioproyecto(idini);
 			this.iniciosector(idini);
 			this.iniciprograma(idini);

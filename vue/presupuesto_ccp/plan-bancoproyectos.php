@@ -172,12 +172,19 @@
 			{
 				//guardar cabecera
 				$numid = $_POST['idnum'];
+				$numidaux = $_POST['idnumaux'];
 				$idunidadej = $_POST['idunidadej'];
 				$codigo1 = $_POST['codigo'];
 				$vigencia = $_POST['vigencia'];
 				$nombre = $_POST['nombre'];
 				$descripcion = $_POST['descripcion'];
 				$valortotal = $_POST['valortotal'];
+				if($numidaux != ''){
+					$sql="DELETE FROM ccpproyectospresupuesto WHERE id = '$numidaux'";
+					mysqli_query($linkbd,$sql);
+					$sql = "DELETE FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$numidaux'";
+					mysqli_query($linkbd,$sql);
+				}
 				$sql = "INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo1','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
 				mysqli_query($linkbd,$sql);
 				//guardar productos
