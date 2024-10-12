@@ -65,23 +65,32 @@
 		{
 			case 'cabecera':
 			{
-				$numid=$_POST['idnum'];
+				$numid = $_POST['idnum'];
+				$numidaux = $_POST['idnumaux'];
 				$idunidadej=$_POST['idunidadej'];
 				$codigo=$_POST['codigo'];
 				$vigencia=$_POST['vigencia'];
 				$nombre=$_POST['nombre'];
 				$descripcion=$_POST['descripcion'];
 				$valortotal=$_POST['valortotal'];
+				if($numidaux != ''){
+					$sql="DELETE FROM ccpproyectospresupuesto WHERE id = $numidaux";
+					mysqli_query($linkbd,$sql);
+				}
 				$sql="INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
 				mysqli_query($linkbd,$sql);
 			}break;
 			case 'productos':
 			{
-				$numid=$_POST['idnum'];
+				$numid = $_POST['idnum'];
+				$numidaux = $_POST['idnumaux'];
 				$codigo=$_POST['infproyectos'];
 				$valorpro=$_POST['valproductos'];
+				if($numidaux != ''){
+					$sql = "DELETE FROM ccpproyectospresupuesto_productos WHERE codproyecto = $numidaux";
+				}
 				for($x=0;$x < count($codigo);$x++)
-				{ 
+				{
 					$productos = explode(",", $codigo[$x]);
 					$idproducto=selconsecutivo('ccpproyectospresupuesto_productos','id');
 					$sql="INSERT INTO ccpproyectospresupuesto_productos (id,codproyecto,sector,programa,subprograma,producto,indicador,estado,valortotal) VALUES ('$idproducto','$numid','$productos[2]','$productos[3]','$productos[4]','$productos[0]','$productos[1]','S','".$valorpro[$productos[5]]."')";

@@ -394,7 +394,8 @@
                 $d['producto'],//6
                 $d['sector'],//7
                 $d['nombre_programa'],//8
-                $d['nombre_producto']//9
+                $d['nombre_producto'],//9
+                $d['id']//10
             ]);
         }
         $out['proyectosProgramaticos'] = $proyectosProgramaticos;
