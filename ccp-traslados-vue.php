@@ -624,8 +624,8 @@
 
                             </div>
                         </div>
-                        <div class="overflow-auto max-vh-25 overflow-x-hidden p-2">
-                            <table>
+                        <div class="overflow-auto fs-2" style="max-height:35vh">
+                            <table class="table">
                                 <thead>
                                     <tr>
                                         <td width="5%" class='titulos' style="font: 80% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Tipo traslado</td>
@@ -643,11 +643,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php
-                                        $co ='zebra1';
-                                        $co2='zebra2';
-                                    ?>
-                                    <tr v-for="detalle in detalles"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; height: 6px; font-size: 9px; cursor: pointer !important; style=\"cursor: hand\";'>
+                                    <tr v-for="detalle in detalles">
                                         <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[0] }}</td>
                                         <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[1] }}</td>
                                         <td style="font: 90% sans-serif; padding-left:10px">{{ detalle[2] }} - {{ detalle[3]}}</td>
@@ -660,13 +656,8 @@
                                         <td align="right" style="font: 90% sans-serif; padding-right:20px">{{ formatonumero(detalle[15]) }}</td>
                                         <td align="right" style="font: 90% sans-serif; padding-right:20px">{{ formatonumero(detalle[16]) }}</td>
                                         <td>
-                                            <button type="button" class="btn btn-outline-danger btn-sm" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
+                                            <button type="button" class="btn btn-danger btn-sm" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
                                         </td>
-                                        <?php
-                                        $aux=$co;
-                                        $co=$co2;
-                                        $co2=$aux;
-                                        ?>
                                     </tr>
                                 </tbody>
                                 <tfoot>
@@ -682,7 +673,7 @@
                     </div>
                     <div class="nav-content">
                         <div class="bg-white">
-                            <div class="table-responsive">
+                            <div class="overflow-auto" style="max-height:60vh">
                                 <table  class="table fw-normal">
                                     <thead>
                                         <tr>
@@ -774,50 +765,60 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-xl" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
-                                            <h5 class="modal-title">Programatico - Proyecto</h5>
-                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                <span aria-hidden="true" @click="showModal_programaticoProyectos = false">&times;</span>
-                                            </button>
+                                            <h5 class="modal-title">Buscar rubros</h5>
+                                            <button type="button" @click="showModal_programaticoProyectos=false;" class="btn btn-close"><div></div><div></div></button>
                                         </div>
-                                        <div class="modal-body">
-                                            <div style="margin: 2px 0 0 0;">
-                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
-                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-                                                        <label for="">Programtico-Bpim:</label>
-                                                    </div>
-
-                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo del indicador programatico o bpim" style="font: sans-serif; " v-on:keyup="searchMonitorProgramaticoProyecto" v-model="buscarProgramaticoProyecto">
-                                                    </div>
+                                        <div class="modal-body overflow-hidden">
+                                            <div class="d-flex mb-3">
+                                                <div class="form-control border-none">
+                                                    <label class="form-label m-0" for="">Sector:</label>
+                                                    <select @change="filter('sector')" v-model="selectSector">
+                                                        <option value="0" disabled selected>Seleccione</option>
+                                                        <option v-for="(data,index) in arrSectores" :key="index" :value="data.codigo">
+                                                            {{data.codigo+"-"+data.nombre}}
+                                                        </option>
+                                                    </select>
                                                 </div>
-                                                <table>
+                                                <div class="form-control border-none">
+                                                    <label class="form-label m-0" for="">Programa:</label>
+                                                    <select @change="filter('programa')"  v-model="selectPrograma">
+                                                        <option value="0" disabled selected>Seleccione</option>
+                                                        <option v-for="(data,index) in arrProgramasFilter" :key="index" :value="data.codigo">
+                                                            {{data.codigo+"-"+data.nombre}}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-control border-none">
+                                                    <label class="form-label m-0" for="">Producto:</label>
+                                                    <select @change="filter('producto')"  v-model="selectProducto">
+                                                        <option value="0" disabled selected>Seleccione</option>
+                                                        <option v-for="(data,index) in arrProductosFilter" :key="index" :value="data.codigo">
+                                                            {{data.codigo+"-"+data.nombre}}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="overflow-auto" style="max-height:55vh">
+                                                <table class='table table-hover'>
                                                     <thead>
                                                         <tr>
-                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Programatico - BPIM</td>
-                                                            <td class='titulos' style="font: 120% sans-serif; ">Programatico - Proyecto</td>
-
+                                                            <th>Rubro</th>
+                                                            <th>Proyecto</th>
+                                                            <th>Fuente</th>
+                                                            <th>Vigencia</th>
+                                                            <th>Seccion presupuestal</th>
                                                         </tr>
                                                     </thead>
-                                                </table>
-                                            </div>
-                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
-                                                <table class='inicio inicio--no-shadow'>
                                                     <tbody>
-                                                        <?php
-                                                            $co ='zebra1';
-                                                            $co2='zebra2';
-                                                        ?>
-                                                        <tr v-for="cuenta in proyectosProgramaticos" v-on:click="seleccionarProgramaticoProyecto(cuenta)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ cuenta[0] }}</td>
-                                                            <td  style="font: 120% sans-serif; padding-left:10px">{{ cuenta[1] }}</td>
-                                                            <?php
-                                                            $aux=$co;
-                                                            $co=$co2;
-                                                            $co2=$aux;
-                                                            ?>
+                                                        <tr v-for="cuenta in proyectosProgramaticosCopy" v-on:click="seleccionarProgramaticoProyecto(cuenta)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <td class="text-nowrap">{{ cuenta[0] }}</td>
+                                                            <td >{{ cuenta[1] }}</td>
+                                                            <td >{{ cuenta[2] }}</td>
+                                                            <td >{{ cuenta[3] }}</td>
+                                                            <td >{{ cuenta[4] }}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
