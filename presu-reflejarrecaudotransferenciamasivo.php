@@ -321,7 +321,7 @@
 							$recibosfallidos.=($_POST['recaudocc'][$n])." ";
 						}
 						//echo "$sqlri <br>";
-                        $sqlFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '".$rowRecaudoDet[0]."'";
+                        $sqlFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '".$rowRecaudoDet[0]."' AND estado = 'S'";
                         $respFuente = mysqli_query($linkbd, $sqlFuente);
                         $rowFuente = mysqli_fetch_row($respFuente);
 						while($rowi=mysqli_fetch_row($resi))
