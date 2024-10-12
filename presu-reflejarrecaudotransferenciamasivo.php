@@ -332,9 +332,9 @@
 								$porce=$rowi[5];
 								$vi=$rowRecaudoDet[1]*($porce/100);
 								//****creacion documento presupuesto ingresos
-								$sqlr="INSERT into pptoingtranppto (cuenta,idrecibo,valor,vigencia, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$codrecibo,$vi,'".$_POST['vigenciaComp'][$n]."', '".$rowFuente[0]."', '".$rowSeccion[0]."', 'CSF', 1)";
+								$sqlr="INSERT into pptoingtranppto (cuenta,idrecibo,valor,vigencia, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$codrecibo,$vi,'".$_POST['vigenciaComp'][$n]."', '".$rowFuente[0]."', '0".$rowSeccion[0]."', 'CSF', 1)";
 								mysqli_query($linkbd, $sqlr);
-								//echo "Conc: $sqlr <br>";
+								echo "Conc: $sqlr <br>";
 							}else{
 								$recibosfallidos.=($_POST['recaudocc'][$n])." ";
 							}
