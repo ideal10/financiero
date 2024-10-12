@@ -90,6 +90,13 @@ var app = new Vue({
         txtResultadosProgramas:0,
         txtResultadosSectores:0,
         selectOrden:1,
+        selectSector:0,
+        selectPrograma:0,
+        selectProducto:0,
+        proyectosProgramaticosCopy:[],
+        arrProgramasFilter:[],
+        arrSectoresFilter:[],
+        arrProductosFilter:[],
     },
 
     mounted: async function(){
@@ -103,6 +110,26 @@ var app = new Vue({
     },
 
     methods: {
+        filter:function(type=""){
+            if(type=="sector" && this.selectSector != 0){
+                this.arrProductosFilter = [];
+                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{return e[7]==app.selectSector})];
+                this.arrProgramasFilter = Array.from(new Set(
+                    app.proyectosProgramaticosCopy.map(e=>{return JSON.stringify({codigo:e[5],nombre:e[8]})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="programa" && this.selectPrograma != 0){
+                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{return e[7]==app.selectSector && e[5]==app.selectPrograma})];
+                this.arrProductosFilter = Array.from(new Set(
+                    app.proyectosProgramaticosCopy.map(e=>{return JSON.stringify({codigo:e[6],nombre:e[9]})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="producto" && this.selectProducto != 0){
+                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{
+                    return e[7]==app.selectSector && e[5]==app.selectPrograma && e[6]==app.selectProducto}
+                )];
+            }else{
+                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos];
+            }
+        },
         getData: async function(){
             const formData = new FormData();
             formData.append("action","get");
@@ -115,7 +142,6 @@ var app = new Vue({
             this.txtResultadosProgramas = this.arrProgramas.length;
             this.txtResultadosSectores = this.arrSectores.length;
             this.selectOrden = objData.data.orden;
-            console.log(objData.data.orden);
         },
         search:function(type=""){
             let search = "";
@@ -915,6 +941,7 @@ var app = new Vue({
                 axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=cargarProyectosCredito&vigencia=' + this.vigencia)
                     .then((response) => {
                         app.proyectosProgramaticos = response.data.proyectosProgramaticos;
+                        app.proyectosProgramaticosCopy= response.data.proyectosProgramaticos;
                         this.resultsBuscar = [...this.proyectosProgramaticos];
                     });
         },

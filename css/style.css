@@ -373,6 +373,9 @@ table.table.table-base{
 .border-rounded{
     border-radius: 50%;
 }
+.border-none{
+    border: none;
+}
 .border-radius{
     border-radius: 10px 10px 10px 10px;
 }

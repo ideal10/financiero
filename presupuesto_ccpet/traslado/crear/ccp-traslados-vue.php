@@ -37,6 +37,7 @@
         return $request;
     }
 
+
     $action = "show";
 
     if(isset($_GET['action']) || isset($_POST['action'])){
@@ -346,32 +347,56 @@
 
 
     if($action == 'cargarProyectosCredito'){
+        $sqlVigencias = "SELECT codigo,nombre FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
+        $sqlFuentes = "SELECT codigo_fuente as codigo, nombre FROM ccpet_fuentes_cuipo WHERE version = '1' ORDER BY codigo_fuente";
+        $arrVigencias = mysqli_fetch_all(mysqli_query($linkbd,$sqlVigencias),MYSQLI_ASSOC);
+        $arrFuentes = mysqli_fetch_all(mysqli_query($linkbd,$sqlFuentes),MYSQLI_ASSOC);
 
         $proyectosProgramaticos = [];
 
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT id, codigo, nombre FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia'";
-        $res = mysqli_query($linkbd, $sqlr);
 
-        while($row = mysqli_fetch_row($res)){
-            $sqlrP = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$row[0]' GROUP BY indicador";
-            $resP = mysqli_query($linkbd, $sqlrP);
-            $programatico = array();
-            while($rowP = mysqli_fetch_row($resP)){
-                $programatico = array();
-                $sqlrNom = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowP[0]'";
-                $resNom = mysqli_query($linkbd, $sqlrNom);
-                $rowNom = mysqli_fetch_row($resNom);
-                array_push($programatico, $rowP[0]."-".$row[1]);
-                array_push($programatico, $rowNom[0]."-".$row[2]);
-
-                array_push($proyectosProgramaticos, $programatico);
-
-            }
-
+        $sql = "SELECT DISTINCT
+        cp.id,
+        cp.codigo,
+        cp.nombre,
+        pro.indicador,
+        pro.sector,
+        pro.programa,
+        pro.producto,
+        sec.nombre as nombre_sector,
+        cpro.nombre as nombre_programa,
+        p.producto as nombre_producto,
+        cpp.id_fuente as fuente,
+        secp.id_seccion_presupuestal as seccion,
+        secp.nombre as nombre_seccion,
+        cpp.vigencia_gasto as vigencia
+        FROM ccpproyectospresupuesto cp
+        LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
+        INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
+        INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
+        INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
+        INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
+        INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+        WHERE cp.estado = 'S' AND cp.vigencia = '$vigencia' ORDER BY cpp.id DESC";
+        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $arrProCreados = array_values(array_filter($request,function($e){return $e['fuente']!="";}));
+        foreach ($arrProCreados as $d) {
+            $arrFuente = array_values(array_filter($arrFuentes,function($e)use($d){return $d['fuente'] == $e['codigo'];}))[0];
+            $arrVigencia = array_values(array_filter($arrVigencias,function($e)use($d){return $d['vigencia'] == $e['codigo'];}))[0];
+            array_push($proyectosProgramaticos,[
+                $d['indicador']."-".$d['codigo']."-".$d['fuente']."-".$d['seccion']."-".$d['vigencia'],//0
+                $d['nombre_producto']."-".$d['nombre'],//1
+                $d['fuente']."-".$arrFuente['nombre'],//2
+                $d['vigencia']."-".$arrVigencia['nombre'],//3
+                $d['seccion']."-".$d['nombre_seccion'],//4
+                $d['programa'],//5
+                $d['producto'],//6
+                $d['sector'],//7
+                $d['nombre_programa'],//8
+                $d['nombre_producto']//9
+            ]);
         }
-
-
         $out['proyectosProgramaticos'] = $proyectosProgramaticos;
     }
     if($action == 'guardarAd'){
