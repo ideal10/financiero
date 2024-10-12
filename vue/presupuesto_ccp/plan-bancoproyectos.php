@@ -88,6 +88,7 @@
 				$valorpro=$_POST['valproductos'];
 				if($numidaux != ''){
 					$sql = "DELETE FROM ccpproyectospresupuesto_productos WHERE codproyecto = $numidaux";
+					mysqli_query($linkbd,$sql);
 				}
 				for($x=0;$x < count($codigo);$x++)
 				{
