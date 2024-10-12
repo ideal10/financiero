@@ -403,7 +403,7 @@
                                     </div>
 
                                     <div class="col-md-3" style="padding: 2px" v-else>
-                                        <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
+                                        <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaRubroCredito" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
                                     </div>
                                     <div class="col-md-6" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
                                         <label for="" style="margin-bottom: 0;">Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago</label>
