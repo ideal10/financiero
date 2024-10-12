@@ -305,7 +305,7 @@
                     $respCC =  mysqli_query($linkbd, $sqlrCC);
                     $rowCC = mysqli_fetch_row($respCC);
 
-                    $sqlrSeccion = "SELECT id_sp FROM  centrocostos_seccionpresupuestal WHERE id_cc = ''".$rowCC[0]."'";
+                    $sqlrSeccion = "SELECT id_sp FROM  centrocostos_seccionpresupuestal WHERE id_cc = '".$rowCC[0]."'";
                     $respSeccion = mysqli_query($linkbd, $sqlrSeccion);
                     $rowSeccion =  mysqli_fetch_row($respSeccion);
 
@@ -334,7 +334,7 @@
 								//****creacion documento presupuesto ingresos
 								$sqlr="INSERT into pptoingtranppto (cuenta,idrecibo,valor,vigencia, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$codrecibo,$vi,'".$_POST['vigenciaComp'][$n]."', '".$rowFuente[0]."', '0".$rowSeccion[0]."', 'CSF', 1)";
 								mysqli_query($linkbd, $sqlr);
-								echo "Conc: $sqlr <br>";
+								//echo "Conc: $sqlr <br>";
 							}else{
 								$recibosfallidos.=($_POST['recaudocc'][$n])." ";
 							}
