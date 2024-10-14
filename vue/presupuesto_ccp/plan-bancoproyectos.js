@@ -151,13 +151,11 @@ var app = new Vue({
 		vigenciaGasto: '',
 		vigenciasdeGastos: [],
 
-
 		proyectosProgramaticos: [],
 		proyectosProgramaticosCopy:[],
 		showModal_programaticoProyectos: false,
 		selectSector:0,
 		arrSectores:[],
-		arrSectoresCopy:[],
 		arrSectoresFilter:[],
 		selectPrograma:0,
 		arrProgramasFilter:[],
@@ -178,7 +176,6 @@ var app = new Vue({
 		onPaste (evt){
 			setTimeout(this.validacodigo, 100);
 		},
-		
 		onlyNumber ($event){
 			let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 			if ((keyCode < 48 || keyCode > 57) && keyCode !== 46){
@@ -217,23 +214,21 @@ var app = new Vue({
 			}
 		},
 		cargayears: async function(){
-			await axios.post('vue/presupuesto_ccp/plan-bancoproyectos.php?buscar=years')
-			.then(
-				(response)=> {
-					app.years=response.data.anio;
-					app.vigencia=app.years[0][0];
+			const formData = new FormData();
+			formData.append("buscar", "years");
+			try {
+				const response = await fetch(URL,{method:"POST",body:formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.years = data.map(year => [year]);
+					this.vigencia = data[0];
+				} else {
+					console.error("Error cargando años");
 				}
-			);
+			} catch (error) {
+				console.error("Error en la petición:", error);
+			}
 		},
-		validaValor: function(valor){
-			var regural = '^[0-9]+([,][0-9]+)?$';
-			var OK = regural.exec(valor);
-			if (!OK) {
-				console.error(phoneInput.value + ' isn\'t a phone number with area code!'); 
-			} else {
-				console.log('Gracias, tu número de teléfono es ' + OK[0]);}
-		},
-		
 		toggleMensaje: function(){
 			this.showMensaje = !this.showMensaje; alert(this.opcionmensaje);
 			if(this.opcionmensaje!='' && this.showMensaje== false){
@@ -315,34 +310,61 @@ var app = new Vue({
 			}
 		},
 		fetchMembers: async function(){
-			await axios.post('vue/ccp-producto.php')
-			.then(
-				(response)=> {
-					this.sectores = response.data.codigos;
+			const formData = new FormData();
+			formData.append("buscar", "sectores");
+			try {
+				const response = await fetch(URL,{method:"POST",body:formData});
+				const data = await response.json();
+
+				if (Array.isArray(data)) {
+					this.sectores = data;
+				} else {
+					console.error("Error cargando sectores");
 				}
-			);
+			} catch (error) {
+				console.error("Error en la petición:", error);
+			}
 		},
-		fetchMembersUnidadEj: async function(){
-			await axios.post('vue/ccp-producto.php?action=seccionpresupuestal')
-			.then(
-				(response)=> {
-					this.unidadesejecutoras = response.data.unidadesejecutoras;
-					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][2];
-					this.cunidadejecutora = app.unidadesejecutoras[0][0];
+		fetchMembersUnidadEj: async function() {
+			const formData = new FormData();
+			formData.append("buscar", "seccionpresupuestal");
+			try {
+				const response = await fetch(URL,{method:"POST",body:formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.unidadesejecutoras = data;
+					if (data.length > 0) {
+						this.unidadejecutora = data[0].codigo + " - " + data[0].nombre;
+						this.cunidadejecutora = data[0].codigo;
+					}
+				} else {
+					console.error("Error cargando unidades ejecutoras");
 				}
-			);
+			} catch (error) {
+				console.error("Error en la petición:", error);
+			}
 		},
-		programasp: function(sector){
-			app.searchProgram = {keywordProgram: ''};
-			app.programas_subprogramas = [];
-			app.productos = [];
+		programasp: async function(sector){
+			this.searchProgram = { keywordProgram: '' };
+			this.programas_subprogramas = [];
+			this.productos = [];
 			this.programa_p = '';
-			app.mostrarProductos = false;
+			this.mostrarProductos = false;
 			this.sector_p = sector;
-			axios.post('vue/ccp-producto.php?sector='+this.sector_p)
-			.then(function(response){
-				app.programas_subprogramas = response.data.programas;
-			});
+			const formData = new FormData();
+			formData.append("buscar", "subprogramas");
+			formData.append("sector", this.sector_p);
+			try {
+				const response = await fetch(URL,{method:"POST",body: formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.programas_subprogramas = data;
+				} else {
+					console.error("Error cargando programas");
+				}
+			} catch (error) {
+				console.error("Error en la petición:", error);
+			}
 			
 		},
 		buscarProductos: function(programa){
@@ -1120,18 +1142,13 @@ var app = new Vue({
 			console.log(this.valoridentproducto);
 		},
 		getData: async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php',{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrProgramas = objData.data.programas;
-            this.arrSectores = objData.data.sectores;
-            this.arrProgramasCopy = objData.data.programas;
-            this.arrSectoresCopy = objData.data.sectores;
-            this.txtResultadosProgramas = this.arrProgramas.length;
-            this.txtResultadosSectores = this.arrSectores.length;
-            this.selectOrden = objData.data.orden;
-        },
+			const formData = new FormData();
+			formData.append("action","get");
+			const response = await fetch('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php',{method:"POST",body:formData});
+			const objData = await response.json();
+			this.arrProgramas = objData.data.programas;
+			this.arrSectores = objData.data.sectores;
+		},
 		ventanaRubroCredito: function(){
 			app.showModal_programaticoProyectos = true;
 			axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=cargarProyectosCredito&vigencia=' + this.vigencia)
@@ -1152,27 +1169,7 @@ var app = new Vue({
 			this.selectPrograma = 0,
 			this.selectProducto = 0,
 			this.showModal_programaticoProyectos = false;
-        },
-		filter:function(type=""){
-            if(type=="sector" && this.selectSector != 0){
-                this.arrProductosFilter = [];
-                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{return e[7]==app.selectSector})];
-                this.arrProgramasFilter = Array.from(new Set(
-                    app.proyectosProgramaticosCopy.map(e=>{return JSON.stringify({codigo:e[5],nombre:e[8]})})
-                )).map(item => JSON.parse(item));
-            }else if(type=="programa" && this.selectPrograma != 0){
-                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{return e[7]==app.selectSector && e[5]==app.selectPrograma})];
-                this.arrProductosFilter = Array.from(new Set(
-                    app.proyectosProgramaticosCopy.map(e=>{return JSON.stringify({codigo:e[6],nombre:e[9]})})
-                )).map(item => JSON.parse(item));
-            }else if(type=="producto" && this.selectProducto != 0){
-                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{
-                    return e[7]==app.selectSector && e[5]==app.selectPrograma && e[6]==app.selectProducto}
-                )];
-            }else{
-                this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos];
-            }
-        },
+		},
 		limpiarNuevoBpim: function(){
 			this.nombre = '';
 			this.descripcion = '';
@@ -1182,6 +1179,26 @@ var app = new Vue({
 			this.indicadorpro = '';
 			this.producto = '';
 			this.selecproductosa = [];
+		},
+		filter:function(type=""){
+			if(type=="sector" && this.selectSector != 0){
+				this.arrProductosFilter = [];
+				this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{return e[7]==app.selectSector})];
+				this.arrProgramasFilter = Array.from(new Set(
+					app.proyectosProgramaticosCopy.map(e=>{return JSON.stringify({codigo:e[5],nombre:e[8]})})
+				)).map(item => JSON.parse(item));
+			}else if(type=="programa" && this.selectPrograma != 0){
+				this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{return e[7]==app.selectSector && e[5]==app.selectPrograma})];
+				this.arrProductosFilter = Array.from(new Set(
+					app.proyectosProgramaticosCopy.map(e=>{return JSON.stringify({codigo:e[6],nombre:e[9]})})
+				)).map(item => JSON.parse(item));
+			}else if(type=="producto" && this.selectProducto != 0){
+				this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos.filter((e)=>{
+					return e[7]==app.selectSector && e[5]==app.selectPrograma && e[6]==app.selectProducto}
+				)];
+			}else{
+				this.proyectosProgramaticosCopy = [...this.proyectosProgramaticos];
+			}
 		}
-	},
+	}
 });

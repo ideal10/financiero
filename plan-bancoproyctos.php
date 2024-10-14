@@ -495,10 +495,10 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora[0],unidadeejecutora[1],unidadeejecutora[2])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora[0] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ unidadeejecutora[2] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px">{{ unidadeejecutora[3] }}</td>
+											<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora.codigo, unidadeejecutora.idUE, unidadeejecutora.nombre)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora.codigo }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ unidadeejecutora.nombre }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ unidadeejecutora.estado }}</td>
 											</tr>
 										</tbody>
 									</table>
@@ -535,10 +535,10 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ sector[0] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ sector[1] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px">{{ sector[2] }}</td>
+											<tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector.codigo,sector.nombre)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ sector.codigo }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ sector.nombre }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ sector.aplicacion }}</td>
 											</tr>
 										</tbody>
 									</table>
@@ -577,12 +577,12 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(programa,index) in programas_subprogramas" v-on:click="cargaprograma( programa[0],programa[1], programa[2], programa[3])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ programa[0] }}</td>
-												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ programa[1] }}</td>
-												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[2] }}</td>
-												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[3] }}</td>
-												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[4] }}</td>
+											<tr v-for="(programa,index) in programas_subprogramas" v-on:click="cargaprograma(programa.codigo, programa.nombre, programa.codigo_subprograma, programa.nombre_subprograma, programa.aplicacion)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ programa.codigo }}</td>
+												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ programa.nombre }}</td>
+												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa.codigo_subprograma }}</td>
+												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa.nombre_subprograma }}</td>
+												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa.aplicacion }}</td>
 											</tr>
 										</tbody>
 									</table>

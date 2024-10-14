@@ -9,9 +9,21 @@
 	if($_POST){
 		$obj = new Plantilla();
 		switch ($_POST['buscar']){
-			case 'validacod':{
+			case 'validacod':
 				$obj->validarProyecto();
-			}break;
+				break;
+			case 'years':
+				$obj->buscarYear();
+				break;
+			case 'sectores':
+				$obj->buscarSectores();
+				break;
+			case 'seccionpresupuestal':
+				$obj->buscarSeccionPresupuestal();
+				break;
+			case 'subprogramas':
+				$obj->buscarSubprogramas();
+				break;
 		}
 	}
 	class Plantilla{
@@ -34,6 +46,47 @@
 			$sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigencia'";
 			$request = mysqli_fetch_assoc(mysqli_query($this->linkbd, $sql));
 			return $request['id'];
+		}
+		public function buscarYear(){
+			$sqlr = "SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC";
+			$res = mysqli_query($this->linkbd, $sqlr);
+			$anio = array();
+			while($row = mysqli_fetch_assoc($res)) {
+				$anio[] = $row['anio'];
+			}
+			echo json_encode($anio, JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		public function buscarSectores(){
+			$sql = "SELECT codigo, nombre, aplicacion FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
+			$res = mysqli_query($this->linkbd, $sql);
+			$sectores = array();
+			while($row = mysqli_fetch_assoc($res)) {
+				$sectores[] = $row;
+			}
+			echo json_encode($sectores, JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		public function buscarSeccionPresupuestal() {
+			$sql = "SELECT id_seccion_presupuestal AS codigo, id_unidad_ejecutora AS idUE, nombre, estado, aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' ORDER BY id_seccion_presupuestal ASC";
+			$res = mysqli_query($this->linkbd, $sql);
+			$unidadesejecutoras = array();
+			while($row = mysqli_fetch_assoc($res)) {
+				$unidadesejecutoras[] = $row;
+			}
+			echo json_encode($unidadesejecutoras, JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		public function buscarSubprogramas() {
+			$sector = $_POST['sector'];
+			$sqlr = "SELECT codigo, nombre, codigo_subprograma, nombre_subprograma, aplicacion FROM ccpetprogramas WHERE LEFT(codigo, 2) = '$sector'";
+			$res = mysqli_query($this->linkbd, $sqlr);
+			$programas = array();
+			while ($row = mysqli_fetch_assoc($res)) {
+				$programas[] = $row;
+			}
+			echo json_encode($programas, JSON_UNESCAPED_UNICODE);
+			die();
 		}
 	}
 	if(isset($_GET['action'])){
@@ -238,17 +291,6 @@
 		$buscar=$_GET['buscar'];
 		switch ($buscar)
 		{
-			case 'validacod':
-			{
-				$codigo = $_GET['codi'];
-				$vigencia = $_GET['vigen'];
-				$sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigencia'";
-				$res = mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($res);
-				$codigos = $row[0];
-				//$codigos = mysqli_num_rows($res);
-				$out['codigos'] = $codigos;
-			}break;
 			case 'nombregrupo':
 			{
 				$grupo=$_GET['grupo'];
@@ -478,17 +520,6 @@
 					array_push($sectores, $row);
 				}
 				$out['sectores'] = $sectores;
-			}break;
-			case 'years':
-			{
-				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC";
-				$res = mysqli_query($linkbd,$sqlr);
-				$anio = array();
-				while($row=mysqli_fetch_row($res))
-				{
-					array_push($anio, $row);
-				}
-				$out['anio'] = $anio;
 			}break;
 
 		}
