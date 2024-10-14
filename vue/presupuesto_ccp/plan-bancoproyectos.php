@@ -6,9 +6,40 @@
 
 	$action="show";
 
+	if($_POST){
+		$obj = new Plantilla();
+		switch ($_POST['buscar']){
+			case 'validacod':{
+				$obj->validarProyecto();
+			}break;
+		}
+	}
+	class Plantilla{
+		private $linkbd;
+		private $arrData;
+		public function __construct() {
+			$this->linkbd = conectar_v7();
+			$this->linkbd->set_charset("utf8");
+		}
+		public function validarProyecto(){
+			if(!empty($_SESSION)){
+				$idProyecto = $this->selectIdProyecto();
+				echo json_encode($idProyecto, JSON_UNESCAPED_UNICODE);
+			}
+			die();
+		}
+		public function selectIdProyecto(){
+			$codigo = $_POST['codi'];
+			$vigencia = $_POST['vigen'];
+			$sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigencia'";
+			$request = mysqli_fetch_assoc(mysqli_query($this->linkbd, $sql));
+			return $request['id'];
+		}
+	}
 	if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
+
 
 	if($action == 'consultarProgramatico'){
 		$existe = false;
@@ -213,7 +244,9 @@
 				$vigencia = $_GET['vigen'];
 				$sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigencia'";
 				$res = mysqli_query($linkbd,$sql);
-				$codigos = mysqli_num_rows($res);
+				$row = mysqli_fetch_row($res);
+				$codigos = $row[0];
+				//$codigos = mysqli_num_rows($res);
 				$out['codigos'] = $codigos;
 			}break;
 			case 'nombregrupo':
