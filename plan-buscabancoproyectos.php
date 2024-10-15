@@ -144,7 +144,7 @@
 				<div class="subpantallac5" style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height:60%; width: 99.4%;  overflow-x: hidden;'>
 					<table class='inicio'>
 						<tbody>
-							<tr v-for="(proyecto,index) in proyectos" v-on:DblClick="editarsector(proyecto[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+							<tr v-for="(proyecto,index) in proyectos" v-on:DblClick="editarsector(proyecto[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 								<td style="font: 120% sans-serif; padding-left:10px; width:3%;">{{ proyecto[0] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ proyecto[2] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px; width:12%;">{{ proyecto[1] }}</td>

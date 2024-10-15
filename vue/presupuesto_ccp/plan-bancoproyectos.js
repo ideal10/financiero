@@ -208,6 +208,7 @@ var app = new Vue({
 					this.seleccionarProgramaticoProyecto(idProyecto);
 				}else{
 					this.limpiarNuevoBpim();
+
 				}
 			}
 		},
@@ -450,8 +451,7 @@ var app = new Vue({
 			}
 			return form_data;
 		},
-		cargaunidadejecutora: function(id,cod,nom)
-		{
+		cargaunidadejecutora: function(id,cod,nom){
 			this.cunidadejecutora = id;
 			this.unidadejecutora = id + ' - ' + nom;
 			this.showModalUnidadEj = false;
@@ -1122,6 +1122,8 @@ var app = new Vue({
 			this.indicadorpro = '';
 			this.producto = '';
 			this.selecproductosa = [];
+			this.idproyectoaux = '';
+			this.conocerid();
 		},
 		filter:function(type=""){
 			if(type=="sector" && this.selectSector != 0){

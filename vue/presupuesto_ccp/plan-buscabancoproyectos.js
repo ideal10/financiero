@@ -1,4 +1,5 @@
 const URL = 'vue/presupuesto_ccp/plan-buscabancoproyectos.php';
+const URL2 = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
 
 var app = new Vue({ 
 	el: '#myapp',
@@ -27,19 +28,22 @@ var app = new Vue({
 	{
 		
 	},
-	methods:
-	{
-		cargayears: async function()
-		{
-			await axios.post('vue/presupuesto_ccp/plan-bancoproyectos.php?buscar=years')
-			.then(
-				(response)=>
-				{
-					app.years=response.data.anio;
-					app.vigencia=app.years[0][0];
+	methods:{
+		cargayears: async function(){
+			const formData = new FormData();
+			formData.append("buscar", "years");
+			try {
+				const response = await fetch(URL2,{method:"POST",body:formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.years = data.map(year => [year]);
+					this.vigencia = data[0];
+				} else {
+					console.error("Error cargando años");
 				}
-			);
-			this.cargabase();
+			} catch (error) {
+				console.error("Error en la petición:", error);
+			}
 		},
 		cargabase: async function()
 		{
