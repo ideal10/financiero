@@ -517,12 +517,11 @@ var app = new Vue({
 			this.showModal = false;
 			this.deshacer('8');
 		},
-		cargaprograma: function(cod,nom,scod,snom)
-		{
-			this.cprograma=cod;
-			this.programa=cod+" - "+nom;
-			this.csubprograma=scod;
-			this.subprograma=scod+" - "+snom;
+		cargaprograma: function(cod,nom,scod,snom){
+			this.cprograma = cod;
+			this.programa = cod+" - "+nom;
+			this.csubprograma = scod;
+			this.subprograma = scod+" - "+snom;
 			this.showModal2 = false;
 			this.deshacer('9');
 		},

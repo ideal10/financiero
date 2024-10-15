@@ -3,7 +3,9 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$out = array('error' => false);
-
+	ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);
 	$action="show";
 
 	if($_POST){
