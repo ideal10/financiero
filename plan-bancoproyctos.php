@@ -644,7 +644,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(producto,index) in productos" v-on:click="cargaproducto(producto.cod_producto, producto.producto, producto.descripcion, producto.medio_a_traves, producto.codigo_indicador, producto.indicador_producto, producto.unidad_medida, producto.indicador_principal)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+											<tr v-for="(producto,index) in productos" v-on:click="cargaproducto(producto.cod_producto, producto.producto, producto.codigo_indicador, producto.indicador_producto)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto.cod_producto }}</td>
 												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ producto.producto }}</td>
 												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ producto.descripcion }}</td>
