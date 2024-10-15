@@ -196,7 +196,7 @@ var app = new Vue({
 				this.validarcodrep();
 			}
 		},
-		validarcodrep: async function(){
+		/*validarcodrep: async function(){
 			if (this.codigo.length == 13){
 				const formData = new FormData();
 				formData.append("buscar","validacod");
@@ -211,7 +211,39 @@ var app = new Vue({
 
 				}
 			}
-		},
+		},*/
+		validarcodrep: async function() {
+			if (this.codigo.length == 13) {
+			  const formData = new FormData();
+			  formData.append("buscar", "validacod");
+			  formData.append("codi", this.codigo);
+			  formData.append("vigen", this.vigencia);
+			  console.log("Datos enviados:", { buscar: "validacod", codi: this.codigo, vigen: this.vigencia });
+		  
+			  try {
+				const response = await fetch(URL, { method: "POST", body: formData });
+		  
+				if (!response.ok) {
+				  console.error("Error en la respuesta del servidor:", response.statusText);
+				  this.limpiarNuevoBpim();
+				  return;
+				}
+		  
+				const idProyecto = await response.json();
+				console.log("Respuesta recibida:", idProyecto);
+		  
+				if (idProyecto != null && idProyecto != "") {
+				  this.seleccionarProgramaticoProyecto(idProyecto);
+				} else {
+				  this.limpiarNuevoBpim();
+				}
+			  } catch (error) {
+				console.error("Error en la petición:", error);
+				this.limpiarNuevoBpim();
+			  }
+			}
+		  },
+		  
 		cargayears: async function(){
 			const formData = new FormData();
 			formData.append("buscar", "years");
