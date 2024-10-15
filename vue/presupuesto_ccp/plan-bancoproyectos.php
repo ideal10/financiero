@@ -47,10 +47,26 @@
 			$this->linkbd = conectar_v7();
 			$this->linkbd->set_charset("utf8");
 		}
-		public function validarProyecto(){
+		/*public function validarProyecto(){
 			if(!empty($_SESSION)){
 				$idProyecto = $this->selectIdProyecto();
 				echo json_encode($idProyecto, JSON_UNESCAPED_UNICODE);
+			}
+			die();
+		}*/
+		public function validarProyecto() {
+			if (!empty($_SESSION)) {
+				$idProyecto = $this->selectIdProyecto();
+				if ($idProyecto) {
+					error_log("ID Proyecto encontrado: " . print_r($idProyecto, true)); // Verificar datos
+					echo json_encode($idProyecto, JSON_UNESCAPED_UNICODE);
+				} else {
+					error_log("No se encontró el proyecto");
+					echo json_encode(['error' => 'No se encontró el proyecto'], JSON_UNESCAPED_UNICODE);
+				}
+			} else {
+				error_log("Sesión no iniciada");
+				echo json_encode(['error' => 'Sesión no iniciada'], JSON_UNESCAPED_UNICODE);
 			}
 			die();
 		}

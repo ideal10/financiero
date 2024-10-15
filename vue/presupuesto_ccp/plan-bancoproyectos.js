@@ -229,12 +229,20 @@ var app = new Vue({
 				  return;
 				}
 		  
-				const idProyecto = await response.json();
-				console.log("Respuesta recibida:", idProyecto);
+				const text = await response.text(); // Obtener la respuesta como texto
+				console.log("Texto de respuesta:", text); // Verificar el texto de respuesta
 		  
-				if (idProyecto != null && idProyecto != "") {
-				  this.seleccionarProgramaticoProyecto(idProyecto);
-				} else {
+				try {
+				  const idProyecto = JSON.parse(text); // Intentar parsear el texto como JSON
+				  console.log("Respuesta parseada:", idProyecto);
+		  
+				  if (idProyecto != null && idProyecto != "") {
+					this.seleccionarProgramaticoProyecto(idProyecto);
+				  } else {
+					this.limpiarNuevoBpim();
+				  }
+				} catch (error) {
+				  console.error("Error parseando JSON:", error); // Manejar errores de parseo
 				  this.limpiarNuevoBpim();
 				}
 			  } catch (error) {
@@ -243,6 +251,7 @@ var app = new Vue({
 			  }
 			}
 		  },
+		  
 		  
 		cargayears: async function(){
 			const formData = new FormData();
