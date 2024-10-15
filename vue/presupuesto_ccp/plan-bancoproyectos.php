@@ -55,7 +55,6 @@
 			}
 			die();
 		}
-
 		public function selectIdProyecto(){
 			$codigo = $_POST['codi'];
 			$vigencia = $_POST['vigen'];

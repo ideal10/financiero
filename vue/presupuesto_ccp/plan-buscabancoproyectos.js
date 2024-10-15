@@ -23,6 +23,7 @@ var app = new Vue({
 	function()
 	{
 		this.cargayears();
+		this.cargabase();
 	},
 	computed:
 	{
