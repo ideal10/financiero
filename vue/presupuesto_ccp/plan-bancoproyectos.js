@@ -113,6 +113,7 @@ var app = new Vue({
 		csubclase:'',
 		subclase_p:'',
 		
+		
 		subproducto:'',
 		csubproducto:'',
 
@@ -148,8 +149,6 @@ var app = new Vue({
 		contador:0,
 		nPoliticaPublica: '',
 		codigoPoliticaPublica: '',
-		vigenciaGasto: '',
-		vigenciasdeGastos: [],
 
 		proyectosProgramaticos: [],
 		proyectosProgramaticosCopy:[],
@@ -166,7 +165,6 @@ var app = new Vue({
 		this.fetchMembers();
 		this.fetchMembersUnidadEj();
 		this.cargayears();
-		this.buscarvigencias();
 		this.getData();
 		this.conocerid();
 	},
@@ -230,7 +228,7 @@ var app = new Vue({
 			}
 		},
 		toggleMensaje: function(){
-			this.showMensaje = !this.showMensaje; alert(this.opcionmensaje);
+			this.showMensaje = !this.showMensaje;
 			if(this.opcionmensaje!='' && this.showMensaje== false){
 				switch (this.opcionmensaje){
 					case '1': 
@@ -367,142 +365,87 @@ var app = new Vue({
 			}
 			
 		},
-		buscarProductos: function(programa){
-			app.searchProduct = {keywordProduct: ''};
-			app.productos = [];
+		buscarProductos: async function(programa){
+			this.searchProduct = { keywordProduct: '' };
+			this.productos = [];
 			this.programa_p = programa;
-			axios.post('vue/ccp-producto.php?programa='+this.programa_p)
-			.then(function(response){
-				app.productos = response.data.productos;
-			});
-		},
-		
-		buscarclasificador: async function(){
-			await axios.post('vue/presupuesto_ccp/cuentasccpet.php?action=buscaclasificador&cuenta='+this.codrubro)
-			.then((response)=> {
-				this.cclasificados = response.data.cuentaclasifi;
-				if(this.cclasificados == ''){
-					this.tabgroup2=1;
-					this.tapheight1='69.5%';
-					this.tapheight2='69.5%';
-					this.tapheight3='69.5%';
-					this.showopcion1=false;
-					this.showopcion2=true;
-					this.showopcion2_3=false;
-				}else{
-					this.deshacer('12');
+			const formData = new FormData();
+			formData.append("buscar", "subprogramas2");
+			formData.append("programa", this.programa_p);
+			try {
+				const response = await fetch(URL,{method:"POST",body:formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.productos = data;
+				} else {
+					console.error("Error cargando productos");
 				}
-			});
-		},
-		buscarclasificadores: async function(){
-			app.validaclabienes = false;
-			app.validaclaservi = false;
-			await axios.post('vue/presupuesto_ccp/cuentasccpet.php?action=buscaclasificadores')
-			.then(function(response){
-				app.cuentaspres = response.data.clasificadores;
-				for( i = 0; i < app.cuentaspres.length; i++ ){
-					if(app.cuentaspres[i] == '1'){
-						app.validacuin = true;
-					}
-					if((app.selectcuetasa.length > 0 && app.cuentaspres[i] == '2') || (app.selectcuetasa.length > 0 && app.cuentaspres[i] == '3')){	
-						for( x = 0; x < app.selectcuetasa.length; x++ ){	
-							console.log("Entro en seundo for" + app.selectcuetasa[x][0])
-							if(app.selectcuetasa[x][0] == '2'){
-								console.log("Si hay datos de clasificador 2 - Clasificador bienes transportables Sec. 0 - 4");
-								app.validaclabienes = true;
-								continue;
-							}
-							if(app.selectcuetasa[x][0] == '3'){
-								console.log("Si hay datos de clasificador 3 - Clasificador servicios Sec. 5 - 9");
-								app.validaclaservi = true;
-								continue;
-							}
-						}
-					}else {
-						console.log("selectcuetasa no tiene datos o no hay clasificador 2 ni 3 en las cuentas de inversión");
-					}
-
-				}
-			});
-		},
-
-		buscarsectores: function()
-		{
-			switch (this.clasificador)
-			{
-				case '': 
-					this.codrubro='Rubro Sin Clasificar';
-					break;
-				case '2':
-					axios.post('vue/ccp-bienestransportables.php')
-					.then(function(response)
-					{
-						app.secciones = response.data.secciones;
-					});
-					break;
-				case '3':
-					axios.post('vue/ccp-servicios.php')
-					.then(function(response){
-						app.secciones = response.data.secciones;
-					});
-					break;
-				default:
-					this.codrubro='Rubro con clasificacion fuera de rango';
-					break;
+			} catch (error) {
+				console.error("Error en la petición:", error);
 			}
 		},
-		
-		buscarvigencias: function()
-		{
-			axios.post('vue/ccp-vigenciadelgasto.php')
-			.then(function(response)
-			{
-				app.vigenciasdeGastos = response.data.codigos;
-			});
-		},
-		
-
-		searchMonitorPrograms: function(){
-			var keywordProgram = app.toFormData(app.searchProgram);
-			axios.post('vue/ccp-producto.php?action=searchProgram&sectorSearch='+this.sector_p, keywordProgram)
-			.then(function(response)
-			{
-				app.programas_subprogramas = response.data.programas;
-				if(response.data.codigos == ''){app.noMember = true;}
-				else{app.noMember = false;}
-			});
-		},
-		searchMonitor: async function()
-		{
-			var keyword = this.toFormData(this.search);
-			await axios.post('vue/ccp-producto.php?action=searchSector', keyword)
-			.then(
-				(response)=>
-				{
-					this.sectores = response.data.codigos;
-					if(response.data.codigos == ''){this.noMember = true;}
-					else {this.noMember = false;}
+		searchMonitorPrograms: async function() {
+			const formData = new FormData();
+			formData.append("buscar", "searchProgram");
+			formData.append("keywordProgram", this.searchProgram.keywordProgram);
+			formData.append("sectorSearch", this.sector_p);
+			try {
+				const response = await fetch(URL,{method:"POST",body:formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.programas_subprogramas = data;
+					this.noMember = data.length === 0;
+				} else {
+					console.error("Error cargando programas");
+					this.noMember = true;
 				}
-			);
+			} catch (error) {
+				console.error("Error en la petición:", error);
+				this.noMember = true;
+			}
 		},
-		searchMonitorProducts: function()
-		{
-			var keywordProduct = app.toFormData(app.searchProduct);
-			axios.post('vue/ccp-producto.php?action=searchProduct&programSearch='+this.programa_p, keywordProduct)
-			.then(function(response)
-			{
-				app.productos = response.data.productos;
-				if(response.data.productos == ''){app.noMember = true;}
-				else {app.noMember = false;}
-			});
+		searchMonitor: async function() {
+			const formData = new FormData();
+			formData.append("buscar", "searchSector");
+			formData.append("keyword", this.search.keyword);
+			try {
+				const response = await fetch(URL, {method: "POST",body: formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.sectores = data;
+					this.noMember = data.length === 0;
+				} else {
+					console.error("Error cargando sectores");
+					this.noMember = true;
+				}
+			} catch (error) {
+				console.error("Error en la petición:", error);
+				this.noMember = true;
+			}
 		},
-		
-		
-		toFormData: function(obj)
-		{
+		searchMonitorProducts: async function() {
+			var formData = new FormData();
+			formData.append("buscar", "searchProduct");
+			formData.append("keywordProduct", this.searchProduct.keywordProduct);
+			formData.append("programSearch", this.programa_p);
+			try {
+				const response = await fetch(URL,{method:"POST",body:formData});
+				const data = await response.json();
+				if (Array.isArray(data)) {
+					this.productos = data;
+					this.noMember = data.length === 0;
+				} else {
+					console.error("Error cargando productos:", data.error);
+					this.noMember = true;
+				}
+			} catch (error) {
+				console.error("Error en la petición:", error);
+				this.noMember = true;
+			}
+		},
+		toFormData: function(obj){
 			var form_data = new FormData();
-			for(var key in obj)
-			{
+			for(var key in obj){
 				form_data.append(key, obj[key]);
 			}
 			return form_data;

@@ -24,6 +24,18 @@
 			case 'subprogramas':
 				$obj->buscarSubprogramas();
 				break;
+			case 'subprogramas2':
+				$obj->buscarProductos();
+				break;
+			case 'searchProgram':
+				$obj->buscarPrograma();
+				break;
+			case 'searchSector':
+				$obj->buscarSector();
+				break;
+			case 'searchProduct':
+				$obj->buscarProducto();
+				break;
 		}
 	}
 	class Plantilla{
@@ -88,6 +100,54 @@
 			echo json_encode($programas, JSON_UNESCAPED_UNICODE);
 			die();
 		}
+		public function buscarProductos() {
+			$programa = $_POST['programa'];
+			$sqlr = "SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE LEFT(cod_producto, 4) = '$programa'";
+			$res = mysqli_query($this->linkbd, $sqlr);
+			$productos = array();
+			while ($row = mysqli_fetch_assoc($res)) {
+				$productos[] = $row;
+			}
+			echo json_encode($productos, JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		public function buscarPrograma() {
+			$keyword = $_POST['keywordProgram'];
+			$sectorSearch = $_POST['sectorSearch'];
+			$sql = "SELECT codigo, nombre, codigo_subprograma, nombre_subprograma, aplicacion FROM ccpetprogramas WHERE CONCAT(codigo, nombre) LIKE '%$keyword%' AND LEFT(codigo, 2) = '$sectorSearch'";
+			$res = mysqli_query($this->linkbd, $sql);
+			$programas = array();
+			while ($row = mysqli_fetch_assoc($res)) {
+				$programas[] = $row;
+			}
+			echo json_encode($programas, JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		public function buscarSector() {
+			$keyword = $_POST['keyword'];
+			$sql = "SELECT codigo, nombre, aplicacion FROM ccpetsectores WHERE CONCAT(codigo, nombre) LIKE '%$keyword%' AND version = (SELECT MAX(version) FROM ccpetsectores)";
+			$res = mysqli_query($this->linkbd, $sql);
+			$codigos = array();
+			while ($row = mysqli_fetch_assoc($res)) {
+				$codigos[] = $row;
+			}
+			echo json_encode($codigos, JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		public function buscarProducto() {
+			$keywordProduct = $_POST['keywordProduct'];
+			$programSearch = $_POST['programSearch'];
+			$sql = "SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE CONCAT(cod_producto, producto, codigo_indicador) LIKE '%$keywordProduct%' AND LEFT(cod_producto, 4) = '$programSearch'";
+			$res = mysqli_query($this->linkbd, $sql);
+			$productos = array();
+			while ($row = mysqli_fetch_assoc($res)) {
+				$productos[] = $row;
+			}
+			echo json_encode($productos, JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		
+		
 	}
 	if(isset($_GET['action'])){
         $action = $_GET['action'];

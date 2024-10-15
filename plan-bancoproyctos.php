@@ -511,43 +511,47 @@
 			<div v-show="showModal">
 				<transition name="modal">
 					<div class="modal-mask">
-						<div class="modal-wrapper">
-							<div class="modal-container">
-								<table class="inicio ancho">
-									<tr>
-										<td class="titulos" colspan="2" >SELECCIONAR SECTOR</td>
-										<td class="cerrar" style="width:7%" @click="showModal = false">Cerrar</td>
-									</tr>
-									<tr>
-										<td class="tamano01" style="width:3cm">C&oacute;digo o Sector:</td>
-										<td><input type="text" class="form-control" placeholder="Buscar por c&oacute;digo o nombre de sector" v-on:keyup="searchMonitor" v-model="search.keyword" style="width:100%" /></td>
-									</tr>
-								</table>
-								<table>
-									<thead>
-										<tr>
-											<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:20%;">C&oacute;digo</td>
-											<td class='titulos' style="font: 160% sans-serif; width:60%;">Nombre</td>
-											<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
-										</tr>
-									</thead>
-								</table>
-								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
-									<table class='inicio inicio--no-shadow'>
-										<tbody>
-											<tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector.codigo,sector.nombre)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ sector.codigo }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ sector.nombre }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px">{{ sector.aplicacion }}</td>
-											</tr>
-										</tbody>
-									</table>
-								</div>
-							</div>
+					<div class="modal-wrapper">
+						<div class="modal-container">
+						<table class="inicio ancho">
+							<tr>
+							<td class="titulos" colspan="2">SELECCIONAR SECTOR</td>
+							<td class="cerrar" style="width:7%" @click="showModal = false">Cerrar</td>
+							</tr>
+							<tr>
+							<td class="tamano01" style="width:3cm">Código o Sector:</td>
+							<td>
+								<input type="text" class="form-control" placeholder="Buscar por código o nombre de sector" v-on:keyup="searchMonitor" v-model="search.keyword" style="width:100%" />
+							</td>
+							</tr>
+						</table>
+						<table>
+							<thead>
+							<tr>
+								<td class="titulos" style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:20%;">Código</td>
+								<td class="titulos" style="font: 160% sans-serif; width:60%;">Nombre</td>
+								<td class="titulos" style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicación</td>
+							</tr>
+							</thead>
+						</table>
+						<div style="margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;">
+							<table class="inicio inicio--no-shadow">
+							<tbody>
+								<tr v-for="(sector, index) in sectores" v-on:click="cargasector(sector.codigo, sector.nombre)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style="text-rendering: optimizeLegibility; cursor: pointer !important;">
+								<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ sector.codigo }}</td>
+								<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ sector.nombre }}</td>
+								<td style="font: 120% sans-serif; padding-left:10px">{{ sector.aplicacion }}</td>
+								</tr>
+							</tbody>
+							</table>
 						</div>
+						</div>
+					</div>
 					</div>
 				</transition>
 			</div>
+
+
 			<div v-show="showModal2">
 				<transition name="modal">
 					<div class="modal-mask">
@@ -555,34 +559,49 @@
 							<div class="modal-container2">
 								<table class="inicio ancho">
 									<tr>
-										<td class="titulos" colspan="2" >SELECCIONAR PROGRAMA</td>
+										<td class="titulos" colspan="2">SELECCIONAR PROGRAMA</td>
 										<td class="cerrar" style="width:7%" @click="showModal2 = false">Cerrar</td>
 									</tr>
 									<tr>
-										<td class="tamano01" style="width:5cm">C&oacute;digo o Programa:</td>
-										<td><input type="text" class="form-control" placeholder="Buscar por c&oacute;digo o nombre del programa" v-on:keyup="searchMonitorPrograms" v-model="searchProgram.keywordProgram" style="width:100%" /></td>
+										<td class="tamano01" style="width:5cm">Código o Programa:</td>
+										<td>
+											<input type="text" class="form-control" placeholder="Buscar por código o nombre del programa" v-on:keyup="searchMonitorPrograms" v-model="searchProgram.keywordProgram" style="width:100%" />
+										</td>
 									</tr>
 								</table>
 								<table>
 									<thead>
 										<tr>
-											<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
+											<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">Código</td>
 											<td width="30%" class='titulos' style="font: 160% sans-serif;">Nombre programa</td>
-											<td width="20%" class='titulos' style="font: 160% sans-serif;">C&oacute;digo subprograma</td>
+											<td width="20%" class='titulos' style="font: 160% sans-serif;">Código subprograma</td>
 											<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre subprograma</td>
-											<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
+											<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicación</td>
 										</tr>
 									</thead>
 								</table>
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(programa,index) in programas_subprogramas" v-on:click="cargaprograma(programa.codigo, programa.nombre, programa.codigo_subprograma, programa.nombre_subprograma, programa.aplicacion)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ programa.codigo }}</td>
-												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ programa.nombre }}</td>
-												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa.codigo_subprograma }}</td>
-												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa.nombre_subprograma }}</td>
-												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa.aplicacion }}</td>
+											<tr v-for="(programa, index) in programas_subprogramas"
+												v-on:click="cargaprograma(programa.codigo, programa.nombre, programa.codigo_subprograma, programa.nombre_subprograma, programa.aplicacion)"
+												v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'"
+												style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td width="10%" style="font: 120% sans-serif; padding-left:10px">
+													{{ programa.codigo }}
+												</td>
+												<td width="30%" style="font: 120% sans-serif; padding-left:10px">
+													{{ programa.nombre }}
+												</td>
+												<td width="20%" style="font: 120% sans-serif; padding-left:10px">
+													{{ programa.codigo_subprograma }}
+												</td>
+												<td width="20%" style="font: 120% sans-serif; padding-left:10px">
+													{{ programa.nombre_subprograma }}
+												</td>
+												<td width="20%" style="font: 120% sans-serif; padding-left:10px">
+													{{ programa.aplicacion }}
+												</td>
 											</tr>
 										</tbody>
 									</table>
@@ -592,6 +611,7 @@
 					</div>
 				</transition>
 			</div>
+
 			<div v-show="showModal3">
 				<transition name="modal">
 					<div class="modal-mask">
@@ -624,15 +644,15 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(producto,index) in productos" v-on:click="cargaproducto(producto[0],producto[1],producto[4],producto[5])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[0] }}</td>
-												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ producto[1] }}</td>
-												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ producto[2] }}</td>
-												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[3] }}</td>
-												<td width="5%" style="font: 120% sans-serif; padding-left:10px">{{ producto[4] }}</td>
-												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[5] }}</td>
-												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[6] }}</td>
-												<td width="5%" style="font: 120% sans-serif; padding-left:10px">{{ producto[7] }}</td>
+											<tr v-for="(producto,index) in productos" v-on:click="cargaproducto(producto.cod_producto, producto.producto, producto.descripcion, producto.medio_a_traves, producto.codigo_indicador, producto.indicador_producto, producto.unidad_medida, producto.indicador_principal)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto.cod_producto }}</td>
+												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ producto.producto }}</td>
+												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ producto.descripcion }}</td>
+												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto.medio_a_traves }}</td>
+												<td width="5%" style="font: 120% sans-serif; padding-left:10px">{{ producto.codigo_indicador }}</td>
+												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto.indicador_producto  }}</td>
+												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto.unidad_medida }}</td>
+												<td width="5%" style="font: 120% sans-serif; padding-left:10px">{{ producto.indicador_principal }}</td>
 											</tr>
 										</tbody>
 									</table>
