@@ -19,10 +19,8 @@ var app = new Vue({
 		years:[],
 		opcionmensaje:'',
 	},
-	mounted: 
-	function()
-	{
-		this.cargayears();
+	mounted: async function(){
+		await this.cargayears();
 		this.cargabase();
 	},
 	computed:
