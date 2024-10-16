@@ -125,12 +125,9 @@
 			$accion = "USUARIO INICIA SESION EN EL SISTEMA";
 			$origen = getUserIpAddr();
 			generaLogs($_SESSION['nickusu'],'PRI','V',$accion,$origen);
-
-
 		}
 	}
-
-    $infoUser = '
+	$infoUser = '
     <p class="text-white fw-normal m-0">
         Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).' |
         Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'
@@ -173,6 +170,7 @@
 		<title>FINANCIERO</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="funcioneshf.js"></script>
@@ -182,7 +180,7 @@
 	<body>
 		<div class="main-container">
 			<div class="d-flex flex-column justify-between h-100">
-				<div class="bg-blue w-100 pt-1">
+				<div class="bg-blue w-100 pt-1 pb-1 shadow-b ">
 					<header class="header-content bg-blue me-3 ms-3 d-flex justify-between">
 						<div class="d-flex align-items-center">
 							<div class="border-rounded border-success p-2 me-3 header-logo">
@@ -201,18 +199,6 @@
                             <div class="dropdown-container"><?=$htmlBtn?></div>
                         </div>
 					</header>
-                    <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-end bg-blue-light border-bottom-blue">
-                        <div class="d-flex">
-                            <div class="form-control m-0">
-                                <div class="d-flex">
-                                    <input type="search" placeholder="Digite atajo" onchange="shortcut()" id="strShortcut" class="h-100">
-                                    <button type="button" class="btn btn-dropdown" onclick="shortcut()">
-                                        <svg class="m-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="15px"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </nav>
 				</div>
 				<div class="containernew mt-5">
 					<div class="main-content flex-column">
@@ -346,13 +332,13 @@
 											</div>
 										</div>
 									</div>
-									<div class="cursor-pointer card mb-3 pe-4 ps-4">
+									<div class="cursor-pointer card mb-3 pe-4 ps-4" onclick="window.open('https://ideal-10.com/web/index.php/enlaces-de-interes', '_blank')">
 										<div class="d-flex align-items-center p-4">
 											<div class="me-4 p-2">
-											<svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" width="24px" fill="#000"><path d="M160-120q-33 0-56.5-23.5T80-200v-640l67 67 66-67 67 67 67-67 66 67 67-67 67 67 66-67 67 67 67-67 66 67 67-67v640q0 33-23.5 56.5T800-120H160Zm0-80h280v-240H160v240Zm360 0h280v-80H520v80Zm0-160h280v-80H520v80ZM160-520h640v-120H160v120Z"/></svg>
+											<svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960"  fill="#000"><path d="M468-240q-96-5-162-74t-66-166q0-100 70-170t170-70q97 0 166 66t74 162l-84-25q-13-54-56-88.5T480-640q-66 0-113 47t-47 113q0 57 34.5 100t88.5 56l25 84Zm48 158q-9 2-18 2h-18q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480v18q0 9-2 18l-78-24v-12q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93h12l24 78Zm305 22L650-231 600-80 480-480l400 120-151 50 171 171-79 79Z"/></svg>
 											</div>
 											<div>
-												<h2 class="fs-3 fw-bold m-0">Informes</h2>
+												<h2 class="fs-3 fw-bold m-0">Enlaces de interés</h2>
 												<p>Enlaces y archivos de interés actualizados</p>
 											</div>
 										</div>
@@ -390,29 +376,54 @@
 								<div class="border border-radius overflow-hidden relative" style="height:7rem;">
 									<ul class="marquee" >
 
-									</ul>
+										</ul>
+									</div>
 								</div>
-							</div>
-							<div class="w-100" >
-								<div class="d-flex align-items-center" >
-									<span class="me-1 fs-3">Publicaciones</span>
-										<svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
-									<span class="ms-1 fs-3">(<span class="<?=$activePublicacion?>"><?=$totalPublicacion?></span>)</span>
-								</div>
-								<div class="border border-radius overflow-hidden relative" style="height:7rem;">
-									<ul class="marquee" >
-										<?php for ($i=0; $i < $totalPublicacion ; $i++) {
-											$url="plan-mostrainformacion.php?idinfo=".$arrPublicacion[$i]['indices'];
-										?>
-										<li><a href="<?=$url?>" class="fs-3 fw-normal" target="_blank"><?=$arrPublicacion[$i]['fecha']." - ". $arrPublicacion[$i]['titulos']?></a></li>
-										<?php } ?>
-									</ul>
+								<div class="w-100" >
+									<div class="d-flex align-items-center" >
+										<span class="me-1 fs-3">Publicaciones</span>
+											<svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
+										<span class="ms-1 fs-3">(<span class="<?=$activePublicacion?>"><?=$totalPublicacion?></span>)</span>
+									</div>
+									<div class="border border-radius overflow-hidden relative" style="height:7rem;">
+										<ul class="marquee" >
+											<?php for ($i=0; $i < $totalPublicacion ; $i++) {
+												$url="plan-mostrainformacion.php?idinfo=".$arrPublicacion[$i]['indices'];
+											?>
+											<li><a href="#" class="fs-3 fw-normal" @click="loadContentIntoModal('plan-mostrainformacion.php?idinfo=<?=$arrPublicacion[$i]['indices']?>')"><?=$arrPublicacion[$i]['fecha']." - ". $arrPublicacion[$i]['titulos']?></a></li>
+											<?php } ?>
+
+										</ul>
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-		</div>
+			<div v-show="showModal_programaticoProyectos">
+				<transition name="modal">
+					<div class="modal-mask">
+					<div class="modal-wrapper">
+						<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
+						<div class="modal-content" style="width: 100% !important;" scrollable>
+							<div class="modal-header">
+							<h5 class="modal-title">Publicaciones</h5>
+							<button type="button" @click="showModal_programaticoProyectos=false;" class="btn btn-close">
+								<div></div>
+								<div></div>
+							</button>
+							</div>
+							<div class="modal-body overflow-hidden"></div>
+						</div>
+						</div>
+					</div>
+					</div>
+				</transition>
+			</div>
+		</section>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="vue/principal.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
