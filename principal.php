@@ -172,7 +172,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js?v=<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="funcioneshf.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<?php titlepag();?>
