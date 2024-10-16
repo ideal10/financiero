@@ -2,17 +2,16 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
-	require"funciones.inc";
+	require "funciones.inc";
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: Spid - Gestion Humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -20,8 +19,7 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			var anterior;
-			function ponprefijo(codproy,nomproy)
-			{
+			function ponprefijo(codproy,nomproy){
 				parent.document.form2.idfuente.value = codproy;
 				parent.document.form2.nomfuente.value = codproy+" - "+nomproy;
 				parent.despliegamodal2("hidden");
@@ -32,15 +30,14 @@
 	<body>
 		<form action="" method="post" name="form2">
 			<?php 
-			if($_POST['oculto'] == "")
-			{
-				$_POST['numpos'] = 0;
-				$_POST['numres'] = 10;
-				$_POST['nummul'] = 0;
-				$_POST['idproyecto'] = $_GET['idproy'];
-				$_POST['idprogramatico'] = $_GET['idprogr'];
-				$_POST['vigencia'] = date('Y');
-			}
+				if($_POST['oculto'] == ""){
+					$_POST['numpos'] = 0;
+					$_POST['numres'] = 10;
+					$_POST['nummul'] = 0;
+					$_POST['idproyecto'] = $_GET['idproy'];
+					$_POST['idprogramatico'] = $_GET['idprogr'];
+					$_POST['vigencia'] = date('Y');
+				}
 			?>
 			<table class="inicio ancho">
 				<tr>

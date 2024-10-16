@@ -550,8 +550,6 @@
 					</div>
 				</transition>
 			</div>
-
-
 			<div v-show="showModal2">
 				<transition name="modal">
 					<div class="modal-mask">
@@ -611,7 +609,6 @@
 					</div>
 				</transition>
 			</div>
-
 			<div v-show="showModal3">
 				<transition name="modal">
 					<div class="modal-mask">

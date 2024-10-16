@@ -29,41 +29,64 @@
 			function cambioswitch(id,valor){
 				document.getElementById('idestado').value = id;
 				if(valor==1){
-					despliegamodalm('visible','4','Desea Activar esta Publicación','1');
+					Swal.fire({
+						icon: 'question',
+						title: '¿Desea Activar esta Publicación?',
+						showDenyButton: true,
+						confirmButtonText: 'Cambiar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+						timer: 3500
+					}).then((result) => {
+						if (result.isConfirmed) {
+							document.form2.cambioestado.value = "1";
+							document.form2.submit();
+						} else {
+							document.form2.nocambioestado.value= "0";
+							document.form2.submit();
+						}
+					});
 				}else{
-					despliegamodalm('visible','4','Desea Desactivar esta Publicación','2');
+					Swal.fire({
+						icon: 'question',
+						title: '¿Desea Desactivar esta Publicación?',
+						showDenyButton: true,
+						confirmButtonText: 'Cambiar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+						timer: 3500
+					}).then((result) => {
+						if (result.isConfirmed) {
+							document.form2.cambioestado.value = "0";
+							document.form2.submit();
+							
+						} else {
+							document.form2.nocambioestado.value = "1";
+							document.form2.submit();
+						}
+					});
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta){
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventanam').src="";
-				}else{
-					switch(_tip){
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-			function respuestaconsulta(estado,pregunta){
-				if(estado=="S"){
-					switch(pregunta){
-						case "1":	document.form2.cambioestado.value="1";break;
-						case "2":	document.form2.cambioestado.value="0";break;
-					}
-				}else{
-					switch(pregunta){
-						case "1":	document.form2.nocambioestado.value="1";break;
-						case "2":	document.form2.nocambioestado.value="0";break;
-					}
-				}
-				document.form2.submit();
+			function eliminar_registro(id){
+				Swal.fire({
+						icon: 'question',
+						title: '¿Desea eliminar esta Publicación?',
+						showDenyButton: true,
+						confirmButtonText: 'Eliminar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+						timer: 3500
+					}).then((result) => {
+						if (result.isConfirmed) {
+							alert(id);
+							
+						} else {
+							
+						}
+					});
 			}
 		</script>
 	</head>
@@ -87,7 +110,7 @@
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
 			<?php
-				if($_POST['oculto']==""){
+				if($_POST['oculto'] == ""){
 					$_POST['numpos'] = 0;
 					$_POST['numres'] = 10;
 					$_POST['nummul'] = 0;
@@ -95,7 +118,6 @@
 					$_POST['cambioestado'] = "";
 					$_POST['nocambioestado'] = "";
 				}
-				//*****************************************************************
 				if($_POST['cambioestado']!=""){
 					if($_POST['cambioestado']=="1"){
 						$sqlr = "UPDATE infor_interes SET estado='S' WHERE indices='".$_POST['idestado']."'";
@@ -192,12 +214,11 @@
 						
 						if($row[0] == $_GET['codigo']){
 							echo "
-							<tr class='' style='background-color: yellow;' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-informacioneditar.php?codigo=$row[0]'\" style='text-transform:uppercase'>";
+							<tr class='' style='background-color: yellow;' onDblClick=\"location.href='plan-informacioneditar.php?codigo=$row[0]'\" style='text-transform:uppercase'>";
 						}else{
 							echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-informacioneditar.php?codigo=$row[0]'\" style='text-transform:uppercase'>";
+							<tr class='$iter' onDblClick=\"location.href='plan-informacioneditar.php?codigo=$row[0]'\" style='text-transform:uppercase'>";
 						}
-						
 						echo "
 							<td>$row[0]</td>
 							<td>$row[2]</td>
@@ -206,13 +227,13 @@
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 							<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>
 							<td style='text-align:center;'><a href='plan-informacioneditar.php?codigo=$row[0]'><img src='imagenes/b_edit.png'></a></td>
-							<td><a href='#'><img src='imagenes/del.png' onClick='eliminar_registro(this.id);' /></a></td>
+							<td><a href='#'><img src='imagenes/del.png' onClick=\"eliminar_registro('$row[0]');\" /></a></td>
 						</tr>";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
+						$aux = $iter;
+						$iter = $iter2;
+						$iter2 = $aux;
 					}
-					if ($_POST['numtop']==0){
+					if ($_POST['numtop'] == 0){
 						echo "
 						<table class='inicio'>
 							<tr>
