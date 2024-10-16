@@ -3346,7 +3346,7 @@
 					</div>
 				';
 			}break;
-			case "infoi":{
+			case "info":{
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
