@@ -3471,7 +3471,7 @@
                 <div class="me-3 ms-3">
                     <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
                         <div class="d-flex flex-column justify-between text-right me-3">
-                            <h3 class="fs-3 fw-bold text-white m-0 ">'.$ttentidad.'</h3>
+                            <h3 class="fs-3 fw-bold text-white m-0 ">'.strtoupper($ttentidad).'</h3>
                             '.$infoUser.'
                         </div>
                         <div class="dropdown-container">'.$htmlBtn.'</div>
