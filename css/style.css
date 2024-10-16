@@ -441,6 +441,12 @@ table.table.table-base{
 .border-danger{
     border: 1px solid var(--color-danger);
 }
+.border-blue{
+    border: 1px solid var(--color-blue);
+}
+.border-bottom-blue{
+    border-bottom: 1px solid var(--color-blue);
+}
 /***********************LOGIN**********************/
 .login-body *{
     margin: 0;
