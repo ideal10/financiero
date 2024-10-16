@@ -17,7 +17,7 @@ var app = new Vue({
 	},
 	methods: {
 		getData: async function(){
-			let codigo = new URLSearchParams(window.location.search).get('id');
+			const codigo = new URLSearchParams(window.location.search).get('id');
 			const formData = new FormData();
 			formData.append("action","get");
 			formData.append("codigo",codigo);

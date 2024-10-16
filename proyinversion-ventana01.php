@@ -2,17 +2,17 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
-	require"funciones.inc";
+	require "funciones.inc";
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: Spid - Gestion Humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -20,8 +20,7 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			var anterior;
-			function ponprefijo(idproy,codproy,nomproy)
-			{
+			function ponprefijo(idproy,codproy,nomproy){
 				parent.document.form2.idproyecto.value = idproy;
 				parent.document.form2.nomproyecto.value = codproy+" - "+nomproy;
 				parent.document.form2.idprogramatico.value = '';
@@ -36,13 +35,12 @@
 	<body>
 		<form action="" method="post" enctype="multipart/form-data" name="form2">
 			<?php 
-			if($_POST['oculto']=="")
-			{
-				$_POST['numpos']=0;
-				$_POST['numres']=10;
-				$_POST['nummul']=0;
-				$_POST['vigencia'] = date('Y');;
-			}
+				if($_POST['oculto']==""){
+					$_POST['numpos'] = 0;
+					$_POST['numres'] = 10;
+					$_POST['nummul'] = 0;
+					$_POST['vigencia'] = date('Y');
+				}
 			?>
 			<table class="inicio ancho">
 				<tr>
@@ -59,11 +57,12 @@
 						<?php
 							$sql = "SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC";
 							$res = mysqli_query($linkbd,$sql);
-							while($row = mysqli_fetch_row($res))
-							{
-								if($row[0] == $_POST['vigencia'])
-								{echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
-								else {echo "<option value='$row[0]'>$row[0]</option>";}
+							while($row = mysqli_fetch_row($res)){
+								if($row[0] == $_POST['vigencia']){
+									echo "<option value='$row[0]' SELECTED>$row[0]</option>";
+								} else {
+									echo "<option value='$row[0]'>$row[0]</option>";
+								}
 							}
 						?>
 					</select>
@@ -111,7 +110,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if($_POST[numpos]==0)
+					if($_POST['numpos']==0)
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -143,8 +142,7 @@
 					</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
-					while ($row =mysqli_fetch_row($resp))
-					{
+					while ($row = mysqli_fetch_row($resp)){
 						$ncc=$row[1];
 						$con2=$con+ $_POST['numpos'];
 						echo" 
@@ -158,7 +156,7 @@
 						$iter=$iter2;
 						$iter2=$aux;
 					}
-					if ($_POST[numtop]==0)
+					if ($_POST['numtop']==0)
 						{
 							echo "
 							<table class='inicio'>

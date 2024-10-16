@@ -4,25 +4,22 @@
 	require "funciones.inc";
     require "funcionesSP.inc.php";
 
-    //dep($_POST);exit;
 	date_default_timezone_set("America/Bogota");
 	session_start();
-	$val = 0;
-	class MYPDF extends TCPDF 
-	{
-		public function Header() 
-		{
-			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',75,41.5,50,15);}
+
+	class MYPDF extends TCPDF{
+		public function Header(){
+			if ($_POST['estado']=='R'){
+				$this->Image('imagenes/reversado02.png',75,41.5,50,15);
+			}
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="select * from configbasica where estado='S' ";
-			//echo $sqlr;
-			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
-			{
-				$nit=$row[0];
-				$rs=$row[1];
-				$nalca=$row[6];
+			$sqlr = "SELECT * FROM configbasica WHERE estado='S' ";
+			$res = mysqli_query($linkbd, $sqlr);
+			while($row = mysqli_fetch_row($res)){
+				$nit = $row[0];
+				$rs = $row[1];
+				$nalca = $row[6];
 			}
 			$detallegreso = $_POST['detallegreso'];
 			//Parte Izquierda
@@ -46,10 +43,8 @@
 			$this->SetX(36);
 			$this->Cell(251,12,"LIQUIDACIÓN BIENES Y SERVICIOS",'T',0,'C'); 
 			$mov='';
-			if(isset($_POST['movimiento']))
-			{
-				if(!empty($_POST['movimiento']))
-				{
+			if(isset($_POST['movimiento'])){
+				if(!empty($_POST['movimiento'])){
 					if($_POST['movimiento']=='401'){$mov="DOCUMENTO DE REVERSION";}
 				}
 			}
@@ -79,23 +74,28 @@
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
 			$user = $_SESSION['nickusu'];	
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
-			{
-				$direcc=strtoupper($row[0]);
-				$telefonos=$row[1];
-				$dirweb=strtoupper($row[3]);
-				$coemail=strtoupper($row[2]);
+			while($row = mysqli_fetch_row($resp)){
+				$direcc = strtoupper($row[0]);
+				$telefonos = $row[1];
+				$dirweb = strtoupper($row[3]);
+				$coemail = strtoupper($row[2]);
 			}
-			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
-			else {$vardirec="";}
-			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
-			else{$vartelef="";}
+			if($direcc!=''){
+				$vardirec = "Dirección: $direcc, ";
+			}else {
+				$vardirec = "";
+			}
+			if($telefonos!=''){
+				$vartelef = "Telefonos: $telefonos";
+			}else{ 
+				$vartelef = "";
+			}
 			if($dirweb!=''){$varemail="Email: $dirweb, ";}
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}

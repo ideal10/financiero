@@ -8,7 +8,6 @@
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -80,6 +79,7 @@
 							<option value='9' <?php if(@$_POST['selecob']=='9'){echo "SELECTED";}?>>9: Agregar indicador producto en presupuesto nomina (ingresar SI en ini)</option>
 							<option value='10' <?php if(@$_POST['selecob']=='10'){echo "SELECTED";}?>>10: Borrar Politicas Publicas en nomina</option>
 							<option value='11' <?php if(@$_POST['selecob']=='11'){echo "SELECTED";}?>>11: Recalcular CDP y RP</option>
+							<option value='12' <?php if(@$_POST['selecob']=='12'){echo "SELECTED";}?>>12: Ingresar CC en  descuentos y retenciones</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -91,9 +91,8 @@
 				if($_POST['oculto'] == 2)
 				{
 					switch ($_POST['selecob'])
-					{
-						//Recalcular salud y pension nomina
-						case '1':{
+					{						
+						case '1':{ //Recalcular salud y pension nomina
 							if($_POST['varini'] != ''){
 								$sqlrtp = "SELECT * FROM humparametrosliquida";
 								$resptp = mysqli_query($linkbd,$sqlrtp);
@@ -273,8 +272,7 @@
 							}
 							else{echo "<h3 class='example1'>Error agrega numero de nomina en inicio</h3>";}
 						}break;
-						//Recalcular los aportes Parafiscales
-						case '2':{
+						case '2':{ //Recalcular los aportes Parafiscales
 							if($_POST['varini']!='')
 							{
 								$pf[] = array();
@@ -490,8 +488,7 @@
 							}
 							else{echo "<h3 class='example1'>Error agrega numero de nomina en inicio</h3>";}
 						}break;
-						//Recalcular Cuentas Nomina
-						case '3':{
+						case '3':{ //Recalcular Cuentas Nomina
 							if($_POST['varini'] != '')
 							{
 								echo"
@@ -558,8 +555,7 @@
 								</div>";
 							}
 						}break;
-						//Recalcular presupuesto
-						case '4':{
+						case '4':{ //Recalcular presupuesto
 							if($_POST['varini'] != '')
 							{
 								//**** carga parametros de nomina
@@ -781,8 +777,7 @@
 								}
 							}
 						}break;
-						//Recalcular Descuentos Nomina
-						case '5':{
+						case '5':{ //Recalcular Descuentos Nomina
 							if($_POST['varini'] != '')
 							{
 								$sql1 = "SELECT id_des, tipopago, cod_fun FROM humnominaretenemp WHERE id_nom = '".$_POST['varini']."'";
@@ -799,8 +794,7 @@
 								}
 							}
 						}break;
-						//Agregar cod usuario y tipo a descuentos nomina
-						case '7':{
+						case '7':{ //Agregar cod usuario y tipo a descuentos nomina
 							if($_POST['varini'] != '' && $_POST['varfin'] != '')
 							{
 								for($x = $_POST['varini']; $x <= $_POST['varfin']; $x++)
@@ -852,8 +846,7 @@
 								}echo "<h3 class='example1'>Ajustes realizados</h3>";
 							}
 						}break;
-						//Borrar Politicas Publicas en nomina
-						case '10':{
+						case '10':{ //Borrar Politicas Publicas en nomina
 							if($_POST['varini'] != ''){
 								$sql = "SELECT cdp, rp, vigencia, nomina FROM hum_nom_cdp_rp WHERE nomina >= '".$_POST['varini']."'";
 								$res = mysqli_query($linkbd,$sql);
@@ -872,8 +865,7 @@
 								}
 							}
 						}break;
-						// Recalcular CDP y RP
-						case '11':{
+						case '11':{ // Recalcular CDP y RP
 							if($_POST['varini'] != ''){
 								$sql = "SELECT cdp, rp, vigencia, nomina FROM hum_nom_cdp_rp WHERE nomina = '".$_POST['varini']."'";
 								$res = mysqli_query($linkbd,$sql);
@@ -908,6 +900,13 @@
 									}
 									echo "<h3 class='example1'>Ajustes realizados</h3>";
 								}
+							}
+						}break;
+						case '12':{ //Ingresar CC en  descuentos y retenciones
+							if($_POST['varfin'] == 'SI'){
+
+								$sql1 = "SELECT T1.codfun, GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE  T1.item = 'NUMCC' AND T1.estado = 'S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '40449881' AND T2.estado='S' AND T2.codfun=T1.codfun AND (T2.item='DOCTERCERO')) GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER) DESC LIMIT 1";
+
 							}
 						}
 					}
