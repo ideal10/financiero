@@ -172,7 +172,7 @@
                             $sqlCuentaCre = "SELECT nombre FROM cuentasnicsp WHERE cuenta = $rowInventarioDet[6]";
                             $rowCuentaCre = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCre));
 
-                            $total += $rowInventarioDet[8];
+                            $total += round($rowInventarioDet[8], 2);
 
                             echo "
 							    <input type='hidden' name='codunsd[]' value='$rowInventarioDet[1]'>

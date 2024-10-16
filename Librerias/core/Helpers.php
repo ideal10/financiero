@@ -4,6 +4,21 @@
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
+    session_start();
+    $flagSession = !empty($_SESSION);
+    if($flagSession){
+        if($_POST['shortcut']){
+            $request = getShortcut($_POST['shortcut'],$_SESSION['idusuario']);
+            if(!empty($request)){
+                $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$request);
+            }else{
+                $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+    }else{
+        echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
+    }
     function baseDatos(){
         $zxy = funcion_empalme();
         $arrData['base'] = base64_decode($zxy[0]);
@@ -210,5 +225,27 @@
         $request = $con->select($sql_consecutivo);
         $consecutivo = $request["consecutivo"] + 1;
         return $consecutivo;
+    }
+    function getShortcut(string $shortcut,int $idUser){
+        $strShortcut = strtoupper(strClean(replaceChar($shortcut)));
+        $con = new Mysql();
+        $sql = "SELECT ruta_opcion FROM opciones WHERE comando = '$strShortcut'";
+        $route = $con->select($sql)['ruta_opcion'];
+
+        $sqlRoutes = "SELECT op.ruta_opcion
+        FROM usuarios usu
+        INNER JOIN rol_priv rol ON usu.id_rol = rol.id_rol
+        INNER JOIN opciones op ON rol.id_opcion = op.id_opcion
+        WHERE usu.id_usu = $idUser";
+        $arrRoutes = $con->select_all($sqlRoutes);
+        if(!empty($arrRoutes) && $route != ""){
+            $arrRoutes = array_column($arrRoutes,"ruta_opcion");
+            if(!in_array($route,$arrRoutes)){
+                $route ="";
+            }
+        }else{
+            $route ="";
+        }
+        return $route;
     }
 ?>

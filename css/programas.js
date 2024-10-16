@@ -924,8 +924,19 @@ function showDropdown(element){
         nextElement.classList.add("d-none")
     }
 }
-function shortcut(){
-    console.log("prueba");
+async function shortcut(){
+    const shortcut = document.querySelector("#strShortcut").value;
+    const formData = new FormData();
+    formData.append("shortcut",shortcut);
+    const response = await fetch("Librerias/core/Helpers.php",{method:"POST",body:formData});
+    const objData = await response.json();
+    if(objData.login){
+        if(objData.status){
+            window.location.href=objData.route;
+        }
+    }else{
+        window.location.href="index2.php";
+    }
 }
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
