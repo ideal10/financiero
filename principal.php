@@ -182,7 +182,7 @@
 			<div class="main-container">
 				<div class="d-flex flex-column justify-between h-100">
 					<div class="bg-blue w-100 pt-1">
-						<header class="header-content bg-blue me-3 ms-3 d-flex justify-between">
+						<header class="header-content bg-blue me-3 ms-3 pb-1 d-flex justify-between">
 							<div class="d-flex align-items-center">
 								<div class="border-rounded border-success p-2 me-3 header-logo">
 									<img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
