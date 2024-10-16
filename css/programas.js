@@ -1,3 +1,4 @@
+
 function solonumeros(e)
 {
 	var key;
@@ -449,27 +450,20 @@ function barra_imagenes(modulo)
 	}
     let html =`
         <td class="header-content">
-            <div class="d-flex align-items-center containernew-left pt-1 pb-1">
-                <div class="border-rounded border-success p-2 me-3 header-logo">
+            <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
+                <div class="border-rounded p-2 me-3 header-logo">
                     <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
                 </div>
                 <div>
-                    <h2 class="text-success fw-bold m-0">IDEAL 10 SAS - ${imgmodulo}</h2>
-                    <p class="text-primary m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
+                    <h2 class="text-white fw-bold m-0">IDEAL 10 SAS - ${imgmodulo}</h2>
+                    <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
                 </div>
             </div>
         </td>
     `;
 	document.write(html);
 }
-function showDropdown(element){
-    const nextElement = element.nextElementSibling;
-    if(nextElement.classList.contains("d-none")){
-        nextElement.classList.remove("d-none")
-    }else{
-        nextElement.classList.add("d-none")
-    }
-}
+
 //FIN CARGA BARRA DE IMAGENES
 
 //INICIO CARGA BARRA DE BOTONES
@@ -894,3 +888,50 @@ window.addEventListener("load", function(){
     setNewStyleFile();
     getNavInfo();
 });
+function showDropdown(element){
+    let maxOptionsDropdown = 10;
+    const nextElement = element.nextElementSibling;
+    if(nextElement.classList.contains("d-none")){
+        nextElement.classList.remove("d-none");
+        const contentList = nextElement.children[0];
+        const contentListChildren = Array.from(contentList.children)
+        const listLength = contentListChildren.length;
+
+        if(listLength>maxOptionsDropdown){
+            let columns = Math.ceil(listLength/maxOptionsDropdown);
+            contentList.style.columnCount = columns;
+        }
+        const windowWidth = window.innerWidth;
+        const dropContentBounding = nextElement.getBoundingClientRect();
+        if(dropContentBounding.right > windowWidth){
+            nextElement.style.right = '25%';
+        }
+        if(dropContentBounding.left > windowWidth){
+            nextElement.style.left = '25%';
+        }
+        contentListChildren.forEach(e => {
+            if( e.children[0].children.length > 0 ){
+                const currentSpan = e.children[0].children[0];
+                const span = currentSpan.innerHTML;
+                currentSpan.remove();
+                const link = e.innerHTML;
+                e.innerHTML=link+span;
+                e.classList.add("d-flex","justify-between");
+            }
+        });
+
+    }else{
+        nextElement.classList.add("d-none")
+    }
+}
+function shortcut(){
+    console.log("prueba");
+}
+document.addEventListener("click",function(event){
+    const dropdowns = document.querySelectorAll(".dropdown-container");
+    dropdowns.forEach(e => {
+        if(!e.contains(event.target)){
+            e.children[1].classList.add("d-none")
+        }
+    });
+})

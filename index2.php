@@ -88,7 +88,7 @@
                     </div>
                 </div>
                 <div class="form-control fw-bold mb-3">
-                    <button class="mt-2 btn btn-primary w-100" onClick="document.form1.submit();">Iniciar sesión</button>
+                    <button class="mt-2 btn btn-blue w-100" onClick="document.form1.submit();">Iniciar sesión</button>
                 </div>
                 <p class="text-center" style="font-size:12px">Este Software es propiedad de IDEAL 10 SAS, su uso debe ser autorizado.</p>
                 <?php

@@ -129,6 +129,40 @@
 
 		}
 	}
+
+    $infoUser = '
+    <p class="text-white fw-normal m-0">
+        Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).' |
+        Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'
+    </p>';
+    $htmlBtn = '
+        <button type="button" onclick="showDropdown(this)" class="btn btn-white d-flex justify-between align-items-center">
+            <span class="group-hover:text-white">Perfil</span>
+            <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
+        </button>
+        <div class="d-none dropdown-content border border-radius bg-white">
+            <ul>
+                <li>Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).'</li>
+                <li>Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'</li>
+                <li>Fecha ingreso: '.' '.$fec=date("d/m/Y").'</li>
+                <li>Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
+                <hr>
+                <li class="d-flex align-items-center">
+                    <a href="index2.php"> Cerrar sesion</a>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
+                </li>
+            </ul>
+        </div>
+    ';
+    if(empty($_SESSION)){
+
+        $infoUser ='<p class="text-danger m-0 fw-normal">Se ha cerrado la sesion</p>';
+        $htmlBtn = '
+        <button type="button" onclick="window.location.href='."'index2.php'".'" class="btn btn-white d-flex justify-between align-items-center">
+            <span class="group-hover:text-white">Iniciar sesion</span>
+        </button>
+    ';
+    }
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -148,24 +182,24 @@
 	<body>
 		<div class="main-container">
 			<div class="d-flex flex-column justify-between h-100">
-				<div class="bg-white w-100 pt-1 pb-1 shadow-b ">
-					<header class="header-content containernew d-flex justify-between">
+				<div class="bg-blue w-100 pt-1 pb-1 shadow-b ">
+					<header class="header-content bg-blue me-3 ms-3 d-flex justify-between">
 						<div class="d-flex align-items-center">
 							<div class="border-rounded border-success p-2 me-3 header-logo">
 								<img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
 							</div>
 							<div >
-								<h2 class="text-success fw-bold m-0">IDEAL 10 SAS</h2>
-								<p class="text-primary m-0">Información Digital Estratégica Administrativa en Línea</p>
+								<h2 class="text-white fw-bold m-0">IDEAL 10 SAS</h2>
+								<p class="text-white m-0">Información Digital Estratégica Administrativa en Línea</p>
 							</div>
 						</div>
-						<div class="d-flex align-items-center">
-							<h3 class="fs-3 fw-bold text-primary me-3"><?=$razonsocial?></h3>
-							<button type="button" onclick="window.location.href='index2.php'" class="btn btn-primary btn-primary-hover d-flex justify-between align-items-center">
-								<svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960"     fill="#fff"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
-								<span class="group-hover:text-white">Cerrar sesión</span>
-							</button>
-						</div>
+                        <div class="d-flex align-items-center justify-end">
+                            <div class="d-flex flex-column justify-between text-right me-3">
+                                <h3 class="fs-3 fw-bold text-white m-0 "><?=$razonsocial?></h3>
+                                <?=$infoUser?>
+                            </div>
+                            <div class="dropdown-container"><?=$htmlBtn?></div>
+                        </div>
 					</header>
 				</div>
 				<div class="containernew mt-5">

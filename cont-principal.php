@@ -89,6 +89,7 @@
 		<script type="text/javascript" src="css/funciones.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="chat/js/chat.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -98,25 +99,5 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 		</table>
-		<div id="divchat" style="display:none;">
-			<?php
-				$sqlu = "SELECT id_usu, nom_usu FROM usuarios";
-				$resu = mysqli_query($linkbd,$link);
-				while($rowu = mysqli_fetch_array($resu))
-				{
-					$arrnom = explode(' ',$rowu[1]);
-					$nomusu = trim($arrnom[0]);
-					$nomusu = "'".$nomusu."'";
-					$nomchat = trim($nomusu);
-					echo'<table>
-						<tr>
-							<td class="lblchat">
-								<a href="javascript:void(0)" onclick="javascript:chatWith('.$rowu[0].', '.$nomchat.')">'.strtoupper($rowu[1]).'</a>
-							</td>
-						</tr>
-					</table>';
-				}
-			?>
-		</div>
 	</body>
 </html>

@@ -2800,700 +2800,589 @@
 		if ( strpos($nombre_archivo, '/') !== FALSE ){
 			$nombre_archivo = array_pop(explode('/', $nombre_archivo));
 		}
-		echo '<td colspan="3"> <div class="divmenu">';
+		$htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
+        <div class="d-flex"><button type="button" onClick="location.href=\'principal.php\'" class="btn btn-dropdown">Inicio</button>';
 		switch ($modulo){
 			case "plan":{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a>
-						</li>
-						<li><a href="#" style="cursor:pointer;" ><span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg></a>');
-							$estilos = ajustar_menu($_SESSION['linksetpl'][1],'pl',1);
-							$filas = str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpl'][2],'pl',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpl'][3],'pl',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpl'][4],'pl',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpl'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px;  float:right" ><a>Ir a:<input name="atajos" type="search" style="height:20px" size="11" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
-						</ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos Maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpl'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Procesos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpl'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpl'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpl'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "adm":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Sistema</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetad'][0],'ad',0);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][0]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Parametros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetad'][1],'ad',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetad'][2],'ad',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetad'][3],'ad',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetad'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Sistema</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetad'][0].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Parametros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetad'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetad'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetad'][3].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "acti":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Parametros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetac'][1],'ac',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetac'][2],'ac',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetac'][3],'ac',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetac'][4],'ac',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetac'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
-						</ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Parametros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetac'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Procesos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetac'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetac'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetac'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "cont":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;">
-                        <span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetco'][1],'co',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetco'][2],'co',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetco'][3],'co',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetco'][4],'co',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetco'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li>
-							<a href="ayuda.php" target="_blank">Ayuda</a>
-						</li>
-						<li style="text-align:right; float:right">
-							<a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a>
-						</li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="text-align:right; float:right">
-							<img src="imagenes/chat2.png" style="width:30px; height:25px; cursor:pointer;" alt="Chat" title="Chat" onclick="verChat()">
-						</li>
-						<li style="vertical-align:bottom; line-height: 20px; float:right" >
-							<a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a>
-						</li>
-					</ul>');
-
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetco'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Procesos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetco'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetco'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetco'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "teso":
 			{
-				echo('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;" accesskey="i">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][1],'te',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Ingresos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][2],'te',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Pago</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][3],'te',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Traslados</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][4],'te',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-                        <li><a href="#" style="cursor:pointer;" >
-                        <span>Predial</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][4],'te',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][7]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-                        <li><a href="#" style="cursor:pointer;" >
-                        <span>Industria y comercio</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][4],'te',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][8]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][5],'te',5);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][5]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksette'][6],'te',6);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksette'][6]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos Maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Ingresos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Pago</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Traslados</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][4].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Predial</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][7].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Industria y comercio</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][8].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][5].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksette'][6].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "contra":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetct'][1],'ct',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetct'][2],'ct',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetct'][3],'ct',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetct'][4],'ct',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetct'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetct'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Procesos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetct'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetct'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetct'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "presu":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpr'][1],'pr',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Proceso ingreso</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                         </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpr'][2],'pr',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Proceso gastos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                         </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpr'][3],'pr',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Reportes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpr'][4],'pr',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetpr'][5],'pr',5);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetpr'][5]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpr'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Proceso ingreso</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpr'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Proceso gastos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpr'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Reportes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpr'][4].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpr'][5].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "serv":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Parametros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetser'][1],'ser',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetser'][2],'ser',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetser'][3],'ser',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetser'][4],'ser',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetser'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li> <li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Parametros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetser'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Procesos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetser'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetser'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetser'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "hum":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksethu'][1],'hu',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksethu'][2],'hu',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksethu'][3],'hu',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksethu'][4],'hu',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksethu'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li>
-						<li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksethu'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Procesos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksethu'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksethu'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksethu'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "meci":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linkset'][1],'',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Procesos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linkset'][2],'',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linkset'][3],'',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linkset'][4],'',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linkset'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linkset'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Procesos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linkset'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linkset'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linkset'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "inve":
 			{
-				echo ('
-						<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Parametros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetin'][1],'in',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Movimientos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetin'][2],'in',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetin'][3],'in',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Informes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetin'][4],'in',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetin'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Parametros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetin'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Movimientos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetin'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetin'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Informes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetin'][4].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "ccpet":
 			{
-				echo ('
-					<ul class="navmenu">
-						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Archivos Maestros</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetccp'][1],'cc',1);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][1]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Modificaciones</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                         </a>');
-							$estilos=ajustar_menu($_SESSION['linksetccp'][2],'cc',6);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][6]);
-
-                            echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-                                    '.$filas.'
-                                </ul>
-                            </li>
-                            <li><a href="#" style="cursor:pointer;" >
-                            <span>Proceso ingreso</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                            </a>');
-							$estilos=ajustar_menu($_SESSION['linksetccp'][2],'cc',2);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][2]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Proceso gastos</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                         </a>');
-							$estilos=ajustar_menu($_SESSION['linksetccp'][3],'cc',3);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][3]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Reportes</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetccp'][4],'cc',4);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][4]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li><a href="#" style="cursor:pointer;" >
-                        <span>Herramientas</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                        </a>');
-							$estilos=ajustar_menu($_SESSION['linksetccp'][5],'cc',5);
-							$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION['linksetccp'][5]);
-							echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
-								'.$filas.'
-							</ul>
-						</li>
-						<li>
-							<a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a>
-						</li>
-						<li style="text-align:right; float:right">
-							<a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a>
-						</li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ></li></ul>');
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Archivos maestros</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetccp'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Modificaciones</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetccp'][6].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Proceso ingreso</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetccp'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Proceso gasto</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetccp'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Reportes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetccp'][4].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetccp'][5].'</ul>
+						</div>
+					</div>
+				';
 			}break;
 			case "ayuda":
 			{
-				echo ('
-						<ul class="navmenu">
-							<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
-							<li><a onClick="location.href=\' \'" style="cursor:pointer;">Manuales</a></li>
-							<li><a onClick="location.href=\' \'" style="cursor:pointer;">Procesos</a></li>
-							<li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION['cedulausu']).'</a></li>');
-						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
-						</ul>
-					');
+                $htmlNav.= '
+					<button type="button" onClick="location.href=\' \'" class="btn btn-dropdown">Manuales</button>
+                    <button type="button" onClick="location.href=\' \'" class="btn btn-dropdown">Procesos</button>
+				';
 			}break;
 		}
-		echo "</div></td>";
+        $htmlNav.='<button type="button" onClick="location.href=\'ayuda.php\'" class="btn btn-dropdown">Ayuda</button>';
+		if($_SESSION["perfil"]=="Superman"){
+            $htmlNav.='<button type="button" onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" class="btn btn-dropdown">Link</button>';
+        }
+        $htmlNav.='</div>
+        <div class="d-flex">
+            <div class="form-control m-0">
+                <div class="d-flex">
+                    <input type="search" placeholder="Digite atajo" onkeyup="shortcut()" id="strShortcut" class="h-100">
+                    <button type="button" class="btn btn-dropdown" onClick="shortcut()">
+                        <svg class="m-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="15px"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        </nav></td>
+        ';
+		echo $htmlNav;
 	}
 	//FIN CARGA MENU DESPLEGABLE
 	//INICIO CARGA CUADRO DE TITULOS
@@ -3544,8 +3433,13 @@
 			$ttle02="$row[9]%";
 			$ttcolorl2=$row[10];
 		}
+        $infoUser = '
+        <p class="text-white fw-normal m-0">
+            Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).' |
+            Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'
+        </p>';
         $htmlBtn = '
-            <button type="button" onclick="showDropdown(this)" class="btn btn-primary btn-primary-hover d-flex justify-between align-items-center">
+            <button type="button" onclick="showDropdown(this)" class="btn btn-white d-flex justify-between align-items-center">
                 <span class="group-hover:text-white">Perfil</span>
                 <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
             </button>
@@ -3564,17 +3458,22 @@
             </div>
         ';
         if(empty($_SESSION)){
+
+            $infoUser ='<p class="text-danger m-0 fw-normal">Se ha cerrado la sesion</p>';
             $htmlBtn = '
-            <button type="button" onclick="window.location.href='."'index2.php'".'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <button type="button" onclick="window.location.href='."'index2.php'".'" class="btn btn-white d-flex justify-between align-items-center">
                 <span class="group-hover:text-white">Iniciar sesion</span>
             </button>
         ';
         }
         $html = '
             <td class="header-content">
-                <div class="containernew-right">
+                <div class="me-3 ms-3">
                     <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
-                        <h3 class="fs-3 fw-bold text-primary m-0 me-3">'.$ttentidad.'</h3>
+                        <div class="d-flex flex-column justify-between text-right me-3">
+                            <h3 class="fs-3 fw-bold text-white m-0 ">'.$ttentidad.'</h3>
+                            '.$infoUser.'
+                        </div>
                         <div class="dropdown-container">'.$htmlBtn.'</div>
                     </div>
                 </div>

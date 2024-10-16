@@ -19,13 +19,14 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<style>
 			input[type='text']{height:30px;}
 			input[type='search']{height:30px;}
 			select{height:30px;}
 		</style>
 		<script>
-			
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -41,28 +42,25 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
-			
-			
+
+
 		</script>
 		<?php titlepag(); ?>
 	</head>
 	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
 			<tr><script>barra_imagenes("ayuda");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("ayuda");?></tr>
-			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/buscad.png" title="Buscar"class="mgbt1"/></td>
-			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
@@ -85,10 +83,10 @@
 					<td style="width:30%">
 						<select id="idmodulo" name="idmodulo" style="width:95%;text-transform:uppercase;">
 							<option value=''>Seleccione....</option>
-							<?php	
+							<?php
 								$sqlr="SELECT id_modulo,nombre FROM modulos ORDER BY id_modulo ASC";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($res)) 
+								while ($row = mysqli_fetch_row($res))
 								{
 									if(@ $_POST['idmodulo']==$row[0])
 									{
@@ -106,7 +104,7 @@
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1" />
-			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/> 
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/>
 			<input type="hidden" name="numres" id="numres" value="<?php echo @ $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo @ $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @ $_POST['nummul'];?>"/>
@@ -134,7 +132,7 @@
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
 					}
-					else 
+					else
 					{
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -169,13 +167,13 @@
 							<td class='titulos2' style='width:23%'>Modulo</td>
 							<td class='titulos2' >Descripci&oacute;n</td>
 							<td class='titulos2' colspan='2' style='width:4%;text-align:center;'>Archivos</td>
-						</tr>";	
+						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$cont=1;
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp))
 					{
-						
+
 						$sqlarc="SELECT nomarchivo FROM adm_ayuda_det WHERE estado='S' AND tipo='D' AND idayuda='$row[0]'";
 						$resarc = mysqli_query($linkbd,$sqlarc);
 						$rowarc = mysqli_fetch_row($resarc);
@@ -230,7 +228,7 @@
 					</table>"
 				?>
             </div>
-           
+
 			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
 		</form>
         <div id="bgventanamodal2">
