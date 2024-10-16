@@ -5,6 +5,9 @@
     require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
     session_start();
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
     $flagSession = !empty($_SESSION);
     if($flagSession){
         if($_POST['shortcut']){
@@ -229,19 +232,65 @@
     function getShortcut(string $shortcut,int $idUser){
         $strShortcut = strtoupper(strClean(replaceChar($shortcut)));
         $con = new Mysql();
-        $sql = "SELECT ruta_opcion FROM opciones WHERE comando = '$strShortcut'";
-        $route = $con->select($sql)['ruta_opcion'];
+        $sql = "SELECT ruta_opcion, modulo FROM opciones WHERE comando = '$strShortcut'";
+        $request = $con->select($sql);
+        $route = $request['ruta_opcion'];
 
-        $sqlRoutes = "SELECT op.ruta_opcion
+        $sqlRoutes = "SELECT op.ruta_opcion,rol.id_rol as rol
         FROM usuarios usu
         INNER JOIN rol_priv rol ON usu.id_rol = rol.id_rol
         INNER JOIN opciones op ON rol.id_opcion = op.id_opcion
         WHERE usu.id_usu = $idUser";
-        $arrRoutes = $con->select_all($sqlRoutes);
-        if(!empty($arrRoutes) && $route != ""){
-            $arrRoutes = array_column($arrRoutes,"ruta_opcion");
+        $requestRoutes = $con->select_all($sqlRoutes);
+        if(!empty($requestRoutes) && $route != ""){
+            $arrRoutes = array_column($requestRoutes,"ruta_opcion");
             if(!in_array($route,$arrRoutes)){
                 $route ="";
+            }else{
+                $intModule = $request['modulo'];
+                $intRol = $requestRoutes[0]['rol'];
+                $sqlOptions = "SELECT DISTINCT T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando
+                FROM rol_priv AS T1
+                INNER JOIN opciones AS T2 ON T2.id_opcion = T1.id_opcion
+                WHERE T1.id_rol = $intRol AND T2.modulo = $intModule
+                GROUP BY (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando ORDER BY T2.orden;";
+                $requestOptions = $con->select_all($sqlOptions);
+                if(!empty($requestOptions)){
+                    if($intModule == 0){
+                        $strNameSession = "linksetad";
+                    }else if($intModule == 1){
+                        $strNameSession = "linksetco";
+                    }else if($intModule == 2){
+                        $strNameSession = "linksethu";
+                    }else if($intModule == 3){
+                        $strNameSession = "linksetpr";
+                    }else if($intModule == 4){
+                        $strNameSession = "linksette";
+                    }else if($intModule == 5){
+                        $strNameSession = "linksetin";
+                    }else if($intModule == 6){
+                        $strNameSession = "linksetac";
+                    }else if($intModule == 7){
+                        $strNameSession = "linkset";
+                    }else if($intModule == 8){
+                        $strNameSession = "linksetct";
+                    }else if($intModule == 9){
+                        $strNameSession = "linksetpl";
+                    }else if($intModule == 10){
+                        $strNameSession = "linksetser";
+                    }else if($intModule == 11){
+                        $strNameSession = "linksetccp";
+                    }
+                    unset($_SESSION[$strNameSession]);
+                    foreach ($requestOptions as $e) {
+                        $_SESSION[$strNameSession][$e['niv_opcion']] .='
+                        <li>
+                            <a onClick="location.href=\''.$e['ruta_opcion'].'\'" style="cursor:pointer;">
+                                '.$e['nom_opcion'].'   <span style="float:right">'.$e['comando'].'</span>
+                            </a>
+                        </li>';
+                    }
+                }
             }
         }else{
             $route ="";
