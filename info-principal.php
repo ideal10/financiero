@@ -49,7 +49,6 @@
 			$_SESSION["fotousuario"]="fotos/".$dirfoto;
 			//******************* menuss ************************
 			$sqlr="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion from rol_priv, opciones where rol_priv.id_rol=$niv and opciones.id_opcion=rol_priv.id_opcion group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion order by opciones.orden";
-			echo "Quepaso".$sqlr;
 			$linksetinfo[$x]="";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($roww=mysqli_fetch_row($res))
