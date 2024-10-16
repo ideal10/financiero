@@ -97,7 +97,7 @@ var app = new Vue({
                         if(objData.status){
                             Swal.fire("Guardado",objData.msg,"success");
                             setTimeout(function(){
-                                location.reload();
+                                window.location.href='acti-buscaCertificadosPazySalvo.php';
                             },1000);
                         }else{
                             Swal.fire("Error",objData.msg,"error");

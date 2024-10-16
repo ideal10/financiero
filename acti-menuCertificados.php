@@ -60,7 +60,7 @@ date_default_timezone_set("America/Bogota");
                                 <td style="width:50%;">
                                     <li onClick="location.href='acti-certificadoResponsable'" style="cursor:pointer;">Certificado de activos por responsable</li>
                                     <li onClick="location.href=''" style="cursor:pointer;">Certificado de devolución de activos</li>
-                                    <li onClick="location.href='acti-certificadoPazySalvo'" style="cursor:pointer;">Certificado de paz y salvo de activos</li>
+                                    <li onClick="location.href='acti-buscaCertificadosPazySalvo'" style="cursor:pointer;">Certificado de paz y salvo de activos</li>
                                 </td>
                             </tr>
                         </table>
