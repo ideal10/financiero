@@ -11,6 +11,7 @@
         private $strTercero;
         private $strConcepto;
         private $floatTotal;
+        private $intCausacion;
         function __construct(){
             parent::__construct();
         }
@@ -85,10 +86,43 @@
             $request = $this->insert($sql,$arrData);
             return $request;
         }
-        public function insertLiquidacionDet(int $intConsecutivo,array $arrData){
+        public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,int $intConsecLiquid,string $strTercero){
             $this->intConsecutivo = $intConsecutivo;
+            $this->intCausacion = $intCausacion;
+            $this->strTercero = $strTercero;
+            $vigencia = date("Y");
             $request = 0;
             foreach ($arrData as $data) {
+                if($intCausacion == 1){
+                    $arrIngreso = getIngresosDet($data['ingreso']['codigo']);
+                    foreach ($arrIngreso as $ingreso) {
+                        $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$data['centro']['codigo']);
+                        foreach($arrConcepto as $concepto){
+                            $intPorcentaje = $ingreso['porcentaje'];
+                            $debito = 0;
+                            $credito = 0;
+                            if($concepto['debito'] == "S"){
+                                $debito=$data['valor']*($intPorcentaje/100);
+                            }else{
+                                $credito=$data['valor']*($intPorcentaje/100);
+                            }
+                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                            VALUES (?,?,?,?,?,?,?,?,?)";
+                            $arrValuesDet = [
+                                '26 '.$intConsecLiquid,
+                                $concepto['cuenta'],
+                                $this->strTercero,
+                                $data['centro']['codigo'],
+                                'Causacion '.strtoupper($data['ingreso']['codigo'])." ".$data['ingreso']['nombre'],
+                                $debito,
+                                $credito,
+                                1,
+                                $vigencia
+                            ];
+                            $this->insert($sql,$arrValuesDet);
+                        }
+                    }
+                }
                 $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente)
                 VALUES(?,?,?,?,?,?)";
                 $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$data['centro']['codigo'],$data['fuente']['codigo']];
