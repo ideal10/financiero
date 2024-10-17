@@ -74,6 +74,7 @@
             return $request;
         }
         public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero){
+            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Crear",$intConsecutivo);
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
