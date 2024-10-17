@@ -102,14 +102,26 @@
         $toneladasResiduosNoAprovechables = $tarifaRecoleccionTransporte = $tarifaDisposicionFinal = $tarifaComercializacion = $tarifaBarrido = 0;
 
         if ($rowFactura["cargo_f"] > 0) {
-            $tarifaComercializacion = $rowComponent["tc"];
-            $tarifaBarrido = $rowComponent["tb"];
+            if ($rowComponent["tc"] != "") {
+                $tarifaComercializacion = $rowComponent["tc"];
+                $tarifaBarrido = $rowComponent["tb"];
+            }
+            else {
+                $tarifaComercializacion = $rowFactura["cargo_f"];
+                $tarifaBarrido = 0;
+            }
         }
 
         if ($valorConsumo > 0) {
-            $toneladasResiduosNoAprovechables = $rowComponent["trn"];
-            $tarifaRecoleccionTransporte = $rowComponent["trt"];
-            $tarifaDisposicionFinal = $rowComponent["tdf"];            
+            if ($rowComponent["trn"] != "") {
+                $toneladasResiduosNoAprovechables = $rowComponent["trn"];
+                $tarifaRecoleccionTransporte = $rowComponent["trt"];
+                $tarifaDisposicionFinal = $rowComponent["tdf"];            
+            }
+            else {
+                $toneladasResiduosNoAprovechables = $valorConsumo;
+                $tarifaRecoleccionTransporte = $tarifaDisposicionFinal = 0;
+            }
         }
      
         $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion, cmt FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 3 AND version = $version LIMIT 1";
