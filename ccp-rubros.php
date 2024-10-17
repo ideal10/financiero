@@ -131,7 +131,7 @@
                                 <div class="form-control" >
                                     <label class="form-label m-0" for="">Sector:</label>
                                     <select @change="filterData('sector')" v-model="selectSectorData">
-                                        <option value="0" disabled selected>Seleccione</option>
+                                        <option value="0" selected>Seleccione</option>
                                         <option v-for="(data,index) in arrSectoresData" :key="index" :value="data.codigo">
                                             {{data.codigo+"-"+data.nombre}}
                                         </option>
@@ -140,7 +140,7 @@
                                 <div class="form-control" >
                                     <label class="form-label m-0" for="">Programa:</label>
                                     <select @change="filterData('programa')"  v-model="selectProgramaData">
-                                        <option value="0" disabled selected>Seleccione</option>
+                                        <option value="0" selected>Seleccione</option>
                                         <option v-for="(data,index) in arrProgramasData" :key="index" :value="data.codigo">
                                             {{data.codigo+"-"+data.nombre}}
                                         </option>
@@ -149,7 +149,7 @@
                                 <div class="form-control" >
                                     <label class="form-label m-0" for="">Producto:</label>
                                     <select @change="filterData('producto')"  v-model="selectProductoData">
-                                        <option value="0" disabled selected>Seleccione</option>
+                                        <option value="0" selected>Seleccione</option>
                                         <option v-for="(data,index) in arrProductosData" :key="index" :value="data.codigo">
                                             {{data.codigo+"-"+data.nombre}}
                                         </option>
@@ -195,7 +195,7 @@
                                         <div class="form-control" >
                                             <label class="form-label m-0" for="">Sector:</label>
                                             <select @change="filter('sector')" v-model="selectSector">
-                                                <option value="0" disabled selected>Seleccione</option>
+                                                <option value="0"  selected>Seleccione</option>
                                                 <option v-for="(data,index) in arrSectores" :key="index" :value="data.codigo">
                                                     {{data.codigo+"-"+data.nombre}}
                                                 </option>
@@ -204,7 +204,7 @@
                                         <div class="form-control" >
                                             <label class="form-label m-0" for="">Programa:</label>
                                             <select @change="filter('programa')"  v-model="selectPrograma">
-                                                <option value="0" disabled selected>Seleccione</option>
+                                                <option value="0"  selected>Seleccione</option>
                                                 <option v-for="(data,index) in arrProgramas" :key="index" :value="data.codigo">
                                                     {{data.codigo+"-"+data.nombre}}
                                                 </option>
@@ -213,7 +213,7 @@
                                         <div class="form-control" >
                                             <label class="form-label m-0" for="">Producto:</label>
                                             <select @change="filter('producto')"  v-model="selectProducto">
-                                                <option value="0" disabled selected>Seleccione</option>
+                                                <option value="0" selected>Seleccione</option>
                                                 <option v-for="(data,index) in arrProductos" :key="index" :value="data.codigo">
                                                     {{data.codigo+"-"+data.nombre}}
                                                 </option>
