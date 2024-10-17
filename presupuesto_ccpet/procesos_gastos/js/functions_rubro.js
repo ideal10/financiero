@@ -125,7 +125,6 @@ var app = new Vue({
             this.objRubro.vigencia = arrVigencia['codigo'];
             this.objRubro.nombre_vigencia = arrVigencia['nombre'];
             this.objRubro.pago = this.selectPago;
-            this.objRubro.rubro = this.objRubro.rubro+"-"+this.objRubro.fuente+"-"+this.objRubro.seccion+"-"+this.objRubro.vigencia+"-"+this.objRubro.pago;
             if(app.arrData.length > 0){
                 let flag = true;
                 for (let i = 0; i < app.arrData.length; i++) {
@@ -141,6 +140,7 @@ var app = new Vue({
                     }
                 }
                 if(flag){
+                    this.objRubro.rubro = this.objRubro.rubro+"-"+this.objRubro.fuente+"-"+this.objRubro.seccion+"-"+this.objRubro.vigencia+"-"+this.objRubro.pago;
                     this.arrData.push(this.objRubro);
                 }else{
                     Swal.fire("Atención!","Este rubro ya fue creado.","warning");
@@ -148,6 +148,7 @@ var app = new Vue({
                 }
 
             }else{
+                this.objRubro.rubro = this.objRubro.rubro+"-"+this.objRubro.fuente+"-"+this.objRubro.seccion+"-"+this.objRubro.vigencia+"-"+this.objRubro.pago;
                 this.arrData.push(this.objRubro);
             }
             this.objFuente={codigo:"",nombre:""}

@@ -25,7 +25,8 @@
             cpp.id_fuente as fuente,
             secp.id_seccion_presupuestal as seccion,
             secp.nombre as nombre_seccion,
-            cpp.vigencia_gasto as vigencia
+            cpp.vigencia_gasto as vigencia,
+            cpp.medio_pago as pago
             FROM ccpproyectospresupuesto cp
             LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
             INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id

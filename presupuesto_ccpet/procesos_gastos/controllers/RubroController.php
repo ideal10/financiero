@@ -22,14 +22,13 @@
                             $arrProyectos[$i]['nombre_vigencia'] = $arrVigencia['nombre'];
                             $arrProyectos[$i]['is_saved'] = 1;
                             $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['indicador']."-".$arrProyectos[$i]['codigo']."-";
-                            $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['fuente']."-".$arrProyectos[$i]['seccion']."-".$arrProyectos[$i]['vigencia'];
+                            $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['fuente']."-".$arrProyectos[$i]['seccion']."-".$arrProyectos[$i]['vigencia']."-".$arrProyectos[$i]['pago'];
                         }
                     }
-                    $arrProNoCreados = array_values(array_filter($arrProyectos,function($e){return $e['fuente']=="";}));
                     $arrProCreados = array_values(array_filter($arrProyectos,function($e){return $e['fuente']!="";}));
                     $arrResponse = array(
                         "fuentes"=>$arrFuentes,
-                        "bpim"=>$arrProNoCreados,
+                        "bpim"=>$arrProyectos,
                         "proyectos"=>$arrProCreados,
                         "sectores"=>$this->selectSectores(),
                         "vigencias"=>$arrVigencias
