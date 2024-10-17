@@ -962,14 +962,14 @@
             if($total > 0){
                 $arrFunciones = array_column($arrFunciones,"nombre");
                 for ($j=0; $j < $totalNew ; $j++) {
-                    $strFuncion = ucwords(strtolower($funciones[$j]));
+                    $strFuncion = ucwords(strtolower(replaceChar($funciones[$j])));
                     if(!in_array($strFuncion,$arrFunciones)){
                         $sql = "INSERT INTO $tabla(nombre) VALUES('$strFuncion')";
                          mysqli_query($linkbd,$sql);
                     }
                 }
             }else{
-                $strFuncion = ucwords(strtolower($funciones[0]));
+                $strFuncion = ucwords(strtolower(replaceChar($funciones[0])));
                 $sql = "INSERT INTO $tabla(nombre) VALUES('$strFuncion')";
                 mysqli_query($linkbd,$sql);
             }
