@@ -11,13 +11,28 @@
     $flagSession = !empty($_SESSION);
     if($flagSession){
         if($_POST['shortcut']){
-            $request = getShortcut($_POST['shortcut'],$_SESSION['idusuario']);
+            $request = validRoutePermits($_POST['shortcut'],$_SESSION['idusuario']);
             if(!empty($request)){
                 $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$request);
             }else{
                 $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        if($_POST['action'] =="valid"){
+            $arrMainRoutes = getRouteModules();
+            $arrOptionsRoutes = getRouteOptions();
+            $currentUrl = explode("/",$_SERVER['HTTP_REFERER']);
+            $currentPage = $currentUrl[count($currentUrl)-1];
+            if(!in_array($currentPage,$arrMainRoutes) && in_array($currentPage,$arrOptionsRoutes)){
+                $request = validRoutePermits($currentPage,$_SESSION['idusuario'],true);
+                if(!empty($request)){
+                    $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$request);
+                }else{
+                    $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
         }
     }else{
         echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
@@ -229,10 +244,11 @@
         $consecutivo = $request["consecutivo"] + 1;
         return $consecutivo;
     }
-    function getShortcut(string $shortcut,int $idUser){
-        $strShortcut = strtoupper(strClean(replaceChar($shortcut)));
+    function validRoutePermits(string $shortcut,int $idUser,bool $flag = false){
+        $strShortcut = !$flag ? strtoupper(strClean(replaceChar($shortcut))) : strClean($shortcut);
+        $condition = !$flag ? "comando = '$strShortcut'" : "ruta_opcion = '$strShortcut'";
         $con = new Mysql();
-        $sql = "SELECT ruta_opcion, modulo FROM opciones WHERE comando = '$strShortcut'";
+        $sql = "SELECT ruta_opcion, modulo FROM opciones WHERE $condition";
         $request = $con->select($sql);
         $route = $request['ruta_opcion'];
 
@@ -296,5 +312,20 @@
             $route ="";
         }
         return $route;
+    }
+    function getRouteModules(){
+        $con = new Mysql();
+        $sql = "SELECT libre FROM modulos";
+        $request = $con->select_all($sql);
+        $request = array_column($request,"libre");
+        array_push($request,"principal.php");
+        return $request;
+    }
+    function getRouteOptions(){
+        $con = new Mysql();
+        $sql = "SELECT ruta_opcion FROM opciones";
+        $request = $con->select_all($sql);
+        $request = array_column($request,"ruta_opcion");
+        return $request;
     }
 ?>

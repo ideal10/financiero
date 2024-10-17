@@ -881,14 +881,7 @@ function setNewStyleFile(){
     link.setAttribute("rel","stylesheet");
     document.head.appendChild(link);
 }
-window.addEventListener("load", function(){
-    const vueFlag = typeof Vue !== 'undefined' ? true : false;
-    if(!vueFlag){
-        document.querySelector(".cinta").style.display = "none";
-    }
-    setNewStyleFile();
-    getNavInfo();
-});
+
 function showDropdown(element){
     let maxOptionsDropdown = 10;
     const nextElement = element.nextElementSibling;
@@ -941,6 +934,19 @@ async function shortcut(event){
         }
     }
 }
+async function validCurrentPage(){
+    const formData = new FormData();
+    formData.append("action","valid");
+    const response = await fetch("Librerias/core/Helpers.php",{method:"POST",body:formData});
+    const objData = await response.json();
+    if(objData.login){
+        if(!objData.status){
+            window.location.href="principal.php";
+        }
+    }else{
+        window.location.href="index2.php";
+    }
+}
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
     dropdowns.forEach(e => {
@@ -949,3 +955,12 @@ document.addEventListener("click",function(event){
         }
     });
 })
+window.addEventListener("load", function(){
+    const vueFlag = typeof Vue !== 'undefined' ? true : false;
+    if(!vueFlag){
+        document.querySelector(".cinta").style.display = "none";
+    }
+    setNewStyleFile();
+    getNavInfo();
+    validCurrentPage();
+});
