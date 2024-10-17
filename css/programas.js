@@ -446,6 +446,7 @@ function barra_imagenes(modulo)
 		case "serv":	imgmodulo="Servicios publicos";break;
 		case "teso":	imgmodulo="Tesoreria";break;
 		case "ccpet":	imgmodulo="Presupuesto";break;
+		case "info":	imgmodulo="Informes";break;
 		case "ayuda":	imgmodulo="Ayuda";break;
 	}
     let html =`

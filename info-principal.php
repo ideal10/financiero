@@ -49,7 +49,6 @@
 			$_SESSION["fotousuario"]="fotos/".$dirfoto;
 			//******************* menuss ************************
 			$sqlr="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion from rol_priv, opciones where rol_priv.id_rol=$niv and opciones.id_opcion=rol_priv.id_opcion group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion order by opciones.orden";
-			echo "Quepaso".$sqlr;
 			$linksetinfo[$x]="";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($roww=mysqli_fetch_row($res))
@@ -59,22 +58,20 @@
 		}
 	}
 	else
-	{
+	{ 
 		$_SESSION["linksetinfo"]=array();
 		$niv=$_SESSION["nivel"];
-		$sqlr="";
 		$sqlr="
 		SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando
 		FROM rol_priv AS T1
 		INNER JOIN opciones AS T2
 		ON T2.id_opcion = T1.id_opcion
-		WHERE T1.id_rol=$niv AND T2.modulo=2
+		WHERE T1.id_rol = '$niv' AND T2.modulo = '12'
 		GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando
 		ORDER BY T2.orden";
 		$linksetinfo[$x]="";
-		$res=mysqli_query($linkbd,$sqlr);
-		while($roww=mysqli_fetch_row($res))
-		{
+		$res = mysqli_query($linkbd,$sqlr);
+		while($roww = mysqli_fetch_row($res)){
 			$_SESSION['linksetinfo'][$roww[2]].="<li> <a onClick=\"location.href='$roww[1]'\" style='cursor:pointer;'>$roww[0] <span style='float:right'>$roww[3]</span></a></li>";
 		}
 	}

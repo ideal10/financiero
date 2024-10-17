@@ -23,6 +23,7 @@ titlepag();
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
 	<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 	<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script src="vue/vue.js"></script>
 	<script type="text/javascript" src="css/programas.js"></script>
@@ -31,11 +32,6 @@ titlepag();
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
-	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
-	<script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
-
 	<script>
 		function cambiaFecha() {
 			var fecha = document.getElementById('fecha').value;
@@ -43,98 +39,6 @@ titlepag();
 			document.getElementById('vigencia').value = fecArray[2];
 		}
 	</script>
-
-	<style>
-		.modal-mask {
-			position: fixed;
-			z-index: 9998;
-			top: 0;
-			left: 0;
-			width: 100%;
-			height: 100%;
-			background-color: rgba(0, 0, 0, .5);
-			display: table;
-			transition: opacity .3s ease;
-		}
-
-		.modal-wrapper {
-			display: table-cell;
-			vertical-align: middle;
-		}
-
-		.modal-body {
-			max-height: 500px;
-			overflow-y: scroll;
-		}
-
-		.modal-intermetio {
-			margin: 0 15px;
-			font-family: helvética !important;
-			font-size: 26px !important;
-			padding: 10px 0;
-		}
-
-		.modal-intermedio-agregar {
-			text-align: right;
-			padding: 4px;
-			margin-top: 6px;
-			margin-right: 20px
-		}
-
-		.modal-body_1 {
-			padding-top: 15px;
-			height: 40px;
-		}
-
-		.loader-table {
-			/* background-color: #dff9fb;
-				opacity: .5; */
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			height: 75%;
-		}
-
-		.spinner {
-			border: 4px solid rgba(0, 0, 0, 0.2);
-			border-left-color: #39C;
-			border-radius: 50%;
-			width: 50px;
-			height: 50px;
-			animation: spin .9s linear infinite;
-		}
-
-		@keyframes spin {
-			to {
-				transform: rotate(360deg);
-			}
-		}
-
-		.modal-container1 {
-			width: 50%;
-			margin: 0px auto;
-			padding: 20px 30px;
-			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
-			border-radius: 10px;
-			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
-			transition: all .3s ease;
-		}
-
-		[v-cloak] {
-			display: none;
-		}
-
-		label {
-			font-size: 13px;
-		}
-
-		input {
-			height: calc(1em + 0.6rem + 0.5px) !important;
-			font-size: 14px !important;
-			margin-top: 4px !important;
-		}
-	</style>
 </head>
 
 <body>
@@ -386,68 +290,50 @@ titlepag();
 						</thead>
 					</table>
 				</div>
-
-				<div v-show="showModal_articulos">
-					<transition name="modal">
-						<div class="modal-mask">
-							<div class="modal-wrapper">
-								<div class="modal-dialog modal-lg" style="max-width: 1200px !important;" role="document">
-									<div class="modal-content" style="width: 1200px !important;" scrollable>
-										<div class="modal-header">
-											<h5 class="modal-title">Articulos disponibles</h5>
-											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-												<span aria-hidden="true" @click="showModal_articulos = false">&times;</span>
-											</button>
-										</div>
-										<div class="modal-body">
-											<div style="margin: 2px 0 0 0;">
-												<div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
-													<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-														<label for="">Código de articulo:</label>
-													</div>
-
-													<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-														<input type="text" class="form-control" v-model="searchArticulo" v-on:keyup="searchCodigoArticulos" placeholder="Buscar por nombre o código de la cuenta" style="font: sans-serif; ">
-													</div>
-												</div>
-												<table>
-													<thead>
-														<tr class='titulos'>
-															<td width="10%" style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Codigo </td>
-															<td width="20%" style="font: 120% sans-serif; ">Nombre </td>
-															<td width="20%" style="font: 120% sans-serif; ">Grupo inventario </td>
-															<td width="10%" style="font: 120% sans-serif; ">Disponible </td>
-															<td width="10%" style="font: 120% sans-serif; ">Unidad </td>
-															<td width="5%" style="font: 120% sans-serif; ">Bodega </td>
-															<td width="5%" style="font: 120% sans-serif; ">CC </td>
-														</tr>
-													</thead>
-												</table>
-											</div>
-											<div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
-												<table class='inicio inicio--no-shadow'>
-													<tbody>
-														<tr v-for="(articulo,index) in listadoArticulos" v-on:click="seleccionaArticulo(articulo)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-															<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[0] }}</td>
-															<td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[1] }}</td>
-															<td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[2] }}</td>
-															<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[3] }}</td>
-															<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[4] }}</td>
-															<td width="5%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[5] }}</td>
-															<td width="5%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[6] }}</td>
-														</tr>
-													</tbody>
-												</table>
-											</div>
-										</div>
-										<div class="modal-footer">
-											<button type="button" class="btn btn-secondary" @click="showModal_articulos = false">Cerrar</button>
-										</div>
+				<!-- modales -->
+				<div v-show="showModal_articulos" class="modal">
+					<div class="modal-dialog modal-xl" >
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Articulos disponibles</h5>
+								<button type="button" @click="showModal_articulos=false;" class="btn btn-close"><div></div><div></div></button>
+							</div>
+							<div class="modal-body">
+								<div class="d-flex flex-column">
+									<div class="form-control m-0 mb-3">
+										<input type="search" v-model="searchArticulo" @keyup="searchCodigoArticulos()" placeholder="Buscar por nombre o código de la cuenta">
 									</div>
+								</div>
+								<div class="overflow-auto max-vh-50 overflow-x-hidden" >
+									<table class="table table-hover fw-normal">
+										<thead>
+											<tr class="text-center">
+												<th>Código</th>
+												<th class="text-left">Nombre</th>
+												<th class="text-left">Grupo inventario</th>
+												<th>Disponible</th>
+												<th>Unidad</th>
+												<th>Bodega</th>
+												<th>Centro costo</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr v-for="(articulo,index) in listadoArticulos" :key="index" @click="seleccionaArticulo(articulo)" class="text-center">
+												<td>{{articulo[0]}}</td>
+												<td class="text-left">{{articulo[1]}}</td>
+												<td class="text-left">{{articulo[2]}}</td>
+												<td>{{articulo[3]}}</td>
+												<td>{{articulo[4]}}</td>
+												<td>{{articulo[5]}}</td>
+												<td>{{articulo[6]}}</td>
+
+											</tr>
+										</tbody>
+									</table>
 								</div>
 							</div>
 						</div>
-					</transition>
+					</div>
 				</div>
 
 				<div v-show="showModal_cuentas" id="showModal_cuentas">
@@ -455,7 +341,7 @@ titlepag();
 						<div class="modal-mask">
 							<div class="modal-wrapper">
 								<div class="modal-dialog modal-lg" style="max-width: 1200px !important;" role="document">
-									<div class="modal-content" style="width: 1200px !important;" scrollable>
+									<div class="modal-content" style="width: 100% !important;" scrollable>
 										<div class="modal-header">
 											<h5 class="modal-title">Cuentas Contables</h5>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -508,7 +394,7 @@ titlepag();
 						<div class="modal-mask">
 							<div class="modal-wrapper">
 								<div class="modal-dialog modal-lg" style="max-width: 1200px !important;" role="document">
-									<div class="modal-content" style="width: 1200px !important;" scrollable>
+									<div class="modal-content" style="width: 100% !important;" scrollable>
 										<div class="modal-header">
 											<h5 class="modal-title">Contrucciones en curso</h5>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -563,7 +449,7 @@ titlepag();
 						<div class="modal-mask">
 							<div class="modal-wrapper">
 								<div class="modal-dialog modal-lg" style="max-width: 1200px !important;" role="document">
-									<div class="modal-content" style="width: 1200px !important;" scrollable>
+									<div class="modal-content" style="width: 100% !important;" scrollable>
 										<div class="modal-header">
 											<h5 class="modal-title">Maquinaria, planta y equipo en montaje</h5>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
