@@ -176,7 +176,7 @@ var app = new Vue({
                 this.regimen.regimenId != "" &&
                 this.tipoDocumento.documentoId != "" &&
                 this.documento != "" &&
-                ((this.datos.primerNombre != "" && this.datos.primerApellido != "") || (this.datos.razonsocial != "" && this.digitoVerificacion != "")) &&
+                ((this.datos.primerNombre != "" && this.datos.primerApellido != "") || (this.datos.razonsocial != "" && this.digitoVerificacion >= 0)) &&
                 this.datos.direccion != "" && 
                 this.departamento.departamentoId != "" &&
                 this.municipio.municipioId != "" &&
