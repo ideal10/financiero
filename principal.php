@@ -423,7 +423,7 @@
 						<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
 						<div class="modal-content" style="width: 100% !important;" scrollable>
 							<div class="modal-header">
-							<h5 class="modal-title">Publicaciones</h5>
+							<h5 class="modal-title">Publicaciones Ideal 10</h5>
 							<button type="button" @click="showModal_programaticoProyectos=false;" class="btn btn-close">
 								<div></div>
 								<div></div>
