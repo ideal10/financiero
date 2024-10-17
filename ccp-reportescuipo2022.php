@@ -161,6 +161,15 @@
 				mypop=window.open('ventana-dsectorialcuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=250px');
 				//mypop.focus();
 			}
+			function cargararchivo(ruta) {
+				const link = document.createElement('a');
+				link.href = ruta;
+				link.download = ruta.split('/').pop();
+				document.body.appendChild(link);
+				link.click();
+				document.body.removeChild(link);
+			}
+
 		</script>
 		<?php
 			function buscarfuentecuipo($codigo){
@@ -234,6 +243,7 @@
 				$nombre = $row[0];
 				return $nombre;
 			}
+
 		?>
 	</head>
 	<body>
@@ -256,8 +266,8 @@
 				<td colspan="3" class="cinta">
 					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo2022.php'" class="mgbt">
 					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
-					<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"  download="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
-							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
+					<img src="imagenes/csv.png" title="cs" onclick="cargararchivo('<?php echo  "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>')">
+
 					<img src="imagenes/contraloria.png" onclick="cargararchivo()" title="Archivo Contraloria" class="mgbt1">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
 				</td>
