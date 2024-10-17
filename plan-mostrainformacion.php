@@ -97,8 +97,11 @@
             min-width: 300px;
             box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.03);
             transition: box-shadow 0.3s ease;
+            overflow-y: scroll;
+            text-align: justify; 
+            white-space: pre-wrap;
+            overflow-y: auto;
         }
-
         .text-area:hover {
             box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.1);
         }
@@ -199,9 +202,8 @@
                 </div>
 
                 <div class="text-image-container">
-                    <textarea id="gradescr" name="gradescr" class="text-area" readonly style="font-family: <?php echo $tipoletratex; ?>; font-style: <?php echo $formatoletratx; ?>; font-size: <?php echo $tamanoletratx; ?>; color: <?php echo $colorletratx; ?>; background-color: <?php echo $colorfondotx; ?>;">
-                        <?php echo $_POST['gradescr']; ?>
-                    </textarea>
+                    <textarea id="gradescr" name="gradescr" class="text-area" readonly style="font-family: <?php echo $tipoletratex; ?>; font-style: <?php echo $formatoletratx; ?>; font-size: <?php echo $tamanoletratx; ?>; color: <?php echo $colorletratx; ?>; background-color: <?php echo $colorfondotx; ?>; text-align: justify; white-space: pre-wrap;"><?php echo $_POST['gradescr']; ?></textarea>
+                    
 
                     <?php if ($imagenes): ?>
                         <div class="image-container" style="background-image: url('<?php echo $imagenes; ?>');"></div>
