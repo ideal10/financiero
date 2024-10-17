@@ -100,6 +100,7 @@
             overflow-y: scroll;
             text-align: justify; 
             white-space: pre-wrap;
+            overflow-y: auto;
         }
         .text-area:hover {
             box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.1);
