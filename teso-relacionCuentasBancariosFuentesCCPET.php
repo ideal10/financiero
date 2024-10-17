@@ -15,7 +15,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Almacen</title>
+		<title>:: IDEAL 10 - Tesorería</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -29,9 +29,9 @@
 
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -100,15 +100,15 @@
                                     <input type="text" v-model="cuentaBancaria" v-on:dblclick='desplegaModalCuentas' style="width: 99%;" class="colordobleclik" readonly>
                                 </td>
 
-                                
+
 								<td>
 									<em class='botonflechaverde' v-on:click="guardar" style='float:rigth;'>Agregar</em>
 								</td>
                             </tr>
 						</table>
 
-                        <div class='subpantalla' style='height:38vh; width:99.2%; margin-top:0px; overflow-x: hidden;'>
-                            <table class='tablamv'>
+                        <div class="table-responsive" style="height:60vh">
+                            <table class='table'>
                                 <thead>
                                     <tr style="text-align:Center;">
                                         <th class="titulosnew00" style="width:15%;">Número cuenta</th>
@@ -118,7 +118,7 @@
                                         <th class="titulosnew00" style="width:6%;">Eliminar</th>
                                     </tr>
                                 </thead>
-                                <tbody style="overflow-y: hidden !important;">
+                                <tbody>
                                     <tr v-for="(det,index) in relacionDet" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
                                         <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[1] }}</td>
                                         <td style="width:25%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[2] }}</td>
@@ -230,6 +230,6 @@
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="tesoreria\relacionCuentaBancariaFuenteCCPET\teso-relacionCuentasBancariosFuentesCCPET.js?"></script>
-        
+
 	</body>
 </html>
