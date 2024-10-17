@@ -328,4 +328,19 @@
         $request = array_column($request,"ruta_opcion");
         return $request;
     }
+    function getIngresosDet($code){
+        $con = new Mysql();
+        $sql="SELECT * FROM tesoingresos_det where codigo='$code'AND estado='S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getConceptoDet($code,$module,$type,$center){
+        $type = strtoupper($type);
+        $con = new Mysql();
+        $sql="SELECT * FROM conceptoscontables_det
+        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
+        ORDER BY DATE(fechainicial) DESC";
+        $request = $con->select_all($sql);
+        return $request;
+    }
 ?>
