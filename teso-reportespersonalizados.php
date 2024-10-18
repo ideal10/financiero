@@ -272,7 +272,7 @@
                                     $sqlReporte = str_replace(":pid", "'".$_POST['codigo']."'", $sqlReporte);
                                 }
                             }
-                            $result=mysqli_query($linkbd, $sqlReporte);
+                            $result=mysqli_query($linkbd, $sqlReporte);echo $sqlReporte."<br>";
 
                             $cantColum = mysqli_num_fields($result);
                             ?>

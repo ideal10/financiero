@@ -106,13 +106,13 @@
                 /* background-color: #8bd1a9; */
                 background-color: #31ada1;
                 font-weight: 700;
-                color: #fff;
+                color: black;
             }
             .sumTotalFuncionamiento{
                 background-color: #8bd1a9;
                 /* background-color: #59d999; */
                 font-weight: 700;
-                color: #fff;
+                color: black;
             }
 
         </style>

@@ -606,6 +606,11 @@
 	height:23.5px;
 	border-radius: 2px;
 }
+.contenidonew00 td, .contenidonew01 td{
+    font-size: 10px !important;
+    border-right: 1px solid #dddddd;
+}
+
 .contenidonew02:hover{
 	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
@@ -1095,6 +1100,10 @@
 .tabla-ejecucion thead{
 	position: sticky;
 	top: 0;
+}
+
+.tabla-ejecucion tbody{
+    font-size: 8px !important;
 }
 /* TOOLTIP PARA BOTONES*/
 .tooltip {
