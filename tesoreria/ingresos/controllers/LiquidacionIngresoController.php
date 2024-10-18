@@ -40,9 +40,9 @@
                             if($request > 0){
                                 $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
                                 if($request > 0){
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo);
                                 }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"");
+                                    $arrResponse = array("status"=>false,"msg"=>"Error en el detalle");
                                 }
                             }else{
                                 $arrResponse =  array("status"=>false,"msg"=>"Error en la cabecera del recaudo");
@@ -58,6 +58,59 @@
             }
             die();
         }
+        public function getEdit(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $intId = intval($_POST['codigo']);
+                    $request = $this->selectEdit($intId);
+                    if(!empty($request)){
+                        $request['nombre_tercero'] = getNombreTercero($request['tercero']);
+                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("tesosinrecaudos","id_recaudo"));
+                    }else{
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinrecaudos ","id_recaudo")-1);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function getSearch(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $strFechaInicial = strClean($_POST['fecha_inicial']);
+                    $strFechaFinal = strClean($_POST['fecha_final']);
+                    $strSearch = strClean($_POST['search']);
+                    $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strSearch);
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function changeData(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    if(empty($_POST['id']) || empty($_POST['id_comp'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    }else{
+                        $intId = intval($_POST['id']);
+                        $intIdComp = intval($_POST['id_comp']);
+                        $request = $this->selectRecaudo($intId);
+                        if(!empty($request)){
+                            $request = $this->updateRecaudo($intId,$intIdComp);
+                            if($request == 3){
+                                $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intentelo de nuevo.");
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"El recaudo no existe.");
+                        }
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -66,6 +119,12 @@
             $obj->initialData();
         }else if($_POST['action']=="save"){
             $obj->save();
+        }else if($_POST['action']=="edit"){
+            $obj->getEdit();
+        }else if($_POST['action']=="gen"){
+            $obj->getSearch();
+        }else if($_POST['action']=="change"){
+            $obj->changeData();
         }
     }
 

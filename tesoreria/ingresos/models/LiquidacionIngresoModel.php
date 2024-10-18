@@ -7,7 +7,9 @@
     error_reporting(E_ALL);*/
     class LiquidacionIngresoModel extends Mysql{
         private $intConsecutivo;
+        private $intIdComp;
         private $strFecha;
+        private $strFechaFinal;
         private $strTercero;
         private $strConcepto;
         private $floatTotal;
@@ -128,6 +130,63 @@
                 VALUES(?,?,?,?,?,?)";
                 $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$data['centro']['codigo'],$data['fuente']['codigo']];
                 $request = $this->insert($sql,$arrValues);
+            }
+            return $request;
+        }
+        public function updateRecaudo(int $intConsecutivo,int $intIdComp){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->intIdComp = $intIdComp;
+            $sql="UPDATE comprobante_cab SET total_debito=?,total_credito=?,estado=? WHERE tipo_comp='26' AND numerotipo='$this->intConsecutivo'";
+            $request = $this->update($sql,[0,0,0]);
+            $sql="UPDATE comprobante_det SET valdebito=?,valcredito=? WHERE tipo_comp='26' AND numerotipo='$this->intConsecutivo'";
+            $request+= $this->update($sql,[0,0]);
+            $sql="UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo=$this->intConsecutivo";
+            $request+= $this->update($sql,["N"]);
+            return $request;
+        }
+        public function selectRecaudo(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->select($sql);
+            return $request;
+        }
+        public function selectSearch(string $strFecha, string $strFechaFinal,string $search){
+            $this->strFecha = $strFecha;
+            $this->strFechaFinal = $strFechaFinal;
+            $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesosinrecaudos
+            WHERE fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal'
+            AND (tercero like '$search%' OR concepto like '$search%' OR id_recaudo like '$search%')
+            ORDER BY id_recaudo DESC";
+            $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
+                    $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
+                }
+            }
+            return $request;
+        }
+        public function selectEdit(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sqlDet = "SELECT
+                det.ingreso as codigo_ingreso,
+                det.valor,
+                det.estado,
+                det.cc as codigo_cc,
+                COALESCE(cc.nombre,'') as nombre_centro,
+                det.fuente as codigo_fuente,
+                COALESCE(f.nombre,'') as nombre_fuente,
+                COALESCE(i.nombre,'') as nombre_ingreso
+                FROM tesosinrecaudos_det det
+                LEFT JOIN centrocosto cc ON det.cc = cc.id_cc
+                LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                INNER JOIN tesoingresos i ON det.ingreso = i.codigo
+                WHERE id_recaudo = $this->intConsecutivo";
+                $request['det'] = $this->select_all($sqlDet);
             }
             return $request;
         }
