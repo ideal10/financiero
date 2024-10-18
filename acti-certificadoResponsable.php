@@ -84,6 +84,7 @@
 								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 								<a onclick="pdf()"><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
+								<img src='imagenes/iratras.png' title="Men&uacute; Nomina" onclick="location.href='acti-menuCertificados'" class='mgbt'>
 							</td>
 						</tr>
 					</table>
