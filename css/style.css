@@ -768,6 +768,7 @@ table.table.table-base{
     height: 1.4rem;
     width: 1.2rem;
     margin-left: 0.3rem;
+    margin-right: 0.3rem;
     fill:var(--color-black);
 }
 .btn-white {
@@ -856,12 +857,12 @@ table.table.table-base{
     fill:var(--color-white);
 }
 .btn-sm{
-    --bs-btn-padding-x: 0.35rem;
-    --bs-btn-padding-y: 0.12rem;
+    --bs-btn-padding-x: 0.10rem !important;
+    --bs-btn-padding-y: 0.12rem !important;
 }
 .btn-md{
-    --bs-btn-padding-x: 0.55rem;
-    --bs-btn-padding-y: 0.22rem;
+    --bs-btn-padding-x: 0.55rem !important;
+    --bs-btn-padding-y: 0.22rem !important;
 }
 /***********************TAGS**********************/
 .badge {
