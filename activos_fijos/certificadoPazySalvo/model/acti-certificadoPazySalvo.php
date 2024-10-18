@@ -81,7 +81,8 @@
                 C.estado,
                 UPPER(CONCAT(T.nombre1, ' ', T.nombre2, ' ', T.apellido1, ' ', T.apellido2)) as nombre,
                 T.cedulanit as documento
-                FROM acti_certificado_paz as C INNER JOIN terceros as T ON C.tercero_id = T.id_tercero";
+                FROM acti_certificado_paz as C INNER JOIN terceros as T ON C.tercero_id = T.id_tercero
+                ORDER BY C.num_certificado DESC";
                 $certificados = $this->select_all($sql_certificados);
 
                 foreach ($certificados as $index => $certificado) {
