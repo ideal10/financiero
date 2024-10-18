@@ -161,7 +161,7 @@
 				mypop=window.open('ventana-dsectorialcuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=250px');
 				//mypop.focus();
 			}
-			function ccargarcsv(ruta) {
+			function cargarcsv(ruta) {
 				const link = document.createElement('a');
 				link.href = ruta;
 				link.download = ruta.split('/').pop();
