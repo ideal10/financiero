@@ -127,7 +127,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="table-responsive table-sm">
+                    <div class="table-responsive max-vh-50">
                         <table  class="table fw-normal">
                             <thead>
                                 <tr>

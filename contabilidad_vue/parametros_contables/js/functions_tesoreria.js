@@ -150,10 +150,11 @@ var app = new Vue({
                         }else if(det.cuenta != ""){
                             cuenta.codigo = det.cuenta;
                         }
+                        let arrCentro = app.arrCentros.filter(e=>e.codigo == det.cc);
                         this.arrDetalles.push({
                             fecha:det.fechainicial,
                             cuenta: cuenta,
-                            centro:app.arrCentros.filter(e=>e.codigo == det.cc)[0],
+                            centro:arrCentro.length > 0 ? arrCentro[0] : {codigo:"",nombre:""},
                             debito: det.debito,
                             credito: det.credito
                         });
