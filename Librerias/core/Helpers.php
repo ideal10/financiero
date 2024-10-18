@@ -31,7 +31,6 @@
                 }else{
                     $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
                 }
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
     }else{
@@ -243,6 +242,12 @@
         $request = $con->select($sql_consecutivo);
         $consecutivo = $request["consecutivo"] + 1;
         return $consecutivo;
+    }
+    function getConsecutivos(string $tabla, string $campo){
+        $con = new Mysql();
+        $sql = "SELECT $campo AS id FROM $tabla";
+        $request = $con->select_all($sql);
+        return $request;
     }
     function validRoutePermits(string $shortcut,int $idUser,bool $flag = false){
         $strShortcut = !$flag ? strtoupper(strClean(replaceChar($shortcut))) : strClean($shortcut);
