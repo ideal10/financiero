@@ -183,7 +183,21 @@ var app = new Vue({
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
-        }
+        },
+        
+        formatFecha: function(fecha) {
+            // Separar la fecha en componentes
+            const parts = fecha.split('-');
+            if (parts.length !== 3) {
+                throw new Error('Formato de fecha inválido. Use Y-m-d.');
+            }
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+        
+            // Retornar la fecha en el formato deseado
+            return `${day}/${month}/${year}`;
+        },
     },
     computed:{
 

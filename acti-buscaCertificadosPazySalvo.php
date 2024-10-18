@@ -81,7 +81,7 @@
                                 <input type="search" v-model="txtSearch" @keyup="searchData()" placeholder="Buscar por N. de certificado, documento o nombre">
                             </div>
                         </div>
-                        <h2 class="titulos m-0">Certificados encontrados: {{txtResultados}}</h2>
+                        <h2 class="titulos m-0">Certificados de paz y salvo de activos encontrados: {{txtResultados}}</h2>
                     </div>
 
                     <div class="table-responsive">
@@ -102,7 +102,7 @@
                                  <tr v-for="(data,index) in dataCertificadosCopy" :key="index" class="text-center">
                                     <td>{{index+1}}</td>
                                     <td>{{data.numCertificado}}</td>
-									<td>{{data.fecha}}</td>
+									<td>{{formatFecha(data.fecha)}}</td>
                                     <td>{{data.documento}}</td>
                                     <td  class="text-left">{{data.nombre}}</td>
 									<td class="text-center">
