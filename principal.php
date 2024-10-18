@@ -395,19 +395,19 @@
 									</div>
 								</div>
 								<div class="w-100" >
-									<div class="d-flex align-items-center" >
+									<div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('mipg-historial_publicaciones.php','','');mypop.focus()">
 										<span class="me-1 fs-3">Publicaciones</span>
 											<svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
 										<span class="ms-1 fs-3">(<span class="<?=$activePublicacion?>"><?=$totalPublicacion?></span>)</span>
 									</div>
 									<div class="border border-radius overflow-hidden relative" style="height:7rem;">
 										<ul class="marquee" >
-											<?php for ($i=0; $i < $totalPublicacion ; $i++) {
-												$url="plan-mostrainformacion.php?idinfo=".$arrPublicacion[$i]['indices'];
+											<?php 
+												for ($i=0; $i < $totalPublicacion ; $i++) {
+													$url = "plan-mostrainformacion.php?idinfo=".$arrPublicacion[$i]['indices'];
+													echo "<li><a href='#' class='fs-3 fw-normal' @click=\"loadContentIntoModal('$url')\">".$arrPublicacion[$i]['fecha']." - ". $arrPublicacion[$i]['titulos']."</a></li>";
+												} 
 											?>
-											<li><a href="#" class="fs-3 fw-normal" @click="loadContentIntoModal('plan-mostrainformacion.php?idinfo=<?=$arrPublicacion[$i]['indices']?>')"><?=$arrPublicacion[$i]['fecha']." - ". $arrPublicacion[$i]['titulos']?></a></li>
-											<?php } ?>
-
 										</ul>
 									</div>
 								</div>
