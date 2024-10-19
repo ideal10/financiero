@@ -117,7 +117,7 @@
                         </div>
                         <h2 class="titulos m-0">Detalle</h2>
                         <div class="table-responsive" style="height:40vh">
-                            <table class="table">
+                            <table class="table table-hover">
                                 <thead class="text-center">
                                     <tr>
                                         <th>Ingreso</th>
@@ -127,7 +127,7 @@
                                     </tr>
                                 </thead>
                                 <tbody class="fw-normal ">
-                                    <tr v-for="(data,index) in arrData" :key="index">
+                                    <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('teso-editaingresos.php?idr='+data.ingreso.codigo,'',''); mypop.focus();">
                                         <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
                                         <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
                                         <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
