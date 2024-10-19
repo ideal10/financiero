@@ -39,12 +39,12 @@
     		<table class="inicio">
      			<tr>
         			<td class="titulos" colspan="1">Menú de PQR servicios públicos</td>
-        			<td class="cerrar" style="width:7%;"><a href="inve-principal.php">&nbsp;Cerrar</a></td>
+        			<td class="cerrar" style="width:7%;"><a href="serv-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
     			<tr>
 					<td>
 						<ol id="lista2">
-						    <li onClick="location.href=''" style="cursor:pointer;">Parametros PQR</li>
+						    <li onClick="location.href='serv-menuParametrosPQR'" style="cursor:pointer;">Parametros PQR</li>
 							<li onClick="location.href=''" style="cursor:pointer;">Radicar PQR</li>
 							<li onClick="location.href=''" style="cursor:pointer;">Respuesta a PQR</li>
 							<li onClick="location.href=''" style="cursor:pointer;">Informes</li>
