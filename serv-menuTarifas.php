@@ -48,8 +48,8 @@
 				<tr>
                     <td>
                         <ol id="lista2">
-							<li onClick="location.href='serv-costos_estandarbuscar.php'" style="cursor:pointer;">Tarifas sin medidor </li>
-							<li onClick="location.href='serv-tarifasbuscar.php'" style="cursor:pointer;">Tarifas con medidor</li>
+							<li onClick="location.href='serv-costos_estandarbuscar.php'" style="cursor:pointer;">Tarifas costo estandar </li>
+							<li onClick="location.href='serv-tarifasbuscar.php'" style="cursor:pointer;">Tarifas costo variable</li>
                         </ol>
                     </td>
 				</tr>							
