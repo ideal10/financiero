@@ -80,7 +80,7 @@
 			<?php
                 if(!$_POST['oculto'])
                 {
-                    $sqlr="select *from DOMINIOS where NOMBRE_DOMINIO='VIGENCIA_RG' and tipo='S'";
+                    $sqlr="select *from dominios where nombre_dominio='VIGENCIA_RG' and tipo='S'";
                     $res=mysqli_query($linkbd, $sqlr);
                     while($r=mysqli_fetch_row($res))
                     {
@@ -114,9 +114,9 @@
 					$nreg=mysqli_fetch_row($resp);
 					if($nreg[0]<=0)
 					{
-						$sqlr="update DOMINIOS set tipo='N' where NOMBRE_DOMINIO='VIGENCIA_RG' and tipo='S'";
+						$sqlr="update dominios set tipo='N' where nombre_dominio='VIGENCIA_RG' and tipo='S'";
 						mysqli_query($linkbd, $sqlr);
-						$sqlr="insert into DOMINIOS (valor_inicial,valor_final,descripcion_valor, nombre_dominio,tipo,descripcion_dominio) values ('$_POST[vigenciai]','$_POST[vigenciaf]','VIGENCIAS','VIGENCIA_RG','S','VIGENCIAS REGALIAS')";
+						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor, nombre_dominio,tipo,descripcion_dominio) values ('$_POST[vigenciai]','$_POST[vigenciaf]','VIGENCIAS','VIGENCIA_RG','S','VIGENCIAS REGALIAS')";
 						if(!mysqli_query($linkbd, $sqlr))
   							{echo"<script>despliegamodalm('visible','2','Error no se pudo actualizar $sqlr');</script>";}
   						else
