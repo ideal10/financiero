@@ -142,7 +142,7 @@
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
 			<input type="hidden" name="iddeshacer" id="iddeshacer" value="<?php echo $_POST['iddeshacer'];?>"> 
-			<input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST[vardeshacer];?>"/>
+			<input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST['vardeshacer'];?>"/>
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="4">:: Buscar Novedad de Pagos Funcionario</td>
