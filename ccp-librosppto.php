@@ -6,7 +6,7 @@
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -24,7 +24,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
 				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1" style="width:24px;"/><img src="imagenes/buscad.png" class="mgbt1"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/></td>
@@ -38,17 +38,17 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='ccp-rptdisponibilidad.php'" style="cursor:pointer;">Auxiliar Disponibilidades</li>
-							<li onClick="location.href='ccp-rptregistros.php'" style="cursor:pointer;">Auxiliar Registros</li>	
-							<li onClick="location.href='ccp-rptcp.php'" style="cursor:pointer;">Auxiliar Cuentas por Pagar</li>
+							<li onClick="location.href='ccp-informeCDP.php'" style="cursor:pointer;">Auxiliar Certificados de Disponibilidades Presupuestal (CDP)</li>
+							<li onClick="location.href='ccp-informeRP.php'" style="cursor:pointer;">Auxiliar Registros Presupuestales (RP)</li>
+							<!-- <li onClick="location.href='ccp-rptcp.php'" style="cursor:pointer;">Auxiliar de obligaciones</li>
 							<li onClick="location.href='ccp-rptegresos.php'" style="cursor:pointer;">Auxiliar Egresos</li>
 							<li onClick="location.href='ccp-rptegresosnomina.php'" style="cursor:pointer;">Auxiliar Egresos de Nomina</li>
 							<li onClick="location.href='ccp-rptegresosterceros.php'" style="cursor:pointer;">Auxiliar Pago recaudo terceros</li>
 							<li onClick="location.href='ccp-rptotrosegresos.php'" style="cursor:pointer;">Otros egresos</li>
-							<li onClick="location.href='ccp-auxiliaringresos.php'" style="cursor:pointer;">Auxiliar Ingresos</li>
-							<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Auxiliar Resoluciones Presupuestales</li>
+							<li onClick="location.href='ccp-auxiliaringresos.php'" style="cursor:pointer;">Auxiliar Ingresos</li> -->
+							<!-- <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Auxiliar Resoluciones Presupuestales</li>
 							<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Auxiliar Vigencias Futuras</li>
-							<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Auxiliar Cuentas por Cobrar</li>
+							<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Auxiliar Cuentas por Cobrar</li> -->
 						</ol>
 				</td>
 				</tr>
