@@ -78,80 +78,101 @@
             <section class="bg-white">
                 <div>
                     <div>
-                        <h2 class="titulos m-0">Ingresos Propios</h2>
-                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                         <div class="d-flex w-75">
-                            <div class="form-control w-25">
-                                <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="date" v-model="txtFecha">
-                            </div>
-                            <div class="form-control w-50">
-                                <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="text" class="bg-warning cursor-pointer" v-model="objLiquidacion.codigo" @dblclick="isModal=true" @change="search('cod_liquidacion')" >
-                            </div>
                             <div class="form-control">
-                                <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectRecaudo">
-                                    <option value="0">Seleccione</option>
-                                    <option value="caja">Caja</option>
-                                    <option value="banco">Banco</option>
+                                <label class="form-label">Tipo de movimiento:</label>
+                                <select v-model="selectMovimiento">
+                                    <option value="201">Crear documento</option>
+                                    <option value="401">Reversar documento</option>
                                 </select>
                             </div>
-                            <div class="form-control" v-if="selectRecaudo=='banco'">
-                                <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
+                        </div>
+                        <h2 class="titulos m-0">Ingresos Propios</h2>
+                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+                        <div v-if="selectMovimiento == 201">
+                            <div class="w-75">
                                 <div class="d-flex">
-                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuenta.cuenta_banco" @dblclick="isModalCuenta=true" @change="search('cod_cuenta')" >
-                                    <input type="text" :value="objCuenta.nombre" disabled>
+                                    <div class="d-flex w-50">
+                                        <div class="form-control w-25">
+                                            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="date" v-model="txtFecha">
+                                        </div>
+                                        <div class="form-control w-50">
+                                            <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" class="bg-warning cursor-pointer" v-model="objLiquidacion.codigo" @dblclick="isModal=true" @change="search('cod_liquidacion')" >
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
+                                            <select v-model="selectRecaudo">
+                                                <option value="caja">Caja</option>
+                                                <option value="banco">Banco</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex w-50" v-if="selectRecaudo=='banco'">
+                                        <div class="form-control">
+                                            <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="d-flex">
+                                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuenta.cuenta_banco" @dblclick="isModalCuenta=true" @change="search('cod_cuenta')" >
+                                                <input type="text" :value="objCuenta.nombre" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="d-flex w-50">
+                                        <div class="form-control ">
+                                            <label class="form-label">Total :</label>
+                                            <input type="text" :value="objLiquidacion.valortotal ? formatNum(objLiquidacion.valortotal) : ''" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex w-50">
+                                        <div class="form-control">
+                                            <label class="form-label">Contribuyente:</label>
+                                            <div class="d-flex">
+                                                <input type="text" class="w-25" :value="objLiquidacion.tercero" disabled>
+                                                <input type="text" :value="objLiquidacion.nombre" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="d-flex w-75">
-                            <div class="form-control w-25">
-                                <label class="form-label">Total :</label>
-                                <input type="input" :value="objTercero.nombre" disabled>
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Contribuyente:</label>
-                                <div class="d-flex">
-                                    <input type="text" class="w-25" :value="objTercero.codigo" disabled>
-                                    <input type="text" :value="objTercero.nombre" disabled>
+                            <div class="d-flex w-75">
+                                <div class="form-control">
+                                    <label class="form-label">Concepto <span class="text-danger fw-bolder">*</span>:</label>
+                                    <textarea rows="3" :value="objLiquidacion.concepto" disabled></textarea>
                                 </div>
                             </div>
-                        </div>
-                        <div class="d-flex w-75">
-                            <div class="form-control">
-                                <label class="form-label">Concepto <span class="text-danger fw-bolder">*</span>:</label>
-                                <textarea rows="3" :value="txtConcepto"></textarea>
+                            <h2 class="titulos m-0">Detalle</h2>
+                            <div class="table-responsive" style="height:40vh">
+                                <table class="table">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th>Ingreso</th>
+                                            <th>Centro de costo</th>
+                                            <th>Fuente</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="fw-normal ">
+                                        <tr v-for="(data,index) in objLiquidacion.det" :key="index">
+                                            <td>{{data.codigo_ingreso+"-"+data.nombre_ingreso}}</td>
+                                            <td>{{data.codigo_cc+"-"+data.nombre_centro}}</td>
+                                            <td>{{data.codigo_fuente+"-"+data.nombre_fuente}}</td>
+                                            <td class="text-right">{{formatNum(data.valor)}}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="3" class="fw-bold text-right">Total</td>
+                                            <td class="text-right">{{objLiquidacion.valortotal ? formatNum(objLiquidacion.valortotal) : ''}}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
                             </div>
                         </div>
-                        <h2 class="titulos m-0">Detalle</h2>
-                        <div class="table-responsive" style="height:40vh">
-                            <table class="table">
-                                <thead class="text-center">
-                                    <tr>
-                                        <th>Ingreso</th>
-                                        <th>Centro de costo</th>
-                                        <th>Fuente</th>
-                                        <th>Valor</th>
-                                        <th>Opciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="fw-normal ">
-                                    <tr v-for="(data,index) in arrData" :key="index">
-                                        <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
-                                        <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
-                                        <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
-                                        <td class="text-right">{{formatNum(data.valor)}}</td>
-                                        <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="del(index)">Eliminar</button></td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="3" class="fw-bold text-right">Total</td>
-                                        <td class="text-right">{{formatNum(txtTotal)}}</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                        <div v-if="selectMovimiento == 401">
+
                         </div>
                     </div>
                 </div>

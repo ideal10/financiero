@@ -360,4 +360,16 @@
         $request = $con->select_all($sql);
         return $request;
     }
+    function getTesoParametros(){
+        $con = new Mysql();
+        $sql = "SELECT * FROM tesoparametros";
+        $request = $con->select($sql);
+        return $request;
+    }
+    function getSeccionPresupuestoCentro($id){
+        $con = new Mysql();
+        $sql = "SELECT id_sp FROM centrocostos_seccionpresupuestal WHERE id_cc = $id";
+        $request = $con->select($sql);
+        return $request;
+    }
 ?>
