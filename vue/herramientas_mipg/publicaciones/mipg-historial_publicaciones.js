@@ -12,18 +12,18 @@ var app = new Vue({
 		};
 	},
 	mounted(){
-        this.getData();
+		this.getData();
 	},
 	methods: {
-        getData: async function(){
-            const formData = new FormData();
+		getData: async function(){
+			const formData = new FormData();
 			formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
+			const response = await fetch(URL,{method:"POST",body:formData});
 			const objData = await response.json();
 			this.arrData = objData;
 			this.arrDataCopy = objData;
 			this.txtResults = this.arrData.length;
-        },
+		},
 		loadContentIntoModal(url) {
 			const url2 = "plan-mostrainformacion.php?idinfo=" + url;									
 			this.showModal_programaticoProyectos = true;
@@ -36,11 +36,12 @@ var app = new Vue({
 				console.error('Error al cargar el contenido:', error);
 			});
 		},
-        search:function(){
+		search() {
 			let search = this.txtSearch.toLowerCase();
-			this.arrDataCopy = [...this.arrData.filter(e=>e.nombre.toLowerCase().includes(search)
-			|| e.id_cc.toLowerCase().includes(search))];
+			this.arrDataCopy = this.arrData.filter(e => 
+				e.titulos.toLowerCase().includes(search)
+			);
 			this.txtResults = this.arrDataCopy.length;
-		},
+		}
 	}
 });
