@@ -27,8 +27,10 @@ var app = new Vue({
             txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
             txtConsecutivo: 0,
             txtStatus:"S",
+            txtTotal:0,
             arrExportData:[],
-            selectRecaudo:0
+            selectRecaudo:"banco",
+            selectMovimiento:"201"
         }
     },
     mounted() {
@@ -113,13 +115,13 @@ var app = new Vue({
                     || e.concepto.toLowerCase().includes(search))];
                 this.txtResultadosliquidacion = this.arrLiquidacionCopy.length;
             }else if(type=="modal_cuenta"){
-                this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.cuenta_banco.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosCuenta = this.arrCuentasCopy.length;
             }else if(type=="cod_liquidacion"){
                 const data = [...this.arrLiquidacionCopy.filter(e=>e.codigo == search)];
                 this.objLiquidacion = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
             }else if(type=="cod_cuenta"){
-                const data = [...this.arrFuentes.filter(e=>e.codigo == search)];
+                const data = [...this.arrCuentas.filter(e=>e.cuenta_banco == search)];
                 this.objCuenta = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {cuenta_banco:"",nombre:""};
             }
         },
@@ -136,16 +138,16 @@ var app = new Vue({
             }
         },
         save:async function(){
-            if(this.objTercero.codigo == ""){
-                Swal.fire("Atencion!","Debe seleccionar el tercero.","warning");
+            if(this.selectRecaudo ==  0){
+                Swal.fire("Atención!","Debe seleccionar el método de recaudo","warning");
                 return false;
             }
-            if(this.txtConcepto == ""){
-                Swal.fire("Atencion!","Debe escribir el concepto.","warning");
+            if(this.objLiquidacion.codigo == ""){
+                Swal.fire("Atención!","Debe seleccionar la liquidacion","warning");
                 return false;
             }
-            if(app.arrData.length == 0){
-                Swal.fire("Atencion!","Debe agregar al menos un código de ingreso.","warning");
+            if(this.selectRecaudo == "banco" && this.objCuenta.nombre ==""){
+                Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
                 return false;
             }
             Swal.fire({
@@ -160,21 +162,19 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("data",JSON.stringify(app.arrData));
+                    formData.append("data",JSON.stringify(app.objLiquidacion));
+                    formData.append("tipo",app.selectRecaudo);
+                    formData.append("cuenta",JSON.stringify(app.objCuenta));
                     formData.append("fecha",app.txtFecha);
-                    formData.append("concepto",app.txtConcepto);
-                    formData.append("total",app.txtTotal);
-                    formData.append("causacion",app.selectCausacion);
-                    formData.append("tercero",app.objTercero.codigo);
                     formData.append("action","save");
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
-                            setTimeout(function(){
+                            /*setTimeout(function(){
                                 window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+objData.id;
-                            },1500);
+                            },1500);*/
                         }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -234,12 +234,6 @@ var app = new Vue({
         del:function(index){
             this.arrData.splice(index,1);
             this.getTotal();
-        },
-        getTotal:function(){
-            this.txtTotal = 0;
-            this.arrData.forEach(e => {
-                this.txtTotal+=parseFloat(e.valor);
-            });
         },
         exportData:function(){
             const form = document.createElement("form");
