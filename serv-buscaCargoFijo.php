@@ -40,7 +40,7 @@
 			</table>
 		</header>
 
-        <section id="myapp" v-cloak>.
+        <section id="myapp" v-cloak>
             <input type="hidden" value = "2" ref="pageType">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
