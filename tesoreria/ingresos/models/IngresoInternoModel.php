@@ -9,11 +9,12 @@
         private $intConsecutivo;
         private $intIdComp;
         private $strFecha;
-        private $strFechaFinal;
+        private $strTipo;
+        private $strCuentaBanco;
+        private $strCuentaCaja;
         private $strTercero;
         private $strConcepto;
         private $floatTotal;
-        private $intCausacion;
         function __construct(){
             parent::__construct();
         }
@@ -40,7 +41,7 @@
         public function selectLiquidaciones(){
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,id_recaudo as codigo
             FROM tesosinrecaudos
-            WHERE estado = 'S'
+            WHERE estado = 'S' AND estado != 'P'
             ORDER BY id_recaudo DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
@@ -66,6 +67,147 @@
                     $request[$i]['det'] = $this->select_all($sqlDet);
                 }
             }
+            return $request;
+        }
+        public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,int $intConsecutivo){
+            $this->strFecha = $strFecha;
+            $this->strConcepto = $strConcepto;
+            $this->floatTotal = $floatTotal;
+            $this->intConsecutivo = $intConsecutivo;
+            $sql="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
+            VALUES (?,?,?,?,?,?,?,?,?)";
+            $arrValues = [$this->intConsecutivo,25,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,1];
+            $request = $this->insert($sql,$arrValues);
+            return $request;
+        }
+        public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id){
+            insertAuditoria("teso_auditoria","teso_funciones_id",6,"Crear",$id);
+            $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
+            $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
+            $arrFecha = explode("-",$strFecha);
+            $this->strFecha = $strFecha;
+            $this->floatTotal = $floatTotal;
+            $this->intIdComp = $intIdComp;
+            $this->intConsecutivo = $intConsecutivo;
+            $this->strTipo = $strTipo;
+            $sql="INSERT INTO tesosinreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo)
+            VALUES(?,?,?,?,?,?,?,?,?,?)";
+            $arrValues = [$this->intIdComp,$this->strFecha,$arrFecha[0],$this->intConsecutivo,$this->strTipo,$this->strCuentaCaja,$this->strCuentaBanco,$this->floatTotal,"S","3"];
+            $request = $this->insert($sql,$arrValues);
+            return $request;
+        }
+        public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo){
+            $arrFecha = explode("-",$strFecha);
+            $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
+            $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
+            $this->strTercero = $strTercero;
+            $this->strFecha = $strFecha;
+            $this->intConsecutivo = $intConsecutivo;
+            $return ="";
+            foreach ($arrData as $data) {
+                $flagPtto = true;
+                $flagComp = true;
+                $arrIngreso = getIngresosDet($data['codigo_ingreso']);
+                foreach ($arrIngreso as $ingreso) {
+                    $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$data['codigo_cc']);
+                    $intPorcentaje = $ingreso['porcentaje'];
+                    $valorPtto = $data['valor']*($intPorcentaje/100);
+                    if($ingreso['cuentapres'] !="" && $valorPtto > 0){
+                        $intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
+                        $sqlPtto = "INSERT INTO pptosinrecibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+                        VALUES(?,?,?,?,?,?,?,?,?)";
+                        $arrValuesPtto = [
+                            $ingreso['cuentapres'],
+                            $this->intConsecutivo,
+                            $valorPtto,
+                            $arrFecha[0],
+                            $data['codigo_fuente'],
+                            $ingreso['cuenta_clasificadora'],
+                            $intIdSeccion,
+                            "CSF",
+                            1
+                        ];
+                        $resp = $this->insert($sqlPtto,$arrValuesPtto);
+                        if($resp> 0){
+                            $flagPtto = true;
+                        }else{
+                            $flagPtto = false;
+                            break;
+                        }
+                    }
+                    foreach($arrConcepto as $concepto){
+                        if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
+                            $debito = 0;
+                            $credito=$data['valor']*($intPorcentaje/100);
+                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                            VALUES (?,?,?,?,?,?,?,?,?)";
+                            $arrValuesDet = [
+                                '25 '.$this->intConsecutivo,
+                                $concepto['cuenta'],
+                                $this->strTercero,
+                                $data['codigo_cc'],
+                                'Ingreso '.strtoupper($data['nombre_ingreso']),
+                                $debito,
+                                $credito,
+                                1,
+                                $arrFecha[0]
+                            ];
+                            $respComp = $this->insert($sql,$arrValuesDet);
+                            if($respComp > 0 ){
+                                $flagComp = true;
+                            }else{
+                                $flagComp = false;
+                                break;
+                            }
+                            $debito = $credito;
+                            $credito = 0;
+                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                            VALUES (?,?,?,?,?,?,?,?,?)";
+                            $arrValuesDet = [
+                                '25 '.$this->intConsecutivo,
+                                $strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja,
+                                $this->strTercero,
+                                $data['codigo_cc'],
+                                'Ingreso '.strtoupper($data['nombre_ingreso']),
+                                $debito,
+                                $credito,
+                                1,
+                                $arrFecha[0]
+                            ];
+                            $respComp = $this->insert($sql,$arrValuesDet);
+                            if($respComp > 0 ){
+                                $flagComp = true;
+                            }else{
+                                $flagComp = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if(!$flagComp){
+                    $return = "comp";
+                    break;
+                }
+                if(!$flagPtto){
+                    $return = "ptto";
+                    break;
+                }
+                $sql="INSERT into tesosinreciboscaja_det (id_recibos,ingreso,valor,estado) VALUES(?,?,?,?)";
+                $arrValues = [$this->intConsecutivo,$data['codigo_ingreso'],$data['valor'],"S"];
+                $respDet = $this->insert($sql,$arrValues);
+                if($respDet == 0){
+                    $return = "det";
+                    break;
+                }else{
+                    $return = $respDet;
+                }
+            }
+            return $return;
+        }
+        public function updateRecaudo(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql="UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo=$this->intConsecutivo";
+            $request = $this->update($sql,["P"]);
             return $request;
         }
     }
