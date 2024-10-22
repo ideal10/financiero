@@ -52,7 +52,7 @@
         }
 
         public function insertaCargoFijos(int $codigoVersion, int $servicioId, array $datos) {
-            $sqlUpdate = "UPDATE srvcargo_fijo SET estado = ? WHERE version = $codigoVersion AND id_servicio = $servicioId AND estado = 'S'";
+            $sqlUpdate = "UPDATE srvcostos_estandar SET estado = ? WHERE version = $codigoVersion AND id_servicio = $servicioId AND estado = 'S'";
             $this->update($sqlUpdate, ['N']);
 
             foreach ($datos as $dato) {
