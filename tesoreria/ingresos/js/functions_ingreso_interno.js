@@ -7,30 +7,38 @@ var app = new Vue({
             isLoading:false,
             isModalCuenta:false,
             isModal:false,
+            isModalReversar:false,
+            txtSearchReversar:"",
             txtSearchLiquidacion:"",
             txtSearchCuenta:"",
             txtResultadosliquidacion:0,
             txtResultadosCuenta:0,
+            txtResultadosReversar:0,
             txtTotal:0,
             txtConcepto:"",
             objTercero:{nombre:"",codigo:""},
             objLiquidacion:{nombre:"",codigo:""},
             objCuenta:{cuenta_banco:"",codigo:""},
+            objRecibo:{id_recibos:"",valor:""},
             arrCuentasCopy:[],
             arrCuentas:[],
             arrLiquidacion:[],
             arrLiquidacionCopy:[],
+            arrIngresosReversar:[],
+            arrIngresosReversarCopy:[],
             arrData:[],
             arrSearchData:[],
             txtFecha:new Date().toISOString().split("T")[0],
+            txtFechaRev:new Date().toISOString().split("T")[0],
             txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
             txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
+            txtConceptoRev:"",
             txtConsecutivo: 0,
             txtStatus:"S",
             txtTotal:0,
             arrExportData:[],
             selectRecaudo:"banco",
-            selectMovimiento:"201"
+            selectMovimiento:"101"
         }
     },
     mounted() {
@@ -53,6 +61,9 @@ var app = new Vue({
             this.arrCuentas = objData.cuentas;
             this.arrLiquidacionCopy = objData.liquidaciones;
             this.arrCuentasCopy = objData.cuentas;
+            this.arrIngresosReversar = objData.ingresos_reversar;
+            this.arrIngresosReversarCopy = objData.ingresos_reversar;
+            this.txtResultadosReversar = this.arrLiquidacionCopy.length;
             this.txtResultadosCuenta = this.arrCuentasCopy.length;
             this.txtResultadosliquidacion = this.arrLiquidacionCopy.length;
         },
@@ -107,8 +118,10 @@ var app = new Vue({
             let search = "";
             if(type == "modal_liquidacion")search = this.txtSearchLiquidacion.toLowerCase();
             if(type == "modal_cuenta")search = this.txtSearchCuenta.toLowerCase();
+            if(type == "modal_recibo")search = this.txtSearchReversar.toLowerCase();
             if(type=="cod_liquidacion")search = this.objLiquidacion.codigo;
             if(type=="cod_cuenta")search = this.objCuenta.cuenta_banco;
+            if(type=="cod_recibo")search = this.objRecibo.id_recibos;
 
             if(type=="modal_liquidacion"){
                 this.arrLiquidacionCopy = [...this.arrLiquidacion.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
@@ -117,12 +130,18 @@ var app = new Vue({
             }else if(type=="modal_cuenta"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.cuenta_banco.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosCuenta = this.arrCuentasCopy.length;
+            }else if(type=="modal_recibo"){
+                this.arrIngresosReversarCopy = [...this.arrIngresosReversar.filter(e=>e.id_recibos.toLowerCase().includes(search))];
+                this.txtResultadosReversar = this.arrIngresosReversarCopy.length;
             }else if(type=="cod_liquidacion"){
                 const data = [...this.arrLiquidacionCopy.filter(e=>e.codigo == search)];
                 this.objLiquidacion = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
             }else if(type=="cod_cuenta"){
                 const data = [...this.arrCuentas.filter(e=>e.cuenta_banco == search)];
                 this.objCuenta = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {cuenta_banco:"",nombre:""};
+            }else if(type=="cod_recibo"){
+                const data = [...this.arrIngresosReversar.filter(e=>e.id_recibos == search)];
+                this.objRecibo = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {id_recibos:"",valor:""};
             }
         },
         formatNum: function(valor){
@@ -135,20 +154,34 @@ var app = new Vue({
             }else if(type =="modal_cuenta"){
                 this.objCuenta = data;
                 this.isModalCuenta = false;
+            }else if(type =="modal_recibo"){
+                this.objRecibo = data;
+                this.isModalReversar = false;
             }
         },
         save:async function(){
-            if(this.selectRecaudo ==  0){
-                Swal.fire("Atención!","Debe seleccionar el método de recaudo","warning");
-                return false;
-            }
-            if(this.objLiquidacion.codigo == ""){
-                Swal.fire("Atención!","Debe seleccionar la liquidacion","warning");
-                return false;
-            }
-            if(this.selectRecaudo == "banco" && this.objCuenta.nombre ==""){
-                Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
-                return false;
+            if(this.selectMovimiento == "101"){
+                if(this.selectRecaudo ==  0){
+                    Swal.fire("Atención!","Debe seleccionar el método de recaudo","warning");
+                    return false;
+                }
+                if(this.objLiquidacion.codigo == ""){
+                    Swal.fire("Atención!","Debe seleccionar la liquidacion","warning");
+                    return false;
+                }
+                if(this.selectRecaudo == "banco" && this.objCuenta.nombre ==""){
+                    Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
+                    return false;
+                }
+            }else{
+                if(this.objRecibo.id_recibos ==""){
+                    Swal.fire("Atención!","Debe elegir el ingreso a reversar","warning");
+                    return false;
+                }
+                if(this.txtConceptoRev ==""){
+                    Swal.fire("Atención!","La descripción no puede estar vacio","warning");
+                    return false;
+                }
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -163,9 +196,13 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(app.objLiquidacion));
+                    formData.append("id_rev",app.objRecibo.id_recibos);
+                    formData.append("mov",app.selectMovimiento);
+                    formData.append("concepto_rev",app.txtConceptoRev);
                     formData.append("tipo",app.selectRecaudo);
                     formData.append("cuenta",JSON.stringify(app.objCuenta));
                     formData.append("fecha",app.txtFecha);
+                    formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("action","save");
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();

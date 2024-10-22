@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ALL);
     class IngresoInternoModel extends Mysql{
         private $intConsecutivo;
         private $intIdComp;
@@ -69,14 +69,19 @@
             }
             return $request;
         }
-        public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,int $intConsecutivo){
+        public function selectIngresosReversar(){
+            $sql = "SELECT * FROM tesosinreciboscaja WHERE estado = 'S' AND tipo = '3' ORDER BY id_recibos DESC";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,int $intConsecutivo,$comp =25,$estado = 1){
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
             $this->floatTotal = $floatTotal;
             $this->intConsecutivo = $intConsecutivo;
             $sql="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
             VALUES (?,?,?,?,?,?,?,?,?)";
-            $arrValues = [$this->intConsecutivo,25,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,1];
+            $arrValues = [$this->intConsecutivo,$comp,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,$estado];
             $request = $this->insert($sql,$arrValues);
             return $request;
         }
@@ -204,11 +209,134 @@
             }
             return $return;
         }
+        public function insertReversar(int $intConsecutivo, string $strFecha, string $strConcepto,array $data){
+            $return ="";
+            $this->intConsecutivo = $intConsecutivo;
+            $this->strFecha = $strFecha;
+            $this->strConcepto = $strConcepto;
+            $this->intIdComp = $this->insertComprobanteCab(
+                $this->strFecha,
+                $this->strConcepto,
+                $data['recibo']['cab']['valor'],
+                $this->intConsecutivo,
+                2025,
+                1
+            );
+            if($this->intIdComp > 0){
+                $request = $this->update("UPDATE comprobante_cab SET estado =? WHERE id_comp='{$data['recibo']['cab']['id_comp']}'",[0]);
+                if($request == 0){
+                    $return = "comp_cab";
+                    return $return;
+                }
+                $request = $this->update("UPDATE tesosinreciboscaja SET estado=? WHERE id_recibos='{$data['recibo']['cab']['id_recibos']}'",['R']);
+                if($request == 0){
+                    $return = "recibo_cab";
+                    return $return;
+                }
+                $request = $this->update("UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo='{$data['recibo']['cab']['id_recaudo']}'",['S']);
+                if($request == 0){
+                    $return = "recaudo";
+                    return $return;
+                }
+                $request = $this->delete("DELETE FROM pptosinrecibocajappto WHERE idrecibo = '{$data['recibo']['cab']['id_recibos']}'");
+                if($request == 0){
+                    $return = "ptto";
+                    return $return;
+                }
+
+                $sqlInsert = "INSERT INTO tesosinreciboscaja(id_recibos,id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo,tipo_mov)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+                $arrFecha = explode("-",$this->strFecha);
+                $arrValues = [
+                    $data['recibo']['cab']['id_recibos'],
+                    $this->intIdComp,
+                    $this->strFecha,
+                    $arrFecha[0],
+                    $data['recibo']['cab']['id_recaudo'],
+                    $data['recibo']['cab']['recaudado'],
+                    $data['recibo']['cab']['cuentacaja'],
+                    $data['recibo']['cab']['cuentabanco'],
+                    $data['recibo']['cab']['valor'],
+                    "R",
+                    $data['recibo']['cab']['tipo'],
+                    301
+                ];
+                $requestInsert = $this->insert($sqlInsert,$arrValues);
+                if($requestInsert == 0){
+                    $return = "recibo";
+                    return $return;
+                }else{
+                    insertAuditoria("teso_auditoria","teso_funciones_id",6,"Reversar",$requestInsert);
+                    $arrDet = $data['recibo']['det'];
+                    $arrDetComp = $data['comprobante']['det'];
+                    foreach ($arrDetComp as $det) {
+                        $debito = $det['valcredito'];
+                        $credito = $det['valdebito'];
+                        $numeroTipo = $det['numerotipo'];
+                        $tipoComp = "20".$det['tipo_comp'];
+                        $idComp = $tipoComp." ".$numeroTipo;
+                        $detalle = "Reversion ".$det['detalle'];
+                        $sqlInsertDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+                        VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                        $arrValues = [
+                            $idComp,
+                            $det['cuenta'],
+                            $det['tercero'],
+                            $det['centrocosto'],
+                            $detalle,
+                            $debito,
+                            $credito,
+                            1,
+                            $arrFecha[0],
+                            $tipoComp,
+                            $numeroTipo
+                        ];
+                        $requestInsertDet = $this->insert($sqlInsertDet,$arrValues);
+                        if($requestInsertDet == 0){
+                            $return = "comp_det";
+                            return $return;
+                        }
+                    }
+                    foreach ($arrDet as $det) {
+                        $sqlInsertDet = "INSERT INTO (id_recibos,ingreso,valor,estado) VALUES(?,?,?,?)";
+                        $arrValues = [$det['id_recibos'],$det['ingreso'],$det['valor'],"R"];
+                        $requestInsertDet = $this->insert($sqlInsertDet,$arrValues);
+                        dep($requestInsertDet);exit;
+                        if($requestInsertDet == 0){
+                            $return = "recibo_det";
+                            return $return;
+                        }
+                    }
+                    $return = $requestInsert;
+                }
+            }else{
+                $return = "comp";
+            }
+            return $return;
+        }
         public function updateRecaudo(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo=$this->intConsecutivo";
             $request = $this->update($sql,["P"]);
             return $request;
+        }
+        public function selectIngreso(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM tesosinreciboscaja WHERE id_recibos = $this->intConsecutivo";
+            $request = $this->select($sql);
+            $arrRecibo = [];
+            if(!empty($request)){
+                $sqlCompCab = "SELECT * FROM comprobante_cab WHERE id_comp ='$request[id_comp]'";
+                $arrCompCab = $this->select($sqlCompCab);
+                $sqlCompDet = "SELECT * FROM comprobante_det WHERE vigencia ='$request[vigencia]' AND tipo_comp = 25 AND numerotipo = '$arrCompCab[numerotipo]'";
+                $arrCompDet = $this->select_all($sqlCompDet);
+                $sqlDet = "SELECT * FROM tesosinreciboscaja_det WHERE id_recibos = $this->intConsecutivo";
+                $arrRecibo['comprobante']['cab'] = $arrCompCab;
+                $arrRecibo['comprobante']['det'] = $arrCompDet;
+                $arrRecibo['recibo']['cab'] = $request;
+                $arrRecibo['recibo']['det'] = $this->select_all($sqlDet);
+            }
+            return $arrRecibo;
         }
     }
 ?>

@@ -82,14 +82,14 @@
                             <div class="form-control">
                                 <label class="form-label">Tipo de movimiento:</label>
                                 <select v-model="selectMovimiento">
-                                    <option value="201">Crear documento</option>
-                                    <option value="401">Reversar documento</option>
+                                    <option value="101">Crear documento</option>
+                                    <option value="301">Reversar documento</option>
                                 </select>
                             </div>
                         </div>
-                        <h2 class="titulos m-0">Ingresos Propios</h2>
-                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-                        <div v-if="selectMovimiento == 201">
+                        <div v-if="selectMovimiento == 101">
+                            <h2 class="titulos m-0">Ingresos internos</h2>
+                            <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                             <div class="w-75">
                                 <div class="d-flex">
                                     <div class="d-flex w-50">
@@ -144,7 +144,7 @@
                                 </div>
                             </div>
                             <h2 class="titulos m-0">Detalle</h2>
-                            <div class="table-responsive" style="height:40vh">
+                            <div class="table-responsive" style="height:30vh">
                                 <table class="table">
                                     <thead class="text-center">
                                         <tr>
@@ -171,12 +171,67 @@
                                 </table>
                             </div>
                         </div>
-                        <div v-if="selectMovimiento == 401">
-
+                        <div v-if="selectMovimiento == 301">
+                            <h2 class="titulos m-0">Reversar ingreso interno</h2>
+                            <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+                            <div class="w-50">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="date" v-model="txtFechaRev">
+                                    </div>
+                                    <div class="form-control pb-3">
+                                        <label class="form-label">No. de ingreso <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="text" class="bg-warning cursor-pointer" v-model="objRecibo.id_recibos" @dblclick="isModalReversar=true" @change="search('cod_recibo')" >
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
+                                        <textarea rows="3" v-model="txtConceptoRev"></textarea>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
+            <div v-show="isModalReversar" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar ingresos internos</h5>
+                            <button type="button" @click="isModalReversar=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchReversar" @keyup="search('modal_recibo')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosReversar}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th>No. Ingreso</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrIngresosReversarCopy" :key="index" @dblclick="selectItem(data,'modal_recibo')">
+                                            <td class="text-center">{{data.id_recibos}}</td>
+                                            <td class="text-right">{{formatNum(data.valor)}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div v-show="isModal" class="modal">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
