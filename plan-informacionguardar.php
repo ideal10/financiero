@@ -68,9 +68,7 @@
 			function openLink() {
 				const input = document.getElementById('link_nom').value;
 				if (input) {
-				window.open(input, '_blank');
-				} else {
-					alert('Por favor, introduce un enlace válido.');
+					window.open(input, '_blank');
 				}
 			}
 
