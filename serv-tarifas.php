@@ -1,347 +1,151 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require "comun.inc";
-	require "funciones.inc";
+	require 'comun.inc';
+	require 'funciones.inc';
 	session_start();
+    if(empty($_SESSION)){
+        header("location: index.php");
+    }
 	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8"); 
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang=es>
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
-		
-		<script>
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-
-			function funcionmensaje()
-			{
-				var idban=document.getElementById('codban').value;
-				document.location.href = "serv-tarifas.php";
-			}
-
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":	document.form2.oculto.value='2';
-								document.form2.submit();
-								break;
-				}
-			}
-
-			function guardar()
-			{
-				var codigo = document.getElementById('codban').value;
-				var servicio = document.getElementById('codser').value;
-				var estrato = document.getElementById('id_estrato').value;
-
-				if (codigo.trim()!='' && servicio	.trim() && estrato != '-1') 
-				{
-					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
-				}
-				else 
-				{
-					despliegamodalm('visible','2','Falta informacion para crear la tarifa de consumo con lectura');
-				}
-			}
-
-			function cambiocheck()
-			{
-				if(document.getElementById('myonoffswitch').value=='S')
-				{
-					document.getElementById('myonoffswitch').value='N';
-				}
-				else
-				{
-					document.getElementById('myonoffswitch').value='S';
-				}
-			}
-
-			function despliegamodal2(_valor,_num)
-			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-
-				if(_valor=="hidden")
-				{
-					document.getElementById('ventana2').src="";
-				}
-				else
-				{
-					if(_num == 'servicios')
-					{
-						document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
-					}
-					if(_num == 'estrato')
-					{
-						document.getElementById('ventana2').src="serv-ventanaEstratos.php";
-					}
-				}
-			}
-
-			function buscaservicio()
-			{
- 				document.form2.bser.value='1';
-				 
- 				document.form2.submit();
- 			}
-
-			 function deshabilitarinput(tipo)
-			{
-				if (tipo == '1')
-				{
-					var valor = document.getElementById('subsidio').value;
-
-					if (valor != '')
-					{
-						document.form2.contribucion.disabled = true;
-						
-					}
-					else
-					{
-						document.form2.contribucion.disabled = false;
-					}
-				}
-
-				if (tipo == '2')
-				{
-					var valor = document.getElementById('contribucion').value;
-
-					if (valor != '')
-					{
-						document.form2.subsidio.disabled = true;
-						
-					}
-					else
-					{
-						document.form2.subsidio.disabled = false;
-					}
-				}
-			}
-		</script>
-
-		<?php titlepag();?>
-
+    <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Servicios públicos</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+        <script type="text/javascript" src="css/programas.js"></script>
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
-
 	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
-
-			<tr><?php menu_desplegable("serv");?></tr>
-
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="serv-tarifas.php" class="mgbt"><img src="imagenes/add.png"/></a>
-
-					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-
-					<a href="serv-tarifasbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
-					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-				</td>
-			</tr>
-		</table>
-
-		<div id="bgventanamodalm" class="bgventanamodalm">
-			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
-			</div>
-		</div>
-
-		<form name="form2" method="post" action="">
-			<?php 
-				if(@$_POST['oculto'] == "")
-				{
-					$_POST['onoffswitch'] = "S";
-					$_POST['codban'] = selconsecutivo('srvtarifas','id');
-				}
-			?>
-
-			<table class="inicio ancho">
-				<tr>
-					<td class="titulos" colspan="10">.: Ingresar Tarifa de consumo con lectura</td>
-
-					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
-				</tr>
-
-				<tr>
-					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-
-					<td style="width:15%;">
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%;height:30px;text-align:center" readonly/>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">Servicio:</td>
-
-					<td style="width:15%;">
-						<input type="text" name="nomser" id="nomser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['nomser'];?>" onChange="buscaservicio();" style="width:100%;text-align:center" onDblClick="despliegamodal2('visible', 'servicios');" class="colordobleclik" readonly autocomplete="off"/>
-
-						<input type="hidden" name="codser" id="codser" value="<?php echo @$_POST['codser'];?>" style="width:100%;height:30px;text-transform:uppercase" readonly/>
-
-						<input type="hidden" name="unidadMedida" id="unidadMedida" value="<?php echo @$_POST['unidadMedida']; ?>">
-					</td>
-
-					<td class="tamano01">Estrato:</td>
-					<td>
-						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" class="colordobleclik" style="height: 30px; width: 98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
-
-						<input type="hidden" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" style="height: 30px; width:100%;" readonly>
-					</td>
-				</tr>
-
-				<input type="hidden" name="bser" id="bser" value="0"/>
-
-				<tr>
-                    <td class="tamano01" style="width:3cm;">Rango Inicial:</td>
-
-					<td style="width:15%;">
-						<input type="text" name="medini" id="medini" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['medini'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">Rango Final:</td>
-
-					<td style="width:15%;">
-						<input type="text" name="medfin" id="medfin" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['medfin'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
-					</td>
-				<tr>
-                	<td class="tamano01" style="width:3cm;">Valor unidad:</td>
-					<td style="width:15%;">
-						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
-					</td>
-
-					<td class="tamano01" style="width: 3cm;">Subsidio:</td>
-					<td style="width: 15%;">
-						<input type="number" name="subsidio" id="subsidio" value="<?php echo @$_POST['subsidio'] ?>" style="width: 100%; text-align:center; height:30px;" onchange="deshabilitarinput('1')">
-					</td>
-					
-					<td class="tamano01" style="width: 3cm;">Contribución</td>
-					<td style="width: 15%;">
-						<input type="number" name="contribucion" id="contribucion" value="<?php echo $_POST['contribucion'] ?>" style="width: 98%; text-align:center; height:30px;" onchange="deshabilitarinput('2')">
-					</td>
-				</tr>
-				
-				<tr>
-					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
-
-					<td colspan="">
-						<select name="concecont" id="concecont" style="width:100%;" >
-							<option value="-1">:: Seleccione Concepto ::</option>
-							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									if(@$_POST['concecont']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
-									}
-									else
-									{
-										echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
-									}
-								}
-							?>
-						</select>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">Centro Costo:</td>
-
-					<td>
-						<select name="cc" id="cc">
-							<option value="-1">:: Seleccione Cento Costo ::</option>
-							<?php
-								$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
-								$resCentroCosto = mysqli_query($linkbd,$sqlCentroCosto);
-								while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto))
-								{
-									if(@ $_POST['cc'] == $rowCentroCosto[0])
-									{
-										echo "<option value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
-									}
-									else{echo "<option value='$rowCentroCosto[0]'>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";}
-								}
-							?>
-						</select>
-					</td>
-
-					<td class="tamano01">Estado:</td>
-
-					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@$_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
-					</td>
-				</tr>
+		<header>
+			<table>
+				<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			</table>
+		</header>
 
-			<input type="hidden" name="oculto" id="oculto" value="1"/>
+        <section id="myapp" v-cloak>.
+            <input type="hidden" value = "1" ref="pageType">
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+            <nav>
+                <table>
+                    <tr><?php menu_desplegable("serv");?></tr>
+                </table>
+                <div class="bg-white group-btn p-1" id="newNavStyle">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
+                        <span>Nuevo</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="saveCreate()">
+                        <span>Guardar</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='serv-tarifasbuscar'">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('serv-principal.php','',''); mypop.focus();">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                    </button>
+					<button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='serv-menuTarifas'">
+                        <span>Atrás</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
+                    </button>
+                </div>
+            </nav>
+            <article>
+                <div class="bg-white">
+                    <div>
+                        <h2 class="titulos m-0">Crear tarifas de costo variables</h2>
+                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+                        
+                        <div class="w-50">
+                            <div class="d-flex">
+                                <div class="form-control w-25">
+                                    <label class="form-label m-0" for="">Código <span class="text-danger fw-bolder">*</span>:</label>
+                                    <input type="number" class="text-center" v-model="codigoVersion" step="1" oninput="validity.valid||(value='');">
+                                </div>
+    
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Servicio <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="servicioId">
+                                        <option value="0" selected>Seleccione</option>
+                                        <option v-for="(servicio,index) in servicios" :key="index" :value="servicio.servicioId">{{servicio.nombre}}</option>
+									</select>
+                                </div>
+    
+                                <div class="form-control justify-between w-25">
+									<label for=""></label>
+									<button type="button" class="btn btn-primary" @click="dataClaseUso()">Buscar</button>
+                                </div>
+                            </div>
+                        </div>
 
-			<?php 
-				if(@$_POST['oculto']=="2")
-				{
-					if(@$_POST['onoffswitch']!='S')
-					{
-						$valest='N';
-					}
-					else
-					{
-						$valest='S';
-					}
+                        <div class="table-responsive">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Item</th>
+                                        <th>Clase de uso</th>
+										<th>Rango</th>
+                                        <th>Valor</th>
+                                        <th>Subsidio</th>
+                                        <th>Contribuccion</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(d,index) in data" :key="index" class="text-center">
+                                        <td>{{index+1}}</td>
+                                        <td>{{d.nombre_clase}}</td>
+										<td>{{d.name_rango}}</td>
+                                        <td>
+                                            <div class="form-number number-primary">
+                                                <span></span>
+                                                <input type="number" class="text-center" v-model="d.valor">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <input type="number" class="text-center" v-model="d.subsidio" step="1" oninput="validity.valid||(value='');">
+                                        </td>
+                                        <td>
+                                            <input type="number" class="text-center" v-model="d.contribucion" step="1" oninput="validity.valid||(value='');">
+                                        </td>    
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
 
-					$_POST['codban']=selconsecutivo('srvtarifas','id');
+                    </div>                       
+                </div>
 
-					$sqlr = "INSERT INTO srvtarifas (id,id_servicio,id_estrato,rango_inicial,rango_final,costo_unidad,estado,concepto_contable,centro_costo, subsidio, contribucion) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."','$valest','$_POST[concecont]','$_POST[cc]' , '$_POST[subsidio]', '$_POST[contribucion]')";
-					if (!mysqli_query($linkbd,$sqlr))
-					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
-					}
-					else 
-					{
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
-					}
-				}
-			?>
-		</form>
-		<div id="bgventanamodal2">
-			<div id="ventanamodal2">
-				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
-			</div>
-		</div>
+                </div>
+            </article>
+        </section>
+
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="servicios_publicos/servicios/js/costoVariable_functions.js"></script>
+
 	</body>
 </html>
