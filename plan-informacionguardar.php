@@ -68,9 +68,7 @@
 			function openLink() {
 				const input = document.getElementById('link_nom').value;
 				if (input) {
-				window.open(input, '_blank');
-				} else {
-					alert('Por favor, introduce un enlace válido.');
+					window.open(input, '_blank');
 				}
 			}
 
@@ -115,9 +113,11 @@
 					if(!file_exists($rutaad)){mkdir ($rutaad);}
 					else {eliminarDir();mkdir ($rutaad);}
 					echo "<script>document.getElementById('dirimag').value='imagenes/nofoto.jpg';</script>";
-					$_POST['ttle02']=20;$_POST['ttle01']=30; 
-					$_POST['colorf1']=$_POST['colorf2']='#ffffff';
-					$_POST['fechaini']=$_POST['fechafin']=date("d/m/Y");
+					$_POST['ttle02']=15;
+					$_POST['ttle01']=15;
+					$_POST['colorl1'] = '#0C36DF';
+					$_POST['colorf1'] = $_POST['colorf2']='#ffffff';
+					$_POST['fechaini'] = $_POST['fechafin'] = date("d/m/Y");
 				}
 			?>
 			<table class="inicio" >
