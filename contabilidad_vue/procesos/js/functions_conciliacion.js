@@ -228,6 +228,7 @@ var app = new Vue({
             this.arrData[index] = data;
             const flag = this.arrData.every((e)=>e.is_checked && e.is_show);
             this.isCheckAll = flag;
+            this.changeDiferencia();
         },
         changeAll:function(){
             this.txtCreditoNoConciliado = 0;
@@ -248,7 +249,7 @@ var app = new Vue({
                 }
             });
             this.txtSaldoExtractoCalculo = this.txtSaldoFinal+this.txtCreditoNoConciliado-this.txtDebitoNoConciliado;
-            this.txtDiferencia = this.txtSaldoExtracto - this.txtSaldoExtractoCalculo;
+            this.changeDiferencia();
         },
         changeDiferencia:function(){
             this.txtDiferencia = this.txtSaldoExtracto - this.txtSaldoExtractoCalculo;
