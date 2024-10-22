@@ -129,7 +129,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="servicios_publicos/servicios/js/servicios_functions.js"></script>
+		<script type="module" src="servicios_publicos/servicios/js/cargoFijo_functions.js"></script>
 
 	</body>
 </html>

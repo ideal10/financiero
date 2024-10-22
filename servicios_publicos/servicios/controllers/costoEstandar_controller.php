@@ -1,6 +1,6 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../models/servicios_model.php';
+    require_once '../models/costoEstandar_model.php';
     session_start();
 
     class serviciosController extends serviciosModel {
@@ -94,7 +94,7 @@
                         if ($request > 0) {
                             $arrResponse = array(
                                 "status" => true,
-                                "msg" => "Tarifas de cargo fijo guardadas con exito"
+                                "msg" => "Tarifas de costo estandar guardadas con exito"
                             );
                         }
                         else {

@@ -1,4 +1,4 @@
-const URL = 'servicios_publicos/servicios/controllers/servicios_controller.php';
+const URL = 'servicios_publicos/servicios/controllers/cargoFijo_controller.php';
 
 var app = new Vue({
     el:"#myapp",
