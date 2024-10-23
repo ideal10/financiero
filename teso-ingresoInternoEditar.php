@@ -155,32 +155,64 @@
                                     <textarea rows="3" :value="objLiquidacion.concepto" disabled></textarea>
                                 </div>
                             </div>
-                            <h2 class="titulos m-0">Detalle</h2>
-                            <div class="table-responsive" style="height:30vh">
-                                <table class="table">
-                                    <thead class="text-center">
-                                        <tr>
-                                            <th>Ingreso</th>
-                                            <th>Centro de costo</th>
-                                            <th>Fuente</th>
-                                            <th>Valor</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="fw-normal ">
-                                        <tr v-for="(data,index) in objLiquidacion.det" :key="index">
-                                            <td>{{data.codigo_ingreso+"-"+data.nombre_ingreso}}</td>
-                                            <td>{{data.codigo_cc+"-"+data.nombre_centro}}</td>
-                                            <td>{{data.codigo_fuente+"-"+data.nombre_fuente}}</td>
-                                            <td class="text-right">{{formatNum(data.valor)}}</td>
-                                        </tr>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="3" class="fw-bold text-right">Total</td>
-                                            <td class="text-right">{{objLiquidacion.valortotal ? formatNum(objLiquidacion.valortotal) : ''}}</td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                            <!--TABS-->
+                            <div ref="rTabs" class="nav-tabs p-1">
+                                <div class="nav-item active" @click="showTab(1)">Detalle</div>
+                                <div class="nav-item" v-if="arrPres.length > 0" @click="showTab(2)">Afectación presupuestal</div>
+                            </div>
+                            <div ref="rTabsContent" class="nav-tabs-content">
+                                <div class="nav-content active">
+                                    <div class="table-responsive" style="height:30vh">
+                                        <table class="table">
+                                            <thead class="text-center">
+                                                <tr>
+                                                    <th>Ingreso</th>
+                                                    <th>Centro de costo</th>
+                                                    <th>Fuente</th>
+                                                    <th>Valor</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="fw-normal ">
+                                                <tr v-for="(data,index) in objLiquidacion.det" :key="index">
+                                                    <td>{{data.codigo_ingreso+"-"+data.nombre_ingreso}}</td>
+                                                    <td>{{data.codigo_cc+"-"+data.nombre_centro}}</td>
+                                                    <td>{{data.codigo_fuente+"-"+data.nombre_fuente}}</td>
+                                                    <td class="text-right">{{formatNum(data.valor)}}</td>
+                                                </tr>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="3" class="fw-bold text-right">Total</td>
+                                                    <td class="text-right">{{objLiquidacion.valortotal ? formatNum(objLiquidacion.valortotal) : ''}}</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="nav-content" >
+                                    <div class="table-responsive" style="height:30vh">
+                                        <table class="table">
+                                            <thead class="text-center">
+                                                <tr>
+                                                    <th>Cuenta</th>
+                                                    <th>Valor</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="fw-normal ">
+                                                <tr v-for="(data,index) in arrPres" :key="index">
+                                                    <td>{{data.cuenta+"-"+data.nombre}}</td>
+                                                    <td class="text-right">{{formatNum(data.valor)}}</td>
+                                                </tr>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td class="fw-bold text-right">Total</td>
+                                                    <td class="text-right">{{formatNum(txtTotalPres)}}</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 301">

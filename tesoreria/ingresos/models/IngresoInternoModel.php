@@ -365,7 +365,7 @@
             tr.recaudado,
             tr.cuentabanco
             FROM tesosinreciboscaja tr
-            INNER JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp
+            LEFT JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
             WHERE tr.id_recibos = $this->intConsecutivo";
             $request = $this->select_all($sql);
@@ -373,6 +373,7 @@
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
                     $id = $request[$i]['id_recaudo'];
+                    $idRecibo = $request[$i]['id_recibos'];
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valor']);
                     $sqlDet = "SELECT
@@ -389,7 +390,12 @@
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         INNER JOIN tesoingresos i ON det.ingreso = i.codigo
                         WHERE id_recaudo = $id";
+                    $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor
+                    FROM pptosinrecibocajappto ptto
+                    INNER JOIN cuentasingresosccpetseleccionadas ccpet ON ccpet.codigo = ptto.cuenta
+                    WHERE ptto.idrecibo = $idRecibo";
                     $request[$i]['det'] = $this->select_all($sqlDet);
+                    $request[$i]['pres'] = $this->select_all($sqlPres);
                 }
             }
             return $request;

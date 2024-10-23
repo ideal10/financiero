@@ -31,6 +31,8 @@ var app = new Vue({
             arrConsecutivos:[],
             arrData:[],
             arrSearchData:[],
+            arrExportData:[],
+            arrPres:[],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
             txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
@@ -39,7 +41,7 @@ var app = new Vue({
             txtConsecutivo: 0,
             txtStatus:"S",
             txtTotal:0,
-            arrExportData:[],
+            txtTotalPres:0,
             selectRecaudo:"banco",
             selectMovimiento:"101",
             recibo:{id_recibos:""},
@@ -85,6 +87,8 @@ var app = new Vue({
                 this.selectRecaudo = this.recibo.recaudado;
                 this.arrCuentas = objData.cuentas;
                 this.txtConsecutivo = this.recibo.id_recibos;
+                this.arrPres = this.recibo.pres;
+
                 this.objLiquidacion = {
                     nombre:this.recibo.nombre,
                     tercero:this.recibo.tercero,
@@ -102,6 +106,7 @@ var app = new Vue({
                     const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == app.recibo.cuentabanco});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
                 }
+                this.arrPres.forEach(e => { app.txtTotalPres+= parseFloat(e.valor)});
             }else{
                 window.location.href='teso-ingresoInternoEditar?id='+objData.consecutivo;
             }
@@ -258,5 +263,15 @@ var app = new Vue({
             }
            window.location.href='teso-ingresoInternoEditar?id='+id;
         },
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        }
     },
 })
