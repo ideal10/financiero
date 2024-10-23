@@ -79,7 +79,6 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 this.arrConsecutivos =Array.from(new Set(objData.consecutivos.map(item=>{return JSON.stringify(item)}))).map(item=>{return JSON.parse(item)});
                 this.recibo = objData.data.recibo;
