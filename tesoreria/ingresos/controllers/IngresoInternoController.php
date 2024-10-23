@@ -17,7 +17,6 @@
             die();
         }
         public function save(){
-            //dep($_POST);exit;
             if(!empty($_SESSION)){
                 if($_POST){
                     if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
@@ -38,26 +37,31 @@
                                 }
                                 if($flag){
                                     $intId = searchConsec("tesosinreciboscaja","id_recibos");
-                                    $request = $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
-                                    if($request > 0){
-                                       $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId);
-                                       if($requestRecibo > 0){
-                                            $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo);
-                                            if($requestDet > 0){
-                                                $this->updateRecaudo($arrData['codigo']);
-                                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
-                                            }else if($requestDet == "comp"){
-                                                $arrResponse = array("status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo.");
-                                            }else if($requestDet == "ptto"){
-                                                $arrResponse = array("status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo.");
-                                            }else if($requestDet == "det"){
-                                                $arrResponse = array("status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo.");
-                                            }
-                                       }else{
-                                            $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo.");
-                                       }
+                                    $request = $this->selectIngresoRecaudo($arrData['id_recaudo'],"S","101");
+                                    if(empty($request)){
+                                        $request = $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
+                                        if($request > 0){
+                                           $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId);
+                                           if($requestRecibo > 0){
+                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo);
+                                                if($requestDet > 0){
+                                                    $this->updateRecaudo($arrData['codigo']);
+                                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId);
+                                                }else if($requestDet == "comp"){
+                                                    $arrResponse = array("status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo.");
+                                                }else if($requestDet == "ptto"){
+                                                    $arrResponse = array("status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo.");
+                                                }else if($requestDet == "det"){
+                                                    $arrResponse = array("status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo.");
+                                                }
+                                           }else{
+                                                $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo.");
+                                           }
+                                        }else{
+                                            $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo.");
+                                        }
                                     }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo.");
+                                        $arrResponse = array("status"=>false,"msg"=>"Este ingreso ya se ha guardado, intente con otro.");
                                     }
                                 }
                             } else{
@@ -72,25 +76,26 @@
                                 $intId = floatval($_POST['id_rev']);
                                 $request = $this->selectIngreso($intId);
                                 if(!empty($request)){
-                                    $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
-                                    if($requestRev > 0){
-                                        $arrResponse = array("status"=>true,"Datos guardados correctamente");
-                                    }else if($request == "comp_cab"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al actualizar cabecera de comprobante");
-                                    }else if($request == "recibo_cab"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al actualizar cabecera del recibo");
-                                    }else if($request == "recaudo"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al actualizar recaudo");
-                                    }else if($request == "ptto"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al eliminar presupuesto");
-                                    }else if($request == "recibo"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar ingreso reversado");
-                                    }else if($request == "comp_det"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
-                                    }else if($request == "recibo_det"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de ingreso reversado");
-                                    }else if($request == "comp"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
+                                    $requestValid = $this->selectIngresoRecaudo($request['recibo']['cab']['id_recaudo'],"R","101",$intId);
+                                    if(empty($requestValid)){
+                                        $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
+                                        if($requestRev > 0){
+                                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId);
+                                        }else if($request == "recibo_cab"){
+                                            $arrResponse = array("status"=>false,"msg"=>"Error al actualizar cabecera del recibo");
+                                        }else if($request == "recaudo"){
+                                            $arrResponse = array("status"=>false,"msg"=>"Error al actualizar recaudo");
+                                        }else if($request == "ptto"){
+                                            $arrResponse = array("status"=>false,"msg"=>"Error al eliminar presupuesto");
+                                        }else if($request == "recibo"){
+                                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar ingreso reversado");
+                                        }else if($request == "comp_det"){
+                                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
+                                        }else if($request == "comp"){
+                                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
+                                        }
+                                    }else{
+                                        $arrResponse = array("status"=>false,"msg"=>"Este ingreso ya se ha reversado, intente con otro.");
                                     }
                                 }else{
                                     $arrResponse = array("status"=>false,"msg"=>"El ingreso no existe!");
@@ -108,7 +113,18 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 if($_POST){
-
+                    $intId = intval($_POST['codigo']);
+                    $request = $this->selectEdit($intId);
+                    if(!empty($request)){
+                        $arrData['recibo'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 101;}))[0];
+                        if(count($request) > 1){
+                            $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
+                        }
+                        $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),"cuentas"=>getCuentasBancos());
+                    }else{
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
@@ -116,7 +132,11 @@
         public function getSearch(){
             if(!empty($_SESSION)){
                 if($_POST){
-
+                    $strFechaInicial = strClean($_POST['fecha_inicial']);
+                    $strFechaFinal = strClean($_POST['fecha_final']);
+                    $strSearch = strClean($_POST['search']);
+                    $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strSearch);
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
