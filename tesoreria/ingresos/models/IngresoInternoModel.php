@@ -2,31 +2,24 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    ini_set('display_errors', '1');
+    /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
+    error_reporting(E_ALL);*/
     class IngresoInternoModel extends Mysql{
         private $intConsecutivo;
         private $intIdComp;
-        private $strFecha;
         private $strTipo;
         private $strCuentaBanco;
         private $strCuentaCaja;
         private $strTercero;
         private $strConcepto;
         private $floatTotal;
+        private $strFecha;
+        private $strFechaFinal;
         function __construct(){
             parent::__construct();
         }
 
-        public function selectTerceros(){
-            $sql="SELECT cedulanit as codigo,
-            CASE WHEN razonsocial IS NULL OR razonsocial = ''
-            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-            ELSE razonsocial END AS nombre FROM terceros ORDER BY id_tercero";
-            $request = $this->select_all($sql);
-            return $request;
-        }
         public function selectCentroCostos(){
             $sql = "SELECT id_cc as codigo, nombre FROM centrocosto WHERE estado='S'";
             $request = $this->select_all($sql);
@@ -35,6 +28,17 @@
         public function selectRecaudo(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->select($sql);
+            return $request;
+        }
+        public function selectIngresoRecaudo(int $intRecaudo,string $strEstado, string $strMov,$intConsecutivo = ""){
+            $condicion = "";
+            $this->intConsecutivo = $intConsecutivo;
+            if($this->intConsecutivo !=""){
+                $condicion =" AND id_recibos = $this->intConsecutivo";
+            }
+            $sql = "SELECT * FROM tesosinreciboscaja
+            WHERE id_recaudo = $intRecaudo AND tipo_mov = '$strMov' AND estado = '$strEstado' AND tipo=3 $condicion";
             $request = $this->select($sql);
             return $request;
         }
@@ -223,11 +227,6 @@
                 1
             );
             if($this->intIdComp > 0){
-                $request = $this->update("UPDATE comprobante_cab SET estado =? WHERE id_comp='{$data['recibo']['cab']['id_comp']}'",[0]);
-                if($request == 0){
-                    $return = "comp_cab";
-                    return $return;
-                }
                 $request = $this->update("UPDATE tesosinreciboscaja SET estado=? WHERE id_recibos='{$data['recibo']['cab']['id_recibos']}'",['R']);
                 if($request == 0){
                     $return = "recibo_cab";
@@ -267,7 +266,6 @@
                     return $return;
                 }else{
                     insertAuditoria("teso_auditoria","teso_funciones_id",6,"Reversar",$requestInsert);
-                    $arrDet = $data['recibo']['det'];
                     $arrDetComp = $data['comprobante']['det'];
                     foreach ($arrDetComp as $det) {
                         $debito = $det['valcredito'];
@@ -294,16 +292,6 @@
                         $requestInsertDet = $this->insert($sqlInsertDet,$arrValues);
                         if($requestInsertDet == 0){
                             $return = "comp_det";
-                            return $return;
-                        }
-                    }
-                    foreach ($arrDet as $det) {
-                        $sqlInsertDet = "INSERT INTO (id_recibos,ingreso,valor,estado) VALUES(?,?,?,?)";
-                        $arrValues = [$det['id_recibos'],$det['ingreso'],$det['valor'],"R"];
-                        $requestInsertDet = $this->insert($sqlInsertDet,$arrValues);
-                        dep($requestInsertDet);exit;
-                        if($requestInsertDet == 0){
-                            $return = "recibo_det";
                             return $return;
                         }
                     }
@@ -337,6 +325,80 @@
                 $arrRecibo['recibo']['det'] = $this->select_all($sqlDet);
             }
             return $arrRecibo;
+        }
+        public function selectSearch(string $strFecha, string $strFechaFinal,string $search){
+            $this->strFecha = $strFecha;
+            $this->strFechaFinal = $strFechaFinal;
+            $sql = "SELECT tr.id_recibos,
+            tr.id_recaudo,
+            DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
+            cab.concepto,
+            tr.valor,
+            tsr.tercero,
+            tr.estado
+            FROM tesosinreciboscaja tr
+            INNER JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp
+            INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
+            WHERE tr.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal'
+            AND (cab.concepto like '$search%' OR tr.id_recibos like '$search%') AND tr.tipo_mov='101'
+            ORDER BY tr.id_recibos DESC";
+            $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
+                    $request[$i]['total_format'] = formatNum($request[$i]['valor']);
+                }
+            }
+            return $request;
+        }
+        public function selectEdit(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT tr.id_recibos,
+            tr.id_recaudo,
+            tr.fecha,
+            cab.concepto,
+            tr.valor,
+            tsr.tercero,
+            tr.estado,
+            tr.tipo_mov,
+            tr.recaudado,
+            tr.cuentabanco
+            FROM tesosinreciboscaja tr
+            LEFT JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp
+            INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
+            WHERE tr.id_recibos = $this->intConsecutivo";
+            $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $id = $request[$i]['id_recaudo'];
+                    $idRecibo = $request[$i]['id_recibos'];
+                    $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
+                    $request[$i]['total_format'] = formatNum($request[$i]['valor']);
+                    $sqlDet = "SELECT
+                        det.ingreso as codigo_ingreso,
+                        det.valor,
+                        det.estado,
+                        det.cc as codigo_cc,
+                        COALESCE(cc.nombre,'') as nombre_centro,
+                        det.fuente as codigo_fuente,
+                        COALESCE(f.nombre,'') as nombre_fuente,
+                        COALESCE(i.nombre,'') as nombre_ingreso
+                        FROM tesosinrecaudos_det det
+                        LEFT JOIN centrocosto cc ON det.cc = cc.id_cc
+                        LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                        INNER JOIN tesoingresos i ON det.ingreso = i.codigo
+                        WHERE id_recaudo = $id";
+                    $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor
+                    FROM pptosinrecibocajappto ptto
+                    INNER JOIN cuentasingresosccpetseleccionadas ccpet ON ccpet.codigo = ptto.cuenta
+                    WHERE ptto.idrecibo = $idRecibo";
+                    $request[$i]['det'] = $this->select_all($sqlDet);
+                    $request[$i]['pres'] = $this->select_all($sqlPres);
+                }
+            }
+            return $request;
         }
     }
 ?>

@@ -8,12 +8,14 @@ var app = new Vue({
             isModalCuenta:false,
             isModal:false,
             isModalReversar:false,
+            txtSearch:"",
             txtSearchReversar:"",
             txtSearchLiquidacion:"",
             txtSearchCuenta:"",
             txtResultadosliquidacion:0,
             txtResultadosCuenta:0,
             txtResultadosReversar:0,
+            txtResultados:0,
             txtTotal:0,
             txtConcepto:"",
             objTercero:{nombre:"",codigo:""},
@@ -26,8 +28,11 @@ var app = new Vue({
             arrLiquidacionCopy:[],
             arrIngresosReversar:[],
             arrIngresosReversarCopy:[],
+            arrConsecutivos:[],
             arrData:[],
             arrSearchData:[],
+            arrExportData:[],
+            arrPres:[],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
             txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
@@ -36,9 +41,11 @@ var app = new Vue({
             txtConsecutivo: 0,
             txtStatus:"S",
             txtTotal:0,
-            arrExportData:[],
+            txtTotalPres:0,
             selectRecaudo:"banco",
-            selectMovimiento:"101"
+            selectMovimiento:"101",
+            recibo:{id_recibos:""},
+            reversado:{id_recibos:""},
         }
     },
     mounted() {
@@ -74,28 +81,34 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
-                this.arrConsecutivos = objData.consecutivos;
-                this.txtConsecutivo = objData.data.id_recaudo;
-                this.objTercero = {codigo:objData.data.tercero,nombre:objData.data.nombre_tercero};
-                this.txtFecha = objData.data.fecha;
-                this.txtConcepto = objData.data.concepto;
-                this.txtStatus = objData.data.estado;
-                this.arrExportData = objData.data;
-                const arrDet = objData.data.det;
-                arrDet.forEach(e => {
-                    this.arrData.push({
-                        ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre_ingreso},
-                        fuente:{codigo:e.codigo_fuente,nombre:e.nombre_fuente},
-                        centro:{codigo:e.codigo_cc,nombre:e.nombre_centro},
-                        valor:e.valor
-                    });
-                });
-                this.getTotal();
+                this.arrConsecutivos =Array.from(new Set(objData.consecutivos.map(item=>{return JSON.stringify(item)}))).map(item=>{return JSON.parse(item)});
+                this.recibo = objData.data.recibo;
+                this.selectRecaudo = this.recibo.recaudado;
+                this.arrCuentas = objData.cuentas;
+                this.txtConsecutivo = this.recibo.id_recibos;
+                this.arrPres = this.recibo.pres;
 
+                this.objLiquidacion = {
+                    nombre:this.recibo.nombre,
+                    tercero:this.recibo.tercero,
+                    valortotal:this.recibo.valor,
+                    concepto:this.recibo.concepto,
+                    det:this.recibo.det
+                };
+                if(objData.data.reversado){
+                    this.reversado = objData.data.reversado;
+                    this.txtFechaRev = this.reversado.fecha;
+                    this.objRecibo.id_recibos = this.reversado.id_recibos;
+                    this.txtConceptoRev = this.reversado.concepto;
+                }
+                if(this.recibo.recaudado == "banco"){
+                    const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == app.recibo.cuentabanco});
+                    this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
+                }
+                this.arrPres.forEach(e => { app.txtTotalPres+= parseFloat(e.valor)});
             }else{
-                window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+objData.consecutivo;
+                window.location.href='teso-ingresoInternoEditar?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
@@ -112,7 +125,7 @@ var app = new Vue({
             this.isLoading = false;
         },
         editItem:function(id){
-            window.location.href='teso-ingresosLiquidacionIngresosEditar.php?id='+id;
+            window.location.href='teso-ingresoInternoEditar?id='+id;
         },
         search:function(type=""){
             let search = "";
@@ -209,68 +222,15 @@ var app = new Vue({
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
-                            /*setTimeout(function(){
-                                window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+objData.id;
-                            },1500);*/
+                            setTimeout(function(){
+                                window.location.href='teso-ingresoInternoEditar?id='+objData.id;
+                            },1500);
                         }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
             });
-        },
-        add:function(){
-            if(this.txtValor <= 0 || this.txtValor ==""){
-                Swal.fire("Atención!","Debe agregar un valor mayor a cero.","warning");
-                return false;
-            }
-            if(this.objIngreso.codigo == ""){
-                Swal.fire("Atención!","Debe asignar el código de ingreso","warning");
-                return false;
-            }
-            if(app.arrFuentes.length > 0 && app.objFuente.codigo ==""){
-                Swal.fire("Atención!","Debe seleccionar la fuente","warning");
-                return false;
-            }
-            if(app.arrData.length>0){
-                let flag = true;
-                for (let i = 0; i < app.arrData.length; i++) {
-                    const e = app.arrData[i];
-                    if(e.fuente.codigo != "" && e.fuente.codigo == app.objFuente.codigo &&
-                        e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro
-                    ){
-                        flag = false;
-                        break;
-                    }
-                    if(e.fuente.codigo == "" && e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro){
-                        flag = false;
-                        break;
-                    }
-                }
-                if(flag){
-                    this.arrData.push({
-                        ingreso:JSON.parse(JSON.stringify(app.objIngreso)),
-                        fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                        centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
-                        valor:app.txtValor
-                    })
-                }else{
-                    Swal.fire("Atención!","Este detalle ya fue agregado, pruebe con otro.","warning");
-                    return false;
-                }
-            }else{
-                this.arrData.push({
-                    ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                    fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                    centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
-                    valor:app.txtValor
-                })
-            }
-            this.getTotal();
-        },
-        del:function(index){
-            this.arrData.splice(index,1);
-            this.getTotal();
         },
         exportData:function(){
             const form = document.createElement("form");
@@ -286,21 +246,32 @@ var app = new Vue({
                 form.appendChild(input);
             }
             addField("action","pdf");
-            addField("data",JSON.stringify(this.arrExportData));
+            addField("data",JSON.stringify(this.recibo));
+            addField("banco",JSON.stringify(this.objCuenta));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
         },
         nextItem:function(type){
             let vueContext = this;
-            let id = this.txtConsecutivo
+            let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
             if(type=="next" && vueContext.arrConsecutivos[++index]){
                 id = this.arrConsecutivos[index++].id;
             }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+id;
+           window.location.href='teso-ingresoInternoEditar?id='+id;
         },
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        }
     },
 })
