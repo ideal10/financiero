@@ -97,7 +97,9 @@
                             </div>
                             <div class="form-control" >
                                 <label class="form-label">Estado:</label>
-                                <span class="badge w-25" :class="recibo.estado == 'S' ? 'badge-success' : 'badge-danger'">{{recibo.estado == 'S' ? 'Activo' : 'Reversado'}}</span>
+                                <div>
+                                    <span class="badge" :class="recibo.estado == 'S' ? 'badge-success' : 'badge-danger'">{{recibo.estado == 'S' ? 'Activo' : 'Reversado'}}</span>
+                                </div>
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 101">

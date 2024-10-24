@@ -45,7 +45,7 @@
         public function selectLiquidaciones(){
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,id_recaudo as codigo
             FROM tesosinrecaudos
-            WHERE estado = 'S' AND estado != 'P'
+            WHERE estado = 'S'
             ORDER BY id_recaudo DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
