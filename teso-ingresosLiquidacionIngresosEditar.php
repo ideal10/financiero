@@ -79,8 +79,8 @@
             <section class="bg-white">
                 <div>
                     <div>
-                        <div class="d-flex w-75">
-                            <div class="form-control w-25">
+                        <div class="d-flex w-50">
+                            <div class="form-control w-50">
                                 <label class="form-label" for="">Código:</label>
                                 <div class="d-flex">
                                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
@@ -95,6 +95,13 @@
                                     <option value="301">Documento reversado</option>
                                 </select>
                             </div>
+                            <div class="form-control w-25" v-if="txtStatus == 'P'">
+                                <label class="form-label">Ingreso interno:</label>
+                                <div class="d-flex">
+                                    <input type="number" class="text-center" :value="txtIngresoInterno" disabled>
+                                    <button type="button" class="btn btn-primary" @click="mypop=window.open('teso-ingresoInternoEditar?id='+txtIngresoInterno,'',''); mypop.focus();">Ver</button>
+                                </div>
+                            </div>
                             <div class="form-control">
                                 <label class="form-label">Estado:</label>
                                 <div>
@@ -106,7 +113,7 @@
                         </div>
                         <div v-if="selectMovimiento == 101">
                             <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
-                            <div class="d-flex w-75">
+                            <div class="d-flex w-100">
                                 <div class="form-control w-25">
                                     <label class="form-label">Fecha:</label>
                                     <input type="date" :value="txtFecha" disabled>
@@ -119,14 +126,14 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="d-flex w-75">
+                            <div class="d-flex w-100">
                                 <div class="form-control">
                                     <label class="form-label">Concepto:</label>
                                     <textarea rows="3" v-model="txtConcepto" disabled></textarea>
                                 </div>
                             </div>
                             <h2 class="titulos m-0">Detalle</h2>
-                            <div class="table-responsive" style="height:40vh">
+                            <div class="table-responsive" style="height:30vh">
                                 <table class="table table-hover">
                                     <thead class="text-center">
                                         <tr>
@@ -137,7 +144,7 @@
                                         </tr>
                                     </thead>
                                     <tbody class="fw-normal ">
-                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('teso-editaingresos.php?idr='+data.ingreso.codigo,'',''); mypop.focus();">
+                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('teso-ingresosOtrosTributosEditar.php?id='+data.ingreso.codigo,'',''); mypop.focus();">
                                             <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
                                             <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
                                             <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
@@ -155,7 +162,7 @@
                         </div>
                         <div v-if="selectMovimiento == 301">
                             <h2 class="titulos m-0">Liquidación de ingreso interno reversado</h2>
-                            <div class="w-50">
+                            <div class="w-100">
                                 <div class="d-flex">
                                     <div class="form-control">
                                         <label class="form-label">Fecha:</label>

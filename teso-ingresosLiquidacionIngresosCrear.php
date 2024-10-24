@@ -77,7 +77,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <div class="d-flex w-75">
+                    <div class="d-flex w-50">
                         <div class="form-control">
                             <label class="form-label">Tipo de movimiento:</label>
                             <select v-model="selectMovimiento">
@@ -89,7 +89,7 @@
                     <div v-if="selectMovimiento == 101">
                         <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-                        <div class="d-flex w-75">
+                        <div class="d-flex w-100">
                             <div class="form-control w-25">
                                 <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
                                 <input type="date" v-model="txtFecha">
@@ -109,14 +109,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex w-75">
+                        <div class="d-flex w-100">
                             <div class="form-control">
                                 <label class="form-label">Concepto <span class="text-danger fw-bolder">*</span>:</label>
                                 <textarea rows="3" v-model="txtConcepto"></textarea>
                             </div>
                         </div>
                         <h2 class="titulos m-0">Detalle</h2>
-                        <div class="d-flex w-75">
+                        <div class="d-flex w-100">
                             <div class="form-control">
                                 <label class="form-label">Código de ingreso:</label>
                                 <div class="d-flex">
@@ -146,7 +146,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="table-responsive" style="height:40vh">
+                        <div class="table-responsive" style="height:30vh">
                             <table class="table">
                                 <thead class="text-center">
                                     <tr>
@@ -178,7 +178,7 @@
                     <div v-if="selectMovimiento == 301">
                         <h2 class="titulos m-0">Reversar liquidación de ingresos internos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-                        <div class="w-50">
+                        <div class="w-100">
                             <div class="d-flex">
                                 <div class="form-control">
                                     <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>

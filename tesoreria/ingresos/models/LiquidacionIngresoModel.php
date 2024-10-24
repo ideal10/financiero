@@ -262,8 +262,14 @@
                     LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                     INNER JOIN tesoingresos i ON det.ingreso = i.codigo
                     WHERE id_recaudo = $this->intConsecutivo";
+
+                    if($request[$i]['estado'] == "P"){
+                        $sql = "SELECT id_recibos FROM tesosinreciboscaja WHERE estado = 'S' AND id_recaudo = $this->intConsecutivo";
+                        $request[$i]['ingreso_interno'] = $this->select($sql)['id_recibos'];
+                    }
                     $request[$i]['det'] = $this->select_all($sqlDet);
                     $request[$i]['nombre_tercero'] = getNombreTercero($request[$i]['tercero']);
+
                 }
             }
             return $request;

@@ -22,6 +22,7 @@ var app = new Vue({
             txtResultadosRev:0,
             txtValor:0,
             txtTotal:0,
+            txtIngresoInterno:"",
             txtConcepto:"",
             selectCentro:"",
             selectCausacion:1,
@@ -88,9 +89,9 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 const recibo = objData.data.recibo;
+                this.txtIngresoInterno = recibo.ingreso_interno;
                 if(recibo.estado == "R"){
                     const reversado = objData.data.reversado;
                     this.txtFechaRev = reversado.fecha;
