@@ -107,17 +107,27 @@
 			<img id="imagencm" src="imagenes/nofoto.jpg" style="height:260px; width:260px;  position: fixed; top: 160px; left: 820px; visibility: hidden;"/>
 			<?php
 				if($_POST['oculto']==""){
-					$usersave=$_SESSION['cedulausu'];
-					$rutaad="informacion/temp/us$usersave/";
-					$_POST['gradescr']="Escribe aquí la Información de interés";
-					if(!file_exists($rutaad)){mkdir ($rutaad);}
-					else {eliminarDir();mkdir ($rutaad);}
+					$usersave = $_SESSION['cedulausu'];
+					$rutaad = "informacion/temp/us$usersave/";
+					$_POST['gradescr'] = "Escribe aquí la Información de interés";
+					if(!file_exists($rutaad)){
+						mkdir ($rutaad);
+					}
+					else {
+						eliminarDir();
+						mkdir ($rutaad);
+					}
 					echo "<script>document.getElementById('dirimag').value='imagenes/nofoto.jpg';</script>";
-					$_POST['ttle02']=15;
-					$_POST['ttle01']=15;
+					$_POST['ttle02'] = 15;
+					$_POST['ttle01'] = 15;
 					$_POST['colorl1'] = '#0C36DF';
 					$_POST['colorf1'] = $_POST['colorf2']='#ffffff';
 					$_POST['fechaini'] = $_POST['fechafin'] = date("d/m/Y");
+					$result = mysqli_query($linkbd, "SHOW TABLES LIKE 'infogeneral'");
+					$_POST['tableExists'] = mysqli_num_rows($result); 
+					if ($_POST['tableExists'] > 0){
+						$_POST['conexion'] = 'L';
+					}
 				}
 			?>
 			<table class="inicio" >
@@ -129,8 +139,17 @@
 					<td class="tamano01" style="width:2.5cm">:&middot; Fecha inicio:</td>
 					<td style="width:12%"><input type="search" name="fechaini" id="fc_1198971545" class="tamano02" value="<?php echo  $_POST['fechaini'];?>" title="DD/MM/YYYY" style="width:75%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
 					<td class="tamano01" style="width:2.5cm">:&middot; Fecha Final:</td>
-					<td style="width:35%"><input type="search" name="fechafin" id="fc_1198971546" class="tamano02" value="<?php echo  $_POST['fechafin'];?>" title="DD/MM/YYYY" style="width:25%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
-					<td></td>
+					<td style="width:25%"><input type="search" name="fechafin" id="fc_1198971546" class="tamano02" value="<?php echo  $_POST['fechafin'];?>" title="DD/MM/YYYY" style="width:25%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+					<td>
+						<?php
+							if ($_POST['tableExists'] > 0){ echo"
+								<select name='conexion' id='conexion' class='tamano02' style='width:100%;float:left;text-transform:uppercase;'>
+									<option value='L' "; if($_POST['conexion'] == "L"){echo "SELECTED";} echo ">Local</option>
+									<option value='G' "; if($_POST['conexion'] == "G"){echo "SELECTED";} echo ">Global</option>
+								</select>";
+							}
+						?>
+					</td>
 					<td rowspan="7" colspan="2" style="text-align:center">
 						<img id="imagencm" src="imagenes/cartelera03.png" style="height:260px; " >
 					</td>
@@ -235,6 +254,7 @@
 					<td style="width:55%" colspan="4"><input type="text" name="link_nom" id="link_nom" style="width:100%; text-transform:uppercase;" class="tamano02" value="<?php echo  $_POST['link_nom'];?>" placeholder="Introduce un enlace" onclick="openLink()"/></td>
 				</tr>
 			</table>
+			<input type="hidden" name="tableExists" id="tableExists" value="<?php echo $_POST['tableExists'];?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="0"/>
 			<script>
 				//function cargar_imagen
@@ -306,13 +326,12 @@
 				}
 				if( $_POST['oculto']=="1")
 				{
-					$codigo=selconsecutivo('infor_interes','indices');
-					$usersave=$_SESSION['cedulausu'];
+					$codigo = selconsecutivo('infor_interes','indices');
+					$usersave = $_SESSION['cedulausu'];
 					//almacenar en el servidor archivo
-					if($_POST['nomarch']!="")
-					{
-						$adnombre=$_POST['nomarch'];
-						$temarchivo="informacion/temp/us$usersave/$adnombre";
+					if($_POST['nomarch']!=""){
+						$adnombre = $_POST['nomarch'];
+						$temarchivo = "informacion/temp/us$usersave/$adnombre";
 						copy($temarchivo, "informacion/adjuntos/$adnombre");
 					}
 					//almacenar en el servidor imagen
@@ -327,19 +346,56 @@
 						copy($temarchivo, $destino);
 					}
 					//archivar
-					$texnombre="archivo$codigo.txt";
-					$ar=fopen("informacion/archivos/$texnombre","w") or die("Problemas en la creacion");
+					$texnombre = "archivo$codigo.txt";
+					$ar = fopen("informacion/archivos/$texnombre","w") or die("Problemas en la creacion");
 					fputs($ar,$_REQUEST['gradescr']);
 					fputs($ar,"\n");
 					fclose($ar);
+
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
-					$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
+					$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
-					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					$titulo=$_POST['gratitulo'];
-					$sqlr="INSERT INTO infor_interes VALUES ('$codigo','".$_SESSION['cedulausu']."','$titulo', '".$_POST['nimagen']."',NULL,'$texnombre',NULL,'$fechai','$fechaf', '".$_POST['nomarch']."','S', '".$_POST['tple01']."','".$_POST['flle01']."','".$_POST['ttle01']."', '".$_POST['colorl1']."','".$_POST['colorf1']."','".$_POST['tple02']."','".$_POST['flle02']."', '".$_POST['ttle02']."','".$_POST['colorl2']."','".$_POST['colorf2']."', '".$_POST['link_nom']."')";
-					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}
-					else {echo"<script>despliegamodalm('visible','1','La información se Guardo con exito');</script>";}
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+					$titulo = $_POST['gratitulo'];
+					$creadoPor = $_SESSION['cedulausu'];
+					$nombreImagen = $_POST['nimagen'];
+					$nombreArchivo = $_POST['nomarch'];
+					$estiloLetratitulo = $_POST['tple01'];
+					$tipoLetratitulo = $_POST['flle01'];
+					$tamanoLetratitulo = $_POST['ttle01'];
+					$colorLetratitulo = $_POST['colorl1'];
+					$colorFondotitulo = $_POST['colorf1'];
+					$estiloLetratexto = $_POST['tple02'];
+					$tipoLetratexto = $_POST['flle02'];
+					$tamannoLetratexto = $_POST['ttle02'];
+					$colorLetratexto = $_POST['colorl2'];
+					$colorFondotexto = $_POST['colorf2'];
+					$link_con = $_POST['link_nom'];
+					$tipo_con = $_POST['conexion'];
+					if($_POST['conexion'] == 'G'){
+						$sqlr = "SELECT id, base, usuario FROM infogeneral ORDER BY id ASC";
+						$resp = mysqli_query($linkbd,$sqlr);
+						while ($row = mysqli_fetch_row($resp)){
+							$linkmulti = conectar_Multi($row[1],$row[2]);
+							$linkmulti -> set_charset("utf8");
+							if($row[0] > 1){
+								$sqlmax = "SELECT MAX(indices) FROM infor_interes ORDER BY id ASC";
+								$resmax = mysqli_query($linkmulti,$sqlmax);
+								$rowmax = mysqli_fetch_row($resmax);
+								$codigo = $rowmax + 1;
+							}
+							$sqlglobal = "INSERT INTO infor_interes VALUES ('$codigo', '$creadoPor', '$titulo', '$nombreImagen', NULL, '$texnombre', NULL, '$fechai', '$fechaf', '$nombreArchivo', 'S', '$estiloLetratitulo', '$tipoLetratitulo', '$tamanoLetratitulo', '$colorLetratitulo ', '$colorFondotitulo', '$estiloLetratexto', '$tipoLetratexto', '$tamannoLetratexto', '$colorLetratexto', '$colorFondotexto', '$link_con', 'G')";
+							mysqli_query($linkmulti,$sqlglobal);
+						}
+						echo"<script>despliegamodalm('visible','1','La información se Guardo con exito');</script>";
+					} else{
+						$sqlr = "INSERT INTO infor_interes VALUES ('$codigo', '$creadoPor', '$titulo', '$nombreImagen', NULL, '$texnombre', NULL, '$fechai', '$fechaf', '$nombreArchivo', 'S', '$estiloLetratitulo', '$tipoLetratitulo', '$tamanoLetratitulo', '$colorLetratitulo ', '$colorFondotitulo', '$estiloLetratexto', '$tipoLetratexto', '$tamannoLetratexto', '$colorLetratexto', '$colorFondotexto', '$link_con', 'L')";
+						if (!mysqli_query($linkbd,$sqlr)){
+							echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
+						} else {
+							echo"<script>despliegamodalm('visible','1','La información se Guardo con exito');</script>";
+						}
+					}
 				}
 			?>
 		</form>
