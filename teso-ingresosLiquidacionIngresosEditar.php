@@ -79,8 +79,7 @@
             <section class="bg-white">
                 <div>
                     <div>
-                        <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
-                        <div class="d-flex w-100">
+                        <div class="d-flex w-75">
                             <div class="form-control w-25">
                                 <label class="form-label" for="">Código:</label>
                                 <div class="d-flex">
@@ -89,58 +88,91 @@
                                     <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                                 </div>
                             </div>
-                            <div class="form-control w-25">
-                                <label class="form-label">Fecha:</label>
-                                <input type="date" v-model="txtFecha" disabled>
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Tercero:</label>
-                                <div class="d-flex">
-                                    <input type="text" class="w-25" v-model="objTercero.codigo" disabled >
-                                    <input type="text" v-model="objTercero.nombre" disabled>
-                                </div>
+                            <div class="form-control" v-if="txtStatus =='R'">
+                                <label class="form-label">Tipo de movimiento:</label>
+                                <select v-model="selectMovimiento">
+                                    <option value="101">Documento creado</option>
+                                    <option value="301">Documento reversado</option>
+                                </select>
                             </div>
                             <div class="form-control">
                                 <label class="form-label">Estado:</label>
                                 <div>
                                     <span class="badge" :class="[txtStatus == 'S' ? 'badge-success' : txtStatus == 'P' ? 'badge-primary' :'badge-danger']">
-                                        {{ txtStatus == 'S' ? 'Activo' : txtStatus == 'P' ? 'Pagado' :'Anulado' }}
+                                        {{ txtStatus == 'S' ? 'Activo' : txtStatus == 'P' ? 'Pagado' :'Reversado' }}
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex w-100">
-                            <div class="form-control">
-                                <label class="form-label">Concepto:</label>
-                                <textarea rows="3" v-model="txtConcepto" disabled></textarea>
+                        <div v-if="selectMovimiento == 101">
+                            <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
+                            <div class="d-flex w-75">
+                                <div class="form-control w-25">
+                                    <label class="form-label">Fecha:</label>
+                                    <input type="date" :value="txtFecha" disabled>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Tercero:</label>
+                                    <div class="d-flex">
+                                        <input type="text" class="w-25" :value="objTercero.codigo" disabled >
+                                        <input type="text" :value="objTercero.nombre" disabled>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex w-75">
+                                <div class="form-control">
+                                    <label class="form-label">Concepto:</label>
+                                    <textarea rows="3" v-model="txtConcepto" disabled></textarea>
+                                </div>
+                            </div>
+                            <h2 class="titulos m-0">Detalle</h2>
+                            <div class="table-responsive" style="height:40vh">
+                                <table class="table table-hover">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th>Ingreso</th>
+                                            <th>Centro de costo</th>
+                                            <th>Fuente</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="fw-normal ">
+                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('teso-editaingresos.php?idr='+data.ingreso.codigo,'',''); mypop.focus();">
+                                            <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
+                                            <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
+                                            <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
+                                            <td class="text-right">{{formatNum(data.valor)}}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="3" class="fw-bold text-right">Total</td>
+                                            <td class="text-right">{{formatNum(txtTotal)}}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
                             </div>
                         </div>
-                        <h2 class="titulos m-0">Detalle</h2>
-                        <div class="table-responsive" style="height:40vh">
-                            <table class="table table-hover">
-                                <thead class="text-center">
-                                    <tr>
-                                        <th>Ingreso</th>
-                                        <th>Centro de costo</th>
-                                        <th>Fuente</th>
-                                        <th>Valor</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="fw-normal ">
-                                    <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('teso-editaingresos.php?idr='+data.ingreso.codigo,'',''); mypop.focus();">
-                                        <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
-                                        <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
-                                        <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
-                                        <td class="text-right">{{formatNum(data.valor)}}</td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="3" class="fw-bold text-right">Total</td>
-                                        <td class="text-right">{{formatNum(txtTotal)}}</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                        <div v-if="selectMovimiento == 301">
+                            <h2 class="titulos m-0">Liquidación de ingreso interno reversado</h2>
+                            <div class="w-50">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Fecha:</label>
+                                        <input type="date" :value="txtFechaRev">
+                                    </div>
+                                    <div class="form-control pb-3">
+                                        <label class="form-label">No. de liquidación:</label>
+                                        <input type="text" :value="objRev.codigo" disabled >
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Descripción:</label>
+                                        <textarea rows="3" :value="txtConceptoRev" disabled></textarea>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

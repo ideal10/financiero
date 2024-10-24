@@ -8,24 +8,32 @@ var app = new Vue({
             isModalTercero:false,
             isModalIngreso:false,
             isModalFuente:false,
+            isModalRev:false,
             isFuente: false,
             txtSearch:"",
             txtSearchTercero:"",
             txtSearchIngreso:"",
             txtSearchFuente:"",
+            txtSearchRev:"",
             txtResultados:0,
             txtResultadosTercero:0,
             txtResultadosIngreso:0,
             txtResultadosFuente:0,
+            txtResultadosRev:0,
             txtValor:0,
             txtTotal:0,
             txtConcepto:"",
             selectCentro:"",
             selectCausacion:1,
+            selectMovimiento:101,
             objTercero:{nombre:"",codigo:""},
             objIngreso:{nombre:"",codigo:""},
             objFuente:{nombre:"",codigo:""},
+            objRev:{nombre:"",codigo:"",valor:""},
+            txtConceptoRev:"",
             arrCentros:[],
+            arrRev:[],
+            arrRevCopy:[],
             arrIngresos:[],
             arrIngresosCopy:[],
             arrFuentes:[],
@@ -35,6 +43,7 @@ var app = new Vue({
             arrData:[],
             arrSearchData:[],
             txtFecha:new Date().toISOString().split("T")[0],
+            txtFechaRev:new Date().toISOString().split("T")[0],
             txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
             txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
             txtConsecutivo: 0,
@@ -65,6 +74,9 @@ var app = new Vue({
             this.arrIngresos = objData.ingresos;
             this.arrIngresosCopy = objData.ingresos;
             this.arrCentros = objData.centros;
+            this.arrRev = objData.liquidaciones;
+            this.arrRevCopy = objData.liquidaciones;
+            this.txtResultadosRev = this.arrRevCopy.length;
             this.selectCentro = this.arrCentros[0].codigo;
             this.txtResultadosTercero = this.arrTercerosCopy.length;
             this.txtResultadosIngreso = this.arrIngresosCopy.length;
@@ -78,14 +90,21 @@ var app = new Vue({
             const objData = await response.json();
             console.log(objData);
             if(objData.status){
-                this.arrConsecutivos = objData.consecutivos;
-                this.txtConsecutivo = objData.data.id_recaudo;
-                this.objTercero = {codigo:objData.data.tercero,nombre:objData.data.nombre_tercero};
-                this.txtFecha = objData.data.fecha;
-                this.txtConcepto = objData.data.concepto;
-                this.txtStatus = objData.data.estado;
-                this.arrExportData = objData.data;
-                const arrDet = objData.data.det;
+                const recibo = objData.data.recibo;
+                if(recibo.estado == "R"){
+                    const reversado = objData.data.reversado;
+                    this.txtFechaRev = reversado.fecha;
+                    this.txtConceptoRev = reversado.concepto;
+                    this.objRev.codigo = reversado.id_recaudo;
+                }
+                this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
+                this.txtConsecutivo = recibo.id_recaudo;
+                this.objTercero = {codigo:recibo.tercero,nombre:recibo.nombre_tercero};
+                this.txtFecha = recibo.fecha;
+                this.txtConcepto = recibo.concepto;
+                this.txtStatus = recibo.estado;
+                this.arrExportData = recibo;
+                const arrDet = recibo.det;
                 arrDet.forEach(e => {
                     this.arrData.push({
                         ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre_ingreso},
@@ -113,36 +132,6 @@ var app = new Vue({
             this.txtResultados = this.arrSearchData.length;
             this.isLoading = false;
         },
-        changeStatus:function(item){
-            const vueThis = this;
-            Swal.fire({
-                title:"¿Estás segur@ de anular?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","change");
-                    formData.append("id",item.id_recaudo);
-                    formData.append("id_comp",item.id_comp);
-                    app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-                    app.isLoading = false;
-                    if(objData.status){
-                        app.getSearch();
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }
-            });
-
-        },
         editItem:function(id){
             window.location.href='teso-ingresosLiquidacionIngresosEditar.php?id='+id;
         },
@@ -151,9 +140,11 @@ var app = new Vue({
             if(type == "modal_tercero")search = this.txtSearchTercero.toLowerCase();
             if(type == "modal_ingreso")search = this.txtSearchIngreso.toLowerCase();
             if(type == "modal_fuente")search = this.txtSearchFuente.toLowerCase();
+            if(type == "modal_rev")search = this.txtSearchRev.toLowerCase();
             if(type=="cod_tercero")search = this.objTercero.codigo;
             if(type=="cod_ingreso")search = this.objIngreso.codigo;
             if(type=="cod_fuente")search = this.objFuente.codigo;
+            if(type=="cod_rev")search = this.objRev.codigo;
 
             if(type=="modal_tercero"){
                 this.arrTercerosCopy = [...this.arrTerceros.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
@@ -164,6 +155,9 @@ var app = new Vue({
             }else if(type=="modal_fuente"){
                 this.arrFuentesCopy = [...this.arrFuentes.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosFuente = this.arrFuentesCopy.length;
+            }else if(type=="modal_rev"){
+                this.arrRevCopy = [...this.arrRev.filter(e=>e.codigo.toLowerCase().includes(search) || e.concepto.toLowerCase().includes(search))];
+                this.txtResultadosRev = this.arrRevCopy.length;
             }else if(type=="cod_tercero"){
                 const data = [...this.arrTerceros.filter(e=>e.codigo == search)];
                 this.objTercero = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
@@ -191,6 +185,9 @@ var app = new Vue({
             }else if(type=="cod_fuente"){
                 const data = [...this.arrFuentes.filter(e=>e.codigo == search)];
                 this.objFuente = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
+            }else if(type=="cod_rev"){
+                const data = [...this.arrRev.filter(e=>e.codigo == search)];
+                this.objRev = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",concepto:"",valor:""};
             }
         },
         formatNum: function(valor){
@@ -222,20 +219,34 @@ var app = new Vue({
             }else if(type =="fuente"){
                 this.objFuente = data;
                 this.isModalFuente = false;
+            }else if(type =="rev"){
+                this.objRev = data;
+                this.isModalRev = false;
             }
         },
         save:async function(){
-            if(this.objTercero.codigo == ""){
-                Swal.fire("Atencion!","Debe seleccionar el tercero.","warning");
-                return false;
-            }
-            if(this.txtConcepto == ""){
-                Swal.fire("Atencion!","Debe escribir el concepto.","warning");
-                return false;
-            }
-            if(app.arrData.length == 0){
-                Swal.fire("Atencion!","Debe agregar al menos un código de ingreso.","warning");
-                return false;
+            if(this.selectMovimiento == "101"){
+                if(this.objTercero.codigo == ""){
+                    Swal.fire("Atencion!","Debe seleccionar el tercero.","warning");
+                    return false;
+                }
+                if(this.txtConcepto == ""){
+                    Swal.fire("Atencion!","Debe escribir el concepto.","warning");
+                    return false;
+                }
+                if(app.arrData.length == 0){
+                    Swal.fire("Atencion!","Debe agregar al menos un código de ingreso.","warning");
+                    return false;
+                }
+            }else{
+                if(this.objRev.codigo ==""){
+                    Swal.fire("Atención!","Debe elegir el ingreso a reversar","warning");
+                    return false;
+                }
+                if(this.txtConceptoRev ==""){
+                    Swal.fire("Atención!","La descripción no puede estar vacio","warning");
+                    return false;
+                }
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -255,6 +266,10 @@ var app = new Vue({
                     formData.append("total",app.txtTotal);
                     formData.append("causacion",app.selectCausacion);
                     formData.append("tercero",app.objTercero.codigo);
+                    formData.append("id_rev",app.objRev.codigo);
+                    formData.append("mov",app.selectMovimiento);
+                    formData.append("concepto_rev",app.txtConceptoRev);
+                    formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("action","save");
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();

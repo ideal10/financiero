@@ -77,10 +77,19 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <div>
+                    <div class="d-flex w-75">
+                        <div class="form-control">
+                            <label class="form-label">Tipo de movimiento:</label>
+                            <select v-model="selectMovimiento">
+                                <option value="101">Crear documento</option>
+                                <option value="301">Reversar documento</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div v-if="selectMovimiento == 101">
                         <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-                        <div class="d-flex w-100">
+                        <div class="d-flex w-75">
                             <div class="form-control w-25">
                                 <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
                                 <input type="date" v-model="txtFecha">
@@ -100,14 +109,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex w-100">
+                        <div class="d-flex w-75">
                             <div class="form-control">
                                 <label class="form-label">Concepto <span class="text-danger fw-bolder">*</span>:</label>
                                 <textarea rows="3" v-model="txtConcepto"></textarea>
                             </div>
                         </div>
                         <h2 class="titulos m-0">Detalle</h2>
-                        <div class="d-flex w-100">
+                        <div class="d-flex w-75">
                             <div class="form-control">
                                 <label class="form-label">Código de ingreso:</label>
                                 <div class="d-flex">
@@ -166,8 +175,68 @@
                             </table>
                         </div>
                     </div>
+                    <div v-if="selectMovimiento == 301">
+                        <h2 class="titulos m-0">Reversar liquidación de ingresos internos</h2>
+                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+                        <div class="w-50">
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                                    <input type="date" v-model="txtFechaRev">
+                                </div>
+                                <div class="form-control pb-3">
+                                    <label class="form-label">No. de liquidación <span class="text-danger fw-bolder">*</span>:</label>
+                                    <input type="text" class="bg-warning cursor-pointer"  @change="search('cod_rev')" @dblclick="isModalRev=true" v-model="objRev.codigo" >
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
+                                    <textarea rows="3" v-model="txtConceptoRev"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
+            <div v-show="isModalRev" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar liquidaciones</h5>
+                            <button type="button" @click="isModalRev=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchRev" @keyup="search('modal_rev')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosRev}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Concepto</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrRevCopy" :key="index" @dblclick="selectItem(data,'rev')">
+                                            <td class="text-center">{{data.codigo}}</td>
+                                            <td>{{data.concepto}}</td>
+                                            <td class="text-right">{{formatNum(data.valor)}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div v-show="isModalTercero" class="modal">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">

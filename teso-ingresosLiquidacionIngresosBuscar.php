@@ -107,7 +107,6 @@
                                         <th>Contribuyente</th>
                                         <th>Total</th>
                                         <th>Estado</th>
-                                        <th>Opciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -119,12 +118,7 @@
                                         <td>{{data.nombre}}</td>
                                         <td class="text-right">{{data.total_format}}</td>
                                         <td class="text-center">
-                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'P' ? 'Pagado' : 'Anulado'}}</span>
-                                        </td>
-                                        <td class="text-center">
-                                            <button type="button" class="btn btn-danger btn-sm" @click="changeStatus(data)" v-if="data.estado == 'S'">
-                                                <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
-                                            </button>
+                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'P' ? 'Pagado' : 'Reversado'}}</span>
                                         </td>
                                     </tr>
                                 </tbody>
