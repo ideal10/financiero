@@ -307,7 +307,7 @@
                     FROM ccpet_adiciones
                     WHERE cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND tipo_cuenta = 'I' AND seccion_presupuestal LIKE '$secPresu'
                     AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'
-                    AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
+                    AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, clasificador";
                     $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
                     while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
 
