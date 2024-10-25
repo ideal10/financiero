@@ -146,7 +146,7 @@ var app = new Vue({
             }
             let cantidadArt = this.intCantidad;
             let valorArt = this.intValor;
-            let totalArt = Math.floor(cantidadArt * valorArt);
+            let totalArt = parseFloat((cantidadArt * valorArt).toFixed(2));
             let objProduct = {
                 "codigo":this.objArticulo.codigo_articulo,
                 "codunspsc":this.objArticulo.codunspsc,
