@@ -1265,8 +1265,7 @@
             while($xy < $tamFuentes);
         }
         mysqli_close($linkbd);
-        //$out['detalles'] = validarTotales($detalles);
-        $out['detalles'] = $detalles;
+        $out['detalles'] = validarTotales($detalles);
     }
 
     header("Content-type: application/json");
