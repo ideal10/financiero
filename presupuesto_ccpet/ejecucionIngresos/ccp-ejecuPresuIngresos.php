@@ -1036,13 +1036,13 @@
                             $prueba = array();
 
                             array_push($prueba, 'C');
-                            array_push($prueba, $superavit[$i][2]); //vigencia gasto
-                            array_push($prueba, ""); //seccion presupuestal
+                            array_push($prueba, $superavit[$i][4]); //vigencia gasto
+                            array_push($prueba, $superavit[$i][2]); //seccion presupuestal
                             array_push($prueba, $_POST["cuentas"][$x][0]); //cuenta
                             array_push($prueba, $_POST["cuentas"][$x][1]); //Nombre cuenta
                             array_push($prueba, $superavit[$i][1]); //fuente
-                            array_push($prueba, ""); //medio pago
-                            array_push($prueba, $superavit[$i][3]); //CPC
+                            array_push($prueba, $superavit[$i][3]); //medio pago
+                            array_push($prueba, $superavit[$i][6]); //CPC
                             array_push($prueba, "0"); //Valor inicial
                             array_push($prueba, "0"); //adicion
                             array_push($prueba, "0"); //reduccion
@@ -1111,6 +1111,8 @@
                     $datosBase = llenaBase($datosBase, 14);
                     $datosBase = llenaBase($datosBase, 15);
                     $datosBase = llenaBase($datosBase, 16);
+                    $datosBase = llenaBase($datosBase, 17);
+                    $datosBase = llenaBase($datosBase, 18);
 
                     for ($i=0; $i < count($datosBase); $i++){
                         if($datosBase[$i][0] == 'C' && $datosBase[$i][12] == '0' && $datosBase[$i][13] == '0'){
@@ -1263,7 +1265,8 @@
             while($xy < $tamFuentes);
         }
         mysqli_close($linkbd);
-        $out['detalles'] = validarTotales($detalles);
+        //$out['detalles'] = validarTotales($detalles);
+        $out['detalles'] = $detalles;
     }
 
     header("Content-type: application/json");
