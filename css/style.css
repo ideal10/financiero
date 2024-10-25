@@ -940,6 +940,26 @@ table.table.table-base{
     -o-animation-play-state:paused;
     animation-play-state:paused;
 }
+#website{
+    border-radius: 50%;
+    border: 1px solid var(--color-success);
+    background-color: var(--color-white);
+    position: absolute;
+    height: 50px;
+    width: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    bottom: 20px;
+    right: 20px;
+    cursor: pointer;
+    padding: 10px;
+}
+#website svg{
+    height: 50px;
+    width: 50px;
+    fill: var(--color-success);
+}
 @keyframes animMarquee {
     0%{
         bottom: -100%;

@@ -16,6 +16,7 @@
                     $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
                     define("FECHA",$strFecha);
                     define("ID",$arrData['id_recaudo']);
+                    define("ESTADO",$arrData['estado']);
                     $arrDet = $arrData['det'];
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
@@ -102,6 +103,10 @@
                     }
                     $pdf->ln();
                     $pdf->ln();
+                    $pdf->ln();
+                    $pdf->ln();
+                    $pdf->ln();
+                    $pdf->ln();
                     //Campo para recibido y sello
                     $getY = $pdf->getY();
                     $pdf->setX(60);
@@ -165,9 +170,11 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(MOV=="401"){
-                $img_file = './assets/img/reversado.png';
-                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 0);
+            if(ESTADO=="R"){
+                $img_file = "../../../assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
             }
 		}
 		public function Footer(){

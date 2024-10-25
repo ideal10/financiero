@@ -19,14 +19,14 @@
         public function save(){
             if(!empty($_SESSION)){
                 if($_POST){
-                    if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
-                        $strTipoRecaudo = strClean($_POST['tipo']);
-                        $strFecha = strClean($_POST['fecha']);
-                        $arrData = json_decode($_POST['data'],true);
-                        $arrBanco = json_decode($_POST['cuenta'],true);
-                        $strMov = strClean($_POST['mov']);
+                    $strTipoRecaudo = strClean($_POST['tipo']);
+                    $strFecha = strClean($_POST['fecha']);
+                    $arrData = json_decode($_POST['data'],true);
+                    $arrBanco = json_decode($_POST['cuenta'],true);
+                    $strMov = strClean($_POST['mov']);
 
-                        if($strMov == "101"){
+                    if($strMov == "101"){
+                        if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
                             if(!empty($arrData)){
                                 $flag = true;
                                 if($strTipoRecaudo == "banco"){
@@ -41,8 +41,8 @@
                                     if(empty($request)){
                                         $request = $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
                                         if($request > 0){
-                                           $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId);
-                                           if($requestRecibo > 0){
+                                            $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId);
+                                            if($requestRecibo > 0){
                                                 $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo);
                                                 if($requestDet > 0){
                                                     $this->updateRecaudo($arrData['codigo']);
@@ -54,9 +54,9 @@
                                                 }else if($requestDet == "det"){
                                                     $arrResponse = array("status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo.");
                                                 }
-                                           }else{
+                                            }else{
                                                 $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo.");
-                                           }
+                                            }
                                         }else{
                                             $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo.");
                                         }
@@ -68,7 +68,11 @@
                                 $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                             }
                         }else{
-                            if(empty($_POST['fecha']) || empty($_POST['concepto_rev']) || empty($_POST['id_rev'])){
+                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                        }
+                    }else{
+                        if(checkBlock($_SESSION['cedulausu'],$_POST['fecha_rev'])){
+                            if(empty($_POST['fecha_rev']) || empty($_POST['concepto_rev']) || empty($_POST['id_rev'])){
                                 $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                             }else{
                                 $strFechaRev = strClean($_POST['fecha']);
@@ -101,9 +105,9 @@
                                     $arrResponse = array("status"=>false,"msg"=>"El ingreso no existe!");
                                 }
                             }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
                         }
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

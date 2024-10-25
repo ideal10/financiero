@@ -57,7 +57,7 @@
                             </path>
                         </svg>
                     </button>
-                    <button type="button" @click="window.location.href='teso-ingresosLiquidacionIngresosBuscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='teso-ingresosLiquidacionIngresosBuscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
                     </button>
@@ -69,7 +69,7 @@
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
-                    <button type="button" @click="window.location.href='teso-ingresosLiquidacionIngresosBuscar.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='teso-ingresosLiquidacionIngresosBuscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
                         <span>Atras</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
                     </button>
@@ -77,7 +77,16 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <div>
+                    <div class="d-flex w-50">
+                        <div class="form-control">
+                            <label class="form-label">Tipo de movimiento:</label>
+                            <select v-model="selectMovimiento">
+                                <option value="101">Crear documento</option>
+                                <option value="301">Reversar documento</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div v-if="selectMovimiento == 101">
                         <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                         <div class="d-flex w-100">
@@ -137,7 +146,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="table-responsive" style="height:40vh">
+                        <div class="table-responsive" style="height:30vh">
                             <table class="table">
                                 <thead class="text-center">
                                     <tr>
@@ -166,8 +175,68 @@
                             </table>
                         </div>
                     </div>
+                    <div v-if="selectMovimiento == 301">
+                        <h2 class="titulos m-0">Reversar liquidación de ingresos internos</h2>
+                        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+                        <div class="w-100">
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                                    <input type="date" v-model="txtFechaRev">
+                                </div>
+                                <div class="form-control pb-3">
+                                    <label class="form-label">No. de liquidación <span class="text-danger fw-bolder">*</span>:</label>
+                                    <input type="text" class="bg-warning cursor-pointer"  @change="search('cod_rev')" @dblclick="isModalRev=true" v-model="objRev.codigo" >
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
+                                    <textarea rows="3" v-model="txtConceptoRev"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
+            <div v-show="isModalRev" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar liquidaciones</h5>
+                            <button type="button" @click="isModalRev=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchRev" @keyup="search('modal_rev')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosRev}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Concepto</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrRevCopy" :key="index" @dblclick="selectItem(data,'rev')">
+                                            <td class="text-center">{{data.codigo}}</td>
+                                            <td>{{data.concepto}}</td>
+                                            <td class="text-right">{{formatNum(data.valor)}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div v-show="isModalTercero" class="modal">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">

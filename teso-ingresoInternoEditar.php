@@ -79,8 +79,8 @@
             <section class="bg-white">
                 <div>
                     <div>
-                        <div class="d-flex w-75">
-                            <div class="form-control w-25">
+                        <div class="d-flex w-50">
+                            <div class="form-control w-50">
                                 <label class="form-label" for="">Código:</label>
                                 <div class="d-flex">
                                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
@@ -97,12 +97,14 @@
                             </div>
                             <div class="form-control" >
                                 <label class="form-label">Estado:</label>
-                                <span class="badge w-25" :class="recibo.estado == 'S' ? 'badge-success' : 'badge-danger'">{{recibo.estado == 'S' ? 'Activo' : 'Reversado'}}</span>
+                                <div>
+                                    <span class="badge" :class="recibo.estado == 'S' ? 'badge-success' : 'badge-danger'">{{recibo.estado == 'S' ? 'Activo' : 'Reversado'}}</span>
+                                </div>
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 101">
                             <h2 class="titulos m-0">Ingresos internos</h2>
-                            <div class="w-75">
+                            <div class="w-100">
                                 <div class="d-flex">
                                     <div class="d-flex w-50">
                                         <div class="form-control w-25">
@@ -111,7 +113,10 @@
                                         </div>
                                         <div class="form-control w-50">
                                             <label class="form-label">No. Liquidacion:</label>
-                                            <input type="text" :value="recibo.id_recibos != '' ? recibo.id_recaudo : ''" disabled>
+                                            <div class="d-flex">
+                                                <input type="text" :value="recibo.id_recibos != '' ? recibo.id_recaudo : ''" disabled>
+                                                <button type="button" class="btn btn-primary" @click="mypop=window.open('teso-ingresosLiquidacionIngresosEditar.php?id='+recibo.id_recaudo,'',''); mypop.focus();">Ver</button>
+                                            </div>
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label">Recaudado en:</label>
@@ -149,7 +154,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="d-flex w-75">
+                            <div class="d-flex w-100">
                                 <div class="form-control">
                                     <label class="form-label">Concepto:</label>
                                     <textarea rows="3" :value="objLiquidacion.concepto" disabled></textarea>
@@ -163,7 +168,7 @@
                             <div ref="rTabsContent" class="nav-tabs-content">
                                 <div class="nav-content active">
                                     <div class="table-responsive" style="height:30vh">
-                                        <table class="table">
+                                        <table class="table table-hover">
                                             <thead class="text-center">
                                                 <tr>
                                                     <th>Ingreso</th>
@@ -173,7 +178,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="fw-normal ">
-                                                <tr v-for="(data,index) in objLiquidacion.det" :key="index">
+                                                <tr v-for="(data,index) in objLiquidacion.det" :key="index" @dblclick="mypop=window.open('teso-ingresosOtrosTributosEditar.php?id='+data.codigo_ingreso,'',''); mypop.focus();">
                                                     <td>{{data.codigo_ingreso+"-"+data.nombre_ingreso}}</td>
                                                     <td>{{data.codigo_cc+"-"+data.nombre_centro}}</td>
                                                     <td>{{data.codigo_fuente+"-"+data.nombre_fuente}}</td>
@@ -217,7 +222,7 @@
                         </div>
                         <div v-if="selectMovimiento == 301">
                             <h2 class="titulos m-0">Ingreso interno reversado</h2>
-                            <div class="w-50">
+                            <div class="w-100">
                                 <div class="d-flex">
                                     <div class="form-control">
                                         <label class="form-label">Fecha:</label>
