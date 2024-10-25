@@ -110,7 +110,7 @@
                                     <td class="text-center">{{dato.tipoRecaudo}}</td>
                                     <td class="text-center">{{dato.consecutivo}}</td>
                                     <td class="text-center">{{dato.fecha}}</td>
-                                    <td class="text-center">{{formatNumero(dato.value_sp)}}</td>
+                                    <td class="text-right">{{formatNumero(dato.value_sp)}}</td>
                                     <td class="text-right">
                                         <span v-bind:class="[dato.value_ppto != dato.value_sp ? 'text-danger' : '']">
                                             {{formatNumero(dato.value_ppto)}}
@@ -129,6 +129,15 @@
                                     </td>
                                 </tr>
                             </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td class="text-right" colspan="4">Total:</td>
+                                    <td class="text-right">{{formatNumero(valorTotalModulo)}}</td>
+                                    <td class="text-right">{{formatNumero(valorTotalCont)}}</td>
+                                    <td></td>
+                                    <td class="text-right">{{formatNumero(valorTotalPresu)}}</td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>
