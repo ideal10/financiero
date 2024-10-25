@@ -11,6 +11,9 @@ var app = new Vue({
             fechaIni: '',
             fechaFin: '',
             datos: [],
+            valorTotalModulo: 0,
+            valorTotalCont: 0,
+            valorTotalPresu: 0
         }
     },
     mounted() {
@@ -28,7 +31,10 @@ var app = new Vue({
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
                 this.isLoading = false;
-                this.datos = objData;
+                this.datos = objData.data;
+                this.valorTotalModulo = objData.valorTotalModulo;
+                this.valorTotalCont = objData.valorTotalCont;
+                this.valorTotalPresu = objData.valorTotalPresu;
             }
             else {
                 Swal.fire("Error","Debes llenar las fechas de inicio y fin","error");

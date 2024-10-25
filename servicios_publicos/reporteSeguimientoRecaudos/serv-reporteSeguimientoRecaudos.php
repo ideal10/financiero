@@ -93,7 +93,7 @@
 
                 $sqlRecaudos = "SELECT codigo_recaudo, fecha_recaudo, valor_pago FROM srv_recaudo_factura WHERE fecha_recaudo BETWEEN '$fechaIni' AND '$fechaFin' AND estado = 'ACTIVO'";
                 $recaudos = $this->select_all($sqlRecaudos);
-
+                $valorTotalModulo = $valorTotalCont = $valorTotalPresu = 0;
                 foreach ($recaudos as $key => $recaudo) {
                     $dataTemp = [];
                     //presupuesto
@@ -112,7 +112,9 @@
                     $dataTemp["value_sp"] = round($recaudo["valor_pago"], 2);
                     $dataTemp["value_ppto"] = round($presupuesto["valuePresupuesto"], 2);
                     $dataTemp["value_cont"] = round($valueContabilidad, 2);
-
+                    $valorTotalModulo += round($recaudo["valor_pago"], 2);
+                    $valorTotalCont += round($presupuesto["valuePresupuesto"], 2);
+                    $valorTotalPresu += round($presupuesto["valuePresupuesto"], 2);
                     array_push($data, $dataTemp);
                 }
 
@@ -137,10 +139,21 @@
                     $dataTemp["value_sp"] = round($acuerdo["valor_abonado"], 2);
                     $dataTemp["value_ppto"] = round($presupuesto["valuePresupuesto"], 2);
                     $dataTemp["value_cont"] = round($valueContabilidad, 2);
+                    $valorTotalModulo += round($acuerdo["valor_abonado"], 2);
+                    $valorTotalCont += round($presupuesto["valuePresupuesto"], 2);
+                    $valorTotalPresu +=  round($valueContabilidad, 2);
                     array_push($data, $dataTemp);
                 }
             
-                echo json_encode($data,JSON_UNESCAPED_UNICODE);
+                $arrResponse = array(
+                    "status" => true,
+                    "data" => $data,
+                    "valorTotalModulo" => $valorTotalModulo,
+                    "valorTotalCont" => $valorTotalCont,
+                    "valorTotalPresu" => $valorTotalPresu
+                );
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
