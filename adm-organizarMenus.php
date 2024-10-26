@@ -59,9 +59,9 @@
 						<h2 class="titulos m-0">Menus Entidades</h2>
 						<div class="w-100">
 							<div class="d-flex w-100">
-								<div class="form-control w-50">
+								<div class="form-control w-25">
 									<label class="form-label" for="">Seleccionar Entidad:</label>
-									<select id="labelSelectName2" v-model="selectEntidades">
+									<select id="labelSelectName2" v-model="selectEntidades" >
 										<option v-for="(data,index) in arrEntidades" :key="index" :value="data.id">
 										{{ data.id}} - {{ data.entidad}}
 										</option>
@@ -70,11 +70,22 @@
 							</div>
 						</div>
 					</div>
-				
+					<div class="bg-white">
+						<div class="w-100">
+							<div class="d-flex w-100">
+								<div class="form-control w-50">
+									<label class="form-label" for="">Seleccionar Modulo:</label>
+									<select id="labelSelectName2" v-model="selectModulos1" @change="cambioSelectModulos1">
+										<option v-for="(data,index) in arrModulos1" :key="index" :value="data.id_modulo">
+										{{ data.id_modulo}} - {{ data.nombre}}
+										</option>
+									</select>
+								</div>
+							</div>
+						</div>
+					</div>
 				</article>
 			</div>
-			
-
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>

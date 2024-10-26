@@ -10,6 +10,9 @@
 			case 'iniEntidad':
 				$obj->entidadInicio();
 				break;
+			case 'iniModulo1':
+				$obj->modulo1Inicio();
+				break;
 		}
 	}
 	class Plantilla{
@@ -34,5 +37,17 @@
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			return $request;
 		}
+		public function modulo1Inicio(){
+			if(!empty($_SESSION)){
+				echo json_encode($this->selectModulo1(),JSON_UNESCAPED_UNICODE);
+			}
+			die();
+		}
+		public function selectModulo1(){
+			$sql = "SELECT id_modulo, nombre, libre FROM modulos ORDER BY id_modulo ASC";
+			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			return $request;
+		}
+		
 	}
 ?>
