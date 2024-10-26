@@ -88,7 +88,8 @@ var app = new Vue({
     
                     if (objData.status) {
                         if (this.tipoDocumento.documentoId == 31) {
-                            this.digitoVerificacion = this.calculaDigitoVerificacion(document);
+                            this.digitoVerificacion = this.calcularDigitoVerificacion(document);
+                            console.log(this.digitoVerificacion);
                         }
                     }
                     else {
@@ -103,32 +104,59 @@ var app = new Vue({
             }
         },
 
-        calculaDigitoVerificacion: function(nit) {
-            // Los factores para la multiplicación según el algoritmo
-            const factores = [71, 67, 59, 53, 47, 43, 41, 37, 29, 23, 19, 17, 13, 7, 3];
+        calcularDigitoVerificacion (myNit)  {
+            var vpri,
+                x,
+                y,
+                z;
             
-            // Convertir el NIT a un string para poder procesar cada dígito
-            let nitStr = nit.toString();
-
-            // Iniciar la suma total
-            let total = 0;
-
-            // Recorrer cada dígito del NIT de derecha a izquierda (invirtiendo el orden)
-            for (let i = 0; i < nitStr.length; i++) {
-            // Multiplicar el dígito correspondiente por el factor correspondiente
-            let digito = parseInt(nitStr.charAt(nitStr.length - 1 - i), 10);
-            total += digito * factores[i];
+            // Se limpia el Nit
+            myNit = myNit.replace ( /\s/g, "" ) ; // Espacios
+            myNit = myNit.replace ( /,/g,  "" ) ; // Comas
+            myNit = myNit.replace ( /\./g, "" ) ; // Puntos
+            myNit = myNit.replace ( /-/g,  "" ) ; // Guiones
+            
+            // Se valida el nit
+            if  ( isNaN ( myNit ) )  {
+                console.log ("El nit/cédula '" + myNit + "' no es válido(a).") ;
+                return "" ;
+            };
+            
+            // Procedimiento
+            vpri = new Array(16) ; 
+            z = myNit.length ;
+            
+            vpri[1]  =  3 ;
+            vpri[2]  =  7 ;
+            vpri[3]  = 13 ; 
+            vpri[4]  = 17 ;
+            vpri[5]  = 19 ;
+            vpri[6]  = 23 ;
+            vpri[7]  = 29 ;
+            vpri[8]  = 37 ;
+            vpri[9]  = 41 ;
+            vpri[10] = 43 ;
+            vpri[11] = 47 ;  
+            vpri[12] = 53 ;  
+            vpri[13] = 59 ; 
+            vpri[14] = 67 ; 
+            vpri[15] = 71 ;
+            
+            x = 0 ;
+            y = 0 ;
+            for  ( var i = 0; i < z; i++ )  { 
+                y = ( myNit.substr (i, 1 ) ) ;
+                // console.log ( y + "x" + vpri[z-i] + ":" ) ;
+            
+                x += ( y * vpri [z-i] ) ;
+                // console.log ( x ) ;    
             }
-
-            // Obtener el residuo de la suma al dividir por 11
-            let residuo = total % 11;
-
-            // Devolver el dígito de verificación según el residuo
-            if (residuo === 0 || residuo === 1) {
-                return residuo;
-            } else {
-                return 11 - residuo;
-            }
+            
+            y = x % 11 ;
+            // console.log ( y ) ;
+            
+            let result = ( y > 1 ) ? 11 - y : y;
+            return result;
         },
 
         searchDataBancos: function() {
