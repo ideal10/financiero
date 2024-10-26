@@ -13,7 +13,6 @@ var app = new Vue({
 	},
 	mounted(){
 		this.entidadInicio();
-		this.modulo1Inicio();
 	},
 	methods: {
 		entidadInicio: async function(){
@@ -41,9 +40,9 @@ var app = new Vue({
 			this.arrModulos1 = objData;
 			this.isLoading = false;
 		},
-		cambioSelectModulos1:function(){
-			this.modulo1Inicio();
-		},
+		cambioSelectEntidades() {
+            this.modulo1Inicio();
+        },
 		getSelectedIndex: function(){
             return this.arrEntidades.findIndex(e => e.id === this.selectEntidades);
         },

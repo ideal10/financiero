@@ -61,7 +61,7 @@
 							<div class="d-flex w-100">
 								<div class="form-control w-25">
 									<label class="form-label" for="">Seleccionar Entidad:</label>
-									<select id="labelSelectName2" v-model="selectEntidades" >
+									<select id="labelSelectName2" v-model="selectEntidades" @change="cambioSelectEntidades">
 										<option v-for="(data,index) in arrEntidades" :key="index" :value="data.id">
 										{{ data.id}} - {{ data.entidad}}
 										</option>
@@ -75,7 +75,7 @@
 							<div class="d-flex w-100">
 								<div class="form-control w-50">
 									<label class="form-label" for="">Seleccionar Modulo:</label>
-									<select id="labelSelectName2" v-model="selectModulos1" @change="cambioSelectModulos1">
+									<select id="labelSelectName2" v-model="selectModulos1">
 										<option v-for="(data,index) in arrModulos1" :key="index" :value="data.id_modulo">
 										{{ data.id_modulo}} - {{ data.nombre}}
 										</option>
