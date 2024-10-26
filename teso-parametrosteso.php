@@ -22,7 +22,6 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
 		<link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
@@ -37,11 +36,17 @@
 		<script type="text/javascript" src="bootstrap/numeral/numeral.min.js"></script>
 		<script type="text/javascript" src="bootstrap/numeral/locales.min.js"></script>
 		<script type="text/javascript" src="css/sweetalert.js"></script>
-		
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+        <style>
+            div.form-control{
+                background-color: transparent;
+                border: none;
+            }
+        </style>
 	</head>
 
 	<body>
-		<div class="container-fluid">
+		<div class="">
 			<table>
 				<tr>
 					<script>
@@ -60,8 +65,8 @@
 					</td>
 				</tr>
 			</table>
-			<section class="section-header-gb">
-				<div class="card">
+			<section>
+				<div class="bg-white">
 					<nav class="nav nav-fill m-1">
 						<div class="nav nav-tabs" id="nav-tab" role="tablist">
 							<a class="nav-item nav-link btn-primary text-white active" id="nav-teso-tab" data-toggle="tab"
@@ -75,7 +80,7 @@
 					</nav>
 					<div class="tab-content" id="nav-tabContent">
 						<div class="tab-pane fade show active" id="nav-teso" role="tabpanel" aria-labelledby="nav-teso-tab">
-							<div class="card">
+							<div class="bg-white">
 								<div class="row my-1 mx-1 titulo-gb">
 									<div class="col-md-10 col-sm-10 col-10 pt-1">
 										<span class="pl-1 text-white">.: Parametrización Tesoreria</span>
@@ -266,7 +271,7 @@
 							</div>
 						</div>
 						<div class="tab-pane fade" id="nav-pre" role="tabpanel" aria-labelledby="nav-pre-tab">
-							<div class="card">
+							<div class="bg-white">
 								<div class="row my-1 mx-1 titulo-gb">
 									<div class="col-md-10 col-sm-10 col-10 pt-1">
 										<span class="pl-1 text-white">.: Parametrización Predial</span>
@@ -448,22 +453,22 @@
 										<div class="col-md-2 col-sm-2 col-2 px-1">
 											<input class="form-control w-100" type="text" id="cobro_bomberil"
 												name="cobro_bomberil">
-											
+
 										</div>
-										
+
 									</div>
 								</div>
 							</div>
 						</div>
 						<div class="tab-pane fade " id="nav-ica" role="tabpanel" aria-labelledby="nav-ica-tab">
-							<div class="card">
+							<div class="bg-white">
 								<div class="row my-1 mx-1 titulo-gb">
 									<div class="col-md-10 col-sm-10 col-10 pt-1">
 										<span class="pl-1 text-white">.: Parametrización Industria y Comercio</span>
 									</div>
 								</div>
-								<div class="card m-2">
-									<div class="card-header py-0 my-1 mx-1 titulo-gb">
+								<div class="bg-white m-2">
+									<div class="bg-white-header py-0 my-1 mx-1 titulo-gb">
 										<span class="pl-1 text-white">Descuentos</span>
 									</div>
 									<div class="form-inline mb-2">
@@ -499,8 +504,8 @@
 										</div>
 									</div>
 								</div>
-								<div class="card m-2">
-									<div class="card-header py-0 my-1 mx-1 titulo-gb">
+								<div class="bg-white m-2">
+									<div class="bg-white-header py-0 my-1 mx-1 titulo-gb">
 										<span class="pl-1 text-white">Intereses Mora</span>
 									</div>
 									<div class="form-inline mb-2">
@@ -536,8 +541,8 @@
 										</div>
 									</div>
 								</div>
-								<div class="card m-2">
-									<div class="card-header py-0 my-1 mx-1 titulo-gb">
+								<div class="bg-white m-2">
+									<div class="bg-white-header py-0 my-1 mx-1 titulo-gb">
 										<span class="pl-1 text-white">Activadores</span>
 									</div>
 									<div class="form-inline mb-2">
@@ -627,7 +632,7 @@
 								var ingresos = datos[parametro];
 
 								for (let i = 0; i < ingresos.length; i++) {
-									
+
 									let $option = $('<option />', {
 										text: ingresos[i]['codigo'] + ' - ' + ingresos[i]['nombre'],
 										value: ingresos[i]['codigo']
