@@ -9,11 +9,13 @@ var app = new Vue({
 			selectModulos1:'',
 			arrModulos1:[],
 			arrModulosDetalles: [],
+			arrOpciones: [],
 			
 		};
 	},
 	mounted(){
 		this.entidadInicio();
+		this.modulo1Inicio();
 	},
 	methods: {
 		entidadInicio: async function(){
@@ -51,6 +53,17 @@ var app = new Vue({
             this.arrModulosDetalles = objData;
             this.isLoading = false;
         },
+		async obtenerOpciones(id_modulo, id_detalle) {
+            const formData = new FormData();
+            formData.append("action", "obtenerOpciones");
+            formData.append("id_modulo", id_modulo);
+            formData.append("id_detalle", id_detalle);
+            this.isLoading = true;
+            const response = await fetch(URL, { method: "POST", body: formData });
+            const objData = await response.json();console.log(objData);
+            this.arrOpciones[id_detalle] = objData;
+            this.isLoading = false;
+        },
 		cambioSelectEntidades() {
             this.modulo1Inicio();
         },
@@ -59,6 +72,9 @@ var app = new Vue({
         },
 		getSelectedIndex: function(){
             return this.arrEntidades.findIndex(e => e.id === this.selectEntidades);
+        },
+		toggleSubmenu(id_detalle) {
+            this.obtenerOpciones(this.selectModulos1, id_detalle);
         },
 		save:function(){
 

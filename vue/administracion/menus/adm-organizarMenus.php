@@ -16,6 +16,9 @@
 			case 'obtenerDetallesModulo':
 				$obj->getModuleDetails();
 				break;
+				case 'obtenerOpciones':
+					$obj->getOpciones();
+					break;
 		}
 	}
 	class Plantilla{
@@ -52,12 +55,29 @@
 			return $request;
 		}
 		public function getModuleDetails() {
-			$id_modulo = $_POST['id_modulo'];
-			$sql = "SELECT id_item, id_detalle, id_modulo, nombre FROM modulos_det WHERE id_modulo = '$id_modulo' ORDER BY id_detalle ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
-			echo json_encode($request, JSON_UNESCAPED_UNICODE);
+			if (!empty($_SESSION)) {
+				$id_modulo = $_POST['id_modulo'];
+				echo json_encode($this->selectModulosDet($id_modulo), JSON_UNESCAPED_UNICODE);
+			}
 			die();
 		}
-		
+		public function selectModulosDet($id_modulo) {
+			$sql = "SELECT id_item, id_detalle, id_modulo, nombre FROM modulos_det WHERE id_modulo = '$id_modulo' ORDER BY id_detalle ASC";
+			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			return $request;
+		}
+		public function getOpciones() {
+			if (!empty($_SESSION)) {
+				$id_modulo = $_POST['id_modulo'];
+				$niv_opcion = $_POST['id_detalle'];
+				echo json_encode($this->selectOpciones($id_modulo, $niv_opcion), JSON_UNESCAPED_UNICODE);
+			}
+			die();
+		}
+		public function selectOpciones($id_modulo, $niv_opcion) {
+			$sql = "SELECT id_opcion, nom_opcion, ruta_opcion, orden FROM opciones WHERE modulo = '$id_modulo' AND niv_opcion = '$niv_opcion' ORDER BY orden ASC";
+			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			return $request;
+		}
 	}
 ?>

@@ -26,29 +26,49 @@
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
-			.dropdown-menu {
+		.dropdown-menu {
             list-style: none;
             padding: 0;
             margin: 0;
             border: 1px solid #ccc;
-            border-radius: 5px;
+            border-radius: 8px;
             max-height: 300px;
             overflow-y: auto;
-            background: #f9f9f9;
+            background: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            margin: 20px 0;
         }
-        
         .dropdown-menu li {
-            padding: 10px;
+            padding: 10px 15px;
             cursor: pointer;
-            border-bottom: 1px solid #ccc;
+            border-bottom: 1px solid #eee;
+            border-radius: 5px;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
         }
-        
         .dropdown-menu li:last-child {
             border-bottom: none;
         }
-        
         .dropdown-menu li:hover {
-            background: #e0e0e0;
+            background-color: #f1f1f1;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .submenu {
+            display: none;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #f9f9f9;
+            position: absolute;
+            left: 200px;
+            top: 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .dropdown-menu li:hover .submenu {
+            display: block;
         }
 		</style>
 	</head>
@@ -101,7 +121,7 @@
 							<div class="d-flex w-100">
 								<div class="form-control w-50">
 									<label class="form-label" for="">Seleccionar Modulo:</label>
-									<select id="labelSelectName2" v-model="selectModulos1">
+									<select id="labelSelectName2" v-model="selectModulos1" @change="cambioSelectModulos1">
 										<option v-for="(data,index) in arrModulos1" :key="index" :value="data.id_modulo">
 										{{ data.id_modulo}} - {{ data.nombre}}
 										</option>
@@ -110,11 +130,25 @@
 							</div>
 						</div>
 					</div>
-					<ul class="dropdown-menu">
-						<li v-for="item in arrModulosDetalles" :key="item.id_item">
-							{{ item.nombre }}
-						</li>
-					</ul>
+					<div class="bg-white">
+						<div class="w-100">
+							<div class="d-flex w-100">
+								<div class="form-control w-50">
+									<ul class="dropdown-menu">
+										<li v-for="item in arrModulosDetalles" :key="item.id_item" @click="toggleSubmenu(item.id_detalle)">
+											{{ item.nombre }}
+											<ul class="submenu" v-if="arrOpciones[item.id_item]">
+												<li v-for="opcion in arrOpciones[item.id_item]" :key="opcion.id_opcion">
+													<a :href="opcion.ruta_opcion">-{{ opcion.nom_opcion }}</a>
+												</li>
+											</ul>
+										</li>
+									</ul>
+
+								</div>
+							</div>
+						</div>
+					</div>
 				</article>
 			</div>
 		</section>
