@@ -120,7 +120,7 @@
 					echo "<script>document.getElementById('dirimag').value='imagenes/nofoto.jpg';</script>";
 					$_POST['ttle02'] = 15;
 					$_POST['ttle01'] = 15;
-					$_POST['colorl1'] = '#0C36DF';
+					$_POST['colorl1'] = '#2563EB';
 					$_POST['colorf1'] = $_POST['colorf2']='#ffffff';
 					$_POST['fechaini'] = $_POST['fechafin'] = date("d/m/Y");
 					$result = mysqli_query($linkbd, "SHOW TABLES LIKE 'infogeneral'");

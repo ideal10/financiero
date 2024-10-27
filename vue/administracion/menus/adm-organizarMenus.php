@@ -16,9 +16,13 @@
 			case 'obtenerDetallesModulo':
 				$obj->getModuleDetails();
 				break;
-				case 'obtenerOpciones':
-					$obj->getOpciones();
-					break;
+			case 'obtenerOpciones':
+				$obj->getOpciones();
+				break;
+			case 'updateOption':
+				$obj->updateOption();
+				break;
+					  
 		}
 	}
 	class Plantilla{
@@ -75,9 +79,27 @@
 			die();
 		}
 		public function selectOpciones($id_modulo, $niv_opcion) {
-			$sql = "SELECT id_opcion, nom_opcion, ruta_opcion, orden FROM opciones WHERE modulo = '$id_modulo' AND niv_opcion = '$niv_opcion' ORDER BY orden ASC";
+			$sql = "SELECT id_opcion, nom_opcion, ruta_opcion, orden, comando FROM opciones WHERE modulo = '$id_modulo' AND niv_opcion = '$niv_opcion' ORDER BY orden ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
 			return $request;
+		}
+		public function updateOption() {
+			if (!empty($_SESSION)) {
+			  $id_opcion = $_POST['id_opcion'];
+			  $nom_opcion = $_POST['nom_opcion'];
+			  $ruta_opcion = $_POST['ruta_opcion'];
+			  $comando = $_POST['comando'];
+			  $orden = $_POST['orden'];
+		  
+			  $sql = "UPDATE opciones SET 
+					  nom_opcion = '$nom_opcion', 
+					  ruta_opcion = '$ruta_opcion', 
+					  comando = '$comando', 
+					  orden = '$orden' 
+					  WHERE id_opcion = '$id_opcion'";
+			  mysqli_query($this->linkbd, $sql);
+			}
+			die();
 		}
 	}
 ?>
