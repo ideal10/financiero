@@ -8,6 +8,7 @@ var app = new Vue({
 			arrEntidades:[],
 			selectModulos1:'',
 			arrModulos1:[],
+			arrModulosDetalles: [],
 			
 		};
 	},
@@ -40,8 +41,21 @@ var app = new Vue({
 			this.arrModulos1 = objData;
 			this.isLoading = false;
 		},
+		async obtenerDetallesModulo() {
+            const formData = new FormData();
+            formData.append("action", "obtenerDetallesModulo");
+            formData.append("id_modulo", this.selectModulos1); 
+            this.isLoading = true;
+            const response = await fetch(URL, { method: "POST", body: formData });
+            const objData = await response.json();
+            this.arrModulosDetalles = objData;
+            this.isLoading = false;
+        },
 		cambioSelectEntidades() {
             this.modulo1Inicio();
+        },
+		cambioSelectModulos1() {
+            this.obtenerDetallesModulo(); 
         },
 		getSelectedIndex: function(){
             return this.arrEntidades.findIndex(e => e.id === this.selectEntidades);

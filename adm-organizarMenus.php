@@ -84,6 +84,20 @@
 							</div>
 						</div>
 					</div>
+					<div class="bg-white">
+						<div class="w-100">
+							<div class="d-flex w-100">
+								<div class="form-control w-50">
+								<div v-if="arrModulosDetalles.length > 0" class="menu-desplegable">
+									<ul>
+										<li v-for="(detalle, index) in arrModulosDetalles" :key="index">
+											{{ detalle.id_item }} - {{ detalle.nombre }}
+										</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
 				</article>
 			</div>
 		</section>

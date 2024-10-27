@@ -13,6 +13,9 @@
 			case 'iniModulo1':
 				$obj->modulo1Inicio();
 				break;
+			case 'obtenerDetallesModulo':
+				$obj->getModuleDetails();
+				break;
 		}
 	}
 	class Plantilla{
@@ -47,6 +50,13 @@
 			$sql = "SELECT id_modulo, nombre, libre FROM modulos ORDER BY id_modulo ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			return $request;
+		}
+		public function getModuleDetails() {
+			$id_modulo = $_POST['id_modulo'];
+			$sql = "SELECT id_item, id_detalle, id_modulo, nombre FROM modulos_det WHERE id_modulo = '$id_modulo' ORDER BY id_detalle ASC";
+			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			echo json_encode($request, JSON_UNESCAPED_UNICODE);
+			die();
 		}
 		
 	}
