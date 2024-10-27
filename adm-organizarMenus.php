@@ -26,50 +26,83 @@
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
-		.dropdown-menu {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            max-height: 300px;
-            overflow-y: auto;
-            background: #ffffff;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            width: 200px;
-            margin: 20px 0;
-        }
-        .dropdown-menu li {
-            padding: 10px 15px;
-            cursor: pointer;
-            border-bottom: 1px solid #eee;
-            border-radius: 5px;
-            transition: background-color 0.3s ease, box-shadow 0.3s ease;
-            position: relative;
-        }
-        .dropdown-menu li:last-child {
-            border-bottom: none;
-        }
-        .dropdown-menu li:hover {
-            background-color: #f1f1f1;
-            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        .submenu {
-            display: none;
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            background: #f9f9f9;
-            position: absolute;
-            left: 200px;
-            top: 0;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        .dropdown-menu li:hover .submenu {
-            display: block;
-        }
+			.menu-container, .submenu-container {
+				display: inline-block;
+				vertical-align: top;
+				width: 45%;
+				margin: 20px;
+				position: relative;
+			}
+
+			.dropdown-menu, .submenu {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				border: 1px solid #ccc;
+				border-radius: 8px;
+				background: #ffffff;
+				box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+			}
+
+			.dropdown-menu li, .submenu li {
+				padding: 10px 15px;
+				cursor: pointer;
+				border-bottom: 1px solid #eee;
+				border-radius: 5px;
+				transition: background-color 0.3s ease, box-shadow 0.3s ease;
+				position: relative;
+			}
+
+			.dropdown-menu li:last-child, .submenu li:last-child {
+				border-bottom: none;
+			}
+
+			.dropdown-menu li:hover, .submenu li:hover {
+				background-color: #f1f1f1;
+				box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+			}
+
+			.dropdown-menu .submenu {
+				display: none;
+				position: absolute;
+				top: 0;
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				border: 1px solid #ccc;
+				border-radius: 8px;
+				background: #f9f9f9;
+				box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+				white-space: nowrap;
+			}
+
+			.dropdown-menu li:hover .submenu {
+				display: block;
+			}
+			.selected {
+				background-color: #2563EB;
+				color: #ffffff;
+			}
+			.modal {
+				display: block;
+				position: fixed;
+				z-index: 1;
+				left: 0;
+				top: 0;
+				width: 100%;
+				height: 100%;
+				overflow: auto;
+				background-color: rgb(0, 0, 0);
+				background-color: rgba(0, 0, 0, 0.4);
+			}
+			.modal-content {
+				background-color: #fefefe;
+				margin: 15% auto;
+				padding: 20px;
+				border: 1px solid #888;
+				width: 80%;
+			}
+
 		</style>
 	</head>
 	<body>
@@ -119,7 +152,7 @@
 					<div class="bg-white">
 						<div class="w-100">
 							<div class="d-flex w-100">
-								<div class="form-control w-50">
+								<div class="form-control w-25">
 									<label class="form-label" for="">Seleccionar Modulo:</label>
 									<select id="labelSelectName2" v-model="selectModulos1" @change="cambioSelectModulos1">
 										<option v-for="(data,index) in arrModulos1" :key="index" :value="data.id_modulo">
@@ -133,24 +166,46 @@
 					<div class="bg-white">
 						<div class="w-100">
 							<div class="d-flex w-100">
-								<div class="form-control w-50">
+								<div class="form-control w-15">
 									<ul class="dropdown-menu">
-										<li v-for="item in arrModulosDetalles" :key="item.id_item" @click="toggleSubmenu(item.id_detalle)">
+										<li v-for="item in arrModulosDetalles" :key="item.id_item" :data-id="item.id_detalle" @click="toggleSubmenu(item.id_detalle)">
 											{{ item.nombre }}
-											<ul class="submenu" v-if="arrOpciones[item.id_item]">
-												<li v-for="opcion in arrOpciones[item.id_item]" :key="opcion.id_opcion">
-													<a :href="opcion.ruta_opcion">-{{ opcion.nom_opcion }}</a>
-												</li>
-											</ul>
 										</li>
 									</ul>
-
+								</div>
+								<div class="form-control w-25">
+									<ul class="submenu" v-if="arrOpciones[selectedDetalle]">
+										<li v-for="opcion in arrOpciones[selectedDetalle]" :key="opcion.id_opcion" @dblclick="openModal(opcion)">
+											- {{ opcion.nom_opcion }} - {{ opcion.comando }}
+										</li>
+									</ul>
 								</div>
 							</div>
 						</div>
 					</div>
 				</article>
 			</div>
+			<!-- Modal -->
+			<div v-if="showModal" class="modal">
+				<div class="modal-content">
+					<h3>Editar Opción</h3>
+					<label for="nom_opcion">Nombre Opción:</label>
+					<input type="text" id="nom_opcion" v-model="currentOption.nom_opcion">
+					
+					<label for="ruta_opcion">Ruta Opción:</label>
+					<input type="text" id="ruta_opcion" v-model="currentOption.ruta_opcion">
+					
+					<label for="comando">Comando:</label>
+					<input type="text" id="comando" v-model="currentOption.comando">
+					
+					<label for="orden">Orden:</label>
+					<input type="number" id="orden" v-model="currentOption.orden">
+					
+					<button @click="saveOption">Guardar</button>
+					<button @click="cancelEdit">Cancelar</button>
+				</div>
+			</div>
+
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
