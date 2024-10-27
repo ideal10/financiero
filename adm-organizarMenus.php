@@ -25,6 +25,32 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<style>
+			.dropdown-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        
+        .dropdown-menu li {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #ccc;
+        }
+        
+        .dropdown-menu li:last-child {
+            border-bottom: none;
+        }
+        
+        .dropdown-menu li:hover {
+            background: #e0e0e0;
+        }
+		</style>
 	</head>
 	<body>
 		<section id="myapp" v-cloak>
@@ -84,20 +110,11 @@
 							</div>
 						</div>
 					</div>
-					<div class="bg-white">
-						<div class="w-100">
-							<div class="d-flex w-100">
-								<div class="form-control w-50">
-								<div v-if="arrModulosDetalles.length > 0" class="menu-desplegable">
-									<ul>
-										<li v-for="(detalle, index) in arrModulosDetalles" :key="index">
-											{{ detalle.id_item }} - {{ detalle.nombre }}
-										</li>
-									</ul>
-								</div>
-							</div>
-						</div>
-					</div>
+					<ul class="dropdown-menu">
+						<li v-for="item in arrModulosDetalles" :key="item.id_item">
+							{{ item.nombre }}
+						</li>
+					</ul>
 				</article>
 			</div>
 		</section>
