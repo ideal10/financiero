@@ -36,7 +36,7 @@
 				display: table;
 				transition: opacity .3s ease;
 			}
-			.modal-wrapper 
+			.modal-wrapper
 			{
 				display: table-cell;
 				vertical-align: middle;
@@ -185,7 +185,7 @@
 						<input type="text" v-model="proyectoradicado" v-on:dblclick='toggleModalproyectoradicado' style="width:100%;height:30px;" v-bind:class="proyectoradicadodobleclick"  autocomplete="off" readonly/>
 						<input type="hidden" v-model="cproyectoradicado"/>
 					</td>
-					
+
 				</tr>
 			</table>
 			<table class="inicio ancho">
@@ -210,11 +210,11 @@
 						<input type="text" v-model="fuentef" ref ="fuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/>
 						<input type="hidden" v-model="cfuentef"/>
 					</td>
-					<td class='tamano01'>Meta:</td>
+					<!-- <td class='tamano01'>Meta:</td>
 					<td style="width:30%;">
 						<input type="text" v-model="metaf" ref ="metaf" v-on:dblclick='toggleModal13' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/>
 						<input type="hidden" v-model="cmetaf"/>
-					</td>
+					</td> -->
 					<td class='tamano01'>Medio de Pago:</td>
 					<td >
 						<select v-model="mediopago" style="width:100%" v-bind:class="parpadeomediopago" v-on:click="parpadeomediopago='';" >
@@ -277,7 +277,7 @@
 				</tr>
 			</table>
 			<table class="inicio ancho" v-show="showopcion2">
-				
+
 			</table>
 			<table class="inicio ancho" v-show="showopcion2_3">
 				<tr>
