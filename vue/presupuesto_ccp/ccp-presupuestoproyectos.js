@@ -2048,13 +2048,13 @@ var app = new Vue({
 				//this.guardarproductos(idnum);
 				//this.guardarcuin(idnum);
 				//this.guardarpresupuestob(idnum);
-				this.guardarsinclasificador(idnum);
+				await this.guardarsinclasificador(idnum);
 				this.toggleMensaje();
 				this.colortitulosmensaje = 'darkgreen';
 				this.titulomensaje = 'Almacenado en el Sitema';
 				this.contenidomensaje = 'La informaci\xf3n del Proyecto No ' + idnum + ' se almaceno con exito';
 			}
-			setTimeout(()=>{location.reload()}, 3000)
+			setTimeout(()=>{location.reload()}, 1000)
 		},
 		guardarcabecera: function(idnum)
 		{
@@ -2100,7 +2100,7 @@ var app = new Vue({
 			}
 			axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=ccuentascuin', formData);
 		},
-		guardarsinclasificador: function(idnum)
+		guardarsinclasificador: async function(idnum)
 		{
 			var formData = new FormData();
 			formData.append("idnum",idnum);
@@ -2108,8 +2108,10 @@ var app = new Vue({
 			{
 				formData.append(`infcuentassinclasificador[${i}]`, this.selectcuetasf[i]);
 			}
-			axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=ccuentassinclasificador', formData)
-			.then();
+			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=ccuentassinclasificador', formData)
+			.then((response) => {
+                console.log(response.data);
+            });
 		},
 		validarguardar: async function()
 		{
