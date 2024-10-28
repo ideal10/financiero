@@ -77,10 +77,6 @@
             if(strtotime("2018-01-01")< strtotime($this->strFechaInicial)){
                 $condicion = ",'104'";
             }
-            $sql = "SELECT cedulanit, CASE WHEN razonsocial IS NULL OR razonsocial = ''
-            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-            ELSE razonsocial END AS nombre_tercero FROM terceros";
-            $arrTerceros = $this->select_all($sql);
 
             $sql = "SELECT cab.id_comp,
             det.id_comp as id_comp_det,
@@ -96,21 +92,17 @@
             det.cheque,
             coalesce(sum(det.valdebito),0) as debito,
             coalesce(sum(det.valcredito),0) as credito,
-            tipo.nombre as nombre_comp
+            tipo.nombre as nombre_comp,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre_tercero
             FROM comprobante_cab cab
             INNER JOIN comprobante_det  det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
             LEFT JOIN tipo_comprobante  tipo ON tipo.codigo = cab.tipo_comp
+            LEFT JOIN terceros t ON t.cedulanit = det.tercero
             WHERE det.cuenta = '$this->strCuenta' AND cab.estado = '1' AND cab.tipo_comp NOT IN('7','102','103'$condicion)
             AND cab.fecha BETWEEN '' AND '$this->strFechaFinal' GROUP BY det.tipo_comp, det.numerotipo  ORDER BY cab.fecha";
             $request = $this->select_all($sql);
-            if(!empty($request)){
-                $total = count($request);
-                for ($i=0; $i < $total; $i++) {
-                    $data = $request[$i];
-                    $tercero = array_values(array_filter($arrTerceros,function($e) use($data){return $e['cedulanit'] == $data['tercero'];}));
-                    $request[$i]['nombre_tercero'] = !empty($tercero) ? $tercero[0]['nombre_tercero']:"";
-                }
-            }
             return $request;
         }
         public function selectConciliado(string $strFechaInicial,string $strFechaFinal,string $strCuenta){
