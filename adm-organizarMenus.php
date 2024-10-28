@@ -24,7 +24,11 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+
 		<style>
 			.menu-container, .submenu-container {
 				display: inline-block;
@@ -174,9 +178,9 @@
 									</ul>
 								</div>
 								<div class="form-control w-25">
-									<ul class="submenu" v-if="arrOpciones[selectedDetalle]">
-										<li v-for="opcion in arrOpciones[selectedDetalle]" :key="opcion.id_opcion" @dblclick="openModal(opcion)">
-											- {{ opcion.nom_opcion }} - {{ opcion.comando }}
+									<ul class="submenu" v-if="arrOpciones[selectedDetalle]" ref="sortable">
+										<li v-for="(opcion, index) in arrOpciones[selectedDetalle]" :key="opcion.id_opcion" @dblclick="openModal(opcion)" class="draggable">
+										- {{ opcion.nom_opcion }} - {{ opcion.comando }}
 										</li>
 									</ul>
 								</div>
@@ -185,7 +189,6 @@
 					</div>
 				</article>
 			</div>
-			<!-- Modal -->
 			<div v-if="showModal" class="modal">
 				<div class="modal-content">
 					<h3>Editar Opción</h3>
@@ -201,8 +204,9 @@
 					<label for="orden">Orden:</label>
 					<input type="number" id="orden" v-model="currentOption.orden">
 					
-					<button @click="saveOption">Guardar</button>
+					<button @click="confirmSave">Guardar</button>
 					<button @click="cancelEdit">Cancelar</button>
+					<button @click="confirmDelete">Eliminar</button>
 				</div>
 			</div>
 
