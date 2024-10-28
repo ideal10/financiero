@@ -1,5 +1,4 @@
 <?php
-
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
@@ -77,33 +76,33 @@
 						</div>
 						<div class="overflow-auto max-vh-50 overflow-x-hidden p-2" ref="tableContainer">
 							<table class="table table-hover fw-normal">
-							<thead>
-								<tr>
-								<th class="text-center">Código</th>
-								<th>Nombre</th>
-								<th class="text-center">Estado</th>
-								<th class="text-center">Opciones</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr v-for="(data, index) in arrDataCopy" :key="index" v-bind:class="{ 'bg-warning': data.is_yellow == 1 }" ref="highlightedRow" @dblclick="editItem(data.id_cc)">
-									<td class="text-center">{{ data.id_cc }}</td>
-									<td>{{ data.nombre }}</td>
-									<td class="text-center">
-										<span :class="[data.estado === 'S' || data.estado === 'A' ? 'badge-success' : 'badge-danger']" class="badge">
-										{{ data.estado === 'S' ? 'Activo' : 'Inactivo' }}
-										</span>
-									</td>
-									<td class="d-flex justify-center">
-										<div class="d-flex align-items-center">
-										<label :for="'labelCheckName' + index" class="form-switch">
-											<input type="checkbox" :id="'labelCheckName' + index" :checked="data.is_status" @change="changeStatus(data)">
-											<span></span>
-										</label>
-										</div>
-									</td>
-								</tr>
-							</tbody>
+								<thead>
+									<tr>
+									<th class="text-center">Código</th>
+									<th>Nombre</th>
+									<th class="text-center">Estado</th>
+									<th class="text-center">Opciones</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="(data, index) in arrDataCopy" :key="index" v-bind:class="{ 'bg-warning': data.is_yellow == 1 }" ref="highlightedRow" @dblclick="editItem(data.id_cc)">
+										<td class="text-center">{{ data.id_cc }}</td>
+										<td>{{ data.nombre }}</td>
+										<td class="text-center">
+											<span :class="[data.estado === 'S' || data.estado === 'A' ? 'badge-success' : 'badge-danger']" class="badge">
+											{{ data.estado === 'S' ? 'Activo' : 'Inactivo' }}
+											</span>
+										</td>
+										<td class="d-flex justify-center">
+											<div class="d-flex align-items-center">
+											<label :for="'labelCheckName' + index" class="form-switch">
+												<input type="checkbox" :id="'labelCheckName' + index" :checked="data.is_status" @change="changeStatus(data)">
+												<span></span>
+											</label>
+											</div>
+										</td>
+									</tr>
+								</tbody>
 							</table>
 						</div>
 					</div>

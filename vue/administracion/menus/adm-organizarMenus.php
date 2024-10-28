@@ -22,7 +22,12 @@
 			case 'updateOption':
 				$obj->updateOption();
 				break;
-					  
+			case 'updateOrder':
+				$obj->updateOrder();
+				break;
+			case 'deleteOption':
+				$obj->deleteOption();
+				break;
 		}
 	}
 	class Plantilla{
@@ -85,19 +90,30 @@
 		}
 		public function updateOption() {
 			if (!empty($_SESSION)) {
-			  $id_opcion = $_POST['id_opcion'];
-			  $nom_opcion = $_POST['nom_opcion'];
-			  $ruta_opcion = $_POST['ruta_opcion'];
-			  $comando = $_POST['comando'];
-			  $orden = $_POST['orden'];
-		  
-			  $sql = "UPDATE opciones SET 
-					  nom_opcion = '$nom_opcion', 
-					  ruta_opcion = '$ruta_opcion', 
-					  comando = '$comando', 
-					  orden = '$orden' 
-					  WHERE id_opcion = '$id_opcion'";
+				$id_opcion = $_POST['id_opcion'];
+				$nom_opcion = $_POST['nom_opcion'];
+				$ruta_opcion = $_POST['ruta_opcion'];
+				$comando = $_POST['comando'];
+				$orden = $_POST['orden'];
+			 	 $sql = "UPDATE opciones SET nom_opcion = '$nom_opcion', ruta_opcion = '$ruta_opcion', comando = '$comando', orden = '$orden' WHERE id_opcion = '$id_opcion'";
 			  mysqli_query($this->linkbd, $sql);
+			}
+			die();
+		}
+		public function updateOrder() {
+			if (!empty($_SESSION)) {
+				$id_opcion = $_POST['id_opcion'];
+				$new_order = $_POST['new_order'];
+				$sql = "UPDATE opciones SET orden = '$new_order' WHERE id_opcion = '$id_opcion'";
+				mysqli_query($this->linkbd, $sql);
+			}
+			die();
+		}
+		public function deleteOption() {
+			if (!empty($_SESSION)) {
+				$id_opcion = $_POST['id_opcion'];
+			  	$sql = "DELETE FROM opciones WHERE id_opcion = '$id_opcion'";
+			  	mysqli_query($this->linkbd, $sql);
 			}
 			die();
 		}

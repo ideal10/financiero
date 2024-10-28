@@ -27,7 +27,6 @@
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-		<script type="text/javascript" src="css/programas.js"></script>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -81,7 +80,7 @@
 									<input type="text" v-model="txtNombre">
 								</div>
 								<div class="form-control w-50">
-									<label class="form-label" for="">Pertenece a:<span class="text-danger fw-bolder">*</span>:</label>
+									<label class="form-label" for="">Pertenece a: </label>
 									<select id="labelSelectName2" v-model="selectDependencias">
 										<option value="0" selected>0 - NINGUNO</option>
 										<option v-for="(data,index) in arrDependencias" :key="index" :value="data.codarea">

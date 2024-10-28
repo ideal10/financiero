@@ -424,20 +424,20 @@
 			<div v-show="showModal_programaticoProyectos">
 				<transition name="modal">
 					<div class="modal-mask">
-					<div class="modal-wrapper">
-						<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
-						<div class="modal-content" style="width: 100% !important;" scrollable>
-							<div class="modal-header">
-							<h5 class="modal-title">Publicaciones Ideal 10</h5>
-							<button type="button" @click="showModal_programaticoProyectos=false;" class="btn btn-close">
-								<div></div>
-								<div></div>
-							</button>
+						<div class="modal-wrapper">
+							<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
+								<div class="modal-content" style="width: 100% !important;" scrollable>
+									<div class="modal-header">
+									<h5 class="modal-title">Publicaciones Ideal 10</h5>
+									<button type="button" @click="showModal_programaticoProyectos=false;" class="btn btn-close">
+										<div></div>
+										<div></div>
+									</button>
+									</div>
+									<div class="modal-body overflow-hidden"></div>
+								</div>
 							</div>
-							<div class="modal-body overflow-hidden"></div>
 						</div>
-						</div>
-					</div>
 					</div>
 				</transition>
 			</div>
