@@ -307,7 +307,7 @@
 
 						$validacion01 = 1;
 
-						$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo) FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
+						$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo), numero_cuenta FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
 						$rowsp = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlsp));
 
 						$vigencia = $rowsp['YEAR(fecha_recaudo)'];
@@ -336,7 +336,7 @@
 							}
 						}
 
-						$cuentaBancaria = "111005001";
+						$cuentaBancaria = $rowsp["numero_cuenta"];
 
 						if($_POST['diferencia'] > 0) {
 
