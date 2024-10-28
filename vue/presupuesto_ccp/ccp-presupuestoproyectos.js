@@ -1,4 +1,4 @@
-var app = new Vue({ 
+var app = new Vue({
 	el: '#myapp',
 	data:
 	{
@@ -183,7 +183,7 @@ var app = new Vue({
 	{
 		//this.idproyecto=3;
 	},
-	mounted: 
+	mounted:
 	function()
 	{
 		this.fetchMembers();
@@ -286,7 +286,7 @@ var app = new Vue({
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciaproductos&idunieje='+idunieje)
 			.then(
 				(response)=>
-				{ 
+				{
 					for(var x=0; x < response.data.codigos.length;x++)
 					{
 						var codproducto = response.data.codigos[x][3];
@@ -317,8 +317,8 @@ var app = new Vue({
 						var tipodepago = response.data.codigos[x][1];
 						var codigorubro = response.data.codigos[x][2];
 						var nombrerubro = response.data.codigos[x][2] + " - " + response.data.codigos[x][5];
-						
-						if (response.data.codigos[x][12] == undefined) 
+
+						if (response.data.codigos[x][12] == undefined)
 						{
 							var identificador = response.data.codigos[x][7];
 							var nombreIdentificador = response.data.codigos[x][7] + " - " + response.data.codigos[x][11];
@@ -343,7 +343,7 @@ var app = new Vue({
 						{
 							var valorsinclas = response.data.codigos[x][3];
 						}
-						else 
+						else
 						{
 							var valorsinclas = response.data.codigos[x][4];
 						}
@@ -375,14 +375,14 @@ var app = new Vue({
 						var numcuin = response.data.codigos[x][5];
 						var identificador = response.data.codigos[x][10];
 						var nombreIdentificador = response.data.codigos[x][10] + " - " + response.data.codigos[x][14];
-						
+
 						if(response.data.codigos[x][15] == undefined)
 						{
 							var meta = response.data.codigos[x][11];
 							var nombreMeta = response.data.codigos[x][11];
 							var politicapublica = response.data.codigos[x][12];
 							var nombrePoliticaPublica = response.data.codigos[x][12];
-							var vigencia = response.data.codigos[x][13];	
+							var vigencia = response.data.codigos[x][13];
 						}
 						else
 						{
@@ -401,7 +401,7 @@ var app = new Vue({
 						var varauxib=[codigorubro,identidad,nitentidad,numcuin,valorclas1,codfuente,tipodepago,identificador,meta,politicapublica,vigencia];
 						this.selectcuetasc.push(varauxia);
 						this.selectcuetasd.push(varauxib);
-						
+
 					}
 				}
 			);
@@ -428,7 +428,7 @@ var app = new Vue({
 						var subproducto = response.data.codigos[x][13];
 						var identificador = response.data.codigos[x][14];
 						var nombreIdentificador = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
-						
+
 						if(response.data.codigos[x][19] == undefined)
 						{
 							var meta = response.data.codigos[x][15];
@@ -450,11 +450,11 @@ var app = new Vue({
 						{
 							var valorclas1 = response.data.codigos[x][8];
 						}
-						else 
+						else
 						{
 							var valorclas1 = response.data.codigos[x][9];
 						}
-						
+
 						var unionaux = '2' + '<->' + codigorubro + '<->' + codsubclase;
 						var varauxia=['2',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
 						var varauxib=[codigorubro,'2',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto,identificador,meta,politicapublica,vigencia];
@@ -462,7 +462,7 @@ var app = new Vue({
 						this.selectcuetasa.push(varauxia);
 						this.selectcuetasb.push(varauxib);
 						this.selectbuscar.push(unionaux);
-						
+
 					}
 				}
 			);
@@ -511,7 +511,7 @@ var app = new Vue({
 						{
 							var valorclas1 = response.data.codigos[x][8];
 						}
-						else 
+						else
 						{
 							var valorclas1 = response.data.codigos[x][9];
 						}
@@ -522,7 +522,7 @@ var app = new Vue({
 						this.selectcuetasa.push(varauxia);
 						this.selectcuetasb.push(varauxib);
 						this.selectbuscar.push(unionaux);
-						
+
 					}
 				}
 			);
@@ -532,7 +532,7 @@ var app = new Vue({
 			var regural = '^[0-9]+([,][0-9]+)?$';
 			var OK = regural.exec(valor);
 			if (!OK) {
-			  console.error(phoneInput.value + ' isn\'t a phone number with area code!'); 
+			  console.error(phoneInput.value + ' isn\'t a phone number with area code!');
 			} else {
 			  console.log('Gracias, tu número de teléfono es ' + OK[0]);}
 		},
@@ -543,7 +543,7 @@ var app = new Vue({
 			{
 				switch (preg)
 				{
-					case '1': 
+					case '1':
 						if(resp=='S'){this.guardarglobal();}
 						break;
 				}
@@ -556,7 +556,7 @@ var app = new Vue({
 			{
 				switch (this.opcionmensaje)
 				{
-					case '1': 
+					case '1':
 						this.opcionmensaje='';
 						this.$refs.codigo.focus();
 						break;
@@ -600,7 +600,7 @@ var app = new Vue({
 				this.sectordobleclick='colordobleclik',
 				this.showModal = !this.showModal;
 			}
-			else 
+			else
 			{
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -615,7 +615,7 @@ var app = new Vue({
 				this.programadobleclick='colordobleclik';
 				if(this.csector!='')
 				{
-					
+
 					this.showModal2 = !this.showModal2;
 					if(this.showModal2== true)
 					{this.programasp(this.csector);}
@@ -813,7 +813,7 @@ var app = new Vue({
 			{
 				app.programas_subprogramas = response.data.programas;
 			});
-			
+
 		},
 		buscarProductos: function(programa)
 		{
@@ -873,9 +873,9 @@ var app = new Vue({
 					}
 
 					if((app.selectcuetasa.length > 0 && app.cuentaspres[i] == '2') || (app.selectcuetasa.length > 0 && app.cuentaspres[i] == '3'))
-					{	
+					{
 						for( x = 0; x < app.selectcuetasa.length; x++ )
-						{	
+						{
 							console.log("Entro en seundo for" + app.selectcuetasa[x][0])
 							if(app.selectcuetasa[x][0] == '2')
 							{
@@ -911,7 +911,7 @@ var app = new Vue({
 		{
 			switch (this.clasificador)
 			{
-				case '': 
+				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
@@ -934,10 +934,10 @@ var app = new Vue({
 		},
 		buscardivisiones: function()
 		{
-			
+
 			switch (this.clasificador)
 			{
-				case '': 
+				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
@@ -965,7 +965,7 @@ var app = new Vue({
 		{
 			switch (this.clasificador)
 			{
-				case '': 
+				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
@@ -993,7 +993,7 @@ var app = new Vue({
 		{
 			switch (this.clasificador)
 			{
-				case '': 
+				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
@@ -1021,7 +1021,7 @@ var app = new Vue({
 		{
 			switch (this.clasificador)
 			{
-				case '': 
+				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
@@ -1320,10 +1320,10 @@ var app = new Vue({
 					this.showModal4 = false;
 					this.deshabilitar_seccion = false;
 					var codrubrorec =  this.codrubro.slice(0,-3);
-					
+
 					this.seccion=this.cseccion = '';
 					if(codrubrorec == '2.3.2.02.01.' || codrubrorec == '2.3.5.01'){
-											
+
 						await axios.post('vue/ccp-bienestransportables.php')
 							.then(function(response)
 							{
@@ -1627,9 +1627,9 @@ var app = new Vue({
 										if(this.valorrubro > 0 )
 										{
 											if(this.codigoPoliticaPublica != '')
-											{	
+											{
 												if(this.vigenciaGasto != '')
-												{				
+												{
 													if(!this.valorrubro.includes('.'))
 													{
 														if(bandera01==0)
@@ -1784,9 +1784,9 @@ var app = new Vue({
 						if(this.valorcuin>0)
 						{
 							if(this.codigoPoliticaPublica != '')
-							{	
+							{
 								if(this.vigenciaGasto != '')
-								{	
+								{
 									if(!this.valorcuin.includes('.'))
 									{
 										if(bandera01==0)
@@ -1897,12 +1897,12 @@ var app = new Vue({
 					if(this.valorsinclasifi!='')
 					{
 						if(this.codigoPoliticaPublica != '')
-						{	
+						{
 							if(this.vigenciaGasto != '')
-							{	
+							{
 								if(bandera01==0)
 								{
-									if(!this.valorsinclasifi.includes('.'))
+									if(!this.valorsinclasifi.includes(','))
 									{
 										this.tabgroup2=1;
 										var unionaux = this.cfuentef + '<->' + this.codrubro;
@@ -1921,7 +1921,7 @@ var app = new Vue({
 										this.toggleMensaje();
 										this.colortitulosmensaje='crimson';
 										this.titulomensaje='Mensaje de Error';
-										this.contenidomensaje='No puede ingresar el valor en decimales!';
+										this.contenidomensaje='No puede ingresar el valor con separación por comas(,)!';
 									}
 								}
 								else
@@ -1945,7 +1945,7 @@ var app = new Vue({
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
-							this.contenidomensaje='Falta ingresar la politica publica';							
+							this.contenidomensaje='Falta ingresar la politica publica';
 						}
 					}
 					else
@@ -2158,8 +2158,8 @@ var app = new Vue({
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Falta agregar el c\xf3digo del proyecto para poder guardar';
 			}
-			
-			
+
+
 		},
 		validasubproducto: function(codigo)
 		{
@@ -2358,7 +2358,7 @@ var app = new Vue({
 					{
 						bandera1=0;
 					}
-					else 
+					else
 					{
 						bandera1=1;
 						this.toggleMensaje();
@@ -2370,7 +2370,7 @@ var app = new Vue({
 			}
 			if(codigo.length == 9 && bandera1 == 0)
 			{
-				
+
 				var formData = new FormData();
 				formData.append("codigo",codigo);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valindicproducto',formData)
