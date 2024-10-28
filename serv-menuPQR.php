@@ -30,7 +30,7 @@
     		<tr><?php menu_desplegable("serv");?></tr>
      	</table>
         <div class="bg-white group-btn p-1" id="newNavStyle">
-            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('serv-principal.php','',''); mypop.focus();">
+            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="mypop=window.open('serv-principal.php','','');mypop.focus();">
                 <span>Nueva ventana</span>
                 <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
             </button>
@@ -38,15 +38,15 @@
 		<form name="form2" method="post" action="">
     		<table class="inicio">
      			<tr>
-        			<td class="titulos" colspan="1">Menú de PQR servicios públicos</td>
+        			<td class="titulos" colspan="1">Menú de PQRs servicios públicos</td>
         			<td class="cerrar" style="width:7%;"><a href="serv-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
     			<tr>
 					<td>
 						<ol id="lista2">
-						    <li onClick="location.href='serv-menuParametrosPQR'" style="cursor:pointer;">Parametros PQR</li>
-							<li onClick="location.href=''" style="cursor:pointer;">Radicar PQR</li>
-							<li onClick="location.href=''" style="cursor:pointer;">Respuesta a PQR</li>
+						    <li onClick="location.href='serv-menuParametrosPQR'" style="cursor:pointer;">Parametros PQRs</li>
+							<li onClick="location.href=''" style="cursor:pointer;">Radicar PQRs</li>
+							<li onClick="location.href=''" style="cursor:pointer;">Respuesta a PQRs</li>
 							<li onClick="location.href=''" style="cursor:pointer;">Informes</li>
 						</ol>
 					</td>
