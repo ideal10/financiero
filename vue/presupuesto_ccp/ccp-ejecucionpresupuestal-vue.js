@@ -20,7 +20,7 @@ var app = new Vue({
 		],
         selectMedioPago: '-1',
         vigenciasdelgasto: [],
-        selectVigenciaGasto: '-1',
+        selectVigenciaGasto: '1',
         years: [],
         vigencia: '',
 
@@ -163,6 +163,7 @@ var app = new Vue({
         },
 
         cambiaCriteriosBusqueda: function(){
+
             this.arbol = [];
             this.arbolFuncionamiento = [];
             this.arbolInversion = [];
@@ -316,7 +317,8 @@ var app = new Vue({
                 });
 
                 await this.buscarCuentasClasificador();
-                this.cuentasMayoresAux();
+                this.compruebaUnidadesSecciones();
+                //this.cuentasMayoresAux();
 
             }else{
 
@@ -328,6 +330,14 @@ var app = new Vue({
 
             }
 
+        },
+
+        async compruebaUnidadesSecciones(){
+            this.arbolFuncionamiento = [];
+            this.arbolInversion = [];
+            for (let i = 0; i < this.unidadesEjecutoras.length; i++) {
+                await this.cuentasMayoresAux(this.unidadesEjecutoras[i][1]);
+            }
         },
 
         async buscarCuentasClasificador(){
@@ -520,7 +530,7 @@ var app = new Vue({
         }, */
 
 
-        cuentasMayoresAux: function(){
+        cuentasMayoresAux: function(unidadEjecutora){
 
             /* let ordenPorNiveles = [
                 { nivel: 10, descontar: 3},
@@ -535,7 +545,7 @@ var app = new Vue({
                 { nivel: 1, descontar: 2}
             ]; */
 
-            this.arbolFuncionamiento = [];
+
 
             const partsPorNiveles = this.cuentaMaxLargo.split('.');
 
@@ -545,186 +555,29 @@ var app = new Vue({
 
             this.cuentasCcpetUsadas.forEach(element => {
 
-                var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
+                if(element[1] == unidadEjecutora){
+                    var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
 
-                var restante = 0;
-                var total = 0;
-                niveles.forEach(elementNiv => {
-                    var resultArbol = [];
-                    var largo =  resultado[1].length-restante;
+                    var restante = 0;
+                    var total = 0;
+                    niveles.forEach(elementNiv => {
+                        var resultArbol = [];
+                        var largo =  resultado[1].length-restante;
 
-                    var cuentaABuscar = resultado[1].substring(0, largo);
+                        var cuentaABuscar = resultado[1].substring(0, largo);
 
-                    var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
+                        var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
 
-                    resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
+                        resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
 
-                    if(resultArbol == undefined){
-                        var ramas = [];
-                        ramas.push(resultadoBusqueda[1]);
-                        ramas.push(resultadoBusqueda[2]);
-                        ramas.push(resultadoBusqueda[6]);
-                        if(resultadoBusqueda[6] == 'C'){
-                            ramas.push(element[1]);
-                            ramas.push(element[2]);
-                            ramas.push(element[3]);
-                            ramas.push(element[4]);
-                            ramas.push(element[6]);
-                            ramas.push(element[7]);
-                            ramas.push(element[5]);
-
-
-                        }else{
-
-                            largoCuenta = resultadoBusqueda[1].length;
-
-                            //Inicial
-                            let arregloSum = this.cuentasCcpetUsadas.filter(elementSum =>
-                                (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-
-                            var total = 0;
-                            arregloSum.forEach(elementSuma => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                total = parseFloat(total) + parseFloat(elementSuma[5]);
-                            });
-
-                            //Traslado Credito
-
-                            let arregloSumCred = this.cuentasCcpetUsadasCred.filter(elementSumCred =>
-                                (elementSumCred[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalCred = 0;
-                            arregloSumCred.forEach(elementSumaCred => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalCred = parseFloat(totalCred) + parseFloat(elementSumaCred[5]);
-                            });
-
-                            //Traslado ContraCredito
-
-                            let arregloSumContraCred = this.cuentasCcpetUsadasContraCred.filter(elementSumContraCred =>
-                                (elementSumContraCred[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalContraCred = 0;
-
-                            arregloSumContraCred.forEach(elementSumaContraCred => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalContraCred = parseFloat(totalContraCred) + parseFloat(elementSumaContraCred[5]);
-                            });
-
-                            //Adicion
-                            let arregloSumAd = this.cuentasCcpetUsadasAd.filter(elementSumAd =>
-                                (elementSumAd[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalAd = 0;
-                            arregloSumAd.forEach(elementSumaAd => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalAd = parseFloat(totalAd) + parseFloat(elementSumaAd[5]);
-                            });
-
-                            //Reduccion
-                            let arregloSumRed = this.cuentasCcpetUsadasRed.filter(elementSumRed =>
-                                (elementSumRed[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalRed = 0;
-                            arregloSumRed.forEach(elementSumaRed => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalRed = parseFloat(totalRed) + parseFloat(elementSumaRed[5]);
-                            });
-
-                            //CDPS
-                            let arregloSumCdp = this.cuentasCcpetUsadasCdp.filter(elementSumCdp =>
-                                (elementSumCdp[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalCdp = 0;
-                            arregloSumCdp.forEach(elementSumaCdp => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalCdp = parseFloat(totalCdp) + parseFloat(elementSumaCdp[5]);
-                            });
-
-                            //RPS
-                            let arregloSumRp = this.cuentasCcpetUsadasRp.filter(elementSumRp =>
-                                (elementSumRp[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalRp = 0;
-                            arregloSumRp.forEach(elementSumaRp => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalRp = parseFloat(totalRp) + parseFloat(elementSumaRp[5]);
-                            });
-
-                            //CXPS
-                            let arregloSumCxp = this.cuentasCcpetUsadasCxp.filter(elementSumCxp =>
-                                (elementSumCxp[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalCxp = 0;
-                            arregloSumCxp.forEach(elementSumaCxp => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalCxp = parseFloat(totalCxp) + parseFloat(elementSumaCxp[5]);
-                            });
-
-                            //EGRESOS
-
-                            let arregloSumEgreso = this.cuentasCcpetUsadasEgreso.filter(elementSumEgreso =>
-                                (elementSumEgreso[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var totalEgreso = 0;
-                            arregloSumEgreso.forEach(elementSumaEgreso => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                totalEgreso = parseFloat(totalEgreso) + parseFloat(elementSumaEgreso[5]);
-                            });
-
-                            var def = 0;
-                            var Saldo = 0;
-
-                            def = parseFloat(total) + parseFloat(totalAd) - parseFloat(totalRed) + parseFloat(totalCred) - parseFloat(totalContraCred);
-                            Saldo = parseFloat(def) - parseFloat(totalCdp);
-
-                            total = Number(total.toFixed(2));
-                            totalAd = Number(totalAd.toFixed(2));
-                            totalRed = Number(totalRed.toFixed(2));
-                            totalCred = Number(totalCred.toFixed(2));
-                            totalContraCred = Number(totalContraCred.toFixed(2));
-                            def = Number(def.toFixed(2));
-                            totalCdp = Number(totalCdp.toFixed(2));
-                            totalRp = Number(totalRp.toFixed(2));
-                            totalCxp = Number(totalCxp.toFixed(2));
-
-
-                            totalEgreso = Number(totalEgreso.toFixed(2));
-                            Saldo = Number(Saldo.toFixed(2));
-                            //total = Math.round10(total, 2);
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push(total);
-                            ramas.push(totalAd);
-                            ramas.push(totalRed);
-                            ramas.push(totalCred);
-                            ramas.push(totalContraCred);
-                            ramas.push(def);
-                            ramas.push(totalCdp);
-                            ramas.push(totalRp);
-                            ramas.push(totalCxp);
-                            ramas.push(totalEgreso);
-                            ramas.push(Saldo);
-                        }
-
-                        this.arbolFuncionamiento.push(ramas);
-                    }else{
-
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
-                        if(resultArbolFuente == undefined){
-
+                        if(resultArbol == undefined){
+                            var ramas = [];
+                            ramas.push(resultadoBusqueda[1]);
+                            ramas.push(resultadoBusqueda[2]);
+                            ramas.push(resultadoBusqueda[6]);
                             if(resultadoBusqueda[6] == 'C'){
-                                var ramas = [];
-                                ramas.push(resultadoBusqueda[1]);
-                                ramas.push(resultadoBusqueda[2]);
-                                ramas.push(resultadoBusqueda[6]);
                                 ramas.push(element[1]);
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
@@ -734,82 +587,201 @@ var app = new Vue({
                                 ramas.push(element[5]);
 
 
+                            }else{
 
-                                this.arbolFuncionamiento.push(ramas);
+                                largoCuenta = resultadoBusqueda[1].length;
+
+                                //Inicial
+                                let arregloSum = this.cuentasCcpetUsadas.filter(elementSum =>
+                                    (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+
+                                var total = 0;
+                                arregloSum.forEach(elementSuma => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    total = parseFloat(total) + parseFloat(elementSuma[5]);
+                                });
+
+                                //Traslado Credito
+
+                                let arregloSumCred = this.cuentasCcpetUsadasCred.filter(elementSumCred =>
+                                    (elementSumCred[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalCred = 0;
+                                arregloSumCred.forEach(elementSumaCred => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalCred = parseFloat(totalCred) + parseFloat(elementSumaCred[5]);
+                                });
+
+                                //Traslado ContraCredito
+
+                                let arregloSumContraCred = this.cuentasCcpetUsadasContraCred.filter(elementSumContraCred =>
+                                    (elementSumContraCred[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalContraCred = 0;
+
+                                arregloSumContraCred.forEach(elementSumaContraCred => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalContraCred = parseFloat(totalContraCred) + parseFloat(elementSumaContraCred[5]);
+                                });
+
+                                //Adicion
+                                let arregloSumAd = this.cuentasCcpetUsadasAd.filter(elementSumAd =>
+                                    (elementSumAd[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalAd = 0;
+                                arregloSumAd.forEach(elementSumaAd => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalAd = parseFloat(totalAd) + parseFloat(elementSumaAd[5]);
+                                });
+
+                                //Reduccion
+                                let arregloSumRed = this.cuentasCcpetUsadasRed.filter(elementSumRed =>
+                                    (elementSumRed[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalRed = 0;
+                                arregloSumRed.forEach(elementSumaRed => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalRed = parseFloat(totalRed) + parseFloat(elementSumaRed[5]);
+                                });
+
+                                //CDPS
+                                let arregloSumCdp = this.cuentasCcpetUsadasCdp.filter(elementSumCdp =>
+                                    (elementSumCdp[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalCdp = 0;
+                                arregloSumCdp.forEach(elementSumaCdp => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalCdp = parseFloat(totalCdp) + parseFloat(elementSumaCdp[5]);
+                                });
+
+                                //RPS
+                                let arregloSumRp = this.cuentasCcpetUsadasRp.filter(elementSumRp =>
+                                    (elementSumRp[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalRp = 0;
+                                arregloSumRp.forEach(elementSumaRp => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalRp = parseFloat(totalRp) + parseFloat(elementSumaRp[5]);
+                                });
+
+                                //CXPS
+                                let arregloSumCxp = this.cuentasCcpetUsadasCxp.filter(elementSumCxp =>
+                                    (elementSumCxp[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalCxp = 0;
+                                arregloSumCxp.forEach(elementSumaCxp => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalCxp = parseFloat(totalCxp) + parseFloat(elementSumaCxp[5]);
+                                });
+
+                                //EGRESOS
+
+                                let arregloSumEgreso = this.cuentasCcpetUsadasEgreso.filter(elementSumEgreso =>
+                                    (elementSumEgreso[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var totalEgreso = 0;
+                                arregloSumEgreso.forEach(elementSumaEgreso => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    totalEgreso = parseFloat(totalEgreso) + parseFloat(elementSumaEgreso[5]);
+                                });
+
+                                var def = 0;
+                                var Saldo = 0;
+
+                                def = parseFloat(total) + parseFloat(totalAd) - parseFloat(totalRed) + parseFloat(totalCred) - parseFloat(totalContraCred);
+                                Saldo = parseFloat(def) - parseFloat(totalCdp);
+
+                                total = Number(total.toFixed(2));
+                                totalAd = Number(totalAd.toFixed(2));
+                                totalRed = Number(totalRed.toFixed(2));
+                                totalCred = Number(totalCred.toFixed(2));
+                                totalContraCred = Number(totalContraCred.toFixed(2));
+                                def = Number(def.toFixed(2));
+                                totalCdp = Number(totalCdp.toFixed(2));
+                                totalRp = Number(totalRp.toFixed(2));
+                                totalCxp = Number(totalCxp.toFixed(2));
+
+
+                                totalEgreso = Number(totalEgreso.toFixed(2));
+                                Saldo = Number(Saldo.toFixed(2));
+                                //total = Math.round10(total, 2);
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push(total);
+                                ramas.push(totalAd);
+                                ramas.push(totalRed);
+                                ramas.push(totalCred);
+                                ramas.push(totalContraCred);
+                                ramas.push(def);
+                                ramas.push(totalCdp);
+                                ramas.push(totalRp);
+                                ramas.push(totalCxp);
+                                ramas.push(totalEgreso);
+                                ramas.push(Saldo);
+                            }
+
+                            this.arbolFuncionamiento.push(ramas);
+                        }else{
+
+                            resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                            if(resultArbolFuente == undefined){
+
+                                if(resultadoBusqueda[6] == 'C'){
+                                    var ramas = [];
+                                    ramas.push(resultadoBusqueda[1]);
+                                    ramas.push(resultadoBusqueda[2]);
+                                    ramas.push(resultadoBusqueda[6]);
+                                    ramas.push(element[1]);
+                                    ramas.push(element[2]);
+                                    ramas.push(element[3]);
+                                    ramas.push(element[4]);
+                                    ramas.push(element[6]);
+                                    ramas.push(element[7]);
+                                    ramas.push(element[5]);
+
+
+
+                                    this.arbolFuncionamiento.push(ramas);
+                                }
                             }
                         }
-                    }
-                    restante += elementNiv.descontar;
-                });
-
+                        restante += elementNiv.descontar;
+                    });
+                }
             });
 
 
 
             this.cuentasCcpetUsadasAd.forEach(element => {
 
-                var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
+                if(element[1] == unidadEjecutora){
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                    var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var restante = 0;
-                niveles.forEach(elementNiv => {
-                    var resultArbol = [];
-                    var largo =  resultado[1].length-restante;
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
 
-                    var cuentaABuscar = resultado[1].substring(0, largo);
+                    var restante = 0;
+                    niveles.forEach(elementNiv => {
+                        var resultArbol = [];
+                        var largo =  resultado[1].length-restante;
 
-                    var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
+                        var cuentaABuscar = resultado[1].substring(0, largo);
 
-                    resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
+                        var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
 
-                    if(resultArbol == undefined){
-                        var ramas = [];
-                        ramas.push(resultadoBusqueda[1]);
-                        ramas.push(resultadoBusqueda[2]);
-                        ramas.push(resultadoBusqueda[6]);
-                        if(resultadoBusqueda[6] == 'C'){
-                            ramas.push(element[1]);
-                            ramas.push(element[2]);
-                            ramas.push(element[3]);
-                            ramas.push(element[4]);
-                            ramas.push(element[6]);
-                            ramas.push(element[7]);
-                            ramas.push(0);
-                            ramas.push(element[5]);
+                        resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
 
-                        }else{
-
-                            largoCuenta = resultadoBusqueda[1].length;
-                            let arregloSum = this.cuentasCcpetUsadasAd.filter(elementSum =>
-                                (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var total = 0;
-                            arregloSum.forEach(elementSuma => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                total = parseFloat(total) + parseFloat(elementSuma[5]);
-                            });
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push(0);
-                            ramas.push(total);
-                        }
-
-                        this.arbolFuncionamiento.push(ramas);
-                    }else{
-
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
-                        if(resultArbolFuente == undefined){
-
+                        if(resultArbol == undefined){
+                            var ramas = [];
+                            ramas.push(resultadoBusqueda[1]);
+                            ramas.push(resultadoBusqueda[2]);
+                            ramas.push(resultadoBusqueda[6]);
                             if(resultadoBusqueda[6] == 'C'){
-                                var ramas = [];
-                                ramas.push(resultadoBusqueda[1]);
-                                ramas.push(resultadoBusqueda[2]);
-                                ramas.push(resultadoBusqueda[6]);
                                 ramas.push(element[1]);
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
@@ -819,27 +791,68 @@ var app = new Vue({
                                 ramas.push(0);
                                 ramas.push(element[5]);
 
+                            }else{
 
-                                this.arbolFuncionamiento.push(ramas);
+                                largoCuenta = resultadoBusqueda[1].length;
+                                let arregloSum = this.cuentasCcpetUsadasAd.filter(elementSum =>
+                                    (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var total = 0;
+                                arregloSum.forEach(elementSuma => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    total = parseFloat(total) + parseFloat(elementSuma[5]);
+                                });
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push(0);
+                                ramas.push(total);
                             }
+
+                            this.arbolFuncionamiento.push(ramas);
                         }else{
-                            this.arbolFuncionamiento.forEach((elementAd, index) => {
 
-                                if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4]){
+                            resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                            if(resultArbolFuente == undefined){
 
-                                    this.arbolFuncionamiento[index].push(element[5]);
-                                }else{
+                                if(resultadoBusqueda[6] == 'C'){
+                                    var ramas = [];
+                                    ramas.push(resultadoBusqueda[1]);
+                                    ramas.push(resultadoBusqueda[2]);
+                                    ramas.push(resultadoBusqueda[6]);
+                                    ramas.push(element[1]);
+                                    ramas.push(element[2]);
+                                    ramas.push(element[3]);
+                                    ramas.push(element[4]);
+                                    ramas.push(element[6]);
+                                    ramas.push(element[7]);
+                                    ramas.push(0);
+                                    ramas.push(element[5]);
 
-                                    //this.arbolFuncionamiento[index].push(0);
+
+                                    this.arbolFuncionamiento.push(ramas);
                                 }
+                            }else{
+                                this.arbolFuncionamiento.forEach((elementAd, index) => {
+
+                                    if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4]){
+
+                                        this.arbolFuncionamiento[index].push(element[5]);
+                                    }else{
+
+                                        //this.arbolFuncionamiento[index].push(0);
+                                    }
 
 
-                            });
+                                });
+                            }
                         }
-                    }
-                    restante += elementNiv.descontar;
-                });
-
+                        restante += elementNiv.descontar;
+                    });
+                }
             });
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
@@ -856,71 +869,29 @@ var app = new Vue({
 
             this.cuentasCcpetUsadasRed.forEach(element => {
 
-                var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
+                if(element[1] == unidadEjecutora){
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                    var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var restante = 0;
-                niveles.forEach(elementNiv => {
-                    var resultArbol = [];
-                    var largo =  resultado[1].length-restante;
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
 
-                    var cuentaABuscar = resultado[1].substring(0, largo);
+                    var restante = 0;
+                    niveles.forEach(elementNiv => {
+                        var resultArbol = [];
+                        var largo =  resultado[1].length-restante;
 
-                    var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
+                        var cuentaABuscar = resultado[1].substring(0, largo);
 
-                    resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
+                        var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
 
-                    if(resultArbol == undefined){
-                        var ramas = [];
-                        ramas.push(resultadoBusqueda[1]);
-                        ramas.push(resultadoBusqueda[2]);
-                        ramas.push(resultadoBusqueda[6]);
-                        if(resultadoBusqueda[6] == 'C'){
-                            ramas.push(element[1]);
-                            ramas.push(element[2]);
-                            ramas.push(element[3]);
-                            ramas.push(element[4]);
-                            ramas.push(element[6]);
-                            ramas.push(element[7]);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(element[5]);
+                        resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
 
-
-                        }else{
-
-                            largoCuenta = resultadoBusqueda[1].length;
-                            let arregloSum = this.cuentasCcpetUsadasAd.filter(elementSum =>
-                                (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var total = 0;
-                            arregloSum.forEach(elementSuma => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                total = parseFloat(total) + parseFloat(elementSuma[5]);
-                            });
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push(0);
-                            ramas.push(0);
-
-                            ramas.push(total);
-                        }
-
-                        this.arbolFuncionamiento.push(ramas);
-                    }else{
-
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
-                        if(resultArbolFuente == undefined){
+                        if(resultArbol == undefined){
+                            var ramas = [];
+                            ramas.push(resultadoBusqueda[1]);
+                            ramas.push(resultadoBusqueda[2]);
+                            ramas.push(resultadoBusqueda[6]);
                             if(resultadoBusqueda[6] == 'C'){
-                                var ramas = [];
-                                ramas.push(resultadoBusqueda[1]);
-                                ramas.push(resultadoBusqueda[2]);
-                                ramas.push(resultadoBusqueda[6]);
                                 ramas.push(element[1]);
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
@@ -932,26 +903,70 @@ var app = new Vue({
                                 ramas.push(element[5]);
 
 
-                                this.arbolFuncionamiento.push(ramas);
+                            }else{
+
+                                largoCuenta = resultadoBusqueda[1].length;
+                                let arregloSum = this.cuentasCcpetUsadasAd.filter(elementSum =>
+                                    (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var total = 0;
+                                arregloSum.forEach(elementSuma => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    total = parseFloat(total) + parseFloat(elementSuma[5]);
+                                });
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push(0);
+                                ramas.push(0);
+
+                                ramas.push(total);
                             }
+
+                            this.arbolFuncionamiento.push(ramas);
                         }else{
-                            this.arbolFuncionamiento.forEach((elementAd, index) => {
 
-                                if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4]){
+                            resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                            if(resultArbolFuente == undefined){
+                                if(resultadoBusqueda[6] == 'C'){
+                                    var ramas = [];
+                                    ramas.push(resultadoBusqueda[1]);
+                                    ramas.push(resultadoBusqueda[2]);
+                                    ramas.push(resultadoBusqueda[6]);
+                                    ramas.push(element[1]);
+                                    ramas.push(element[2]);
+                                    ramas.push(element[3]);
+                                    ramas.push(element[4]);
+                                    ramas.push(element[6]);
+                                    ramas.push(element[7]);
+                                    ramas.push(0);
+                                    ramas.push(0);
+                                    ramas.push(element[5]);
 
-                                    this.arbolFuncionamiento[index].push(element[5]);
-                                }else{
 
-                                    //this.arbolFuncionamiento[index].push(0);
+                                    this.arbolFuncionamiento.push(ramas);
                                 }
+                            }else{
+                                this.arbolFuncionamiento.forEach((elementAd, index) => {
+
+                                    if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4]){
+
+                                        this.arbolFuncionamiento[index].push(element[5]);
+                                    }else{
+
+                                        //this.arbolFuncionamiento[index].push(0);
+                                    }
 
 
-                            });
+                                });
+                            }
                         }
-                    }
-                    restante += elementNiv.descontar;
-                });
-
+                        restante += elementNiv.descontar;
+                    });
+                }
             });
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
@@ -969,73 +984,30 @@ var app = new Vue({
 
             this.cuentasCcpetUsadasCred.forEach(element => {
 
-                var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
+                if(element[1] == unidadEjecutora){
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                    var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var restante = 0;
-                niveles.forEach(elementNiv => {
-                    var resultArbol = [];
-                    var largo =  resultado[1].length-restante;
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
 
-                    var cuentaABuscar = resultado[1].substring(0, largo);
+                    var restante = 0;
+                    niveles.forEach(elementNiv => {
+                        var resultArbol = [];
+                        var largo =  resultado[1].length-restante;
 
-                    var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
+                        var cuentaABuscar = resultado[1].substring(0, largo);
+
+                        var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
 
 
-                    resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
+                        resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
 
-                    if(resultArbol == undefined){
-                        var ramas = [];
-                        ramas.push(resultadoBusqueda[1]);
-                        ramas.push(resultadoBusqueda[2]);
-                        ramas.push(resultadoBusqueda[6]);
-                        if(resultadoBusqueda[6] == 'C'){
-                            ramas.push(element[1]);
-                            ramas.push(element[2]);
-                            ramas.push(element[3]);
-                            ramas.push(element[4]);
-                            ramas.push(element[6]);
-                            ramas.push(element[7]);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(element[5]);
-
-                        }else{
-
-                            largoCuenta = resultadoBusqueda[1].length;
-                            let arregloSum = this.cuentasCcpetUsadasCred.filter(elementSum =>
-                                (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var total = 0;
-                            arregloSum.forEach(elementSuma => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                total = parseFloat(total) + parseFloat(elementSuma[5]);
-                            });
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(total);
-                        }
-
-                        this.arbolFuncionamiento.push(ramas);
-                    }else{
-
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
-                        if(resultArbolFuente == undefined){
-
+                        if(resultArbol == undefined){
+                            var ramas = [];
+                            ramas.push(resultadoBusqueda[1]);
+                            ramas.push(resultadoBusqueda[2]);
+                            ramas.push(resultadoBusqueda[6]);
                             if(resultadoBusqueda[6] == 'C'){
-                                var ramas = [];
-                                ramas.push(resultadoBusqueda[1]);
-                                ramas.push(resultadoBusqueda[2]);
-                                ramas.push(resultadoBusqueda[6]);
                                 ramas.push(element[1]);
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
@@ -1047,27 +1019,72 @@ var app = new Vue({
                                 ramas.push(0);
                                 ramas.push(element[5]);
 
+                            }else{
 
-                                this.arbolFuncionamiento.push(ramas);
+                                largoCuenta = resultadoBusqueda[1].length;
+                                let arregloSum = this.cuentasCcpetUsadasCred.filter(elementSum =>
+                                    (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var total = 0;
+                                arregloSum.forEach(elementSuma => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    total = parseFloat(total) + parseFloat(elementSuma[5]);
+                                });
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(total);
                             }
+
+                            this.arbolFuncionamiento.push(ramas);
                         }else{
-                            this.arbolFuncionamiento.forEach((elementCred, index) => {
 
-                                if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4]){
+                            resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                            if(resultArbolFuente == undefined){
 
-                                    this.arbolFuncionamiento[index].push(element[5]);
-                                }else{
+                                if(resultadoBusqueda[6] == 'C'){
+                                    var ramas = [];
+                                    ramas.push(resultadoBusqueda[1]);
+                                    ramas.push(resultadoBusqueda[2]);
+                                    ramas.push(resultadoBusqueda[6]);
+                                    ramas.push(element[1]);
+                                    ramas.push(element[2]);
+                                    ramas.push(element[3]);
+                                    ramas.push(element[4]);
+                                    ramas.push(element[6]);
+                                    ramas.push(element[7]);
+                                    ramas.push(0);
+                                    ramas.push(0);
+                                    ramas.push(0);
+                                    ramas.push(element[5]);
 
-                                    //this.arbolFuncionamiento[index].push(0);
+
+                                    this.arbolFuncionamiento.push(ramas);
                                 }
+                            }else{
+                                this.arbolFuncionamiento.forEach((elementCred, index) => {
+
+                                    if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4]){
+
+                                        this.arbolFuncionamiento[index].push(element[5]);
+                                    }else{
+
+                                        //this.arbolFuncionamiento[index].push(0);
+                                    }
 
 
-                            });
+                                });
+                            }
                         }
-                    }
-                    restante += elementNiv.descontar;
-                });
-
+                        restante += elementNiv.descontar;
+                    });
+                }
             });
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
@@ -1084,74 +1101,30 @@ var app = new Vue({
 
             this.cuentasCcpetUsadasContraCred.forEach(element => {
 
-                var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
+                if(element[1] == unidadEjecutora){
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                    var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var restante = 0;
-                niveles.forEach(elementNiv => {
-                    var resultArbol = [];
-                    var largo =  resultado[1].length-restante;
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
 
-                    var cuentaABuscar = resultado[1].substring(0, largo);
+                    var restante = 0;
+                    niveles.forEach(elementNiv => {
+                        var resultArbol = [];
+                        var largo =  resultado[1].length-restante;
 
-                    var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
+                        var cuentaABuscar = resultado[1].substring(0, largo);
 
-                    resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
+                        var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
 
-                    if(resultArbol == undefined){
-                        var ramas = [];
-                        ramas.push(resultadoBusqueda[1]);
-                        ramas.push(resultadoBusqueda[2]);
-                        ramas.push(resultadoBusqueda[6]);
-                        if(resultadoBusqueda[6] == 'C'){
+                        resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
 
-                            ramas.push(element[1]);
-                            ramas.push(element[2]);
-                            ramas.push(element[3]);
-                            ramas.push(element[4]);
-                            ramas.push(element[6]);
-                            ramas.push(element[7]);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(element[5]);
-
-                        }else{
-
-                            largoCuenta = resultadoBusqueda[1].length;
-                            let arregloSum = this.cuentasCcpetUsadasContraCred.filter(elementSum =>
-                                (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                            );
-                            var total = 0;
-                            arregloSum.forEach(elementSuma => {
-                                //total += elementSuma.reduce((a, b) => a + b);
-                                total = parseFloat(total) + parseFloat(elementSuma[5]);
-                            });
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(total);
-                        }
-
-                        this.arbolFuncionamiento.push(ramas);
-                    }else{
-
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
-                        if(resultArbolFuente == undefined){
-
+                        if(resultArbol == undefined){
+                            var ramas = [];
+                            ramas.push(resultadoBusqueda[1]);
+                            ramas.push(resultadoBusqueda[2]);
+                            ramas.push(resultadoBusqueda[6]);
                             if(resultadoBusqueda[6] == 'C'){
-                                var ramas = [];
-                                ramas.push(resultadoBusqueda[1]);
-                                ramas.push(resultadoBusqueda[2]);
-                                ramas.push(resultadoBusqueda[6]);
+
                                 ramas.push(element[1]);
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
@@ -1164,27 +1137,73 @@ var app = new Vue({
                                 ramas.push(0);
                                 ramas.push(element[5]);
 
+                            }else{
 
-                                this.arbolFuncionamiento.push(ramas);
+                                largoCuenta = resultadoBusqueda[1].length;
+                                let arregloSum = this.cuentasCcpetUsadasContraCred.filter(elementSum =>
+                                    (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                                );
+                                var total = 0;
+                                arregloSum.forEach(elementSuma => {
+                                    //total += elementSuma.reduce((a, b) => a + b);
+                                    total = parseFloat(total) + parseFloat(elementSuma[5]);
+                                });
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(total);
                             }
+
+                            this.arbolFuncionamiento.push(ramas);
                         }else{
-                            this.arbolFuncionamiento.forEach((elementCred, index) => {
 
-                                if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4]){
+                            resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                            if(resultArbolFuente == undefined){
 
-                                    this.arbolFuncionamiento[index].push(element[5]);
-                                }else{
+                                if(resultadoBusqueda[6] == 'C'){
+                                    var ramas = [];
+                                    ramas.push(resultadoBusqueda[1]);
+                                    ramas.push(resultadoBusqueda[2]);
+                                    ramas.push(resultadoBusqueda[6]);
+                                    ramas.push(element[1]);
+                                    ramas.push(element[2]);
+                                    ramas.push(element[3]);
+                                    ramas.push(element[4]);
+                                    ramas.push(element[6]);
+                                    ramas.push(element[7]);
+                                    ramas.push(0);
+                                    ramas.push(0);
+                                    ramas.push(0);
+                                    ramas.push(0);
+                                    ramas.push(element[5]);
 
-                                    //this.arbolFuncionamiento[index].push(0);
+
+                                    this.arbolFuncionamiento.push(ramas);
                                 }
+                            }else{
+                                this.arbolFuncionamiento.forEach((elementCred, index) => {
+
+                                    if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4]){
+
+                                        this.arbolFuncionamiento[index].push(element[5]);
+                                    }else{
+
+                                        //this.arbolFuncionamiento[index].push(0);
+                                    }
 
 
-                            });
+                                });
+                            }
                         }
-                    }
-                    restante += elementNiv.descontar;
-                });
-
+                        restante += elementNiv.descontar;
+                    });
+                }
             });
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
@@ -1374,764 +1393,765 @@ var app = new Vue({
 
             this.arbolFuncionamiento.sort();
 
-
             this.cuentasCcpetUsadasProy.forEach(element => {
 
-                var resultArbol = [];
-                resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[2]);
-                if(resultArbol == undefined){
+                if(element[15] == unidadEjecutora){
 
-                    var ramas = [];
-                    ramas.push(element[2]);
+                    var resultArbol = [];
+                    resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[2]);
+                    if(resultArbol == undefined){
 
-                    this.nombreSectores.forEach(function logArrayElements(elementSec, index, array) {
-                        if(elementSec[0] == element[2]){
-                            ramas.push('Sector: ' + elementSec[1].toLowerCase());
-                        }
-                    });
-                    ramas.push('A');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
+                        var ramas = [];
+                        ramas.push(element[2]);
 
-                    //Inicial
-                    var totalIniInv = 0;
-                    this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
-                        if(elementIniInv[4].substring(0, 2) == element[2]){
-                            totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
-                        }
-                    });
-                    ramas.push(totalIniInv);
+                        this.nombreSectores.forEach(function logArrayElements(elementSec, index, array) {
+                            if(elementSec[0] == element[2]){
+                                ramas.push('Sector: ' + elementSec[1].toLowerCase());
+                            }
+                        });
+                        ramas.push('A');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
 
-                    //Adicion
-                    var totalAdInv = 0;
-                    this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
-                        if(elementAdInv[4].substring(0, 2) == element[2]){
-                            totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
-                        }
-                    });
-                    ramas.push(totalAdInv);
+                        //Inicial
+                        var totalIniInv = 0;
+                        this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
+                            if(elementIniInv[4].substring(0, 2) == element[2]){
+                                totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
+                            }
+                        });
+                        ramas.push(totalIniInv);
 
-                    //Reduccion
+                        //Adicion
+                        var totalAdInv = 0;
+                        this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
+                            if(elementAdInv[4].substring(0, 2) == element[2]){
+                                totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
+                            }
+                        });
+                        ramas.push(totalAdInv);
 
-                    var totalRedInv = 0;
+                        //Reduccion
 
-                    this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
-                        if(elementRedInv[4].substring(0, 2) == element[2]){
-                            totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
-                        }
-                    });
+                        var totalRedInv = 0;
 
-                    ramas.push(totalRedInv);
+                        this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
+                            if(elementRedInv[4].substring(0, 2) == element[2]){
+                                totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
+                            }
+                        });
 
-                    //Credito
+                        ramas.push(totalRedInv);
 
-                    //Traslado Cred
-                    var totalCredInv = 0;
-                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
-                        if(elementCredInv[4].substring(0, 2) == element[2]){
-                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
-                        }
-                    });
-                    ramas.push(totalCredInv);
+                        //Credito
 
-                    //Contracredito
+                        //Traslado Cred
+                        var totalCredInv = 0;
+                        this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                            if(elementCredInv[4].substring(0, 2) == element[2]){
+                                totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                            }
+                        });
+                        ramas.push(totalCredInv);
 
-                    var totalContraInv = 0;
+                        //Contracredito
 
-                    this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
-                        if(elementContraCredInv[4].substring(0, 2) == element[2]){
-                            totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
-                        }
-                    });
+                        var totalContraInv = 0;
 
-                    ramas.push(totalContraInv);
+                        this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
+                            if(elementContraCredInv[4].substring(0, 2) == element[2]){
+                                totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
+                            }
+                        });
 
-                    var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
+                        ramas.push(totalContraInv);
 
-                    ramas.push(totalInv);
+                        var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    //Cdp Inversion
-                    var totalCdpInv = 0;
-                    this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
-                        if(elementCdpInv[4].substring(0, 2) == element[2]){
-                            totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCdpInv);
+                        ramas.push(totalInv);
 
-                    //Rp Inversion
-                    var totalRpInv = 0;
-                    this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
-                        if(elementRpInv[4].substring(0, 2) == element[2]){
-                            totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
-                        }
-                    });
-                    ramas.push(totalRpInv);
+                        //Cdp Inversion
+                        var totalCdpInv = 0;
+                        this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
+                            if(elementCdpInv[4].substring(0, 2) == element[2]){
+                                totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCdpInv);
 
-                    //Cxp Inversion
-                    var totalCxpInv = 0;
-                    this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
-                        if(elementCxpInv[4].substring(0, 2) == element[2]){
-                            totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCxpInv);
+                        //Rp Inversion
+                        var totalRpInv = 0;
+                        this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
+                            if(elementRpInv[4].substring(0, 2) == element[2]){
+                                totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
+                            }
+                        });
+                        ramas.push(totalRpInv);
 
-                    //Egreso Inversion
-                    var totalEgresoInv = 0;
-                    this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
-                        if(elementEgresoInv[4].substring(0, 2) == element[2]){
-                            totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
-                        }
-                    });
-                    ramas.push(totalEgresoInv);
+                        //Cxp Inversion
+                        var totalCxpInv = 0;
+                        this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
+                            if(elementCxpInv[4].substring(0, 2) == element[2]){
+                                totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCxpInv);
 
-                    var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
+                        //Egreso Inversion
+                        var totalEgresoInv = 0;
+                        this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
+                            if(elementEgresoInv[4].substring(0, 2) == element[2]){
+                                totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
+                            }
+                        });
+                        ramas.push(totalEgresoInv);
 
-                    ramas.push(Number(saldoInv.toFixed(2)));
+                        var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
 
-                    this.arbolInversion.push(ramas);
+                        ramas.push(Number(saldoInv.toFixed(2)));
+
+                        this.arbolInversion.push(ramas);
+                    }
+
+                    var resultArbol = [];
+                    resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[3]);
+                    if(resultArbol == undefined){
+
+                        var ramas = [];
+                        ramas.push(element[3]);
+                        this.nombreProgramas.forEach(function logArrayElements(elementProg, index, array) {
+                            if(elementProg[0] == element[3]){
+                                ramas.push('Programa: ' + elementProg[1].toLowerCase());
+                            }
+                        });
+                        ramas.push('A');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        /* ramas.push(resultadoBusqueda[2]);
+                        ramas.push(resultadoBusqueda[6]); */
+
+                        //Inicial
+                        var totalIniInv = 0;
+                        this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
+                            if(elementIniInv[4].substring(0, 4) == element[3]){
+                                totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
+                            }
+                        });
+                        ramas.push(totalIniInv);
+
+                        //Adicion
+                        var totalAdInv = 0;
+                        this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
+                            if(elementAdInv[4].substring(0, 4) == element[3]){
+                                totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
+                            }
+                        });
+                        ramas.push(totalAdInv);
+
+                        //Reduccion
+
+                        var totalRedInv = 0;
+
+                        this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
+                            if(elementRedInv[4].substring(0, 4) == element[3]){
+                                totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalRedInv);
+
+                        //Credito
+
+                        var totalCredInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                            if(elementCredInv[4].substring(0, 4) == element[3]){
+                                totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalCredInv);
+
+                        //Contracredito
+
+                        var totalContraInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
+                            if(elementContraCredInv[4].substring(0, 4) == element[3]){
+                                totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalContraInv);
+
+                        var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
+
+                        ramas.push(totalInv);
+
+
+                        //Cdp Inversion
+                        var totalCdpInv = 0;
+                        this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
+                            if(elementCdpInv[4].substring(0, 4) == element[3]){
+                                totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCdpInv);
+
+                        //Rp Inversion
+                        var totalRpInv = 0;
+                        this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
+                            if(elementRpInv[4].substring(0, 4) == element[3]){
+                                totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
+                            }
+                        });
+                        ramas.push(totalRpInv);
+
+                        //Cxp Inversion
+                        var totalCxpInv = 0;
+                        this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
+                            if(elementCxpInv[4].substring(0, 4) == element[3]){
+                                totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCxpInv);
+
+                        //Egreso Inversion
+                        var totalEgresoInv = 0;
+                        this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
+                            if(elementEgresoInv[4].substring(0, 4) == element[3]){
+                                totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
+                            }
+                        });
+                        ramas.push(totalEgresoInv);
+
+                        var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
+
+                        ramas.push(Number(saldoInv.toFixed(2)));
+
+                        this.arbolInversion.push(ramas);
+                    }
+
+                    var resultArbol = [];
+                    subprograma = '';
+                    subprograma = element[3]+''+element[4];
+                    resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == subprograma);
+                    if(resultArbol == undefined){
+                        var ramas = [];
+                        ramas.push(subprograma);
+                        this.nombreSubProgramas.forEach(function logArrayElements(elementSubProg, index, array) {
+                            if(elementSubProg[0] == element[4]){
+                                ramas.push('Subprograma: ' + elementSubProg[1].toLowerCase());
+                            }
+                        });
+                        ramas.push('A');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+
+                        var totalIniInv = 0;
+                        this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
+                            if(elementIniInv[4].substring(0, 4) == element[3]){
+                                totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
+                            }
+                        });
+                        ramas.push(totalIniInv);
+
+                        //Adicion
+                        var totalAdInv = 0;
+                        this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
+                            if(elementAdInv[4].substring(0, 4) == element[3]){
+                                totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
+                            }
+                        });
+                        ramas.push(totalAdInv);
+
+                        //Reduccion
+
+                        var totalRedInv = 0;
+
+                        this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
+                            if(elementRedInv[4].substring(0, 4) == element[3]){
+                                totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalRedInv);
+
+                        //Credito
+
+                        var totalCredInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                            if(elementCredInv[4].substring(0, 4) == element[3]){
+                                totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalCredInv);
+
+                        //Contracredito
+
+                        var totalContraInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
+                            if(elementContraCredInv[4].substring(0, 4) == element[3]){
+                                totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalContraInv);
+
+
+                        /* ramas.push(totalContraInv); */
+
+                        var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
+
+                        ramas.push(totalInv);
+
+                        //Cdp Inversion
+                        var totalCdpInv = 0;
+                        this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
+                            if(elementCdpInv[4].substring(0, 4) == element[3]){
+                                totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCdpInv);
+
+                        //Rp Inversion
+                        var totalRpInv = 0;
+                        this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
+                            if(elementRpInv[4].substring(0, 4) == element[3]){
+                                totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
+                            }
+                        });
+                        ramas.push(totalRpInv);
+
+                        //Cxp Inversion
+                        var totalCxpInv = 0;
+                        this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
+                            if(elementCxpInv[4].substring(0, 4) == element[3]){
+                                totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCxpInv);
+
+                        //Egreso Inversion
+                        var totalEgresoInv = 0;
+                        this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
+                            if(elementEgresoInv[4].substring(0, 4) == element[3]){
+                                totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
+                            }
+                        });
+                        ramas.push(totalEgresoInv);
+
+                        var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
+
+                        ramas.push(Number(saldoInv.toFixed(2)));
+
+                        this.arbolInversion.push(ramas);
+                    }
+
+                    var resultArbol = [];
+                    resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[5]);
+                    if(resultArbol == undefined){
+
+                        var ramas = [];
+                        ramas.push(element[5]);
+                        this.nombreProductos.forEach(function logArrayElements(elementProducto, index, array) {
+                            if(elementProducto[0] == element[5]){
+                                ramas.push('Producto: ' + elementProducto[1].toLowerCase());
+                            }
+                        });
+                        ramas.push('A');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+
+                        //Inicial
+                        var totalIniInv = 0;
+                        this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
+                            if(elementIniInv[4].substring(0, this.productoTam) == element[5]){
+                                totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
+                            }
+                        });
+
+                        ramas.push(totalIniInv);
+
+                        //Adicion
+                        var totalAdInv = 0;
+                        this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
+                            if(elementAdInv[4].substring(0, this.productoTam) == element[5]){
+                                totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
+                            }
+                        });
+                        ramas.push(totalAdInv);
+
+                        //Reduccion
+
+                        var totalRedInv = 0;
+
+                        this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
+                            if(elementRedInv[4].substring(0, this.productoTam) == element[5]){
+                                totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalRedInv);
+
+                        //Credito
+
+                        var totalCredInv = 0;
+                        //
+                        this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                            if(elementCredInv[4].substring(0, this.productoTam) == element[5]){
+
+                                totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalCredInv);
+
+                        //Contracredito
+
+                        var totalContraInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
+                            if(elementContraCredInv[4].substring(0, this.productoTam) == element[5]){
+
+                                totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalContraInv);
+
+                        var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
+
+                        ramas.push(totalInv);
+
+
+                        //Cdp Inversion
+                        var totalCdpInv = 0;
+                        this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
+                            if(elementCdpInv[4].substring(0, this.productoTam) == element[5]){
+                                totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCdpInv);
+
+                        //Rp Inversion
+                        var totalRpInv = 0;
+                        this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
+                            if(elementRpInv[4].substring(0, this.productoTam) == element[5]){
+                                totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
+                            }
+                        });
+                        ramas.push(totalRpInv);
+
+                        //Cxp Inversion
+                        var totalCxpInv = 0;
+                        this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
+                            if(elementCxpInv[4].substring(0, this.productoTam) == element[5]){
+                                totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCxpInv);
+
+                        //Egreso Inversion
+                        var totalEgresoInv = 0;
+                        this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
+                            if(elementEgresoInv[4].substring(0, this.productoTam) == element[5]){
+                                totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
+                            }
+                        });
+                        ramas.push(totalEgresoInv);
+
+                        var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
+
+                        ramas.push(Number(saldoInv.toFixed(2)));
+
+                        this.arbolInversion.push(ramas);
+                    }
+
+                    var resultArbol = [];
+                    resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[6]);
+                    if(resultArbol == undefined){
+
+                        var ramas = [];
+                        ramas.push(element[6]);
+                        this.nombreProgramatico.forEach(function logArrayElements(elementProgramatico, index, array) {
+                            if(elementProgramatico[0] == element[6]){
+                                ramas.push('Programatico: ' + elementProgramatico[1].toLowerCase());
+                            }
+                        });
+                        ramas.push('A');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+                        ramas.push('');
+
+                        //Inicial
+                        var totalIniInv = 0;
+                        this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
+                            if(elementIniInv[4] == element[6]){
+                                totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
+                            }
+                        });
+                        ramas.push(totalIniInv);
+
+                        //Adicion
+                        var totalAdInv = 0;
+                        this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
+                            if(elementAdInv[4] == element[6]){
+                                totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
+                            }
+                        });
+                        ramas.push(totalAdInv);
+
+                        //Reduccion
+
+                        var totalRedInv = 0;
+
+                        this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
+                            if(elementRedInv[4] == element[6]){
+                                totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalRedInv);
+
+                        //Credito
+
+                        var totalCredInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                            if(elementCredInv[4] == element[6]){
+                                totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalCredInv);
+
+                        //Contracredito
+
+                        var totalContraInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
+                            if(elementContraCredInv[4] == element[6]){
+                                totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalContraInv);
+
+                        var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
+
+                        ramas.push(totalInv);
+
+
+                        //Cdp Inversion
+                        var totalCdpInv = 0;
+                        this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
+                            if(elementCdpInv[4] == element[6]){
+                                totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCdpInv);
+
+                        //Rp Inversion
+                        var totalRpInv = 0;
+                        this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
+                            if(elementRpInv[4] == element[6]){
+                                totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
+                            }
+                        });
+                        ramas.push(totalRpInv);
+
+                        //Cxp Inversion
+                        var totalCxpInv = 0;
+                        this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
+                            if(elementCxpInv[4] == element[6]){
+                                totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
+                            }
+                        });
+                        ramas.push(totalCxpInv);
+
+                        //Egreso Inversion
+                        var totalEgresoInv = 0;
+                        this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
+                            if(elementEgresoInv[4] == element[6]){
+                                totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
+                            }
+                        });
+                        ramas.push(totalEgresoInv);
+
+                        var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
+
+                        ramas.push(Number(saldoInv.toFixed(2)));
+
+                        this.arbolInversion.push(ramas);
+                    }
+
+                    var resultArbol = [];
+                    programaticoBpim = '';
+                    programaticoBpim = element[6]+'-'+element[9];
+                    programatico_Bpim_Fuente_Sec_Vig_Med = element[6]+'-'+element[9]+'-'+element[11]+'-'+element[12]+'-'+element[13]+'-'+element[14];
+                    resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == programatico_Bpim_Fuente_Sec_Vig_Med);
+                    if(resultArbol == undefined){
+
+                        var ramas = [];
+                        ramas.push(programatico_Bpim_Fuente_Sec_Vig_Med);
+                        ramas.push('Proyecto: ' + element[10]);
+                        ramas.push('C');
+                        ramas.push(element[11]);
+                        ramas.push(element[12]);
+                        ramas.push(element[13]);
+                        ramas.push(element[14]);
+
+                        /* ramas.push(resultadoBusqueda[2]);
+                        ramas.push(resultadoBusqueda[6]); */
+                        var totalInv = 0;
+
+                        //Inicial
+                        var totalIniInv = 0;
+                        let unidadInv = 16;
+                        let unidadNomInv = 'Administracion central';
+                        this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
+                            var detProy = elementIniInv[4]+'-'+elementIniInv[1]+'-'+elementIniInv[2]+'-'+elementIniInv[0]+'-'+elementIniInv[7]+'-'+elementIniInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
+                                unidadInv = elementIniInv[8];
+                                unidadNomInv = elementIniInv[9];
+                            }
+                        });
+                        ramas.push(unidadInv);
+                        ramas.push(unidadNomInv);
+                        ramas.push(totalIniInv);
+
+                        //Adicion
+
+                        var totalAdInv = 0;
+                        this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
+                            var detProy = elementAdInv[4]+'-'+elementAdInv[1]+'-'+elementAdInv[2]+'-'+elementAdInv[0]+'-'+elementAdInv[6]+'-'+elementAdInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalAdInv);
+
+                        //Reduccion
+
+                        var totalRedInv = 0;
+
+                        this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
+                            var detProy = elementRedInv[4]+'-'+elementRedInv[1]+'-'+elementRedInv[2]+'-'+elementRedInv[0]+'-'+elementRedInv[6]+'-'+elementRedInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalRedInv);
+
+                        //Credito
+
+                        var totalCredInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                            var detProy = elementCredInv[4]+'-'+elementCredInv[1]+'-'+elementCredInv[2]+'-'+elementCredInv[0]+'-'+elementCredInv[6]+'-'+elementCredInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalCredInv);
+
+                        //Contracredito
+
+                        var totalContraInv = 0;
+
+                        this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
+                            var detProy = elementContraCredInv[4]+'-'+elementContraCredInv[1]+'-'+elementContraCredInv[2]+'-'+elementContraCredInv[0]+'-'+elementContraCredInv[6]+'-'+elementContraCredInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalContraInv);
+
+
+                        totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
+
+                        ramas.push(totalInv);
+
+
+                        //Cdp Inversion
+                        var totalCdpInv = 0;
+                        this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
+                            var detProy = elementCdpInv[4]+'-'+elementCdpInv[1]+'-'+elementCdpInv[2]+'-'+elementCdpInv[0]+'-'+elementCdpInv[6]+'-'+elementCdpInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalCdpInv);
+
+                        //Rp Inversion
+                        var totalRpInv = 0;
+                        this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
+                            var detProy = elementRpInv[4]+'-'+elementRpInv[1]+'-'+elementRpInv[2]+'-'+elementRpInv[0]+'-'+elementRpInv[6]+'-'+elementRpInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalRpInv);
+
+                        //Cxp Inversion
+                        var totalCxpInv = 0;
+                        this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
+                            var detProy = elementCxpInv[4]+'-'+elementCxpInv[1]+'-'+elementCxpInv[2]+'-'+elementCxpInv[0]+'-'+elementCxpInv[6]+'-'+elementCxpInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalCxpInv);
+
+                        //Egreso Inversion
+                        var totalEgresoInv = 0;
+                        this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
+                            var detProy = elementEgresoInv[4]+'-'+elementEgresoInv[1]+'-'+elementEgresoInv[2]+'-'+elementEgresoInv[0]+'-'+elementEgresoInv[6]+'-'+elementEgresoInv[3];
+                            if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                                totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
+                            }
+                        });
+
+                        ramas.push(totalEgresoInv);
+
+                        var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
+
+                        ramas.push(Number(saldoInv.toFixed(2)));
+
+                        this.arbolInversion.push(ramas);
+                    }
                 }
-
-                var resultArbol = [];
-                resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[3]);
-                if(resultArbol == undefined){
-
-                    var ramas = [];
-                    ramas.push(element[3]);
-                    this.nombreProgramas.forEach(function logArrayElements(elementProg, index, array) {
-                        if(elementProg[0] == element[3]){
-                            ramas.push('Programa: ' + elementProg[1].toLowerCase());
-                        }
-                    });
-                    ramas.push('A');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    /* ramas.push(resultadoBusqueda[2]);
-                    ramas.push(resultadoBusqueda[6]); */
-
-                    //Inicial
-                    var totalIniInv = 0;
-                    this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
-                        if(elementIniInv[4].substring(0, 4) == element[3]){
-                            totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
-                        }
-                    });
-                    ramas.push(totalIniInv);
-
-                    //Adicion
-                    var totalAdInv = 0;
-                    this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
-                        if(elementAdInv[4].substring(0, 4) == element[3]){
-                            totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
-                        }
-                    });
-                    ramas.push(totalAdInv);
-
-                    //Reduccion
-
-                    var totalRedInv = 0;
-
-                    this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
-                        if(elementRedInv[4].substring(0, 4) == element[3]){
-                            totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalRedInv);
-
-                    //Credito
-
-                    var totalCredInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
-                        if(elementCredInv[4].substring(0, 4) == element[3]){
-                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalCredInv);
-
-                    //Contracredito
-
-                    var totalContraInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
-                        if(elementContraCredInv[4].substring(0, 4) == element[3]){
-                            totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalContraInv);
-
-                    var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
-
-                    ramas.push(totalInv);
-
-
-                    //Cdp Inversion
-                    var totalCdpInv = 0;
-                    this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
-                        if(elementCdpInv[4].substring(0, 4) == element[3]){
-                            totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCdpInv);
-
-                    //Rp Inversion
-                    var totalRpInv = 0;
-                    this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
-                        if(elementRpInv[4].substring(0, 4) == element[3]){
-                            totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
-                        }
-                    });
-                    ramas.push(totalRpInv);
-
-                    //Cxp Inversion
-                    var totalCxpInv = 0;
-                    this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
-                        if(elementCxpInv[4].substring(0, 4) == element[3]){
-                            totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCxpInv);
-
-                    //Egreso Inversion
-                    var totalEgresoInv = 0;
-                    this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
-                        if(elementEgresoInv[4].substring(0, 4) == element[3]){
-                            totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
-                        }
-                    });
-                    ramas.push(totalEgresoInv);
-
-                    var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
-
-                    ramas.push(Number(saldoInv.toFixed(2)));
-
-                    this.arbolInversion.push(ramas);
-                }
-
-                var resultArbol = [];
-                subprograma = '';
-                subprograma = element[3]+''+element[4];
-                resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == subprograma);
-                if(resultArbol == undefined){
-                    var ramas = [];
-                    ramas.push(subprograma);
-                    this.nombreSubProgramas.forEach(function logArrayElements(elementSubProg, index, array) {
-                        if(elementSubProg[0] == element[4]){
-                            ramas.push('Subprograma: ' + elementSubProg[1].toLowerCase());
-                        }
-                    });
-                    ramas.push('A');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-
-                    var totalIniInv = 0;
-                    this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
-                        if(elementIniInv[4].substring(0, 4) == element[3]){
-                            totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
-                        }
-                    });
-                    ramas.push(totalIniInv);
-
-                    //Adicion
-                    var totalAdInv = 0;
-                    this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
-                        if(elementAdInv[4].substring(0, 4) == element[3]){
-                            totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
-                        }
-                    });
-                    ramas.push(totalAdInv);
-
-                    //Reduccion
-
-                    var totalRedInv = 0;
-
-                    this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
-                        if(elementRedInv[4].substring(0, 4) == element[3]){
-                            totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalRedInv);
-
-                    //Credito
-
-                    var totalCredInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
-                        if(elementCredInv[4].substring(0, 4) == element[3]){
-                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalCredInv);
-
-                    //Contracredito
-
-                    var totalContraInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
-                        if(elementContraCredInv[4].substring(0, 4) == element[3]){
-                            totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalContraInv);
-
-
-                    /* ramas.push(totalContraInv); */
-
-                    var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
-
-                    ramas.push(totalInv);
-
-                    //Cdp Inversion
-                    var totalCdpInv = 0;
-                    this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
-                        if(elementCdpInv[4].substring(0, 4) == element[3]){
-                            totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCdpInv);
-
-                    //Rp Inversion
-                    var totalRpInv = 0;
-                    this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
-                        if(elementRpInv[4].substring(0, 4) == element[3]){
-                            totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
-                        }
-                    });
-                    ramas.push(totalRpInv);
-
-                    //Cxp Inversion
-                    var totalCxpInv = 0;
-                    this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
-                        if(elementCxpInv[4].substring(0, 4) == element[3]){
-                            totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCxpInv);
-
-                    //Egreso Inversion
-                    var totalEgresoInv = 0;
-                    this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
-                        if(elementEgresoInv[4].substring(0, 4) == element[3]){
-                            totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
-                        }
-                    });
-                    ramas.push(totalEgresoInv);
-
-                    var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
-
-                    ramas.push(Number(saldoInv.toFixed(2)));
-
-                    this.arbolInversion.push(ramas);
-                }
-
-                var resultArbol = [];
-                resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[5]);
-                if(resultArbol == undefined){
-
-                    var ramas = [];
-                    ramas.push(element[5]);
-                    this.nombreProductos.forEach(function logArrayElements(elementProducto, index, array) {
-                        if(elementProducto[0] == element[5]){
-                            ramas.push('Producto: ' + elementProducto[1].toLowerCase());
-                        }
-                    });
-                    ramas.push('A');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-
-                    //Inicial
-                    var totalIniInv = 0;
-                    this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
-                        if(elementIniInv[4].substring(0, this.productoTam) == element[5]){
-                            totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
-                        }
-                    });
-
-                    ramas.push(totalIniInv);
-
-                    //Adicion
-                    var totalAdInv = 0;
-                    this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
-                        if(elementAdInv[4].substring(0, this.productoTam) == element[5]){
-                            totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
-                        }
-                    });
-                    ramas.push(totalAdInv);
-
-                    //Reduccion
-
-                    var totalRedInv = 0;
-
-                    this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
-                        if(elementRedInv[4].substring(0, this.productoTam) == element[5]){
-                            totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalRedInv);
-
-                    //Credito
-
-                    var totalCredInv = 0;
-                    //
-                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
-                        if(elementCredInv[4].substring(0, this.productoTam) == element[5]){
-
-                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalCredInv);
-
-                    //Contracredito
-
-                    var totalContraInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
-                        if(elementContraCredInv[4].substring(0, this.productoTam) == element[5]){
-
-                            totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalContraInv);
-
-                    var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
-
-                    ramas.push(totalInv);
-
-
-                    //Cdp Inversion
-                    var totalCdpInv = 0;
-                    this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
-                        if(elementCdpInv[4].substring(0, this.productoTam) == element[5]){
-                            totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCdpInv);
-
-                    //Rp Inversion
-                    var totalRpInv = 0;
-                    this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
-                        if(elementRpInv[4].substring(0, this.productoTam) == element[5]){
-                            totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
-                        }
-                    });
-                    ramas.push(totalRpInv);
-
-                    //Cxp Inversion
-                    var totalCxpInv = 0;
-                    this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
-                        if(elementCxpInv[4].substring(0, this.productoTam) == element[5]){
-                            totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCxpInv);
-
-                    //Egreso Inversion
-                    var totalEgresoInv = 0;
-                    this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
-                        if(elementEgresoInv[4].substring(0, this.productoTam) == element[5]){
-                            totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
-                        }
-                    });
-                    ramas.push(totalEgresoInv);
-
-                    var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
-
-                    ramas.push(Number(saldoInv.toFixed(2)));
-
-                    this.arbolInversion.push(ramas);
-                }
-
-                var resultArbol = [];
-                resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == element[6]);
-                if(resultArbol == undefined){
-
-                    var ramas = [];
-                    ramas.push(element[6]);
-                    this.nombreProgramatico.forEach(function logArrayElements(elementProgramatico, index, array) {
-                        if(elementProgramatico[0] == element[6]){
-                            ramas.push('Programatico: ' + elementProgramatico[1].toLowerCase());
-                        }
-                    });
-                    ramas.push('A');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-                    ramas.push('');
-
-                    //Inicial
-                    var totalIniInv = 0;
-                    this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
-                        if(elementIniInv[4] == element[6]){
-                            totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
-                        }
-                    });
-                    ramas.push(totalIniInv);
-
-                    //Adicion
-                    var totalAdInv = 0;
-                    this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
-                        if(elementAdInv[4] == element[6]){
-                            totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
-                        }
-                    });
-                    ramas.push(totalAdInv);
-
-                    //Reduccion
-
-                    var totalRedInv = 0;
-
-                    this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
-                        if(elementRedInv[4] == element[6]){
-                            totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalRedInv);
-
-                    //Credito
-
-                    var totalCredInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
-                        if(elementCredInv[4] == element[6]){
-                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalCredInv);
-
-                    //Contracredito
-
-                    var totalContraInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
-                        if(elementContraCredInv[4] == element[6]){
-                            totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalContraInv);
-
-                    var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
-
-                    ramas.push(totalInv);
-
-
-                    //Cdp Inversion
-                    var totalCdpInv = 0;
-                    this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
-                        if(elementCdpInv[4] == element[6]){
-                            totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCdpInv);
-
-                    //Rp Inversion
-                    var totalRpInv = 0;
-                    this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
-                        if(elementRpInv[4] == element[6]){
-                            totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
-                        }
-                    });
-                    ramas.push(totalRpInv);
-
-                    //Cxp Inversion
-                    var totalCxpInv = 0;
-                    this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
-                        if(elementCxpInv[4] == element[6]){
-                            totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
-                        }
-                    });
-                    ramas.push(totalCxpInv);
-
-                    //Egreso Inversion
-                    var totalEgresoInv = 0;
-                    this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
-                        if(elementEgresoInv[4] == element[6]){
-                            totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
-                        }
-                    });
-                    ramas.push(totalEgresoInv);
-
-                    var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
-
-                    ramas.push(Number(saldoInv.toFixed(2)));
-
-                    this.arbolInversion.push(ramas);
-                }
-
-                var resultArbol = [];
-                programaticoBpim = '';
-                programaticoBpim = element[6]+'-'+element[9];
-                programatico_Bpim_Fuente_Sec_Vig_Med = element[6]+'-'+element[9]+'-'+element[11]+'-'+element[12]+'-'+element[13]+'-'+element[14];
-                resultArbol = this.arbolInversion.find(cuentaArbol => cuentaArbol[0] == programatico_Bpim_Fuente_Sec_Vig_Med);
-                if(resultArbol == undefined){
-
-                    var ramas = [];
-                    ramas.push(programatico_Bpim_Fuente_Sec_Vig_Med);
-                    ramas.push('Proyecto: ' + element[10]);
-                    ramas.push('C');
-                    ramas.push(element[11]);
-                    ramas.push(element[12]);
-                    ramas.push(element[13]);
-                    ramas.push(element[14]);
-
-                    /* ramas.push(resultadoBusqueda[2]);
-                    ramas.push(resultadoBusqueda[6]); */
-                    var totalInv = 0;
-
-                    //Inicial
-                    var totalIniInv = 0;
-                    let unidadInv = 16;
-                    let unidadNomInv = 'Administracion central';
-                    this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
-                        var detProy = elementIniInv[4]+'-'+elementIniInv[1]+'-'+elementIniInv[2]+'-'+elementIniInv[0]+'-'+elementIniInv[7]+'-'+elementIniInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
-                            unidadInv = elementIniInv[8];
-                            unidadNomInv = elementIniInv[9];
-                        }
-                    });
-                    ramas.push(unidadInv);
-                    ramas.push(unidadNomInv);
-                    ramas.push(totalIniInv);
-
-                    //Adicion
-
-                    var totalAdInv = 0;
-                    this.cuentasCcpetUsadasAdInv.forEach(elementAdInv => {
-                        var detProy = elementAdInv[4]+'-'+elementAdInv[1]+'-'+elementAdInv[2]+'-'+elementAdInv[0]+'-'+elementAdInv[6]+'-'+elementAdInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalAdInv);
-
-                    //Reduccion
-
-                    var totalRedInv = 0;
-
-                    this.cuentasCcpetUsadasRedInv.forEach(elementRedInv => {
-                        var detProy = elementRedInv[4]+'-'+elementRedInv[1]+'-'+elementRedInv[2]+'-'+elementRedInv[0]+'-'+elementRedInv[6]+'-'+elementRedInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalRedInv = parseFloat(totalRedInv) + parseFloat(elementRedInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalRedInv);
-
-                    //Credito
-
-                    var totalCredInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
-                        var detProy = elementCredInv[4]+'-'+elementCredInv[1]+'-'+elementCredInv[2]+'-'+elementCredInv[0]+'-'+elementCredInv[6]+'-'+elementCredInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalCredInv);
-
-                    //Contracredito
-
-                    var totalContraInv = 0;
-
-                    this.cuentasCcpetUsadasTrasladoContraCredInv.forEach(elementContraCredInv => {
-                        var detProy = elementContraCredInv[4]+'-'+elementContraCredInv[1]+'-'+elementContraCredInv[2]+'-'+elementContraCredInv[0]+'-'+elementContraCredInv[6]+'-'+elementContraCredInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalContraInv = parseFloat(totalContraInv) + parseFloat(elementContraCredInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalContraInv);
-
-
-                    totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
-
-                    ramas.push(totalInv);
-
-
-                    //Cdp Inversion
-                    var totalCdpInv = 0;
-                    this.cuentasCcpetUsadasCdpInv.forEach(elementCdpInv => {
-                        var detProy = elementCdpInv[4]+'-'+elementCdpInv[1]+'-'+elementCdpInv[2]+'-'+elementCdpInv[0]+'-'+elementCdpInv[6]+'-'+elementCdpInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalCdpInv);
-
-                    //Rp Inversion
-                    var totalRpInv = 0;
-                    this.cuentasCcpetUsadasRpInv.forEach(elementRpInv => {
-                        var detProy = elementRpInv[4]+'-'+elementRpInv[1]+'-'+elementRpInv[2]+'-'+elementRpInv[0]+'-'+elementRpInv[6]+'-'+elementRpInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalRpInv);
-
-                    //Cxp Inversion
-                    var totalCxpInv = 0;
-                    this.cuentasCcpetUsadasCxpInv.forEach(elementCxpInv => {
-                        var detProy = elementCxpInv[4]+'-'+elementCxpInv[1]+'-'+elementCxpInv[2]+'-'+elementCxpInv[0]+'-'+elementCxpInv[6]+'-'+elementCxpInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalCxpInv);
-
-                    //Egreso Inversion
-                    var totalEgresoInv = 0;
-                    this.cuentasCcpetUsadasEgresoInv.forEach(elementEgresoInv => {
-                        var detProy = elementEgresoInv[4]+'-'+elementEgresoInv[1]+'-'+elementEgresoInv[2]+'-'+elementEgresoInv[0]+'-'+elementEgresoInv[6]+'-'+elementEgresoInv[3];
-                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
-                            totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
-                        }
-                    });
-
-                    ramas.push(totalEgresoInv);
-
-                    var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
-
-                    ramas.push(Number(saldoInv.toFixed(2)));
-
-                    this.arbolInversion.push(ramas);
-                }
-
 
             });
             //this.arbolInversion.sort();
