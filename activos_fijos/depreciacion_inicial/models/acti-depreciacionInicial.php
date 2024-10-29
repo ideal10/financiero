@@ -31,7 +31,7 @@
                 $data = []; 
     
                 //busca los comprobantes realizados tanto de depreciacion inicial como en depreciacion mensual
-                $sql_comprobante = "SELECT numacti AS placa, SUM(valdebito) AS valorDepreciado FROM comprobante_det WHERE (tipo_comp = 22 OR tipo_comp = 78) AND valdebito != 0 GROUP BY numacti";
+                $sql_comprobante = "SELECT numacti AS placa, SUM(valdebito) AS valorDepreciado FROM comprobante_det WHERE (tipo_comp = 22 OR tipo_comp = 78) AND valdebito != 0 AND estado = '1' GROUP BY numacti";
                 $comprobantes = $this->select_all($sql_comprobante);
     
                 //Busca los activos creados y luego valida que ese número de placa no este en la tabla de depreciacion inicial
