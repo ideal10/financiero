@@ -49,16 +49,11 @@
     
                         foreach ($comprobantes as $j => $comprobante) {
                             $indice = array_search($activo["placa"], $comprobante);
-
-                            if ($indice) {
-                                $arrayTemp["valorDepreciado"] = round($comprobante["valorDepreciado"], 2);
-                                break;
-                            }
-                            else {
-                                $arrayTemp["valorDepreciado"] = 0;
-                            }
+                            break;
                         }
                         
+                        $arrayTemp["valorDepreciado"] = $indice ? round($comprobante["valorDepreciado"], 2) : 0;
+
                         $arrayTemp["valorADepreciar"] = 0;
                         $arrayTemp["valorDepreciarMensual"] = 0;
                         array_push($data, $arrayTemp);
