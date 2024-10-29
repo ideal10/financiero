@@ -161,7 +161,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="table-responsive table-sm">
+                    <div class="overflow-auto" style="height:30vh">
                         <table  class="table fw-normal">
                             <thead>
                                 <tr>

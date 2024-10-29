@@ -127,7 +127,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="table-responsive max-vh-50">
+                    <div class="overflow-auto" style="height:50vh">
                         <table  class="table fw-normal">
                             <thead>
                                 <tr>

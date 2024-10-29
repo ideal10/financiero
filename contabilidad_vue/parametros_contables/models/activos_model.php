@@ -133,7 +133,7 @@
             $sql = "SELECT id as codigo, nombre,estado FROM acti_activos_cab WHERE id = $this->strId";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT * FROM acti_activos_det WHERE id_cab=$this->strId GROUP BY tipo";
+                $sql = "SELECT * FROM acti_activos_det WHERE id_cab=$this->strId GROUP BY tipo ORDER BY DATE(fechainicial) DESC";
                 $detalle = $this->select_all($sql);
                 $clase ="";
                 $grupo ="";

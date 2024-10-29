@@ -125,7 +125,8 @@
             if(!empty($request)){
                 $sql = "SELECT codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial
                 FROM conceptoscontables_det
-                WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND estado = 'S' AND modulo = '$this->intModulo' AND cuenta != ''";
+                WHERE codigo = '$strId' AND tipo = '$this->strTipo' AND estado = 'S' AND modulo = '$this->intModulo' AND cuenta != ''
+                ORDER BY DATE(fechainicial) DESC";
                 $request['detalle'] = $this->select_all($sql);
             }
             return $request;

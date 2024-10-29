@@ -109,7 +109,7 @@
             $sql = "SELECT nombre,codigo,beneficiario FROM humvariablesretenciones WHERE codigo = '$strId'";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT * FROM humvariablesretenciones_det WHERE codigo = '$strId' AND estado = 'S' AND cuenta != ''";
+                $sql = "SELECT * FROM humvariablesretenciones_det WHERE codigo = '$strId' AND estado = 'S' AND cuenta != '' ORDER BY DATE(fechainicial) DESC";
                 $request['detalle'] = $this->select_all($sql);
             }
             return $request;
