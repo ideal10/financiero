@@ -47,8 +47,7 @@
                     $arrayTemp = [];
     
                     $indice = array_search($activo["placa"], array_column($comprobantes, 'placa'));
-                    
-                    if ($indice) {
+                    if (!$indice) {
                         $clase = substr($activo["placa"], 0, 1);
                         $grupo = substr($activo["placa"], 1, 2);
                         $tipo = substr($activo["placa"], 3, 3);
@@ -56,7 +55,7 @@
                         $sql_meses = "SELECT deprecia FROM actipo WHERE niveldos = '$clase' AND niveluno = '$grupo' AND codigo = '$tipo'";
                         $meses = $this->select($sql_meses);
                         
-                        if ($meses > 0) {
+                        if ($meses["deprecia"] > 0) {
                             $valueDeprecionMensual = round(($activo["valor"] / $meses["deprecia"]), 2);
     
                             $fechaInicial = new DateTime($activo["fechact"]);
