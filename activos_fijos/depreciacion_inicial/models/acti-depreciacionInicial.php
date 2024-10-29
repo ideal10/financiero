@@ -62,6 +62,8 @@
                             $diferencia = $fechaInicial->diff($fechaFinal);
                             $mesesDiferencia = ($diferencia->y * 12) + $diferencia->m;
                             $valorADepreciar = round(($mesesDiferencia * $valueDeprecionMensual), 2);
+                            $mesesDiferencia = $mesesDiferencia > $meses["deprecia"] ? $meses["deprecia"] : $mesesDiferencia;
+                            $valorADepreciar = $valorADepreciar >= $activo["valor"] ? $activo["valor"] : $valorADepreciar;
                             $saldo = round(($activo["valor"] - $valorADepreciar), 2);
                             
                             $arrayTemp["placa"] = $activo["placa"];
