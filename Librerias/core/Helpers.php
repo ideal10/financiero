@@ -209,6 +209,15 @@
         }
         return $strNombre;
     }
+    function getTerceros(){
+        $con = new Mysql();
+        $sql = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
+        THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+        ELSE razonsocial END AS nombre
+        FROM terceros";
+        $request = $con->select_all($sql);
+        return $request;
+    }
     function getNombreIngreso(string $id){
         $con = new Mysql();
         $sql = "SELECT * FROM tesoingresos WHERE codigo='$id' AND estado = 'S'";

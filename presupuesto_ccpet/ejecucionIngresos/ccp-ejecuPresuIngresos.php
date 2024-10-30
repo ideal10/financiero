@@ -98,7 +98,8 @@
                 $arrayNuevo[1] == $arrayBase[$i][2] &&
                 $arrayNuevo[2] == $arrayBase[$i][1] &&
                 $arrayNuevo[3] == $arrayBase[$i][6] &&
-                $arrayNuevo[4] == $arrayBase[$i][5]
+                $arrayNuevo[4] == $arrayBase[$i][5] &&
+                $arrayNuevo[6] == $arrayBase[$i][19]
             ) {
                 return $i;
             }
@@ -127,7 +128,6 @@
     function validaArrayConsultaRecaudos($arrayNuevo, $arrayBase) {
 
         for ($i=0; $i < count($arrayBase); $i++) {
-
             if (
                 $arrayNuevo[0] == $arrayBase[$i][3] &&
                 $arrayNuevo[1] == $arrayBase[$i][5] &&
@@ -607,7 +607,7 @@
                             array_push($datos2, $rowPptoNotasBanPpto[4]); //valor
                             array_push($datos2, ""); //cpc
                             array_push($datos2, $rowPptoNotasBanPpto[5]); //Cuenta clasificadora
-
+                            array_push($datos2, "notas");
                             array_push($consulta, $datos2);
                         }
                     }
@@ -632,6 +632,7 @@
                             array_push($prueba, $consulta[$i][5]); //recaudo consulta
                             $prueba[19]=$consulta[$i][7];
                             $prueba[20]=selectNombreClasificador($consulta[$i][7],$_POST["cuentas"][$x][0]);
+                            $prueba[21]=$consulta[$i][8];
                             array_push($datosBase, $prueba);
                         }
                         else {
@@ -1023,12 +1024,12 @@
                             array_push($datos2, $rowSuperavit[4]); //valor
                             array_push($datos2, ""); //cpc
                             array_push($datos2, $rowSuperavit[5]); //Clasificador superavit
+                            array_push($datos2, "superavit"); //Clasificador superavit
                             array_push($superavit, $datos2);
                         }
                     }
 
                     for ($i=0; $i < count($superavit); $i++) {
-
                         $result = validaArrayConsultaRecaudos($superavit[$i], $datosBase);
 
                         if ($result == -1) {
@@ -1051,6 +1052,7 @@
                             array_push($prueba, $superavit[$i][5]); //recaudo consulta
                             $prueba[19]=$superavit[$i][7];
                             $prueba[20]=selectNombreClasificador($superavit[$i][7],$_POST["cuentas"][$x][0]);
+                            $prueba[21]=$superavit[$i][8];
                             array_push($datosBase, $prueba);
                         }
                         else {
