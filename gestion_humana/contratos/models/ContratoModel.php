@@ -21,7 +21,16 @@
         }
 
         public function selectCargos(){
-            $sql = "SELECT codcargo, nombrecargo, clasificacion FROM planaccargos WHERE estado = 'S' ORDER BY codcargo DESC";
+            $sql = "SELECT
+            c.codcargo as codigo,
+            c.nombrecargo as nombre,
+            c.clasificacion,
+            s.valor,
+            s.id_nivel as escala,
+            s.nombre as nivel_salarial
+            FROM planaccargos c
+            INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+            WHERE c.estado = 'S' AND s.estado = 'S' ORDER BY c.codcargo DESC";
             $request = $this->select_all($sql);
             return $request;
         }
