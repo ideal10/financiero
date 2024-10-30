@@ -268,7 +268,7 @@ $pdf->Cell(223, 5, 'SON: ' . strtoupper($_POST['letras'] . " M/CTE"), 'T', 0, 'L
 $pdf->SetFont('helvetica', '', 7);
 $pdf->Cell(30, 5, 'Total:', 'T', 0, 'R');
 $pdf->Cell(24, 5, '$' . number_format($_POST['cuentagas2'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 'T', 1, 'R');
-$pdf->ln(4);
+$pdf->ln(6);
 for ($x = 0; $x < count($_POST['ppto']); $x++) {
     /* $pdf->ln(6);
           $v=$pdf->gety();
