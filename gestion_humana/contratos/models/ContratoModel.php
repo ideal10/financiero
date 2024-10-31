@@ -40,7 +40,7 @@
             return $request;
         }
         public function selectPeriodos(){
-            $sql = "SELECT id_periodo as codigo,nombre,dias FROM humperiodos ORDER BY id_periodo DESC";
+            $sql = "SELECT id_periodo as codigo,nombre,dias FROM humperiodos ORDER BY id_periodo";
             $request = $this->select_all($sql);
             return $request;
         }

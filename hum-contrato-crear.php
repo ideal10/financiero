@@ -83,7 +83,7 @@
                     <div class="nav-item" @click="showTab(2)">Parafiscales</div>
                     <div class="nav-item" @click="showTab(3)">Clausula de obligaciones</div>
                     <div class="nav-item" @click="showTab(4)">Otras cláusulas</div>
-                    <div class="nav-item" @click="showTab(5)">Visualizar contrato</div>
+                    <div class="nav-item exclude bg-success text-white" @click="exportData()">Visualizar contrato</div>
                 </div>
 
                 <!--CONTENIDO TABS-->
@@ -96,7 +96,7 @@
                                 <div class="w-50 d-flex">
                                     <div class="form-control">
                                         <label class="form-label">Tipo de contrato <span class="text-danger fw-bolder">*</span>:</label>
-                                        <select>
+                                        <select v-model="selectContrato">
                                             <option value="1">Término indefinido</option>
                                             <option value="2">Término fijo</option>
                                             <option value="3">Ocasional o transitorio</option>
@@ -106,20 +106,19 @@
                                     </div>
                                     <div class="form-control">
                                         <label class="form-label">Periodo de pago <span class="text-danger fw-bolder">*</span>:</label>
-                                        <select>
-                                            <option value="1">Mensual</option>
-                                            <option value="2">Quincenal</option>
+                                        <select v-model="selectPeriodo">
+                                            <option v-for="(data,index) in arrPeriodos" :value="data.dias">{{data.nombre}}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="w-50 d-flex">
                                     <div class="form-control">
                                         <label class="form-label">Fecha de ingreso <span class="text-danger fw-bolder">*</span>:</label>
-                                        <input type="date">
+                                        <input type="date" v-model="txtFechaIngreso">
                                     </div>
-                                    <div class="form-control">
+                                    <div class="form-control" v-if="selectContrato == 2">
                                         <label class="form-label">Fecha de terminación <span class="text-danger fw-bolder">*</span>:</label>
-                                        <input type="date">
+                                        <input type="date" v-model="txtFechaTerminacion">
                                     </div>
                                 </div>
                             </div>
@@ -132,13 +131,13 @@
                                                 {{ data.codigo+" - "+data.nombre }}
                                             </option>
                                         </select>
-                                        <input type="text" placeholder="Número de cuenta">
+                                        <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria">
                                     </div>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true" @change="search('cod_tercero')" >
+                                        <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true;terceroType=1" @change="search('cod_tercero')" >
                                         <input type="text" v-model="objTercero.nombre" disabled>
                                     </div>
                                 </div>
@@ -172,7 +171,7 @@
                                 <div class="d-flex w-50">
                                     <div class="form-control">
                                         <label class="form-label">Jornada laboral <span class="text-danger fw-bolder">*</span>:</label>
-                                        <select>
+                                        <select v-model="selectJornada">
                                             <option value="1">Lunes a viernes</option>
                                             <option value="2">Lunes a sábado</option>
                                             <option value="3">Lunes a domingo</option>
@@ -181,27 +180,27 @@
                                     <div class="form-control">
                                         <label class="form-label">Horario <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex align-items-center justify-between">
-                                            <input type="time" name="" id="">
+                                            <input type="time" v-model="txtJornadaLvInicio">
                                             <span class="me-1 ms-1">-</span>
-                                            <input type="time" name="" id="">
+                                            <input type="time" v-model="txtJornadaLvFinal">
                                         </div>
                                     </div>
                                 </div>
                                 <div class="w-50 d-flex">
-                                    <div class="form-control">
+                                    <div class="form-control" v-if="selectJornada == 2 || selectJornada == 3">
                                         <label class="form-label">Horario sábado <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex align-items-center justify-between">
-                                            <input type="time" name="" id="">
+                                            <input type="time" v-model="txtJornadaLsInicio">
                                             <span class="me-1 ms-1">-</span>
-                                            <input type="time" name="" id="">
+                                            <input type="time" v-model="txtJornadaLsFinal">
                                         </div>
                                     </div>
-                                    <div class="form-control">
+                                    <div class="form-control" v-if="selectJornada == 3">
                                         <label class="form-label">Horario domingo <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex align-items-center justify-between">
-                                            <input type="time" name="" id="">
+                                            <input type="time" v-model="txtJornadaLdInicio">
                                             <span class="me-1 ms-1">-</span>
-                                            <input type="time" name="" id="">
+                                            <input type="time" v-model="txtJornadaLdFinal">
                                         </div>
                                     </div>
                                 </div>
@@ -260,8 +259,8 @@
                             <div class="form-control">
                                 <label class="form-label">EPS <span class="text-danger fw-bolder">*</span>:</label>
                                 <div class="d-flex">
-                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true" @change="search('cod_tercero')" >
-                                    <input type="text" v-model="objTercero.nombre" disabled>
+                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objEps.codigo" @dblclick="isModalTercero=true;terceroType=2" @change="search('cod_tercero')" >
+                                    <input type="text" v-model="objEps.nombre" disabled>
                                 </div>
                             </div>
                             <div class="form-control w-25">
@@ -273,8 +272,8 @@
                             <div class="form-control">
                                 <label class="form-label">ARL <span class="text-danger fw-bolder">*</span>:</label>
                                 <div class="d-flex">
-                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true" @change="search('cod_tercero')" >
-                                    <input type="text" v-model="objTercero.nombre" disabled>
+                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objArl.codigo" @dblclick="isModalTercero=true;terceroType=3" @change="search('cod_tercero')" >
+                                    <input type="text" v-model="objArl.nombre" disabled>
                                 </div>
                             </div>
                             <div class="form-control w-25">
@@ -286,8 +285,8 @@
                             <div class="form-control">
                                 <label class="form-label">AFP <span class="text-danger fw-bolder">*</span>:</label>
                                 <div class="d-flex">
-                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true" @change="search('cod_tercero')" >
-                                    <input type="text" v-model="objTercero.nombre" disabled>
+                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objAfp.codigo" @dblclick="isModalTercero=true;terceroType=4" @change="search('cod_tercero')" >
+                                    <input type="text" v-model="objAfp.nombre" disabled>
                                 </div>
                             </div>
                             <div class="form-control w-25">
@@ -299,8 +298,8 @@
                             <div class="form-control">
                                 <label class="form-label">Fondo de censantías <span class="text-danger fw-bolder">*</span>:</label>
                                 <div class="d-flex">
-                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true" @change="search('cod_tercero')" >
-                                    <input type="text" v-model="objTercero.nombre" disabled>
+                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objFondo.codigo" @dblclick="isModalTercero=true;terceroType=5" @change="search('cod_tercero')" >
+                                    <input type="text" v-model="objFondo.nombre" disabled>
                                 </div>
                             </div>
                             <div class="form-control w-25">
@@ -328,39 +327,39 @@
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label">Salud funcionario <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaSaludFuncionario">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">Salud empleador <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaSaludEmpleador">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">Pensión funcionario <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaPensionFuncionario">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">Pensión empleador <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaPensionEmpleador">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">CCF <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaCcf">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">ICBF <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaIcbf">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">SENA <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaSena">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">Interés cesantías <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaInterCesantias">
                             </div>
                             <div class="form-control">
                                 <label class="form-label">ESAP <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number">
+                                <input type="number" v-model="txtParaEsap">
                             </div>
                         </div>
                     </div>
@@ -371,26 +370,17 @@
                                 <div class="d-flex">
                                     <div class="form-control m-0 mt-2 mb-2">
                                         <div class="d-flex">
-                                            <input type="text">
-                                            <button type="button" class="btn btn-primary">Agregar</button>
+                                            <input type="text" v-model="txtObligacionEmpleador">
+                                            <button type="button" @click="addObligacion()" class="btn btn-primary">Agregar</button>
                                         </div>
                                     </div>
                                 </div>
+                                <h2 class="titulos m-0">Obligaciones creadas</h2>
                                 <div class="overflow-auto" style="height:50vh">
-                                    <table class="table fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th>Descripción</th>
-                                                <th>Opciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>asd</td>
-                                                <td></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-for="(data,index) in arrObligaciones" :key="index" v-if="data.type == 1">
+                                        <input type="text" v-model="data.value">
+                                        <button type="button" class="btn btn-danger" @click="delItem(index)">Eliminar</button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="w-50">
@@ -398,26 +388,17 @@
                                 <div class="d-flex">
                                     <div class="form-control m-0 mt-2 mb-2">
                                         <div class="d-flex">
-                                            <input type="text">
-                                            <button type="button" class="btn btn-primary">Agregar</button>
+                                            <input type="text" v-model="txtObligacionEmpleado">
+                                            <button type="button" @click="addObligacion(2)" class="btn btn-primary">Agregar</button>
                                         </div>
                                     </div>
                                 </div>
+                                <h2 class="titulos m-0">Obligaciones creadas</h2>
                                 <div class="overflow-auto" style="height:50vh">
-                                    <table class="table fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th>Descripción</th>
-                                                <th>Opciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>asd</td>
-                                                <td></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-for="(data,index) in arrObligaciones" :key="index" v-if="data.type == 2">
+                                        <input type="text" v-model="data.value">
+                                        <button type="button" class="btn btn-danger" @click="delItem(index)">Eliminar</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -425,28 +406,33 @@
                     <div class="nav-content">
                         <div class="d-flex">
                             <div class="form-control">
-                                <label class="form-label">Cláusulas <span class="text-danger fw-bolder">*</span>:</label>
+                                <label class="form-label">Cláusulas:</label>
                                 <div class="d-flex">
-                                    <textarea rows="3"></textarea>
-                                    <button type="button" class="btn btn-primary">Agregar</button>
+                                    <textarea  v-model="txtClausula"></textarea>
+                                </div>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Parágrafo (opcional)</label>
+                                <div class="d-flex">
+                                    <textarea  v-model="txtParagrafo"></textarea>
+                                    <button type="button" class="btn btn-primary" @click="addClausula()">Agregar</button>
                                 </div>
                             </div>
                         </div>
                         <h2 class="titulos m-0">Claúsulas creadas</h2>
                         <div class="overflow-auto" style="height:50vh">
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">Artículo 1 <span class="text-danger fw-bolder">*</span>:</label>
-                                    <textarea rows="3"></textarea>
-                                </div>
-                            </div>
-                            <hr>
-                            <div class="d-flex">
-                                <div class="form-control ms-4">
-                                    <label class="form-label">Parágrafo <span class="text-danger fw-bolder">*</span>:</label>
-                                    <div class="d-flex">
-                                        <textarea type="text"></textarea>
-                                        <button type="button" class="btn btn-primary">Agregar</button>
+                            <div v-for="(data,index) in arrClausulas" :key="index">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label fw-bold">Artículo.</label>
+                                        <textarea  v-model="data.clausula"></textarea>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label fw-bold">Parágrafo</label>
+                                        <div class="d-flex">
+                                            <textarea  v-model="data.paragrafo"></textarea>
+                                            <button type="button" class="btn btn-danger" @click="delItem(index,2)">Eliminar</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
