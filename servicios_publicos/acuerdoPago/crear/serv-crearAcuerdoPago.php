@@ -415,26 +415,26 @@
                 
                                 for ($x=0; $x < count($concepto); $x++) 
                                 { 
-                                    if($concepto[$x][3] == 'N' and $concepto[$x][2] == 'S') {
-                                        $cuentaDebito = $concepto[$x][0];
+                                    if($concepto[$x][3] == 'S' and $concepto[$x][2] == 'N') {
+                                        $cuentaCuatro = $concepto[$x][0];
                                     }
-                                    if ($concepto[$x][3] == 'S' and $concepto[$x][2] == 'N') {
+                                    if ($concepto[$x][3] == 'N' and $concepto[$x][2] == 'S') {  
                                         $cuentaCredito = $concepto[$x][0];
                                     }
                                 }
                 
                                 //Liquidación de intereses
                                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                    VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
+                                    VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
                                 mysqli_query($linkbd,$sqlr);
                         
                                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                    VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', 0, $interesMoratorio[$i], '1', '$vigencia')";
+                                    VALUES ('$tipoComprobante $consecutivo', '$cuentaCuatro', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', 0, $interesMoratorio[$i], '1', '$vigencia')";
                                 mysqli_query($linkbd,$sqlr);
                 
                                 //traslado de intereses
                                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                    VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Acuerdo de pago de interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
+                                    VALUES ('$tipoComprobante $consecutivo', '$cuentaAcuerdo', '$documento', '$row[1]', 'Acuerdo de pago de interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
                                 mysqli_query($linkbd,$sqlr);
                         
                                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
