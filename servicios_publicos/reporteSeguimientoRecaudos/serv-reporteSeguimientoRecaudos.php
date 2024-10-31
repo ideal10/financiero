@@ -68,13 +68,13 @@
                 $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-                $value_liquida_debito = ["$tipoComprobante $consecutivo", "$cuentaCredito", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", "", $valor, 0, "1", "$vigencia"];
+                $value_liquida_debito = ["$tipoComprobante $consecutivo", "$cuentaCuatro", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", "", $valor, 0, "1", "$vigencia"];
                 
-                $value_liquida_credito = ["$tipoComprobante $consecutivo", "$cuentaCuatro", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", "", 0, $valor, "1", "$vigencia"];
+                $value_liquida_credito = ["$tipoComprobante $consecutivo", "$cuentaCredito", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", "", 0, $valor, "1", "$vigencia"];
 
                 $value_debito = ["$tipoComprobante $consecutivo", "$cuentaDebito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", "", $valor, 0, "1", "$vigencia"];
                 
-                $value_credito = ["$tipoComprobante $consecutivo", "$cuentaCredito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", "", 0, $valor, "1", "$vigencia"];
+                $value_credito = ["$tipoComprobante $consecutivo", "$cuentaCuatro", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", "", 0, $valor, "1", "$vigencia"];
 
                 $this->insert($sql, $value_liquida_debito);
                 $this->insert($sql, $value_liquida_credito);
