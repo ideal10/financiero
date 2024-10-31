@@ -3,8 +3,8 @@
 	require '../../../funciones.inc';
 	session_start();
 	if($_POST){
-		$base = isset($_POST['base']) ? $_POST['base'] : null;
-		$usuario = isset($_POST['usuario']) ? $_POST['usuario'] : null;
+		$base = isset($_POST['base']) ?  base64_decode($_POST['base']) : null;
+		$usuario = isset($_POST['usuario']) ? base64_decode($_POST['usuario']) : null;
 		$obj = new Plantilla($base, $usuario);
 		switch ($_POST['action']){
 			case 'iniEntidad':
