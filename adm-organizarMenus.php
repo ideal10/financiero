@@ -37,7 +37,6 @@
 				margin: 20px;
 				position: relative;
 			}
-
 			.dropdown-menu, .submenu {
 				list-style: none;
 				padding: 0;
@@ -47,7 +46,6 @@
 				background: #ffffff;
 				box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 			}
-
 			.dropdown-menu li, .submenu li {
 				padding: 10px 15px;
 				cursor: pointer;
@@ -55,17 +53,16 @@
 				border-radius: 5px;
 				transition: background-color 0.3s ease, box-shadow 0.3s ease;
 				position: relative;
+				font-family: inherit;
+				font-size: 16px !important;
 			}
-
 			.dropdown-menu li:last-child, .submenu li:last-child {
 				border-bottom: none;
 			}
-
 			.dropdown-menu li:hover, .submenu li:hover {
 				background-color: #f1f1f1;
 				box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
 			}
-
 			.dropdown-menu .submenu {
 				display: none;
 				position: absolute;
@@ -77,9 +74,7 @@
 				border-radius: 8px;
 				background: #f9f9f9;
 				box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-				white-space: nowrap;
 			}
-
 			.dropdown-menu li:hover .submenu {
 				display: block;
 			}
@@ -98,6 +93,7 @@
 				overflow: auto;
 				background-color: rgb(0, 0, 0);
 				background-color: rgba(0, 0, 0, 0.4);
+				border-radius: 8px;
 			}
 			.modal-content {
 				background-color: #fefefe;
@@ -106,7 +102,6 @@
 				border: 1px solid #888;
 				width: 80%;
 			}
-
 		</style>
 	</head>
 	<body>
@@ -190,24 +185,72 @@
 				</article>
 			</div>
 			<div v-if="showModal" class="modal">
-				<div class="modal-content">
-					<h3>Editar Opción</h3>
-					<label for="nom_opcion">Nombre Opción:</label>
-					<input type="text" id="nom_opcion" v-model="currentOption.nom_opcion">
-					
-					<label for="ruta_opcion">Ruta Opción:</label>
-					<input type="text" id="ruta_opcion" v-model="currentOption.ruta_opcion">
-					
-					<label for="comando">Comando:</label>
-					<input type="text" id="comando" v-model="currentOption.comando">
-					
-					<label for="orden">Orden:</label>
-					<input type="number" id="orden" v-model="currentOption.orden">
-					
-					<button @click="confirmSave">Guardar</button>
-					<button @click="cancelEdit">Cancelar</button>
-					<button @click="confirmDelete">Eliminar</button>
-				</div>
+				<transition name="modal">
+					<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
+									<div class="modal-content" style="width: 100% !important;" scrollable>
+										<div class="modal-header">
+											<h5 class="modal-title">Editar Opción</h5>
+										</div>
+										<div class="modal-body overflow-hidden">
+											<div class="bg-white">
+												<h2 class="titulos m-0">Campos Opciones</h2>
+												<div class="w-100">
+													<div class="d-flex w-100">
+														<div class="form-control w-25">
+															<label class="form-label" for="">Nombre Opción:</label>
+															<input type="text" class="text-center" id="nom_opcion" v-model="currentOption.nom_opcion">
+														</div>
+														<div class="form-control w-25">
+															<label class="form-label" for="">Ruta Opción:</label>
+															<input type="text" class="text-center" id="ruta_opcion" v-model="currentOption.ruta_opcion">
+														</div>
+														<div class="form-control w-25">
+															<label class="form-label" for="">Comando:</label>
+															<input type="text" class="text-center" id="comando" v-model="currentOption.comando">
+														</div>
+														<div class="form-control w-25">
+															<label class="form-label" for="">Comando:</label>
+															<input type="number" class="text-center" id="orden" v-model="currentOption.orden">
+														</div>
+													</div>
+													<div class="d-flex w-100">
+														<div class="form-control w-100"></div>
+													</div>
+													<div class="d-flex w-100">
+														<div class="form-control w-100"></div>
+													</div>
+													<div class="d-flex w-100">
+														<div class="form-control w-15">
+															<button type="button" @click="confirmSave" class="btn btn-success me-2">Guardar</button>
+														</div>
+														<div class="form-control w-15">
+															<button type="button" @click="confirmDelete" class="btn btn-danger me-2">Eliminar</button>
+														</div>
+														<div class="form-control w-15">
+															<button type="button" @click="cancelEdit"class="btn btn-white me-2">Cancelar</button>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+
+												
+												
+												
+												
+												
+												
+												
+										
+										</div>
+									</div>
+								</div>
+							</div>
+					</div>
+
+				</transition>
 			</div>
 
 		</section>
