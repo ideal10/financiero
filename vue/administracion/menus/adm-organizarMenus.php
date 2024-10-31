@@ -95,8 +95,8 @@
 				$ruta_opcion = $_POST['ruta_opcion'];
 				$comando = $_POST['comando'];
 				$orden = $_POST['orden'];
-			 	 $sql = "UPDATE opciones SET nom_opcion = '$nom_opcion', ruta_opcion = '$ruta_opcion', comando = '$comando', orden = '$orden' WHERE id_opcion = '$id_opcion'";
-			  mysqli_query($this->linkbd, $sql);
+				$sql = "UPDATE opciones SET nom_opcion = '$nom_opcion', ruta_opcion = '$ruta_opcion', comando = '$comando', orden = '$orden' WHERE id_opcion = '$id_opcion'";
+				mysqli_query($this->linkbd, $sql);
 			}
 			die();
 		}
@@ -112,8 +112,8 @@
 		public function deleteOption() {
 			if (!empty($_SESSION)) {
 				$id_opcion = $_POST['id_opcion'];
-			  	$sql = "DELETE FROM opciones WHERE id_opcion = '$id_opcion'";
-			  	mysqli_query($this->linkbd, $sql);
+				$sql = "DELETE FROM opciones WHERE id_opcion = '$id_opcion'";
+				mysqli_query($this->linkbd, $sql);
 			}
 			die();
 		}
