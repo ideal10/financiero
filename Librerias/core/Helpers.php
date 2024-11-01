@@ -404,4 +404,24 @@
         $result = $upper ? strtoupper($result." ".$extra) : $result;
         return $result;
     }
+    function getDuracionTiempo($fechaInicial,$fechaFinal,$mostrarValor = false){
+        $fechaInicio = new DateTime($fechaInicial);
+        $fechaFinal = new DateTime($fechaFinal);
+        $intervalo = $fechaInicio->diff($fechaFinal);
+        $duracion = '';
+        if ($intervalo->y > 0) {
+            $duracion .= $intervalo->y . ' año' . ($intervalo->y > 1 ? 's ' : ' ');
+        }
+        if ($intervalo->m > 0) {
+            $duracion .= $intervalo->m . ' mes' . ($intervalo->m > 1 ? 'es ' : ' ');
+        }
+        if ($intervalo->d > 0) {
+            $duracion .= $intervalo->d . ' dia' . ($intervalo->d > 1 ? 's' : '');
+        }
+        if($mostrarValor){
+
+            return array("y"=>$intervalo->y,"m"=>$intervalo->m,"d"=>$intervalo->d);
+        }
+        return $duracion;
+    }
 ?>
