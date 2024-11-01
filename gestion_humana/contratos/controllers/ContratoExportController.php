@@ -20,6 +20,8 @@
                     $arrHorario = $arrData['horario'];
                     $arrPeriodo = $arrData['periodo'];
                     $arrClausulas = $arrData['clausulas'];
+                    $arrBanco = $arrData['cuenta_bancaria'];
+                    $arrShowClausulas = [];
                     $request = configBasica();
                     $strTipoDoc = $this->select("SELECT nombre FROM docindentidad WHERE estado = 1 AND id_tipodocid = '{$arrTercero['tipodoc']}'")['nombre'];
                     $strNit = $request['nit'];
@@ -31,29 +33,29 @@
                     $arrTipoContrato = array(
                         1=>"Contrato laboral termino indefinido",
                         2=>"Contrato laboral termino fijo",
-                        3=>"Contrato laboral ocasional o transitorio",
-                        4=>"Contrato obra o labor",
-                        5=>"Contrato por prestación de servicios"
+                        3=>"Contrato obra o labor",
                     );
                     $strTipoContrato = $arrTipoContrato[$arrData['contrato']];
-
+                    $labor = $arrData['contrato'] == 3 ? " donde desempeñará las labores de la obra o labor contratada ".strtoupper($arrData['labor']) : "";
                     $encabezado = 'Entre las partes, por un lado '.strtoupper($strRepresentante).', representante legal de '.$strRazon.'
                     con NIT '.$strNit.', quien en adelante y para los efectos del presente contrato se denomina como EL EMPLEADOR, y por el otro, '.$strNombreTercero.',
                     domiciliado en la dirección '.$arrTercero['direccion'].', identificado con '.strtolower($strTipoDoc)." ".$arrTercero['codigo'].'
                     quien en adelante y para los efectos del presente contrato se denomina como EL TRABAJADOR,
                     hemos acordado suscribir este contrato de trabajo el dia '.$arrFecha[2].'
-                    de '.$arrMeses[$arrFecha[1]].' del '.$arrFecha[0].', el cual se regirá por las siguientes cláusulas:<br>';
+                    de '.$arrMeses[$arrFecha[1]].' del '.$arrFecha[0].$labor.', el cual se regirá por las siguientes cláusulas:<br>';
 
-                    $clausula1 = '<strong>ARTICULO 1</strong>. Naturaleza y Objeto. Se trata de un '.strtolower($strTipoContrato).',
+                    $clausula1 = 'Naturaleza y Objeto. Se trata de un '.strtolower($strTipoContrato).',
                     en vigencia del cual el EMPLEADOR contrata al TRABAJADOR para que este de forma personal,
                     dirija su capacidad de trabajo en aras de la prestación de servicios y desempeño de las actividades propias del cargo de '.$arrCargo['nombre'].',
-                    y como contraprestación el EMPLEADOR pagará una remuneración<br><br>';
+                    y como contraprestación el EMPLEADOR pagará una remuneración.<br><br>';
+
+                    array_push($arrShowClausulas,$clausula1);
 
 
                     $arrObligacionesEmpleador = array_filter($arrData['obligaciones'],function($e){return $e['type']==1;});
                     $arrObligacionesEmpleado = array_filter($arrData['obligaciones'],function($e){return $e['type']==2;});
 
-                    $clausula2 = '<strong>ARTICULO 2.</strong> Obligaciones de las partes. <br><br>1. Del empleador <ol style="list-style-type:lower-alpha">';
+                    $clausula2 = 'Obligaciones de las partes. <br><br>1. Del empleador <ol style="list-style-type:lower-alpha">';
                     foreach ($arrObligacionesEmpleador as $data) {
                         $clausula2.= '<li>'.$data['value'].'</li>';
                     }
@@ -62,22 +64,50 @@
                         $clausula2.= '<li>'.$data['value'].'</li>';
                     }
                     $clausula2.='</ol><br>';
-                    $jornada1 = $intJornada == 1 ? '<li>Lunes a viernes de '.$arrHorario['inicio'].' a '.$arrHorario['final'].'</li>' : "";
-                    $jornada2 = $intJornada == 2 ? '<li>Lunes a sabado de '.$arrHorario['inicio_sabado'].' a '.$arrHorario['final_sabado'].'</li>' : "";
-                    $jornada3 = $intJornada == 3 ? '<li>Lunes a domingo de '.$arrHorario['inicio_domingo'].' a '.$arrHorario['final_domingo'].'</li>' : "";
-                    $clausula3 ='<strong>ARTICULO 3.</strong> Jornada laboral. Se obliga a laborar la jornada de la siguiente manera:';
-                    $clausula3.= '<ol>'.$jornada1.$jornada2.$jornada3.'</ol><br>';
-                    $clausula4 = '<strong>ARTICULO 4.</strong> Remuneración. El EMPLEADOR pagará al TRABAJADOR por la prestación de sus servicios un salario
-                    de '.getValorLetras($arrCargo['valor'],"M/CTE")." (".formatNum($arrCargo['valor']).') pagados de manera '.strtolower($arrPeriodo['nombre']).'<br><br>';
-                    $clasulas="";
-                    $cont = 5;
+                    array_push($arrShowClausulas,$clausula2);
+
+                    $jornada = '<li>Lunes a viernes de '.$arrHorario['inicio'].' a '.$arrHorario['final'].'</li>';
+                    if($intJornada == 2){
+                        $jornada.= '<li>Sábado de '.$arrHorario['inicio_sabado'].' a '.$arrHorario['final_sabado'].'</li>';
+                    }else if($intJornada == 3){
+                        $jornada.= '<li>Sábado de '.$arrHorario['inicio_sabado'].' a '.$arrHorario['final_sabado'].'</li>';
+                        $jornada.= '<li>Domingo de '.$arrHorario['inicio_domingo'].' a '.$arrHorario['final_domingo'].'</li>';
+                    }
+
+                    $clausula3 ='Jornada laboral. Se obliga a laborar la jornada de la siguiente manera:';
+                    $clausula3.= '<ol>'.$jornada.'</ol><br><br>';
+                    $clausulaExtra='Trabajo nocturno, suplementario, dominical y/o festivo.
+                    Todo trabajo suplementario o en horas extras y todo trabajo en domingo o festivo en los
+                    que legalmente debe concederse descanso, se remunera conforme a la ley, así como los
+                    correspondientes recargos nocturnos.<br><br>';
+
+                    array_push($arrShowClausulas,$clausula3);
+                    array_push($arrShowClausulas,$clausulaExtra);
+                    $clausula4 = 'Remuneración. El EMPLEADOR pagará al TRABAJADOR por la prestación de sus servicios un salario
+                    de '.getValorLetras($arrCargo['valor'],"M/CTE")." (".formatNum($arrCargo['valor']).').<br><br>';
+                    array_push($arrShowClausulas,$clausula4);
+
+                    $clausula5= 'Forma de pago. La forma de pago señalado en la cláusula anterior será de manera '.strtolower($arrPeriodo['nombre']).'
+                    y transferido a la cuenta bancaria '.$arrBanco['numero'].' de '.$arrBanco['banco']['nombre'].'.<br><br>';
+                    array_push($arrShowClausulas,$clausula5);
+
+                    if($arrData['contrato'] == 2){
+                        $duracion = getDuracionTiempo($arrData['fecha_ingreso'],$arrData['fecha_terminacion'],false);
+                        $clasulaDuracion = 'Duración del contrato. El presente contrato será por el término de '.$duracion.',
+                        prorrogables de forma automática por un término igual al inicialmente pactado.<br><br>';
+                        array_push($arrShowClausulas,$clasulaDuracion);
+                    }
                     foreach ($arrClausulas as $data) {
                         $paragrafo = $data['paragrafo'] != "" ? "<br><br><strong>Parágrafo.</strong> ".$data['paragrafo']."<br><br>":"";
-                        $clausula =$paragrafo != "" ? '<strong>ARTICULO '.$cont.'.</strong> '.$data['clausula'].$paragrafo : '<strong>ARTÍCULO '.$cont.'.</strong> '.$data['clausula']."<br><br>";
-                        $clasulas.= $clausula;
+                        $clausula =$paragrafo != "" ? $data['clausula'].$paragrafo : $data['clausula']."<br><br>";
+                        array_push($arrShowClausulas,$clausula);
+                    }
+                    $cuerpo ="";
+                    $cont = 1;
+                    foreach ($arrShowClausulas as $data) {
+                        $cuerpo.='<strong>ARTICULO '.$cont.'.</strong> '.$data;
                         $cont++;
                     }
-                    $cuerpo = $clausula1.$clausula2.$clausula3.$clausula4.$clasulas;
                     define("CONTRATO",$strTipoContrato);
                     define(FECHA,$arrData['fecha_ingreso']);
                     $file = "contrato_".bin2hex(random_bytes(6)).'.pdf';

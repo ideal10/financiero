@@ -33,6 +33,7 @@ var app = new Vue({
             txtJornadaLdInicio:"",
             txtJornadaLdFinal:"",
             txtCuentaBancaria:"",
+            txtNombreLabor:"",
             selectBancos:"00",
             selectUnidad:"-1",
             selectSeccion:"-1",
@@ -164,6 +165,7 @@ var app = new Vue({
             let obj = {
                 fecha_ingreso:this.txtFechaIngreso,
                 fecha_terminacion:this.txtFechaTerminacion,
+                labor:this.txtNombreLabor,
                 contrato:this.selectContrato,
                 periodo:this.arrPeriodos.filter(e=>{return e.dias == app.selectPeriodo})[0],
                 cuenta_bancaria:{
