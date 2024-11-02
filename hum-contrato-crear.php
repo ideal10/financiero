@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Tesorería</title>
+		<title>:: IDEAL 10 - Gestión humana</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -36,7 +36,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -47,7 +47,7 @@
             </div>
             <nav>
                 <table>
-                    <tr><?php menu_desplegable("teso");?></tr>
+                    <tr><?php menu_desplegable("hum");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
                     <button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
@@ -113,7 +113,7 @@
                                         <label class="form-label">Fecha de ingreso <span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="date" v-model="txtFechaIngreso">
                                     </div>
-                                    <div class="form-control">
+                                    <div class="form-control" v-if="selectContrato == 3">
                                         <label class="form-label">Nombre de la obra o labor <span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="text" v-model="txtNombreLabor">
                                     </div>

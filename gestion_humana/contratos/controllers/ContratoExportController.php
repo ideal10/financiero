@@ -12,6 +12,7 @@
         public function exportPdf(){
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
+
                 if(!empty($arrData)){
                     $arrFecha = explode("-",$arrData['fecha_ingreso']);
                     $arrMeses = getMeses();
@@ -29,7 +30,7 @@
                     $strRepresentante = strtoupper($request['representante']);
                     $strNombreTercero = strtoupper($arrTercero['nombre']);
                     $intJornada = $arrData['jornada'];
-                    //$strDireccion = $request['direccion'];
+                    $strDireccion = strtoupper($request['direccion']);
                     $arrTipoContrato = array(
                         1=>"Contrato laboral termino indefinido",
                         2=>"Contrato laboral termino fijo",
@@ -38,7 +39,7 @@
                     $strTipoContrato = $arrTipoContrato[$arrData['contrato']];
                     $labor = $arrData['contrato'] == 3 ? " donde desempeñará las labores de la obra o labor contratada ".strtoupper($arrData['labor']) : "";
                     $encabezado = 'Entre las partes, por un lado '.strtoupper($strRepresentante).', representante legal de '.$strRazon.'
-                    con NIT '.$strNit.', quien en adelante y para los efectos del presente contrato se denomina como EL EMPLEADOR, y por el otro, '.$strNombreTercero.',
+                    con NIT '.$strNit.' domiciliado en '.$strDireccion.', quien en adelante y para los efectos del presente contrato se denomina como EL EMPLEADOR, y por el otro, '.$strNombreTercero.',
                     domiciliado en la dirección '.$arrTercero['direccion'].', identificado con '.strtolower($strTipoDoc)." ".$arrTercero['codigo'].'
                     quien en adelante y para los efectos del presente contrato se denomina como EL TRABAJADOR,
                     hemos acordado suscribir este contrato de trabajo el dia '.$arrFecha[2].'
@@ -96,12 +97,21 @@
                         $clasulaDuracion = 'Duración del contrato. El presente contrato será por el término de '.$duracion.',
                         prorrogables de forma automática por un término igual al inicialmente pactado.<br><br>';
                         array_push($arrShowClausulas,$clasulaDuracion);
+                    }else if($arrData['contrato'] == 1){
+                        $duracion = getDuracionTiempo($arrData['fecha_ingreso'],$arrData['fecha_terminacion'],false);
+                        $clasulaDuracion = 'Duración del contrato. La duración del presente contrato es indefinida. Para tales efectos,
+                        inicia a regir desde el día '.$arrFecha[2].' de '.$arrMeses[$arrFecha[1]].' del '.$arrFecha[0].$labor.' y
+                        permanecerá vigente mientras subsistan las causas que le dieron origen,
+                        salvo que de común acuerdo las partes consientan en darlo por terminarlo,
+                        o se incurra en alguna de las situaciones de ley que permitan la terminación unilateral del mismo. <br><br>';
+                        array_push($arrShowClausulas,$clasulaDuracion);
                     }
                     foreach ($arrClausulas as $data) {
                         $paragrafo = $data['paragrafo'] != "" ? "<br><br><strong>Parágrafo.</strong> ".$data['paragrafo']."<br><br>":"";
                         $clausula =$paragrafo != "" ? $data['clausula'].$paragrafo : $data['clausula']."<br><br>";
                         array_push($arrShowClausulas,$clausula);
                     }
+
                     $cuerpo ="";
                     $cont = 1;
                     foreach ($arrShowClausulas as $data) {
@@ -130,18 +140,17 @@
                         $pdf->setLanguageArray($l);
                     }
                     $pdf->AddPage();
-                    $pdf->SetFont('Helvetica','',10);
-                    $titulo = '<br><h4 style="text-align:center;margin-bottom:20px;">CONTRATO DE TRABAJO ENTRE '.$strRazon.' Y '.$strNombreTercero.'</h4><br><br>';
+                    $pdf->SetFont('Helvetica','',11);
+                    $titulo = '<br><h4 style="text-align:center;margin-bottom:20px;">CONTRATO DE TRABAJO ENTRE '.$strRazon.' Y '.$strNombreTercero.'</h4><br>';
                     $pdf->writeHTML($titulo);
                     $pdf->writeHTML($encabezado);
                     $pdf->writeHTML($cuerpo);
-                    $pdf->ln();
                     //Campo para recibido y sello
                     $getY = $pdf->getY();
-                    if($getY > 233){
+                    if($getY > 250){
                         $pdf->AddPage();
                     }
-                    $pdf->SetFont('helvetica','b',10);
+                    $pdf->SetFont('helvetica','b',11);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFillColor(255,255,255);
                     $pdf->setX(10);
@@ -150,9 +159,9 @@
                     $pdf->cell(95,4,'El TRABAJADOR, ','',0,'L',1);
                     $pdf->ln();
                     $pdf->setX(10);
-                    $pdf->cell(80,20,'','B',0,'L',1);
+                    $pdf->cell(75,15,'','B',0,'L',1);
                     $pdf->setX(120);
-                    $pdf->cell(80,20,'','B',0,'L',1);
+                    $pdf->cell(75,15,'','B',0,'L',1);
                     $pdf->ln();
                     $pdf->setX(10);
                     $pdf->cell(95,4,$strRepresentante,'T',0,'L',1);

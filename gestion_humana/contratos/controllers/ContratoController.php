@@ -23,7 +23,20 @@
         }
         public function save(){
             if(!empty($_SESSION)){
-
+                $arrData = json_decode($_POST['data'],true);
+                if(!empty($arrData)){
+                    $arrPeriodo = $arrData['periodo'];
+                    $arrCuenta = $arrData['cuenta_bancaria'];
+                    $arrCargo = $arrData['cargo'];
+                    $arrTercero = $arrData['tercero'];
+                    $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
+                    $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
+                    if($arrTercero['codigo'] == "" || $arrCargo['codigo']=="" || $arrCuenta['numero'] == ""){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    }else{
+                        $request = $this->insertData()
+                    }
+                }
             }
             die();
         }
@@ -43,6 +56,8 @@
         $obj = new ContratoController();
         if($_POST['action'] == "get"){
             $obj->initialData();
+        }else if($_POST['action'] == "save"){
+            $obj->save();
         }
     }
 
