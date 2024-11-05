@@ -60,8 +60,8 @@
 				<article>
 					<!--TABS-->
 					<div ref="rTabs" class="nav-tabs bg-white p-1">
-						<div class="nav-item active" @click="showTab(1)">&nbsp&nbspEntidad&nbsp&nbsp</div>
-						<div class="nav-item"  @click="showTab(2)">&nbsp&nbspParafiscales&nbsp&nbsp</div>
+						<div class="nav-item active" @click="showTab(1)">&nbsp&nbspInformación Entidad&nbsp&nbsp</div>
+						<div class="nav-item"  @click="showTab(2)">&nbsp&nbspEmpresas de Servicios&nbsp&nbsp</div>
 					</div>
 					<!--CONTENIDO TABS-->
 					<div ref="rTabsContent" class="nav-tabs-content bg-white">
