@@ -1014,16 +1014,16 @@ table.table.table-base{
     right: 50% !important;
 }
 .top-0 {
-    right: 50% !important;
+    right: 0% !important;
 }
 .bottom-0 {
-    right: 50% !important;
+    right: 0% !important;
 }
 .start-0 {
-    right: 50% !important;
+    right: 0% !important;
 }
 .end-0 {
-    right: 50% !important;
+    right: 0% !important;
 }
 .d-flex{
     display: flex !important;

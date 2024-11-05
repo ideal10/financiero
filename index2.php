@@ -329,6 +329,7 @@
                     insertFuncionesAuditoria("cont_funciones",["Conciliacion bancaria"]);
                     insertFuncionesAuditoria("ccpet_funciones",["Creacion de rubro"]);
                     insertFuncionesAuditoria("gen_funciones", ["Terceros"]);
+                    insertFuncionesAuditoria("srv_funciones", ["Radicar Pqr"]);
                 ?>
             </form>
         </div>
