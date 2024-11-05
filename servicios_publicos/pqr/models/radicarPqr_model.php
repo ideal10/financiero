@@ -208,7 +208,7 @@
             $sql_funcion = "SELECT id FROM srv_funciones WHERE nombre = 'Radicar Pqr'";
             $funcion = $this->select($sql_funcion);
 
-            insertAuditoria("srv_auditoria","id_srv_funciones",$funcion["id"],"Anula",$pqr["consecutivo"]);
+            insertAuditoria("srv_auditoria","id_srv_funciones",$funcion["id"],"Anular",$pqr["consecutivo"]);
 
             return $request;
         }
