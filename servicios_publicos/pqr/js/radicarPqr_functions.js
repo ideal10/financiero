@@ -49,6 +49,7 @@ var app = new Vue({
             txtResultados: 0,
             arrConsecutivos:[],
             id: 0,
+            fechaActual: '',
         }
     },
     mounted() {
@@ -57,6 +58,9 @@ var app = new Vue({
             this.getDataCreate();
         } else if (this.intPageVal == 2) {
             this.getDataSearch();
+            const fecha = new Date();
+            const fechaFormateada = fecha.toISOString().split('T')[0];
+            this.fechaActual = fechaFormateada;
         } else {
             this.getDataVisualize();
         }

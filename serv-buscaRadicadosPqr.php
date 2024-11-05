@@ -111,7 +111,11 @@
                                         <td class="text-center">{{data.grupo_causal}}</td>
                                         <td>{{data.detalle}}</td>          
                                         <td class="text-center">{{data.tiempo_respuesta}}</td>
-                                        <td class="text-center">{{formatFecha(data.fechaLimite)}}</td>
+                                        <td class="text-center">
+                                            <div :class="fechaActual > data.fechaLimite ? 'badge-danger' : ((fechaActual == data.fechaLimite) ? 'badge-warning' : 'badge-primary')" class="badge">
+                                                {{formatFecha(data.fechaLimite)}}
+                                            </div>
+                                        </td>
                                         <td class="text-center">
                                             <span :class="[data.estado == 'S' ? 'badge-warning' : ((data.estado == 'N') ? 'badge-danger' : 'badge-success')]" class="badge">
                                                 {{ (data.estado == 'S') ? "Pendiente respuesta" : ((data.estado == 'N') ? "Anulado" : "Resuelto") }}
