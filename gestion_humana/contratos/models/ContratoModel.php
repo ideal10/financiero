@@ -7,15 +7,18 @@
     error_reporting(E_ALL);*/
     class ContratoModel extends Mysql{
         private $intConsecutivo;
-        private $intIdComp;
-        private $strTipo;
-        private $strCuentaBanco;
-        private $strCuentaCaja;
         private $strTercero;
-        private $strConcepto;
-        private $floatTotal;
-        private $strFecha;
+        private $intPeriodoId;
+        private $strFechaInicio;
         private $strFechaFinal;
+        private $strBancoId;
+        private $strCuentaBanco;
+        private $intCargoId;
+        private $strJornada;
+        private $strContrato;
+        private $intTipoContrato;
+        private $strRuta;
+
         function __construct(){
             parent::__construct();
         }
@@ -66,6 +69,94 @@
             INNER JOIN pptoseccion_presupuestal AS T3 ON T3.id_seccion_presupuestal = T2.id_sp
             WHERE T1.estado = 'S'  ORDER BY CONVERT(T1.id_cc, SIGNED INTEGER)";
             $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectEdit(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT
+            cab.id,
+            cab.tercero,
+            cab.tipo,
+            cab.periodo,
+            DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_inicial,
+            DATE_FORMAT(cab.fecha_final,'%Y-%m-%d') as fecha_final,
+            cab.banco,
+            cab.cuenta,
+            cab.cargo_id,
+            cab.jornada,
+            cab.contrato,
+            cab.estado,
+            c.nombrecargo as nombre_cargo,
+            s.valor as salario,
+            s.id_nivel as escala,
+            s.nombre as nivel_salarial,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre_tercero,
+            b.nombre as nombre_banco,
+            p.nombre as nombre_periodo,
+            t.direccion,
+            t.tipodoc
+            FROM hum_contratos cab
+            INNER JOIN terceros t ON cab.tercero = t.cedulanit
+            INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo
+            INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+            INNER JOIN humperiodos p ON cab.periodo = p.id_periodo
+            INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
+            WHERE cab.id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
+                $requestRuta = $this->select($sqlRuta);
+                $request['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
+                $request['jornada'] = json_decode($request['jornada'],JSON_UNESCAPED_UNICODE);
+                $request['contrato'] = json_decode($request['contrato'],JSON_UNESCAPED_UNICODE);
+            }
+            return $request;
+        }
+        public function insertContrato(string $strTercero, int $intTipoContrato, int $intPeriodoId, string $strFechaInicio, string $strFechaFinal,
+            string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato){
+
+            $this->strTercero = $strTercero;
+            $this->intTipoContrato = $intTipoContrato;
+            $this->intPeriodoId = $intPeriodoId;
+            $this->strFechaInicio = $strFechaInicio;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strBancoId = $strBancoId;
+            $this->strCuentaBanco = $strCuentaBanco;
+            $this->intCargoId = $intCargoId;
+            $this->strJornada = $strJornada;
+            $this->strContrato = $strContrato;
+            $sql = "SELECT * FROM hum_contratos WHERE tercero = '$this->strTercero'";
+            $request = $this->select($sql);
+            $return ="";
+            if(empty($request)){
+                $sql = "INSERT INTO hum_contratos(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato)
+                VALUES(?,?,?,?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[
+                    $this->strTercero,
+                    $this->intTipoContrato,
+                    $this->intPeriodoId,
+                    $this->strFechaInicio,
+                    $this->strFechaFinal,
+                    $this->strBancoId,
+                    $this->strCuentaBanco,
+                    $this->intCargoId,
+                    $this->strJornada,
+                    $this->strContrato
+                ]);
+                $return = $request;
+            }else{
+                $return = "existe";
+            }
+            return $return;
+        }
+
+        public function insertRuta($id,$ruta){
+            $sql = "INSERT INTO hum_contratos_anexos(tipo,documento_id,ruta) VALUES(?,?,?)";
+            $this->intConsecutivo = $id;
+            $this->strRuta = $ruta;
+            $request = $this->insert($sql,["CONTRATO",$this->intConsecutivo,$this->strRuta]);
             return $request;
         }
     }

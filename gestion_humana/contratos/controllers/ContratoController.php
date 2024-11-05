@@ -34,15 +34,54 @@
                     if($arrTercero['codigo'] == "" || $arrCargo['codigo']=="" || $arrCuenta['numero'] == ""){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else{
-                        $request = $this->insertData()
+                        $strTercero = strClean($arrTercero['codigo']);
+                        $intTipoContrato = intval($arrData['contrato']);
+                        $intPeriodoId = intval($arrPeriodo['codigo']);
+                        $strFechaInicio = $arrData['fecha_ingreso'];
+                        $strFechaFinal = $arrData['fecha_terminacion'];
+                        $strBancoId = $arrCuenta['banco']['codigo'];
+                        $strCuentaBanco = $arrCuenta['numero'];
+                        $intCargoId = $arrCargo['codigo'];
+                        $request = $this->insertContrato(
+                            $strTercero,
+                            $intTipoContrato,
+                            $intPeriodoId,
+                            $strFechaInicio,
+                            $strFechaFinal,
+                            $strBancoId,
+                            $strCuentaBanco,
+                            $intCargoId,
+                            $strJornada,
+                            $strContrato
+                        );
+                        if($request > 0){
+                            if($_FILES['pdf']){
+                                $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                uploadFile($_FILES['pdf'],$ruta);
+                                $this->insertRuta($request,$ruta);
+                            }
+                            $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
+                        }else if($request =="existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"El tercero ya tiene un contrato asignado. En caso de modificaciones debe dirigirse a novedades de contrato");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar, inténtelo de nuevo.");
+                        }
                     }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
         public function getEdit(){
             if(!empty($_SESSION)){
-
+                $intId = intval($_POST['codigo']);
+                $request = $this->selectEdit($intId);
+                if(!empty($request)){
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_contratos","id"));
+                }else{
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos ","id")-1);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -58,6 +97,8 @@
             $obj->initialData();
         }else if($_POST['action'] == "save"){
             $obj->save();
+        }else if($_POST['action']=="edit"){
+            $obj->getEdit();
         }
     }
 

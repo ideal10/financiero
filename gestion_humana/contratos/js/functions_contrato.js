@@ -60,11 +60,23 @@ var app = new Vue({
             objArl:{codigo:"",nombre:""},
             objAfp:{codigo:"",nombre:""},
             objFondo:{codigo:"",nombre:""},
-            objCargo:{codigo:"",nombre:"",valor:0}
+            objCargo:{codigo:"",nombre:"",valor:0},
+            pdfContrato:"",
+            intPageVal: "",
+            txtConsecutivo:0,
+            txtRutaAnexo:"",
         }
     },
     mounted() {
-        this.getData();
+        const intPageVal = this.$refs.pageType.value;
+        if(intPageVal == 1){
+            this.getData();
+        }else if(intPageVal == 2){
+            this.getData();
+            this.getEdit();
+        }else{
+            this.getSearch();
+        }
     },
     methods: {
         getData: async function(){
@@ -106,6 +118,54 @@ var app = new Vue({
                     "paragrafo":""
                 }
             );
+        },
+        getEdit:async function(){
+            const codigo = new URLSearchParams(window.location.search).get('id');
+            let formData = new FormData();
+            formData.append("action","edit");
+            formData.append("codigo",codigo);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            console.log(objData);
+            if(objData.status){
+                const data = objData.data;
+                this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
+                this.txtConsecutivo = data.id;
+                this.txtCuentaBancaria = data.cuenta;
+                this.selectContrato = data.tipo;
+                this.selectPeriodo = data.periodo;
+                this.txtFechaIngreso = data.fecha_inicial;
+                this.txtFechaTerminacion = data.fecha_final;
+                this.txtRutaAnexo = data.anexo;
+                this.arrObligaciones = data.contrato.obligaciones;
+                this.arrClausulas = data.contrato.clausulas;
+                this.selectPeriodo = data.periodo;
+                this.selectBancos = data.banco;
+                this.selectJornada = data.jornada.jornada;
+                this.objCargo = {codigo:data.cargo_id,nombre:data.nombre_cargo,valor:data.salario,escala:data.escala,nivel_salarial:data.nivel_salarial};
+                this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc};
+                this.txtJornadaLvInicio = data.jornada.horario.inicio;
+                this.txtJornadaLvFinal = data.jornada.horario.final;
+                this.txtJornadaLsInicio = data.jornada.horario.inicio_sabado;
+                this.txtJornadaLsFinal = data.jornada.horario.final_sabado;
+                this.txtJornadaLdInicio = data.jornada.horario.inicio_domingo;
+                this.txtJornadaLdFinal = data.jornada.horario.final_domingo;
+            }else{
+                window.location.href='hum-contrato-editar?id='+objData.consecutivo;
+            }
+        },
+        getSearch:async function(){
+            /*const formData = new FormData();
+            formData.append("action","gen");
+            formData.append("fecha_inicial",this.txtFechaInicial);
+            formData.append("fecha_final",this.txtFechaFinal);
+            formData.append("search",this.txtSearch);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrSearchData = objData;
+            this.txtResultados = this.arrSearchData.length;
+            this.isLoading = false;*/
         },
         save:async function(){
             if(this.selectContrato == 2){
@@ -165,12 +225,36 @@ var app = new Vue({
                 obligaciones:this.arrObligaciones.filter(function(e){return e.value != ""}),
                 clausulas:this.arrClausulas.filter(function(e){return e.clausula != ""}),
             }
-            const formData = new FormData();
-            formData.append("action","save");
-            formData.append("data",JSON.stringify(obj));
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            console.log(objData);
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","save");
+                    formData.append("data",JSON.stringify(obj));
+                    formData.append("pdf",app.pdfContrato);
+                    formData.append("tipo",app.intPageVal);
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.href='hum-contrato-editar?id='+objData.id;
+                            },1500);
+                        }
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
         },
         selectItem:function ({...data},type=""){
             if(type =="tercero"){
@@ -248,12 +332,44 @@ var app = new Vue({
             }
         },
         exportData:function(){
+            if(this.selectContrato == 2){
+                if(this.txtFechaTerminacion == ""){
+                    Swal.fire("Atención","El contrato a término fijo debe tener fecha de terminación.","warning");
+                    return false;
+                }
+                const fechaIngreso = new Date(this.txtFechaIngreso);
+                const fechaTerminacion = new Date(this.txtFechaTerminacion);
+                const result = fechaTerminacion.getFullYear() - fechaIngreso.getFullYear();
+                if(result > 3){
+                    Swal.fire("Atención","El contrato a término fijo no puede ser por más de 3 años.","warning");
+                    return false;
+                }else if(fechaTerminacion < fechaIngreso){
+                    Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
+                    return false;
+                }
+            }
+            if(this.txtCuentaBancaria == ""){
+                Swal.fire("Atención","Debe escribir la cuenta bancaria.","warning");
+                return false;
+            }
+            if(this.objCargo.codigo == ""){
+                Swal.fire("Atención","Debe asignar el cargo.","warning");
+                return false;
+            }
+            if(this.objTercero.codigo == ""){
+                Swal.fire("Atención","Debe asignar el tercero.","warning");
+                return false;
+            }
+            if(app.arrObligaciones.length == 0){
+                Swal.fire("Atención","Debe asignar las obligaciones del empleado y empleador.","warning");
+                return false;
+            }
             let obj = {
                 fecha_ingreso:this.txtFechaIngreso,
                 fecha_terminacion:this.txtFechaTerminacion,
                 labor:this.txtNombreLabor,
                 contrato:this.selectContrato,
-                periodo:this.arrPeriodos.filter(e=>{return e.dias == app.selectPeriodo})[0],
+                periodo:this.arrPeriodos.filter(e=>{return e.codigo == app.selectPeriodo})[0],
                 cuenta_bancaria:{
                     banco: this.arrBancos.filter(e=>{return e.codigo == app.selectBancos})[0],
                     numero:app.txtCuentaBancaria
@@ -290,6 +406,9 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
+        uploadFile:function(element){
+            this.pdfContrato = element.event.target.files[0];
+        },
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
@@ -313,6 +432,16 @@ var app = new Vue({
             minutes = minutes < 10 ? '0'+minutes : minutes;
             let strTime = hours + ':' + minutes + ' ' + ampm;
             return strTime;
-          }
+        },
+        nextItem:function(type){
+            let id = this.txtConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && app.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && app.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+           window.location.href='hum-contrato-editar?id='+id;
+        },
     },
 })
