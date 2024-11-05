@@ -186,6 +186,12 @@ var app = new Vue({
 						'Tus cambios han sido guardados.',
 						'success'
 					)
+				} else if (result.dismiss === Swal.DismissReason.cancel) {
+					Swal.fire(
+					'Cancelado',
+					'No se han realizado cambios.',
+					'error'
+					)
 				}
 			})
 		},
