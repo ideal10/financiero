@@ -251,7 +251,7 @@
 										<label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultados}}</span></label>
 									</div>
 								</div>
-								<div class="overflow-auto max-vh-50 overflow-x-hidden " >
+								<div class="overflow-auto max-vh-50 overflow-x-hidden" >
 									<table class="table table-hover fw-normal">
 										<thead>
 											<tr>
