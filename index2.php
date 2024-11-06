@@ -330,6 +330,7 @@
                     insertFuncionesAuditoria("ccpet_funciones",["Creacion de rubro"]);
                     insertFuncionesAuditoria("gen_funciones", ["Terceros"]);
                     insertFuncionesAuditoria("srv_funciones", ["Radicar Pqr"]);
+                    insertFuncionesAuditoria("srv_funciones", ["Respuesta Pqr"]);
                 ?>
             </form>
         </div>

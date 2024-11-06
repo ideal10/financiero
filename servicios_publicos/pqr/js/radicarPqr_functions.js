@@ -242,6 +242,7 @@ var app = new Vue({
 
         deleteImageAdded(index) {
             this.imagesPreview.splice(index, 1);
+            this.images.splice(index, 1); 
         },
 
         //guardados

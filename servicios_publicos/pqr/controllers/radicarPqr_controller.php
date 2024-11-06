@@ -50,30 +50,18 @@
                             }
     
                             if ($resp2 > 0) {
-                                $arrResponse = array(
-                                    "status" => true,
-                                    "msg" => "Radicado pqr guardado con exito",
-                                    "id" => $resp
-                                );
+                                $arrResponse = array("status" => true, "msg" => "Radicado pqr guardado con exito", "id" => $resp);
                             }
                             else {
-                                $arrResponse = array(
-                                    "status" => false,
-                                    "msg" => "Error en guardado de imagenes"
-                                );
+                                $arrResponse = array("status" => false, "msg" => "Error en guardado de imagenes");
                             }
                         }
                         else {
-                            $arrResponse = array(
-                                "status" => true,
-                                "msg" => "Guardado con exito"
-                            );
+                            $arrResponse = array("status" => true, "msg" => "Guardado con exito", "id" => $resp);
                         }
                     }
                     else {
-                        $arrResponse = array(
-                            "status" => false,
-                            "msg" => "Error en guardado de datos"
+                        $arrResponse = array("status" => false, "msg" => "Error en guardado de datos"
                         );
                     }
                 }

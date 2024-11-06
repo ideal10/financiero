@@ -93,7 +93,7 @@
         }
 
         public function insertImages(string $tmp, string $type, int $consecutivo) {
-            $id = searchConsec("srv_radicar_pqr_anexos", "pqr_id");
+            $id = searchConsec("srv_radicar_pqr_anexos", "id");
             $name = "anexoRadicado".$id.".".$type;
             $url_temp = $tmp;
             $destino = '../../../informacion/proyectos/temp/'.$name;

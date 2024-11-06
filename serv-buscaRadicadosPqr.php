@@ -112,7 +112,7 @@
                                         <td>{{data.detalle}}</td>          
                                         <td class="text-center">{{data.tiempo_respuesta}}</td>
                                         <td class="text-center">
-                                            <div :class="fechaActual > data.fechaLimite ? 'badge-danger' : ((fechaActual == data.fechaLimite) ? 'badge-warning' : 'badge-primary')" class="badge">
+                                            <div v-show="data.estado == 'S'" :class="fechaActual > data.fechaLimite ? 'badge-danger' : ((fechaActual == data.fechaLimite) ? 'badge-warning' : 'badge-primary')" class="badge">
                                                 {{formatFecha(data.fechaLimite)}}
                                             </div>
                                         </td>

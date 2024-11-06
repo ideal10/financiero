@@ -46,7 +46,7 @@
 						<ol id="lista2">
 						    <li onClick="location.href='serv-menuParametrosPQR'" style="cursor:pointer;">Parametros PQRs</li>
 							<li onClick="location.href='serv-buscaRadicadosPqr'" style="cursor:pointer;">Radicar PQRs</li>
-							<li onClick="location.href=''" style="cursor:pointer;">Respuesta a PQRs</li>
+							<li onClick="location.href='serv-buscaRespuestasPqr'" style="cursor:pointer;">Respuesta a PQRs</li>
 							<li onClick="location.href=''" style="cursor:pointer;">Informes</li>
 						</ol>
 					</td>
