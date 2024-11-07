@@ -426,19 +426,17 @@ function puntitos2(donde,caracter,campo)
 	}
 	donde.focus()
 }
-//Creo una funci�n que imprimira en la hoja el valor del porcentanje asi como el relleno de la barra de progreso
+//Creo una función que imprimira en la hoja el valor del porcentanje asi como el relleno de la barra de progreso
 
 //INICIO CARGA BARRA DE IMAGENES
-function barra_imagenes(modulo)
-{
+function barra_imagenes(modulo){
 	var imgmodulo;
-	switch(modulo)
-	{
+	switch(modulo){
 		case "plan":	imgmodulo="Planeacion estrategica";break;
 		case "acti":	imgmodulo="Activos fijos";break;
-		case "adm":		imgmodulo="Administracion";break;
+		case "adm":		imgmodulo="Administración";break;
 		case "cont":	imgmodulo="Contabilidad";break;
-		case "contra":	imgmodulo="Contratacion";break;
+		case "contra":	imgmodulo="Contratación";break;
 		case "hum":		imgmodulo="Gestion humana";break;
 		case "presu":	imgmodulo="Presupuesto";break;
 		case "inve":	imgmodulo="Almacen";break;
@@ -447,6 +445,7 @@ function barra_imagenes(modulo)
 		case "teso":	imgmodulo="Tesoreria";break;
 		case "ccpet":	imgmodulo="Presupuesto";break;
 		case "info":	imgmodulo="Informes";break;
+		case "para":	imgmodulo="Parametrización";break;
 		case "ayuda":	imgmodulo="Ayuda";break;
 	}
     let html =`
