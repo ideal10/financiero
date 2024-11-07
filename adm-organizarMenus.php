@@ -18,7 +18,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Herramientas MIPG</title>
+		<title>:: IDEAL 10 - Administración</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -28,7 +28,6 @@
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
-
 		<style>
 			.menu-container, .submenu-container {
 				display: inline-block;
@@ -102,6 +101,11 @@
 				border: 1px solid #888;
 				width: 80%;
 			}
+			.submenu {
+				max-height: 300px;
+				overflow-y: auto; 
+			}
+
 		</style>
 	</head>
 	<body>
@@ -151,13 +155,18 @@
 					<div class="bg-white">
 						<div class="w-100">
 							<div class="d-flex w-100">
-								<div class="form-control w-25">
-									<label class="form-label" for="">Seleccionar Modulo:</label>
-									<select id="labelSelectName2" v-model="selectModulos1" @change="cambioSelectModulos1">
-										<option v-for="(data,index) in arrModulos1" :key="index" :value="data.id_modulo">
-										{{ data.id_modulo}} - {{ data.nombre}}
-										</option>
-									</select>
+								<div class="form-control w-25"> 
+									<label class="form-label" for="">Seleccionar Módulo:</label> 
+									<select id="labelSelectName2" v-model="selectModulos1" @change="cambioSelectModulos1"> 
+										<option v-for="(data,index) in arrModulos1" :key="index" :value="data.id_modulo"> {{ data.id_modulo}} - {{ data.nombre}} </option> 
+									</select> 
+								</div> 
+								<div class="form-control w-15"></div>
+								<div class="form-control w-25"> 
+									<label class="form-label" for="">Seleccionar Módulo 2:</label> 
+									<select id="labelSelectName3" v-model="selectModulos2" @change="cambioSelectModulos2"> 
+										<option v-for="(data,index) in arrModulos2" :key="index" :value="data.id_modulo"> {{ data.id_modulo}} - {{ data.nombre}} </option> 
+									</select> 
 								</div>
 							</div>
 						</div>
@@ -167,14 +176,28 @@
 							<div class="d-flex w-100">
 								<div class="form-control w-15">
 									<ul class="dropdown-menu">
-										<li v-for="item in arrModulosDetalles" :key="item.id_item" :data-id="item.id_detalle" @click="toggleSubmenu(item.id_detalle)">
+										<li v-for="item in arrModulosDetalles" :key="`1-${item.id_item}`" :data-id="`1-${item.id_detalle}`" @click="toggleSubmenu(item.id_detalle)">
 											{{ item.nombre }}
 										</li>
 									</ul>
 								</div>
 								<div class="form-control w-25">
-									<ul class="submenu" v-if="arrOpciones[selectedDetalle]" ref="sortable">
+									<ul class="submenu" v-if="arrOpciones[selectedDetalle]" ref="sortable1">
 										<li v-for="(opcion, index) in arrOpciones[selectedDetalle]" :key="opcion.id_opcion" @dblclick="openModal(opcion)" class="draggable">
+										- {{ opcion.nom_opcion }} - {{ opcion.comando }}
+										</li>
+									</ul>
+								</div>
+								<div class="form-control w-15">
+									<ul class="dropdown-menu">
+										<li v-for="item in arrModulosDetalles2" :key="`2-${item.id_item}`" :data-id="`2-${item.id_detalle}`" @click="toggleSubmenu2(item.id_detalle)">
+											{{ item.nombre }}
+										</li>
+									</ul>
+								</div>
+								<div class="form-control w-25">
+									<ul class="submenu" v-if="arrOpciones2[selectedDetalle2]" ref="sortable2">
+										<li v-for="(opcion, index) in arrOpciones2[selectedDetalle2]" :key="opcion.id_opcion" @dblclick="openModal(opcion)" class="draggable">
 										- {{ opcion.nom_opcion }} - {{ opcion.comando }}
 										</li>
 									</ul>
@@ -236,13 +259,6 @@
 											</div>
 										</div>
 
-												
-												
-												
-												
-												
-												
-												
 										
 										</div>
 									</div>

@@ -176,6 +176,10 @@
 		<script type="text/javascript" src="funcioneshf.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<?php titlepag();?>
+
+		<style>
+			[v-cloak]{display : none;}
+		</style>
 	</head>
 	<body>
         <section id="myapp" v-cloak >
