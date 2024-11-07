@@ -378,9 +378,9 @@
 												</div>
 											</div>
 										</div>
-										<div class="bg-transparent card mb-3 ms-4 border-none"></div>
-										<div class="bg-transparent card mb-3 me-4 ms-4  border-none" ></div>
-                                        <div class="bg-transparent card mb-3  border-none" ></div>
+										<div class="cursor-pointer card mb-3 ms-4"></div>
+										<div class="cursor-pointer card mb-3 me-4 ms-4 " ></div>
+                                        <div class=" cursor-pointer card mb-3" ></div>
 									</div>
 								</div>
 							</div>
