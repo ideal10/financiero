@@ -122,7 +122,7 @@
                     $_POST['fechaFinal'] = $rowCorte[1];
                     $_POST['fechaLimite'] = $rowCorte[2];
                     $_POST['idCorte'] = $rowCorteDet[0];
-                    $_POST['facturaInicial'] = $numeroFactura;
+                    $_POST['facturas'] = $numeroFactura;
                     $_POST['facturaFinal'] = $numeroFactura;
                     switch ($rowCorteDet[1]) {
                         case 'S':
@@ -206,7 +206,7 @@
                             <input type="text" name="codUsuario" id="codUsuario" value="<?php echo @ $_POST['codUsuario'];?>" style="text-align:center;" readonly/>
 
                             <input type="hidden" name="idCorte" value="<?php echo $_POST['idCorte'] ?>">
-                            <input type="hidden" name="facturaInicial" value="<?php echo $_POST['facturaInicial'] ?>">
+                            <input type="hidden" name="facturas" value="<?php echo $_POST['facturas'] ?>">
                             <input type="hidden" name="facturaFinal" value="<?php echo $_POST['facturaFinal'] ?>">
                         </td>
 
@@ -407,7 +407,7 @@
 
                     $_POST['idCorte'] = $rowCorteDet[0];
                     $_POST['facturaFinal'] = $_GET['factura'];
-                    $_POST['facturaInicial'] = $_GET['factura'];
+                    $_POST['facturas'] = $_GET['factura'];
 
                     $sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final FROM srvcortes WHERE numero_corte = '".$_POST['idCorte']."'";
 					$rescorte = mysqli_query($linkbd,$sqlcorte);
@@ -418,8 +418,8 @@
 					<input type='hidden' name='fechafinal' id='fechafinal' value='$rowcorte[2]'/>
 					";
 					$c=$totalfact=$bancliente=0;
-					$totalcli=$_POST['facturaFinal']-$_POST['facturaInicial']+1;
-					for($x = $_POST['facturaInicial']; $x <= $_POST['facturaFinal'];$x++)
+					$totalcli=$_POST['facturaFinal']-$_POST['facturas']+1;
+					for($x = $_POST['facturas']; $x <= $_POST['facturaFinal'];$x++)
 					{
 						
 						$totalfact++;
