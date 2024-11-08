@@ -55,7 +55,7 @@
 	$periodofac = $fechainicial.' al '.$fechafinal;
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
 	$fecha_limite2 = (string) $rowcorte[5];
-	if (!is_array($variable)) {
+	if (is_array($facturas) == false) {
 		$facturas = [$facturas];
 	}
 

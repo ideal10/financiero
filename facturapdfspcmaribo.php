@@ -56,7 +56,7 @@
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
 	$corteAnterior = $numcorte - 1;
 
-	if (!is_array($variable)) {
+	if (is_array($facturas) == false) {
 		$facturas = [$facturas];
 	}
 
