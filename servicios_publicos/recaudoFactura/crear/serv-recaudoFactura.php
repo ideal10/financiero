@@ -191,6 +191,7 @@
                 $valorPago = $_POST['valorPago'];
                 $porcentajeDescuento = $_POST['porcentaje'];
                 $concepto = $_POST['concepto'];
+                $valorSubtotal = $valorTotal = 0;
                 
         
                 $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
@@ -501,12 +502,16 @@
                     $valorServicio = $cargoFijo[$i] + $consumo[$i] + $contribucion[$i] + $acuerdoPago[$i] + $interesMoratorio[$i] + $saldoInicial[$i] + $desincentivo[$i];
                     $valorServicio = ceil($valorServicio / 100);
                     $valorServicio = $valorServicio * 100;  
+                    $valorTotal += $valorServicio;
+                    if ($valorTotal > $valorPago) $valorServicio = $valorPago - $valorSubtotal;
 
                     $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $i";
                     $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
         
                     $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, $i, $valorServicio, '$vigencia', '$rowServicio[0]', '$rowServicio[1]', '$rowServicio[2]', '$rowServicio[3]', 'CSF', '1')";
                     mysqli_query($linkbd, $sqlRecaudoPresupuesto);
+
+                    $valorSubtotal += $valorServicio;
                 }
         
                 //Diferencia encontrada en valor
