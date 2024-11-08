@@ -17,6 +17,9 @@ var app = new Vue({
     methods: {
         getData: async function(){
             const formData = new FormData();
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            formData.append("id_gia",id);
             formData.append("action","get");
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
@@ -25,6 +28,15 @@ var app = new Vue({
             this.arrDataCopy = objData;
             this.txtResults = this.arrData.length;
             this.isLoading = false;
+            this.$nextTick(() => {
+				const highlightedRow = this.$refs.highlightedRow;
+				if (highlightedRow && highlightedRow.length > 0) {
+					const row = highlightedRow.find(row => row.classList.contains('bg-warning'));
+					if (row) {
+						row.scrollIntoView({ behavior: 'auto', block: 'center' });
+					}
+				}
+			});
         },
         search:function(){
             let search = this.txtSearch.toLowerCase();

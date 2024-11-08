@@ -53,6 +53,7 @@
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
                 $request[$i]['nombre'] = ucwords(strtolower($request[$i]['nombre']));
                 $request[$i]['valor'] = "$".number_format($request[$i]['valor'],0,",",".");
+                $request[$i]['is_yellow'] = $request[$i]['id_nivel'] == $_POST['id_gia']? 1 : 0;
             }
             return $request;
         }
