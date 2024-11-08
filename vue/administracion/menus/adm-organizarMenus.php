@@ -35,7 +35,6 @@
 	}
 	class Plantilla{
 		private $linkbd;
-		private $arrData;
 		public function __construct($base = null, $usuario = null) {
 			if (!empty($base) && !empty($usuario)) {
 				$this->linkbd = conectar_Multi($base, $usuario);
@@ -122,19 +121,14 @@
 				$new_detail = $_POST['new_detail'];
 				$old_module = $_POST['old_module'];
 				$old_detail = $_POST['old_detail'];
-		
 				error_log("Received new_detail: $new_detail");
-		
 				$sql = "UPDATE opciones SET orden = '$new_order', modulo = '$new_module', niv_opcion = '$new_detail' WHERE id_opcion = '$id_opcion'";
 				if (mysqli_query($this->linkbd, $sql)) {
-					// Reajustar el orden de otros elementos en el nuevo módulo y detalle
 					$sql_reorder_new = "SET @count = -1;
 										UPDATE opciones SET orden = @count:= @count + 1
 										WHERE modulo = '$new_module' AND niv_opcion = '$new_detail'
 										ORDER BY orden ASC";
 					mysqli_multi_query($this->linkbd, $sql_reorder_new);
-		
-					// Reajustar el orden de otros elementos en el antiguo módulo y detalle si se cambió de módulo o detalle
 					if ($old_module !== $new_module || $old_detail !== $new_detail) {
 						$sql_reorder_old = "SET @count = -1;
 											UPDATE opciones SET orden = @count:= @count + 1
@@ -142,7 +136,6 @@
 											ORDER BY orden ASC";
 						mysqli_multi_query($this->linkbd, $sql_reorder_old);
 					}
-		
 					echo json_encode(['status' => 'success']);
 				} else {
 					echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el orden.']);

@@ -51,9 +51,9 @@
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+                $request[$i]['is_yellow'] = $request[$i]['codigo'] == $_POST['id_gia']? 1 : 0;
             }
             return $request;
         }
-
     }
 ?>

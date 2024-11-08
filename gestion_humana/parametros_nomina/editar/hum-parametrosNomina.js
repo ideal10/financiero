@@ -157,6 +157,10 @@ var app = new Vue({
             }
             window.location.href='hum-parametrosPagoNominaEditar.php?id='+id;
         },
+        iratras:function(type){
+			let id = this.txtConsecutivo;
+			window.location.href="hum-parametrosPagoNominaBuscar.php?id="+id;
+		},
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;

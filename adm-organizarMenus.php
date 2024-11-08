@@ -105,7 +105,6 @@
 				max-height: 300px;
 				overflow-y: auto; 
 			}
-
 		</style>
 	</head>
 	<body>
@@ -210,65 +209,60 @@
 			<div v-if="showModal" class="modal">
 				<transition name="modal">
 					<div class="modal-mask">
-							<div class="modal-wrapper">
-								<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
-									<div class="modal-content" style="width: 100% !important;" scrollable>
-										<div class="modal-header">
-											<h5 class="modal-title">Editar Opción</h5>
-										</div>
-										<div class="modal-body overflow-hidden">
-											<div class="bg-white">
-												<h2 class="titulos m-0">Campos Opciones</h2>
-												<div class="w-100">
-													<div class="d-flex w-100">
-														<div class="form-control w-25">
-															<label class="form-label" for="">Nombre Opción:</label>
-															<input type="text" class="text-center" id="nom_opcion" v-model="currentOption.nom_opcion">
-														</div>
-														<div class="form-control w-25">
-															<label class="form-label" for="">Ruta Opción:</label>
-															<input type="text" class="text-center" id="ruta_opcion" v-model="currentOption.ruta_opcion">
-														</div>
-														<div class="form-control w-25">
-															<label class="form-label" for="">Comando:</label>
-															<input type="text" class="text-center" id="comando" v-model="currentOption.comando">
-														</div>
-														<div class="form-control w-25">
-															<label class="form-label" for="">Comando:</label>
-															<input type="number" class="text-center" id="orden" v-model="currentOption.orden">
-														</div>
+						<div class="modal-wrapper">
+							<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
+								<div class="modal-content" style="width: 100% !important;" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Editar Opción</h5>
+									</div>
+									<div class="modal-body overflow-hidden">
+										<div class="bg-white">
+											<h2 class="titulos m-0">Campos Opciones</h2>
+											<div class="w-100">
+												<div class="d-flex w-100">
+													<div class="form-control w-25">
+														<label class="form-label" for="">Nombre Opción:</label>
+														<input type="text" class="text-center" id="nom_opcion" v-model="currentOption.nom_opcion">
 													</div>
-													<div class="d-flex w-100">
-														<div class="form-control w-100"></div>
+													<div class="form-control w-25">
+														<label class="form-label" for="">Ruta Opción:</label>
+														<input type="text" class="text-center" id="ruta_opcion" v-model="currentOption.ruta_opcion">
 													</div>
-													<div class="d-flex w-100">
-														<div class="form-control w-100"></div>
+													<div class="form-control w-25">
+														<label class="form-label" for="">Comando:</label>
+														<input type="text" class="text-center" id="comando" v-model="currentOption.comando">
 													</div>
-													<div class="d-flex w-100">
-														<div class="form-control w-15">
-															<button type="button" @click="confirmSave" class="btn btn-success me-2">Guardar</button>
-														</div>
-														<div class="form-control w-15">
-															<button type="button" @click="confirmDelete" class="btn btn-danger me-2">Eliminar</button>
-														</div>
-														<div class="form-control w-15">
-															<button type="button" @click="cancelEdit"class="btn btn-white me-2">Cancelar</button>
-														</div>
+													<div class="form-control w-25">
+														<label class="form-label" for="">Comando:</label>
+														<input type="number" class="text-center" id="orden" v-model="currentOption.orden">
+													</div>
+												</div>
+												<div class="d-flex w-100">
+													<div class="form-control w-100"></div>
+												</div>
+												<div class="d-flex w-100">
+													<div class="form-control w-100"></div>
+												</div>
+												<div class="d-flex w-100">
+													<div class="form-control w-15">
+														<button type="button" @click="confirmSave" class="btn btn-success me-2">Guardar</button>
+													</div>
+													<div class="form-control w-15">
+														<button type="button" @click="confirmDelete" class="btn btn-danger me-2">Eliminar</button>
+													</div>
+													<div class="form-control w-15">
+														<button type="button" @click="cancelEdit"class="btn btn-white me-2">Cancelar</button>
 													</div>
 												</div>
 											</div>
 										</div>
-
-										
-										</div>
 									</div>
 								</div>
 							</div>
+						</div>
 					</div>
-
 				</transition>
 			</div>
-
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
