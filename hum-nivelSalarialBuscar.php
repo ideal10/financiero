@@ -21,27 +21,17 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Gestión humana</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script>
-			const timestamp = new Date().getTime();
-			const cssFiles = ['css/css2z.css','css/css3.css','css/style.css','css/tabs.css'];
-			cssFiles.forEach(file => {
-				const link = document.createElement('link');
-				link.rel = 'stylesheet';
-				link.type = 'text/css';
-				link.href = `${file}?${timestamp}`;
-				document.head.appendChild(link);
-			});
-			const jsFiles = ['css/programas.js','css/calendario.js','vue/vue.min.js'];
-			jsFiles.forEach(file => {
-			const script = document.createElement('script');
-			script.type = 'text/javascript';
-			script.src = `${file}?${timestamp}`;
-			document.head.appendChild(script);
-			});
-		</script>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
 	<body>
 		<header>
