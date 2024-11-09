@@ -904,241 +904,240 @@
                             );
 
                             //Filtro los productos que pertenecen al programa
-                            dep($arrProductos);exit;
-                            $productos = array_values(array_filter($arrProductos,function($e) use($pro){
-                                return strpos($e['cod_producto'],$codigoSubprograma)  ===0;
+                        }
+                        $productos = array_values(array_filter($arrProductos,function($e) use($pro){
+                            return strpos($e['cod_producto'],$pro['codigo'])  ===0;
+                        }));
+                        foreach ($productos as $p) {
+                            $programaticos = array_values(array_filter($arrProgramatico,function($e) use($p){
+                                return strpos($e['cod_producto'],$p['cod_producto'])  ===0;
                             }));
-                            foreach ($arrProductos as $p) {
-                                $programaticos = array_values(array_filter($arrProgramatico,function($e) use($p){
-                                    return strpos($e['cod_producto'],$p['cod_producto'])  ===0;
-                                }));
-                                array_push($arbolInversion,
-                                    [
-                                        "codigo"=>$p['cod_producto'],
-                                        "nombre"=>$p['producto'],
-                                        "tipo_nombre"=>"Producto",
-                                        "tipo"=>"A",
-                                        'total_inicial' => 0,
-                                        'total_adicion' => 0,
-                                        'total_reduccion' => 0,
-                                        'total_credito' => 0,
-                                        'total_contracredito' => 0,
-                                        'total_definitivo' => 0,
-                                        'total_disponibilidad' => 0,
-                                        'total_compromisos' => 0,
-                                        'total_obligacion' => 0,
-                                        'total_saldo' => 0,
-                                        'total_egreso' => 0,
-                                        'total' => 0,
-                                    ]
-                                );
-                                if(!empty($programaticos)){
-                                    foreach ($programaticos as $ind) {
-                                        $arrProyectos = array_values(array_filter($cuentasCcpetUsadasProy,function($e) use($ind){
-                                            return $e[6] == $ind['codigo_indicador'];
-                                        }));
-                                        //En este for asigno todas los proyectos usados al indicador producto correspondiente correspondiente
-                                        $totalProyectos = count($arrProyectos);
-                                        $arbolDet = [];
+                            dep($programaticos);
+                            array_push($arbolInversion,
+                                [
+                                    "codigo"=>$p['cod_producto'],
+                                    "nombre"=>$p['producto'],
+                                    "tipo_nombre"=>"Producto",
+                                    "tipo"=>"A",
+                                    'total_inicial' => 0,
+                                    'total_adicion' => 0,
+                                    'total_reduccion' => 0,
+                                    'total_credito' => 0,
+                                    'total_contracredito' => 0,
+                                    'total_definitivo' => 0,
+                                    'total_disponibilidad' => 0,
+                                    'total_compromisos' => 0,
+                                    'total_obligacion' => 0,
+                                    'total_saldo' => 0,
+                                    'total_egreso' => 0,
+                                    'total' => 0,
+                                ]
+                            );
+                            /*
+                            if(!empty($programaticos)){
+                                foreach ($programaticos as $ind) {
+                                    $arrProyectos = array_values(array_filter($cuentasCcpetUsadasProy,function($e) use($ind){
+                                        return $e[6] == $ind['codigo_indicador'];
+                                    }));
+                                    //En este for asigno todas los proyectos usados al indicador producto correspondiente correspondiente
+                                    $totalProyectos = count($arrProyectos);
+                                    $arbolDet = [];
 
-                                        if($totalProyectos > 0){
-                                            for ($i=0; $i < $totalProyectos ; $i++) {
-                                                $e = $arrProyectos[$i];
-                                                $indicadorProducto = $e[6];
-                                                $proyecto = $e[9];
-                                                $fuente = $e[11];
-                                                $seccion = $e[12];
-                                                $vigencia = $e[13];
-                                                $pago = $e[14];
-                                                $unidadEj = $e[15];
+                                    if($totalProyectos > 0){
+                                        for ($i=0; $i < $totalProyectos ; $i++) {
+                                            $e = $arrProyectos[$i];
+                                            $indicadorProducto = $e[6];
+                                            $proyecto = $e[9];
+                                            $fuente = $e[11];
+                                            $seccion = $e[12];
+                                            $vigencia = $e[13];
+                                            $pago = $e[14];
+                                            $unidadEj = $e[15];
 
-                                                $arrInicial = array_filter($cuentasCcpetUsadasIniInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[8] == $unidadEj && $cuenta[0] == $seccion
-                                                    && $cuenta[1] == $proyecto && $cuenta[2] == $fuente && $vigencia == $cuenta[7] && $pago == $cuenta[3];
-                                                });
-                                                $arrAdicion = array_filter($cuentasCcpetUsadasAdInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrReduccion = array_filter($cuentasCcpetUsadasRedInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrCredito = array_filter($cuentasCcpetUsadasTrasladoCredInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrContracredito = array_filter($cuentasCcpetUsadasTrasladoContraCredInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrCdp = array_filter($cuentasCcpetUsadasCdpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrRp = array_filter($cuentasCcpetUsadasRpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrCxp = array_filter($cuentasCcpetUsadasCxpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrEgreso = array_filter($cuentasCcpetUsadasEgresoInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrDataDet = [];
-                                                foreach ($arrInicial as $data) {$data['tipo'] = "inicial";$data['vigencia'] = $data[7];array_push($arrDataDet,$data);}
-                                                foreach ($arrAdicion as $data) {$data['tipo'] = "adicion";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
-                                                foreach ($arrReduccion as $data) {$data['tipo'] = "reduccion";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
-                                                foreach ($arrCredito as $data) {$data['tipo'] = "credito";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
-                                                foreach ($arrContracredito as $data) {$data['tipo'] = "contracredito";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
-                                                foreach ($arrCdp as $data) {$data['tipo'] = "cdp";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
-                                                foreach ($arrRp as $data) {$data['tipo'] = "rp";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
-                                                foreach ($arrCxp as $data) {$data['tipo'] = "cxp";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
-                                                foreach ($arrEgreso as $data) {$data['tipo'] = "egreso";$data['vigencia'] == $data[6];array_push($arrDataDet,$data);}
+                                            $arrInicial = array_filter($cuentasCcpetUsadasIniInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[8] == $unidadEj && $cuenta[0] == $seccion
+                                                && $cuenta[1] == $proyecto && $cuenta[2] == $fuente && $vigencia == $cuenta[7] && $pago == $cuenta[3];
+                                            });
+                                            $arrAdicion = array_filter($cuentasCcpetUsadasAdInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrReduccion = array_filter($cuentasCcpetUsadasRedInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrCredito = array_filter($cuentasCcpetUsadasTrasladoCredInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrContracredito = array_filter($cuentasCcpetUsadasTrasladoContraCredInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrCdp = array_filter($cuentasCcpetUsadasCdpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrRp = array_filter($cuentasCcpetUsadasRpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrCxp = array_filter($cuentasCcpetUsadasCxpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrEgreso = array_filter($cuentasCcpetUsadasEgresoInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
+                                                return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
+                                            });
+                                            $arrDataDet = [];
+                                            foreach ($arrInicial as $data) {$data['tipo'] = "inicial";$data['vigencia'] = $data[7];array_push($arrDataDet,$data);}
+                                            foreach ($arrAdicion as $data) {$data['tipo'] = "adicion";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
+                                            foreach ($arrReduccion as $data) {$data['tipo'] = "reduccion";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
+                                            foreach ($arrCredito as $data) {$data['tipo'] = "credito";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
+                                            foreach ($arrContracredito as $data) {$data['tipo'] = "contracredito";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
+                                            foreach ($arrCdp as $data) {$data['tipo'] = "cdp";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
+                                            foreach ($arrRp as $data) {$data['tipo'] = "rp";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
+                                            foreach ($arrCxp as $data) {$data['tipo'] = "cxp";$data['vigencia'] = $data[6];array_push($arrDataDet,$data);}
+                                            foreach ($arrEgreso as $data) {$data['tipo'] = "egreso";$data['vigencia'] == $data[6];array_push($arrDataDet,$data);}
 
-                                                $arrProyectos[$i]['data']=$arrDataDet;
-                                            }
-                                            $arbolDet = $arrProyectos;
-                                            $arbolDet = array_values(array_filter($arbolDet,function($e){return !empty($e['data']);}));
-                                            sort($arbolDet);
-                                            $arrCuentasDet = [];
-                                            foreach ($arbolDet as $data) {
-                                                $arbolDetData = $data['data'];
-                                                $rubro = $arbolDetData[0][4]."-".$arbolDetData[0][1]."-".$arbolDetData[0][2]."-".$arbolDetData[0][0]."-".$arbolDetData[0]["vigencia"]."-".$arbolDetData[0][3];
-                                                $totalInicial = 0;
-                                                $totalAdicion = 0;
-                                                $totalReduccion = 0;
-                                                $totalCredito = 0;
-                                                $totalContraCredito = 0;
-                                                $totalCdp = 0;
-                                                $totalRp = 0;
-                                                $totalCxp = 0;
-                                                $totalEgreso = 0;
-                                                foreach ($data['data'] as $arbolDetData) {
-                                                    $valor = 0;
-                                                    if($arbolDetData['tipo'] == "inicial" && $arbolDetData[3]== "SSF"){
-                                                        $valor = $arbolDetData[6];
-                                                    }else if($arbolDetData['tipo'] == "inicial" && $arbolDetData[3]== "CSF"){
-                                                        $valor = $arbolDetData[5];
-                                                    }
-                                                    $inicial =  $valor;
-                                                    $adicion = $arbolDetData['tipo'] == "adicion" ? $arbolDetData[5] : 0;
-                                                    $reduccion = $arbolDetData['tipo'] == "reduccion" ? $arbolDetData[5]:0;
-                                                    $credito = $arbolDetData['tipo'] == "credito" ? $arbolDetData[5]: 0;
-                                                    $contracredito = $arbolDetData['tipo'] == "contracredito" ? $arbolDetData[5] : 0;
-                                                    $cdp = $arbolDetData['tipo'] == "cdp" ? $arbolDetData[5] : 0;
-                                                    $rp = $arbolDetData['tipo'] == "rp" ? $arbolDetData[5] : 0;
-                                                    $cxp = $arbolDetData['tipo'] == "cxp" ? $arbolDetData[5] : 0;
-                                                    $egreso = $arbolDetData['tipo'] == "egreso" ? $arbolDetData[5] : 0;
-
-                                                    $totalInicial += $inicial;
-                                                    $totalAdicion += $adicion;
-                                                    $totalReduccion += $reduccion;
-                                                    $totalCredito += $credito;
-                                                    $totalContraCredito += $contracredito;
-                                                    $totalCdp += $cdp;
-                                                    $totalRp += $rp;
-                                                    $totalCxp += $cxp;
-                                                    $totalEgreso += $egreso;
+                                            $arrProyectos[$i]['data']=$arrDataDet;
+                                        }
+                                        $arbolDet = $arrProyectos;
+                                        $arbolDet = array_values(array_filter($arbolDet,function($e){return !empty($e['data']);}));
+                                        sort($arbolDet);
+                                        $arrCuentasDet = [];
+                                        foreach ($arbolDet as $data) {
+                                            $arbolDetData = $data['data'];
+                                            $rubro = $arbolDetData[0][4]."-".$arbolDetData[0][1]."-".$arbolDetData[0][2]."-".$arbolDetData[0][0]."-".$arbolDetData[0]["vigencia"]."-".$arbolDetData[0][3];
+                                            $totalInicial = 0;
+                                            $totalAdicion = 0;
+                                            $totalReduccion = 0;
+                                            $totalCredito = 0;
+                                            $totalContraCredito = 0;
+                                            $totalCdp = 0;
+                                            $totalRp = 0;
+                                            $totalCxp = 0;
+                                            $totalEgreso = 0;
+                                            foreach ($data['data'] as $arbolDetData) {
+                                                $valor = 0;
+                                                if($arbolDetData['tipo'] == "inicial" && $arbolDetData[3]== "SSF"){
+                                                    $valor = $arbolDetData[6];
+                                                }else if($arbolDetData['tipo'] == "inicial" && $arbolDetData[3]== "CSF"){
+                                                    $valor = $arbolDetData[5];
                                                 }
-                                                $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
-                                                $saldo = $totalDefinitivo-$totalCdp;
-                                                $codigoFuente = $arbolDetData[2];
-                                                $nombreFuente = array_values(array_filter($arrFuentes,function($e) use($codigoFuente) {return $e['codigo_fuente'] == $codigoFuente;}))[0]['nombre'];
-                                                array_push($arrCuentasDet,[
-                                                    'codigo_cuenta' => $rubro,
-                                                    'codigo_fuente' => $arbolDetData[2],
-                                                    'codigo_seccion' => $arbolDetData[0],
-                                                    'codigo_vigencia' => $arbolDetData['vigencia'],
-                                                    'codigo_pago' => $arbolDetData[3],
-                                                    'codigo_unidad' => $arbolDetData[8],
-                                                    'nombre_unidad' => $arbolDetData[9],
-                                                    'nombre_cuenta' => $data[10],
-                                                    'nombre_fuente'=> $nombreFuente,
-                                                    'tipo' => "C",
-                                                    'inicial' => $totalInicial,
-                                                    'adicion' => $totalAdicion ,
-                                                    'reduccion' => $totalReduccion,
-                                                    'credito' => $totalCredito,
-                                                    'contracredito' => $totalContraCredito,
-                                                    'cdp' => $totalCdp ,
-                                                    'rp' => $totalRp,
-                                                    'egreso' => $totalEgreso ,
-                                                    'cxp' => $totalCxp,
-                                                    'definitivo'=>$totalDefinitivo,
-                                                    'disponibilidad'=>$totalCdp,
-                                                    'compromisos'=>$totalRp,
-                                                    'obligacion'=>$totalCxp,
-                                                    'saldo'=>$saldo,
-                                                ]);
+                                                $inicial =  $valor;
+                                                $adicion = $arbolDetData['tipo'] == "adicion" ? $arbolDetData[5] : 0;
+                                                $reduccion = $arbolDetData['tipo'] == "reduccion" ? $arbolDetData[5]:0;
+                                                $credito = $arbolDetData['tipo'] == "credito" ? $arbolDetData[5]: 0;
+                                                $contracredito = $arbolDetData['tipo'] == "contracredito" ? $arbolDetData[5] : 0;
+                                                $cdp = $arbolDetData['tipo'] == "cdp" ? $arbolDetData[5] : 0;
+                                                $rp = $arbolDetData['tipo'] == "rp" ? $arbolDetData[5] : 0;
+                                                $cxp = $arbolDetData['tipo'] == "cxp" ? $arbolDetData[5] : 0;
+                                                $egreso = $arbolDetData['tipo'] == "egreso" ? $arbolDetData[5] : 0;
+
+                                                $totalInicial += $inicial;
+                                                $totalAdicion += $adicion;
+                                                $totalReduccion += $reduccion;
+                                                $totalCredito += $credito;
+                                                $totalContraCredito += $contracredito;
+                                                $totalCdp += $cdp;
+                                                $totalRp += $rp;
+                                                $totalCxp += $cxp;
+                                                $totalEgreso += $egreso;
                                             }
-                                            $arbolDet = $arrCuentasDet;
+                                            $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
+                                            $saldo = $totalDefinitivo-$totalCdp;
+                                            $codigoFuente = $arbolDetData[2];
+                                            $nombreFuente = array_values(array_filter($arrFuentes,function($e) use($codigoFuente) {return $e['codigo_fuente'] == $codigoFuente;}))[0]['nombre'];
+                                            array_push($arrCuentasDet,[
+                                                'codigo_cuenta' => $rubro,
+                                                'codigo_fuente' => $arbolDetData[2],
+                                                'codigo_seccion' => $arbolDetData[0],
+                                                'codigo_vigencia' => $arbolDetData['vigencia'],
+                                                'codigo_pago' => $arbolDetData[3],
+                                                'codigo_unidad' => $arbolDetData[8],
+                                                'nombre_unidad' => $arbolDetData[9],
+                                                'nombre_cuenta' => $data[10],
+                                                'nombre_fuente'=> $nombreFuente,
+                                                'tipo' => "C",
+                                                'inicial' => $totalInicial,
+                                                'adicion' => $totalAdicion ,
+                                                'reduccion' => $totalReduccion,
+                                                'credito' => $totalCredito,
+                                                'contracredito' => $totalContraCredito,
+                                                'cdp' => $totalCdp ,
+                                                'rp' => $totalRp,
+                                                'egreso' => $totalEgreso ,
+                                                'cxp' => $totalCxp,
+                                                'definitivo'=>$totalDefinitivo,
+                                                'disponibilidad'=>$totalCdp,
+                                                'compromisos'=>$totalRp,
+                                                'obligacion'=>$totalCxp,
+                                                'saldo'=>$saldo,
+                                            ]);
                                         }
-                                        $totalInicial = 0;
-                                        $totalAdicion = 0;
-                                        $totalReduccion = 0;
-                                        $totalCredito = 0;
-                                        $totalContraCredito = 0;
-                                        $totalDefinitivo = 0;
-                                        $totalDisponibilidad = 0;
-                                        $totalCompromisos = 0;
-                                        $totalObligacion =0;
-                                        $totalEgreso = 0;
-                                        $totalSaldo = 0;
-                                        foreach ($arbolDet as $det) {
-                                            $totalInicial += $det['inicial'];
-                                            $totalAdicion += $det['adicion'];
-                                            $totalReduccion += $det['reduccion'];
-                                            $totalCredito += $det['credito'];
-                                            $totalContraCredito += $det['contracredito'];
-                                            $totalDefinitivo += $det['definitivo'];
-                                            $totalDisponibilidad +=$det['disponibilidad'];
-                                            $totalCompromisos += $det['compromisos'];
-                                            $totalObligacion +=$det['obligacion'];
-                                            $totalSaldo +=$det['saldo'];
-                                            $totalEgreso+=$det['egreso'];
-                                        }
-                                        $total = $totalInicial+$totalAdicion+$totalReduccion+$totalCredito+
-                                        $totalContraCredito+$totalDefinitivo+$totalDisponibilidad+$totalCompromisos+$totalObligacion+$totalSaldo+$totalEgreso;
-                                        array_push($arbolInversion,[
-                                                "codigo"=>$p['codigo_indicador'],
-                                                "nombre"=>$p['indicador_producto'],
-                                                "tipo_nombre"=>"Programático",
-                                                "tipo"=>"A",
-                                                'total_inicial' => $totalInicial,
-                                                'total_adicion' => $totalAdicion,
-                                                'total_reduccion' => $totalReduccion,
-                                                'total_credito' => $totalCredito,
-                                                'total_contracredito' => $totalContraCredito,
-                                                'total_definitivo' => $totalDefinitivo,
-                                                'total_disponibilidad' => $totalDisponibilidad,
-                                                'total_compromisos' => $totalCompromisos,
-                                                'total_obligacion' => $totalObligacion,
-                                                'total_saldo' => $totalSaldo,
-                                                'total_egreso' => $totalEgreso,
-                                                'total' => $total,
-                                                'detalle'=>$arbolDet
-                                            ]
-                                        );
-                                        $totalInversionInicial += $totalInicial;
-                                        $totalInversionAdicion += $totalAdicion;
-                                        $totalInversionReduccion += $totalReduccion;
-                                        $totalInversionCredito += $totalCredito;
-                                        $totalInversionContraCredito += $totalContraCredito;
-                                        $totalInversionDefinitivo += $totalDefinitivo;
-                                        $totalInversionDisponibilidad += $totalDisponibilidad;
-                                        $totalInversionCompromisos += $totalCompromisos;
-                                        $totalInversionObligacion+=$totalObligacion;
-                                        $totalInversionSaldo += $totalSaldo;
-                                        $totalInversionEgreso += $totalEgreso;
+                                        $arbolDet = $arrCuentasDet;
                                     }
+                                    $totalInicial = 0;
+                                    $totalAdicion = 0;
+                                    $totalReduccion = 0;
+                                    $totalCredito = 0;
+                                    $totalContraCredito = 0;
+                                    $totalDefinitivo = 0;
+                                    $totalDisponibilidad = 0;
+                                    $totalCompromisos = 0;
+                                    $totalObligacion =0;
+                                    $totalEgreso = 0;
+                                    $totalSaldo = 0;
+                                    foreach ($arbolDet as $det) {
+                                        $totalInicial += $det['inicial'];
+                                        $totalAdicion += $det['adicion'];
+                                        $totalReduccion += $det['reduccion'];
+                                        $totalCredito += $det['credito'];
+                                        $totalContraCredito += $det['contracredito'];
+                                        $totalDefinitivo += $det['definitivo'];
+                                        $totalDisponibilidad +=$det['disponibilidad'];
+                                        $totalCompromisos += $det['compromisos'];
+                                        $totalObligacion +=$det['obligacion'];
+                                        $totalSaldo +=$det['saldo'];
+                                        $totalEgreso+=$det['egreso'];
+                                    }
+                                    $total = $totalInicial+$totalAdicion+$totalReduccion+$totalCredito+
+                                    $totalContraCredito+$totalDefinitivo+$totalDisponibilidad+$totalCompromisos+$totalObligacion+$totalSaldo+$totalEgreso;
+                                    array_push($arbolInversion,[
+                                            "codigo"=>$p['codigo_indicador'],
+                                            "nombre"=>$p['indicador_producto'],
+                                            "tipo_nombre"=>"Programático",
+                                            "tipo"=>"A",
+                                            'total_inicial' => $totalInicial,
+                                            'total_adicion' => $totalAdicion,
+                                            'total_reduccion' => $totalReduccion,
+                                            'total_credito' => $totalCredito,
+                                            'total_contracredito' => $totalContraCredito,
+                                            'total_definitivo' => $totalDefinitivo,
+                                            'total_disponibilidad' => $totalDisponibilidad,
+                                            'total_compromisos' => $totalCompromisos,
+                                            'total_obligacion' => $totalObligacion,
+                                            'total_saldo' => $totalSaldo,
+                                            'total_egreso' => $totalEgreso,
+                                            'total' => $total,
+                                            'detalle'=>$arbolDet
+                                        ]
+                                    );
+                                    $totalInversionInicial += $totalInicial;
+                                    $totalInversionAdicion += $totalAdicion;
+                                    $totalInversionReduccion += $totalReduccion;
+                                    $totalInversionCredito += $totalCredito;
+                                    $totalInversionContraCredito += $totalContraCredito;
+                                    $totalInversionDefinitivo += $totalDefinitivo;
+                                    $totalInversionDisponibilidad += $totalDisponibilidad;
+                                    $totalInversionCompromisos += $totalCompromisos;
+                                    $totalInversionObligacion+=$totalObligacion;
+                                    $totalInversionSaldo += $totalSaldo;
+                                    $totalInversionEgreso += $totalEgreso;
                                 }
-                            }
-                            if(!empty($productos)){
-                            }
+                            }*/
                         }
                     }
                 }
