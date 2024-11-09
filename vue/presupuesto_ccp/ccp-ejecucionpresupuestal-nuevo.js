@@ -258,27 +258,27 @@ var app = new Vue({
                             htmlDet ="";
                             arrInfo.forEach(function(info){
                                 htmlDet+=`
-                                    <tr>
+                                    <tr class="fw-bold">
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td>${info.codigo}</td>
-                                        <td>${info.nombre}</td>
-                                        <td>${info.tipo}</td>
+                                        <td>${info.tipo_nombre == "subprograma" ? info.codigo_subprograma : info.codigo}</td>
+                                        <td>${info.tipo_nombre ? info.tipo_nombre+": "+info.nombre : info.nombre}</td>
+                                        <td class="text-center">${info.tipo}</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td>${app.formatonumero(info.total_inicial)}</td>
-                                        <td>${app.formatonumero(info.total_adicion)}</td>
-                                        <td>${app.formatonumero(info.total_reduccion)}</td>
-                                        <td>${app.formatonumero(info.total_credito)}</td>
-                                        <td>${app.formatonumero(info.total_contracredito)}</td>
-                                        <td>${app.formatonumero(info.total_definitivo)}</td>
-                                        <td>${app.formatonumero(info.total_disponibilidad)}</td>
-                                        <td>${app.formatonumero(info.total_compromisos)}</td>
-                                        <td>${app.formatonumero(info.total_obligacion)}</td>
-                                        <td>${app.formatonumero(info.total_egreso)}</td>
-                                        <td>${app.formatonumero(info.total_saldo)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_inicial)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_adicion)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_reduccion)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_credito)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_contracredito)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_definitivo)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_disponibilidad)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_compromisos)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_obligacion)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_egreso)}</td>
+                                        <td class="text-right">${app.formatonumero(info.total_saldo)}</td>
                                     </tr>
                                 `;
                                 const arrDet = info.detalle ? info.detalle : [];
@@ -287,25 +287,25 @@ var app = new Vue({
                                         htmlDet+=`
                                             <tr>
                                                 <td>${det.codigo_unidad+" - "+det.nombre_unidad}</td>
-                                                <td>${det.codigo_seccion}</td>
-                                                <td>${det.codigo_vigencia}</td>
+                                                <td class="text-center">${det.codigo_seccion}</td>
+                                                <td class="text-center">${det.codigo_vigencia}</td>
                                                 <td>${det.codigo_cuenta}</td>
                                                 <td>${det.nombre_cuenta}</td>
-                                                <td>${det.tipo}</td>
+                                                <td class="text-center">${det.tipo}</td>
                                                 <td>${det.codigo_fuente}</td>
                                                 <td>${det.nombre_fuente}</td>
                                                 <td>${det.codigo_pago}</td>
-                                                <td>${app.formatonumero(det.inicial)}</td>
-                                                <td>${app.formatonumero(det.adicion)}</td>
-                                                <td>${app.formatonumero(det.reduccion)}</td>
-                                                <td>${app.formatonumero(det.credito)}</td>
-                                                <td>${app.formatonumero(det.contracredito)}</td>
-                                                <td>${app.formatonumero(det.definitivo)}</td>
-                                                <td>${app.formatonumero(det.disponibilidad)}</td>
-                                                <td>${app.formatonumero(det.compromisos)}</td>
-                                                <td>${app.formatonumero(det.obligacion)}</td>
-                                                <td>${app.formatonumero(det.egreso)}</td>
-                                                <td>${app.formatonumero(det.saldo)}</td>
+                                                <td class="text-right">${app.formatonumero(det.inicial)}</td>
+                                                <td class="text-right">${app.formatonumero(det.adicion)}</td>
+                                                <td class="text-right">${app.formatonumero(det.reduccion)}</td>
+                                                <td class="text-right">${app.formatonumero(det.credito)}</td>
+                                                <td class="text-right">${app.formatonumero(det.contracredito)}</td>
+                                                <td class="text-right">${app.formatonumero(det.definitivo)}</td>
+                                                <td class="text-right">${app.formatonumero(det.disponibilidad)}</td>
+                                                <td class="text-right">${app.formatonumero(det.compromisos)}</td>
+                                                <td class="text-right">${app.formatonumero(det.obligacion)}</td>
+                                                <td class="text-right">${app.formatonumero(det.egreso)}</td>
+                                                <td class="text-right">${app.formatonumero(det.saldo)}</td>
                                             </tr>
                                         `;
                                     });
@@ -315,32 +315,98 @@ var app = new Vue({
                                 <table class="table fw-normal">
                                     <thead>
                                         <tr>
-                                            <th colspan="20" class="text-center">${e.nombre}</th>
+                                            <th colspan="20" class="text-center bg-primary text-white">${e.nombre}</th>
                                         </tr>
-                                        <tr>
-                                            <th>Unidad</th>
-                                            <th>Sec. Presu</th>
-                                            <th>Vig. gasto</th>
-                                            <th>Rubro</th>
-                                            <th>Nombre</th>
-                                            <th>Tipo</th>
-                                            <th>Fuente</th>
-                                            <th>Nombre Fuente</th>
-                                            <th>CSF</th>
-                                            <th>Inicial</th>
-                                            <th>Adici&oacute;n</th>
-                                            <th>Reducci&oacute;n</th>
-                                            <th>Credito</th>
-                                            <th>Contracredito</th>
-                                            <th>Definitivo</th>
-                                            <th>Disponibilidad</th>
-                                            <th>Compromisos</th>
-                                            <th>Oblicaci&oacute;n</th>
-                                            <th>Egreso</th>
-                                            <th>Saldo</th>
+                                        <tr class="text-center">
+                                            <th class="bg-primary text-white">Unidad</th>
+                                            <th class="bg-primary text-white">Sec. Presu</th>
+                                            <th class="bg-primary text-white">Vig. gasto</th>
+                                            <th class="bg-primary text-white">Rubro</th>
+                                            <th class="bg-primary text-white">Nombre</th>
+                                            <th class="bg-primary text-white">Tipo</th>
+                                            <th class="bg-primary text-white">Fuente</th>
+                                            <th class="bg-primary text-white">Nombre Fuente</th>
+                                            <th class="bg-primary text-white">CSF</th>
+                                            <th class="bg-primary text-white">Inicial</th>
+                                            <th class="bg-primary text-white">Adici&oacute;n</th>
+                                            <th class="bg-primary text-white">Reducci&oacute;n</th>
+                                            <th class="bg-primary text-white">Credito</th>
+                                            <th class="bg-primary text-white">Contracredito</th>
+                                            <th class="bg-primary text-white">Definitivo</th>
+                                            <th class="bg-primary text-white">Disponibilidad</th>
+                                            <th class="bg-primary text-white">Compromisos</th>
+                                            <th class="bg-primary text-white">Oblicaci&oacute;n</th>
+                                            <th class="bg-primary text-white">Egreso</th>
+                                            <th class="bg-primary text-white">Saldo</th>
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        <tr class="fw-bold bg-secondary">
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>Total</td>
+                                            <td>Total gastos</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_inicial)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_adicion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_reduccion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_credito)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_contracredito)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_definitivo)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_disponibilidad)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_compromisos)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_obligacion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_egreso)}</td>
+                                            <td class="text-right">${app.formatonumero(e.total.total_saldo)}</td>
+                                        </tr>
+                                        <tr class="fw-bold bg-secondary">
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>Total</td>
+                                            <td>Total Gastos de Funcionamiento, servicio de la deuda</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_inicial)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_adicion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_reduccion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_credito)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_contracredito)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_definitivo)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_disponibilidad)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_compromisos)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_obligacion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_egreso)}</td>
+                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_saldo)}</td>
+                                        </tr>
+                                        <tr class="fw-bold bg-secondary">
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>Total</td>
+                                            <td>Total Gastos de Inversion</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_inicial)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_adicion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_reduccion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_credito)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_contracredito)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_definitivo)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_disponibilidad)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_compromisos)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_obligacion)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_egreso)}</td>
+                                            <td class="text-right">${app.formatonumero(e.inversion.total_saldo)}</td>
+                                        </tr>
                                         ${htmlDet}
                                     </tbody>
                                 </table>
