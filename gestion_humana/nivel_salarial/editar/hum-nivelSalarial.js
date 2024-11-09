@@ -81,6 +81,10 @@ var app = new Vue({
             }
             window.location.href="hum-nivelSalarialEditar?id="+id;
         },
+        iratras:function(type){
+			let id = this.txtConsecutivo;
+			window.location.href="hum-nivelSalarialBuscar.php?id="+id;
+		},
     },
     computed:{
 
