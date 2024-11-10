@@ -2807,7 +2807,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos Maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -2834,7 +2834,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -2874,7 +2874,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -2914,7 +2914,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -2927,7 +2927,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -2954,7 +2954,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -2967,7 +2967,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos Maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3030,7 +3030,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3043,7 +3043,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3070,7 +3070,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3083,7 +3083,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3159,7 +3159,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3181,7 +3181,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3208,7 +3208,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3221,7 +3221,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3248,7 +3248,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3288,7 +3288,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Informes</span>
+							<span class="group-hover:text-white">Reportes</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3301,7 +3301,7 @@
                 $htmlNav.= '
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Archivos maestros</span>
+							<span class="group-hover:text-white">Parametros</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3444,7 +3444,7 @@
 					</div>
                     <div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Gestión Humana</span>
+							<span class="group-hover:text-white">Nomina</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3489,7 +3489,7 @@
 					</div>
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Predial</span>
+							<span class="group-hover:text-white">Planeación</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
@@ -3498,11 +3498,29 @@
 					</div>
 					<div class="dropdown-container">
 						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">ICA</span>
+							<span class="group-hover:text-white">MIPG</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
 							<ul>'.$_SESSION['linksetpara'][9].'</ul>
+						</div>
+					</div>
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Predial</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpara'][10].'</ul>
+						</div>
+					</div>
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">ICA</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpara'][11].'</ul>
 						</div>
 					</div>
 				';
