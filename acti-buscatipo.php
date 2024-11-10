@@ -1,337 +1,159 @@
 <?php
-	require "comun.inc";
-	require "funciones.inc";
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
 	session_start();
-	$linkbd=conectar_v7();	
+    if(empty($_SESSION)){
+        header("location: index.php");
+    }
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang=es>
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: IDEAL 10 - Control de activos</title>
-		<?php titlepag();?>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+    <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Activos fijos</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
-
-        <script>
-			function buscarp(abuelo,padreo,nivelo,codigo,despro, filas)
-			{
-				var nivel=0;
-				nivel=parseInt(nivelo)+1; 
-				document.getElementById("abuelo").value=padreo;
-				document.getElementById("padreo").value=codigo;
-				document.getElementById("nivelo").value=nivel;
-				document.getElementById("despro").value=despro;
-				document.getElementById("filas").value=filas;
-				document.form2.submit();
-			}
-			function buscart()
-			{
-				if (document.getElementById("padreo").value!="0")
-				{
-					var nivel=document.getElementById("nivelo").value;
-					var scrtop=document.getElementById("filas").value*26;
-					var idcta=document.getElementById("padreo").value;
-					nivel=parseInt(nivel)-1; 
-					
-					document.getElementById("padreo").value=document.getElementById("padrea").value;
-					document.getElementById("abuelo").value=document.getElementById("abuela").value;
-					document.getElementById("nivelo").value=nivel;
-					document.getElementById("scrtop").value=scrtop;
-					document.form2.action="acti-buscatipo.php?idcta="+idcta;
-					document.form2.submit();
-				} 
-			}
-			function buscarr()
-			{
-				document.getElementById("padreo").value="0";
-				document.getElementById("abuelo").value="0";
-				document.getElementById("nivelo").value="1";
-				document.getElementById("despro").value="";
-				document.form2.submit();
-			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
-						case "5":	document.getElementById('ventanam').src="acti-tipomodificar.php?codigo="+mensa+"&clase="+pregunta;
-					}
-				}
-			}
-			function funcionmensaje(){}
-			function respuestaconsulta(estado,pregunta)
-			{
-				if(estado=="S")
-				{
-					switch(pregunta)
-					{
-						case "1":	document.form2.cambioestado.value="1";break;
-						case "2":	document.form2.cambioestado.value="0";break;
-					}
-				}
-				else
-				{
-					switch(pregunta)
-					{
-						case "1":	document.form2.nocambioestado.value="1";break;
-						case "2":	document.form2.nocambioestado.value="0";break;
-					}
-				}
-				document.form2.submit();
-			}
-			function cambioswitch(niveldos,niveluno,codigo,valor)
-			{
-				document.getElementById('idestado').value=codigo;
-				document.getElementById('n1estado').value=niveluno;
-				document.getElementById('n2estado').value=niveldos;
-				var menswitch1='Seguro de Desactivar '+document.form2.clprod.value;
-				var menswitch2='Seguro de Activar '+document.form2.clprod.value;
-				if(valor==1){despliegamodalm('visible','4',menswitch2,'1');}
-				else{despliegamodalm('visible','4',menswitch1,'2');}
-			}
-		</script>
-        <script>
-			window.onload=function(){
-				var scrtop=document.getElementById("scrtop").value;
-				$('#divdet').scrollTop(scrtop)
-			}
-		</script>
-		<?php titlepag();?>
-        <?php
-		if(isset($_GET['idcta']))
-			$gidcta=$_GET['idcta'];
-		?>
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
 	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-    		<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("acti");?></tr>
-        	<tr>
-  				<td colspan="3" class="cinta">
-					<a href="acti-tipo.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a href="acti-buscatipo.php" class="mgbt"><img src="imagenes/busca.png"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a href="acti-tipo.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
-				</td>
-			</tr>
-		</table>
-	<div id="bgventanamodalm" class="bgventanamodalm">
-		<div id="ventanamodalm" class="ventanamodalm">
-        	<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-            </IFRAME>
-       	</div>
-   	</div>	
- 	<form name="form2" method="post" action="acti-buscatipo.php">
-        <?php 
-			if ($_POST['oculto']=="")
-			{
-				$_POST['padreo']="0";
-				$_POST['abuelo']="0";
-				$_POST['nivelo']="1";
-				$_POST['oculto']="1";
-			}
-			switch ($_POST['nivelo']) 
-			{
-				case "1":
-					$_POST['clprod']="CLASE";
-					$_POST['clpro2']="";
-					break;
-				case "2":
-					$_POST['clprod']="GRUPO";
-					$_POST['clpro2']="CLASE";
-					break;
-				case "3":
-					$_POST['clprod']="TIPO";
-					$_POST['clpro2']="GRUPO";
-					break;
-			}
-			if($_POST['oculto2']=="")
-			{
-				$_POST['oculto2']="0";
-				$_POST['cambioestado']="";
-				$_POST['nocambioestado']="";
-			}
-			//*****************************************************************
-			if($_POST['cambioestado']!="")
-			{
-				if($_POST['cambioestado']=="1")
-				{
-					$sqlr="UPDATE actipo SET estado='S' WHERE codigo='$_POST[idestado]' and niveluno='$_POST[n1estado]' and niveldos = '$_POST[n2estado]'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
-				}
-				else 
-				{
-					$sqlr="UPDATE actipo SET estado='N' WHERE codigo='$_POST[idestado]' and niveluno='$_POST[n1estado]' and niveldos = '$_POST[n2estado]'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
-				}
-				echo"<script>document.form2.cambioestado.value=''</script>";
-			}
-			//*****************************************************************
-			if($_POST['nocambioestado']!="")
-			{
-				if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
-				else {$_POST['lswitch1'][$_POST['idestado']]=0;}
-				echo"<script>document.form2.nocambioestado.value=''</script>";
-			}
+		<header>
+			<table>
+				<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
+			</table>
+		</header>
 
-			if ($_POST['nivelo']==2) {
-				if (isset($_GET['idcta'])) {
-					$ruta = ' - '.$_POST['despro2'];
-				}else{
-					$_POST['despro2']	= $_POST['despro'];
-					$ruta = ' - '.$_POST['despro'];
-				}
-			}elseif ($_POST['nivelo']==3) {
-				$ruta = ' - '. $_POST['despro2'].' - '.$_POST['despro'];
-			}
+        <section id="myapp" v-cloak>
+            <input type="hidden" value = "2" ref="pageType">
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+            <nav>
+                <table>
+                    <tr><?php menu_desplegable("acti");?></tr>
+                </table>
+                <div class="bg-white group-btn p-1" id="newNavStyle">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='acti-tipo'">
+                        <span>Nuevo</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('acti-principal.php','',''); mypop.focus();">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                    </button>
+                </div>
+            </nav>
+            <article>
+                <div class="bg-white">
+                    <div class="table-responsive" style="height: 450px;">
+                        <h1 class="titulos m-0">Clasificación de activos</h>
 
-		?>
-		<table  class="inicio" align="center" >
-      		<tr>
-        		<td class="titulos" colspan="1">:: CLASIFICAION DE ACTIVOS</td>
-        		<td class="cerrar" style='width:7%'><a href="contra-principal.php">Cerrar</a></td>
-      		</tr>
-      		<tr>
-      		</tr>
-      	</table>
-        <input type="hidden" name="filas" id="filas" value="<?php echo $_POST['filas'];?>">
-        <input type="hidden" name="scrtop" id="scrtop" value="<?php echo $_POST['scrtop'];?>">
-		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
-		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
-		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
-	 	<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
-	 	<input type="hidden" name="n1estado" id="n1estado" value="<?php echo $_POST['n1estado'];?>">
-	 	<input type="hidden" name="n2estado" id="n2estado" value="<?php echo $_POST['n2estado'];?>">
-        <div id="divdet" class="subpantallac5" style="height:72%; width:99.6%; margin-top:0px; overflow-x:hidden">
-        <table>
-        	<?php
-				$sqlr="SELECT * FROM actipo WHERE niveluno='$_POST[padreo]' and niveldos = '$_POST[abuelo]' ORDER BY codigo";
-				$sqlt="SELECT * FROM actipo WHERE niveluno='$_POST[padreo]' and niveldos = '$_POST[abuelo]' ORDER BY codigo";
-				$resp = mysqli_query($linkbd,$sqlr);
-				$rest = mysqli_query($linkbd,$sqlt);
-				$rowt =mysqli_fetch_assoc($rest);
-				$sqlp="SELECT * FROM actipo WHERE codigo='$rowt[niveluno]' and niveluno = '$rowt[niveldos]'";
-				$rowp=mysqli_fetch_assoc(mysqli_query($linkbd,$sqlp));
-				if ($rowp['niveluno']=='') {
-					$_POST['padrea']=0;
-					$_POST['abuela']=0;
-				}else{
-					$_POST['padrea']=$rowp['niveluno'];
-					$_POST['abuela']=$rowp['niveldos'];
-				}
-				$iter='saludo1a';
-				$iter2='saludo2';
-				$con=1;
-				if($rowp[1]!=""){$titulo=$_POST['clpro2']." \"$rowp[1]\"";}
-				else{$titulo=$_POST['clprod'];}
-				if ($_POST['nivelo']=="3") {
-					$cadena = "<td class='titulos2' style='width:5%;'>Deprecia</td>";
-				}else{
-					$cadena = "";
-				}
-				echo "<table  class='inicio' align='center' >
-      					<tr>
-        					<td class='titulos' style=\"width:97%;\" colspan='7'>::BUSQUEDA POR $titulo $ruta</td>
-      					</tr>
-      					<tr>
-							<td class='titulos2' style='width:6%;'>Item</td>
-							<td class='titulos2' style='width:6%;'>C&oacute;digo</td>
-							<td class='titulos2' style='width:6%;'>Placa Spid</td>
-							<td class='titulos2' >Nombre ".ucfirst(strtolower($_POST['clprod']))."</td>".$cadena."
-							<td class='titulos2' colspan='2' style='width:5%;'>ESTADO</td>
-							<td class='titulos2' style='width:5%; '>Modificar</td>										
-      					</tr>";
-				$filas=1;
-				while ($row =mysqli_fetch_assoc($resp)) 
-				{
-					if($_POST['nivelo']!="3"){
-						$cadena = "";
-						$tbusqueda="onClick='buscarp(\"$row[niveldos]\",\"$row[niveluno]\",\"$row[tipo]\",\"$row[codigo]\",\"$row[nombre]\",\"$filas\");'";
-					}else{
-						$tbusqueda="";
-						$cadena = "<td>".$row['deprecia']."</td>";
-					}
+						<div class="table-responsive" style="height: 10rem; resize:none">
+							<table class="table table-hover fw-normal">
+								<thead>
+									<tr class="text-center">
+										<th colspan="5" class="bg-primary text-white">Clase</th>
+									</tr>
+									<tr class="text-center">
+										<th>Id</th>
+										<th>Código</th>
+										<th>Placa IDEAL</th>
+										<th class="text-left">Nombre</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="(clase,index) in clases" :key="index" class="text-center" @dblclick="selectClase(clase)">
+										<td>{{index+1}}</td>
+										<td>{{clase.codigo}}</td>
+										<td>{{clase.codigo}}</td>
+										<td class="text-left">{{clase.nombre}}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<br><br>
+						<div class="table-responsive" v-show="codClase != ''" style="resize:none">
+							<table class="table table-hover fw-normal">
+								<thead>
+									<tr class="text-center">
+										<th colspan="5" class="bg-primary text-white">Grupo</th>
+									</tr>
+									<tr class="text-center">
+										<th>Id</th>
+										<th>Código</th>
+										<th>Placa IDEAL</th>
+										<th class="text-left">Nombre</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="(grupo,index) in grupos" v-if="grupo.niveluno == codClase" :key="index" class="text-center" @dblclick="selectGrupo(grupo)">
+										<td>{{index+1}}</td>
+										<td>{{grupo.codigo}}</td>
+										<td>{{grupo.codigo}}</td>
+										<td class="text-left">{{grupo.nombre}}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<br><br>
+						<div class="table-responsive" v-show="codGrupo != ''" style="resize:none">
+							<table class="table table-hover fw-normal">
+								<thead>
+									<tr class="text-center">
+										<th colspan="6" class="bg-primary text-white">Tipo</th>
+									</tr>
+									<tr class="text-center">
+										<th>Id</th>
+										<th>Código</th>
+										<th>Placa IDEAL</th>
+										<th class="text-left">Nombre</th>
+										<th>Deprecia</th>
+										<th>% Salvamento</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="(tipo,index) in tipos" v-if="tipo.niveluno == codGrupo && tipo.niveldos == codClase" :key="index" class="text-center" @dbclick="">
+										<td>{{index+1}}</td>
+										<td>{{tipo.codigo}}</td>
+										<td>{{tipo.codigo}}</td>
+										<td class="text-left">{{tipo.nombre}}</td>
+										<td>{{tipo.deprecia}}</td>
+										<td>{{tipo.salv_rate}}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+                    </div>                       
+                </div>
+            </article>
+        </section>
 
-					if($row['estado']=='S'){
-						$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch1'][$row['codigo']]=0;
-					}else{
-						$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST['lswitch1'][$row['codigo']]=1;
-					}
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="activos_fijos/clasificacion/js/clasificacion_functions.js"></script>
 
-					if($gidcta!=""){
-						if($gidcta==$row['codigo']){
-							$estilo='background-color:yellow';
-						}else{
-							$estilo="";
-						}
-					}else{
-						$estilo="";
-					}	
-
-					if(($_POST['abuelo']==0) && ($_POST['padreo']==0)){
-						$placa = $row['codigo'];
-					}elseif (($_POST['abuelo']==0) && ($_POST['padreo']!=0)) {
-						$placa = $_POST['padreo'].$row['codigo'];
-					}else{
-						$placa = $_POST['abuelo'].$_POST['padreo'].$row['codigo'];
-					}
-					
-					echo"
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" style='$estilo'>
-							<td $tbusqueda><a href='#'>$con</a></td>
-							<td $tbusqueda><a href='#'>$row[codigo]</a></td>
-							<td $tbusqueda><a href='#'>$placa</a></td>
-							<td $tbusqueda><a href='#'>$row[nombre]</a></td>".$cadena."
-							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row['codigo']]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[niveldos]\",\"$row[niveluno]\",\"$row[codigo]\",\"".$_POST['lswitch1'][$row['codigo']]."\")' /></td>
-							<td style='text-align:center;'><a href='#' onClick='despliegamodalm(\"visible\",\"5\",\"$row[codigo]-$row[niveluno]-$row[niveldos]\",\"".ucfirst(strtolower($_POST['clprod']))."\")'><img src='imagenes/b_edit.png' title='Modificar' style='width:18px'/></a></td>
-						</tr>";	
-					$con+=1;
-					$aux=$iter;
-	 				$iter=$iter2;
-					$iter2=$aux;
-					$filas++;
-				}
-      			echo"</table>";
-				if($_POST['oculto']=="4")
-				{
-					$_POST['oculto']="1";
-					echo"<script>despliegamodalm('visible','3','Se realizo con Exito la Modificacion');</script>";
-				}
-			?>
-        </table>
-        </div>
-        <input type="hidden" name="despro" id="despro" value="<?php echo $_POST['despro'];?>">
-        <input type="hidden" name="despro2" id="despro2" value="<?php echo $_POST['despro2'];?>">
-        <input type="hidden" name="padreo" id="padreo" value="<?php echo $_POST['padreo'];?>">
-        <input type="hidden" name="abuelo" id="abuelo" value="<?php echo $_POST['abuelo'];?>">
-        <input type="hidden" name="padrea" id="padrea" value="<?php echo $_POST['padrea'];?>">
-        <input type="hidden" name="abuela" id="abuela" value="<?php echo $_POST['abuela'];?>">
-        <input type="hidden" name="clprod" id="clprod" value="<?php echo $_POST['clprod'];?>">
-        <input type="hidden" name="clpro2" id="clpro2" value="<?php echo $_POST['clpro2'];?>">
-        <input type="hidden" name="nivelo" id="nivelo" value="<?php echo $_POST['nivelo'];?>">
-        <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
-	</form>
-</body>
+	</body>
 </html>
