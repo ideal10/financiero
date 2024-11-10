@@ -52,7 +52,7 @@
 	{ 
 		$_SESSION["linksetpara"] = array();
 		$niv = $_SESSION["nivel"];
-		$sqlr = "SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando FROM rol_priv AS T1 INNER JOIN opciones AS T2 ON T2.id_opcion = T1.id_opcion WHERE T1.id_rol = '$niv' AND T2.modulo = '12' GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando ORDER BY T2.orden";
+		$sqlr = "SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando FROM rol_priv AS T1 INNER JOIN opciones AS T2 ON T2.id_opcion = T1.id_opcion WHERE T1.id_rol = '$niv' AND T2.modulo = '13' GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando ORDER BY T2.orden";
 		$linksetpara[$x]="";
 		$res = mysqli_query($linkbd,$sqlr);
 		while($roww = mysqli_fetch_row($res)){
