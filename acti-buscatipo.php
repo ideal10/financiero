@@ -1,5 +1,4 @@
 <?php
-
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
@@ -65,15 +64,21 @@
                 </div>
             </nav>
             <article>
-                <div class="bg-white">
-                    <div class="table-responsive" style="height: 450px;">
-                        <h1 class="titulos m-0">Clasificación de activos</h>
+				<h1 class="titulos m-0">Clasificación de activos</h>
+				<br><br>
+				<div ref="rTabs" class="nav-tabs bg-white p-1">
+                    <div class="nav-item" :class="tabClases == true ? 'active' : ''" @click="tabs('clase')">Clases</div>
+                    <div class="nav-item" :class="tabGrupos == true ? 'active' : ''" @click="tabs('grupo')">Grupos</div>
+					<div class="nav-item" :class="tabTipos == true ? 'active' : ''" @click="tabs('tipos')">Tipos</div>
+                </div>
 
-						<div class="table-responsive" style="height: 10rem; resize:none">
+                <div class="bg-white" v-show="tabClases == true">
+                    <div class="table-responsive">
+						<div class="table-responsive">
 							<table class="table table-hover fw-normal">
 								<thead>
-									<tr class="text-center">
-										<th colspan="5" class="bg-primary text-white">Clase</th>
+									<tr>
+										<th colspan="5" class="bg-primary text-white">Clases</th>
 									</tr>
 									<tr class="text-center">
 										<th>Id</th>
@@ -92,60 +97,65 @@
 								</tbody>
 							</table>
 						</div>
-						<br><br>
-						<div class="table-responsive" v-show="codClase != ''" style="resize:none">
-							<table class="table table-hover fw-normal">
-								<thead>
-									<tr class="text-center">
-										<th colspan="5" class="bg-primary text-white">Grupo</th>
-									</tr>
-									<tr class="text-center">
-										<th>Id</th>
-										<th>Código</th>
-										<th>Placa IDEAL</th>
-										<th class="text-left">Nombre</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr v-for="(grupo,index) in grupos" v-if="grupo.niveluno == codClase" :key="index" class="text-center" @dblclick="selectGrupo(grupo)">
-										<td>{{index+1}}</td>
-										<td>{{grupo.codigo}}</td>
-										<td>{{grupo.codigo}}</td>
-										<td class="text-left">{{grupo.nombre}}</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-						<br><br>
-						<div class="table-responsive" v-show="codGrupo != ''" style="resize:none">
-							<table class="table table-hover fw-normal">
-								<thead>
-									<tr class="text-center">
-										<th colspan="6" class="bg-primary text-white">Tipo</th>
-									</tr>
-									<tr class="text-center">
-										<th>Id</th>
-										<th>Código</th>
-										<th>Placa IDEAL</th>
-										<th class="text-left">Nombre</th>
-										<th>Deprecia</th>
-										<th>% Salvamento</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr v-for="(tipo,index) in tipos" v-if="tipo.niveluno == codGrupo && tipo.niveldos == codClase" :key="index" class="text-center" @dbclick="">
-										<td>{{index+1}}</td>
-										<td>{{tipo.codigo}}</td>
-										<td>{{tipo.codigo}}</td>
-										<td class="text-left">{{tipo.nombre}}</td>
-										<td>{{tipo.deprecia}}</td>
-										<td>{{tipo.salv_rate}}</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
                     </div>                       
                 </div>
+
+				<div class="bg-white" v-show="tabGrupos == true">
+					<div class="table-responsive">
+						<table class="table table-hover fw-normal">
+							<thead>
+								<tr>
+									<th colspan="5" class="bg-primary text-white">Grupos</th>
+								</tr>
+								<tr class="text-center">
+									<th>Id</th>
+									<th>Código</th>
+									<th>Placa IDEAL</th>
+									<th class="text-left">Nombre</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="(grupo,index) in grupos" v-if="grupo.niveluno == codClase" :key="index" class="text-center" @dblclick="selectGrupo(grupo)">
+									<td>{{index+1}}</td>
+									<td>{{grupo.codigo}}</td>
+									<td>{{codClase}}{{grupo.codigo}}</td>
+									<td class="text-left">{{grupo.nombre}}</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="bg-white" v-show="tabTipos == true">
+					<div class="table-responsive">
+						<table class="table table-hover fw-normal">
+							<thead>
+								<tr>
+									<th colspan="6" class="bg-primary text-white">Tipos</th>
+								</tr>
+								<tr class="text-center">
+									<th>Id</th>
+									<th>Código</th>
+									<th>Placa IDEAL</th>
+									<th class="text-left">Nombre</th>
+									<th>Deprecia</th>
+									<th>% Salvamento</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="(tipo,index) in tipos" v-if="tipo.niveluno == codGrupo && tipo.niveldos == codClase" :key="index" class="text-center">
+									<td>{{index+1}}</td>
+									<td>{{tipo.codigo}}</td>
+									<td>{{codClase}}{{codGrupo}}{{tipo.codigo}}</td>
+									<td class="text-left">{{tipo.nombre}}</td>
+									<td class="colordobleclik" @dblclick="saveEdit(tipo, index, 'depreciacion')">{{tipo.deprecia}}</td>
+									<td class="colordobleclik" @dblclick="saveEdit(tipo, index, 'salvamento')">{{tipo.salv_rate}}%</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
             </article>
         </section>
 

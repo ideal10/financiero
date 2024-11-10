@@ -51,6 +51,33 @@
 
             die();
         }
+
+        public function save_edit() {
+            if (!empty($_SESSION)) {
+                if ($_POST) {
+
+                    $data = [
+                        "codigo" => $_POST["codigo"],
+                        "nivelUno" => $_POST["nivelUno"],
+                        "nivelDos" => $_POST["nivelDos"],
+                        "type" => $_POST["type"],
+                        "valor" => $_POST["valor"]
+                    ];
+
+                    $resp = $this->insertValue($data);
+
+                    if ($resp >= 0) {
+                        $arrResponse = array("status" => true, "msg" => "Valor editado con exito"); 
+                    }
+                    else {
+                        $arrResponse = array("status" => false, "msg" => "Error en guardado, intente nuevamente");
+                    }
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+
+            die();
+        }
     }
 
     if($_POST){
@@ -69,6 +96,9 @@
                 $obj->save();
                 break;
         
+            case 'save_edit':
+                $obj->save_edit();
+                break;
             default:
                 $arrResponse = ["status" => false, "msg" => "Acción no encontrada"];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

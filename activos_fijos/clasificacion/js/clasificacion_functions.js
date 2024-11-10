@@ -5,6 +5,9 @@ var app = new Vue({
     data() {
         return {
             isLoading: false,
+            tabClases: true,
+            tabGrupos: false,
+            tabTipos: false,
             txtSearch: '',
             txtResultados: 0,
             clases: [],
@@ -95,12 +98,80 @@ var app = new Vue({
         selectClase(item) {
             this.codGrupo = "";
             this.codClase = item.codigo;
+            this.tabClases = false;
+            this.tabGrupos = true;
         },
 
         selectGrupo(item) {
-            this.codGrupo = item.codigo;
-            console.log(this.codGrupo);
+            if (this.codClase != "") {
+                this.codGrupo = item.codigo;
+                this.tabGrupos = false;
+                this.tabTipos = true;
+            }
+            else {
+                Swal.fire("Atención!","Primero selecciona una clase","warning");
+            }
         },
+
+        tabs(type) {
+            if (type == "clase"){
+                this.tabGrupos = this.tabTipos = false;
+                this.tabClases = true;
+            } else if (type == "grupo") {
+                this.tabClases = this.tabTipos = false;
+                this.tabGrupos = true;
+            } else {
+                this.tabClases = this.tabGrupos = false;
+                this.tabTipos = true;
+            }
+        },
+
+        saveEdit(data, index, type) {
+            Swal.fire({
+                title: 'Introduce un valor',
+                input: 'number',
+                inputPlaceholder: 'Escribe algo...',
+                showCancelButton: true,
+                confirmButtonText: 'Enviar',
+                cancelButtonText: 'Cancelar'
+            }).then(async function(result) {
+                if (result.isConfirmed) {
+                    const datoIngresado = result.value;
+
+                    if ((datoIngresado < 0 || datoIngresado > 100) && type == 'salvamento') {
+                        Swal.fire("Atención!","El porcentaje del salvamento no puede ser menor a 0 ni mayor a 100","warning");
+                        return false;
+                    }
+
+                    if (datoIngresado < 0  && type == 'depreciacion') {
+                        Swal.fire("Atención!","El valor de la depreciación no puede ser menor a 0","warning");
+                        return false;
+                    }
+
+                    const formData = new FormData();
+                    formData.append("action","save_edit");
+                    formData.append("codigo", data.codigo);
+                    formData.append("nivelUno", data.niveluno);
+                    formData.append("nivelDos", data.niveldos);
+                    formData.append("type", type);
+                    formData.append("valor", datoIngresado);
+
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if (type == "depreciacion") {
+                            app.tipos[index].deprecia = datoIngresado;
+                        } else {
+                            app.tipos[index].salv_rate = datoIngresado;
+                        }
+                    } else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                } 
+            });
+        }
     },
     computed:{
 

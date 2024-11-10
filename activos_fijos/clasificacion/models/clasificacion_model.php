@@ -44,5 +44,16 @@
             $resp = $this->insert($sql, $values);
             return $resp;
         }
+
+        public function insertValue(array $data) {
+            if ($data["type"] == "depreciacion") {
+                $sql = "UPDATE actipo SET deprecia = ? WHERE tipo = 3 AND codigo = $data[codigo] AND niveluno = $data[nivelUno] AND niveldos = $data[nivelDos]";
+            } else {
+                $sql = "UPDATE actipo SET salv_rate = ? WHERE tipo = 3 AND codigo = $data[codigo] AND niveluno = $data[nivelUno] AND niveldos = $data[nivelDos]";
+            }
+
+            $resp = $this->update($sql, [$data["valor"]]);
+            return $resp;
+        }
     }
 ?>
