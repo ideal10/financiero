@@ -3487,6 +3487,24 @@
 							<ul>'.$_SESSION['linksetpara'][7].'</ul>
 						</div>
 					</div>
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Predial</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpara'][8].'</ul>
+						</div>
+					</div>
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">ICA</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksetpara'][9].'</ul>
+						</div>
+					</div>
 				';
 			}break;
 			case "ayuda":{
@@ -3496,11 +3514,8 @@
 				';
 			}break;
 		}
-        $htmlNav.='<button type="button" onClick="location.href=\'ayuda.php\'" class="btn btn-dropdown">Ayuda</button>';
-		if($_SESSION["perfil"]=="Superman"){
-            $htmlNav.='<button type="button" onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" class="btn btn-dropdown">Link</button>';
-        }
-        $htmlNav.='</div>
+        $htmlNav.='<button type="button" onClick="location.href=\'ayuda.php\'" class="btn btn-dropdown">Ayuda</button>
+		</div>
         <div class="d-flex">
             <div class="form-control m-0">
                 <div class="d-flex">
