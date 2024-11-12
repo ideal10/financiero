@@ -661,7 +661,7 @@
                                     if(!empty($arrCuentasDet)){
                                         $totalCuentasDet = count($arrCuentasDet);
                                         $flag = true;
-                                        
+
                                         for ($j=0; $j < $totalCuentasDet; $j++) {
                                             if($arrCuentasDet[$j]['codigo_cuenta']==$arbolDetData[$i][0] && $arrCuentasDet[$j]['codigo_fuente']==$arbolDetData[$i][1] &&
                                             $arrCuentasDet[$j]['codigo_seccion']==$arbolDetData[$i][2] && $arrCuentasDet[$j]['codigo_vigencia']==$arbolDetData[$i][3] &&
@@ -736,6 +736,7 @@
                                                 'compromisos'=>$totalRp,
                                                 'obligacion'=>$totalCxp,
                                                 'saldo'=>$saldo,
+                                                "nombre_tipo"=>"funcionamiento"
                                             ]);
                                         }
                                     }else{
@@ -866,7 +867,7 @@
                     return strpos($pro['codigo'],$sector['codigo']) === 0;
                 }));
                 if(!empty($programas)){
-                    
+
                     foreach ($programas as $pro) {
                         array_push($arbolInversion,[
                                 "codigo"=>$pro['codigo'],
@@ -912,7 +913,7 @@
                                     'total' => 0,
                                 ]
                             );
-                        
+
                             //Filtro los productos que pertenecen al subprograma
                             $productos = array_values(array_filter($arrProductos,function($e) use($sub){
                                 return strpos($e['cod_producto'],$sub['codigo'])  ===0;
@@ -921,7 +922,7 @@
                                 $programaticos = array_values(array_filter($arrProgramatico,function($e) use($p){
                                     return strpos($e['cod_producto'],$p['cod_producto'])  ===0;
                                 }));
-                                
+
                                 if(!empty($programaticos)){
                                     array_push($arbolInversion,
                                         [
@@ -1016,7 +1017,7 @@
                                             if(!empty($arbolDet)){
                                                 sort($arbolDet);
                                             }
-                                            
+
                                             foreach ($arbolDet as $data) {
                                                 $arbolDetData = $data['data'];
                                                 $rubro = $arbolDetData[0][4]."-".$arbolDetData[0][1]."-".$arbolDetData[0][2]."-".$arbolDetData[0][0]."-".$arbolDetData[0]["vigencia"]."-".$arbolDetData[0][3];
@@ -1085,11 +1086,12 @@
                                                     'compromisos'=>$totalRp,
                                                     'obligacion'=>$totalCxp,
                                                     'saldo'=>$saldo,
+                                                    "nombre_tipo"=>"inversion"
                                                 ]);
                                             }
                                             $arbolDet = $arrCuentasDet;
                                         }
-                                        
+
                                         $totalInicial = 0;
                                         $totalAdicion = 0;
                                         $totalReduccion = 0;

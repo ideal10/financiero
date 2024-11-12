@@ -35,24 +35,6 @@
                 display : none;
             }
 
-            /* label{
-                font-size:13px;
-            }
-
-            input{
-                height: calc(1em + 0.6rem + 0.5px) !important;
-                font-size: 14px !important;
-                margin-top: 4px !important;
-            }
-
-
-
-            .ancho{
-                width: 60px;
-            }
-
-             */
-
             label{
                 font-size:13px;
             }
@@ -63,57 +45,6 @@
                 margin-top: 4px !important;
             }
 
-            .captura{
-                font-weight: normal;
-                cursor: pointer !important;
-            }
-
-            .captura:hover{
-                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
-            }
-
-            .colorFila{
-                background-color: #F0FFFD !important;
-            }
-
-            .colorFila1{
-                background-color: #FFF02A !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-                font-size:10px;
-                font-weight:normal;
-                border:#eeeeee 1px solid;
-                padding-left:3px;
-                padding-right:3px;
-                margin-bottom:1px;
-                margin-top:1px;
-                height:23.5px;
-                border-radius: 1px;
-            }
-
-            .colorFila1:hover{
-                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
-            }
-
-            .agregado{
-                font-weight: 700;
-            }
-
-            .dobleclickCelda:hover{
-                color: brown;
-            }
-
-            .sumTotal{
-                /* background-color: #8bd1a9; */
-                background-color: #31ada1;
-                font-weight: 700;
-                color: black;
-            }
-            .sumTotalFuncionamiento{
-                background-color: #8bd1a9;
-                /* background-color: #59d999; */
-                font-weight: 700;
-                color: black;
-            }
 
         </style>
     </head>
@@ -267,36 +198,8 @@
                             </td>
                         </tr>
                     </table>
-                    <div class="overflow-auto max-vh-50" v-show="mostrarEjecucion">
-                        <table class="table fw-normal" id="tableId">
-                            <thead>
-                                <tr>
-                                    <th colspan="20">{{arbol.nombre}}</th>
-                                </tr>
-                                <tr>
-                                    <th>Unidad</th>
-                                    <th>Sec. Presu</th>
-                                    <th>Vig. gasto</th>
-                                    <th>Rubro</th>
-                                    <th>Nombre</th>
-                                    <th>Tipo</th>
-                                    <th>Fuente</th>
-                                    <th>Nombre Fuente</th>
-                                    <th>CSF</th>
-                                    <th>Inicial</th>
-                                    <th>Adici&oacute;n</th>
-                                    <th>Reducci&oacute;n</th>
-                                    <th>Credito</th>
-                                    <th>Contracredito</th>
-                                    <th>Definitivo</th>
-                                    <th>Disponibilidad</th>
-                                    <th>Compromisos</th>
-                                    <th>Oblicaci&oacute;n</th>
-                                    <th>Egreso</th>
-                                    <th>Saldo</th>
-                                </tr>
-                            </thead>
-                        </table>
+                    <div class="overflow-auto" style="max-height:55vh" v-show="mostrarEjecucion" id="tableId">
+
                     </div>
                     <div id="cargando" v-if="loading" class="loading">
                         <span>Cargando...</span>

@@ -250,7 +250,8 @@ var app = new Vue({
                 formData)
                 .then(
                     (response)=>{
-                        console.log(response.data.arbol)
+                        let fechaIni = document.getElementById('fc_1198971545').value;
+                        let fechaFin = document.getElementById('fc_1198971546').value;
                         app.arrArbol = response.data.arbol;
                         let html = "";
                         app.arrArbol.forEach(function(e){
@@ -258,7 +259,7 @@ var app = new Vue({
                             htmlDet ="";
                             arrInfo.forEach(function(info){
                                 htmlDet+=`
-                                    <tr class="fw-bold">
+                                    <tr class="fw-bold bg-blue-water">
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -285,13 +286,16 @@ var app = new Vue({
                                 if(arrDet.length>0){
                                     info.detalle.forEach(function(det){
                                         let bgWarning = "";
-                                        if(Math.round(det.saldo) < 0 || Math.round(det.disponibilidad) < Math.round(det.compromisos) || 
+                                        let url = "ccp-auxiliarGastosCuenta.php?vig="+det.codigo_vigencia+"&sec="+det.codigo_seccion+
+                                        "&cuenta="+det.codigo_cuenta+"&fuente="+det.codigo_fuente+"&medio="+det.codigo_pago+"&fechaIni="+fechaIni+"&fechaFin="+fechaFin;
+
+                                        if(Math.round(det.saldo) < 0 || Math.round(det.disponibilidad) < Math.round(det.compromisos) ||
                                         Math.round(det.compromisos) < Math.round(det.obligacion) || Math.round(det.obligacion) < Math.round(det.egreso)
                                         ){
                                             bgWarning = "bg-warning fw-bold";
                                         }
                                         htmlDet+=`
-                                            <tr class="${bgWarning}">
+                                            <tr class="${bgWarning}" ondblclick="mypop=window.open('${url}','',''); mypop.focus();">
                                                 <td>${det.codigo_unidad+" - "+det.nombre_unidad}</td>
                                                 <td class="text-center">${det.codigo_seccion}</td>
                                                 <td class="text-center">${det.codigo_vigencia}</td>
@@ -318,106 +322,105 @@ var app = new Vue({
                                 }
                             })
                             html+=`
-                                <table class="table fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th colspan="20" class="text-center bg-primary text-white">${e.nombre}</th>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <th class="bg-primary text-white">Unidad</th>
-                                            <th class="bg-primary text-white">Sec. Presu</th>
-                                            <th class="bg-primary text-white">Vig. gasto</th>
-                                            <th class="bg-primary text-white">Rubro</th>
-                                            <th class="bg-primary text-white">Nombre</th>
-                                            <th class="bg-primary text-white">Tipo</th>
-                                            <th class="bg-primary text-white">Fuente</th>
-                                            <th class="bg-primary text-white">Nombre Fuente</th>
-                                            <th class="bg-primary text-white">CSF</th>
-                                            <th class="bg-primary text-white">Inicial</th>
-                                            <th class="bg-primary text-white">Adici&oacute;n</th>
-                                            <th class="bg-primary text-white">Reducci&oacute;n</th>
-                                            <th class="bg-primary text-white">Credito</th>
-                                            <th class="bg-primary text-white">Contracredito</th>
-                                            <th class="bg-primary text-white">Definitivo</th>
-                                            <th class="bg-primary text-white">Disponibilidad</th>
-                                            <th class="bg-primary text-white">Compromisos</th>
-                                            <th class="bg-primary text-white">Oblicaci&oacute;n</th>
-                                            <th class="bg-primary text-white">Egreso</th>
-                                            <th class="bg-primary text-white">Saldo</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="fw-bold bg-secondary">
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>Total</td>
-                                            <td>Total gastos</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_inicial)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_adicion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_reduccion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_credito)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_contracredito)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_definitivo)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_disponibilidad)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_compromisos)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_obligacion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_egreso)}</td>
-                                            <td class="text-right">${app.formatonumero(e.total.total_saldo)}</td>
-                                        </tr>
-                                        <tr class="fw-bold bg-secondary">
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>Total</td>
-                                            <td>Total Gastos de Funcionamiento, servicio de la deuda</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_inicial)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_adicion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_reduccion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_credito)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_contracredito)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_definitivo)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_disponibilidad)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_compromisos)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_obligacion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_egreso)}</td>
-                                            <td class="text-right">${app.formatonumero(e.funcionamiento.total_saldo)}</td>
-                                        </tr>
-                                        <tr class="fw-bold bg-secondary">
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>Total</td>
-                                            <td>Total Gastos de Inversion</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_inicial)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_adicion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_reduccion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_credito)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_contracredito)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_definitivo)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_disponibilidad)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_compromisos)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_obligacion)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_egreso)}</td>
-                                            <td class="text-right">${app.formatonumero(e.inversion.total_saldo)}</td>
-                                        </tr>
-                                        ${htmlDet}
-                                    </tbody>
-                                </table>
+                                <tr class="fw-bold" style="position: sticky; top: 0; z-index: 1;">
+                                    <td colspan="20" class="text-center bg-primary text-white">${e.nombre}</td>
+                                </tr>
+                                <tr class="fw-bold text-center" style="position: sticky; top: 5.5%; z-index: 1;" class="text-center">
+                                    <td class="bg-primary text-white">Unidad</td>
+                                    <td class="bg-primary text-white">Sec. Presu</td>
+                                    <td class="bg-primary text-white">Vig. gasto</td>
+                                    <td class="bg-primary text-white">Rubro</td>
+                                    <td class="bg-primary text-white">Nombre</td>
+                                    <td class="bg-primary text-white">Tipo</td>
+                                    <td class="bg-primary text-white">Fuente</td>
+                                    <td class="bg-primary text-white">Nombre Fuente</td>
+                                    <td class="bg-primary text-white">CSF</td>
+                                    <td class="bg-primary text-white">Inicial</td>
+                                    <td class="bg-primary text-white">Adici&oacute;n</td>
+                                    <td class="bg-primary text-white">Reducci&oacute;n</td>
+                                    <td class="bg-primary text-white">Credito</td>
+                                    <td class="bg-primary text-white">Contracredito</td>
+                                    <td class="bg-primary text-white">Definitivo</td>
+                                    <td class="bg-primary text-white">Disponibilidad</td>
+                                    <td class="bg-primary text-white">Compromisos</td>
+                                    <td class="bg-primary text-white">Oblicaci&oacute;n</td>
+                                    <td class="bg-primary text-white">Egreso</td>
+                                    <td class="bg-primary text-white">Saldo</td>
+                                </tr>
+                                <tr class="fw-bold bg-secondary">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>Total</td>
+                                    <td>Total gastos</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_inicial)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_adicion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_reduccion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_credito)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_contracredito)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_definitivo)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_disponibilidad)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_compromisos)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_obligacion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_egreso)}</td>
+                                    <td class="text-right">${app.formatonumero(e.total.total_saldo)}</td>
+                                </tr>
+                                <tr class="fw-bold bg-secondary">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>Total</td>
+                                    <td>Total Gastos de Funcionamiento, servicio de la deuda</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_inicial)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_adicion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_reduccion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_credito)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_contracredito)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_definitivo)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_disponibilidad)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_compromisos)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_obligacion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_egreso)}</td>
+                                    <td class="text-right">${app.formatonumero(e.funcionamiento.total_saldo)}</td>
+                                </tr>
+                                <tr class="fw-bold bg-secondary">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>Total</td>
+                                    <td>Total Gastos de Inversion</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_inicial)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_adicion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_reduccion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_credito)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_contracredito)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_definitivo)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_disponibilidad)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_compromisos)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_obligacion)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_egreso)}</td>
+                                    <td class="text-right">${app.formatonumero(e.inversion.total_saldo)}</td>
+                                </tr>
+                                ${htmlDet}
                             `;
                         });
+                        html = `
+                        <table class="table fw-normal table-hover">
+                            <tbody>${html}</tbody>
+                        </table>
+                        `
                         document.querySelector("#tableId").innerHTML =html;
 
                     }
@@ -553,17 +556,6 @@ var app = new Vue({
             return typeof nombFuente == 'string' ? '' : nombF[1];
         },
 
-        auxiliarDetalle: function(aux) {
-            if (aux[2] == 'C') {
-
-                var fechaIni = document.getElementById('fc_1198971545').value;
-                var fechaFin = document.getElementById('fc_1198971546').value;
-
-                var x = "ccp-auxiliarGastosCuenta.php?vig="+aux[5]+"&sec="+aux[4]+"&cuenta="+aux[0]+"&fuente="+aux[3]+"&medio="+aux[6]+"&fechaIni="+fechaIni+"&fechaFin="+fechaFin;
-                window.open(x, '_blank');
-                window.focus();
-            }
-        },
 
         formatNumber: function (value) {
 
@@ -572,11 +564,28 @@ var app = new Vue({
 
         downloadExl() {
 
-            if (this.arbol != '') {
+            if (this.arrArbol != '') {
+                const fechaIni = document.getElementById('fc_1198971545').value;
+                const fechaFin = document.getElementById('fc_1198971546').value;
+                const form = document.createElement("form");
+                form.method ="post";
+                form.target="_blank";
+                form.action="vue/presupuesto_ccp/ccp-ejecucionpresupuestal-export-excel.php";
 
-                document.form2.action="ccp-ejecucionpresupuestal-nuevo-excel.php";
-				document.form2.target="_BLANK";
-				document.form2.submit();
+                function addField(name,value){
+                    const input = document.createElement("input");
+                    input.type="hidden";
+                    input.name=name;
+                    input.value = value;
+                    form.appendChild(input);
+                }
+                addField("action","excel");
+                addField("fecha_inicial",fechaIni);
+                addField("fecha_final",fechaFin);
+                addField("data",JSON.stringify(this.arrArbol));
+                document.body.appendChild(form);
+                form.submit();
+                document.body.removeChild(form);
             }
             else {
                 Swal.fire("Faltan datos", "warning");
@@ -591,35 +600,6 @@ var app = new Vue({
             }
             return form_data;
         },
-
-        auxiliarPorComprobante: function(tipo_comprobante, fuente_f, cuenta_inversion){
-
-            let datos;
-            const tipo_comp = tipo_comprobante;
-            const fechaini = document.getElementById('fc_1198971545').value;
-            const fechafin = document.getElementById('fc_1198971546').value;
-            const seccion_presupuestal = this.selectSeccion;
-            const medio_pago = this.selectMedioPago;
-            const vigencia_gasto = this.selectVigenciaGasto;
-            const vigencia_fiscal = this.vigencia;
-            const fuente = fuente_f;
-            const parts = cuenta_inversion.split('-');
-            let bpim_inv = '';
-            let programatico_inv = '';
-            let cuenta_f = '';
-            if(parts.length > 1){
-                bpim_inv = parts[1].toString().trim();
-                programatico_inv = parts[0].toString().trim();
-            }else{
-                cuenta_f = cuenta_inversion;
-            }
-
-            datos = "tipo_comprobante=" + tipo_comp + "&fechaIni=" + fechaini + "&fechaFin=" + fechafin + "&seccion_presupuestal=" + seccion_presupuestal + "&medio_pago=" + medio_pago + "&vigencia_gasto=" + vigencia_gasto + "&vigencia_fiscal=" + vigencia_fiscal + "&fuente=" + fuente + "&bpim_inv=" + bpim_inv + "&programatico_inv=" + programatico_inv + "&cuenta_f=" + cuenta_f;
-
-            mypop=window.open("ccp-auxiliarporcomprobante.php?" + datos,'','');
-            mypop.focus();
-
-		},
 
         formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
