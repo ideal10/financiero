@@ -236,7 +236,7 @@ var app = new Vue({
                 formData.append("fechaFin", fechaFinal);
                 formData.append("vigencia_ini", fecI[2]);
                 formData.append("vigencia_fin", fecF[2]);
-
+                formData.append("unidad", this.selectUnidad);
                 if(this.selectUnidad == -1){
                     this.basesApp.map((b, i) => {
                         formData.append("basesApp["+i+"][]", Object.values(b));
@@ -262,7 +262,7 @@ var app = new Vue({
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td>${info.tipo_nombre == "subprograma" ? info.codigo_subprograma : info.codigo}</td>
+                                        <td>${info.tipo_nombre == "Subprograma" ? info.codigo_subprograma : info.codigo}</td>
                                         <td>${info.tipo_nombre ? info.tipo_nombre+": "+info.nombre : info.nombre}</td>
                                         <td class="text-center">${info.tipo}</td>
                                         <td></td>
@@ -284,8 +284,14 @@ var app = new Vue({
                                 const arrDet = info.detalle ? info.detalle : [];
                                 if(arrDet.length>0){
                                     info.detalle.forEach(function(det){
+                                        let bgWarning = "";
+                                        if(Math.round(det.saldo) < 0 || Math.round(det.disponibilidad) < Math.round(det.compromisos) || 
+                                        Math.round(det.compromisos) < Math.round(det.obligacion) || Math.round(det.obligacion) < Math.round(det.egreso)
+                                        ){
+                                            bgWarning = "bg-warning fw-bold";
+                                        }
                                         htmlDet+=`
-                                            <tr>
+                                            <tr class="${bgWarning}">
                                                 <td>${det.codigo_unidad+" - "+det.nombre_unidad}</td>
                                                 <td class="text-center">${det.codigo_seccion}</td>
                                                 <td class="text-center">${det.codigo_vigencia}</td>

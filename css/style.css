@@ -3,10 +3,11 @@
     --color-primary:#26abd7;
     --color-blue:#2563eb;
     --color-blue-light: #dbeafe;
+    --color-cyan:#7ff0ff;
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
-    --color-warning:#7ff0ff;
+    --color-warning:#f8ba00;
     --color-white:#fff;
     --color-black:#000;
     --color-black-light:#444;
@@ -22,6 +23,9 @@
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
+input.bg-warning{
+    background-color:  var(--color-cyan) !important;
+}
 body{
     background-color: #ebebf5 !important;
     margin: 0;
