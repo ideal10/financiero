@@ -5,9 +5,9 @@ import { filtroEnArrayDeObjetos } from './../../../funciones.js';
 var app = new Vue({
     el: '#myapp',
 	data:{
-
+        
         error: '',
-        loading: false,
+        isLoading: false,
         movimiento: 1,
         tabgroup1: 1,
         origenes: [],
@@ -35,6 +35,8 @@ var app = new Vue({
         estadoActivo: '',
         nombreActivo: '',
         valorActivo: 0,
+        valorSalv: 0,
+        valorDesman: 0,
         referencia: '',
         modelo: '',
         serial: '',
@@ -75,6 +77,10 @@ var app = new Vue({
         documentoRev: '',
         valorRev: '',
         showOrdenes: false,
+        fechaRegistro: '',
+        fechaCompra: '',
+        fechaActivacion: '',
+        fechaReversion: '',
     },
 
     mounted: function(){
@@ -138,7 +144,7 @@ var app = new Vue({
                 this.error = true;
                 console.log(error)
             }).finally(() => {
-                this.loading = false;
+                this.isLoading = false;
                 
             });
         },
@@ -151,7 +157,7 @@ var app = new Vue({
 
         buscarDocumentos: function() {
 
-            const fechaReg = document.getElementById('fechaRegistro').value;
+            const fechaReg = this.fechaRegistro;
 
             if (fechaReg != "") {
 
@@ -159,7 +165,7 @@ var app = new Vue({
 
                     switch (this.origen) {
                         case "1":
-                            this.loading = true;
+                            this.isLoading = true;
 
                             var formData = new FormData();
                             formData.append("fecha", fechaReg);
@@ -170,13 +176,13 @@ var app = new Vue({
                                 this.documentos = response.data.registros;
                             }).finally(() => {
                             
-                                this.loading = false;
+                                this.isLoading = false;
                                 this.showDocumentos = true;
                             });    
                         break;
 
                         case "4":
-                            this.loading = true;
+                            this.isLoading = true;
 
                             var formData = new FormData();
                             formData.append("fecha", fechaReg);
@@ -186,7 +192,7 @@ var app = new Vue({
                                 this.documentos = response.data.registros;
                             }).finally(() => {
                             
-                                this.loading = false;
+                                this.isLoading = false;
                                 this.showDocumentos = true;
                             });    
                         break;
@@ -322,7 +328,7 @@ var app = new Vue({
             this.modalDependencias = false;
         },
 
-        searchUbicancion: async function() {
+        searchUbicacion: async function() {
             let search = "";
             search = this.txtSearchUbi.toLowerCase();
             
@@ -371,7 +377,7 @@ var app = new Vue({
 
         despliegaModalResponsable: async function() {
 
-            this.loading = true;
+            this.isLoading = true;
             
             await axios.post(URL+'?action=buscarTerceros')
             .then((response) => {
@@ -380,22 +386,15 @@ var app = new Vue({
                 this.terceroscopia = response.data.terceros;
             });
 
-            this.loading = false;
+            this.isLoading = false;
             this.showModalResponsables = true;
         },
 
         filtroCedulaResponsable: async function() {
-
-            if (this.searchCedula != "") {
-
-                const data = this.terceroscopia;
-                var text = this.searchCedula;
-                var resultado = [];
-
-                resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
-
-                this.terceros = resultado;
-            }
+            let search = "";
+            search = this.searchCedula.toLowerCase();
+            
+            this.terceros = [...this.terceroscopia.filter(e=>e[0].toLowerCase().includes(search) || e[1].toLowerCase().includes(search))];
         },
 
         seleccionaResponsable: function(cedula, nombre) {
@@ -421,8 +420,8 @@ var app = new Vue({
                 this.disposicion != ""
             ) {
 
-                const fechaCompra = document.getElementById('fechaCompra').value;
-                const fechaActivacion = document.getElementById('fechaActivacion').value;
+                const fechaCompra = this.fechaCompra;
+                const fechaActivacion = this.fechaActivacion;
 
                 if (
                     this.placa != "" && 
@@ -512,6 +511,8 @@ var app = new Vue({
                     temporalGuardar.push(this.foto);
                     temporalGuardar.push(this.fotoFicha);
                     temporalGuardar.push(this.cedula);
+                    temporalGuardar.push(this.valorDesman);
+                    temporalGuardar.push(this.valorSalv);
                     this.activosGuardar.push(temporalGuardar);
                     //redirigue a la otra pestaña
                     this.tabgroup1 = 2; 
@@ -522,8 +523,8 @@ var app = new Vue({
 
                     //Limpiar variables
                     this.clase = this.grupo = this.tipo = this.placa = this.nombreActivo = this.prototipo = this.dependencia = this.ubicacion = this.centroCosto = this.disposicion = this.valorActivo = this.referencia = this.modelo = this.serial = this.estadoActivo = this.unidadMedida = temporal = temporalGuardar = this.foto = this.fotoFicha = this.cedula = this.responsable = "";
-                    document.getElementById('fechaCompra').value = "";
-                    document.getElementById('fechaActivacion').value = "";
+                    this.fechaCompra = "";
+                    this.fechaActivacion = "";
                     this.depreacionBloque = true;
                     this.mesesDepreciados = 0;
                 }
@@ -576,7 +577,7 @@ var app = new Vue({
 
                 if (this.activos != "" && this.activosGuardar != "") {
 
-                    const fechaRegistro = document.getElementById('fechaRegistro').value;
+                    const fechaRegistro = this.fechaRegistro
     
                     if (this.codigoOrden != "" && fechaRegistro != "" && this.origen != "") {
 
@@ -661,7 +662,7 @@ var app = new Vue({
             }
             else if (this.movimiento == 3) {
 
-                const fechaRev = document.getElementById('fechaReversion').value;
+                const fechaRev = this.fechaReversion;
 
                if (this.ordenesDet != "" && this.ordenRev != "" && fechaRev != "" && this.origenRev != "") {
  
@@ -719,7 +720,7 @@ var app = new Vue({
 
         desplegarOrdenes: async function() {
 
-            const fechaReversion = document.getElementById('fechaReversion').value;
+            const fechaReversion = this.fechaReversion;
 
             if (fechaReversion != "") {
 

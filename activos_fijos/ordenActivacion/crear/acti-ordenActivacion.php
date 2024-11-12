@@ -300,9 +300,9 @@
         $origen = $_POST['origen'];
         $documento = $_POST['documento'];
         $valorTotal = $_POST['valorTotal'];
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRegistro"], $f);
-        $fechaRegistro = $f[3]."-".$f[2]."-".$f[1];
-        $vigencia = $f[3];
+        $fechaRegistro = $_POST["fechaRegistro"];
+        $fechaComoEntero = strtotime($fechaRegistro);
+        $vigencia = date("Y", $fechaComoEntero);
 
         $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechaRegistro'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
         $res = mysqli_query($linkbd,$sqlr);
@@ -375,6 +375,8 @@
                 $fechaActivacion =  $_POST["activosGuardar"][$i][16];
                 $unidadMedida = $_POST['activosGuardar'][$i][17];
                 $numeroMeses = $_POST['activosGuardar'][$i][19];
+                $valorDesmantelamiento = $_POST["activosGuardar"][$i][24];
+                $valorSalvamento = $_POST["activosGuardar"][$i][25];
                 if ($_POST['activosGuardar'][$i][18] == true) {
                     $bloque = 1;
                     $valorDepreciarMensual = 0;
@@ -401,7 +403,7 @@
                     move_uploaded_file($fichaTmp, $targetFile2);
                 }
 
-                $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, dispoact, valor, referencia, modelo, serial, estadoactivo, fechacom, fechact, unidadmed, bloque, saldomesesdep, foto, ficha, saldodepact, valdepmen, tipo_mov, vigencia, estado) VALUES ('$codigoOrden', '$placa', '$nombre', '$clase', '$grupo', '$tipo', '$prototipo', '$dependencia', '$ubicacion', '$centroCosto', '$disposicion', '$valor', '$referencia', '$modelo', '$serial', '$estadoActivo', '$fechaCompra', '$fechaActivacion', '$unidadMedida', '$bloque', '$numeroMeses', '$fotoNombre', '$fichaNombre', '$valor', '$valorDepreciarMensual', '101', '$vigencia', 'S')";
+                $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, dispoact, valor, referencia, modelo, serial, estadoactivo, fechacom, fechact, unidadmed, bloque, saldomesesdep, foto, ficha, saldodepact, valdepmen, tipo_mov, vigencia, estado, valor_desman, valor_salv) VALUES ('$codigoOrden', '$placa', '$nombre', '$clase', '$grupo', '$tipo', '$prototipo', '$dependencia', '$ubicacion', '$centroCosto', '$disposicion', '$valor', '$referencia', '$modelo', '$serial', '$estadoActivo', '$fechaCompra', '$fechaActivacion', '$unidadMedida', '$bloque', '$numeroMeses', '$fotoNombre', '$fichaNombre', '$valor', '$valorDepreciarMensual', '101', '$vigencia', 'S', $valorDesmantelamiento, $valorSalvamento)";
                 mysqli_query($linkbd, $sqlActivosDet);
 
                 $sqlResponsable = "INSERT INTO acticrearact_det_responsable(tercero, placa, estado) VALUES ('$cedula', '$placa', 'S')";
@@ -429,9 +431,7 @@
     }
 
     if ($action == "buscaOrdenes") {
-            
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaReversion'], $f);
-        $fechaReversion = $f[3]."-".$f[2]."-".$f[1];
+        $fechaReversion = $_POST['fechaReversion'];
 
         $ordenes = array();
 
