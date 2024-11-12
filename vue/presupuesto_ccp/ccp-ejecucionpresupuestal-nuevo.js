@@ -253,6 +253,42 @@ var app = new Vue({
                         let fechaIni = document.getElementById('fc_1198971545').value;
                         let fechaFin = document.getElementById('fc_1198971546').value;
                         app.arrArbol = response.data.arbol;
+                        let totalInicial = 0;
+                        let totalAdicion = 0;
+                        let totalReduccion = 0;
+                        let totalCredito = 0;
+                        let totalContracredito = 0;
+                        let totalDefinitivo = 0;
+                        let totalDisponibilidad = 0;
+                        let totalCompromisos = 0;
+                        let totalObligacion = 0;
+                        let totalEgreso = 0;
+                        let totalSaldo = 0;
+
+                        let funcionamientoInicial = 0;
+                        let funcionamientoAdicion = 0;
+                        let funcionamientoReduccion = 0;
+                        let funcionamientoCredito = 0;
+                        let funcionamientoContracredito = 0;
+                        let funcionamientoDefinitivo = 0;
+                        let funcionamientoDisponibilidad = 0;
+                        let funcionamientoCompromisos = 0;
+                        let funcionamientoObligacion = 0;
+                        let funcionamientoEgreso = 0;
+                        let funcionamientoSaldo = 0;
+
+                        let inversionInicial = 0;
+                        let inversionAdicion = 0;
+                        let inversionReduccion = 0;
+                        let inversionCredito = 0;
+                        let inversionContracredito = 0;
+                        let inversionDefinitivo = 0;
+                        let inversionDisponibilidad = 0;
+                        let inversionCompromisos = 0;
+                        let inversionObligacion = 0;
+                        let inversionEgreso = 0;
+                        let inversionSaldo = 0;
+
                         let html = "";
                         app.arrArbol.forEach(function(e){
                             const arrInfo = e.info;
@@ -415,10 +451,144 @@ var app = new Vue({
                                 </tr>
                                 ${htmlDet}
                             `;
+                            totalInicial += e.total.total_inicial;
+                            totalAdicion +=e.total.total_adicion;
+                            totalReduccion +=e.total.total_reduccion;
+                            totalCredito +=e.total.total_credito;
+                            totalContracredito +=e.total.total_contracredito;
+                            totalDefinitivo +=e.total.total_definitivo;
+                            totalDisponibilidad +=e.total.total_disponibilidad;
+                            totalCompromisos +=e.total.total_compromisos;
+                            totalObligacion +=e.total.total_obligacion;
+                            totalEgreso +=e.total.total_egreso;
+                            totalSaldo +=e.total.total_saldo;
+
+                            funcionamientoInicial += e.funcionamiento.total_inicial;
+                            funcionamientoAdicion +=e.funcionamiento.total_adicion;
+                            funcionamientoReduccion +=e.funcionamiento.total_reduccion;
+                            funcionamientoCredito +=e.funcionamiento.total_credito;
+                            funcionamientoContracredito +=e.funcionamiento.total_contracredito;
+                            funcionamientoDefinitivo +=e.funcionamiento.total_definitivo;
+                            funcionamientoDisponibilidad +=e.funcionamiento.total_disponibilidad;
+                            funcionamientoCompromisos +=e.funcionamiento.total_compromisos;
+                            funcionamientoObligacion +=e.funcionamiento.total_obligacion;
+                            funcionamientoEgreso +=e.funcionamiento.total_egreso;
+                            funcionamientoSaldo +=e.funcionamiento.total_saldo;
+
+                            inversionInicial +=  e.inversion.total_inicial;
+                            inversionAdicion += e.inversion.total_adicion;
+                            inversionReduccion += e.inversion.total_reduccion;
+                            inversionCredito += e.inversion.total_credito;
+                            inversionContracredito += e.inversion.total_contracredito;
+                            inversionDefinitivo += e.inversion.total_definitivo;
+                            inversionDisponibilidad += e.inversion.total_disponibilidad;
+                            inversionCompromisos += e.inversion.total_compromisos;
+                            inversionObligacion += e.inversion.total_obligacion;
+                            inversionEgreso += e.inversion.total_egreso;
+                            inversionSaldo += e.inversion.total_saldo;
                         });
+                        let htmlTotal ="";
+                        if(app.selectUnidad == -1){
+                            htmlTotal = `
+                                <tr class="fw-bold" style="position: sticky; top: 0; z-index: 1;">
+                                        <td colspan="20" class="text-center bg-primary text-white">TOTAL UNIDADES EJECUTORAS</td>
+                                </tr>
+                                <tr class="fw-bold text-center" style="position: sticky; top: 5.5%; z-index: 1;" class="text-center">
+                                    <td class="bg-primary text-white">Unidad</td>
+                                    <td class="bg-primary text-white">Sec. Presu</td>
+                                    <td class="bg-primary text-white">Vig. gasto</td>
+                                    <td class="bg-primary text-white">Rubro</td>
+                                    <td class="bg-primary text-white">Nombre</td>
+                                    <td class="bg-primary text-white">Tipo</td>
+                                    <td class="bg-primary text-white">Fuente</td>
+                                    <td class="bg-primary text-white">Nombre Fuente</td>
+                                    <td class="bg-primary text-white">CSF</td>
+                                    <td class="bg-primary text-white">Inicial</td>
+                                    <td class="bg-primary text-white">Adici&oacute;n</td>
+                                    <td class="bg-primary text-white">Reducci&oacute;n</td>
+                                    <td class="bg-primary text-white">Credito</td>
+                                    <td class="bg-primary text-white">Contracredito</td>
+                                    <td class="bg-primary text-white">Definitivo</td>
+                                    <td class="bg-primary text-white">Disponibilidad</td>
+                                    <td class="bg-primary text-white">Compromisos</td>
+                                    <td class="bg-primary text-white">Oblicaci&oacute;n</td>
+                                    <td class="bg-primary text-white">Egreso</td>
+                                    <td class="bg-primary text-white">Saldo</td>
+                                </tr>
+                                <tr class="fw-bold bg-secondary">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>Total</td>
+                                    <td>Total gastos</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">${app.formatonumero(totalInicial)}</td>
+                                    <td class="text-right">${app.formatonumero(totalAdicion)}</td>
+                                    <td class="text-right">${app.formatonumero(totalReduccion)}</td>
+                                    <td class="text-right">${app.formatonumero(totalCredito)}</td>
+                                    <td class="text-right">${app.formatonumero(totalContracredito)}</td>
+                                    <td class="text-right">${app.formatonumero(totalDefinitivo)}</td>
+                                    <td class="text-right">${app.formatonumero(totalDisponibilidad)}</td>
+                                    <td class="text-right">${app.formatonumero(totalCompromisos)}</td>
+                                    <td class="text-right">${app.formatonumero(totalObligacion)}</td>
+                                    <td class="text-right">${app.formatonumero(totalEgreso)}</td>
+                                    <td class="text-right">${app.formatonumero(totalSaldo)}</td>
+                                </tr>
+                                <tr class="fw-bold bg-secondary">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>Total</td>
+                                    <td>Total Gastos de Funcionamiento, servicio de la deuda</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoInicial)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoAdicion)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoReduccion)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoCredito)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoContracredito)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoDefinitivo)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoDisponibilidad)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoCompromisos)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoObligacion)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoEgreso)}</td>
+                                    <td class="text-right">${app.formatonumero(funcionamientoSaldo)}</td>
+                                </tr>
+                                <tr class="fw-bold bg-secondary">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>Total</td>
+                                    <td>Total Gastos de Inversion</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">${app.formatonumero(inversionInicial)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionAdicion)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionReduccion)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionCredito)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionContracredito)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionDefinitivo)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionDisponibilidad)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionCompromisos)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionObligacion)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionEgreso)}</td>
+                                    <td class="text-right">${app.formatonumero(inversionSaldo)}</t
+                                </tr>
+                            `;
+                        }
                         html = `
                         <table class="table fw-normal table-hover">
-                            <tbody>${html}</tbody>
+                            <tbody>
+                                ${htmlTotal}
+                                ${html}
+                            </tbody>
                         </table>
                         `
                         document.querySelector("#tableId").innerHTML =html;

@@ -66,7 +66,41 @@
                             )
                         ),
                     );
+                    $totalInicial = 0;
+                    $totalAdicion = 0;
+                    $totalReduccion = 0;
+                    $totalCredito = 0;
+                    $totalContracredito = 0;
+                    $totalDefinitivo = 0;
+                    $totalDisponibilidad = 0;
+                    $totalCompromisos = 0;
+                    $totalObligacion = 0;
+                    $totalEgreso = 0;
+                    $totalSaldo = 0;
 
+                    $funcionamientoInicial = 0;
+                    $funcionamientoAdicion = 0;
+                    $funcionamientoReduccion = 0;
+                    $funcionamientoCredito = 0;
+                    $funcionamientoContracredito = 0;
+                    $funcionamientoDefinitivo = 0;
+                    $funcionamientoDisponibilidad = 0;
+                    $funcionamientoCompromisos = 0;
+                    $funcionamientoObligacion = 0;
+                    $funcionamientoEgreso = 0;
+                    $funcionamientoSaldo = 0;
+
+                    $inversionInicial = 0;
+                    $inversionAdicion = 0;
+                    $inversionReduccion = 0;
+                    $inversionCredito = 0;
+                    $inversionContracredito = 0;
+                    $inversionDefinitivo = 0;
+                    $inversionDisponibilidad = 0;
+                    $inversionCompromisos = 0;
+                    $inversionObligacion = 0;
+                    $inversionEgreso = 0;
+                    $inversionSaldo = 0;
 
                     $objPHPExcel->getActiveSheet()->getStyle("A1:A3")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle('A1:W1')->applyFromArray($borders);
@@ -75,6 +109,215 @@
                     $objPHPExcel->getActiveSheet()->getStyle("A1")->getFont()->getColor()->setRGB("ffffff");
                     $row = 4;
                     foreach ($arrData as $arbol) {
+                        $totalInicial += $arbol['total']['total_inicial'];
+                        $totalAdicion += $arbol['total']['total_adicion'];
+                        $totalReduccion += $arbol['total']['total_reduccion'];
+                        $totalCredito += $arbol['total']['total_credito'];
+                        $totalContracredito += $arbol['total']['total_contracredito'];
+                        $totalDefinitivo += $arbol['total']['total_definitivo'];
+                        $totalDisponibilidad += $arbol['total']['total_disponibilidad'];
+                        $totalCompromisos += $arbol['total']['total_compromisos'];
+                        $totalObligacion += $arbol['total']['total_obligacion'];
+                        $totalEgreso += $arbol['total']['total_egreso'];
+                        $totalSaldo += $arbol['total']['total_saldo'];
+
+                        $funcionamientoInicial += $arbol['funcionamiento']['total_inicial'];
+                        $funcionamientoAdicion += $arbol['funcionamiento']['total_adicion'];
+                        $funcionamientoReduccion += $arbol['funcionamiento']['total_reduccion'];
+                        $funcionamientoCredito += $arbol['funcionamiento']['total_credito'];
+                        $funcionamientoContracredito += $arbol['funcionamiento']['total_contracredito'];
+                        $funcionamientoDefinitivo += $arbol['funcionamiento']['total_definitivo'];
+                        $funcionamientoDisponibilidad += $arbol['funcionamiento']['total_disponibilidad'];
+                        $funcionamientoCompromisos += $arbol['funcionamiento']['total_compromisos'];
+                        $funcionamientoObligacion += $arbol['funcionamiento']['total_obligacion'];
+                        $funcionamientoEgreso += $arbol['funcionamiento']['total_egreso'];
+                        $funcionamientoSaldo += $arbol['funcionamiento']['total_saldo'];
+
+                        $inversionInicial += $arbol['inversion']['total_inicial'];
+                        $inversionAdicion += $arbol['inversion']['total_adicion'];
+                        $inversionReduccion += $arbol['inversion']['total_reduccion'];
+                        $inversionCredito += $arbol['inversion']['total_credito'];
+                        $inversionContracredito += $arbol['inversion']['total_contracredito'];
+                        $inversionDefinitivo += $arbol['inversion']['total_definitivo'];
+                        $inversionDisponibilidad += $arbol['inversion']['total_disponibilidad'];
+                        $inversionCompromisos += $arbol['inversion']['total_compromisos'];
+                        $inversionObligacion += $arbol['inversion']['total_obligacion'];
+                        $inversionEgreso += $arbol['inversion']['total_egreso'];
+                        $inversionSaldo += $arbol['inversion']['total_saldo'];
+                    }
+                    $totalSaldosPorComprometer = round($totalDefinitivo-$totalCompromisos, 2);
+                    $totalCompromisosEnEjecucion = round($totalCompromisos-$totalObligacion, 2);
+                    $totalCuentasPorPagar = round($totalObligacion-$totalEgreso, 2);
+
+                    $funcionamientoSaldosPorComprometer = round($funcionamientoDefinitivo-$funcionamientoCompromisos, 2);
+                    $funcionamientoCompromisosEnEjecucion = round($funcionamientoCompromisos-$funcionamientoObligacion, 2);
+                    $funcionamientoCuentasPorPagar = round($funcionamientoObligacion-$funcionamientoEgreso, 2);
+
+                    $inversionSaldosPorComprometer = round($inversionDefinitivo-$inversionCompromisos, 2);
+                    $inversionCompromisosEnEjecucion = round($inversionCompromisos-$inversionObligacion, 2);
+                    $inversionCuentasPorPagar = round($inversionObligacion-$inversionEgreso, 2);
+
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->mergeCells("A$row:W$row")
+                    ->setCellValue("A$row", "TOTAL UNIDADES EJECUTORAS");
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('3399cc');
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row")
+                    -> getAlignment ()
+                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->getColor()->setRGB("ffffff");
+                    $row++;
+
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue("A$row", "Unidad ejecutora")
+                    ->setCellValue("B$row", "Sección presupuestal")
+                    ->setCellValue("C$row", "Vigencia gasto")
+                    ->setCellValue("D$row", "Rubro")
+                    ->setCellValue("E$row", "Nombre")
+                    ->setCellValue("F$row", "Tipo")
+                    ->setCellValue("G$row", "Fuente")
+                    ->setCellValue("H$row", "Nombre fuente")
+                    ->setCellValue("I$row", "Medio de pago")
+                    ->setCellValue("J$row", "Presupuesto inicial")
+                    ->setCellValue("K$row", "Adiciones")
+                    ->setCellValue("L$row", "Reducciones")
+                    ->setCellValue("M$row", "Creditos")
+                    ->setCellValue("N$row", "Contracreditos")
+                    ->setCellValue("O$row", "Definitivo")
+                    ->setCellValue("P$row", "Disponibilidades")
+                    ->setCellValue("Q$row", "Compromisos")
+                    ->setCellValue("R$row", "Saldos por comprometer")
+                    ->setCellValue("S$row", "Obligaciones")
+                    ->setCellValue("T$row", "Compromisos en ejecución")
+                    ->setCellValue("U$row", "Pagos")
+                    ->setCellValue("V$row", "Cuentas por pagar")
+                    ->setCellValue("W$row", "Saldos por disponer");
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row:W$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('3399cc');
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("A$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->getColor()->setRGB("ffffff");
+
+                    $row++;
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue("A$row", "")
+                    ->setCellValue("B$row", "")
+                    ->setCellValue("C$row", "")
+                    ->setCellValue("D$row", "Total")
+                    ->setCellValue("E$row", "Total gastos")
+                    ->setCellValue("F$row", "")
+                    ->setCellValue("G$row", "")
+                    ->setCellValue("H$row", "")
+                    ->setCellValue("I$row", "")
+                    ->setCellValue("J$row", formatNum($totalInicial))
+                    ->setCellValue("K$row", formatNum($totalAdicion))
+                    ->setCellValue("L$row", formatNum($totalReduccion))
+                    ->setCellValue("M$row", formatNum($totalCredito))
+                    ->setCellValue("N$row", formatNum($totalContracredito))
+                    ->setCellValue("O$row", formatNum($totalDefinitivo))
+                    ->setCellValue("P$row", formatNum($totalDisponibilidad))
+                    ->setCellValue("Q$row", formatNum($totalCompromisos))
+                    ->setCellValue("R$row", formatNum($totalSaldosPorComprometer))
+                    ->setCellValue("S$row", formatNum($totalObligacion))
+                    ->setCellValue("T$row", formatNum($totalCompromisosEnEjecucion))
+                    ->setCellValue("U$row", formatNum($totalEgreso))
+                    ->setCellValue("V$row", formatNum($totalCuentasPorPagar))
+                    ->setCellValue("W$row", formatNum($totalSaldo));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row:W$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                    $row++;
+
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue("A$row", "")
+                    ->setCellValue("B$row", "")
+                    ->setCellValue("C$row", "")
+                    ->setCellValue("D$row", "Total")
+                    ->setCellValue("E$row", "Total Gastos de Funcionamiento, servicio de la deuda")
+                    ->setCellValue("F$row", "")
+                    ->setCellValue("G$row", "")
+                    ->setCellValue("H$row", "")
+                    ->setCellValue("I$row", "")
+                    ->setCellValue("J$row", formatNum($funcionamientoInicial))
+                    ->setCellValue("K$row", formatNum($funcionamientoAdicion))
+                    ->setCellValue("L$row", formatNum($funcionamientoReduccion))
+                    ->setCellValue("M$row", formatNum($funcionamientoCredito))
+                    ->setCellValue("N$row", formatNum($funcionamientoContracredito))
+                    ->setCellValue("O$row", formatNum($funcionamientoDefinitivo))
+                    ->setCellValue("P$row", formatNum($funcionamientoDisponibilidad))
+                    ->setCellValue("Q$row", formatNum($funcionamientoCompromisos))
+                    ->setCellValue("R$row", formatNum($funcionamientoSaldosPorComprometer))
+                    ->setCellValue("S$row", formatNum($funcionamientoObligacion))
+                    ->setCellValue("T$row", formatNum($funcionamientoCompromisosEnEjecucion))
+                    ->setCellValue("U$row", formatNum($funcionamientoEgreso))
+                    ->setCellValue("V$row", formatNum($funcionamientoCuentasPorPagar))
+                    ->setCellValue("W$row", formatNum($funcionamientoSaldo));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row:W$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                    $row++;
+
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue("A$row", "")
+                    ->setCellValue("B$row", "")
+                    ->setCellValue("C$row", "")
+                    ->setCellValue("D$row", "Total")
+                    ->setCellValue("E$row", "Total Gastos de Inversion")
+                    ->setCellValue("F$row", "")
+                    ->setCellValue("G$row", "")
+                    ->setCellValue("H$row", "")
+                    ->setCellValue("I$row", "")
+                    ->setCellValue("J$row", formatNum($inversionInicial))
+                    ->setCellValue("K$row", formatNum($inversionAdicion))
+                    ->setCellValue("L$row", formatNum($inversionReduccion))
+                    ->setCellValue("M$row", formatNum($inversionCredito))
+                    ->setCellValue("N$row", formatNum($inversionContracredito))
+                    ->setCellValue("O$row", formatNum($inversionDefinitivo))
+                    ->setCellValue("P$row", formatNum($inversionDisponibilidad))
+                    ->setCellValue("Q$row", formatNum($inversionCompromisos))
+                    ->setCellValue("R$row", formatNum($inversionSaldosPorComprometer))
+                    ->setCellValue("S$row", formatNum($inversionObligacion))
+                    ->setCellValue("T$row", formatNum($inversionCompromisosEnEjecucion))
+                    ->setCellValue("U$row", formatNum($inversionEgreso))
+                    ->setCellValue("V$row", formatNum($inversionCuentasPorPagar))
+                    ->setCellValue("W$row", formatNum($inversionSaldo));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row:W$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                    $row++;
+
+                    foreach ($arrData as $arbol) {
+
                         $objPHPExcel->setActiveSheetIndex(0)
                         ->mergeCells("A$row:W$row")
                         ->setCellValue("A$row", $arbol['nombre']);
