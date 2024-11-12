@@ -3,7 +3,8 @@
     --color-primary:#26abd7;
     --color-blue:#2563eb;
     --color-blue-light: #dbeafe;
-    --color-cyan:#7ff0ff;
+    --color-blue-water:#d1f0ff;
+    --color-blue-cyan:#7ff0ff;
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
@@ -21,10 +22,12 @@
     --btn-hover-color-danger: #b30a0a;
     --btn-hover-color-success: #096339;
     --btn-hover-color-warning: #eeb302;
+
 }
 /***********************RESET**********************/
-input.bg-warning{
-    background-color:  var(--color-cyan) !important;
+input.bg-warning,input.colordobleclik{
+    background-color:  var(--color-blue-cyan) !important;
+    border:none !important;
 }
 body{
     background-color: #ebebf5 !important;
@@ -1278,6 +1281,12 @@ table.table.table-base{
 }
 .bg-blue-light{
     background-color: var(--color-blue-light) !important;
+}
+.bg-blue-water{
+    background-color: var(--color-blue-water) !important;
+}
+.bg-blue-cyan{
+    background-color: var(--color-blue-cyan) !important;
 }
 .overflow-auto{
     overflow: auto!important;
