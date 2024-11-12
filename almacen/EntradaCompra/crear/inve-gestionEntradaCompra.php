@@ -303,7 +303,7 @@
                     $registro['credito'] = $requestRD[$i]['credito'];
                     $registro['saldo'] =$registro['valor'] - mysqli_query(
                         $this->linkbd,
-                        "SELECT sum(valortotal) as total FROM `almginventario` WHERE estado = 'S' AND codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01'"
+                        "SELECT sum(valortotal) as total FROM `almginventario` WHERE estado = 'S' AND codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01' AND vigenciadoc = '$strVigencia'"
                     )->fetch_assoc()['total'];
                     array_push($arrRegistros,$registro);
                 }
