@@ -1,7 +1,10 @@
-<?php //V 1000 12/12/16 ?> 
-<?php 
-require "comun.inc";
-require"funciones.inc";
+<?php
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
@@ -24,22 +27,21 @@ require"funciones.inc";
 	<body style="overflow:hidden"></br></br>
     	<form name="fmodificar" id="fmodificar" method="post">
         	 <?php
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
-					$linkbd=conectar_bd();
 					$sqlr="SELECT nombre FROM productospaa WHERE codigo='$_GET[codigo]'";
-					$row=mysql_fetch_row(mysql_query($sqlr,$linkbd));
-					$_POST[descrip]=$row[0];
-					$_POST[oculto]="0";
+					$row=mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+					$_POST['descrip']=$row[0];
+					$_POST['oculto']="0";
 				}
 			?>
             <table id='sa' class='inicio'>
                 <tr>
-                    <td class="titulos" colspan="2" style="width:80%">:: Modificar <?php echo $_GET[clase];?></td>
+                    <td class="titulos" colspan="2" style="width:80%">:: Modificar <?php echo $_GET['clase'];?></td>
                 </tr>
                 <tr>
                     <td class='saludo1' style="width:15%">Descripci&oacute;n:</td>
-                    <td style="width:85%"><input type="text" name="descrip" id="descrip" value="<?php echo $_POST[descrip]?>" style="width:100%"></td>
+                    <td style="width:85%"><input type="text" name="descrip" id="descrip" value="<?php echo $_POST['descrip']?>" style="width:100%"></td>
                 </tr>
             </table>
             <table>
@@ -50,14 +52,13 @@ require"funciones.inc";
                     <td style="width:35%"></td>
                 </tr>
             </table>
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]?>">
+            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']?>">
            <?php
-				if($_POST[oculto]=="1")
+				if($_POST['oculto']=="1")
 				{
-					$linkbd=conectar_bd();
 					$sqlm="UPDATE productospaa SET nombre='$_POST[descrip]' WHERE codigo='$_GET[codigo]'";
-					$rowm=mysql_fetch_row(mysql_query($sqlm,$linkbd));
-					$_POST[oculto]="0";
+					$rowm=mysqli_fetch_row(mysqli_query($linkbd, $sqlm));
+					$_POST['oculto']="0";
 					?><script>modificado();</script><?php
 				}
 			?>

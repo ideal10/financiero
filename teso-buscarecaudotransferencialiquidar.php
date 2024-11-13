@@ -4,8 +4,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd = conectar_v7();	
-	$linkbd -> set_charset("utf8");		
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -24,8 +24,8 @@
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
         <script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 		<script>
-			
-			
+
+
             function buscarbotonfiltro()
  			{
                 if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != ""))
@@ -38,9 +38,9 @@
                     document.getElementById('nummul').value=0;
                     document.form2.submit();
                 }
-				
+
  			}
-			
+
 			function eliminar(idr)
 			{
 				if (confirm("Esta Seguro de Eliminar el Recaudo Transferencia "+idr))
@@ -78,7 +78,7 @@
 			    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha2"], $fech2);
                 $f1=$fech1[3]."-".$fech1[2]."-".$fech1[1];
                 $f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
-                
+
                 $scrtop=$_GET['scrtop'];
                 if($scrtop=="") {$scrtop=0;}
                 echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
@@ -90,7 +90,7 @@
 			<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 			<span id="todastablas2"></span>
 			<table>
-				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("teso");?></tr>
 				<tr>
   					<td colspan="3" class="cinta">
@@ -102,7 +102,7 @@
                         <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                         <a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 					</td>
-             	</tr>	
+             	</tr>
 			</table>
             <?php
                 if($_GET['numpag']!="")
@@ -141,13 +141,13 @@
                             <td class="tamano01" style="width:4cm;">Nombre liquidaci&oacute;n:</td>
                             <td colspan="4"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></td>
                             <td class="tamano01">Fecha inicial: </td>
-                            <td style="width:10%;"><input type="search" name="fecha" id="fc_1198971545" title="DD/MM/YYYY"  placeholder="DD/MM/YYYY" value="<?php echo $_POST['fecha'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+                            <td style="width:10%;"><input type="search" name="fecha" id="fc_1198971545" title="DD/MM/YYYY"  placeholder="DD/MM/YYYY" value="<?php echo $_POST['fecha'];?>" onKeyUp="return tabular(event,this)" onchange="" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
                             <td class="tamano01" >Fecha final: </td>
-                            <td style="width:10%;"><input type="search" name="fecha2"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fecha2'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
+                            <td style="width:10%;"><input type="search" name="fecha2"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fecha2'];?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>
                             <td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
-                        </tr>              
+                        </tr>
                     </table>
-               
+
                 <input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST['oculto'] ?>" >
                 <input type="hidden" name="var1" id="var1"  value="<?php echo $_POST['var1'] ?>" />
                 <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
@@ -170,11 +170,11 @@
                             mysqli_query($linkbd,$sqlr);
                             $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='28 $row[0]'";
                             mysqli_query($linkbd,$sqlr);
-                            
+
                             /* $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=19";
                             mysql_query($sqlr,$linkbd);
                             */
-                            //******** RECIBO DE CAJA ANULAR 'N'	 
+                            //******** RECIBO DE CAJA ANULAR 'N'
                             $sqlr="update tesorecaudotransferencialiquidar set estado='N' where id_recaudo=$row[0]";
                             mysqli_query($linkbd,$sqlr);
                         }
@@ -183,28 +183,28 @@
                     <?php
                         $oculto=$_POST['oculto'];
                         {
-                        
+
                         $crit1="";
                         $crit2="";
 
-                        $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 $crit2 ORDER BY id_recaudo DESC";    
+                        $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 $crit2 ORDER BY id_recaudo DESC";
 
                         if ($_POST['numero'] != ""){$crit1="AND id_recaudo LIKE '$_POST[numero]'";}
 
                         if ($_POST['nombre'] != ""){$crit2="AND concepto LIKE '$_POST[nombre]'";}
 
-                        $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 $crit2 ORDER BY id_recaudo DESC";                               
+                        $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 $crit2 ORDER BY id_recaudo DESC";
                         if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
                             if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
                                 $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 $crit2 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id_recaudo DESC";
                             }
                         }
-                        
+
                         $resp = mysqli_query($linkbd,$sqlr);
                         $ntr = mysqli_num_rows($resp);
                         $_POST['numtop']=$ntr;
                         $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-                        
+
                         $cond2="";
                         if ($_POST['numres']!="-1")
                         {
@@ -215,14 +215,14 @@
                             if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
                                 $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' AND fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY id_recaudo DESC $cond2";
                             }
-                        }                     
-                        
+                        }
+
                         $resp = mysqli_query($linkbd,$sqlr);
                         $numcontrol=$_POST['nummul']+1;
-            
+
                         if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
                         {
-                            
+
                             $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
                             $imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
                         }
@@ -262,7 +262,7 @@
                                 <tr>
                                     <td colspan='2' id='RecEnc'>Recaudos encontrados: $ntr2</td>
                                 </tr>
-                                <tr>	
+                                <tr>
                                     <td width='150' class='titulos2' style='width:7%;text-align:center'>Codigo</td>
                                     <td class='titulos2'>Nombre</td>
                                     <td class='titulos2' style='width:8%;text-align:center'>Fecha</td>
@@ -276,7 +276,7 @@
                                     <td class='titulos2' width='5%'>
                                         <center>Ver
                                     </td>
-                                </tr>";	
+                                </tr>";
                                     //echo "nr:".$nr;
                             $iter='zebra1';
                             $iter2='zebra2';
@@ -304,7 +304,7 @@
 							else
 							{
 
-                                while ($row =mysqli_fetch_row($resp)) 
+                                while ($row =mysqli_fetch_row($resp))
                                 {
                                     $ntr2 = $ntr;
 
@@ -316,11 +316,11 @@
                                         $estilo='background-color:#FF9';
                                     }
                                     $nter=buscatercero($row[7]);
-                            
+
                                     if($row[10]=='S')
-                                        $estado='ACTIVO'; 	 				  
+                                        $estado='ACTIVO';
                                     if($row[10]=='N')
-                                    $estado='ANULADO'; 	
+                                    $estado='ANULADO';
 
                                     echo"
 
@@ -346,7 +346,7 @@
                                         echo"
                                         <input type='hidden' name='estadoE[]' value='INACTIVO'>";
                                     }
-                                    
+
                                     $medio_de_pago = '';
 
                                     if($row[11] == 2)
@@ -374,17 +374,17 @@
                                         $row2 =mysqli_fetch_row($resp2);
                                         //echo $sqlr2;
                                         if($row2[0]>=1)
-                                        echo "<td ></td>";		 
+                                        echo "<td ></td>";
                                         else
-                                        echo "<td ><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
+                                        echo "<td ><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";
                                         }
                                         if($row[10]=='N')
-                                        echo "<td ></td>";	 
+                                        echo "<td ></td>";
                                 echo "<td><a href='teso-editarecaudotransferencialiquidar.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
                                 $con+=1;
                                 $aux=$iter;
                                 $iter=$iter2;
-                                $iter2=$aux;   
+                                $iter2=$aux;
                                 }
 
                             }
@@ -413,7 +413,7 @@
                     ?>
                     </form>
                 </div>
-            </tr>     
+            </tr>
         </table>
     </body>
 </html>

@@ -1,23 +1,21 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Contrataci&oacute;n</title>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Contrataci&oacute;n</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -45,7 +43,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -66,7 +64,7 @@
 				document.form2.action="cont-clasecontratosedita.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				document.form2.submit();
 			}
-		
+
 			function atrasc(scrtop, numpag, limreg, filtro, prev){
 				document.getElementById('oculto').value='1';
 				document.getElementById('codigo').value=prev;
@@ -80,7 +78,7 @@
 				location.href="contra-clasecontratosbusca.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg;
 			}
 		</script>
-		<?php 
+		<?php
 			titlepag();
 			function eliminarDir()
 			{
@@ -98,12 +96,12 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
         <table>
-            <tr><script>barra_imagenes("contra");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("contra");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("contra");?></tr>
             <tr>
   				<td colspan="3" class="cinta">
@@ -118,20 +116,20 @@
 		</table>
          <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
- 		<form name="form2" method="post" enctype="multipart/form-data"> 
-		 <?php 
-			if ($_GET[idproceso]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idproceso];</script>";}
+ 		<form name="form2" method="post" enctype="multipart/form-data">
+		 <?php
+			if ($_GET['idproceso']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idproceso];</script>";}
 			$sqlr="SELECT * FROM contraclasecontratos ORDER BY id DESC";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[maximo]=$r[0];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idproceso]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd, $sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['maximo']=$r[0];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idproceso']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="SELECT * FROM contraclasecontratos where id='$_POST[codrec]'";
 					}
 					else{
@@ -141,31 +139,31 @@
 				else{
 					$sqlr="SELECT * FROM contraclasecontratos ORDER BY id DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[0];
+				$res=mysqli_query($linkbd, $sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[0];
 			}
-            if($_POST[oculto]!="2")
+            if($_POST['oculto']!="2")
             {
                 $sqlr="SELECT * FROM contraclasecontratos WHERE id=$_POST[codigo]";
-                $resp = mysql_query($sqlr,$linkbd);
-                while ($row =mysql_fetch_row($resp))
+                $resp = mysqli_query($linkbd, $sqlr);
+                while ($row =mysqli_fetch_row($resp))
                 {
-                    $_POST[codigo]=$row[0];
-                    $_POST[nombre]=$row[1];				
-                    $_POST[estado]=$row[2];
-                    $_POST[nomarch]=$row[4];
+                    $_POST['codigo']=$row[0];
+                    $_POST['nombre']=$row[1];
+                    $_POST['estado']=$row[2];
+                    $_POST['nomarch']=$row[4];
                 }
             }
 			//NEXT
 			$sqln="SELECT * FROM contraclasecontratos WHERE id > '$_POST[codigo]' ORDER BY id ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd, $sqln);
+			$row=mysqli_fetch_row($resn);
 			$next=$row[0];
 			//PREV
 			$sqlp="SELECT * FROM contraclasecontratos WHERE id < '$_POST[codigo]' ORDER BY id DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd, $sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev=$row[0];
          ?>
    			<table class="inicio" >
@@ -176,43 +174,43 @@
                 <tr>
                     <td class="saludo1" style='width:10%'>C&oacute;digo:</td>
                     <td colspan="2" style='width:30%'>
-	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>"  style='width:15%' readonly>
-	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
+                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>"  style='width:15%' readonly>
+	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
                    	</td>
                     <td class="saludo1">Nombre</td>
-                    <td><input  type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>"style='width:70%'></td>
+                    <td><input  type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>"style='width:70%'></td>
                 </tr>
                 <tr>
                     <td class="saludo1">Plantilla</td>
-                    <td><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST[nomarch]?>" readonly></td>
+                    <td><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST['nomarch']?>" readonly></td>
                     <td>
-                        <div class='upload'> 
+                        <div class='upload'>
                             <a href="#" title="Cargar Documento"><input type="file" name="plantillaad" onChange="document.form2.submit();" title="(Cargar)" /><img src='imagenes/upload01.png' style="width:18px" title='(Cargar)'  /></a>
-                        </div> 
+                        </div>
                     </td>
                     <td class="saludo1">Estado</td>
-                    <td> 
+                    <td>
                         <select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
-                            <option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>Activo</option>
-                            <option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>Inactivo</option>
+                            <option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
+                            <option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
                         </select>
                     </td>
                 </tr>
-        		<input id="estadooculto" name="estadooculto" type="hidden" value="<?php echo $_POST[estadooculto]?>">
+        		<input id="estadooculto" name="estadooculto" type="hidden" value="<?php echo $_POST['estadooculto']?>">
        			<input type="hidden" name="oculto" id="oculto" value="1">
    			</table>
- 			<?php  
-				if($_POST[oculto]=="2")//********guardar
+ 			<?php
+				if($_POST['oculto']=="2")//********guardar
 				{
 					$sqlr="UPDATE contraclasecontratos SET nombre='$_POST[nombre]',estado='$_POST[estado]',adjunto='$_POST[nomarch]' WHERE id=$_POST[codigo] ";
-					if (!mysql_query($sqlr,$linkbd))
+					if (!mysqli_query($linkbd, $sqlr))
 					{
 						 echo "<script>despliegamodalm('visible','2','ERROR EN LA CREACION DEL ANEXO');</script>";
 						 echo $sqlr;
-						 echo "error ".mysql_error($linkbd);
+						 echo "error ".mysqli_error($linkbd);
 					}
 		  			else
 		  			{
@@ -224,8 +222,8 @@
 				if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) 	//archivos
 				{
 					$sqlr="SELECT adjunto FROM contraclasecontratos";
-					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){$archad[]=$row[0];}
+					$res=mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($res)){$archad[]=$row[0];}
 					if (in_array($_FILES['plantillaad']['name'], $archad))
 					{echo"<script>despliegamodalm('visible','2','Ya existe una Plantilla con este nombre');</script>";}
 					else
@@ -233,11 +231,11 @@
 						$rutaad="informacion/plantillas_contratacion/temp/";
 						if(!file_exists($rutaad)){mkdir ($rutaad);}
 						else {eliminarDir();mkdir ($rutaad);}
-						echo"<script>document.getElementById('nomarch').value='". $_FILES['plantillaad']['name']."';</script>"; 
+						echo"<script>document.getElementById('nomarch').value='". $_FILES['plantillaad']['name']."';</script>";
 						copy($_FILES['plantillaad']['tmp_name'], $rutaad.$_FILES['plantillaad']['name']);
 					}
 				}
  			?>
- 		</form>       
+ 		</form>
 	</body>
 </html>
