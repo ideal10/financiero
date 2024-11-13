@@ -937,17 +937,30 @@ function showMultipleSelect(element){
         nextElement.classList.add("d-none");
     }
 }
-function getCheckMultipleSelect(element){
+function getCheckMultipleSelect(element,flag){
     const arrCheckBoxes = [];
     const listParent = element.parentElement.parentElement.parentElement;
     const selectHeader = listParent.previousElementSibling;
     const listChildren = Array.from(listParent.children);
-    listChildren.forEach(li => {
-        const checkBox = li.children[0].children[0];
-        if(checkBox.checked){
-            arrCheckBoxes.push(checkBox.value);
-        }
-    });
+    const checkAll = listChildren[0].children[0].children[0];
+    if(flag){
+        listChildren.forEach(li => {
+            const checkBox = li.children[0].children[0];
+            if(checkBox.value != "all" && checkAll.checked){
+                checkBox.checked = true;
+                arrCheckBoxes.push(checkBox.value);
+            }else if(checkBox.value != "all" && !checkAll.checked){
+                checkBox.checked = false;
+            }
+        });
+    }else{
+        listChildren.forEach(li => {
+            const checkBox = li.children[0].children[0];
+            if(checkBox.value != "all" && checkBox.checked){
+                arrCheckBoxes.push(checkBox.value);
+            }
+        });
+    }
     if(arrCheckBoxes.length > 0 ){
         const selectedItems = arrCheckBoxes.join();
         selectHeader.setAttribute("data-values",selectedItems);
