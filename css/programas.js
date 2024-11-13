@@ -929,6 +929,14 @@ function showDropdown(element){
         nextElement.classList.add("d-none")
     }
 }
+function showMultipleSelect(element){
+    const nextElement = element.nextElementSibling;
+    if(nextElement.classList.contains("d-none")){
+        nextElement.classList.remove("d-none");
+    }else{
+        nextElement.classList.add("d-none");
+    }
+}
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
         const shortcut = document.querySelector("#strShortcut").value;
@@ -960,11 +968,9 @@ async function validCurrentPage(){
 }
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
-    dropdowns.forEach(e => {
-        if(!e.contains(event.target)){
-            e.children[1].classList.add("d-none")
-        }
-    });
+    const multiSelects = document.querySelectorAll(".select-wrapper");
+    dropdowns.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
+    multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
 window.addEventListener("load", function(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
