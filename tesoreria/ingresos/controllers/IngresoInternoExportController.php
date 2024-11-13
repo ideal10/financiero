@@ -15,6 +15,7 @@
                 if(!empty($arrData)){
                     $arrFecha = explode("-",$arrData['fecha']);
                     $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
+                    $strConcepto = $arrData['concepto'];
                     $strTipoRecaudo = ucfirst($arrData['recaudado']);
                     $strRecaudado = $arrData['recaudado'] == "banco" ? $arrBanco['nombre']." - ".$arrBanco['cuenta_banco'] : $strTipoRecaudo;
                     define("FECHA",$strFecha);
@@ -85,6 +86,15 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',11);
                     $pdf->MultiCell(150,4,$strRecaudado,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->SetFillColor(51, 153, 204);
+                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFont('Helvetica','b',9);
+                    $pdf->MultiCell(40,6,"Concepto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->SetFillColor(255,255,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->SetFont('Helvetica','',11);
+                    $pdf->MultiCell(150,6,$strConcepto,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->ln();
                     $pdf->SetFillColor(51, 153, 204);
