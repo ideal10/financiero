@@ -22,7 +22,7 @@
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
 
 		<script>
@@ -129,11 +129,11 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
-          		<td colspan="3" class="cinta"><a href="ccp-acuerdos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png"/></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
-			</tr>	
+          		<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png"/></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+			</tr>
 		</table>
         <?php
 		if($_GET['numpag']!=""){
@@ -197,15 +197,15 @@
             if ($_POST['objeto']!="")
             $crit5=" and pptoacuerdos.numero_acuerdo like '%".$_POST['objeto']."%' ";
 
- 
+
             $sqlr="select *from pptoacuerdos where pptoacuerdos.estado!='A' ".$crit1.$crit2.$crit3.$crit4.$crit5." order by pptoacuerdos.fecha desc ";
             $resp = mysqli_query($linkbd, $sqlr);
             $ntr = mysqli_num_rows($resp);
             $_POST['numtop']=$ntr;
             $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
             $cond2="";
-            if ($_POST['numres']!="-1"){ 
-                $cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+            if ($_POST['numres']!="-1"){
+                $cond2="LIMIT $_POST[numpos], $_POST[numres]";
             }
 
             $sqlr = "select *from pptoacuerdos where pptoacuerdos.estado!='A' ".$crit1.$crit2.$crit3.$crit4.$crit5." order by pptoacuerdos.fecha desc, pptoacuerdos.consecutivo $cond2";
@@ -217,7 +217,7 @@
                 $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
                 $imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
             }
-            else 
+            else
             {
                 $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                 $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -260,11 +260,11 @@
                     <td class='titulos2' width='10%'>Fecha</td>
                     <td class='titulos2' width='5%'>Estado</td>
                     <td class='titulos2' width='5%'>Habilitar</td>
-                </tr>";	
+                </tr>";
                 $iter='saludo1';
                 $iter2='saludo2';
                 $filas=1;
-                while ($row = mysqli_fetch_row($resp)) 
+                while ($row = mysqli_fetch_row($resp))
                 {
                     if($gidcta!=""){
                         if($gidcta==$row[0]){
@@ -276,7 +276,7 @@
                     }
                     else{
                         $estilo="";
-                    }	
+                    }
                     $idcta="'".$row[0]."'";
                     $actoadm="'".$row[2]."'";
                     $numfil="'".$filas."'";
@@ -298,7 +298,7 @@
                         </td>
                         <td>
                             <a  style='cursor:pointer;'>
-                                
+
                             </a>
                         </td>";
                     }
@@ -311,7 +311,7 @@
                         </td>
                         <td>
                             <a >
-                                
+
                             </a>
                         </td>";
                     }

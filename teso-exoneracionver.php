@@ -295,7 +295,7 @@ $linkbd -> set_charset("utf8");
 								$res=mysqli_query($linkbd, $sqlr);
 								while($r=mysqli_fetch_row($res))
 								{
-									$sqlrAvaluo="SELECT avaluo from tesoprediosavaluos where codigocatastral='$_POST[codcat]' AND vigencia='$r[4]'";
+									$sqlrAvaluo="SELECT avaluo from tesoprediosavaluos where codigocatastral=$_POST[codcat] AND vigencia='$r[4]'";
 									$resAvaluo=mysqli_query($linkbd, $sqlrAvaluo);
 									$rowAvaluo=mysqli_fetch_row($resAvaluo);
 									echo "<tr>

@@ -254,7 +254,7 @@
 				</tr>
 				<tr>
 					<td class='tamano01' style="width:3cm;">Valor:</td>
-					<td><input type="number" v-model="valorsinclasifi" style="width:100%;height:30px;"/></td>
+					<td><input type="number" v-model="valorsinclasifi" style="width:100%;height:30px; text-align: right"/></td>
 					<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
 				</tr>
 			</table>
@@ -308,17 +308,17 @@
 					<tbody>
 						<tr class="titulos">
 							<td>Fuente</td>
-							<td>Meta</td>
+							<!-- <td>Meta</td> -->
 							<td>Medio Pago</td>
 							<td>Identificador</td>
 							<td>Politica Publica</td>
 							<td>Vigencia de Gasto</td>
-							<td>valor</td>
+							<td style="text-align: right">valor</td>
 							<td></td>
 						</tr>
 						<tr v-for="(vsinclasificador, index) in selectcuetase" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[3] }}</td>
-							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[6] }}</td>
+							<!-- <td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[6] }}</td> -->
 							<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[4] }}</td>
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[5] }}</td>
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[7] }}</td>
