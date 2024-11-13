@@ -26,8 +26,9 @@
 }
 /***********************RESET**********************/
 input.bg-warning,input.colordobleclik{
-    background-color:  var(--color-blue-cyan) !important;
-    border:none !important;
+    background-color:  var(--color-blue-light) !important;
+    border: 1px solid #39c !important;
+   /*  border:none !important; */
 }
 body{
     background-color: #ebebf5 !important;
