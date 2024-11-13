@@ -192,8 +192,8 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("inve");?></tr>
+            <tr><script>barra_imagenes("contra");</script><?php cuadro_titulos();?></tr>
+            <tr><?php menu_desplegable("contra");?></tr>
             <tr>
             	<td colspan="3" class="cinta">
 					<a href="contra-productosguardar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
