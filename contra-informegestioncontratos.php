@@ -1,20 +1,21 @@
-<?php //V 1001 26/12/16 ?> 
 <?php
-
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE >
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Contrataci&oacute;n</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -52,7 +53,7 @@
 				alert();
 				document.form2.action="contra-informecontratosexccel.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -63,7 +64,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("contra");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("contra");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("contra");?></tr>
             <tr>
   				<td colspan="3" class="cinta">
@@ -79,20 +80,20 @@
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
-        </div>	
+        </div>
  		<form name="form2" method="post" action="contra-informegestioncontratos.php">
-			<?php 
-				if($_POST[oculto]=="")
+			<?php
+				if($_POST['oculto']=="")
 				{
-					$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;
-					$vact=vigencia_usuarios($_SESSION[cedulausu]);
-					$_POST[vigencias]=$vact;
+					$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;
+					$vact=vigencia_usuarios($_SESSION['cedulausu']);
+					$_POST['vigencias']=$vact;
 				}
-				else{$vact=vigencia_usuarios($_SESSION[cedulausu]);}
-				
+				else{$vact=vigencia_usuarios($_SESSION['cedulausu']);}
+
 			?>
             <table  class="inicio" align="center" >
                 <tr>
@@ -102,71 +103,71 @@
 				<tr>
         			<td class="saludo1">Fecha Inicial:</td>
                     <td>
-                     	
-                        <input name="fechaini" id="fechaini" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fechaini');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+
+                        <input name="fechaini" id="fechaini" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fechaini');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
                     </td>
                     <td class="saludo1">Fecha Final:</td>
                     <td>
-                     <input name="fechafin" id="fechafin" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fechafin');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                     <input name="fechafin" id="fechafin" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fechafin');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
                     </td>
                     <td class="saludo1">Vigencia Exogena:</td>
                     <td>
                     	<select name="vigencias" id="vigencias" onChange=""  style="width:100%;">
-	  						<?php	  
+	  						<?php
      							for($x=$vact;$x>=$vact-4;$x--)
 	  							{
-		 							if($x==$_POST[vigencias]){echo "<option value='$x' SELECTED>$x</option>";}
+		 							if($x==$_POST['vigencias']){echo "<option value='$x' SELECTED>$x</option>";}
 									else {echo "<option value='$x'>$x</option>";}
 								}
 	  						?>
-      					</select>    
+      					</select>
                    	</td>
                     <td><input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
-				</tr>                     
+				</tr>
             </table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
             <div class="subpantallac5" style="height:67.5%;">
-				<?php 
+				<?php
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[fechaini]!="" xor $_POST[fechafin]!="")
+					if ($_POST['fechaini']!="" xor $_POST['fechafin']!="")
 					{
-						if($_POST[fechaini]==""){echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha inicial ')</script>";}
+						if($_POST['fechaini']==""){echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha inicial ')</script>";}
 						else {echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha final ')</script>";}
 					}
-					elseif ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+					elseif ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 					{
-						$fecini=explode("-",date('d-m-Y',strtotime($_POST[fechaini])));
-						$fecfin=explode("-",date('d-m-Y',strtotime($_POST[fechafin])));
+						$fecini=explode("-",date('d-m-Y',strtotime($_POST['fechaini'])));
+						$fecfin=explode("-",date('d-m-Y',strtotime($_POST['fechafin'])));
 						if(gregoriantojd($fecfin[1],$fecfin[0],$fecfin[2])< gregoriantojd($fecini[1],$fecini[0],$fecini[2]))
 						{echo "<script>despliegamodalm('visible','2','La fecha inicial no debe ser mayor a la fecha final')</script>";}
 						else
 						{$cond1=" AND TB1.fecha_registro BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
 					}
 					$sqlr="SELECT TB1.numcontrato,TB1.objeto,TB1.contratista,TB1.plazo_ejecu,TB1.modalidad,TB1.tipo_contrato,TB2.codcdp,TB1.rp, TB1.fecha_registro,TB1.fecha_inicio,TB1.fecha_terminacion,TB1.codsolicitud,TB1.valor_contrato FROM contracontrato TB1, contrasoladquisiciones TB2 WHERE TB1.vigencia='$_POST[vigencias]' AND TB1.activo='1' AND TB1.codsolicitud=TB2.codsolicitud";
-					$resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+					$resp = mysqli_query($linkbd, $sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
-					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
+					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 					$sqlr="SELECT TB1.numcontrato,TB1.objeto,TB1.contratista,TB1.plazo_ejecu,TB1.modalidad,TB1.tipo_contrato,TB2.codcdp,TB1.rp, TB1.fecha_registro,TB1.fecha_inicio,TB1.fecha_terminacion,TB1.codsolicitud,TB1.valor_contrato FROM contracontrato TB1, contrasoladquisiciones TB2 WHERE TB1.vigencia='$_POST[vigencias]' AND TB1.activo='1' AND TB1.codsolicitud=TB2.codsolicitud $cond1 ORDER BY TB1.numcontrato $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd, $sqlr);
 					$con=1;
-					$numcontrol=$_POST[nummul]+1;
-					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+					$numcontrol=$_POST['nummul']+1;
+					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px;cursor:default;' >";
 					}
-					else 
+					else
 					{
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px;cursor:pointer;' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px;cursor:pointer;' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px;cursor:default;'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px;cursor:default;'>";
@@ -182,12 +183,12 @@
 								<td colspan='20' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-										<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-										<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-										<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-										<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-										<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-										<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+										<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+										<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+										<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+										<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+										<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 									</select>
 								</td>
 							</tr>
@@ -216,11 +217,11 @@
 								<td class='titulos2' >Valor RP</td>
 								<td class='titulos2' >Prorrogas</td>
 								<td class='titulos2' >Adiciones</td>
-							</tr>";	
+							</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
-					while ($row =mysql_fetch_row($resp)) 
-					{	
+					while ($row =mysqli_fetch_row($resp))
+					{
 						$contratista=buscatercero($row[2]);
 						/*$duraciones=explode('/', $row[3]);
 						if ($duraciones[0]==""){$plazdi=0;}
@@ -235,38 +236,38 @@
 						}
 						elseif($plazme==0)
 						{
-							if($plazdi==1){$plazo="$plazdi día";}
-							else {$plazo="$plazdi días";}
+							if($plazdi==1){$plazo="$plazdi dï¿½a";}
+							else {$plazo="$plazdi dï¿½as";}
 						}
 						else
 						{
-							if($plazdi==1){$plazo="$plazdi día";}
-							else {$plazo="$plazdi días";}
+							if($plazdi==1){$plazo="$plazdi dï¿½a";}
+							else {$plazo="$plazdi dï¿½as";}
 							if($plazme==1){$plazo="$plazo y $plazme Mes";}
 							else {$plazo="$plazo y $plazme Meses";}
 						}*/
 						$sqlrm = "SELECT descripcion_valor FROM dominios WHERE valor_inicial='$row[4]' AND nombre_dominio='MODALIDAD_SELECCION' AND (valor_final is NULL or valor_final='')";
-                     	$resm = mysql_query($sqlrm,$linkbd);
-						$rowm = mysql_fetch_row($resm);
+                     	$resm = mysqli_query($linkbd, $sqlrm);
+						$rowm = mysqli_fetch_row($resm);
 						$sqlrcl = "SELECT nombre FROM contraclasecontratos WHERE id='$row[5]'";
-               			$rescl = mysql_query($sqlrcl,$linkbd);
-                 		$rowcl = mysql_fetch_row($rescl);
+               			$rescl = mysqli_query($linkbd, $sqlrcl);
+                 		$rowcl = mysqli_fetch_row($rescl);
 						$sqlrn = "SELECT rubro FROM contrasoladquisicionesgastos WHERE codsolicitud='$row[11]'";
-						$resn = mysql_query($sqlrn,$linkbd);
-						$rown = mysql_fetch_row($resn);
+						$resn = mysqli_query($linkbd, $sqlrn);
+						$rown = mysqli_fetch_row($resn);
 						$sqlrs = "SELECT nombre,clasificacion,tipo FROM pptocuentas WHERE cuenta='$rown[0]'";
-						$res = mysql_query($sqlrs,$linkbd);
-						$rowi = mysql_fetch_row($res);
+						$res = mysqli_query($linkbd, $sqlrs);
+						$rowi = mysqli_fetch_row($res);
 						$plazodias=calculaPlazoDias($row[0]);
-						$sqlrcdp="select distinct * from pptocdp where pptocdp.vigencia='".$_POST[vigencias]."' and pptocdp.consvigencia='".$row[6]."' ";
-						$rowcdp=mysql_fetch_row(mysql_query($sqlrcdp,$linkbd));
+						$sqlrcdp="select distinct * from pptocdp where pptocdp.vigencia='".$_POST['vigencias']."' and pptocdp.consvigencia='".$row[6]."' ";
+						$rowcdp=mysqli_fetch_row(mysqli_query($linkbd, $sqlrcdp));
 						$modfecha1=date("d-m-Y",strtotime($rowcdp[3]));
-						$sqlrrp="select distinct * from pptorp where pptorp.vigencia='".$_POST[vigencias]."' and pptorp.consvigencia='".$row[7]."' ";
-						$rowrp=mysql_fetch_row(mysql_query($sqlrrp,$linkbd));
+						$sqlrrp="select distinct * from pptorp where pptorp.vigencia='".$_POST['vigencias']."' and pptorp.consvigencia='".$row[7]."' ";
+						$rowrp=mysqli_fetch_row(mysqli_query($linkbd, $sqlrrp));
 						$rpfecha1=date("d-m-Y",strtotime($rowrp[4]));
 						echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-	onMouseOut=\"this.style.backgroundColor=anterior\">	
+	onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>$row[0]</td>
 								<td>$row[1]</td>
 								<td>$contratista</td>
@@ -294,7 +295,7 @@
 						 $iter=$iter2;
 						 $iter2=$aux;
 					}
-					if ($_POST[numtop]==0)
+					if ($_POST['numtop']==0)
 					{
 						echo "
 						<table class='inicio'>
@@ -326,7 +327,7 @@
 						</table>";
                 ?>
             </div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
         </form>
 	</body>
 </html>
