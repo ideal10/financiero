@@ -937,6 +937,26 @@ function showMultipleSelect(element){
         nextElement.classList.add("d-none");
     }
 }
+function getCheckMultipleSelect(element){
+    const arrCheckBoxes = [];
+    const listParent = element.parentElement.parentElement.parentElement;
+    const selectHeader = listParent.previousElementSibling;
+    const listChildren = Array.from(listParent.children);
+    listChildren.forEach(li => {
+        const checkBox = li.children[0].children[0];
+        if(checkBox.checked){
+            arrCheckBoxes.push(checkBox.value);
+        }
+    });
+    if(arrCheckBoxes.length > 0 ){
+        const selectedItems = arrCheckBoxes.join();
+        selectHeader.setAttribute("data-values",selectedItems);
+        selectHeader.innerHTML = selectedItems;
+    }else{
+        selectHeader.setAttribute("data-values","");
+        selectHeader.innerHTML = "Seleccione";
+    }
+}
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
         const shortcut = document.querySelector("#strShortcut").value;
