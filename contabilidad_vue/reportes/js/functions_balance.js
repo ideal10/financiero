@@ -8,8 +8,8 @@ var app = new Vue({
             isModal:false,
             txtSearch:"",
             txtResultados:0,
-            txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
-            txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
+            txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            txtFechaFinal:new Date().toISOString().split("T")[0],
             objCuentaInicial:{codigo:"",nombre:""},
             objCuentaFinal:{codigo:"",nombre:""},
             arrCuentas:[],
@@ -17,8 +17,13 @@ var app = new Vue({
             arrCentrosExterno:[],
             arrNiveles:[],
             arrCuentasCopy:[],
-            arrData:[],
-            selectNivel:"",
+            arrData:{
+                saldo:0,
+                debito:0,
+                credito:0,
+                saldo_final:0
+            },
+            selectNivel:1,
             selectCentro:-1,
             typeCuenta:1,
             checkAgregado:false,
@@ -148,21 +153,23 @@ var app = new Vue({
             document.body.removeChild(form);
         },
         generate:async function(){
+            const dataCentros = document.querySelector("#selectMultiple1").getAttribute("data-values") != null ? document.querySelector("#selectMultiple1").getAttribute("data-values") :"";
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
             formData.append("cuenta_inicial",this.objCuentaInicial.codigo);
             formData.append("cuenta_final",this.objCuentaInicial.codigo);
-            formData.append("is_agregado",this.checkAgregado);
-            formData.append("is_cierre",this.checkCierre);
-            formData.append("is_externo",this.checkExterno);
-            formData.append("nivel",this.selectNivel);
+            formData.append("is_agregado",this.checkAgregado? 1 : 0);
+            formData.append("is_cierre",this.checkCierre ? 1 : 0);
+            formData.append("is_externo",this.checkExterno ? 1 : 0);
+            formData.append("nivel",JSON.stringify(this.arrNiveles.filter(function(e){return e.posiciones == app.selectNivel})[0]));
             formData.append("centro",this.selectCentro);
+            formData.append("data_centros",this.checkExterno  || this.checkAgregado  ? "" : dataCentros);
             //this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
+            this.arrData = objData;
             //this.isLoading = false;
         },
         selectItem:function({...item}){
@@ -173,16 +180,18 @@ var app = new Vue({
             }
             this.isModal = false;
         },
-        changeChecks:function(){
-            console.log(this.checkAgregado);
-            console.log(this.checkExterno);
-            if(this.checkAgregado){
-                this.checkExterno = false;
-            }else if(this.checkExterno){
-                this.checkAgregado = false;
+        changeChecks:function(type){
+            if(type==1){
+                if(this.checkAgregado){
+                    this.checkExterno = false;
+                }
+            }else if(type==2){
+                if(this.checkExterno){
+                    this.checkAgregado = false;
+                }
             }
         },
-        formatNum: function(valor){
+        formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
     },

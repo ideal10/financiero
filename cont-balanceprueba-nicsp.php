@@ -81,7 +81,7 @@
                                     <div class="form-control">
                                         <label class="form-label m-0 w-50" for="">Nivel:</label>
                                         <select v-model="selectNivel">
-                                            <option v-for="(data,index) in arrNiveles" :key="index" :value="data.id_nivel">{{data.id_nivel}}</option>
+                                            <option v-for="(data,index) in arrNiveles" :key="index" :value="data.posiciones">{{data.id_nivel}}</option>
                                         </select>
                                     </div>
                                     <div class="form-control">
@@ -94,11 +94,11 @@
                                     </div>
                                 </div>
                                 <div class="w-50 d-flex">
-                                    <div class="form-control" @click="changeChecks()">
+                                    <div class="form-control" >
                                         <label for="labelCheckAgregado" class="me-2">Agregado: </label>
                                         <div class="d-flex align-items-center ">
                                             <label for="labelCheckAgregado" class="form-switch">
-                                                <input type="checkbox" id="labelCheckAgregado" v-model="checkAgregado">
+                                                <input type="checkbox" id="labelCheckAgregado" v-model="checkAgregado" @change="changeChecks(1)">
                                                 <span></span>
                                             </label>
                                         </div>
@@ -112,11 +112,11 @@
                                             </label>
                                         </div>
                                     </div>
-                                    <div class="form-control" @click="changeChecks()">
+                                    <div class="form-control" >
                                         <label for="labelCheckExterno" class="me-2">Externo: </label>
                                         <div class="d-flex align-items-center ">
                                             <label for="labelCheckExterno" class="form-switch">
-                                                <input type="checkbox" id="labelCheckExterno" v-model="checkExterno">
+                                                <input type="checkbox" id="labelCheckExterno" v-model="checkExterno" @change="changeChecks(2)">
                                                 <span></span>
                                             </label>
                                         </div>
@@ -141,24 +141,29 @@
                                     </div>
                                 </div>
                                 <div class="w-50 d-flex">
-                                    <div class="form-control w-100">
+                                    <div class="form-control w-100" >
                                         <label class="form-label m-0 w-50" for="">Centro costo:</label>
-                                        <div class="select-wrapper">
-                                            <div class="select-multiple" onclick="showMultipleSelect(this)"> Seleccione</div>
+                                        <div class="select-wrapper" v-if="checkCierre && !checkAgregado && !checkExterno || !checkExterno && !checkAgregado">
+                                            <div class="select-multiple" id="selectMultiple1" onclick="showMultipleSelect(this)"> Seleccione</div>
                                             <ul class="select-multiple-content d-none">
-                                                <li v-if="checkCierre && !checkAgregado && !checkExterno || !checkExterno && !checkAgregado" v-for="(data,index) in arrCentros" :key="index">
-                                                    <label for="multipleCheck" >
-                                                        <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo" id="multipleCheck">
+                                                <li >
+                                                    <label for="multipleCheckAll1" >
+                                                        <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleCheckAll1">
+                                                        Todos
+                                                    </label>
+                                                </li>
+                                                <li  v-for="(data,index) in arrCentros" :key="index">
+                                                    <label :for="'multipleCheck'+index" >
+                                                        <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo" :id="'multipleCheck'+index">
                                                         {{data.codigo+" - "+data.nombre}}
                                                     </label>
                                                 </li>
                                             </ul>
                                         </div>
-                                        <!--
-                                        <select v-model="selectCentro">
+                                        <select v-model="selectCentro" v-if="checkExterno">
                                             <option value="-1">Seleccione</option>
-                                            <option v-if="checkExterno" v-for="(data,index) in arrCentrosExterno" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                                        </select>-->
+                                            <option  v-for="(data,index) in arrCentrosExterno" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                        </select>
                                     </div>
                                     <div class="form-control w-25 justify-between">
                                         <label class="form-label m-0" for=""></label>
@@ -180,17 +185,22 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-
+                                    <tr v-for="(data,index) in arrData.data" :key="index" :class="data.comprobante.length < arrData.nivel ? 'bg-primary text-white fw-bold' : ''">
+                                        <td>{{data.comprobante}}</td>
+                                        <td>{{data.nombre}}</td>
+                                        <td class="text-right">{{formatNumero(data.saldo)}}</td>
+                                        <td class="text-right">{{formatNumero(data.debito)}}</td>
+                                        <td class="text-right">{{formatNumero(data.credito)}}</td>
+                                        <td class="text-right">{{formatNumero(data.saldo_final)}}</td>
                                     </tr>
                                 </tbody>
                                 <tfoot>
                                     <tr>
                                         <td class="fw-bold text-right bg-secondary" colspan="2">Total:</td>
-                                        <td class="text-right bg-secondary"></td>
-                                        <td class="text-right bg-secondary"></td>
-                                        <td class="bg-secondary"></td>
-                                        <td class="bg-secondary"></td>
+                                        <td class="text-right bg-secondary">{{formatNumero(arrData.saldo)}}</td>
+                                        <td class="text-right bg-secondary">{{formatNumero(arrData.debito)}}</td>
+                                        <td class="text-right bg-secondary">{{formatNumero(arrData.credito)}}</td>
+                                        <td class="text-right bg-secondary">{{formatNumero(arrData.saldo_final)}}</td>
                                     </tr>
                                 </tfoot>
                             </table>

@@ -424,4 +424,20 @@
         }
         return $duracion;
     }
+    function connectBase($base,$usuario){
+        $connect = new Mysql($base,$usuario);
+        return $connect;
+    }
+    function getBases(){
+        $con = new Mysql();
+        $sql = "SELECT codigo,base, usuario FROM redglobal";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getNombreCuentaNicsp($cuenta){
+        $con = new Mysql();
+        $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$cuenta'";
+        $request = $con->select($sql);
+        return $request;
+    }
 ?>

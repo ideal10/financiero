@@ -33,9 +33,9 @@
 		private $strquery;
 		private $arrValues;
 
-		function __construct()
+		function __construct($base="",$user="")
 		{
-			$this->conexion = new Conexion();
+			$this->conexion = new Conexion($base,$user);
 			$this->conexion = $this->conexion->conect();
 		}
 
