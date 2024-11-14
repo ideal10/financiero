@@ -22,10 +22,36 @@
             return $data;
         }
 
-        public function validaCod($clase, $grupo, $codigo) {
+        public function validaCodClase($codigo) {
+            $sql = "SELECT COUNT(*) AS valor FROM actipo WHERE codigo = '$codigo' AND tipo = 1 AND estado = 'S'";
+            $data = $this->select($sql);
+            return $data["valor"];
+        }
+
+        public function validaCodGrupo($clase, $codigo) {
+            $sql = "SELECT COUNT(*) AS valor FROM actipo WHERE codigo = '$codigo' AND tipo = 2 AND niveluno = '$clase' AND estado = 'S'";
+            $data = $this->select($sql);
+            return $data["valor"];
+        }
+
+        public function validaCodTipo($clase, $grupo, $codigo) {
             $sql = "SELECT COUNT(*) AS valor FROM actipo WHERE codigo = '$codigo' AND tipo = 3 AND niveluno = '$grupo' AND niveldos = '$clase' AND estado = 'S'";
             $data = $this->select($sql);
             return $data["valor"];
+        }
+
+        public function insertClase(string $codigo, string $nombre) {
+            $sql = "INSERT INTO actipo (codigo, nombre, tipo, estado) VALUES (?, ?, ?, ?)";
+            $value = [$codigo, strtoupper(strClean($nombre)), 1, 'S'];
+            $respuesta = $this->insert($sql, $value);
+            return $respuesta;
+        }
+
+        public function insertGrupo(string $codigo, string $nombre, $nivelUno) {
+            $sql = "INSERT INTO actipo (codigo, nombre, tipo, niveluno, estado) VALUES (?, ?, ?, ?, ?)";
+            $value = [$codigo, strtoupper(strClean($nombre)), 2, $nivelUno, 'S'];
+            $respuesta = $this->insert($sql, $value);
+            return $respuesta;
         }
 
         public function insertTipo(array $datos) {

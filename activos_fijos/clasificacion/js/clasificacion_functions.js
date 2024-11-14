@@ -1,9 +1,10 @@
-const URL = 'activos_fijos/clasificacion/controllers/clasificiacion_controller.php';
+const URL = "activos_fijos/clasificacion/controllers/clasificacion_controller.php";
 
 var app = new Vue({
     el:"#myapp",
     data() {
         return {
+            tipoCreacion: 3,
             isLoading: false,
             tabClases: true,
             tabGrupos: false,
@@ -16,7 +17,7 @@ var app = new Vue({
             data: {
                 claseId: '0',
                 grupoId: '0',
-                tipoId: '000',
+                tipoId: '',
                 nameTipo: '',
                 meses: 0,
                 salvamento: 0,
@@ -55,18 +56,34 @@ var app = new Vue({
         },
 
         async save() {
-            if (this.data.claseId == '0' || this.data.grupoId == '0' || this.data.tipoId == '000' || this.data.tipoId == "" || this.nameTipo == ""){
-                Swal.fire("Atención!","Todos los campos con * son obligatorios","warning");
-                return false;
+            if (this.tipoCreacion == 1) {
+                if (this.data.tipoId == '0' || this.data.tipoId == "" || this.nameTipo == ""){
+                    Swal.fire("Atención!","Todos los campos con * son obligatorios","warning");
+                    return false;
+                }
             }
 
-            if (this.data.meses < 0 || this.data.salvamento < 0) {
-                Swal.fire("Atención!","Los meses depreciados y el salvamento no pueden ser menor a 0","warning");
-                return false;
+            if (this.tipoCreacion == 2) {
+                if (this.data.claseId == '0' || this.data.tipoId == '00' || this.data.tipoId == "" || this.nameTipo == ""){
+                    Swal.fire("Atención!","Todos los campos con * son obligatorios","warning");
+                    return false;
+                }
+            }
+            if (this.tipoCreacion == 3) {
+                if (this.data.claseId == '0' || this.data.grupoId == '0' || this.data.tipoId == '000' || this.data.tipoId == "" || this.nameTipo == ""){
+                    Swal.fire("Atención!","Todos los campos con * son obligatorios","warning");
+                    return false;
+                }
+    
+                if (this.data.meses < 0 || this.data.salvamento < 0) {
+                    Swal.fire("Atención!","Los meses depreciados y el salvamento no pueden ser menor a 0","warning");
+                    return false;
+                }
             }
 
             const formData = new FormData();
             formData.append("action","save");
+            formData.append("tipoCreate",this.tipoCreacion);
             formData.append("data", JSON.stringify(this.data));
 
             Swal.fire({

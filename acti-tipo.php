@@ -74,8 +74,19 @@
                         <h2 class="titulos m-0">Crea de tipo clasificación</h2>
 						<p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
 
+						<div>
+							<div class="form-control w-15">
+								<label class="form-label m-0" for="">Tipo creación</label>
+								<select v-model="tipoCreacion">
+									<option value="1">Clase</option>
+									<option value="2">Grupo</option>
+									<option value="3" selected>Tipo</option>
+								</select>
+							</div>
+						</div>
+
                         <div class="d-flex">
-							<div class="form-control">
+							<div class="form-control"  v-show="tipoCreacion != 1">
 								<label class="form-label m-0" for="">Clase<span class="text-danger fw-bolder">*</span>:</label>
 								<select v-model="data.claseId">
 									<option value="0" selected>Seleccione</option>
@@ -83,7 +94,7 @@
 								</select>
 							</div>
 							
-							<div class="form-control">
+							<div class="form-control" v-show="tipoCreacion == 3">
 								<label class="form-label m-0" for="">Grupo<span class="text-danger fw-bolder">*</span>:</label>
 								<select v-model="data.grupoId">
 									<option value="0" selected>Seleccione</option>
@@ -94,21 +105,21 @@
 
 						<div class="d-flex">
 							<div class="form-control w-25">
-								<label class="form-label m-0" for="">Cod tipo<span class="text-danger fw-bolder">*</span>:</label>
+								<label class="form-label m-0" for="">Cod<span class="text-danger fw-bolder">*</span>:</label>
 								<input type="text" v-model="data.tipoId" maxlength="3" class="text-center">
 							</div>
 
 							<div class="form-control">
-								<label class="form-label m-0" for="">Nombre tipo<span class="text-danger fw-bolder">*</span>:</label>
+								<label class="form-label m-0" for="">Nombre<span class="text-danger fw-bolder">*</span>:</label>
 								<input type="text" v-model="data.nameTipo">
 							</div>
 
-							<div class="form-control w-50">
+							<div class="form-control w-50"  v-show="tipoCreacion == 3">
 								<label class="form-label m-0" for="">Meses depreciación<span class="text-danger fw-bolder">*</span>:</label>
 								<input type="number" v-model="data.meses" class="text-center">
 							</div>
 
-							<div class="form-control w-50">
+							<div class="form-control w-50"  v-show="tipoCreacion == 3">
 								<label class="form-label m-0" for="">% Salvamento<span class="text-danger fw-bolder">*</span>:</label>
 								<input type="number" v-model="data.salvamento" class="text-center">
 							</div>
