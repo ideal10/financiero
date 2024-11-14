@@ -162,7 +162,7 @@
 
                             <tr>
 								<td style="width: 10%;">
-									<label class="labelR" for="">Secci&oacute;n:</label>
+									<label class="form-label" for="">Secci&oacute;n:</label>
 								</td>
                                 <td style="width: 10%;">
                                     <select style="width:80%;" v-model="secPresu" @change="cambiaCriteriosBusqueda">
@@ -174,7 +174,7 @@
                                 </td>
 
                                 <td style="width: 10%;">
-									<label class="labelR" for="">CSF/SSF:</label>
+									<label class="form-label" for="">CSF/SSF:</label>
 								</td>
                                 <td style="width: 10%;">
                                     <select style="width:80%;" v-model="medioPago" @change="cambiaCriteriosBusqueda">
@@ -185,7 +185,7 @@
                                 </td>
 
                                 <td style="width: 15%;">
-									<label class="labelR" for="">Vig del gasto:</label>
+									<label class="form-label" for="">Vig del gasto:</label>
 								</td>
                                 <td style="width: 10%;">
                                     <select style="width:80%;" v-model="vigGasto" @change="cambiaCriteriosBusqueda">
@@ -197,7 +197,7 @@
                                 </td>
 
 								<td style = "width: 8%;">
-									<label class="labelR" for="">Fuente:</label>
+									<label class="form-label" for="">Fuente:</label>
 								</td>
 								<td>
 									<div>
@@ -215,22 +215,22 @@
 								</td>
                             </tr>
 
-                            <tr>
-                                <td>
-									<label class="labelR" for="">Fecha Inicial:</label>
+                            <tr class="m-5">
+                                <td >
+									<label class="form-label" for="">Fecha Inicial:</label>
 								</td>
                                 <td>
                                     <input style="width:80%;" type="text" name="fechaIni"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
 
                                 <td>
-									<label class="labelR" for="">Fecha Final:</label>
+									<label class="form-label" for="">Fecha Final:</label>
 								</td>
                                 <td style="width:10%;">
                                     <input style="width:80%;" type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
 								<td>
-                                	<label class="labelR">Clasificador de ingresos:</label>
+                                	<label class="form-label">Clasificador de ingresos:</label>
 								</td>
 								<td>
 									<select style="width:80%;" v-model="selectClasificador" @change="cuentasDelClasificador">
@@ -241,12 +241,12 @@
 									</select>
 								</td>
 								<td>
-                            		<button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
+                            		<!-- <button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar Graficos</button> -->
                         		</td>
                             </tr>
                         </table>
 
-						<div class='subpantalla estilos-scroll' style='height:54vh; margin-top:0px; resize: vertical;'>
+						<div class='subpantalla estilos-scroll' style='height:64vh; margin-top:0px; resize: vertical;'>
                             <!-- crear una card para envolver un Graficos -->
                             <!-- <div class="card">
                                 <div class="card-header">
@@ -257,11 +257,11 @@
 
                                 <!-- </div>
                             </div> -->
-                            <div class="d-flex w-100">
+                            <div class="d-flex w-100 justify-center">
                                 <div class="w-25 cursor-pointer card mb-3 ">
                                     <div class="d-flex align-items-center p-4">
                                         <div class="me-4 p-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M400-400h160v-80H400v80Zm0-120h320v-80H400v80Zm0-120h320v-80H400v80Zm-80 400q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56.5-23.5T80-160v-560h80v560h560v80H160Zm160-720v480-480Z"/></svg>
+                                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 384 512" fill="#00FF9C"><path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM80 64l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L80 96c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-64 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm54.2 253.8c-6.1 20.3-24.8 34.2-46 34.2L80 416c-8.8 0-16-7.2-16-16s7.2-16 16-16l8.2 0c7.1 0 13.3-4.6 15.3-11.4l14.9-49.5c3.4-11.3 13.8-19.1 25.6-19.1s22.2 7.7 25.6 19.1l11.6 38.6c7.4-6.2 16.8-9.7 26.8-9.7c15.9 0 30.4 9 37.5 23.2l4.4 8.8 54.1 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-64 0c-6.1 0-11.6-3.4-14.3-8.8l-8.8-17.7c-1.7-3.4-5.1-5.5-8.8-5.5s-7.2 2.1-8.8 5.5l-8.8 17.7c-2.9 5.9-9.2 9.4-15.7 8.8s-12.1-5.1-13.9-11.3L144 349l-9.8 32.8z"/></svg>
                                         </div>
                                         <div>
                                             <h2 class="fs-3 fw-bold m-0">Ingreso programado</h2>
@@ -274,7 +274,7 @@
                                 <div class="w-25 cursor-pointer card mb-3 ">
                                     <div class="d-flex align-items-center p-4">
                                         <div class="me-4 p-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M400-400h160v-80H400v80Zm0-120h320v-80H400v80Zm0-120h320v-80H400v80Zm-80 400q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56.5-23.5T80-160v-560h80v560h560v80H160Zm160-720v480-480Z"/></svg>
+                                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 512 512" fill="#00FF9C"><path d="M240.1 4.2c9.8-5.6 21.9-5.6 31.8 0l171.8 98.1L448 104l0 .9 47.9 27.4c12.6 7.2 18.8 22 15.1 36s-16.4 23.8-30.9 23.8L32 192c-14.5 0-27.2-9.8-30.9-23.8s2.5-28.8 15.1-36L64 104.9l0-.9 4.4-1.6L240.1 4.2zM64 224l64 0 0 192 40 0 0-192 64 0 0 192 48 0 0-192 64 0 0 192 40 0 0-192 64 0 0 196.3c.6 .3 1.2 .7 1.8 1.1l48 32c11.7 7.8 17 22.4 12.9 35.9S494.1 512 480 512L32 512c-14.1 0-26.5-9.2-30.6-22.7s1.1-28.1 12.9-35.9l48-32c.6-.4 1.2-.7 1.8-1.1L64 224z"/></svg>
                                         </div>
                                         <div>
                                             <h2 class="fs-3 fw-bold m-0">Ingreso Recaudado</h2>
@@ -287,25 +287,59 @@
                                 <div class="w-25 cursor-pointer card mb-3 ">
                                     <div class="d-flex align-items-center p-4">
                                         <div class="me-4 p-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M400-400h160v-80H400v80Zm0-120h320v-80H400v80Zm0-120h320v-80H400v80Zm-80 400q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56.5-23.5T80-160v-560h80v560h560v80H160Zm160-720v480-480Z"/></svg>
+                                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 384 512" fill="#00FF9C"><path d="M374.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-320 320c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l320-320zM128 128A64 64 0 1 0 0 128a64 64 0 1 0 128 0zM384 384a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z"/></svg>
                                         </div>
                                         <div>
                                             <h2 class="fs-3 fw-bold m-0">Porcentaje ejecutado</h2>
-                                            <h1 class="">{{ porcentajeEjecutado }}</h1>
-                                            <p>Total recaudado para el período.</p>
+                                            <h1 class="">{{ porcentajeEjecutado }} %</h1>
+                                            <p>Porcentaje ejecutado para el período.</p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div style="flex-direction: row; display: flex; justify-content: center; align-items: center">
-                                <div style="margin: 0px 50px 0 50px; width: 30%; height: 200px">
-                                    <line-chart width="400" height="200"></line-chart>
+
+                            <div class="d-flex w-100 justify-center flex-column">
+
+                                <div class="d-flex w-100 justify-center m-4">
+                                    <h2>Gráfico de Pastel: Proporción de Recaudado Total frente al Presupuestado Total</h2>
+                                </div>
+                                <div class="d-flex w-100 justify-center">
+
+                                    <div class="w-75">
+                                        <div class="w-100">
+                                            <line-chart4></line-chart4>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div style="margin: 0px 50px 0 50px; width: 30%; height: 200px">
-                                    <line-chart2 width="400" height="200"></line-chart2>
+                                <div class="d-flex w-100 justify-center m-4">
+                                    <h2>Gráfico de Líneas: Tendencia Mensual</h2>
                                 </div>
+                                <div class="d-flex w-100 justify-center">
+
+                                    <div class="w-75">
+                                        <div class="w-100">
+                                            <line-chart2></line-chart2>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex w-100 justify-center m-4">
+                                    <h2>Gráfico de Barras: Comparación Mensual de Presupuestado vs Recaudado</h2>
+                                </div>
+                                <div class="d-flex w-100 justify-center">
+
+                                    <div class="w-75">
+                                        <div class="w-100">
+                                            <line-chart3></line-chart3>
+                                        </div>
+                                    </div>
+                                </div>
+
+
                             </div>
+
+
 
                         <!-- <canvas ref="barChart"></canvas> -->
                             <!-- <table class = "tabla-ejecucion">

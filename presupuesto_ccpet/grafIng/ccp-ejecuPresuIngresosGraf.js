@@ -44,9 +44,9 @@ let app = new Vue({
         cuentaMaxLargo: '',
 
         arbolIngresos: [],
-        totalPresupuestado: 0,
-        totalRecaudado: 0,
-        porcentajeEjecutado: 0,
+        totalPresupuestado: 29850910663,
+        totalRecaudado: 15476685048,
+        porcentajeEjecutado: 51.84,
 
     },
 
@@ -274,10 +274,14 @@ let app = new Vue({
             });
 
             //sumar valores totales en tres variables, totalPresupuesto, totalRecaudado, porcentaje ejecutado
-            this.detalles.forEach(element => {
+            /* this.detalles.forEach(element => {
                 this.totalPresupuestado += parseInt(element[11]);
                 this.totalRecaudado += parseInt(element[13]);
-            })
+            }) */
+
+            this.totalPresupuestado = 29850910663;
+            this.totalRecaudado = 15476685048;
+
 
             this.porcentajeEjecutado = (this.totalRecaudado * 100) / this.totalPresupuestado;
 
@@ -481,53 +485,69 @@ let app = new Vue({
     }
 });
 
-Vue.component('line-chart', {
+Vue.component('line-chart2', {
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
     mounted() {
-      // Crear el gráfico usando directamente Chart.js
-      /* new Chart(this.$refs.canvas.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio'],
-          datasets: [{
-            label: 'Ventas',
-            backgroundColor: 'rgba(54, 162, 235, 0.5)',
-            borderColor: 'rgba(54, 162, 235, 1)',
-            data: [40, 20, 12, 39, 10, 40, 39],
-            fill: false
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false
-        }
-      }); */
-
-      const ctx = this.$refs.canvas.getContext('2d');
+        // Crear el gráfico usando directamente Chart.js
+        const ctx = this.$refs.canvas.getContext('2d');
         new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ["Ingresos", "Ingresos Corrientes", "Ingresos Tributarios", "Impuestos Directos", "Impuesto Predial"],
-            datasets: [
-            {
-                label: "Total",
-                data: [29850910663.33, 25802241206.56, 1937503107, 643385209, 643385209],
-                backgroundColor: "rgba(75, 192, 192, 0.6)",
+            type: 'line',
+            data: {
+                labels: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre"],
+                datasets: [
+                {
+                    label: "Presupuestado",
+                    data: [21482857608, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 29850910663, 29850910663, 29850910663],
+                    borderColor: "rgba(54, 162, 235, 1)",
+                    backgroundColor: "rgba(54, 162, 235, 0.2)",
+                    fill: false
+                },
+                {
+                    label: "Recaudado",
+                    data: [1437139467, 2847188624, 7495946704, 8890221286, 10227681927, 13943115426, 15366477516, 15471231436, 15476685048, 15476685048],
+                    borderColor: "rgba(255, 99, 132, 1)",
+                    backgroundColor: "rgba(255, 99, 132, 0.2)",
+                    fill: false
+                }
+                ]
             },
-            ],
-        },
-        options: {
-            scales: {
-            xAxes: [{ stacked: true }],
-            yAxes: [{ stacked: true }],
+            options: {
+                plugins: {
+                datalabels: {
+                    anchor: 'end',
+                    align: 'top',
+                    formatter: function(value) {
+                    return value.toLocaleString(); // Muestra el valor con separador de miles
+                    },
+                    color: '#000',
+                    font: {
+                    weight: 'bold'
+                    }
+                }
+                },
+                scales: {
+                yAxes: [{
+                    ticks: {
+                    callback: function(value) {
+                        return value.toLocaleString(); // Formato con separadores de miles
+                    },
+                    beginAtZero: true
+                    },
+                    scaleLabel: {
+                    display: true,
+                    labelString: 'Valor ($)',
+                    fontSize: 14
+                    }
+                }]
+                }
             },
-        },
+            plugins: [ChartDataLabels]
         });
-
     }
-  });
+});
 
-Vue.component('line-chart2', {
+
+Vue.component('line-chart3', {
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
     mounted() {
         // Crear el gráfico usando directamente Chart.js
@@ -535,39 +555,59 @@ Vue.component('line-chart2', {
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ["Ingresos", "Ingresos Corrientes", "Ingresos Tributarios", "Impuestos Directos", "Impuesto Predial"],
+                labels: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre"],
                 datasets: [
-                    {
-                        label: "Total",
-                        data: [29850910663.33, 25802241206.56, 1937503107, 643385209, 643385209],
-                        backgroundColor: "rgba(75, 192, 192, 0.6)",
-                    },
-                ],
+                {
+                    label: "Presupuestado",
+                    data: [21482857608, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 29850910663, 29850910663, 29850910663],
+                    backgroundColor: "rgba(54, 162, 235, 0.6)"
+                },
+                {
+                    label: "Recaudado",
+                    data: [1437139467, 2847188624, 7495946704, 8890221286, 10227681927, 13943115426, 15366477516, 15471231436, 15476685048, 15476685048],
+                    backgroundColor: "rgba(255, 99, 132, 0.6)"
+                }
+                ]
             },
             options: {
-                plugins: {
-                    datalabels: {
-                        anchor: 'end',
-                        align: 'top',
-                        formatter: function(value) {
-                            // Formato para mostrar el valor con separadores de miles
-                            return value.toLocaleString('es-ES', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                            });
-                        },
-                        color: '#000', // Color del texto
-                        font: {
-                            weight: 'bold'
-                        }
-                    }
-                },
                 scales: {
-                    xAxes: [{ stacked: true }],
-                    yAxes: [{ stacked: true }]
+                yAxes: [{
+                    ticks: {
+                    callback: function(value) {
+                        return value.toLocaleString(); // Formato con separadores de miles
+                    },
+                    beginAtZero: true
+                    }
+                }]
                 }
+            }
+        });
+    }
+});
+
+
+Vue.component('line-chart4', {
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+    mounted() {
+        // Crear el gráfico usando directamente Chart.js
+        const ctx = this.$refs.canvas.getContext('2d');
+
+        // Calcular el total presupuestado y recaudado
+        const totalPresupuestado = 22330697984 * 7 + 29850910663 * 3;
+        const totalRecaudado = 1437139467 + 2847188624 + 7495946704 + 8890221286 + 10227681927 + 13943115426 + 15366477516 + 15471231436 + 15476685048 + 15476685048;
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ["Presupuestado Total", "Recaudado Total"],
+                datasets: [{
+                data: [totalPresupuestado, totalRecaudado],
+                backgroundColor: ["rgba(54, 162, 235, 0.6)", "rgba(255, 99, 132, 0.6)"]
+                }]
             },
-            plugins: [ChartDataLabels] // Habilitar el plugin de etiquetas
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
         });
     }
 });
