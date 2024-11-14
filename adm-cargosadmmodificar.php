@@ -20,7 +20,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Meci - Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -56,7 +56,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -79,7 +79,7 @@
 					document.form2.submit();
 				}
 			}
-		
+
 			function atrasc(scrtop, numpag, limreg, filtro, prev){
 				var minimo=document.getElementById('minimo').value;
 				var actual=document.getElementById('oculid').value;
@@ -91,7 +91,7 @@
 					document.form2.submit();
 				}
 			}
-		
+
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idcta=document.getElementById('oculid').value;
 				location.href="adm-cargosadmbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
@@ -107,14 +107,14 @@
 		$scrtop=26*$totreg;
 		?>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="adm-cargosadmguardar.php" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
 					<a href="adm-cargosadmbuscar.php" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
-					<a onClick="<?php echo paginasnuevas("meci");?>" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
 					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="tooltip bottom mgbt"><img src="imagenes/iratras.png"><span class="tiptext">Atrás</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
 				</td>
@@ -122,12 +122,12 @@
 		</table>
 			<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
-			<?php 
+			<?php
 			if ($_GET['idcargo']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idcargo];</script>";}
 			$sqlr="select MIN(codcargo), MAX(codcargo) from planaccargos ORDER BY codcargo";
 			$res=mysqli_query($linkbd,$sqlr);
@@ -150,7 +150,7 @@
 				$row=mysqli_fetch_row($res);
 				$_POST['oculid']=$row[0];
 			}
-		
+
 			if($_POST['oculto']!="2")
 				{
 					$sqlr="SELECT * FROM planaccargos WHERE codcargo='$_POST[oculid]'";
@@ -180,9 +180,9 @@
 				<tr>
 					<td class="saludo1" style="width:10%">:&middot; Nombre Cargo:</td>
 					<td style="width:20%" >
-						<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+						<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
 						<input type="text" name="granombre" id="granombre" style="width:80%" value="<?php echo $_POST['granombre']?>">
-						<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 						<script>
 							document.addEventListener("keydown", function(event) {
 								//console.log(event);
@@ -212,8 +212,8 @@
 									if($row[0]==$_POST['nombrepadre'])
 									{echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";}
 									else {echo "<option value='$row[0]'> &#8226; $row[2]</option>";}
-								}	
-							?> 
+								}
+							?>
 						</select>
 					</td>
 					<td class="saludo1" style="width:10%">:&middot; Dependencia:</td>
@@ -224,13 +224,13 @@
 							<?php
 								$sqlr="SELECT * FROM planacareas";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res)) 
+								while ($row =mysqli_fetch_row($res))
 								{
 									if($row[0]==$_POST['nomdependencia'])
 									{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
-									else{echo "<option value='$row[0]'> &#8226; $row[1]</option>";}	 	 
-								}	
-							?> 
+									else{echo "<option value='$row[0]'> &#8226; $row[1]</option>";}
+								}
+							?>
 						</select>
 					</td>
 				</tr>
@@ -242,13 +242,13 @@
 							<?php
 								$sqlr="SELECT * FROM humnivelsalarial ORDER BY nombre ASC";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res))  
+								while ($row =mysqli_fetch_row($res))
 								{
 									if($row[0]==$_POST['tipocargo'])
 									{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
 									else {echo "<option value='$row[0]'> &#8226; $row[1]</option>";}
 								}
-							?> 
+							?>
 						</select>
 						<input type="hidden" id="oculto" name="oculto" value="1">
 						<input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST['oculid']?>">
@@ -257,7 +257,7 @@
 			</table>
 			<?php
 				if ($_POST['oculto']=="2")
-				{	
+				{
 					$sqlr = "UPDATE planaccargos SET  codpadre = '$_POST[nombrepadre]', nombrecargo = '$_POST[granombre]', dependencia = '$_POST[nomdependencia]', clasificacion = '$_POST[tipocargo]' WHERE codcargo =  '$_POST[oculid]'";
 					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno el ');</script>";}
 					else {echo"<script>despliegamodalm('visible','1','El Cargo se Modifico con exito');</script>";}

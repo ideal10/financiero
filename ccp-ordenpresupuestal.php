@@ -15,7 +15,7 @@
         <meta charset="utf-8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>:: IDEAL 10 - Presupuesto</title>
+        <title>:: IDEAL 10 - Parametrización</title>
         <link href="favicon.ico" rel="shortcut icon"/>
 
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -37,8 +37,8 @@
             }
 
             input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
+                height: calc(1em + 0.6rem + 0.5px) !important;
+                font-size: 14px !important;
                 /* margin-top: 4px !important; */
             }
 
@@ -84,25 +84,26 @@
 
         <header>
             <table>
-                <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
+                <tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
             </table>
         </header>
 
         <section id="myapp" v-cloak>
             <nav>
                 <table>
-                    <tr><?php menu_desplegable("ccpet");?></tr>
+                    <tr><?php menu_desplegable("para");?></tr>
                     <tr>
                         <td colspan="3" class="cinta">
                             <img src="imagenes/add.png" onclick="location.href='ccp-ordenpresupuestal.php'" class="mgbt" title="Nuevo" >
 
                             <img src="imagenes/guarda.png" @click = "guardarOrdenPresu" title="Guardar" class="mgbt">
 
-                            <a onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                            <a onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
                         </td>
                     </tr>
                 </table>
+
             </nav>
             <article>
                 <table class="inicio ancho">
@@ -138,7 +139,7 @@
                         </td>
                         <td></td>
                         <td></td>
-                        
+
                     </tr>
 
                     <tr>
@@ -184,7 +185,7 @@
                         <td rowspan="3" style= "border-left: thick solid #cfd5e1;  height:12%; position:absolute; display:flex; justify-content:center; align-items: center;">
                             <p style="padding-left: 10px;">Adici&oacute;n Presupuestal, Reducci&oacute;n Presupuestal, Traslado presupuestal, Cdp's.</p>
                         </td>
-                        
+
                     </tr>
                     <tr>
                         <td colspan="8">
@@ -222,7 +223,7 @@
                             <span style="color: #a6aec1;">1</span>
                         </td>
                         <td></td>
-                        
+
                     </tr>
                     <tr>
                         <td style = "text-align: center">
@@ -278,8 +279,8 @@
 
                 </table>
 
-                
-                    
+
+
                 <div id="cargando" v-if="loading" class="loading">
                     <span>Cargando...</span>
                 </div>

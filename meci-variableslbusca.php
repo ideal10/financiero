@@ -15,7 +15,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-        <title>:: Spid - Calidad</title>
+        <title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -56,7 +56,7 @@
 							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	
+						case "4":
 							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta+"&recarga="+recarga;break;
 					}
 				}
@@ -76,10 +76,10 @@
                 }
             }
 		</script>
-		<?php 
-		
-			$gidcta=$_GET['id']; 
-			if ($_GET['clase']!='') 
+		<?php
+
+			$gidcta=$_GET['id'];
+			if ($_GET['clase']!='')
 			{
 				$_POST['proceso']=$_GET['clase'];
 			}
@@ -89,21 +89,21 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-variables.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" title="" /><span class="tiptext">Nuevo</span></a>
 					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png" title=""/></a>
 					<a class="tooltip bottom mgbt"><img src="imagenes/buscad.png" title=""/></a>
-					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title=""><span class="tiptext">Nueva Ventana</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('para-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title=""><span class="tiptext">Nueva Ventana</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
 				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
@@ -121,12 +121,12 @@
 				if($_POST['cambioestado']=="1")
 				{
 					$sqlr="UPDATE mecivariables SET estado='S' WHERE id='".$_POST['idestado']."'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 				}
-				else 
+				else
 				{
 					$sqlr="UPDATE mecivariables SET estado='N' WHERE id='".$_POST['idestado']."'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 				}
 			}
 			//*****************************************************************
@@ -155,7 +155,7 @@
 							<option value="CPE" <?php if($_POST['proceso']=='CPE') {echo "SELECTED";}?>>Clases Protocolos Eticos</option>
 						</select>
 					</td>
-				</tr>                       
+				</tr>
 			</table>
 			<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase']?>">
 			<input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador']?>">
@@ -163,7 +163,7 @@
 			<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan']?>">
 			<div class="subpantallac5" style="height:68%; width:99.5%; overflow-x:hidden">
 				<?php
-					$linkbd=conectar_bd();
+					$linkbd=conectar_v7();
 					if($_POST['proceso']!="")
 					{
 						switch($_POST['proceso'])
@@ -206,7 +206,7 @@
 									<td class='titulos' style='width:40%;'>Descripci&oacute;n</td>
 									<td class='titulos' style='width:5%;'>Estado</td>
 								</tr>";
-						while ($row =mysqli_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp))
 							{
 							if($row[3]=='S')
 							{$coloracti="#0F0";$_POST['lswitch1'][$row[0]]=0;}
@@ -222,9 +222,9 @@
 							}
 							else{
 								$estilo="";
-							}	
+							}
 							echo "
-								<tr class='saludo2' onDblClick=\"verUltimaPos($row[0],'$_POST[proceso]')\" style='$estilo'>	
+								<tr class='saludo2' onDblClick=\"verUltimaPos($row[0],'$_POST[proceso]')\" style='$estilo'>
 									<td class='centrartext icoop'>$con</td>
 									<td class='icoop'>$clase</td>
 									<td class='icoop'>$row[1]</td>
@@ -236,7 +236,7 @@
 						echo"</table>";
 					}
 				?>
-			
+
 			</div>
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">

@@ -15,7 +15,7 @@
 	<head>
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -51,7 +51,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -89,21 +89,21 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"> 
+				<td colspan="3" class="cinta">
 					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='adm-asignacioncargosguardar.php'" class="mgbt"/>
 					<img src="imagenes/guardad.png" class="mgbt1"/>
 					<img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/>
-					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt">
 					<img src="imagenes/duplicar_pantalla.png" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt" title="Duplicar pestaña"/>
 				</td>
 			</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -133,11 +133,11 @@
 				if($_POST['cambioestado'] != ""){
 					if($_POST['cambioestado'] == "1"){
 						$sqlr = "UPDATE planestructura_terceros SET estado = 'S' WHERE codestter = '".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
 					else{
 						$sqlr="UPDATE planestructura_terceros SET estado = 'N' WHERE codestter = '".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
 				}
 				if($_POST['nocambioestado'] != "")
@@ -157,10 +157,10 @@
 					<td style="width:4.5cm" class="saludo1">:. N&deg; Documento, Nombre Empleado o Cargo:</td>
 					<td style="width:70%">
 						<input name="nombre" type="text" style="width:60%" value="<?php echo $_POST['nombre']; ?>">
-						<input name="oculto" id="oculto" type="hidden" value="1"> 
+						<input name="oculto" id="oculto" type="hidden" value="1">
 					</td>
 					<td style="width:7%"></td>
-				</tr>                       
+				</tr>
 			</table>
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
@@ -169,22 +169,22 @@
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<div class="subpantallap" style="height:66%; width:99.8%; overflow-x:hidden;" id="divdet" >
-				<?php 
+				<?php
 					$crit1 = "";
 					if ($_POST['nombre'] != "")
 					$crit1 = "WHERE concat_ws(' ', t.cedulanit, t.nombre1, pl.nombrecargo) LIKE '%".$_POST['nombre']."%' AND";
-					$sqlr = "SELECT distinct t.*, pl.*, pt.* 
+					$sqlr = "SELECT distinct t.*, pl.*, pt.*
 					FROM terceros AS t
 					INNER jOIN planestructura_terceros AS pt ON pt.cedulanit = t.cedulanit
 					INNER JOIN planaccargos AS pl ON pl.codcargo = pt.codcargo
 					INNER JOIN planacareas AS pa ON pa.codarea = pl.dependencia
-					$crit1"; 
+					$crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop'] = mysqli_num_rows($resp);
                     $nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 					$cond2 = "";
-					if ($_POST['numres'] != "-1"){ 
-						$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+					if ($_POST['numres'] != "-1"){
+						$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
 					}
 					$sqlr="SELECT distinct t.*, pl.*, pt.*, pa.nombrearea
 					FROM terceros AS t
@@ -192,7 +192,7 @@
 					INNER JOIN planaccargos AS pl ON pl.codcargo = pt.codcargo
 					INNER JOIN planacareas AS pa ON pa.codarea = pl.dependencia
 					$crit1
-					ORDER BY pt.cedulanit ASC ".$cond2; 
+					ORDER BY pt.cedulanit ASC ".$cond2;
 					$resp = mysqli_query($linkbd,$sqlr);
 					$filas = mysqli_num_rows($resp);
 					$numcontrol = $_POST['nummul'] + 1;
@@ -213,7 +213,7 @@
 						$imagensback = "<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 					}
 					echo"
-					<table class='inicio'>        
+					<table class='inicio'>
 						<tr>
 							<td class='titulos' colspan='4'>:: Listado Cargos Asignados</td>
 							<td class='submenu'>
@@ -252,7 +252,7 @@
 							}
 							else{$estilo = "";}
 						}
-						else{$estilo="";}	
+						else{$estilo="";}
 						$idcta = "'".$rowEmp[28]."'";
 						$numfil = "'".$filas."'";
 						$filtro = "'".$_POST['nombre']."'";
@@ -284,7 +284,7 @@
 								&nbsp;<a href='#'>$imagensforward</a>
 							</td>
 						</tr>
-					</table>";		
+					</table>";
 				?>
 			</div>
 			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />

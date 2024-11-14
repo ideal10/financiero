@@ -15,7 +15,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Spid - Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -60,7 +60,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -104,24 +104,24 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>       
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-anexos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png"/></a>
 					<a onClick="document.form2.submit()" class="tooltip bottom mgbt"><img src="imagenes/busca.png" border="0" /><span class="tiptext">Buscar</span></a>
-					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva ventana</span></a>
+					<a onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva ventana</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
 				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
-		</div>	
+		</div>
 		<?php
 		if($_GET['numpag']!=""){
 			$oculto=$_POST['oculto'];
@@ -152,12 +152,12 @@
 					if($_POST['cambioestado']=="1")
 					{
 						$sqlr="UPDATE calanexos SET estado='S' WHERE id='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
-					else 
+					else
 					{
 						$sqlr="UPDATE calanexos SET estado='N' WHERE id='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
 				}
 				//*****************************************************************
@@ -178,10 +178,10 @@
 					<td style="width:3.5cm" class="saludo1">:. Código o Nombre:</td>
 					<td style="width:80%">
 						<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST['nombre']; ?>">
-						<input name="oculto" id="oculto" type="hidden" value="1"> 
+						<input name="oculto" id="oculto" type="hidden" value="1">
 					</td>
 					<td style="width:7%"></td>
-				</tr>                       
+				</tr>
 			</table>
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
@@ -200,8 +200,8 @@
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
 					$cond2="";
-					if ($_POST['numres']!="-1"){ 
-						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+					if ($_POST['numres']!="-1"){
+						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 					}
 					$sqlr="SELECT * FROM calanexos WHERE estado <> '' $crit1 ORDER BY id ".$cond2;
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -243,11 +243,11 @@
 							<td class='titulos2' style='width:5%;'>Codigo</td>
 							<td class='titulos2' width='90%'>Nombre</td>
 							<td class='titulos2'>Estado</td>
-						</tr>";	
+						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$filas=1;
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp))
 					{
 						if($row[2]=='S')
 							{$coloracti="#0F0";$_POST['lswitch1'][$row[0]]=0;}
@@ -263,7 +263,7 @@
 						}
 						else{
 							$estilo="";
-						}	
+						}
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro="'".$_POST['nombre']."'";

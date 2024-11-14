@@ -20,7 +20,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Spid - Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -73,7 +73,7 @@
 					document.form2.submit();
 				}
 			}
-		
+
 			function atrasc(scrtop, numpag, limreg, filtro, prev){
 				var minimo=document.getElementById('minimo').value;
 				var actual=document.getElementById('codigo').value;
@@ -85,7 +85,7 @@
 					document.form2.submit();
 				}
 			}
-		
+
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idcta=document.getElementById('codigo').value;
 				location.href="meci-buscaprocesos.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
@@ -102,14 +102,14 @@
 		$scrtop=26*$totreg;
 		?>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-procesos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" title=""/><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" title="" /><span class="tiptext">Guardar</span></a>
-					<a onclick="location.href='meci-buscaprocesos.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" title=""/><span class="tiptext">Buscar</span></a>
-					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png" title=""><span class="tiptext">Nueva Ventana</span></a>
+					<a onclick="location.href='meci-buscaprocesos'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" title=""/><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('para-principal','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png" title=""><span class="tiptext">Nueva Ventana</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
 					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="tooltip bottom mgbt"><img src="imagenes/iratras.png" title=""><span class="tiptext">Atrás</span></a>
 				</td>
@@ -117,11 +117,11 @@
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post"> 
+		<form name="form2" method="post">
 		<?php
 			if ($_GET['idproceso']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idproceso];</script>";}
 			$sqlr="select MIN(id), MAX(id) from calprocesos ORDER BY id";
@@ -145,7 +145,7 @@
 				$row=mysqli_fetch_row($res);
 				$_POST['codigo']=$row[0];
 			}
-		
+
 			if($_POST['oculto']!="2")
 			{
 				$sqlr="SELECT * FROM calprocesos WHERE id=$_POST[codigo] ";
@@ -155,8 +155,8 @@
 					$_POST['codigo']=$row[0];
 					$_POST['nombre']=$row[1];
 					$_POST['clasificacion']=$row[2];
-					$_POST['prefijo']=$row[3];						
-					$_POST['estado']=$row[4];		
+					$_POST['prefijo']=$row[3];
+					$_POST['estado']=$row[4];
 				}
 			}
 			//NEXT
@@ -178,14 +178,14 @@
 				<tr>
 					<td class="saludo1" style="width:2cm;">Código:</td>
 					<td style="width:10%;">
-						<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+						<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
 						<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:35%;" class="centrartext" readonly/>
-						<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 						<script>
-							document.addEventListener("keydown", function(event) 
+							document.addEventListener("keydown", function(event)
 							{
 								//console.log(event);
-								if (event.keyCode==37) 
+								if (event.keyCode==37)
 								{
 									atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>);
 								}
@@ -212,17 +212,17 @@
 							<?php
 								$sqlr="SELECT * FROM dominios WHERE nombre_dominio='PROCESOS_CALIDAD' ";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row =mysqli_fetch_row($resp))
 								{
 									if($_POST['clasificacion']==$row[1]){echo "<option value='$row[1]' SELECTED>$row[0] ($row[4]) - $row[2] </option>";}
 									else {echo "<option value='$row[1]'>$row[0] ($row[4]) - $row[2] </option>";}
 								}
 							?>
-						</select> 
+						</select>
 					</td>
-					
+
 					<td class="saludo1" style="width:2cm;">Estado:</td>
-					<td> 
+					<td>
 						<select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
 							<option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
 							<option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
@@ -231,14 +231,14 @@
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
-			<?php  
+			<?php
 				if($_POST['oculto']=="2")
 				{
-					$sqlr="UPDATE calprocesos SET nombre='$_POST[nombre]',clasificacion='$_POST[clasificacion]',prefijo='$_POST[prefijo]',estado ='$_POST[estado]' WHERE id=$_POST[codigo]  ";	
-					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
-					else {echo"<script>despliegamodalm('visible','3','El Proceso se modifico con exito');</script>";}	
+					$sqlr="UPDATE calprocesos SET nombre='$_POST[nombre]',clasificacion='$_POST[clasificacion]',prefijo='$_POST[prefijo]',estado ='$_POST[estado]' WHERE id=$_POST[codigo]  ";
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}
+					else {echo"<script>despliegamodalm('visible','3','El Proceso se modifico con exito');</script>";}
 				}
 			?>
-		</form>       
+		</form>
 	</body>
 </html>

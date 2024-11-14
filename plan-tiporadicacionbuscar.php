@@ -16,12 +16,11 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9">
-		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link rel="shortcut icon" href="favicon.ico"/>
 		<link href="css/css2.css" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
@@ -56,7 +55,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -82,7 +81,7 @@
 				document.form2.submit();
 			}
 		</script>
-		<?php 
+		<?php
 			titlepag();
 			$scrtop=$_GET['scrtop'];
 			if($scrtop==""){$scrtop=0;}
@@ -95,12 +94,19 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("plan");?></tr>
-			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-tiporadicacion.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("plan");?>" class="mgbt"/></td>
-			</tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 		</table>
+        <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='plan-tiporadicacion.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Nuevo</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
+        </button><button type="button" onclick="document.form2.submit();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Buscar</span>
+            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
+        </button><button type="button" onclick="mypop=window.open('para-principal','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Nueva ventana</span>
+            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
+        </button></div>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
@@ -126,7 +132,7 @@
 				}
 			}
 		?>
-		<form name="form2" method="post" action=""> 
+		<form name="form2" method="post" action="">
 			<?php
 				if(@ $_POST['oculto']=="")
 				{
@@ -139,12 +145,12 @@
 					if(@ $_POST['cambioestado']=="1")
 					{
 						$sqlr="UPDATE plantiporadicacion SET estado='S' WHERE codigo='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
-					else 
+					else
 					{
 						$sqlr="UPDATE plantiporadicacion SET estado='N' WHERE codigo='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
@@ -179,7 +185,7 @@
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo @ $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @ $_POST['nummul'];?>"/>
 			<div class="subpantallap" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
-				<?php 
+				<?php
 					if (@ $_POST['descrip']!=""){$cond="AND concat_ws(' ',nombre,descripcion) LIKE '%".$_POST['descrip']."%'";}
 					else{$cond="";}
 					$sqlr="SELECT distinct * FROM plantiporadicacion WHERE radotar='RA' $cond";
@@ -196,7 +202,7 @@
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px;cursor:default;'>";
 					}
-					else 
+					else
 					{
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px;cursor:pointer;' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px;cursor:pointer;' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -242,7 +248,7 @@
 					$modfictbl='tablamodificar';
 					$contador1=0;
 					$filas=1;
-					while ($row = mysqli_fetch_row($resp)) 
+					while ($row = mysqli_fetch_row($resp))
 					{
 						if($row[7]=='S')
 						{

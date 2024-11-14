@@ -15,7 +15,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Meci Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -63,7 +63,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -82,25 +82,25 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-varaccion.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" /><span class="tiptext">Guardar</span></a>
 					<a onclick="location.href='meci-buscavaraccion.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
-					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
 				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post"> 
+		<form name="form2" method="post">
 			<?php if($_POST['oculto']==""){$_POST['codigo']=selconsecutivo('calvaraccion','id');}?>
 			<table class="inicio ancho" >
 				<tr>
@@ -113,7 +113,7 @@
 					<td class="saludo1" style="width:1.5cm">Nombre:</td>
 					<td style="width:35%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:90%;"/></td>
 					<td class="saludo1" style="width:1.5cm">Estado:</td>
-					<td> 
+					<td>
 						<select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
 							<option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
 							<option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
@@ -133,15 +133,15 @@
 						<select name="adjuntodet" id="adjuntodet" onKeyUp="return tabular(event,this)" >
 							<option value="N" <?php if($_POST['adjuntodet']=='N') echo "SELECTED"; ?>>NO</option>
 							<option value="S" <?php if($_POST['adjuntodet']=='S') echo "SELECTED"; ?>>SI</option>
-						</select>&nbsp; 
+						</select>&nbsp;
 						<em class="botonflecha" name="agregar" id="agregar" onClick="agregardetalle()" >Agregar</em>
 					</td>
 				</tr>
-			</table>    
-			<input type="hidden" name="oculto" id="oculto" value="1"/> 
+			</table>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="agregadet" id="agregadet" value="0"/>
-			<input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST['contdet'];?>"> 
-			<input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST['elimina'];?>"> 
+			<input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST['contdet'];?>">
+			<input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST['elimina'];?>">
 			<div class="subpantalla" style="height:59.5%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" >
 					<tr><td class="titulos" colspan="4">Detalle Variables Plan de Acción</td> </tr>
@@ -150,24 +150,24 @@
 						<td class="titulos2">Nombre Variable</td>
 						<td class="titulos2">Archivo Adjunto Obligatorio</td>
 						<td class="titulos2">Eliminar</td>
-					</tr>    
-					<?php 
+					</tr>
+					<?php
 						if ($_POST['oculto']=='3')
-						{ 
+						{
 							$posi=$_POST['elimina'];
 							unset($_POST['dids'][$posi]);
 							unset($_POST['dnvars'][$posi]);
-							unset($_POST['dadjs'][$posi]);		 		 		 		 		 
-							$_POST['dids']= array_values($_POST['dids']); 
-							$_POST['dnvars']= array_values($_POST['dnvars']); 
-							$_POST['dadjs']= array_values($_POST['dadjs']); 
-							$_POST['elimina']='';	 		 		 		 
-						}	 
+							unset($_POST['dadjs'][$posi]);
+							$_POST['dids']= array_values($_POST['dids']);
+							$_POST['dnvars']= array_values($_POST['dnvars']);
+							$_POST['dadjs']= array_values($_POST['dadjs']);
+							$_POST['elimina']='';
+						}
 						if ($_POST['agregadet']=='1')
 						{
 							$_POST['dids'][]=$_POST['iddet'];
 							$_POST['dnvars'][]=$_POST['nombredet'];
-							$_POST['dadjs'][]=$_POST['adjuntodet']; 		 
+							$_POST['dadjs'][]=$_POST['adjuntodet'];
 							echo"
 							<script>
 								document.getElementById('agregadet').value='0';
@@ -179,7 +179,7 @@
 						$iter='saludo1a';
 						$iter2='saludo2';
 						for ($x=0;$x<count($_POST['dnvars']);$x++)
-						{		 
+						{
 							echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:5%;'><input class='inpnovisibles centrartext' name='dids[]' value='".$_POST['dids'][$x]."' type='text' style='width:100%;text-transform:uppercase' readonly></td>
@@ -192,20 +192,20 @@
 							$iter2=$aux;
 						}
 					?>
-				</table>  
-			</div>    
-			<?php  
+				</table>
+			</div>
+			<?php
 				if($_POST['oculto']=="2")
 				{
 					$mxa=selconsecutivo('calvaraccion','id');
-					$sqlr="insert into calvaraccion (id,nombre,estado) values ('$mxa','$_POST[nombre]','$_POST[estado]')";	
+					$sqlr="insert into calvaraccion (id,nombre,estado) values ('$mxa','$_POST[nombre]','$_POST[estado]')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DE LA VARIABLE DEL PLAN DE ACCION');document.form2.nombre.focus();</script>";}
 					else
 					{
 						for ($x=0;$x<count($_POST['dnvars']);$x++)
 						{
-							$sqlr="insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($mxa, '".$_POST['dnvars'][$x]."','".$_POST['dids'][$x]."','".$_POST['dadjs'][$x]."','S') ";	
+							$sqlr="insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($mxa, '".$_POST['dnvars'][$x]."','".$_POST['dids'][$x]."','".$_POST['dadjs'][$x]."','S') ";
 							mysqli_query($linkbd,$sqlr);
 						}
 						echo"
@@ -214,8 +214,8 @@
 							despliegamodalm('visible','1','Se han almacenado la Variable del Plan de Acción con Exito');
 						</script>";
 					}
-				}	
+				}
 			?>
-		</form>       
+		</form>
 	</body>
 </html>

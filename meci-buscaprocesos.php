@@ -15,7 +15,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Spid - Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -57,7 +57,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -94,24 +94,31 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a onclick="location.href='meci-procesos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
-					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png"/></a>
-					<a onClick="document.form2.submit()" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
-					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
-				</td>
-			</tr>
-		</table>	
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
+		</table>
+        <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='meci-procesos.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Nuevo</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
+        </button>
+        <button type="button" onclick="document.form2.submit()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Buscar</span>
+            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
+        </button>
+        <button type="button" onclick="mypop=window.open('para-principal','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Nueva ventana</span>
+            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
+        </button>
+        <button type="button" onclick="mypop=window.open('/financiero/meci-buscaprocesos.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span class="group-hover:text-white">Duplicar pantalla</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+        </button></div>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
-		</div>	
+		</div>
 		<?php
 		if($_GET['numpag']!=""){
 			$oculto=$_POST['oculto'];
@@ -141,10 +148,10 @@
 				if($_POST['cambioestado']!=""){
 					if($_POST['cambioestado']=="1"){
 						$sqlr ="UPDATE calprocesos SET estado='S' WHERE  id='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}else{
 						$sqlr ="UPDATE calprocesos SET estado='N' WHERE id='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
@@ -167,10 +174,10 @@
 					<td style="width:3.5cm" class="saludo1">:. Código o Nombre:</td>
 					<td style="width:80%">
 						<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST['nombre']; ?>">
-						<input name="oculto" id="oculto" type="hidden" value="1"> 
+						<input name="oculto" id="oculto" type="hidden" value="1">
 					</td>
 					<td style="width:7%"></td>
-				</tr>                       
+				</tr>
 			</table>
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/>
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -187,8 +194,8 @@
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
 					$cond2="";
-					if ($_POST['numres']!="-1"){ 
-						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+					if ($_POST['numres']!="-1"){
+						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 					}
 					$sqlr="SELECT * FROM calprocesos WHERE estado<>'' $crit1 ORDER BY id ".$cond2;
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -232,11 +239,11 @@
 							<td class='titulos2' style='width:20%;'>Clasificación</td>
 							<td class='titulos2' style='width:5%;'>Prefijo</td>
 							<td class='titulos2' style='width:5%;'>Estado</td>
-						</tr>";	
+						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$filas=1;
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp))
 					{
 						$sqlnom = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' AND valor_final = '$row[2]'";
 						$resnom = mysqli_query($linkbd,$sqlnom);
@@ -259,7 +266,7 @@
 						}
 						else{
 							$estilo="";
-						}	
+						}
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro="'".$_POST['nombre']."'";

@@ -20,7 +20,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Meci Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -73,7 +73,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -131,15 +131,15 @@
 		$limreg = $_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
-		<table>	
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+		<table>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-varaccion.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" /><span class="tiptext">Guardar</span></a>
 					<a onclick="location.href='meci-buscavaraccion.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
-					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
 					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="tooltip bottom mgbt"><img src="imagenes/iratras.png"><span class="tiptext">Atrás</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
 				</td>
@@ -147,11 +147,11 @@
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post"> 
+		<form name="form2" method="post">
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
 			<?php
@@ -177,21 +177,21 @@
 				$row=mysqli_fetch_row($res);
 				$_POST['codigo']=$row[0];
 			}
-		
-			if(($_POST['oculto']!="2")&&($_POST['oculto']!="3")&&($_POST['oculto']!="7")){	
+
+			if(($_POST['oculto']!="2")&&($_POST['oculto']!="3")&&($_POST['oculto']!="7")){
 					$sqlr="Select * from calvaraccion where id=$_POST[codigo] ";
 					$resp = mysqli_query($linkbd,$sqlr);
 					while ($row =mysqli_fetch_row($resp))
 					{
 						$_POST['codigo']=$row[0];
-						$_POST['nombre']=$row[1];					
-						$_POST['estado']=$row[2];		
+						$_POST['nombre']=$row[1];
+						$_POST['estado']=$row[2];
 					}
 				}
 				unset($_POST['estadosub']);
 				unset($_POST['dids']);
 				unset($_POST['dnvars']);
-				unset($_POST['dadjs']);	
+				unset($_POST['dadjs']);
 				$sqlr="Select * from calvaraccion_det where id_varaccion=$_POST[codigo] ";
 				$resp = mysqli_query($linkbd,$sqlr);
 				while ($row = mysqli_fetch_row($resp))
@@ -201,7 +201,7 @@
 					$_POST['dadjs'][]=$row[3];
 					$_POST['estadosub'][]=$row[4];
 				}
-				
+
 				//*****************************************************************
 				if($_POST['cambioestado']!="")
 				{
@@ -210,10 +210,10 @@
 						$sqlr="UPDATE calvaraccion_det SET estado='S' WHERE id_det = '$_POST[idestado]' AND id_varaccion = '$_POST[codigo]'";
 						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
-					else 
+					else
 					{
 						$sqlr="UPDATE calvaraccion_det SET estado='N' WHERE id_det = '$_POST[idestado]' AND id_varaccion = '$_POST[codigo]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					}
 					echo"<script>document.form2.cambioestado.value='';document.form2.submit();</script>";
 				}
@@ -243,9 +243,9 @@
 					<tr>
 					<td class="saludo1" style="width:1.5cm">Código:</td>
 					<td style="width:7%;">
-						<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+						<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
 						<input type="text" class="centrartext" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:35%" readonly/>
-						<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 						<script>
 							document.addEventListener("keydown", function(event) {
 								console.log(event);
@@ -265,7 +265,7 @@
 					<td class="saludo1" style="width:1.5cm">Nombre:</td>
 					<td style="width:35%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:90%;"/></td>
 					<td class="saludo1" style="width:1.5cm">Estado:</td>
-					<td> 
+					<td>
 						<select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
 							<option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
 							<option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
@@ -285,11 +285,11 @@
 						<select name="adjuntodet" id="adjuntodet" onKeyUp="return tabular(event,this)" >
 							<option value="N" <?php if($_POST['adjuntodet']=='N') echo "SELECTED"; ?>>NO</option>
 							<option value="S" <?php if($_POST['adjuntodet']=='S') echo "SELECTED"; ?>>SI</option>
-						</select>&nbsp; 
+						</select>&nbsp;
 						<em class="botonflecha" name="agregar" id="agregar" onClick="agregardetalle()" >Agregar</em>
 					</td>
 				</tr>
-			</table>     
+			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<input type="hidden" name="agregadet" id="agregadet" value="0">
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
@@ -302,21 +302,21 @@
 						<td class="titulos2">Nombre Variable</td>
 						<td class="titulos2">Archivo Adjunto Obligatorio</td>
 						<td class='titulos2' style="width:7%;">ESTADO</td>
-					</tr>    
-					<?php 
+					</tr>
+					<?php
 						if ($_POST['oculto']=='3')
-						{ 
+						{
 							$posi=$_POST['elimina'];
 							unset($_POST['estadosub'][$posi]);
 							unset($_POST['dids'][$posi]);
 							unset($_POST['dnvars'][$posi]);
-							unset($_POST['dadjs'][$posi]);	
-							$_POST['estadosub']= array_values($_POST['estadosub']);		 		 		 		 		 
-							$_POST['dids']= array_values($_POST['dids']); 
-							$_POST['dnvars']= array_values($_POST['dnvars']); 
-							$_POST['dadjs']= array_values($_POST['dadjs']); 
-								echo"<script>document.form2.elimina.value='';</script>";		 		 		 
-						}	 
+							unset($_POST['dadjs'][$posi]);
+							$_POST['estadosub']= array_values($_POST['estadosub']);
+							$_POST['dids']= array_values($_POST['dids']);
+							$_POST['dnvars']= array_values($_POST['dnvars']);
+							$_POST['dadjs']= array_values($_POST['dadjs']);
+								echo"<script>document.form2.elimina.value='';</script>";
+						}
 						if ($_POST['agregadet']=='1')
 						{
 								if (in_array($_POST['iddet'], $_POST['dids']))
@@ -326,20 +326,20 @@
 									$_POST['estadosub'][]="T";
 									$_POST['dids'][]=$_POST['iddet'];
 									$_POST['dnvars'][]=$_POST['nombredet'];
-									$_POST['dadjs'][]=$_POST['adjuntodet']; 		 
+									$_POST['dadjs'][]=$_POST['adjuntodet'];
 									$_POST['agregadet']=0;
 									echo"
 									<script>
 										document.form2.iddet.value='';
 										document.form2.nombredet.value='';
-										document.form2.iddet.focus();	
+										document.form2.iddet.focus();
 										</script>";
 								}
 						}
 						$iter='saludo1';
 						$iter2='saludo2';
 						for ($x=0;$x<count($_POST['dnvars']);$x++)
-						{		 
+						{
 							echo "
 							<input type='hidden' class='inpnovisibles' name='estadosub[]' value='".$_POST['estadosub'][$x]."'>
 							<tr class='$iter'>
@@ -357,13 +357,13 @@
 							$iter=$iter2;
 							$iter2=$aux;
 						}
-					?>                 
-				</table>   
-			</div>   
-			<?php  
+					?>
+				</table>
+			</div>
+			<?php
 				if($_POST['oculto']=="2")
 				{
-					$sqlr="UPDATE calvaraccion SET nombre='$_POST[nombre]', estado='$_POST[estado]' WHERE id=$_POST[codigo]";	
+					$sqlr="UPDATE calvaraccion SET nombre='$_POST[nombre]', estado='$_POST[estado]' WHERE id=$_POST[codigo]";
 					if (!mysqli_query($linkbd,$sqlr))
 					{echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DE LA VARIABLE DEL PLAN DE ACCION');document.form2.nombre.focus();</script>";}
 					else
@@ -372,7 +372,7 @@
 						{
 							if ($_POST['estadosub'][$x]=="T")
 							{
-								$sqlr="INSERT INTO calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) VALUES ($_POST[codigo], '".$_POST['dnvars'][$x]."', '".$_POST['dids'][$x]."','".$_POST['dadjs'][$x]."','S') ";	
+								$sqlr="INSERT INTO calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) VALUES ($_POST[codigo], '".$_POST['dnvars'][$x]."', '".$_POST['dids'][$x]."','".$_POST['dadjs'][$x]."','S') ";
 								mysqli_query($linkbd,$sqlr);
 							}
 						}
@@ -383,6 +383,6 @@
 					}
 				}
 			?>
-		</form>       
+		</form>
 	</body>
 </html>

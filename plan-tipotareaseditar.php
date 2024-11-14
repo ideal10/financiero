@@ -20,7 +20,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link rel="shortcut icon" href="favicon.ico"/>
 		<link href="css/css2.css" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -32,17 +32,17 @@
 			.swestado
 			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
 			.swestado-checkbox {display: none;}
-			.swestado-label 
+			.swestado-label
 			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swestado-inner 
+			.swestado-inner
 			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swestado-inner:before, .swestado-inner:after 
+			.swestado-inner:before, .swestado-inner:after
 			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swestado-inner:before 
+			.swestado-inner:before
 			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swestado-inner:after 
+			.swestado-inner:after
 			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swestado-switch 
+			.swestado-switch
 			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
 			.swestado-checkbox:checked + .swestado-label .swestado-inner {margin-left: 0;}
 			.swestado-checkbox:checked + .swestado-label .swestado-switch {right: 0px;}
@@ -149,12 +149,26 @@
 			$scrtop=26*$totreg;
 		?>
 		<table>
-			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("plan");?></tr>
-			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-tipotareasas.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-tipotareabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="<?php echo paginasnuevas("plan");?>" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "'$scrtop','$numpag','$limreg','$filtro'";?>)" class="mgbt"/></td>
-			</tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
+
 		</table>
+        <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='plan-tipotareasas.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Nuevo</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
+        </button><button type="button" onclick="guardar();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Guardar</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path></svg>
+        </button><button type="button" onclick="location.href='plan-tipotareabuscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Buscar</span>
+            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
+        </button><button type="button" onclick="window.open('para-principal');" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+            <span>Nueva ventana</span>
+            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
+        </button><button type="button" onclick="iratras('26','1','10','')" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+            <span>Atras</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
+        </button></div>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
