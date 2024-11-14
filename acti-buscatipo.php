@@ -148,8 +148,12 @@
 									<td>{{tipo.codigo}}</td>
 									<td>{{codClase}}{{codGrupo}}{{tipo.codigo}}</td>
 									<td class="text-left">{{tipo.nombre}}</td>
-									<td class="colordobleclik" @dblclick="saveEdit(tipo, index, 'depreciacion')">{{tipo.deprecia}}</td>
-									<td class="colordobleclik" @dblclick="saveEdit(tipo, index, 'salvamento')">{{tipo.salv_rate}}%</td>
+									<td class="w-15">
+										<input type="text" class="colordobleclik" @dblclick="saveEdit(tipo, index, 'depreciacion')" :value="tipo.deprecia"  readonly>
+									</td>
+									<td class="w-15">
+										<input type="text" class="colordobleclik" @dblclick="saveEdit(tipo, index, 'salvamento')" :value="tipo.salv_rate+'%'" readonly>
+									</td>
 								</tr>
 							</tbody>
 						</table>
