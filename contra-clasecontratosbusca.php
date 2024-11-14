@@ -11,7 +11,7 @@
 		<meta charset="UTF-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
     	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>:: IDEAL 10 - Contrataci&oacute;n</title>
+		<title>:: IDEAL 10 - Parametrización</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -101,15 +101,15 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("contra");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("contra");?></tr>
+            <tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+            <tr><?php menu_desplegable("para");?></tr>
             <tr>
   	  			<td colspan="3" class="cinta">
 					<a href="contra-clasecontratos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('contra-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a href="#" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				</td>
          	</tr>
  		</table>
@@ -169,7 +169,7 @@
 			<table  class="inicio" align="center" >
       			<tr>
                 	<td class="titulos" colspan="4">:: Buscar Clase de Contrato </td>
-                	<td class="cerrar" style='width:7%'><a href="contra-principal.php">Cerrar</a></td>
+                	<td class="cerrar" style='width:7%'><a href="para-principal.php">Cerrar</a></td>
               	</tr>
       			<tr>
                     <td style='width:4cm' class="saludo1">C&oacute;digo o Nombre:</td>
