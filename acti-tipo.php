@@ -71,7 +71,7 @@
             <article>
                 <div class="bg-white">
                     <div>
-                        <h2 class="titulos m-0">Crea de tipo clasificación</h2>
+                        <h2 class="titulos m-0">Crear clasificación</h2>
 						<p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
 
 						<div>
