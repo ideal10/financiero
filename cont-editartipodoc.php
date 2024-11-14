@@ -23,7 +23,7 @@ $altura = $_GET['altura'];
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Contabilidad</title>
+    <title>:: IDEAL 10 - Parametrización</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -79,10 +79,10 @@ $altura = $_GET['altura'];
     ?>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
         </tr>
         <tr>
-            <?php menu_desplegable("cont"); ?>
+            <?php menu_desplegable("para"); ?>
         </tr>
     </table>
     <div class="bg-white group-btn p-1"><button type="button" onclick="window.location.href='cont-tipodoc.php'"
@@ -108,7 +108,7 @@ $altura = $_GET['altura'];
                     d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
                 </path>
             </svg>
-        </button><button type="button" onclick="mypop=window.open('cont-principal.php','','');mypop.focus();"
+        </button><button type="button" onclick="mypop=window.open('para-principal.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nueva ventana</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"

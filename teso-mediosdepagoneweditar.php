@@ -16,7 +16,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -31,19 +31,19 @@
 		<span id="todastablas2"></span>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 		<section id="myapp" v-cloak >
 			<nav>
 				<table>
-					<tr><?php menu_desplegable("teso");?></tr>
+					<tr><?php menu_desplegable("para");?></tr>
 					<tr>
 						<td colspan="3" class="cinta">
 							<img src="imagenes/add.png" v-on:Click="location.href='teso-mediosdepagonew.php'" class="mgbt" title="Nuevo" >
 							<img src="imagenes/guarda.png" title="Guardar" v-on:click="validareditar()" class="mgbt">
 							<img src="imagenes/busca.png" class="mgbt" title="Buscar" v-on:Click="location.href='teso-mediosdepagonewbuscar.php'">
-							<img src="imagenes/nv.png" v-on:Click="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							<img src="imagenes/nv.png" v-on:Click="mypop=window.open('para-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" v-on:Click="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
 						</td>
 					</tr>
@@ -58,7 +58,7 @@
 							<table class="inicio ancho">
 								<tr >
 									<td class="titulos" colspan="4">Crear Medio de Pago </td>
-									<td class="cerrar" style="width:7%" v-on:Click="location.href='teso-principal.php'">Cerrar</td>
+									<td class="cerrar" style="width:7%" v-on:Click="location.href='para-principal.php'">Cerrar</td>
 								</tr>
 								<tr>
 									<td style="width:2.5cm;" class="tamano01">C&oacute;digo:</td>

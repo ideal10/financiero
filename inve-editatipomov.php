@@ -19,7 +19,7 @@ titlepag();
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Almacen</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<script>
 			//**************FUNCIONES*********
 			function despliegamodal2(_valor,_pag)
@@ -183,10 +183,10 @@ document.form2.nomrev.value=document.form2.nombre.value;
 		$scrtop=26*$totreg;
 		?>
 <table>
-    <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-    <tr><?php menu_desplegable("inve");?></tr>
+    <tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>	 
+    <tr><?php menu_desplegable("para");?></tr>
     <tr>
-  <td colspan="3" class="cinta"><a href="inve-tipomov.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="inve-buscatipomov.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a><a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a><a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+  <td colspan="3" class="cinta"><a href="inve-tipomov.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="inve-buscatipomov.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a><a href="#" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a><a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
 </tr>
 </table>
 
@@ -244,7 +244,7 @@ else{
     <table class="inicio" align="center"  >
       <tr >
         <td class="titulos" colspan="10">.: Editar Tipo Movimiento</td>
-        <td width="61" class="cerrar" ><a href="inve-principal.php">Cerrar</a></td>
+        <td width="61" class="cerrar" ><a href="para-principal.php">Cerrar</a></td>
       </tr>
       <tr>
 				<td class="saludo1" style="width:10%">Tipo Mov:</td>

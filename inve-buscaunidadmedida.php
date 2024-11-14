@@ -13,7 +13,7 @@
 	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Almacen</title>
+		<title>:: IDEAL 10 - Parametrización</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -99,10 +99,10 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-            <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("inve");?></tr>
+            <tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>	 
+            <tr><?php menu_desplegable("para");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="inve-unidadmedida.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><img src="imagenes/guardad.png" title="Guardar" /><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td>
+  				<td colspan="3" class="cinta"><a href="inve-unidadmedida.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><img src="imagenes/guardad.png" title="Guardar" /><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td>
         	</tr>	
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -161,7 +161,7 @@
 		<table class="inicio" align="center" >
       		<tr>
         		<td class="titulos" colspan="4">:: Buscar Unidad de Medida</td>
-		        <td class="cerrar" style="width:7%;"><a href="inve-principal.php">&nbsp;Cerrar</a></td>
+		        <td class="cerrar" style="width:7%;"><a href="para-principal.php">&nbsp;Cerrar</a></td>
 		   	</tr>
 		   	<tr>
 				<td class="saludo1" style="width:3cm;">Nombre o C&oacute;digo:</td>

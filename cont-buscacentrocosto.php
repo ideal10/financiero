@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Contabilidad</title>
+    <title>:: IDEAL 10 - Parametrización</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -92,9 +92,9 @@ date_default_timezone_set("America/Bogota");
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
         </tr>
-        <tr><?php menu_desplegable("cont"); ?></tr>
+        <tr><?php menu_desplegable("para"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1">
         <button type="button" onclick="location.href='cont-centrocostos.php'"
@@ -114,7 +114,7 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        <button type="button" onclick="window.open('cont-principal');"
+        <button type="button" onclick="window.open('para-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nueva ventana</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"

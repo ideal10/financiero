@@ -15,7 +15,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Almacén</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -92,7 +92,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -103,13 +103,13 @@
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("inve");?></tr>
+						<tr><?php menu_desplegable("para");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add.png" @click="window.location.href='inve-crearArticulos.php'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guardad.png"  title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png"   class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/nv.png" @click="mypop=window.open('para-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a @click="printPDF" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
                                 <a @click="printExcel" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 							</td>
@@ -122,7 +122,7 @@
                             <tbody>
                                 <tr>
                                     <td class="titulos" colspan="4">:: Buscar artículos</td>
-                                    <td class="cerrar" style="width:7%;"><a onClick="location.href='contra-principal.php'">Cerrar</a></td>
+                                    <td class="cerrar" style="width:7%;"><a onClick="location.href='para-principal.php'">Cerrar</a></td>
                                 </tr>
                                 <tr>
                                     <td>

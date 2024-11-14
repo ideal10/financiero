@@ -15,7 +15,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Almacén</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -92,7 +92,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -103,13 +103,13 @@
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("inve");?></tr>
+						<tr><?php menu_desplegable("para");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add.png" @click="window.location.href='inve-grupoInventarioCrear.php'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png"  @click="save" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='inve-grupoInventarioBuscar.php'"  class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/nv.png" @click="mypop=window.open('para-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="inve-grupoInventarioBuscar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
