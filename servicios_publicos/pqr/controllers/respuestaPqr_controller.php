@@ -1,7 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/respuestaPqr_model.php';
-        header('Content-Type: application/json');
+    header('Content-Type: application/json');
 
     session_start();
 
