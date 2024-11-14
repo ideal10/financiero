@@ -777,9 +777,11 @@
 						{
 							$noCorrienteDosDigitos = [16,17,18,27];
 							$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+                            $noCorrienteCuatroDigitos = [1970];
 							$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($rowc[0],0,2));
 							$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($rowc[0],0,1));
-							if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
+							$estaEnArrayNocorrienteCuatroDigito = esta_en_array($noCorrienteCuatroDigitos,substr($rowc[0],0,4));
+							if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1 || $estaEnArrayNocorrienteCuatroDigito == 1)
 							{
 								$chk2="checked";
 							}
