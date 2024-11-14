@@ -25,9 +25,9 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -59,7 +59,7 @@
 							<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 							<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
 							<img src="imagenes/nv.png" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-							
+
 						</td>
 					</tr>
 				</table>
