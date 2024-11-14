@@ -836,8 +836,10 @@
 						$salfinal=0;
 						$noCorrienteDosDigitos = [16,17,18,27];
 						$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+                        $noCorrienteCuatroDigitos = [1970,1975];
 						$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($_POST['cuentac'][$x],0,2));
 						$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($_POST['cuentac'][$x],0,1));
+                        $estaEnArrayNocorrienteCuatroDigito = esta_en_array($noCorrienteCuatroDigitos,substr($rowc[0],0,4));
 
 						$ch=esta_en_array($_POST['ctes'], $_POST['cuentac'][$x]);
 						$saldoinicial=$_POST['saldoinic'][$x];
@@ -871,7 +873,7 @@
 								$salfinal=$salfinal;
 							}*/
 						}
-						if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
+						if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1 || $estaEnArrayNocorrienteCuatroDigito == 1)
 						{
 							$ncuentas=substr($_POST['cuentac'][$x],0,1).".".substr($_POST['cuentac'][$x],1,1).".".substr($_POST['cuentac'][$x],2,2).".".substr($_POST['cuentac'][$x],4,2);
 							fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";".round($debitos,2).";".round($creditos,2).";".round($salfinal,2).";0;".round($salfinal,2)."\r\n");
