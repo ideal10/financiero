@@ -92,7 +92,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -103,13 +103,13 @@
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("para");?></tr>
+						<tr><?php menu_desplegable("inve");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add.png" @click="window.location.href='inve-crearArticulos.php'"  class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png"  @click="save" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" @click="window.location.href='inve-buscarArticulos.php'"  class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('para-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/nv.png" @click="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="#" @click="window.location.href='inve-buscarArticulos.php'" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 							</td>
 						</tr>
@@ -148,7 +148,7 @@
                                             <tr v-show="arrModalBienes == 0 ">
                                                 <td colspan="7">
                                                     <div style="text-align: center; color:#222; font-size:large" class="h4 text-primary text-center">
-                                                        Utilice el filtro para buscar clasificadores.
+                                                        Utilice el filtro inve buscar clasificadores.
                                                     </div>
                                                 </td>
                                             </tr>
