@@ -49,7 +49,7 @@
     <form name="form2" method="post" action="">
         <table class="inicio">
             <tr>
-                <td class="titulos" colspan="2">.: Configuracion Contable</td>
+                <td class="titulos" colspan="2">.: Procesos de los activos</td>
                 <td class="cerrar" style="width:7%;"><a href="acti-principal.php">&nbsp;Cerrar</a></td>
             </tr>
             <tr>
@@ -57,37 +57,14 @@
                     <ol id="lista2">
                         <table>
                             <tr>
-                                <td style="width:50%;">
+                                <td>
                                     <li onClick="location.href='acti-ordenActivacion.php'" style="cursor:pointer;">Orden de Activacion</li>
-                                    <li onClick="location.href='acti-construcciones.php'" style="cursor:pointer;">Orden
-                                        de Construcciones en Curso</li>
-                                    <li onClick="location.href='acti-montajes.php'" style="cursor:pointer;">Orden de
-                                        Maquinaria en Montaje</li>
-                                    <li onClick="location.href='acti-donaciones.php'" style="cursor:pointer;">Orden de
-                                        Recuperaci&oacute;n</li>
-                                    <li onClick="location.href='acti-traslados10.php'" style="cursor:pointer;">
-                                        Traslado
-                                    </li>
-                                    <li onClick="location.href='acti-trasladoResponsable'"
-                                        style="cursor:pointer;">Traslado de Responsable</li>
-                                    <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Adicionar Al
-                                        Principal</li>
+                                    <li onClick="location.href='acti-construcciones.php'" style="cursor:pointer;">Orden de Construcciones en Curso</li>
+                                    <li onClick="location.href='acti-montajes.php'" style="cursor:pointer;">Orden de Maquinaria en Montaje</li>
+                                    <li onClick="location.href='acti-trasladoResponsable'"style="cursor:pointer;">Traslado de Responsable</li>
                                     <li onClick="location.href='acti-creaRetiro'" style="cursor:pointer;">Retiro</li>
-                                </td>
-                                <td style="width:50%;">
-                                    <li onClick="location.href='acti-creaDepreciacion'" style="cursor:pointer;">
-                                        Depreciacion</li>
-                                    <li onClick="location.href='acti-deterioro.php'" style="cursor:pointer;">Deterioro
-                                    </li>
-                                    <li onClick="location.href='acti-ajustevalor.php'" style="cursor:pointer;">
-                                        Correcci&oacute;n a Valor Real</li>
-                                    <li onClick="location.href='acti-estadoactivo.php'" style="cursor:pointer;">Estado
-                                        de Cuenta del Activo</li>
-                                    <li onClick="location.href='acti-creaDepreciacionInicial'" style="cursor:pointer;">
-                                        Depreciacion Inicial</li>
-                                    <li onClick="location.href='acti-traslados.php'" style="cursor:pointer;">
-                                        Traslado Ant
-                                    </li>
+                                    <li onClick="location.href='acti-creaDepreciacion'" style="cursor:pointer;">Depreciacion</li>
+                                    <li onClick="location.href='acti-creaDepreciacionInicial'" style="cursor:pointer;">Depreciacion Inicial</li>
                                 </td>
                             </tr>
                         </table>
