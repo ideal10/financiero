@@ -366,7 +366,7 @@
                         <div class="d-flex w-100 justify-center flex-column">
 
                             <div class="d-flex w-100 justify-center m-4">
-                                <h2>Gráfico de Barras: Comparación Mensual de Presupuestado vs Recaudado</h2>
+                                <h2>Gráfico de Barras: Comparación por serctores</h2>
                             </div>
                             <div class="d-flex w-100 justify-center">
 
@@ -378,7 +378,7 @@
                             </div>
 
                             <div class="d-flex w-100 justify-center m-4">
-                                <h2>Gráfico de Pastel: Proporción de Recaudado Total frente al Presupuestado Total</h2>
+                                <h2>Gráfico de Pastel: Proporción de sectores</h2>
                             </div>
                             <div class="d-flex w-100 justify-center">
 
