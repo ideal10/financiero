@@ -56,14 +56,14 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("para");?></tr>
+    		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><?php menu_desplegable("inve");?></tr>
     		<tr>
   				<td colspan="3" class="cinta">
 					<a href="inve-bodegas.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
 					<a href="inve-buscabodegas.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a>
-					<a href="#" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
 			</tr>
          </table>
@@ -89,7 +89,7 @@
     		<table class="inicio" align="center" >
                 <tr>
                     <td class="titulos" colspan="6">.: Agregar Bodegas</td>
-                    <td class="cerrar" style="width:7%;"><a href="para-principal.php">&nbsp;Cerrar</a></td>
+                    <td class="cerrar" style="width:7%;"><a href="inve-principal.php">&nbsp;Cerrar</a></td>
                 </tr>
                 <tr>
                     <td class="saludo1" style="width:2cm;">.: Codigo:</td>
