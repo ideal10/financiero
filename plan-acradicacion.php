@@ -233,10 +233,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("plan");?></tr>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-acradicacion.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-acradicacionbuscar.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"/><img src="imagenes/printd.png" style="width:28px; height:25px;" class="mgbt1"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-acradicacion.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-acradicacionbuscar.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("meci");?>"/><img src="imagenes/printd.png" style="width:28px; height:25px;" class="mgbt1"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -413,7 +413,7 @@
 						<table class="inicio">
 							<tr>
 								<td colspan="7" class="titulos">:.Radicar Documento </td>
-								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
 							</tr>
 							<tr>
 								<td colspan="6" class="titulos2">:.Datos B&aacute;sicos </td>

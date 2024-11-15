@@ -7,8 +7,6 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -26,7 +24,7 @@
 		<script>
 			function iratras()
 			{
-				var id = <?php echo $_GET[id] ?>;
+				var id = <?php echo $_GET['id'] ?>;
 				location.href="plan-acradicacionbuscar.php?nradicado="+id;
 			}
 			function pdf()
@@ -44,10 +42,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("plan");?></tr>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-acradicacion.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-acradicacionbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt"></a>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-acradicacion.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-acradicacionbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("meci");?>"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt"></a>
 				</td>
 			</tr>
 		</table>
@@ -120,7 +118,7 @@
 						<table class="inicio">
 							<tr>
 								<td height="25" colspan="7" class="titulos" >:.Vista Documento Radicado</td>
-								<td class="cerrar" style="width:7%;" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
+								<td class="cerrar" style="width:7%;" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
 							</tr>
 							<tr>
 								<td class="tamano01" style="width:4cm;">:&middot; N&deg; Radicaci&oacute;n:</td>
