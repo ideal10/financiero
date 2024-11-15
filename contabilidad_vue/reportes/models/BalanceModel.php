@@ -132,8 +132,8 @@
                 foreach($arrConexiones as $con){
                     $movimiento = $con->select($sql);
                     if(!empty($movimiento)){
-                        array_push($arrTempData,$movimiento);
                         $movimiento['saldo'] = 0;
+                        array_push($arrTempData,$movimiento);
                     }
                     $movimiento = $con->select($sqlSaldo);
                     if(!empty($movimiento)){
@@ -142,10 +142,10 @@
                         array_push($arrTempData,$movimiento);
                     }
                     if($strFechaFinalAnterior>='2018-01-01'){
-                        $movimiento['debito'] = 0;
-                        $movimiento['credito'] = 0;
                         $movimiento = $con->select($sqlPeriodo);
                         if(!empty($movimiento)){
+                            $movimiento['debito'] = 0;
+                            $movimiento['credito'] = 0;
                             array_push($arrTempData,$movimiento);
                         }
                     }

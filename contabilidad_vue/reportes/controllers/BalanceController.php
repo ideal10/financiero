@@ -44,8 +44,8 @@
                     $arrCuentas,
                 );
                 $arrData = $this->setNiveles($arrData,$arrNiveles,$intNivel);
-                $arrResponse = $this->orderData($arrData,$arrNivel['posiciones']);
-                $arrResponse['nivel'] = $intNivel;
+                $arrResponse = $this->orderData($arrData);
+                $arrResponse['nivel'] = $arrNivel['posiciones'];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -86,7 +86,7 @@
             return $arrNewData;
         }
 
-        public function orderData($data,$nivel){
+        public function orderData($data){
             $arrComp = array_column($data,"comprobante");
             $arrData = [];
             usort($arrComp, 'strcmp');

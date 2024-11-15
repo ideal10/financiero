@@ -40,7 +40,6 @@ var app = new Vue({
             formData.append("action","get");
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             this.arrCuentas = objData.cuentas;
             this.arrCuentasCopy = objData.cuentas;
             this.arrNiveles = objData.niveles;
@@ -48,7 +47,6 @@ var app = new Vue({
             this.arrCentrosExterno = objData.centros_externo;
             this.txtResultados = objData.cuentas.length;
             this.selectNivel = this.arrNiveles[0].id_nivel;
-            //this.selectCentro = this.arrCentros[0].codigo;
         },
         search: function(type=""){
             let search = "";
@@ -68,56 +66,9 @@ var app = new Vue({
                 }
             }
         },
-        save:async function(){
-            if(this.objCuenta.codigo == ""){
-                Swal.fire("Atención!","debe seleccionar la cuenta a conciliar.","warning");
-                return false;
-            }
-            Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, guardar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","save");
-                    formData.append("fecha_inicial",app.txtFechaInicial);
-                    formData.append("fecha_final",app.txtFechaFinal);
-                    formData.append("extracto_calculado",app.txtSaldoExtractoCalculo);
-                    formData.append("extracto_banco",app.txtSaldoExtracto);
-                    formData.append("diferencia",app.txtDiferencia);
-                    formData.append("cuenta",app.objCuenta.codigo);
-                    formData.append("data",JSON.stringify(app.arrData));
-                    app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-                    app.isLoading = false;
-                    if(objData.status){
-                        let arrFecha = app.txtFechaFinal.split("-");
-                        const arrData = [...app.arrData];
-                        arrData.forEach(function(e){
-                            if(e.is_checked){
-                                e.periodo_format = arrFecha[2]+"/"+arrFecha[1]+"/"+arrFecha[0];
-                            }else{
-                                e.periodo_format = "";
-                            }
-                        });
-                        app.arrData = arrData;
-                        Swal.fire("Guardado",objData.msg,"success");
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }
-            });
-        },
         exportData:function(type=1){
-            if(this.objCuenta.codigo == ""){
-                Swal.fire("Atención!","debe seleccionar la cuenta a conciliar.","warning");
+            if(vue.arrData.data.length == 0){
+                Swal.fire("Atención!","debe generar el balance.","warning");
                 return false;
             }
             const form = document.createElement("form");
@@ -136,24 +87,16 @@ var app = new Vue({
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
             addField("data",JSON.stringify(this.arrData));
-            addField("extracto_calculado",this.txtSaldoExtractoCalculo);
-            addField("extracto_banco",this.txtSaldoExtracto);
-            addField("diferencia",this.txtDiferencia);
-            addField("cuenta",this.objCuenta.codigo);
-            addField("nombre",this.objCuenta.nombre);
-            addField("saldo_inicial",this.txtSaldoInicial);
-            addField("saldo_final",this.txtSaldoFinal);
-            addField("credito_conciliado",this.txtCreditoConciliado);
-            addField("credito_noconciliado",this.txtCreditoNoConciliado);
-            addField("debito_conciliado",this.txtDebitoConciliado);
-            addField("debito_noconciliado",this.txtDebitoNoConciliado);
             addField("type",app.isExport);
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
         },
         generate:async function(){
-            const dataCentros = document.querySelector("#selectMultiple1").getAttribute("data-values") != null ? document.querySelector("#selectMultiple1").getAttribute("data-values") :"";
+            let dataCentros ="";
+            if(document.querySelector("#selectMultiple1")){
+                dataCentros = document.querySelector("#selectMultiple1").getAttribute("data-values") != null ? document.querySelector("#selectMultiple1").getAttribute("data-values") :"";
+            }
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
@@ -166,11 +109,11 @@ var app = new Vue({
             formData.append("nivel",JSON.stringify(this.arrNiveles.filter(function(e){return e.posiciones == app.selectNivel})[0]));
             formData.append("centro",this.selectCentro);
             formData.append("data_centros",this.checkExterno  || this.checkAgregado  ? "" : dataCentros);
-            //this.isLoading = true;
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
-            //this.isLoading = false;
+            this.isLoading = false;
         },
         selectItem:function({...item}){
             if(this.typeCuenta == 1){
@@ -189,6 +132,15 @@ var app = new Vue({
                 if(this.checkExterno){
                     this.checkAgregado = false;
                 }
+            }
+        },
+        getAuxiliar:function(data){
+            if(data.comprobante.length > 6){
+                const arrFechaInicial = this.txtFechaInicial.split("-");
+                const arrFechaFinal = this.txtFechaFinal.split("-");
+                const strFechaInicial = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
+                const strFechaFinal = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
+                window.open('cont-auxiliarcuenta.php?cod='+data.comprobante+"&fec=" + strFechaInicial + "&fec1="+strFechaFinal);mypop.focus();
             }
         },
         formatNumero: function(valor){
