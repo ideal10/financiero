@@ -26,9 +26,9 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -39,7 +39,7 @@
 			}
 			[v-cloak]{display : none;}
 
-			
+
 		</style>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
@@ -56,16 +56,44 @@
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("ccpet");?></tr>
-						<tr>
-							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" v-on:click="location.href='ccp-crearActoAdministrativo.php'" class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href='ccp-buscarActoAdministrativo.php'" class="mgbt" class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <img src="imagenes/iratras.png" v-on:click="location.href='ccp-buscarActoAdministrativo.php'" title="Atrás" class="mgbt">
-							</td>
-						</tr>
 					</table>
+                    <div class="bg-white group-btn p-1"><button type="button" v-on:click="location.href='ccp-crearActoAdministrativo.php'"
+                        class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <span>Nuevo</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                            <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
+                        </svg>
+                    </button>
+                    <button type="button" v-on:click="guardar" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <span>Guardar</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                            <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
+                            </path>
+                        </svg>
+                    </button>
+                    <button type="button" v-on:click="location.href='ccp-buscarActoAdministrativo.php'"
+                        class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 -960 960 960">
+                            <path
+                                d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
+                            </path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                            <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
+                        </svg>
+                    </button>
+                    <button type="button" v-on:click="location.href='ccp-buscarActoAdministrativo.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                        <span>Atras</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                            <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
+                        </svg>
+                    </button>
+                </div>
 				</nav>
 				<article>
 					<table class="inicio ancho">
@@ -108,7 +136,7 @@
                             <td class="textoNewR">
                                 <label class="labelR">Acto Adtvo:</label>
                             </td>
-                            
+
                             <td colspan="3">
                                 <input type="text" v-model="descripcionActo" style="width: 99.5%;">
                             </td>
@@ -129,7 +157,7 @@
                             <td class="textoNewR">
                                 <label class="labelR">Valor inicial:</label>
                             </td>
-                            
+
                             <td>
                                 <input type="number" v-model="valorInicial">
                             </td>
@@ -139,7 +167,7 @@
 							<td class="textoNewR">
                                 <label class="labelR">Valor adición:</label>
                             </td>
-                            
+
                             <td>
                                 <input type="number" v-model="valorAdicion">
                             </td>
@@ -147,7 +175,7 @@
 							<td class="textoNewR">
                                 <label class="labelR">Valor reducción:</label>
                             </td>
-                            
+
                             <td>
                                 <input type="number" v-model="valorReduccion">
                             </td>
@@ -155,7 +183,7 @@
 							<td class="textoNewR">
                                 <label class="labelR">Valor traslados:</label>
                             </td>
-                            
+
                             <td>
                                 <input type="number" v-model="valorTraslados">
                             </td>
@@ -169,11 +197,11 @@
 				</article>
 			</section>
 		</form>
-        
+
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-        
+
 		<script src="presupuesto_ccpet/actoAdministrativo/editar/ccp-editaActoAdministrativo.js"></script>
-        
+
 	</body>
-</html> 
+</html>
