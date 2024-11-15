@@ -63,11 +63,11 @@ var app = new Vue({
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
-            //this.isLoading = true;
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
-            //this.isLoading = false;
+            this.isLoading = false;
         },
         selectItem:function({...item}){
             if(this.typeCuenta == 1){
