@@ -372,8 +372,8 @@
                 $fechaActivacion =  $_POST["activosGuardar"][$i][16];
                 $unidadMedida = $_POST['activosGuardar'][$i][17];
                 $numeroMeses = $_POST['activosGuardar'][$i][19];
-                $valorDesmantelamiento = $_POST["activosGuardar"][$i][24];
-                $valorSalvamento = $_POST["activosGuardar"][$i][25];
+                $valorDesmantelamiento = (double) $_POST["activosGuardar"][$i][23];
+                $valorSalvamento = (double) $_POST["activosGuardar"][$i][24];
                 if ($_POST['activosGuardar'][$i][18] == true) {
                     $bloque = 1;
                     $valorDepreciarMensual = 0;
