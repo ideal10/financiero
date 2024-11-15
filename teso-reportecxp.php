@@ -11,18 +11,18 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<title>:: IDEAL 10 - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css"/>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script>
@@ -40,7 +40,7 @@
 				var ff=document.getElementById("fc_1198971546").value;
 				location.href="teso-egresover.php?idop="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro+"&fini="+fi+"&ffin="+ff;
 			}
-		
+
 
 			function crearexcel(){
 				document.form2.action="teso-buscaegresoexcel.php";
@@ -89,16 +89,16 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("teso");?></tr>
+            <tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+            <tr><?php menu_desplegable("info");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
 				<a href="teso-reportecxp.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-				<a href="#" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
+				<a href="#" onClick="<?php echo paginasnuevas("info");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a></td>
-        	</tr>	
+        	</tr>
         </table>
         <?php
 		if($_GET['numpag']!=""){
@@ -118,7 +118,7 @@
 		}
 		?>
  		<form name="form2" method="post" action="teso-reportecxp.php">
- 		<?php 
+ 		<?php
 				if ($_POST['oculto']==""){$_POST['iddeshff']=0;$_POST['tabgroup1']=1;}
 				 switch($_POST['tabgroup1'])
                 {
@@ -134,7 +134,7 @@
 			<table  class="inicio" align="center" >
       			<tr>
         			<td class="titulos" colspan="10">:. Buscar Liquidaciones CxP</td>
-        			<td class="cerrar" style='width:7%'><a href="teso-principal.php">&nbsp;Cerrar</a></td>
+        			<td class="cerrar" style='width:7%'><a href="info-principal.php">&nbsp;Cerrar</a></td>
               	</tr>
               	<tr>
               		<td class="saludo1" style="width:3.1cm;">Fecha Inicial:</td>
@@ -144,7 +144,7 @@
                  	<td style="width:4.5cm" class="saludo1">N&uacute;mero o Detalle Orden: </td>
     				<td >
                 		<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:50%" >
-	          			
+
                		</td>
                     <td class="saludo1"> Estado</td>
                     <td>
@@ -158,11 +158,11 @@
                         <input type="button" name="bboton" onClick="actualizar();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
                         <input name="estado" id="estado" type="hidden" value="<?php echo $_POST['est']; ?>">
                     </td>
-       			</tr>         
-                                
-    		</table> 
+       			</tr>
+
+    		</table>
             <input name="oculto" id="oculto" type="hidden" value="1">
-            <input name="var1" type="hidden" value=<?php echo $_POST['var1'];?>>  
+            <input name="var1" type="hidden" value=<?php echo $_POST['var1'];?>>
     		<script>
     			document.form2.nombre.focus();
 	    		document.form2.nombre.select();
@@ -176,7 +176,7 @@
            	<div class="content" style="overflow-x:hidden;" id="divdet">
       			<?php
 	  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-				
+
 				$_POST['fecham1']=$f1;
 				$_POST['fecham2']=$f2;
 				//$_POST[fecha]=$f1;
@@ -194,7 +194,7 @@
 				  	mysqli_query($linkbd, $sqlr);
 				  	$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='11 $row[0]'";
 				  	mysqli_query($linkbd, $sqlr);
-				 	//***anular ppto 
+				 	//***anular ppto
 				  	$sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='8' and numerotipo=$row[0]";
 				  	mysqli_query($linkbd, $sqlr);
 				  	$sqlr="update pptocomprobante_det set estado='0' where tipo_comp='8' and numerotipo=$row[0]";
@@ -208,47 +208,47 @@
 						$sqlr="update pptorp_detalle set saldo=saldo+$r[4] where cuenta='$r[2]' and vigencia='".$vigop."' and consvigencia=$rpe and tipo_mov='201' ";
 						mysqli_query($linkbd, $sqlr);
 					//	echo "<br>".$sqlr;
-				   	}	
+				   	}
 				   	$sqlr="update tesoordenpago  set estado='N' where id_orden=$_POST[var1] and tipo_mov='201' ";
-				  	mysqli_query($linkbd, $sqlr);	 
+				  	mysqli_query($linkbd, $sqlr);
 				  	$sqlr="update pptorp set saldo=saldo+$vpa where vigencia='".$vigop."' and consvigencia=$rpe and tipo_mov='201' ";
 				  	mysqli_query($linkbd, $sqlr);	  */
-				} 
-				
+				}
+
 				//******
 				$crit1="";
-				
+
 				if ($_POST['nombre']!="")
                     $crit1="and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
                 if ($_POST['estado']!='')
                     $crit3="and estado='$_POST[estado]'";
-				//sacar el consecutivo 
+				//sacar el consecutivo
 				if($_POST['nombre']!="" || $_POST['fecha']!="" || $_POST['fecha2']!="")
 				{
-					$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tipo_mov='201' order by tesoordenpago.id_orden DESC"; 
+					$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tipo_mov='201' order by tesoordenpago.id_orden DESC";
 					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-							$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC"; 
+							$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC";
 						}
 					}
-					
+
 					$resp = mysqli_query($linkbd, $sqlr);
 					$ntr = mysqli_num_rows($resp);
 					$_POST['numtop']=$ntr;
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
 					if ($_POST['numres']!="-1"){
-						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 					}
 					$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tipo_mov='201' order by tesoordenpago.id_orden desc $cond2";
 					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-							$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC"; 
+							$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC";
 						}
 					}
 
-				}	
-				
+				}
+
 				$resp = mysqli_query($linkbd, $sqlr);
 				$con=1;
 				$numcontrol=$_POST['nummul']+1;
@@ -273,7 +273,7 @@
 				echo "<table class='inicio' align='center'>
 					<tr>
 						<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
-						
+
 						</td>
 					</tr>
 					<tr>
@@ -287,7 +287,7 @@
 						<td class='titulos2' >Valor</td>
 						<td class='titulos2' style='width:6.5%'>Fecha</td>
 						<td class='titulos2' style='width:5%'>Estado</td>
-					</tr>";	
+					</tr>";
                     $iter='saludo1a';
                     $iter2='saludo2';
 					$filas=1;
@@ -320,7 +320,7 @@
 						}
 						else{
 							$estilo="";
-						}	
+						}
 						$idcta="'$row[0]'";
 						$numfil="'$filas'";
 						$filtro="'$_POST[nombre]'";
@@ -360,10 +360,10 @@
 				 	$sqlr="select * from tesoordenpago where id_orden=$_POST[var1] and vigencia=$vigusu and tipo_mov='401' ";
 				 	if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 					if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-						$sqlr="select * from tesoordenpago where id_orden=$_POST[var1] and fecha between '$f1' AND '$f2' and tipo_mov='401' order by tesoordenpago.id_orden DESC"; 
+						$sqlr="select * from tesoordenpago where id_orden=$_POST[var1] and fecha between '$f1' AND '$f2' and tipo_mov='401' order by tesoordenpago.id_orden DESC";
 					}
 				}
-				 	
+
 				 	$resp = mysqli_query($linkbd, $sqlr);
 				 	$row=mysqli_fetch_row($resp);
 				 	$rpe=$row[4];
@@ -375,7 +375,7 @@
 				  	mysql_query($sqlr,$linkbd);
 				  	$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='11 $row[0]'";
 				  	mysql_query($sqlr,$linkbd);
-				 	//***anular ppto 
+				 	//***anular ppto
 				  	$sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='8' and numerotipo=$row[0]";
 				  	mysql_query($sqlr,$linkbd);
 				  	$sqlr="update pptocomprobante_det set estado='0' where tipo_comp='8' and numerotipo=$row[0]";
@@ -389,24 +389,24 @@
 						$sqlr="update pptorp_detalle set saldo=saldo+$r[4] where cuenta='$r[2]' and vigencia='".$vigop."' and consvigencia=$rpe and tipo_mov='201' ";
 						mysql_query($sqlr,$linkbd);
 					//	echo "<br>".$sqlr;
-				   	}	
+				   	}
 				   	$sqlr="update tesoordenpago  set estado='N' where id_orden=$_POST[var1] and tipo_mov='201' ";
-				  	mysql_query($sqlr,$linkbd);	 
+				  	mysql_query($sqlr,$linkbd);
 				  	$sqlr="update pptorp set saldo=saldo+$vpa where vigencia='".$vigop."' and consvigencia=$rpe and tipo_mov='201' ";
-				  	mysql_query($sqlr,$linkbd);	 
-				} */ 
-				
+				  	mysql_query($sqlr,$linkbd);
+				} */
+
 				//******
 				$crit1="";
 				if ($_POST['nombre']!="")
 					$crit1="and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
-				//sacar el consecutivo 
-				//$sqlr="select * from tesoordenpago_cab_r where tesoordenpago_cab_r.id_orden>-1 $crit1 order by tesoordenpago_cab_r.id_orden DESC"; 
+				//sacar el consecutivo
+				//$sqlr="select * from tesoordenpago_cab_r where tesoordenpago_cab_r.id_orden>-1 $crit1 order by tesoordenpago_cab_r.id_orden DESC";
 				$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tesoordenpago.tipo_mov='401' order by tesoordenpago.id_orden DESC";
 
 				if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 					if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-					
+
 						$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tesoordenpago.tipo_mov='401' and fecha between '$f1' AND '$f2' order by tesoordenpago.id_orden DESC";
 					}
 				}
@@ -417,8 +417,8 @@
 				$_POST['numtop']=$ntr;
 				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 				$cond2="";
-				if ($_POST['numres']!="-1"){ 
-					$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+				if ($_POST['numres']!="-1"){
+					$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 				}
 
 				$sqlr="select tesoordenpago.id_orden,tesoordenpago.fecha,tesoordenpago.vigencia,tesoordenpago.id_rp,tesoordenpago.conceptorden,sum(tesoordenpago_det.valor),tesoordenpago.user,(select top.valorrp from tesoordenpago as top where top.id_orden=tesoordenpago.id_orden and top.tipo_mov='201' and top.tipo_mov>-1),(select top1.estado from tesoordenpago as top1 where top1.id_orden=tesoordenpago.id_orden and top1.tipo_mov='201' and top1.tipo_mov>-1) from tesoordenpago,tesoordenpago_det where  tesoordenpago.id_orden>-1 and tesoordenpago_det.id_orden=tesoordenpago.id_orden and tesoordenpago.tipo_mov='401' and tesoordenpago_det.tipo_mov='401'  $crit1 group by tesoordenpago.id_orden order by tesoordenpago.id_orden desc $cond2";
@@ -452,7 +452,7 @@
 				echo "<table class='inicio' align='center'>
 					<tr>
 						<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
-						
+
 					</tr>
 					<tr>
 						<td colspan='11'>Liquidaciones Encontrados: $ntr</td>
@@ -467,7 +467,7 @@
 						<td class='titulos2' >Reintegrado por:</td>
 						<td class='titulos2' style='width:6.5%'>Fecha Reintegro</td>
 						<td class='titulos2' style='width:5%'>Estado</td>
-					</tr>";	
+					</tr>";
                     $iter='saludo1a';
                     $iter2='saludo2';
 					$filas=1;
@@ -500,11 +500,11 @@
 						}
 						else{
 							$estilo="";
-						}	
+						}
 						$idcta="'$row[0]'";
 						$numfil="'$filas'";
 						$filtro="'$_POST[nombre]'";
-				
+
 						if($row[8]!='R'){
 							$estilo='background-color:yellow !important';
 						}
@@ -526,7 +526,7 @@
                         $iter2=$aux;
 						$filas++;
  					}
-                        
+
 ?></div>
             	</div>
             </div>
