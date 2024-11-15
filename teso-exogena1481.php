@@ -11,13 +11,13 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
          <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -29,7 +29,7 @@
 				{
 					document.form2.action="teso-exogena1481excel.php";
 					document.form2.target="_BLANK";
-					document.form2.submit(); 
+					document.form2.submit();
 					document.form2.action="";
 					document.form2.target="";
 				}
@@ -40,25 +40,25 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("cont");?></tr>
+			<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("info");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a href='teso-exogena1481.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a class="mgbt" onClick="<?php echo paginasnuevas("cont");?>"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a class="mgbt" onClick="<?php echo paginasnuevas("info");?>"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a class="mgbt" onClick="excell();"><img src="imagenes/excel.png" title="Excel - Exogena 1481"></a>
 					<a onClick="location.href='teso-formatoexogena.php'" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
-       		</tr>	
+       		</tr>
 		</table>
-		<tr><td colspan="3" class="tablaprin"> 
+		<tr><td colspan="3" class="tablaprin">
 <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -66,39 +66,39 @@
 			<?php
                 $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
                 $vigencia=$vigusu;
-                $vact=$vigusu; 
+                $vact=$vigusu;
             ?>
 			<table  class="inicio" align="center" >
       			<tr>
         			<td class="titulos" colspan="3">:. Formato Exogena Industria Y Comercio 1481</td>
-        			<td class="cerrar" style="width:7%"><a onClick="location.href='teso-principal.php'">Cerrar</a></td>
+        			<td class="cerrar" style="width:7%"><a onClick="location.href='info-principal.php'">Cerrar</a></td>
       			</tr>
  				<tr>
                     <td class="saludo1" style="width:3cm;">Vigencia Exogena:</td>
-                    <td style="width:10%;">    
+                    <td style="width:10%;">
                     	<select name="vigencias" id="vigencias" onChange=""  style="width:100%;">
       						<option value="">Sel..</option>
-	  						<?php	
+	  						<?php
 							  $sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 							  $res = mysqli_query($linkbd,$sqlr);
 							  while($row=mysqli_fetch_row($res))
 							  {
 								if($row[0]==$_POST['vigencias']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
 								else {echo "<option value='$row[0]'>$row[0]</option>";}
-								  
-							  }    
-     							
+
+							  }
+
 	  						?>
-      					</select>     
+      					</select>
                 	</td>
-					<td>        
-         				<input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> 
+					<td>
+         				<input type="button" name="generar" value="Generar" onClick="document.form2.submit()">
                     	<input type="hidden" name="oculto" id="oculto" value="1"/>
                     </td>
-             	</tr>                    
-			</table>  
+             	</tr>
+			</table>
     		<div class="subpantallap" style="height:65%; width:99.7%;">
-				<?php	 
+				<?php
                     if($_POST['oculto'])
                     {
 						$vigenciaAnt = $_POST['vigencias']-1;
@@ -135,7 +135,7 @@
 							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
-						while ($row = mysqli_fetch_row($res)) 
+						while ($row = mysqli_fetch_row($res))
 						{
 							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio,telefono,celular,email FROM terceros WHERE cedulanit='$row[0]'";
 							$rest=mysqli_query($linkbd, $sqlrt);
@@ -176,7 +176,7 @@
 							$iter2=$aux;
 						}
                     }
-					
+
                 ?>
 			</div>
 		</form>
