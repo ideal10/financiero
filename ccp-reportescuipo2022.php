@@ -16,7 +16,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Ideal 10 - Presupuesto</title>
+		<title>:: Ideal 10 - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -251,8 +251,8 @@
 		<span id="todastablas2"></span>
 		<table>
 			<tr>
-				<script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?></tr>
-			<tr><?php menu_desplegable("ccpet"); ?></tr>
+				<script>barra_imagenes("info");</script><?php cuadro_titulos(); ?></tr>
+			<tr><?php menu_desplegable("info"); ?></tr>
 			<tr>
 				<?php
 					$informes = [];
@@ -265,7 +265,7 @@
 				?>
 				<td colspan="3" class="cinta">
 					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo2022.php'" class="mgbt">
-					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
+					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('info-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
 					<img src="imagenes/csv.png" title="cs" onclick="cargarcsv('<?php echo  "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>')">
 
 					<img src="imagenes/contraloria.png" onclick="cargararchivo()" title="Archivo Contraloria" class="mgbt1">
@@ -299,7 +299,7 @@
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="9"><p class="neon_titulos">.: Reportes CUIPO</p></td>
-					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='info-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Reporte:</td>
