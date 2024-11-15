@@ -300,26 +300,29 @@
 
                             <div class="d-flex w-100 justify-center flex-column">
 
-                                <div class="d-flex w-100 justify-center m-4">
-                                    <h2>Gráfico de Pastel: Proporción de Recaudado Total frente al Presupuestado Total</h2>
-                                </div>
                                 <div class="d-flex w-100 justify-center">
 
-                                    <div class="w-75">
-                                        <div class="w-100">
-                                            <line-chart4></line-chart4>
+                                    <div class="w-50 justify-center m-4">
+                                        <h2 style="text-align: center;">Gráfico de Pastel: Proporción de Recaudado Total frente al Presupuestado Total</h2>
+                                        <div class="d-flex w-100 justify-center">
+                                            <div class="w-100 h-100">
+                                                <div class="w-100">
+                                                    <line-chart4></line-chart4>
+                                                    <p style="text-align: center; font-size: 12px; margin-top: 10px;">Nota: Los valores están expresados en millones ($)</p>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <div class="d-flex w-100 justify-center m-4">
-                                    <h2>Gráfico de Líneas: Tendencia Mensual</h2>
-                                </div>
-                                <div class="d-flex w-100 justify-center">
 
-                                    <div class="w-75">
-                                        <div class="w-100">
-                                            <line-chart2></line-chart2>
+                                    <div class="w-50 justify-center m-4">
+                                        <h2 style="text-align: center;">Gráfico de Líneas: Tendencia Mensual</h2>
+                                        <div class="d-flex w-100 justify-center">
+                                            <div class="w-100 h-100">
+                                                <div class="w-100">
+                                                    <line-chart2></line-chart2>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -329,7 +332,7 @@
                                 </div>
                                 <div class="d-flex w-100 justify-center">
 
-                                    <div class="w-75">
+                                    <div class="w-50 h-50">
                                         <div class="w-100">
                                             <line-chart3></line-chart3>
                                         </div>

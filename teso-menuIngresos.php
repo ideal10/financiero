@@ -26,13 +26,13 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("para");?></tr>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" class="mgbt" onClick="mypop=window.open('para-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
 			</tr>
 		</table>
@@ -45,7 +45,7 @@
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="2">.: Men&uacute; Ingresos</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='para-principal.php'">Cerrar</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td>

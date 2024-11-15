@@ -497,14 +497,14 @@ Vue.component('line-chart2', {
                 datasets: [
                 {
                     label: "Presupuestado",
-                    data: [21482857608, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 29850910663, 29850910663, 29850910663],
+                    data: [21482, 22330, 22330, 22330, 22330, 22330, 22330, 29850, 29850, 29850],
                     borderColor: "rgba(54, 162, 235, 1)",
                     backgroundColor: "rgba(54, 162, 235, 0.2)",
                     fill: false
                 },
                 {
                     label: "Recaudado",
-                    data: [1437139467, 2847188624, 7495946704, 8890221286, 10227681927, 13943115426, 15366477516, 15471231436, 15476685048, 15476685048],
+                    data: [1437, 2847, 7495, 8890, 10227, 13943, 15366, 15471, 15476, 15476],
                     borderColor: "rgba(255, 99, 132, 1)",
                     backgroundColor: "rgba(255, 99, 132, 0.2)",
                     fill: false
@@ -513,30 +513,32 @@ Vue.component('line-chart2', {
             },
             options: {
                 plugins: {
-                datalabels: {
-                    anchor: 'end',
-                    align: 'top',
-                    formatter: function(value) {
-                    return value.toLocaleString(); // Muestra el valor con separador de miles
-                    },
-                    color: '#000',
-                    font: {
-                    weight: 'bold'
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: function(value) {
+                            return '$ ' + value.toLocaleString(); // Muestra el valor con separador de miles
+                        },
+                        color: '#000',
+                        font: {
+                            weight: 'bold',
+                            size: 8
+                        }
                     }
-                }
                 },
                 scales: {
                 yAxes: [{
                     ticks: {
-                    callback: function(value) {
-                        return value.toLocaleString(); // Formato con separadores de miles
-                    },
-                    beginAtZero: true
+                        callback: function(value) {
+                            return '$ ' + value.toLocaleString(); // Formato con separadores de miles
+                        },
+                        beginAtZero: true,
+                        fontSize: 10
                     },
                     scaleLabel: {
-                    display: true,
-                    labelString: 'Valor ($)',
-                    fontSize: 14
+                        display: true,
+                        labelString: 'Valor en millones ($)',
+                        fontSize: 14
                     }
                 }]
                 }
@@ -559,26 +561,46 @@ Vue.component('line-chart3', {
                 datasets: [
                 {
                     label: "Presupuestado",
-                    data: [21482857608, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 22330697984, 29850910663, 29850910663, 29850910663],
+                    data: [21482, 22330, 22330, 22330, 22330, 22330, 22330, 29850, 29850, 29850],
                     backgroundColor: "rgba(54, 162, 235, 0.6)"
                 },
                 {
                     label: "Recaudado",
-                    data: [1437139467, 2847188624, 7495946704, 8890221286, 10227681927, 13943115426, 15366477516, 15471231436, 15476685048, 15476685048],
+                    data: [1437, 2847, 7495, 8890, 10227, 13943, 15366, 15471, 15476, 15476],
                     backgroundColor: "rgba(255, 99, 132, 0.6)"
                 }
                 ]
             },
             options: {
-                scales: {
-                yAxes: [{
-                    ticks: {
-                    callback: function(value) {
-                        return value.toLocaleString(); // Formato con separadores de miles
-                    },
-                    beginAtZero: true
+                plugins: {
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: function(value) {
+                            return '$ ' + value.toLocaleString(); // Muestra el valor con separador de miles
+                        },
+                        color: '#000',
+                        font: {
+                            weight: 'bold',
+                            size: 8
+                        }
                     }
-                }]
+                },
+                scales: {
+                    yAxes: [{
+                        ticks: {
+                            callback: function(value) {
+                                return '$ ' + value.toLocaleString(); // Formato con separadores de miles
+                            },
+                            beginAtZero: true,
+                            fontSize: 10
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Valor en millones ($)',
+                            fontSize: 14
+                        }
+                    }]
                 }
             }
         });
@@ -593,20 +615,41 @@ Vue.component('line-chart4', {
         const ctx = this.$refs.canvas.getContext('2d');
 
         // Calcular el total presupuestado y recaudado
-        const totalPresupuestado = 22330697984 * 7 + 29850910663 * 3;
-        const totalRecaudado = 1437139467 + 2847188624 + 7495946704 + 8890221286 + 10227681927 + 13943115426 + 15366477516 + 15471231436 + 15476685048 + 15476685048;
+        const totalPresupuestado = 22330 * 7 + 29850 * 3;
+        const totalRecaudado = 1437 + 2847 + 7495 + 8890 + 10227 + 13943 + 15366 + 15471 + 15476 + 15476;
         new Chart(ctx, {
             type: 'pie',
             data: {
                 labels: ["Presupuestado Total", "Recaudado Total"],
                 datasets: [{
-                data: [totalPresupuestado, totalRecaudado],
-                backgroundColor: ["rgba(54, 162, 235, 0.6)", "rgba(255, 99, 132, 0.6)"]
+                    data: [totalPresupuestado, totalRecaudado],
+                    backgroundColor: ["rgba(54, 162, 235, 0.6)", "rgba(255, 99, 132, 0.6)"]
                 }]
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: false
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: "Presupuesto vs. Recaudación (en millones)",
+                        font: {
+                            size: 16
+                        }
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: function(value) {
+                            return '$ ' + value.toLocaleString(); // Muestra el valor con separador de miles
+                        },
+                        color: '#000',
+                        font: {
+                            weight: 'bold',
+                            size: 8
+                        }
+                    }
+                },
             }
         });
     }
