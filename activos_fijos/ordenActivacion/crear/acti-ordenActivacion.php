@@ -136,8 +136,6 @@
     }
 
     if ($action == "buscarRegistrosPresupuestales") {
-
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
         $registros = array();
         $documentos = array();
 
@@ -176,8 +174,7 @@
 
         $registros = array();
         $documentos = array();
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
-        $fecha = $f[3]."-".$f[2]."-".$f[1];
+        $fecha = $_POST["fecha"];
 
         $sqlDocumentos = "SELECT documento, SUM(valor) FROM acticrearact WHERE origen = 4 AND estado = 'S' GROUP BY documento";
         $resDocumentos = mysqli_query($linkbd, $sqlDocumentos);
@@ -375,8 +372,8 @@
                 $fechaActivacion =  $_POST["activosGuardar"][$i][16];
                 $unidadMedida = $_POST['activosGuardar'][$i][17];
                 $numeroMeses = $_POST['activosGuardar'][$i][19];
-                $valorDesmantelamiento = $_POST["activosGuardar"][$i][24];
-                $valorSalvamento = $_POST["activosGuardar"][$i][25];
+                $valorDesmantelamiento = (double) $_POST["activosGuardar"][$i][23];
+                $valorSalvamento = (double) $_POST["activosGuardar"][$i][24];
                 if ($_POST['activosGuardar'][$i][18] == true) {
                     $bloque = 1;
                     $valorDepreciarMensual = 0;
@@ -576,8 +573,7 @@
         $origen = $_POST['origen'];
         $documento = $_POST['documento'];
         $valor = $_POST['valor'];
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRev"], $f);
-        $fecha = $f[3]."-".$f[2]."-".$f[1];
+        $fecha = $_POST["fechaRev"];
         $tipoComprobante = "70";
         $tipoComprobanteRev = "2070";
 

@@ -1,5 +1,5 @@
 const URL = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
-var app = new Vue({ 
+var app = new Vue({
 	el: '#myapp',
 	data:{
 		isLoading:false,
@@ -24,7 +24,7 @@ var app = new Vue({
 		searchProgram: {keywordProgram: ''},
 		searchProduct: {keywordProduct: ''},
 
-		
+
 		//MODULO PROYECTO
 		unidadejecutoradobleclick: 'colordobleclik',
 		sectordobleclick:'colordobleclik',
@@ -112,8 +112,8 @@ var app = new Vue({
 		subclase:'',
 		csubclase:'',
 		subclase_p:'',
-		
-		
+
+
 		subproducto:'',
 		csubproducto:'',
 
@@ -186,7 +186,7 @@ var app = new Vue({
 				Swal.fire({
 					icon: 'error',
 					title: 'Error!',
-					text: 'La informacion que se pego no es un numero', 
+					text: 'La informacion que se pego no es un numero',
 					confirmButtonText: 'Continuar',
 					confirmButtonColor: '#FF121A',
 					timer: 3500
@@ -197,14 +197,14 @@ var app = new Vue({
 			}
 		},
 		validarcodrep: async function(){
-			if (this.codigo.length == 13){
+			if (this.codigo.length >= 13){
 				const formData = new FormData();
 				formData.append("buscar","validacod");
 				formData.append("codi",this.codigo);
 				formData.append("vigen",this.vigencia);
 				const response = await fetch(URL,{method:"POST",body:formData});
 				const idProyecto = await response.json();
-				if (idProyecto != null && idProyecto != ""){ 
+				if (idProyecto != null && idProyecto != ""){
 					this.seleccionarProgramaticoProyecto(idProyecto);
 				}else{
 					this.limpiarNuevoBpim();
@@ -232,7 +232,7 @@ var app = new Vue({
 			this.showMensaje = !this.showMensaje;
 			if(this.opcionmensaje!='' && this.showMensaje== false){
 				switch (this.opcionmensaje){
-					case '1': 
+					case '1':
 						this.opcionmensaje='';
 						this.$refs.codigo.focus();
 						break;
@@ -364,7 +364,7 @@ var app = new Vue({
 			} catch (error) {
 				console.error("Error en la petición:", error);
 			}
-			
+
 		},
 		buscarProductos: async function(programa){
 			this.searchProduct = { keywordProduct: '' };
@@ -492,7 +492,7 @@ var app = new Vue({
 		inicioproductos: async function(idunieje){
 			await axios.post('vue/presupuesto_ccp/plan-bancoproyectoseditar.php?accion=iniciaproductos&idunieje='+idunieje)
 			.then(
-				(response)=>{ 
+				(response)=>{
 					for(var x=0; x < response.data.codigos.length;x++){
 						var codproducto = response.data.codigos[x][3];
 						var nomproducto = response.data.codigos[x][3] + " - " + response.data.codigos[x][6];
@@ -619,14 +619,14 @@ var app = new Vue({
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='No se puede eliminar detalle, debido a que se utilizó este indicador producto en un proceso presupuestal.';
 				}else{
-				
+
 					this.selecproductosa.splice(index, 1);
 					this.selecproductosb.splice(index, 1);
 					if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';}
 				}
 			});
 		},
-		
+
 
 
 		deshacer: function(id)
@@ -660,7 +660,7 @@ var app = new Vue({
 					break;
 				case '7':
 					this.valorrubro=this.csubproducto=this.subproducto='';
-					break; 
+					break;
 				case '8':
 					this.cproducto=this.producto=this.cindicadorpro=this.indicadorpro=this.programa=this.cprograma=this.subprograma=this.csubprograma='';
 					break;
@@ -723,7 +723,7 @@ var app = new Vue({
 				setTimeout(()=>{location.reload()}, 3000)
 			}
 		},
-		
+
 		conocerid: async function(){
 			await axios.post('vue/presupuesto_ccp/plan-bancoproyectos.php?numid=si')
 			.then((response)=>{
@@ -779,7 +779,7 @@ var app = new Vue({
 					{
 						if(this.selecproductosa.length > 0)
 						{
-							if (this.codigo.length == 13)
+							if (this.codigo.length >= 13)
 							{
 								this.valida_proyecto = 'SI';
 							}
@@ -788,7 +788,7 @@ var app = new Vue({
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
-								this.contenidomensaje='El Código debe contener 13 digitos';
+								this.contenidomensaje='El Código debe contener 15 digitos';
 							}
 						}
 						else
@@ -825,8 +825,8 @@ var app = new Vue({
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Falta agregar el c\xf3digo del proyecto para poder guardar';
 			}
-			
-			
+
+
 		},
 		validasubproducto: function(codigo)
 		{
@@ -1025,7 +1025,7 @@ var app = new Vue({
 					{
 						bandera1=0;
 					}
-					else 
+					else
 					{
 						bandera1=1;
 						this.toggleMensaje();
@@ -1037,7 +1037,7 @@ var app = new Vue({
 			}
 			if(codigo.length == 9 && bandera1 == 0)
 			{
-				
+
 				var formData = new FormData();
 				formData.append("codigo",codigo);
 				axios.post('vue/presupuesto_ccp/plan-bancoproyectos.php?buscar=valindicproducto',formData)
