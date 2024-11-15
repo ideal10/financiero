@@ -779,7 +779,7 @@ var app = new Vue({
 					{
 						if(this.selecproductosa.length > 0)
 						{
-							if (this.codigo.length == 13)
+							if (this.codigo.length >= 13)
 							{
 								this.valida_proyecto = 'SI';
 							}
@@ -788,7 +788,7 @@ var app = new Vue({
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
-								this.contenidomensaje='El Código debe contener 13 digitos';
+								this.contenidomensaje='El Código debe contener 15 digitos';
 							}
 						}
 						else
