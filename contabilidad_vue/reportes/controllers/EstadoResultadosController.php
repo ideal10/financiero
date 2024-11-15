@@ -29,7 +29,6 @@
                             $arrDataActual['data'][$i]['anterior']= $anterior[0] ;
                         }
                     }
-                    dep($arrDataActual);exit;
                     $totalIngresosActual = 0;
                     $totalGastosActual = 0;
                     $totalIngresosAnterior = 0;
