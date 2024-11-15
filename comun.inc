@@ -8,7 +8,7 @@ function datosiniciales(){
 	$datin[2] = base64_decode($zxy[2]);
 	$datin[3] = base64_decode($zxy[3]);
 	return $datin;
-}	
+}
 function sesion(){
 	session_start();
 }
@@ -64,7 +64,7 @@ function esta_en_array($objetos, $elemento){
 function pos_en_array($objetos, $elemento){
 	$i = 0;
 	while(($i<count($objetos))){
-		if ($objetos[$i] == $elemento){ 
+		if ($objetos[$i] == $elemento){
 			$pos = $i;
 		}
 		$i++;
@@ -99,43 +99,49 @@ function view($sql,$return=''){
 }
 function paginasnuevas($modulo){
 	switch ($modulo){
-		case "cont":	
+		case "cont":
 			$pagina = "window.open('cont-principal');";
 			break;
-		case "meci":	
+		case "meci":
 			$pagina = "window.open('meci-principal');";
 			break;
-		case "teso":	
+		case "teso":
 			$pagina = "window.open('teso-principal');";
 			break;
-		case "hum":		
+		case "hum":
 			$pagina = "window.open('hum-principal');";
 			break;
-		case "plan":	
+		case "plan":
 			$pagina = "window.open('plan-principal');";
 			break;
-		case "inve":	
+		case "inve":
 			$pagina = "window.open('inve-principal');";
 			break;
-		case "adm":		
+		case "adm":
 			$pagina = "window.open('adm-principal');";
 			break;
-		case "presu":	
+		case "presu":
 			$pagina = "window.open('presu-principal');";
 			break;
-		case "contra":	
+		case "contra":
 			$pagina = "window.open('contra-principal');";
 			break;
-		case "serv":	
+		case "serv":
 			$pagina = "window.open('serv-principal');";
 			break;
-		case "ccpet":	
+		case "ccpet":
 			$pagina = "window.open('ccp-principal');";
 			break;
+        case "para":
+            $pagina = "window.open('para-principal');";
+            break;
+        case "info":
+            $pagina = "window.open('info-principal');";
+            break;
 	}
 	return $pagina;
 }
-function conectar_bd(){//conexion obsoleta 
+function conectar_bd(){//conexion obsoleta
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
