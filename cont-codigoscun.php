@@ -14,32 +14,32 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
-		<title>:: IDEAL 10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Informes</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function pdf(){
 				document.form2.action = "pdfbalance.php";
 				document.form2.target = "_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
 			function protocolofmt(){
 				document.form2.action = "formatos/FMT_CODIGO_UNICO_INST_CUIN.csv";
 				document.form2.target = "_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
 
 			function validar(){
 				document.form2.oculto.value = 2;
-				document.form2.submit(); 
+				document.form2.submit();
 			}
 		</script>
 		<?php titlepag();?>
@@ -48,15 +48,15 @@
 	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 	<span id="todastablas2"></span>
 	<table>
-		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-		<tr><?php menu_desplegable("cont");?></tr>
+		<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+		<tr><?php menu_desplegable("info");?></tr>
 		<tr>
 			<td colspan="3" class="cinta">
 				<a href="cont-codigoscun.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 				<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-				<a onClick="<?php echo paginasnuevas("cont");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+				<a onClick="<?php echo paginasnuevas("info");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                 <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 				<a href="<?php echo "formatos/FMT_PLAN_DE_CUENTAS_CGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
@@ -73,34 +73,34 @@
 				case 3:	$check3='checked';
 			}
 		?>
-		<div class="tabsic" style="height:76%; width:99.6%;"> 
-			<div class="tab"> 
+		<div class="tabsic" style="height:76%; width:99.6%;">
+			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 				<label for="tab-1">Entidades</label>
 				<div class="content" width="100%" style="overflow-x:hidden;">
 					<table  align="center" class="inicio" >
 						<tr >
 							<td class="titulos" colspan="5">.: Importar Cuentas CGN</td>
-							<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
-						</tr>   
-						<tr> 
+							<td class="cerrar" style="width:7%" onClick="location.href='info-principal.php'">Cerrar</td>
+						</tr>
+						<tr>
 							<td width="142"  class="saludo1">Seleccione Archivo: </td>
 							<td width="273" >
 								<input type="file" name="archivotexto" id="archivotexto">
 							</td>
 							<td width="300" >
 								<input type="button" name="generar" value="Cargar Archivo" onClick="validar()">
-								<input name="oculto" type="hidden" value="1">  
+								<input name="oculto" type="hidden" value="1">
 								<input type="button" name="protocolo" value="Descargar Protocolo Importacion" onClick="protocolofmt()" >
 							</td>
-							
-							
-						</tr>                  
+
+
+						</tr>
 					</table>
 					<?php
 						//**** para sacar la consulta del balance se necesitan estos datos ********
-						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
-						$oculto = $_POST['oculto']; 
+						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
+						$oculto = $_POST['oculto'];
 						echo "
 						<table class='inicio'>
 							<tr>
@@ -115,7 +115,7 @@
 							</tr>";
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						
+
 						if($_POST['oculto'] == 2){
 							$subio = '';
 							if(is_uploaded_file($_FILES['archivotexto']['tmp_name'])){
@@ -126,18 +126,18 @@
 									$subio = 1;
 								}
 							}
-							//$contenido = fopen($fich,"r+"); 
+							//$contenido = fopen($fich,"r+");
 							//Borrar el balance de prueba anterior
 							if($archivo){
 								$sqlr = "Delete from codigoscun";
 								mysqli_query($linkbd,$sqlr);
 								$fich = $archivoF;
-								$contenido = fopen($fich,"r+"); 
-								$exito = 0; 
+								$contenido = fopen($fich,"r+");
+								$exito = 0;
 								$errores = 0;
 								$co = 'saludo1';
 								$co2 = 'saludo2';
-								while(!feof($contenido)){ 
+								while(!feof($contenido)){
 									$buffer = fgets($contenido,4096);
 									$datos = explode(";",$buffer);
 									$tama = count($datos);
@@ -148,7 +148,7 @@
 										// numero solo
 										$cv3 = substr($datos[1],0,-2);
 										$consulta = "INSERT INTO codigoscun (id_entidad,nit,cv,nombre,depto,municipio,consecutivo) VALUES ('".trim($datos[0])."','".trim($cv3)."','".trim($cv2)."','".trim(ucfirst(strtolower($datos[2])))."','".trim($datos[3])."','".trim($datos[4])."','".trim($datos[5])."')";
-										
+
 										//echo $consulta;
 										if (!mysqli_query($linkbd,$consulta)){
 											$errores += 1;
@@ -160,7 +160,7 @@
 											<td>".trim($datos[3])."</td>
 											<td>".trim($datos[4])."</td>
 											<td>".trim($datos[5])."</td>
-											</tr>"; 
+											</tr>";
 										}else{
 											echo "<tr class='$co'><td><img src='imagenes\confirm.png'></td>
 											<td>".trim($datos[0])."</td>
@@ -170,7 +170,7 @@
 											<td>".trim($datos[3])."</td>
 											<td>".trim($datos[4])."</td>
 											<td>".trim($datos[5])."</td>
-											
+
 											</tr>";
 											$exito += 1;
 										}
@@ -181,23 +181,23 @@
 								}
 								echo "<tr>
 									<td class='saludo1'><center>Se han Insertado con Exito: $exito <img src='imagenes/confirm.png' ></center></td>
-								</tr>"; 
+								</tr>";
 								echo "<tr>
 									<td class='saludo1'><center>Errores: $errores <img src='imagenes/alert.png' ></center></td>
-								</tr>"; 
+								</tr>";
 							}
 							else
 							{
-								echo "<div class='inicio'>NO SE PUDO CARGAR EL ARCHIVO <img src='imagenes\alert.png'></div>";  
+								echo "<div class='inicio'>NO SE PUDO CARGAR EL ARCHIVO <img src='imagenes\alert.png'></div>";
 							}
 						}
 						else{
-							
+
 							$sql="select * from codigoscun order by id_entidad";
 							$res=mysqli_query($linkbd,$sql);
 							while($row=mysqli_fetch_array($res)){
 								echo"<tr  class='$iter'>
-									
+
 									<td style='width:5%;'></td>
 									<td style='width:10%;'>".$row[0]."</td>
 									<td style='width:15%;'>".$row[1]."</td>
@@ -206,15 +206,15 @@
 									<td style='width:15%;'>".$row[4]."</td>
 									<td style='width:15%;'>".$row[5]."</td>
 									<td style='width:15%;'>".$row[6]."</td>
-									
+
 								</tr>";
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
 							}
 						}
-					echo "</table>"; 
-					?> 
+					echo "</table>";
+					?>
 					</div>
 				</div>
 		</div>

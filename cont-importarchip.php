@@ -19,7 +19,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -30,7 +30,7 @@
 			{
 				document.form2.action="pdfbalance.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -39,7 +39,7 @@
 			{
 				document.form2.action="formatos/FMT_PLAN_DE_CUENTAS_CHIP.csv";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -47,24 +47,24 @@
 			function validar()
 			{
 				document.form2.oculto.value=2;
-				document.form2.submit(); 
+				document.form2.submit();
 			}
-			
+
 		</script>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("cont");?></tr>
+			<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("info");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="cont-importarchip.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="<?php echo paginasnuevas("cont");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="<?php echo paginasnuevas("info");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<a href="<?php echo "formatos/FMT_PLAN_DE_CUENTAS_CGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
@@ -76,9 +76,9 @@
 			<table  align="center" class="inicio" >
 				<tr >
 					<td class="titulos" colspan="7">.: Importar Cuentas CGN</td>
-					<td width="7%" class="cerrar"><a href="cont-principal.php">X Cerrar</a></td>
-				</tr>   
-				<tr> 
+					<td width="7%" class="cerrar"><a href="info-principal.php">X Cerrar</a></td>
+				</tr>
+				<tr>
 					<td width="10%" class="saludo1">Vigencia: </td>
 					<td width="10%">
 						<select name="vigencia" onchange="document.form2.submit()" >
@@ -109,18 +109,18 @@
 						<input type="file" name="archivotexto" id="archivotexto">
 					</td>
 					<td width="10%" ></td>
-				</tr>                  
-				<tr> 
+				</tr>
+				<tr>
 					<td colspan="7" >
 						<input type="button" name="generar" value="Cargar Archivo" onClick="validar()">
-						<input name="oculto" type="hidden" value="1">  
+						<input name="oculto" type="hidden" value="1">
 					</td>
-				</tr>                  
+				</tr>
 			</table>
 			<div class="subpantalla" style="height:60.5%; width:99.6%; overflow-x:hidden;">
 				<?php
 				//**** para sacar la consulta del balance se necesitan estos datos ********
-				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
 				if((isset($_POST['vigencia']))&&(isset($_POST['trimestre']))){
 					echo "<table class='inicio'>";
 						echo "<tr>
@@ -145,15 +145,15 @@
 							$inputFileType = PHPExcel_IOFactory::identify($archivo);
 							$objReader = PHPExcel_IOFactory::createReader($inputFileType);
 							$objPHPExcel = $objReader->load($archivo);
-							$sheet = $objPHPExcel->getSheet(0); 
-							$highestRow = $sheet->getHighestRow(); 
+							$sheet = $objPHPExcel->getSheet(0);
+							$highestRow = $sheet->getHighestRow();
                             $highestColumn = $sheet->getHighestColumn();
                             $cod=1;
                             $co='saludo1';
 							$co2='saludo2';
                             $sqlr="DELETE FROM cuentasaldos WHERE vigencia='".$_POST['vigencia']."' AND trimestre='".$_POST['trimestre']."'";
 							mysqli_query($linkbn_v7, $sqlr);
-							for ($row = 2; $row <= $highestRow; $row++){ 
+							for ($row = 2; $row <= $highestRow; $row++){
                                     if($cod=='1')
                                         $codigo=$sheet->getCell("A".$row)->getValue();
                                     if($codigo=='CODIGO')
@@ -178,14 +178,14 @@
                                                 <td>'.mysqli_error($linkbn_v7).'</td>
                                             </tr>';
                                         }
-                                        
+
                                         $aux=$co;
                                         $co=$co2;
                                         $co2=$aux;
                                         $row=$row-1;
                                         $cod=0;
                                     }
-									
+
 							}
 					}
 					else{
@@ -199,7 +199,7 @@
 							</tr>';
 						}
 					}
-				echo "</table>"; 
+				echo "</table>";
 				}
 				else{
 				echo "<table class='inicio'>";
@@ -208,7 +208,7 @@
 					</tr>
 				<table>";
 				}
-				?> 
+				?>
 			</div>
 		</form>
 	</body>

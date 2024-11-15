@@ -12,7 +12,7 @@
 	<head>
         <meta http-equiv="Content-Type" content="text/html" />
         <meta http-equiv="X-UA-Compatible" content="IE=9" />
-        <title>:: IDEAL 10 - Contabilidad</title>
+        <title>:: IDEAL 10 - Informes</title>
         <link href="css/css2z.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -99,15 +99,15 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("cont");?></tr>
+			<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("info");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="<?php echo paginasnuevas("cont");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="<?php echo paginasnuevas("info");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a href='cont-gestioninformecgr.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
@@ -197,7 +197,7 @@
 			<table class="inicio" align="center">
 				<tr>
 					<td class="titulos" colspan="10">Marcar cuentas reciprocas</td>
-					<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
+					<td class="cerrar" style="width:7%;"><a href="info-principal.php">&nbsp;Cerrar</a></td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:8%">Cuenta: </td>
