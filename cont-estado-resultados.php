@@ -112,9 +112,19 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td class="fw-bold text-right bg-secondary" colspan="2">Total:</td>
-                                        <td class="fw-bold text-right bg-secondary">{{arrData.data.length>0 ? formatNumero(arrData.saldo_final) : formatNumero(0)}}</td>
-                                        <td class="fw-bold text-right bg-secondary">{{arrData.data.length>0 ? formatNumero(arrData.anterior.saldo_final) : formatNumero(0)}}</td>
+                                        <td class="fw-bold text-right bg-secondary" colspan="2">Ingresos:</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtIngresoActual)}}</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtIngresoAnterior)}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-right bg-secondary" colspan="2">Gastos:</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtGastoActual)}}</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtGastoAnterior)}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-right bg-secondary" colspan="2">Utilidad:</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtUtilidadActual)}}</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtUtilidadAnterior)}}</td>
                                     </tr>
                                 </tfoot>
                             </table>

@@ -20,6 +20,12 @@ var app = new Vue({
             arrData:{
                 data:[]
             },
+            txtIngresoActual:0,
+            txtGastoActual:0,
+            txtUtilidadActual:0,
+            txtIngresoAnterior:0,
+            txtGastoAnterior:0,
+            txtUtilidadAnterior:0,
             selectNivel:1,
             selectCentro:-1,
             typeCuenta:1,
@@ -66,7 +72,13 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrData = objData;
+            this.arrData = objData.data;
+            this.txtIngresoActual = objData.utilidad_actual.ingresos;
+            this.txtGastoActual = objData.utilidad_actual.gastos;
+            this.txtUtilidadActual = objData.utilidad_actual.utilidad;
+            this.txtIngresoAnterior = objData.utilidad_anterior.ingresos;
+            this.txtGastoAnterior = objData.utilidad_anterior.gastos;
+            this.txtUtilidadAnterior = objData.utilidad_anterior.utilidad;
             this.isLoading = false;
         },
         selectItem:function({...item}){
