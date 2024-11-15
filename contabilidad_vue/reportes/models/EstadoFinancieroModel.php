@@ -40,11 +40,9 @@
             $request = array_filter($request,function($e) use($arrCuentas){return in_array(substr($e['cuenta'],0,1),$arrCuentas);});
             return $request;
         }
-        /*
-        public function selectMovimientosPeriodos($intNivel, $strFechaInicial, $strFechaFinal, $intAgregado, $intCierre, $intExterno,
-        $strCentro,$arrCentros, $arrCuentas){
+
+        public function selectMovimientosPeriodos($intNivel, $strFechaInicial, $strFechaFinal,$arrCuentas){
             $arrCriterios = $this->selectCriterios();
-            $strGenCentros = $this->genCentros($arrCentros);
             $strCriterioCostos ="";
             $strFechaFinalAnterior = date("Y-m-d",strtotime($strFechaInicial)-(24 * 60 * 60));
             if(!empty($arrCriterios['data'])){
@@ -72,7 +70,7 @@
                 comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
                 AND comprobante_cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-                AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104$strCriterioCierre)
+                AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
                 AND comprobante_det.cuenta LIKE '$cuenta[cuenta]%'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta
@@ -88,7 +86,7 @@
 				WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
                 AND comprobante_det.tipo_comp <> 19
-                AND comprobante_det.cuenta LIKE '$cuenta[cuenta]%'  $strCriterioCostos $strGenCentros
+                AND comprobante_det.cuenta LIKE '$cuenta[cuenta]%'  $strCriterioCostos
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel) ORDER BY comprobante_det.cuenta";
 
                 //Periodos
@@ -100,7 +98,7 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
                 WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos $strGenCentros
+                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
                 AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinalAnterior' AND comprobante_det.cuenta LIKE '$cuenta[cuenta]%'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
@@ -149,6 +147,6 @@
                 }
             }
             return $arrData;
-        }*/
+        }
     }
 ?>

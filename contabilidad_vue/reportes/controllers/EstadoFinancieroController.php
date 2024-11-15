@@ -6,14 +6,37 @@
     class EstadoFinancieroController extends EstadoFinancieroModel{
         public function generate(){
             if(!empty($_SESSION)){
-                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaInicialActual = strClean($_POST['fecha_inicial']);
+                $strFechaFinalActual = strClean($_POST['fecha_final']);
+                $arrFechaInicial = explode("-",$strFechaInicialActual);
+                $arrFechaFinal = explode("-",$strFechaFinalActual);
+                $strFechaInicialAnterior = ($arrFechaInicial[0]-1)."-".$arrFechaInicial[1]."-".$arrFechaInicial[2];
+                $strFechaFinalAnterior = ($arrFechaFinal[0]-1)."-".$arrFechaFinal[1]."-".$arrFechaFinal[2];
                 $arrCuentas = $this->selectBuscarCuentas();
                 $arrNiveles = $this->selectNiveles();
-                $arrData = $this->selectMovimientosPeriodos(2,$strFechaInicial);
-                $arrData = $this->setNiveles($arrData,$arrNiveles,2);
-                $arrResponse = $this->orderData($arrData);
-                $arrResponse['nivel'] = 2;
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                $arrDataActual = $this->selectMovimientosPeriodos(2,$strFechaInicialActual,$strFechaFinalActual,$arrCuentas);
+                $arrDataAnterior = $this->selectMovimientosPeriodos(2,$strFechaInicialAnterior,$strFechaFinalAnterior,$arrCuentas);
+
+                $arrDataActual = $this->orderData($this->setNiveles($arrDataActual,$arrNiveles,2));
+                $arrDataAnterior = $this->orderData($this->setNiveles($arrDataAnterior,$arrNiveles,2));
+                if(!empty($arrDataActual['data'])){
+                    $totalActual = count($arrDataActual['data']);
+                    for ($i=0; $i < $totalActual; $i++) {
+                        $data = $arrDataActual['data'][$i];
+                        $anterior = array_values(array_filter($arrDataAnterior['data'],function($e) use($data){return $data['comprobante'] == $e['comprobante'];}));
+                        $arrDataActual['data'][$i]['anterior']= [] ;
+                        if(!empty($anterior)){
+                            $arrDataActual['data'][$i]['anterior']= $anterior[0] ;
+                        }
+                    }
+                    $arrDataActual['anterior'] = [
+                        "saldo"=>$arrDataAnterior['saldo'],
+                        "debito"=>$arrDataAnterior['debito'],
+                        "credito"=>$arrDataAnterior['credito'],
+                        "saldo_final"=>$arrDataAnterior['saldo_final'],
+                    ];
+                }
+                echo json_encode($arrDataActual,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
