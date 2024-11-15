@@ -12,19 +12,19 @@
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 3600);
 ?>
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
        	<link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
 			$(window).load(function () {
 					$('#cargando').hide();
@@ -49,7 +49,7 @@
 			function agregardetalle()
 			{
 				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-				{ 
+				{
 					document.form2.agregadet.value=1;
 					//document.form2.chacuerdo.value=2;
 					document.form2.submit();
@@ -81,7 +81,7 @@
 			{
 				document.form2.action="pdfreporegresos.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -89,7 +89,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
+				else
 				{
 					document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";
 				}
@@ -122,7 +122,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -159,7 +159,7 @@
 				{
 					document.form2.action="teso-exogena1001excel.php";
 					document.form2.target="_BLANK";
-					document.form2.submit(); 
+					document.form2.submit();
 					document.form2.action="";
 					document.form2.target="";
 				}
@@ -195,24 +195,24 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("cont");?></tr>
+			<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("info");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
                     <a href='teso-exogena1001.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><?php echo $mtrguardar;?>
                     <a href='teso-buscaexogena1001.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                     <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a class="mgbt" onClick="mypop=window.open('info-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                     <a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="Imprimir"></a>
                     <a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION['usuario']."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="Csv" /></a><?php echo $mtrexcell;?>
                     <a onClick="location.href='teso-formatoexogena.php'"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
-       		</tr>	
+       		</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -230,7 +230,7 @@
 			 	$_POST['idexo']=$row[0]+1;
 			 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 			 	$vigencia=$vigusu;
-			 	$vact=$vigusu; 
+			 	$vact=$vigusu;
 				//echo "vig:".$_POST[vigencias];
  				if($_POST['bc']=='1')
 			 	{
@@ -242,7 +242,7 @@
 			<table  class="inicio" align="center" >
       		<tr >
         		<td class="titulos" colspan="9">:. Formato Exogena 1001</td>
-        		<td class="cerrar" style="width:7%;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
+        		<td class="cerrar" style="width:7%;"><a onClick="location.href='info-principal.php'">&nbsp;Cerrar</a></td>
       		</tr>
  			<tr>
             	<td class="saludo1" style="width:2.5cm;">No Exogena:</td>
@@ -255,28 +255,28 @@
                 <td style="width:7%">
                 	<select name="vigencias" id="vigencias" style="width:100%;">
       					<option value="">Sel..</option>
-	  						<?php	
+	  						<?php
 							  $sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 							  $res = mysqli_query($linkbd,$sqlr);
 							  while($row=mysqli_fetch_row($res))
 							  {
 								if($row[0]==$_POST['vigencias']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
 								else {echo "<option value='$row[0]'>$row[0]</option>";}
-								  
-							  }  
-     							
+
+							  }
+
 	  						?>
-      					</select>     
+      					</select>
              	</td>
-				<td> &nbsp;       
-         			<input type="button" name="generar" value="Generar" onClick="actgenerar()"  style="visibility:<?php echo $_POST['btgenerar'];?>"/> 
+				<td> &nbsp;
+         			<input type="button" name="generar" value="Generar" onClick="actgenerar()"  style="visibility:<?php echo $_POST['btgenerar'];?>"/>
                     <input type="hidden" name="oculto" id="oculto" value="1" >
                     <input type="hidden" name="btgenerar" id="btgenerar" value="<?php echo $_POST['btgenerar'];?>"/>
                     <input type="hidden" name="btexcell" id="btexcell" value="<?php echo $_POST['btexcell'];?>"/>
                     <input type="hidden" name="btguardar" id="btguardar" value="<?php echo $_POST['btguardar'];?>"/>
               	</td>
-       		</tr>                    
-			<?php 
+       		</tr>
+			<?php
 				if($_POST['bc']=='1')
 			 	{
 			  		$nresul=buscatercero($_POST['tercero']);
@@ -292,9 +292,9 @@
 			  		}
 			 	}
 			 ?>
-		</table>  
+		</table>
     	<div class="subpantallap"  style="height:68%;overflow-x:hidden;">
-      		<?php	  
+      		<?php
 				$oculto=$_POST['oculto'];
 				if($_POST['oculto'])
 				{
@@ -303,7 +303,7 @@
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
-					$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+					$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$crit1=" ";
 					$crit2=" ";
 					if ($_POST['tercero']!="")
@@ -327,7 +327,7 @@
 						$crit11="AND tesopagoterceros.concepto LIKE '%$_POST[nombre]%'  ";
 						$crit12="AND tesopagotercerosvigant.concepto LIKE '%$_POST[nombre]%'  ";
 					}
-					//sacar el consecutivo 
+					//sacar el consecutivo
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 					$query="SELECT conta_pago FROM tesoparametros";
 					$resultado=mysqli_query($linkbd, $query);
@@ -358,8 +358,8 @@
 					$con=0;
 					$namearch="archivos/".$_SESSION['usuario']."-reporteegresosexogena.csv";
 					$namearch2="archivos/fmt1001_".$_POST['vigencias'].".csv";
-					$Descriptor1 = fopen($namearch,"w+"); 
-					$Descriptor2 = fopen($namearch2,"w+"); 
+					$Descriptor1 = fopen($namearch,"w+");
+					$Descriptor2 = fopen($namearch2,"w+");
 					fputs($Descriptor1,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;RETENCION EN LA FUENTE;RETE IVA;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 					//fputs($Descriptor2,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 					fputs($Descriptor2,"Concepto;Tipo de documento;N�mero identificaci�n del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Raz�n social informado;Direcci�n;C�digo dpto;C�digo mcp;Pa�s de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retenci�n en la fuente practicada en renta;Retenci�n en la fuente asumida en renta;Retenci�n en la fuente practicada IVA r�gimen com�n;Retenci�n en la fuente asumida  IVA r�gimen simplificado;Retenci�n en la fuente practicada IVA no domiciliados;Retenci�n en la fuente practicadas CREE;Retenci�n en la fuente asumidas CREE\r\n");
@@ -379,11 +379,11 @@
 							<td class='titulos2'>Rete IVA</td>
 							<td class='titulos2'>Descripcion</td>
 							<td class='titulos2' width='3%'><center>Estado</td>
-						</tr>";	
+						</tr>";
 					//echo "nr:".$nr;
 					$iter='zebra11';
 					$iter2='zebra22';
-					while ($row = mysqli_fetch_row($resp)) 
+					while ($row = mysqli_fetch_row($resp))
 					{
 						if($opcion==1)
 						{
@@ -457,13 +457,13 @@
 							  fputs($Descriptor1,$row[0].";".$row[2].";".$row[11].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
 						}
  					}
- 					/* while ($row2 =mysql_fetch_row($resp2)) 
+ 					/* while ($row2 =mysql_fetch_row($resp2))
  					{
 						$valorExogena = '';
 						$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[18]' AND CT.idnum = C.idnum ";
 						$respCod = mysql_query($sqlrCod,$linkbd);
 						$rowCod =mysql_fetch_row($respCod);
-						
+
 						$valorExogena = $rowCod[0];
 
 						 if($row2[18]=='01' || $row2[18]=='N')
@@ -513,7 +513,7 @@
 						fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format($row2[5],2,".","").";".$row2[6].";".$valretiva.";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
 						 }
 					} */
-					/*while ($row3 =mysql_fetch_row($resp3)) 
+					/*while ($row3 =mysql_fetch_row($resp3))
 					{
 	 					$ntr=buscatercero($row3[1]);
 	 					echo "
@@ -537,7 +537,7 @@
   						fputs($Descriptor1,$row3[0].";".$row3[0].";".$row3[1].";".$ntr.";".$row3[10].";".$row3[3].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row3[5],2,".","").";".strtoupper("PAGO TERCEROS".$row3[7]).";".strtoupper($row3[9])."\r\n");
 					}*/
  					$valreteiva=0;
-  					while ($row4 = mysqli_fetch_row($resp4)) 
+  					while ($row4 = mysqli_fetch_row($resp4))
 					{
 	 					$ntr=buscatercero($row4[1]);
 	 					echo "
@@ -553,7 +553,7 @@
 							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
 							<td ><input type='hidden' name='conceptos[]' value='PAGO VIG ANTERIOR $row4[7]'>".strtoupper("PAGO VIG ANTERIOR".$row4[7])."</td>
 							<td ><input type='hidden' name='estados[]' value='PV'>".strtoupper($row4[9])."</td>
-						</tr>";	
+						</tr>";
 	 					$con+=1;
 						$aux=$iter;
 						$iter=$iter2;
@@ -596,17 +596,17 @@
 //fputs($Descriptor2,$row[1].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5]."; ".$rowt[6].";".$rowt[14]."; ".$rowt[15].";169;0;".$row[7].";0;0;".$row[8].";0;".$row[9].";0;0;0;0\r\n");
 								//***Concepto	Tipo de documento	N�mero identificaci�n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Raz�n social informado	Direcci�n	C�digo dpto.	C�digo mcp	Pa�s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenci�n en la fuente practicada en renta 	 Retenci�n en la fuente asumida en renta 	 Retenci�n en la fuente practicada IVA r�gimen com�n 	 Retenci�n en la fuente asumida  IVA r�gimen simplificado 	 Retenci�n en la fuente practicada IVA no domiciliados 	" Retenci�n en la fuente practicadas CREE "	" Retenci�n en la fuente asumidas CREE "
 							}
-	   					}		 
+	   					}
 					}
 					else {echo"<script>despliegamodalm('visible','2','Ya Se ha almacenado un documento con ese consecutivo');</script>";}
 				}
 			?>
 			<div id="bgventanamodal2">
                 <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
                     </IFRAME>
                 </div>
-       	 	</div>	
+       	 	</div>
            </div>
 		</form>
 	</body>

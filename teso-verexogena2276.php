@@ -11,13 +11,13 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE > 
+<!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -54,7 +54,7 @@
 			{
 				document.form2.action="pdfreporegresos.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -62,7 +62,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
+				else
 				{
 					document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";
 				}
@@ -95,7 +95,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -126,7 +126,7 @@
 			{
 				document.form2.action="teso-exogena1001excel.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -134,26 +134,26 @@
 			{
 				document.form2.action="teso-exogena2276excel.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
 		</script>
-		
+
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("cont");?></tr>
+			<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("info");?></tr>
 			<tr>
- 				<td colspan="3" class="cinta"><a onClick="location.href='teso-exogena2276.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaexogena2276.php'"><img src="imagenes/busca.png" title="Buscar" /></a><a class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir" style="width:29px;height:25px;"/></a><a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION['usuario']."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="csv" style="width:26px;height:25px;"/></a><a class="mgbt" onClick="excell2276();"><img src="imagenes/excel.png" title="Exogena 2276" style='width:24px;height:24px;'></a><a href="teso-buscaexogena2276.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
-        	</tr>	
+ 				<td colspan="3" class="cinta"><a onClick="location.href='teso-exogena2276.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaexogena2276.php'"><img src="imagenes/busca.png" title="Buscar" /></a><a class="mgbt" onClick="mypop=window.open('info-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir" style="width:29px;height:25px;"/></a><a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION['usuario']."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="csv" style="width:26px;height:25px;"/></a><a class="mgbt" onClick="excell2276();"><img src="imagenes/excel.png" title="Exogena 2276" style='width:24px;height:24px;'></a><a href="teso-buscaexogena2276.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+        	</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -162,7 +162,7 @@
  			<?php
  				if($_POST['oculto']=="")
  				{
-					
+
  					$sqlr="select * from exogena_cab_2276 where id_exo='$_GET[idexo]'";
  					$resp=mysqli_query($linkbd, $sqlr);
  					$row=mysqli_fetch_row($resp);
@@ -177,19 +177,19 @@
 	 					$_POST['conexogena'][]=$row[1];
 						$_POST['egresos'][]=$row[2];
 						$_POST['ordenes'][]=$row[3];
-						$_POST['fechas'][]=$row[4];	 
+						$_POST['fechas'][]=$row[4];
 						$_POST['terceros'][]=$row[5];
 						$_POST['nterceros'][]=buscatercero($row[5]);
-						$_POST['conceptos'][]=$row[6];	 
-						$_POST['valoresb'][]=$row[7];	 	 	 	 	 	 
+						$_POST['conceptos'][]=$row[6];
+						$_POST['valoresb'][]=$row[7];
 						$_POST['valores'][]=$row[8];
-						$_POST['valoresiv'][]=$row[9];	 
-						$_POST['estados'][]=$row[10];	 
-						$_POST['tipo'][]=$row[11];	 
+						$_POST['valoresiv'][]=$row[9];
+						$_POST['estados'][]=$row[10];
+						$_POST['tipo'][]=$row[11];
 					}
  				}
  				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
- 				$vact=$vigusu; 
+ 				$vact=$vigusu;
  				//echo "vig:".$_POST[vigencias];
  				if($_POST['bc']=='1')
 				{
@@ -201,7 +201,7 @@
 			<table  class="inicio" align="center" >
       			<tr >
         			<td class="titulos" colspan="8">:. Formato Exogena 2276</td>
-        			<td class="cerrar" style="width:7%;"><a onClick="location.href='cont-principal.php'">&nbsp;Cerrar</a></td>
+        			<td class="cerrar" style="width:7%;"><a onClick="location.href='info-principal.php'">&nbsp;Cerrar</a></td>
       			</tr>
  				<tr>
                     <td class="saludo1" style="width:2.5cm;">No Exogena:</td>
@@ -213,8 +213,8 @@
                     <td class="saludo1" style="width:3.5cm;">Vigencia Exogena:</td>
                     <td><input type="text" name="vigencias" id="vigencias" value="<?php echo $_POST['vigencias'];?>" style="width:50%;" readonly/></td>
                     <input type="hidden" name="oculto" id="oculto" value="1">
-            	</tr>                    
-				<?php 
+            	</tr>
+				<?php
 					if($_POST['bc']=='1')
 			 		{
 			  			$nresul=buscatercero($_POST['tercero']);
@@ -230,15 +230,15 @@
 			  			}
 			 		}
 			 	?>
-			</table>  
+			</table>
     		<div class="subpantallap" style="height:68%;overflow-x:hidden;">
-      			<?php	  
+      			<?php
 					$oculto=$_POST['oculto'];
 					$con=1;
 					$namearch="archivos/".$_SESSION['usuario']."-reporteegresosexogena.csv";
 					$namearch2="archivos/fmt1001_".$_POST['vigencias'].".csv";
-					$Descriptor1 = fopen($namearch,"w+"); 
-					$Descriptor2 = fopen($namearch2,"w+"); 
+					$Descriptor1 = fopen($namearch,"w+");
+					$Descriptor2 = fopen($namearch2,"w+");
 					fputs($Descriptor1,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 					//fputs($Descriptor2,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 					fputs($Descriptor2,"Concepto;Tipo de documento;N�mero identificaci�n del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Raz�n social informado;Direcci�n;C�digo dpto;C�digo mcp;Pa�s de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retenci�n en la fuente practicada en renta;Retenci�n en la fuente asumida en renta;Retenci�n en la fuente practicada IVA r�gimen com�n;Retenci�n en la fuente asumida  IVA r�gimen simplificado;Retenci�n en la fuente practicada IVA no domiciliados;Retenci�n en la fuente practicadas CREE;Retenci�n en la fuente asumidas CREE\r\n");
@@ -259,11 +259,11 @@
 						<td class='titulos2'>Rete IVA</td>
 						<td class='titulos2'>Descripcion</td>
 						<td class='titulos2' width='3%'><center>Estado</td>
-					</tr>";	
+					</tr>";
 					$iter='zebra11';
 					$iter2='zebra22';
 					//echo "t:".count($_POST[conexogena]);
- 					for($x=0;$x<count($_POST['conexogena']);$x++) 
+ 					for($x=0;$x<count($_POST['conexogena']);$x++)
  					{
 						//$ntr=buscatercero($row[11]);
 						echo "
@@ -321,17 +321,17 @@
 									fputs($Descriptor2,$row[0].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5].";".$rowt[6].";".$rowt[14].";".$rowt[15].";169;0;".$row[2].";0;0;".$row[3].";0;".$row[4].";0;0;0;0\r\n");
 		 							//***Concepto	Tipo de documento	N�mero identificaci�n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Raz�n social informado	Direcci�n	C�digo dpto.	C�digo mcp	Pa�s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenci�n en la fuente practicada en renta 	 Retenci�n en la fuente asumida en renta 	 Retenci�n en la fuente practicada IVA r�gimen com�n 	 Retenci�n en la fuente asumida  IVA r�gimen simplificado 	 Retenci�n en la fuente practicada IVA no domiciliados 	" Retenci�n en la fuente practicadas CREE "	" Retenci�n en la fuente asumidas CREE "
 								}
-	   						}		 
+	   						}
 						}
 						else {echo"<script>despliegamodalm('visible','2','Ya Se ha almacenado un documento con ese consecutivo');</script>";}
 					}
 				?>
                 <div id="bgventanamodal2">
                     <div id="ventanamodal2">
-                        <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                        <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
                         </IFRAME>
                     </div>
-                </div>	
+                </div>
             </div>
 		</form>
 	</body>
