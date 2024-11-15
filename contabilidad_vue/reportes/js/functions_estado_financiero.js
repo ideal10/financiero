@@ -20,6 +20,8 @@ var app = new Vue({
             arrData:{
                 data:[]
             },
+            txtActivo:0,
+            txtActivoAnterior:0,
             selectNivel:1,
             selectCentro:-1,
             typeCuenta:1,
@@ -66,7 +68,9 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrData = objData;
+            this.arrData = objData.data;
+            this.txtActivo = objData.activo;
+            this.txtActivoAnterior = objData.activo_anterior;
             this.isLoading = false;
         },
         selectItem:function({...item}){
@@ -86,15 +90,6 @@ var app = new Vue({
                 if(this.checkExterno){
                     this.checkAgregado = false;
                 }
-            }
-        },
-        getAuxiliar:function(data){
-            if(data.comprobante.length > 6){
-                const arrFechaInicial = this.txtFechaInicial.split("-");
-                const arrFechaFinal = this.txtFechaFinal.split("-");
-                const strFechaInicial = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
-                const strFechaFinal = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
-                window.open('cont-auxiliarcuenta.php?cod='+data.comprobante+"&fec=" + strFechaInicial + "&fec1="+strFechaFinal);mypop.focus();
             }
         },
         formatNumero: function(valor){

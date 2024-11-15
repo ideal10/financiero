@@ -35,15 +35,15 @@
                     $totalGastosAnterior = 0;
                     foreach ($arrDataActual['data'] as $data) {
                         if($data['comprobante'] == 4){
-                            $totalIngresosActual+=$data['saldo_final'];
+                            $totalIngresosActual+=abs($data['saldo_final']);
                             if(!empty($data['anterior'])){
                                 $totalIngresosAnterior+=$data['anterior']['saldo_final'];
                             }
                         }
                         if($data['comprobante'] == 5 || $data['comprobante'] == 6){
-                            $totalGastosActual+=$data['saldo_final'];
+                            $totalGastosActual+= abs($data['saldo_final']);
                             if(!empty($data['anterior'])){
-                                $totalGastosAnterior+=$data['anterior']['saldo_final'];
+                                $totalGastosAnterior+=abs($data['anterior']['saldo_final']);
                             }
                         }
                     }
@@ -53,17 +53,19 @@
                         "credito"=>$arrDataAnterior['credito'],
                         "saldo_final"=>$arrDataAnterior['saldo_final'],
                     ];
+                    $totalUtilidadActual = $totalIngresosActual-$totalGastosActual;
+                    $totalUtilidadAnterior = $totalIngresosAnterior-$totalGastosAnterior;
                     $arrResponse = array(
                         "data"=>$arrDataActual,
                         "utilidad_actual"=>[
                             "ingresos"=>$totalIngresosActual,
                             "gastos"=>$totalGastosActual,
-                            "utilidad"=>$totalIngresosActual-$totalGastosActual
+                            "utilidad"=>$totalUtilidadActual
                         ],
                         "utilidad_anterior"=>[
                             "ingresos"=>$totalIngresosAnterior,
                             "gastos"=>$totalGastosAnterior,
-                            "utilidad"=>$totalIngresosAnterior-$totalGastosAnterior
+                            "utilidad"=>$totalUtilidadAnterior
                         ]
                     );
                 }
