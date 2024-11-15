@@ -6,7 +6,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
-	
+
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -27,13 +27,13 @@
         <script type="text/javascript" src="css/programas.js"></script>
     </head>
 	<style>
-	
+
 	</style>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
@@ -54,13 +54,13 @@
       			</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='cont-estadosituacionfinanciera.php'" style="cursor:pointer;">Estado de situacion financiera</li>
-                            <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Estado de resultados</li>
-                            <li onClick="location.href='cont-var_trimestral_local.php'" style="cursor:pointer;">Variaciones trimestrales - local</li>
-                                                                             
+							<li onClick="location.href='cont-estado-situacion-financiera'" style="cursor:pointer;">Estado de situacion financiera</li>
+                            <li onClick="location.href='cont-estado-resultados'" style="cursor:pointer;">Estado de resultados</li>
+                            <!--<li onClick="location.href='cont-var_trimestral_local.php'" style="cursor:pointer;">Variaciones trimestrales - local</li>-->
+
                         </ol>
-				</td>                 
-				</tr>							
+				</td>
+				</tr>
     		</table>
 		</form>
 	</body>
