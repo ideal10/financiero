@@ -136,8 +136,6 @@
     }
 
     if ($action == "buscarRegistrosPresupuestales") {
-
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
         $registros = array();
         $documentos = array();
 
@@ -176,8 +174,7 @@
 
         $registros = array();
         $documentos = array();
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
-        $fecha = $f[3]."-".$f[2]."-".$f[1];
+        $fecha = $_POST["fecha"];
 
         $sqlDocumentos = "SELECT documento, SUM(valor) FROM acticrearact WHERE origen = 4 AND estado = 'S' GROUP BY documento";
         $resDocumentos = mysqli_query($linkbd, $sqlDocumentos);
@@ -576,8 +573,7 @@
         $origen = $_POST['origen'];
         $documento = $_POST['documento'];
         $valor = $_POST['valor'];
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRev"], $f);
-        $fecha = $f[3]."-".$f[2]."-".$f[1];
+        $fecha = $_POST["fechaRev"];
         $tipoComprobante = "70";
         $tipoComprobanteRev = "2070";
 
