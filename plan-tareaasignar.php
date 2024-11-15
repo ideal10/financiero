@@ -209,10 +209,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("plan");?></tr>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-tareaasignar.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-tareabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"><img src="imagenes/printd.png" style="width:28px; height:25px;" class="mgbt1"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-tareaasignar.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-tareabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("meci");?>"><img src="imagenes/printd.png" style="width:28px; height:25px;" class="mgbt1"/></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -354,7 +354,7 @@
 						<table class="inicio">
 							<tr>
 								<td colspan="7" class="titulos">:.Asignar Tarea </td>
-								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
 							</tr>
 							<tr>
 								<td colspan="6" class="titulos2">:.Datos B&aacute;sicos </td>
@@ -421,13 +421,13 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="tamano01" style="width:3cm">:&middot;Medio Recepción:</td>
+								<td class="tamano01" style="width:3cm">:&middot;Medio Recepciï¿½n:</td>
 								<td colspan="3">
 									<select name="mdrece" id="mdrece" class="tamano02">
 										<option value="N" <?php if(@$_POST['mdrece']=="N"){echo "SELECTED ";}?>>N - Ninguno</option>
 										<option value="O" <?php if(@$_POST['mdrece']=="O"){echo "SELECTED ";}?>>O - Oficio</option>
 										<option value="F" <?php if(@$_POST['mdrece']=="F"){echo "SELECTED ";}?>>F - Formato PQRSDF</option>
-										<option value="E" <?php if(@$_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrónico</option>
+										<option value="E" <?php if(@$_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrï¿½nico</option>
 										<option value="P" <?php if(@$_POST['mdrece']=="P"){echo "SELECTED ";}?>>P - Pagina WEB</option>
 									</select>
 									
@@ -578,7 +578,7 @@
 					echo"<script>document.getElementById('nomarch').value='".$_FILES['plantillaad']['name']."';</script>";
 					copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'].$_FILES['plantillaad']['name']);
 				}
-				//guarda la informacion de la Radicación*********************************
+				//guarda la informacion de la Radicaciï¿½n*********************************
 				if (@ $_POST['oculto']=="1")
 				{	
 					$vallecesc="LN";

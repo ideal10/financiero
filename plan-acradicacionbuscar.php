@@ -113,14 +113,14 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("plan");?></tr>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-acradicacion.php'" class="mgbt"/>
 					<img src="imagenes/guardad.png" class="mgbt1"/>
 					<img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="document.form2.submit();"/>
-					<img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"/>
+					<img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("meci");?>"/>
 					<img src="imagenes/print.png" title="Imprimir" class="mgbt" onClick="pdf();"/>
 					<img src="imagenes/excel.png" title="Excel" onClick="excell()" class="mgbt"/>
 				</td>
@@ -145,7 +145,7 @@
 			<table class="inicio ancho">
 				<tr>
 					<td style="height:25;" colspan="8" class="titulos" >:.Buscar Documento Radicado</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
 				</tr>
 				<tr><td colspan="9" class="titulos2">:&middot; Por Descripci&oacute;n</td></tr>
 				<tr>
