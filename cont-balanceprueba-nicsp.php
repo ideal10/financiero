@@ -124,14 +124,14 @@
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Cuenta inicial:</label>
                                         <div class="d-flex w-100">
-                                            <input type="text" class="bg-warning w-25 cursor-pointer" @dblclick="isModal=true;typeCuenta=1" v-model="objCuentaInicial.codigo" @change="search('cod_cuenta');typeCuenta=1">
+                                            <input type="text" class="bg-warning w-25 cursor-pointer" @dblclick="isModal=true;typeCuenta=1" v-model="objCuentaInicial.codigo" @change="search('cod_cuenta')">
                                             <input type="text" disabled v-model="objCuentaInicial.nombre">
                                         </div>
                                     </div>
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Cuenta final:</label>
                                         <div class="d-flex w-100">
-                                            <input type="text" class="bg-warning w-25 cursor-pointer" @dblclick="isModal=true;typeCuenta=2" v-model="objCuentaFinal.codigo" @change="search('cod_cuenta');typeCuenta=2">
+                                            <input type="text" class="bg-warning w-25 cursor-pointer" @dblclick="isModal=true;typeCuenta=2" v-model="objCuentaFinal.codigo" @change="search('cod_cuenta_final')">
                                             <input type="text" disabled v-model="objCuentaFinal.nombre">
                                         </div>
                                     </div>
@@ -181,7 +181,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrData.data" :key="index" 
+                                    <tr v-for="(data,index) in arrData.data" :key="index"
                                     :class="[data.comprobante.length < arrData.nivel ? 'bg-secondary fw-bold' : '']"
                                     @dblclick="getAuxiliar(data)">
                                         <td>{{data.comprobante}}</td>

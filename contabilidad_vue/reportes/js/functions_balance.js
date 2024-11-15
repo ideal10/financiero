@@ -51,19 +51,21 @@ var app = new Vue({
         search: function(type=""){
             let search = "";
             if(type == "modal")search = this.txtSearch.toLowerCase();
-            if(type == "cod_cuenta") search = this.typeCuenta == 1 ? this.objCuentaInicial.codigo : this.objCuentaFinal.codigo;
+            if(type == "cod_cuenta") search = this.objCuentaInicial.codigo;
+            if(type=="cod_cuenta_final")search = this.objCuentaFinal.codigo;
 
             if(type=="modal"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultados = this.arrCuentasCopy.length;
             }else if(type == "cod_cuenta"){
                 const data = [...this.arrCuentas.filter(e=>e.codigo == search)];
-                const cuenta = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
-                if(this.typeCuenta == 1){
-                    this.objCuentaInicial = cuenta;
-                }else{
-                    this.objCuentaFinal = cuenta;
-                }
+                const cuenta = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:this.objCuentaInicial.codigo,nombre:""};
+                this.objCuentaInicial = cuenta;
+            }else if(type == "cod_cuenta_final"){
+                const data = [...this.arrCuentas.filter(e=>e.codigo == search)];
+                const cuenta = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:search,nombre:""};
+                this.objCuentaFinal = cuenta;
+
             }
         },
         exportData:function(type=1){
@@ -102,7 +104,7 @@ var app = new Vue({
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
             formData.append("cuenta_inicial",this.objCuentaInicial.codigo);
-            formData.append("cuenta_final",this.objCuentaInicial.codigo);
+            formData.append("cuenta_final",this.objCuentaFinal.codigo);
             formData.append("is_agregado",this.checkAgregado? 1 : 0);
             formData.append("is_cierre",this.checkCierre ? 1 : 0);
             formData.append("is_externo",this.checkExterno ? 1 : 0);
