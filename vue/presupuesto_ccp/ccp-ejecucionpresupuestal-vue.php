@@ -248,7 +248,7 @@
                 }
 
                 //Reduccion funcionamiento
-                $sqlrRed = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_reducciones WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4')  GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
+                $sqlrRed = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_reducciones WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin'  GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
                 $respRed = mysqli_query($linkmulti, $sqlrRed);
                 while($rowRed = mysqli_fetch_row($respRed)){
                     array_push($rowRed, $unidad);
@@ -328,7 +328,7 @@
                 }
 
                 //Reduccion inversion
-                $sqlrRedInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_reducciones AS CA WHERE (CA.vigencia = '$vigencia_ini' OR CA.vigencia = '$vigencia_fin') AND CA.fuente LIKE '%$critFuenteInv%' $crit1_Ad $crit2_Ad $crit3_Ad $crit_vig_gasto_ad_inv_ca GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, CA.codigo_vigenciag";
+                $sqlrRedInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_reducciones AS CA WHERE (CA.vigencia = '$vigencia_ini' OR CA.vigencia = '$vigencia_fin') AND CA.fuente LIKE '%$critFuenteInv%' $crit1_Ad $crit2_Ad $crit3_Ad $crit_vig_gasto_ad_inv_ca AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, CA.codigo_vigenciag";
                 //$sqlrIniInv = "SELECT CP.idunidadej, CP.codigo, CPD.id_fuente, CPD.medio_pago, CPD.indicador_producto, CPD.valorcsf, CPD.valorssf, CPD.vigencia_gasto FROM ccpproyectospresupuesto AS CP, ccpproyectospresupuesto_presupuesto AS CPD WHERE CP.vigencia = '$vigencia' AND CP.id=CPD.codproyecto";
                 $respRedInv = mysqli_query($linkmulti, $sqlrRedInv);
                 while($rowRedInv = mysqli_fetch_row($respRedInv)){
