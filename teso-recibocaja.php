@@ -2465,7 +2465,7 @@
 									for($x=0;$x<count($_POST['dcoding']);$x++)
 									{
 										//***** BUSQUEDA INGRESO ********
-										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";echo "$sqlri <br>";
+										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";//echo "$sqlri <br>";
 										$resi=mysqli_query($linkbd,$sqlri);
 										while($rowi=mysqli_fetch_row($resi))
 										{
@@ -2484,7 +2484,7 @@
 
                                                 $tipoIng = $row[0] == 'R' ? 'R' : 'N';
 
-												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','".$tipoIng."','".$_POST['dcoding'][$x]."', '$rowFuente[0]', '$rowi[7]', '16', 'CSF', '1')";echo "$sqlr";
+												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','".$tipoIng."','".$_POST['dcoding'][$x]."', '$rowFuente[0]', '$rowi[7]', '16', 'CSF', '1')";//echo "$sqlr";
                                                 mysqli_query($linkbd,$sqlr);
 											}
 											//**** busqueda cuenta presupuestal*****
