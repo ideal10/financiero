@@ -109,9 +109,9 @@
                                         <td class="text-right">{{formatNumero(data.saldo_final)}}</td>
                                         <td class="text-right">{{data.anterior.comprobante ? formatNumero(data.anterior.saldo_final) : formatNumero(0)}}</td>
                                     </tr>
-                                    <tr class="bg-primary text-white fw-bold" >
+                                    <tr class="bg-secondary fw-bold" >
                                         <td></td>
-                                        <td>TOTAL ACTIVO = PASIVO + PATRIMONIO</td>
+                                        <td>PASIVO + PATRIMONIO</td>
                                         <td class="text-right">{{formatNumero(txtActivo)}}</td>
                                         <td class="text-right">{{formatNumero(txtActivoAnterior)}}</td>
                                     </tr>

@@ -9,7 +9,7 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:0,
             txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            txtFechaFinal:new Date(new Date().getFullYear(), 11, 31).toISOString().split("T")[0],
+            txtFechaFinal:new Date().toISOString().split("T")[0],
             objCuentaInicial:{codigo:"",nombre:""},
             objCuentaFinal:{codigo:"",nombre:""},
             arrCuentas:[],
@@ -20,6 +20,7 @@ var app = new Vue({
             arrData:{
                 data:[]
             },
+            arrExportData:[],
             txtIngresoActual:0,
             txtGastoActual:0,
             txtUtilidadActual:0,
@@ -39,8 +40,8 @@ var app = new Vue({
     },
     methods: {
         exportData:function(type=1){
-            if(vue.arrData.data.length == 0){
-                Swal.fire("Atención!","debe generar el balance.","warning");
+            if(app.arrData.data.length == 0){
+                Swal.fire("Atención!","Debe generar el informe.","warning");
                 return false;
             }
             const form = document.createElement("form");
@@ -58,7 +59,7 @@ var app = new Vue({
             addField("action",type == 1 ? "pdf" : "excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
-            addField("data",JSON.stringify(this.arrData));
+            addField("data",JSON.stringify(this.arrExportData));
             addField("type",app.isExport);
             document.body.appendChild(form);
             form.submit();
@@ -73,6 +74,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData.data;
+            this.arrExportData = objData;
             this.txtIngresoActual = objData.utilidad_actual.ingresos;
             this.txtGastoActual = objData.utilidad_actual.gastos;
             this.txtUtilidadActual = objData.utilidad_actual.utilidad;
@@ -88,26 +90,6 @@ var app = new Vue({
                 this.objCuentaFinal = item;
             }
             this.isModal = false;
-        },
-        changeChecks:function(type){
-            if(type==1){
-                if(this.checkAgregado){
-                    this.checkExterno = false;
-                }
-            }else if(type==2){
-                if(this.checkExterno){
-                    this.checkAgregado = false;
-                }
-            }
-        },
-        getAuxiliar:function(data){
-            if(data.comprobante.length > 6){
-                const arrFechaInicial = this.txtFechaInicial.split("-");
-                const arrFechaFinal = this.txtFechaFinal.split("-");
-                const strFechaInicial = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
-                const strFechaFinal = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
-                window.open('cont-auxiliarcuenta.php?cod='+data.comprobante+"&fec=" + strFechaInicial + "&fec1="+strFechaFinal);mypop.focus();
-            }
         },
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

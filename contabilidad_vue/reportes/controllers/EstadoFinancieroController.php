@@ -39,21 +39,21 @@
                     $totalResultadoAnterior = 0;
                     foreach ($arrDataActual['data'] as $data) {
                         if($data['comprobante'] == 1){
-                            $totalActivo+=abs($data['saldo_final']);
+                            $totalActivo+=$data['saldo_final'];
                             if(!empty($data['anterior'])){
-                                $totalActivoAnterior+=abs($data['anterior']['saldo_final']);
+                                $totalActivoAnterior+=$data['anterior']['saldo_final'];
                             }
                         }
                         if($data['comprobante'] == 2){
-                            $totalPasivo+= abs($data['saldo_final']);
+                            $totalPasivo+= $data['saldo_final'];
                             if(!empty($data['anterior'])){
-                                $totalPasivoAnterior+=abs($data['anterior']['saldo_final']);
+                                $totalPasivoAnterior+=$data['anterior']['saldo_final'];
                             }
                         }
                         if($data['comprobante'] == 3){
-                            $totalPatrimonio+= abs($data['saldo_final']);
+                            $totalPatrimonio+= $data['saldo_final'];
                             if(!empty($data['anterior'])){
-                                $totalPatrimonioAnterior+=abs($data['anterior']['saldo_final']);
+                                $totalPatrimonioAnterior+=$data['anterior']['saldo_final'];
                             }
                         }
                     }

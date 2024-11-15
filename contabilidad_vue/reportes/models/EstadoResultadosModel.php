@@ -98,7 +98,7 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
                 WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19,13) $strCriterioCostos
+                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
                 AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinalAnterior' AND comprobante_det.cuenta LIKE '$cuenta[cuenta]%'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";

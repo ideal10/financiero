@@ -112,19 +112,9 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td class="fw-bold text-right bg-primary text-white" colspan="2">Ingresos:</td>
-                                        <td class="fw-bold text-right bg-primary text-white">{{formatNumero(txtIngresoActual)}}</td>
-                                        <td class="fw-bold text-right bg-primary text-white">{{formatNumero(txtIngresoAnterior)}}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="fw-bold text-right bg-primary text-white" colspan="2">Gastos:</td>
-                                        <td class="fw-bold text-right bg-primary text-white">{{formatNumero(txtGastoActual)}}</td>
-                                        <td class="fw-bold text-right bg-primary text-white">{{formatNumero(txtGastoAnterior)}}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="fw-bold text-right bg-primary text-white" colspan="2">Utilidad:</td>
-                                        <td class="fw-bold text-right bg-primary text-white">{{formatNumero(txtUtilidadActual)}}</td>
-                                        <td class="fw-bold text-right bg-primary text-white">{{formatNumero(txtUtilidadAnterior)}}</td>
+                                        <td class="fw-bold text-right bg-secondary" colspan="2">Utilidad:</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtUtilidadActual)}}</td>
+                                        <td class="fw-bold text-right bg-secondary">{{formatNumero(txtUtilidadAnterior)}}</td>
                                     </tr>
                                 </tfoot>
                             </table>

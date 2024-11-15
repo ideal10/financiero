@@ -35,15 +35,15 @@
                     $totalGastosAnterior = 0;
                     foreach ($arrDataActual['data'] as $data) {
                         if($data['comprobante'] == 4){
-                            $totalIngresosActual+=abs($data['saldo_final']);
+                            $totalIngresosActual+=$data['saldo_final'];
                             if(!empty($data['anterior'])){
                                 $totalIngresosAnterior+=$data['anterior']['saldo_final'];
                             }
                         }
                         if($data['comprobante'] == 5 || $data['comprobante'] == 6){
-                            $totalGastosActual+= abs($data['saldo_final']);
+                            $totalGastosActual+= $data['saldo_final'];
                             if(!empty($data['anterior'])){
-                                $totalGastosAnterior+=abs($data['anterior']['saldo_final']);
+                                $totalGastosAnterior+=$data['anterior']['saldo_final'];
                             }
                         }
                     }
@@ -53,8 +53,8 @@
                         "credito"=>$arrDataAnterior['credito'],
                         "saldo_final"=>$arrDataAnterior['saldo_final'],
                     ];
-                    $totalUtilidadActual = $totalIngresosActual-$totalGastosActual;
-                    $totalUtilidadAnterior = $totalIngresosAnterior-$totalGastosAnterior;
+                    $totalUtilidadActual = $totalIngresosActual+$totalGastosActual;
+                    $totalUtilidadAnterior = $totalIngresosAnterior+$totalGastosAnterior;
                     $arrResponse = array(
                         "data"=>$arrDataActual,
                         "utilidad_actual"=>[
