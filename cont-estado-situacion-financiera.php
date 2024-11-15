@@ -54,7 +54,7 @@
                             <span>Nueva ventana</span>
                             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
                         </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('cont-balanceprueba-nicsp','','');mypop.focus();">
+                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('cont-estado-situacion-financiera','','');mypop.focus();">
                             <span class="group-hover:text-white">Duplicar pantalla</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                         </button>
@@ -66,26 +66,58 @@
                             <span>Exportar Excel</span>
                             <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"></path></svg>
                         </button>
+                        <button type="button" onclick="window.location.href='cont-estadosfinancieros'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                            <span>Atras</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
+                        </button>
                     </div>
 				</nav>
 				<article>
                     <div  class="bg-white">
                         <div>
                             <h2 class="titulos m-0">Estado de situación financiera</h2>
-                            <div class="d-flex w-100">
-                                <div class="w-50 d-flex">
-                                    <div class="form-control">
-                                        <label class="form-label m-0 w-50" for="">Fecha:</label>
-                                        <input type="date" v-model="txtFechaInicial">
-                                    </div>
+                            <div class="d-flex w-50">
+                                <div class="form-control">
+                                    <label class="form-label m-0 w-50" for="">Fecha inicial:</label>
+                                    <input type="date" v-model="txtFechaInicial">
                                 </div>
-                                <div class="w-50 d-flex">
-                                    <div class="form-control w-25 justify-between">
-                                        <label class="form-label m-0" for=""></label>
-                                        <button type="button" class="btn btn-primary me-2" @click="generate()">Generar</button>
-                                    </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0 w-50" for="">Fecha final:</label>
+                                    <input type="date" v-model="txtFechaFinal">
+                                </div>
+                                <div class="form-control w-25 justify-between">
+                                    <label class="form-label m-0" for=""></label>
+                                    <button type="button" class="btn btn-primary me-2" @click="generate()">Generar</button>
                                 </div>
                             </div>
+                        </div>
+                        <div class="table-responsive " style="height:55vh">
+                            <table  class="table fw-normal">
+                                <thead>
+                                    <tr class="text-center ">
+                                        <th class="bg-primary text-white">Codigo</th>
+                                        <th class="bg-primary text-white">Cuenta</th>
+                                        <th class="bg-primary text-white">Periodo actual</th>
+                                        <th class="bg-primary text-white">Periodo anterior</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(data,index) in arrData.data" :key="index"
+                                    :class="[data.comprobante.length == 1 ? 'bg-secondary fw-bold' : '']">
+                                        <td>{{data.comprobante}}</td>
+                                        <td>{{data.nombre}}</td>
+                                        <td class="text-right">{{formatNumero(data.saldo_final)}}</td>
+                                        <td class="text-right">{{data.anterior.comprobante ? formatNumero(data.anterior.saldo_final) : formatNumero(0)}}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td class="fw-bold text-right bg-secondary" colspan="2">Total:</td>
+                                        <td class="fw-bold text-right bg-secondary">{{arrData.data.length>0 ? formatNumero(arrData.saldo_final) : formatNumero(0)}}</td>
+                                        <td class="fw-bold text-right bg-secondary">{{arrData.data.length>0 ? formatNumero(arrData.anterior.saldo_final) : formatNumero(0)}}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
                         </div>
                     </div>
 				</article>

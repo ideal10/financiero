@@ -9,7 +9,7 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:0,
             txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            txtFechaFinal:new Date().toISOString().split("T")[0],
+            txtFechaFinal:new Date(new Date().getFullYear(), 11, 31).toISOString().split("T")[0],
             objCuentaInicial:{codigo:"",nombre:""},
             objCuentaFinal:{codigo:"",nombre:""},
             arrCuentas:[],
@@ -18,10 +18,7 @@ var app = new Vue({
             arrNiveles:[],
             arrCuentasCopy:[],
             arrData:{
-                saldo:0,
-                debito:0,
-                credito:0,
-                saldo_final:0
+                data:[]
             },
             selectNivel:1,
             selectCentro:-1,
@@ -32,7 +29,7 @@ var app = new Vue({
         }
     },
     mounted() {
-        this.generate();
+
     },
     methods: {
         exportData:function(type=1){
@@ -65,11 +62,12 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
-            //this.isLoading = true;
+            formData.append("fecha_final",this.txtFechaFinal);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
-            //this.isLoading = false;
+            this.isLoading = false;
         },
         selectItem:function({...item}){
             if(this.typeCuenta == 1){

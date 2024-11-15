@@ -61,7 +61,7 @@
 
                             <li onClick="location.href='teso-buscaingresosPredial.php'" style="cursor:pointer">Predial</li>
                             <li onClick="location.href='teso-buscaIngresosIca.php'" style="cursor:pointer">ICA</li>
-                            <li onClick="location.href='teso-ingresosOtrosTributosBuscar.php'" style="cursor:pointer">Otros tributos</li>
+                            <li onClick="location.href='teso-ingresosOtrosTributosBuscar.php'" style="cursor:pointer">Recaudo Impuestos</li>
                             <li onClick="location.href='teso-buscaingresosVentas.php'" style="cursor:pointer">Venta de bienes y servicios</li>
 						</ol>
 					</td>

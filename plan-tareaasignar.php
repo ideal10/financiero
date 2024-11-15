@@ -1,6 +1,6 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
 	sesion();
@@ -212,7 +212,13 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-tareaasignar.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-tareabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("meci");?>"><img src="imagenes/printd.png" style="width:28px; height:25px;" class="mgbt1"/></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-tareaasignar.php'" class="mgbt"/>
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/>
+					<!-- <img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-tareabuscar.php'" class="mgbt"/> -->
+					<img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("meci");?>">
+					<img src="imagenes/printd.png" style="width:28px; height:25px;" class="mgbt1"/>
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
