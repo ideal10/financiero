@@ -29,14 +29,43 @@
                             $arrDataActual['data'][$i]['anterior']= $anterior[0] ;
                         }
                     }
-                    $arrDataActual['anterior'] = [
-                        "saldo"=>$arrDataAnterior['saldo'],
-                        "debito"=>$arrDataAnterior['debito'],
-                        "credito"=>$arrDataAnterior['credito'],
-                        "saldo_final"=>$arrDataAnterior['saldo_final'],
-                    ];
+                    $totalActivo = 0;
+                    $totalPasivo = 0;
+                    $totalPatrimonio = 0;
+                    $totalResultado = 0;
+                    $totalActivoAnterior = 0;
+                    $totalPasivoAnterior = 0;
+                    $totalPatrimonioAnterior = 0;
+                    $totalResultadoAnterior = 0;
+                    foreach ($arrDataActual['data'] as $data) {
+                        if($data['comprobante'] == 1){
+                            $totalActivo+=abs($data['saldo_final']);
+                            if(!empty($data['anterior'])){
+                                $totalActivoAnterior+=abs($data['anterior']['saldo_final']);
+                            }
+                        }
+                        if($data['comprobante'] == 2){
+                            $totalPasivo+= abs($data['saldo_final']);
+                            if(!empty($data['anterior'])){
+                                $totalPasivoAnterior+=abs($data['anterior']['saldo_final']);
+                            }
+                        }
+                        if($data['comprobante'] == 3){
+                            $totalPatrimonio+= abs($data['saldo_final']);
+                            if(!empty($data['anterior'])){
+                                $totalPatrimonioAnterior+=abs($data['anterior']['saldo_final']);
+                            }
+                        }
+                    }
+                    $totalResultado = $totalPasivo+$totalPatrimonio;
+                    $totalResultadoAnterior =$totalPasivoAnterior+$totalPatrimonioAnterior;
+                    $arrResponse = array(
+                        "data"=>$arrDataActual,
+                        "activo"=>$totalResultado,
+                        "activo_anterior"=>$totalResultadoAnterior
+                    );
                 }
-                echo json_encode($arrDataActual,JSON_UNESCAPED_UNICODE);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

@@ -103,20 +103,26 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(data,index) in arrData.data" :key="index"
-                                    :class="[data.comprobante.length == 1 ? 'bg-secondary fw-bold' : '']">
+                                    :class="[data.comprobante.length == 1 ? 'bg-secondary fw-bold' : '']" v-if="data.comprobante.substr(0,1) == 1 || data.comprobante.substr(0,1) == 2 || data.comprobante.substr(0) == 3">
+                                        <td>{{data.comprobante}}</td>
+                                        <td>{{data.nombre}}</td>
+                                        <td class="text-right">{{formatNumero(data.saldo_final)}}</td>
+                                        <td class="text-right">{{data.anterior.comprobante ? formatNumero(data.anterior.saldo_final) : formatNumero(0)}}</td>
+                                    </tr>
+                                    <tr class="bg-primary text-white fw-bold" >
+                                        <td></td>
+                                        <td>TOTAL ACTIVO = PASIVO + PATRIMONIO</td>
+                                        <td class="text-right">{{formatNumero(txtActivo)}}</td>
+                                        <td class="text-right">{{formatNumero(txtActivoAnterior)}}</td>
+                                    </tr>
+                                    <tr v-for="(data,index) in arrData.data" :key="index"
+                                    :class="[data.comprobante.length == 1 ? 'bg-secondary fw-bold' : '']" v-if="data.comprobante.substr(0,1) == 8 || data.comprobante.substr(0,1) == 9">
                                         <td>{{data.comprobante}}</td>
                                         <td>{{data.nombre}}</td>
                                         <td class="text-right">{{formatNumero(data.saldo_final)}}</td>
                                         <td class="text-right">{{data.anterior.comprobante ? formatNumero(data.anterior.saldo_final) : formatNumero(0)}}</td>
                                     </tr>
                                 </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td class="fw-bold text-right bg-secondary" colspan="2">Total:</td>
-                                        <td class="fw-bold text-right bg-secondary">{{arrData.data.length>0 ? formatNumero(arrData.saldo_final) : formatNumero(0)}}</td>
-                                        <td class="fw-bold text-right bg-secondary">{{arrData.data.length>0 ? formatNumero(arrData.anterior.saldo_final) : formatNumero(0)}}</td>
-                                    </tr>
-                                </tfoot>
                             </table>
                         </div>
                     </div>
