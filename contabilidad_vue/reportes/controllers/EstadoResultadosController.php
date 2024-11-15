@@ -29,14 +29,46 @@
                             $arrDataActual['data'][$i]['anterior']= $anterior[0] ;
                         }
                     }
+                    dep($arrDataActual);exit;
+                    $totalIngresosActual = 0;
+                    $totalGastosActual = 0;
+                    $totalIngresosAnterior = 0;
+                    $totalGastosAnterior = 0;
+                    foreach ($arrDataActual['data'] as $data) {
+                        if($data['comprobante'] == 4){
+                            $totalIngresosActual+=$data['saldo_final'];
+                            if(!empty($data['anterior'])){
+                                $totalIngresosAnterior+=$data['anterior']['saldo_final'];
+                            }
+                        }
+                        if($data['comprobante'] == 5 || $data['comprobante'] == 6){
+                            $totalGastosActual+=$data['saldo_final'];
+                            if(!empty($data['anterior'])){
+                                $totalGastosAnterior+=$data['anterior']['saldo_final'];
+                            }
+                        }
+                    }
                     $arrDataActual['anterior'] = [
                         "saldo"=>$arrDataAnterior['saldo'],
                         "debito"=>$arrDataAnterior['debito'],
                         "credito"=>$arrDataAnterior['credito'],
                         "saldo_final"=>$arrDataAnterior['saldo_final'],
                     ];
+                    $arrResponse = array(
+                        "data"=>$arrDataActual,
+                        "utilidad_actual"=>[
+                            "ingresos"=>$totalIngresosActual,
+                            "gastos"=>$totalGastosActual,
+                            "utilidad"=>$totalIngresosActual-$totalGastosActual
+                        ],
+                        "utilidad_anterior"=>[
+                            "ingresos"=>$totalIngresosAnterior,
+                            "gastos"=>$totalGastosAnterior,
+                            "utilidad"=>$totalIngresosAnterior-$totalGastosAnterior
+                        ]
+                    );
                 }
-                echo json_encode($arrDataActual,JSON_UNESCAPED_UNICODE);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
