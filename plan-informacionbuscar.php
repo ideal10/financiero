@@ -94,10 +94,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("plan");?></tr>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><a href="plan-informacionguardar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png" /></a><a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+				<td colspan="3" class="cinta"><a href="plan-informacionguardar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png" /></a><a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -138,7 +138,7 @@
 			<table class="inicio">
 				<tr>
 					<td colspan="4" class="titulos" >:.Buscar Informaci&oacute;n de Inter&eacute;s </td>
-					<td class="cerrar" style="width:7%" ><a href="plan-principal.php">&nbsp;Cerrar</a></td>
+					<td class="cerrar" style="width:7%" ><a href="meci-principal.php">&nbsp;Cerrar</a></td>
 				</tr>
 				<tr >
 					<td width="13%" class="saludo1" >:&middot; Prioridad:</td>
