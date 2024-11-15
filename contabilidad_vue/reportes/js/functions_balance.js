@@ -109,11 +109,11 @@ var app = new Vue({
             formData.append("nivel",JSON.stringify(this.arrNiveles.filter(function(e){return e.posiciones == app.selectNivel})[0]));
             formData.append("centro",this.selectCentro);
             formData.append("data_centros",this.checkExterno  || this.checkAgregado  ? "" : dataCentros);
-            //this.isLoading = true;
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
-            //this.isLoading = false;
+            this.isLoading = false;
         },
         selectItem:function({...item}){
             if(this.typeCuenta == 1){
