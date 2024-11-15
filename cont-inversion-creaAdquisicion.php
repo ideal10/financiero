@@ -11,7 +11,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -274,15 +274,15 @@
             
                 <div class="row">
                     <table>
-                        <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
-                        <tr><?php menu_desplegable("cont");?></tr>
+                        <tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+                        <tr><?php menu_desplegable("para");?></tr>
                         <tr>
                             <td colspan="3" class="cinta" style="padding-left: 30px; padding-top: 5px;">
                                 <a class="mgbt"><img src="imagenes/add2.png"/></a>
                                 <a v-on:Click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
                                 <a href="cont-inversion-buscaAdquisicion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-                                <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                                <a onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                                 <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
                                 <a href="cont-inversion-buscaAdquisicion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
