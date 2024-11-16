@@ -36,7 +36,7 @@
         public function selectBuscarCuentas(){
             $sql = "SELECT DISTINCT cuenta,tipo FROM cuentasnicsp WHERE estado ='S'  AND length(cuenta)=2 GROUP BY cuenta,tipo ORDER BY cuenta ";
             $request = $this->select_all($sql);
-            $arrCuentas = [1,2,3,8,9];
+            $arrCuentas = [1,2,3,8,9,4,5,6];
             $request = array_filter($request,function($e) use($arrCuentas){return in_array(substr($e['cuenta'],0,1),$arrCuentas);});
             return $request;
         }

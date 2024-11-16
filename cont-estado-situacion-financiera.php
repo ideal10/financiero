@@ -103,17 +103,29 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(data,index) in arrData.data" :key="index"
-                                    :class="[data.comprobante.length == 1 ? 'bg-secondary fw-bold' : '']" v-if="data.comprobante.substr(0,1) == 1 || data.comprobante.substr(0,1) == 2 || data.comprobante.substr(0) == 3">
+                                    :class="[data.comprobante.length == 1 ? 'bg-secondary fw-bold' : '']" v-if="data.comprobante.substr(0,1) == 1 || data.comprobante.substr(0,1) == 2 || data.comprobante.substr(0,1) == 3">
                                         <td>{{data.comprobante}}</td>
                                         <td>{{data.nombre}}</td>
                                         <td class="text-right">{{formatNumero(data.saldo_final)}}</td>
                                         <td class="text-right">{{data.anterior.comprobante ? formatNumero(data.anterior.saldo_final) : formatNumero(0)}}</td>
                                     </tr>
-                                    <tr class="bg-secondary fw-bold" >
+                                    <tr v-if="arrData.data.length > 0">
+                                        <td>31</td>
+                                        <td>RESULTADO DEL EJERCICIO</td>
+                                        <td class="text-right">{{formatNumero(txtUtilidad)}}</td>
+                                        <td class="text-right">{{formatNumero(txtUtilidadAnterior)}}</td>
+                                    </tr>
+                                    <tr v-if="arrData.data.length > 0" class="bg-secondary fw-bold" >
                                         <td></td>
-                                        <td>PASIVO + PATRIMONIO</td>
+                                        <td>ACTIVO = PASIVO + PATRIMONIO</td>
                                         <td class="text-right">{{formatNumero(txtActivo)}}</td>
                                         <td class="text-right">{{formatNumero(txtActivoAnterior)}}</td>
+                                    </tr>
+                                    <tr v-if="arrData.data.length > 0" class="bg-secondary fw-bold" >
+                                        <td></td>
+                                        <td>TOTAL</td>
+                                        <td class="text-right">{{formatNumero(txtTotal)}}</td>
+                                        <td class="text-right">{{formatNumero(txtTotalAnterior)}}</td>
                                     </tr>
                                     <tr v-for="(data,index) in arrData.data" :key="index"
                                     :class="[data.comprobante.length == 1 ? 'bg-secondary fw-bold' : '']" v-if="data.comprobante.substr(0,1) == 8 || data.comprobante.substr(0,1) == 9">
@@ -122,6 +134,7 @@
                                         <td class="text-right">{{formatNumero(data.saldo_final)}}</td>
                                         <td class="text-right">{{data.anterior.comprobante ? formatNumero(data.anterior.saldo_final) : formatNumero(0)}}</td>
                                     </tr>
+
                                 </tbody>
                             </table>
                         </div>

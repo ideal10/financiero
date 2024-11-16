@@ -220,7 +220,211 @@
                 $pdf->SetTextColor(0,0,0);
                 $fill = true;
                 $height = 5;
+                $totalActivoCorriente = 0;
+                $totalActivoNoCorriente = 0;
+                $totalPasivoCorriente = 0;
+                $totalPasivoNoCorriente = 0;
+                $totalActivoAnteriorCorriente = 0;
+                $totalActivoAnteriorNoCorriente = 0;
+                $totalPasivoAnteriorCorriente = 0;
+                $totalPasivoAnteriorNoCorriente = 0;
+
+                $arrActivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0;});
+                $arrActivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1;});
+
+                $arrPasivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0;});
+                $arrPasivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1;});
+                $arrMayoresTotales = array_values(array_filter($arrDet,function($e){return strlen($e['comprobante']) == 1;}));
+
+                foreach ($arrDet as $e) {
+                    if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0){
+                        $totalActivoCorriente+= $e['saldo_final'];
+                        $totalActivoAnteriorCorriente+= $e['anterior']['saldo_final'];
+                    }else if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1){
+                        $totalActivoNoCorriente+= $e['saldo_final'];
+                        $totalActivoAnteriorNoCorriente+= $e['anterior']['saldo_final'];
+                    }else if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0){
+                        $totalPasivoCorriente+= $e['saldo_final'];
+                        $totalPasivoAnteriorCorriente+= $e['anterior']['saldo_final'];
+                    }else if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1){
+                        $totalPasivoNoCorriente+= $e['saldo_final'];
+                        $totalPasivoAnteriorNoCorriente+= $e['anterior']['saldo_final'];
+                    }
+
+                }
+                //Activos
+                $pdf->SetFont('helvetica','B',7);
+                $pdf->SetFillColor(153,221,255);
+                $pdf->MultiCell(47.5,$height,"1","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"ACTIVOS","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrMayoresTotales[0]['saldo_final']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,!empty($arrMayoresTotales[0]['anterior'])? formatNum($arrMayoresTotales[0]['anterior']['saldo_final']) : formatNum(0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                //Corriente
+                $pdf->SetFillColor(245,245,245);
+                $pdf->SetFont('helvetica','B',7);
+
+                $pdf->MultiCell(47.5,$height,"","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"CORRIENTE","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalActivoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalActivoAnteriorCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                foreach ($arrActivosCorrientes as $data) {
+                    $pdf->SetFillColor(245,245,245);
+                    $pdf->SetFont('helvetica','',7);
+                    $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $fill = !$fill;
+                }
+
+                //No corriente
+                $pdf->SetFillColor(245,245,245);
+                $pdf->SetFont('helvetica','B',7);
+
+                $pdf->MultiCell(47.5,$height,"","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"NO CORRIENTE","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalActivoNoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalActivoAnteriorNoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                foreach ($arrActivosNoCorrientes as $data) {
+                    $pdf->SetFillColor(245,245,245);
+                    $pdf->SetFont('helvetica','',7);
+                    $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $fill = !$fill;
+                }
+
+                //Pasivos
+                $pdf->SetFont('helvetica','B',7);
+                $pdf->SetFillColor(153,221,255);
+                $pdf->MultiCell(47.5,$height,"2","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"PASIVOS","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrMayoresTotales[1]['saldo_final']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,!empty($arrMayoresTotales[1]['anterior'])? formatNum($arrMayoresTotales[1]['anterior']['saldo_final']) : formatNum(0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                //Corriente
+                $pdf->SetFillColor(245,245,245);
+                $pdf->SetFont('helvetica','B',7);
+
+                $pdf->MultiCell(47.5,$height,"","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"CORRIENTE","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoAnteriorCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                foreach ($arrPasivosCorrientes as $data) {
+                    $pdf->SetFillColor(245,245,245);
+                    $pdf->SetFont('helvetica','',7);
+                    $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $fill = !$fill;
+                }
+
+                //No corriente
+                $pdf->SetFillColor(245,245,245);
+                $pdf->SetFont('helvetica','B',7);
+
+                $pdf->MultiCell(47.5,$height,"","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"NO CORRIENTE","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoNoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoAnteriorNoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                foreach ($arrPasivosNoCorrientes as $data) {
+                    $pdf->SetFillColor(245,245,245);
+                    $pdf->SetFont('helvetica','',7);
+                    $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $fill = !$fill;
+                }
+
+                //Patrimonio
                 foreach ($arrDet as $data) {
+
+                    if(substr($data['comprobante'],0,1) == 3){
+                        $pdf->SetFillColor(245,245,245);
+                        $pdf->SetFont('helvetica','',7);
+                        if(strlen($data['comprobante']) == 1){
+                            $pdf->SetFont('helvetica','B',7);
+                            $pdf->SetFillColor(153,221,255);
+                            $fill = true;
+                        }
+                        $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $fill = !$fill;
+                    }
+                }
+                $pdf->SetFillColor(245,245,245);
+                $pdf->SetFont('helvetica','',7);
+
+                $pdf->MultiCell(47.5,$height,"31","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"RESULTADO DEL EJERCICIO","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrData['utilidad']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrData['utilidad_anterior']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                //PATRIMONIO + PASIVO
+                $pdf->SetFont('helvetica','B',7);
+                $pdf->SetFillColor(153,221,255);
+                $pdf->MultiCell(47.5,$height,"","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"ACTIVO = PASIVO + PATRIMONIO","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrData['activo']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrData['activo_anterior']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                //UTILIDAD
+                $pdf->SetFont('helvetica','B',7);
+                $pdf->SetFillColor(153,221,255);
+                $pdf->MultiCell(47.5,$height,"","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,"TOTAL","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrData['total']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($arrData['total_anterior']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+
+                //Otros
+                foreach ($arrDet as $data) {
+                    if(substr($data['comprobante'],0,1) > 6){
+                        $pdf->SetFillColor(245,245,245);
+                        $pdf->SetFont('helvetica','',7);
+                        if(strlen($data['comprobante']) == 1){
+                            $pdf->SetFont('helvetica','B',7);
+                            $pdf->SetFillColor(153,221,255);
+                            $fill = true;
+                        }
+                        $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $fill = !$fill;
+                    }
+                }
+                /*
+                foreach ($arrActivosCorrientes as $data) {
+
                     if(substr($data['comprobante'],0,1) == 1 || substr($data['comprobante'],0,1) == 2
                     || substr($data['comprobante'],0,1) == 3){
                         $pdf->SetFillColor(245,245,245);
@@ -264,7 +468,7 @@
                             $pdf->AddPage();
                         }
                     }
-                }
+                }*/
 
                 $pdf->ln();
                 $pdf->Output('estado_financiero.pdf', 'I');

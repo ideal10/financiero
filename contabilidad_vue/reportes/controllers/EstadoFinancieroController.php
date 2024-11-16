@@ -37,6 +37,10 @@
                     $totalPasivoAnterior = 0;
                     $totalPatrimonioAnterior = 0;
                     $totalResultadoAnterior = 0;
+                    $totalIngresosActual = 0;
+                    $totalGastosActual = 0;
+                    $totalIngresosAnterior = 0;
+                    $totalGastosAnterior = 0;
                     foreach ($arrDataActual['data'] as $data) {
                         if($data['comprobante'] == 1){
                             $totalActivo+=$data['saldo_final'];
@@ -56,13 +60,32 @@
                                 $totalPatrimonioAnterior+=$data['anterior']['saldo_final'];
                             }
                         }
+                        if($data['comprobante'] == 4){
+                            $totalIngresosActual+=$data['saldo_final'];
+                            if(!empty($data['anterior'])){
+                                $totalIngresosAnterior+=$data['anterior']['saldo_final'];
+                            }
+                        }
+                        if($data['comprobante'] == 5 || $data['comprobante'] == 6){
+                            $totalGastosActual+= $data['saldo_final'];
+                            if(!empty($data['anterior'])){
+                                $totalGastosAnterior+=$data['anterior']['saldo_final'];
+                            }
+                        }
                     }
-                    $totalResultado = $totalPasivo+$totalPatrimonio;
-                    $totalResultadoAnterior =$totalPasivoAnterior+$totalPatrimonioAnterior;
+
+                    $totalUtilidadActual = $totalIngresosActual+$totalGastosActual;
+                    $totalUtilidadAnterior = $totalIngresosAnterior+$totalGastosAnterior;
+                    $totalResultado = $totalPasivo+$totalPatrimonio+$totalUtilidadActual;
+                    $totalResultadoAnterior =$totalPasivoAnterior+$totalPatrimonioAnterior+$totalUtilidadAnterior;
                     $arrResponse = array(
                         "data"=>$arrDataActual,
                         "activo"=>$totalResultado,
-                        "activo_anterior"=>$totalResultadoAnterior
+                        "activo_anterior"=>$totalResultadoAnterior,
+                        "total"=>$totalPasivo+$totalActivo+$totalPatrimonio+$totalIngresosActual+$totalGastosActual,
+                        "total_anterior"=>$totalPasivoAnterior+$totalActivoAnterior+$totalPatrimonioAnterior+$totalIngresosAnterior+$totalGastosAnterior,
+                        "utilidad"=>$totalUtilidadActual,
+                        "utilidad_anterior"=>$totalUtilidadAnterior
                     );
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -108,6 +131,7 @@
         public function orderData($data){
             $arrComp = array_column($data,"comprobante");
             $arrData = [];
+            $arrCorriente = [11,13,15,19,24,25,29];
             usort($arrComp, 'strcmp');
             $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
@@ -123,6 +147,10 @@
                         $comprobante = $arrComp[$i];
                         $arrNombre = getNombreCuentaNicsp($comprobante);
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
+                        $arrInfo['tipo'] = 1;
+                        if(in_array(substr($comprobante,0,2),$arrCorriente)){
+                            $arrInfo['tipo'] = 0;
+                        }
                         array_push($arrData,$arrInfo);
                         break;
                     }

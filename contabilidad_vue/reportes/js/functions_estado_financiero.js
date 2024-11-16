@@ -23,6 +23,10 @@ var app = new Vue({
             arrExportData:[],
             txtActivo:0,
             txtActivoAnterior:0,
+            txtUtilidad:0,
+            txtUtilidadAnterior:0,
+            txtTotalAnterior:0,
+            txtTotal:0,
             selectNivel:1,
             selectCentro:-1,
             typeCuenta:1,
@@ -73,6 +77,10 @@ var app = new Vue({
             this.arrExportData = objData;
             this.txtActivo = objData.activo;
             this.txtActivoAnterior = objData.activo_anterior;
+            this.txtUtilidad = objData.utilidad;
+            this.txtUtilidadAnterior = objData.utilidad_anterior;
+            this.txtTotalAnterior = objData.total_anterior;
+            this.txtTotal = objData.total;
             this.isLoading = false;
         },
         selectItem:function({...item}){
