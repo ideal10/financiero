@@ -21,7 +21,8 @@ var app = new Vue({
                 saldo:0,
                 debito:0,
                 credito:0,
-                saldo_final:0
+                saldo_final:0,
+                data:[]
             },
             selectNivel:1,
             selectCentro:-1,
@@ -69,7 +70,7 @@ var app = new Vue({
             }
         },
         exportData:function(type=1){
-            if(vue.arrData.data.length == 0){
+            if(app.arrData.data.length == 0){
                 Swal.fire("Atención!","debe generar el balance.","warning");
                 return false;
             }
@@ -88,6 +89,8 @@ var app = new Vue({
             addField("action",type == 1 ? "pdf" : "excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
+            addField("cuenta_inicial",this.objCuentaInicial.codigo);
+            addField("cuenta_final",this.objCuentaFinal.codigo);
             addField("data",JSON.stringify(this.arrData));
             addField("type",app.isExport);
             document.body.appendChild(form);
