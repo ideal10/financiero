@@ -68,7 +68,7 @@
             <section>
                  <div  class="bg-white">
                     <div>
-                        <h2 class="titulos m-0">Herramientas - Facturar estado de cuenta</h2>
+                        <h2 class="titulos m-0">Liquidar predial autorizado</h2>
                         <div class="d-flex w-100">
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Digite el estado de cuenta a facturar:</label>
@@ -124,7 +124,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="tesoreria/herramientas/js/functions_facturar_estado.js?v=<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="tesoreria/predial_otros/js/functions_predial_autorizado.js?v=<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>

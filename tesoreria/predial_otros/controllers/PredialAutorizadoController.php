@@ -1,10 +1,10 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/FacturarEstadoModel.php';
+    require_once '../models/PredialAutorizadoModel.php';
     session_start();
 
-    class FacturarEstadoController extends FacturarEstadoModel{
+    class PredialAutorizadoController extends PredialAutorizadoModel{
         public function save(){
             if(!empty($_SESSION)){
                 if(empty($_POST['codigo'])){
@@ -33,6 +33,7 @@
                         $arrDet['barcode'] = genBarcodePredial($arrDet['totales']['liquidacion'],$id);
                         $request = $this->insertFacturaPredial($id,$arrDet);
                         if($request > 0){
+                            insertAuditoria("teso_auditoria","teso_funciones_id",7,"Crear",$request);
                             $request = $this->insertLiquidaPredial($arrDet,$request);
                             if($request > 0){
                                 $this->insertLiquidaPredialDet($request,$arrDet['liquidacion']['vigencias'],$arrDet['codigo_catastro']);
@@ -53,7 +54,7 @@
         }
     }
     if($_POST){
-        $obj = new FacturarEstadoController();
+        $obj = new PredialAutorizadoController();
         if($_POST['action']=="save"){
             $obj->save();
         }

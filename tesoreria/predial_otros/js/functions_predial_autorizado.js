@@ -1,4 +1,4 @@
-const URL ='tesoreria/herramientas/controllers/FacturarEstadoController.php';
+const URL ='tesoreria/predial_otros/controllers/PredialAutorizadoController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
