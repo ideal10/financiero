@@ -87,6 +87,7 @@
         }
 
         public function orderData($data){
+            $arrNombresCuentas = getNombresCuentaNicsp();
             $arrComp = array_column($data,"comprobante");
             $arrData = [];
             usort($arrComp, 'strcmp');
@@ -102,7 +103,7 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $arrNombre = getNombreCuentaNicsp($comprobante);
+                        $arrNombre = array_values(array_filter($arrNombresCuentas,function($e)use($comprobante){return $comprobante==$e['cuenta'];}))[0];
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         array_push($arrData,$arrInfo);
                         break;

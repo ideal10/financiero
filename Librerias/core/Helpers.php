@@ -440,4 +440,10 @@
         $request = $con->select($sql);
         return $request;
     }
+    function getNombresCuentaNicsp(){
+        $con = new Mysql();
+        $sql = "SELECT nombre,cuenta FROM cuentasnicsp";
+        $request = $con->select_all($sql);
+        return $request;
+    }
 ?>
