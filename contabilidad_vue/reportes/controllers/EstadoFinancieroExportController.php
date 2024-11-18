@@ -98,10 +98,160 @@
                     $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("A4:D4")->getFont()->getColor()->setRGB("ffffff");
 
+                    $totalActivoCorriente = 0;
+                    $totalActivoNoCorriente = 0;
+                    $totalPasivoCorriente = 0;
+                    $totalPasivoNoCorriente = 0;
+                    $totalActivoAnteriorCorriente = 0;
+                    $totalActivoAnteriorNoCorriente = 0;
+                    $totalPasivoAnteriorCorriente = 0;
+                    $totalPasivoAnteriorNoCorriente = 0;
+
+                    $arrActivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0;});
+                    $arrActivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1;});
+
+                    $arrPasivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0;});
+                    $arrPasivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1;});
+                    $arrMayoresTotales = array_values(array_filter($arrDet,function($e){return strlen($e['comprobante']) == 1;}));
+
+                    foreach ($arrDet as $e) {
+                        if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0){
+                            $totalActivoCorriente+= $e['saldo_final'];
+                            $totalActivoAnteriorCorriente+= $e['anterior']['saldo_final'];
+                        }else if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1){
+                            $totalActivoNoCorriente+= $e['saldo_final'];
+                            $totalActivoAnteriorNoCorriente+= $e['anterior']['saldo_final'];
+                        }else if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0){
+                            $totalPasivoCorriente+= $e['saldo_final'];
+                            $totalPasivoAnteriorCorriente+= $e['anterior']['saldo_final'];
+                        }else if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1){
+                            $totalPasivoNoCorriente+= $e['saldo_final'];
+                            $totalPasivoAnteriorNoCorriente+= $e['anterior']['saldo_final'];
+                        }
+
+                    }
                     $row = 5;
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row:D$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+
+                    //Activos
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "1" )
+                    ->setCellValueExplicit ("B$row", "Activos" )
+                    ->setCellValueExplicit ("C$row", formatNum($arrMayoresTotales[0]['saldo_final']) )
+                    ->setCellValueExplicit ("D$row", !empty($arrMayoresTotales[0]['anterior'])? formatNum($arrMayoresTotales[0]['anterior']['saldo_final']) : formatNum(0));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
+                    $row++;
+                    //Corriente
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "" )
+                    ->setCellValueExplicit ("B$row", "Corriente" )
+                    ->setCellValueExplicit ("C$row", formatNum($totalActivoCorriente) )
+                    ->setCellValueExplicit ("D$row", formatNum($totalActivoAnteriorCorriente));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
+                    $row++;
+                    foreach ($arrActivosCorrientes as $data) {
+                        $objPHPExcel->setActiveSheetIndex(0)
+                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
+                            ->setCellValueExplicit ("B$row", $data['nombre'] )
+                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']) )
+                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0));
+                            $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                            $row++;
+                    }
+                    //No Corriente
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "" )
+                    ->setCellValueExplicit ("B$row", "No corriente" )
+                    ->setCellValueExplicit ("C$row", formatNum($totalActivoNoCorriente) )
+                    ->setCellValueExplicit ("D$row", formatNum($totalActivoAnteriorNoCorriente));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
+                    $row++;
+
+                    foreach ($arrActivosNoCorrientes as $data) {
+                        $objPHPExcel->setActiveSheetIndex(0)
+                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
+                            ->setCellValueExplicit ("B$row", $data['nombre'] )
+                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']) )
+                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0));
+                            $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                            $row++;
+                    }
+
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row:D$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                    //Pasivos
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "2" )
+                    ->setCellValueExplicit ("B$row", "Pasivos" )
+                    ->setCellValueExplicit ("C$row", formatNum(abs($arrMayoresTotales[1]['saldo_final'])) )
+                    ->setCellValueExplicit ("D$row", !empty($arrMayoresTotales[1]['anterior'])? formatNum(abs($arrMayoresTotales[0]['anterior']['saldo_final'])) : formatNum(0));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
+                    $row++;
+
+                    //Corriente
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "" )
+                    ->setCellValueExplicit ("B$row", "Corriente" )
+                    ->setCellValueExplicit ("C$row", formatNum(abs($totalPasivoCorriente)) )
+                    ->setCellValueExplicit ("D$row", formatNum(abs($totalPasivoAnteriorCorriente)));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
+                    $row++;
+
+                    foreach ($arrPasivosCorrientes as $data) {
+                        $intSaldoFinalActual = $data['saldo_final'] < 0 ? -1*$data['saldo_final'] : $data['saldo_final'];
+                        $intSaldoFinalAnterior = !empty($data['anterior']) ? $data['anterior']['saldo_final'] : 0;
+                        $intSaldoFinalAnterior = $intSaldoFinalAnterior < 0 ? -1*$intSaldoFinalAnterior  : $intSaldoFinalAnterior;
+                        $objPHPExcel->setActiveSheetIndex(0)
+                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
+                            ->setCellValueExplicit ("B$row", $data['nombre'] )
+                            ->setCellValueExplicit ("C$row", formatNum($intSaldoFinalActual) )
+                            ->setCellValueExplicit ("D$row", formatNum($intSaldoFinalAnterior));
+                            $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                            $row++;
+                    }
+                    //No Corriente
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "" )
+                    ->setCellValueExplicit ("B$row", "No corriente" )
+                    ->setCellValueExplicit ("C$row", formatNum(abs($totalPasivoNoCorriente)) )
+                    ->setCellValueExplicit ("D$row", formatNum(abs($totalPasivoAnteriorNoCorriente)));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
+                    $row++;
+
+                    foreach ($arrPasivosNoCorrientes as $data) {
+                        $intSaldoFinalActual = $data['saldo_final'] < 0 ? -1*$data['saldo_final'] : $data['saldo_final'];
+                        $intSaldoFinalAnterior = !empty($data['anterior']) ? $data['anterior']['saldo_final'] : 0;
+                        $intSaldoFinalAnterior = $intSaldoFinalAnterior < 0 ? -1*$intSaldoFinalAnterior  : $intSaldoFinalAnterior;
+                        $objPHPExcel->setActiveSheetIndex(0)
+                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
+                            ->setCellValueExplicit ("B$row", $data['nombre'] )
+                            ->setCellValueExplicit ("C$row", formatNum($intSaldoFinalActual) )
+                            ->setCellValueExplicit ("D$row", formatNum($intSaldoFinalAnterior));
+                            $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                            $row++;
+                    }
+                    //Patrimonio
                     foreach ($arrDet as $data) {
-                        if(substr($data['comprobante'],0,1) == 1 || substr($data['comprobante'],0,1) == 2
-                        || substr($data['comprobante'],0,1) == 3){
+                        if(substr($data['comprobante'],0,1) == 3){
                             if(strlen($data['comprobante']) == 1){
                                 $objPHPExcel-> getActiveSheet ()
                                     -> getStyle ("A$row:D$row")
@@ -113,25 +263,56 @@
                             $objPHPExcel->setActiveSheetIndex(0)
                             ->setCellValueExplicit ("A$row", $data['comprobante'] )
                             ->setCellValueExplicit ("B$row", $data['nombre'] )
-                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']) )
-                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0));
+                            ->setCellValueExplicit ("C$row", formatNum(abs($data['saldo_final'])) )
+                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum(abs($data['anterior']['saldo_final'])) : formatNum(0));
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                             $row++;
                         }
                     }
+
+                    $utilidad = -1*$arrData['utilidad'];
+                    $utilidadAnterior = -1*$arrData['utilidad_anterior'];
+
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "31" )
+                    ->setCellValueExplicit ("B$row", "RESULTADO DEL EJERCICIO" )
+                    ->setCellValueExplicit ("C$row", formatNum($utilidad) )
+                    ->setCellValueExplicit ("D$row", formatNum($utilidadAnterior));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $row++;
+
+                    //PASIVO + PATRIMONIO
                     $objPHPExcel-> getActiveSheet ()
-                                    -> getStyle ("A$row:D$row")
-                                    -> getFill ()
-                                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-                                    -> getStartColor ()
-                                    -> setRGB ('99ddff');
+                    -> getStyle ("A$row:D$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValueExplicit ("A$row", "" )
                     ->setCellValueExplicit ("B$row", "PASIVO + PATRIMONIO" )
-                    ->setCellValueExplicit ("C$row", formatNum($intActivo) )
-                    ->setCellValueExplicit ("D$row", formatNum($intActivoAnterior));
+                    ->setCellValueExplicit ("C$row", formatNum(abs($intActivo)) )
+                    ->setCellValueExplicit ("D$row", formatNum(abs($intActivoAnterior)));
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
+
+                    //UTILIDAD
+                    $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A$row:D$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", "" )
+                    ->setCellValueExplicit ("B$row", "TOTAL" )
+                    ->setCellValueExplicit ("C$row", formatNum($arrData['total']) )
+                    ->setCellValueExplicit ("D$row", formatNum($arrData['total_anterior']));
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
+                    $row++;
+
                     foreach ($arrDet as $data) {
                         if(substr($data['comprobante'],0,1) == 8 || substr($data['comprobante'],0,1) == 9){
                             if(strlen($data['comprobante']) == 1){
@@ -174,8 +355,6 @@
                 $arrFechaFinal = explode("-",$_POST['fecha_final']);
                 $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
                 $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-                $intActivo = $arrData['activo'];
-                $intActivoAnterior = $arrData['activo_anterior'];
                 $arrDet = $arrData['data']['data'];
 
 
@@ -254,7 +433,6 @@
                         $totalPasivoNoCorriente+= $e['saldo_final'];
                         $totalPasivoAnteriorNoCorriente+= $e['anterior']['saldo_final'];
                     }
-
                 }
                 //Activos
                 $pdf->SetFont('helvetica','B',7);
@@ -312,8 +490,8 @@
                 $pdf->SetFillColor(153,221,255);
                 $pdf->MultiCell(47.5,$height,"2","",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(47.5,$height,"PASIVOS","",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($arrMayoresTotales[1]['saldo_final']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,!empty($arrMayoresTotales[1]['anterior'])? formatNum($arrMayoresTotales[1]['anterior']['saldo_final']) : formatNum(0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum(abs($arrMayoresTotales[1]['saldo_final'])),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,!empty($arrMayoresTotales[1]['anterior'])? formatNum(abs($arrMayoresTotales[1]['anterior']['saldo_final'])) : formatNum(0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 //Corriente
@@ -322,17 +500,20 @@
 
                 $pdf->MultiCell(47.5,$height,"","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(47.5,$height,"CORRIENTE","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoAnteriorCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum(abs($totalPasivoCorriente)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum(abs($totalPasivoAnteriorCorriente)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 foreach ($arrPasivosCorrientes as $data) {
+                    $intSaldoFinalActual = $data['saldo_final'] < 0 ? -1*$data['saldo_final'] : $data['saldo_final'];
+                    $intSaldoFinalAnterior = !empty($data['anterior']) ? $data['anterior']['saldo_final'] : 0;
+                    $intSaldoFinalAnterior = $intSaldoFinalAnterior < 0 ? -1*$intSaldoFinalAnterior  : $intSaldoFinalAnterior;
                     $pdf->SetFillColor(245,245,245);
                     $pdf->SetFont('helvetica','',7);
                     $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($intSaldoFinalActual),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($intSaldoFinalAnterior),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $fill = !$fill;
                 }
@@ -343,17 +524,20 @@
 
                 $pdf->MultiCell(47.5,$height,"","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(47.5,$height,"NO CORRIENTE","",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoNoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($totalPasivoAnteriorNoCorriente),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum(abs($totalPasivoNoCorriente)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum(abs($totalPasivoAnteriorNoCorriente)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 foreach ($arrPasivosNoCorrientes as $data) {
+                    $intSaldoFinalActual = $data['saldo_final'] < 0 ? -1*$data['saldo_final'] : $data['saldo_final'];
+                    $intSaldoFinalAnterior = !empty($data['anterior']) ? $data['anterior']['saldo_final'] : 0;
+                    $intSaldoFinalAnterior = $intSaldoFinalAnterior < 0 ? -1*$intSaldoFinalAnterior  : $intSaldoFinalAnterior;
                     $pdf->SetFillColor(245,245,245);
                     $pdf->SetFont('helvetica','',7);
                     $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($intSaldoFinalActual),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,$height,formatNum($intSaldoFinalAnterior),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $fill = !$fill;
                 }
@@ -371,8 +555,8 @@
                         }
                         $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,formatNum(abs($data['saldo_final'])),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum(abs($data['anterior']['saldo_final'])) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         $fill = !$fill;
                     }
@@ -380,10 +564,13 @@
                 $pdf->SetFillColor(245,245,245);
                 $pdf->SetFont('helvetica','',7);
 
+                $utilidad = -1*$arrData['utilidad'];
+                $utilidadAnterior = -1*$arrData['utilidad_anterior'];
+
                 $pdf->MultiCell(47.5,$height,"31","",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(47.5,$height,"RESULTADO DEL EJERCICIO","",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($arrData['utilidad']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($arrData['utilidad_anterior']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($utilidad),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum($utilidadAnterior),"",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 //PATRIMONIO + PASIVO
@@ -391,8 +578,8 @@
                 $pdf->SetFillColor(153,221,255);
                 $pdf->MultiCell(47.5,$height,"","",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(47.5,$height,"ACTIVO = PASIVO + PATRIMONIO","",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($arrData['activo']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($arrData['activo_anterior']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum(-1*$arrData['activo']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(47.5,$height,formatNum(-1*$arrData['activo_anterior']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 //UTILIDAD
@@ -422,53 +609,6 @@
                         $fill = !$fill;
                     }
                 }
-                /*
-                foreach ($arrActivosCorrientes as $data) {
-
-                    if(substr($data['comprobante'],0,1) == 1 || substr($data['comprobante'],0,1) == 2
-                    || substr($data['comprobante'],0,1) == 3){
-                        $pdf->SetFillColor(245,245,245);
-                        $pdf->SetFont('helvetica','',7);
-                        if(strlen($data['comprobante']) == 1){
-                            $pdf->SetFont('helvetica','B',7);
-                            $pdf->SetFillColor(153,221,255);
-                            $fill = true;
-                        }
-                        $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
-                        $fill = !$fill;
-                    }
-                }
-                $pdf->SetFont('helvetica','B',7);
-                $pdf->SetFillColor(153,221,255);
-                $pdf->MultiCell(47.5,$height,"","",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,"PASIVO + PATRIMONIO","",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($intActivo),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(47.5,$height,formatNum($intActivoAnterior),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->ln();
-                foreach ($arrDet as $data) {
-                    if(substr($data['comprobante'],0,1) == 8 || substr($data['comprobante'],0,1) == 9){
-                        $pdf->SetFillColor(245,245,245);
-                        $pdf->SetFont('helvetica','',7);
-                        if(strlen($data['comprobante']) == 1){
-                            $pdf->SetFont('helvetica','B',7);
-                            $pdf->SetFillColor(153,221,255);
-                            $fill = true;
-                        }
-                        $pdf->MultiCell(47.5,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,formatNum($data['saldo_final']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,$height,!empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
-                        $fill = !$fill;
-                        if($pdf->GetY()>230){
-                            $pdf->AddPage();
-                        }
-                    }
-                }*/
 
                 $pdf->ln();
                 $pdf->Output('estado_financiero.pdf', 'I');
