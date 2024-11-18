@@ -71,11 +71,11 @@
                         <h2 class="titulos m-0">Liquidar predial autorizado</h2>
                         <div class="d-flex w-100">
                             <div class="form-control w-25">
-                                <label class="form-label m-0" for="">Digite el estado de cuenta a facturar:</label>
+                                <label class="form-label m-0" for="">Digite el estado de cuenta a liquidar:</label>
                                 <input type="number" v-model="txtCodigo">
                             </div>
                             <div class="form-control">
-                                <label class="form-label m-0" for="">Nro de factura generado</label>
+                                <label class="form-label m-0" for="">Nro de liquidacion generado</label>
                                 <input type="text" :value="txtCodigoFactura" disabled>
                             </div>
                         </div>
