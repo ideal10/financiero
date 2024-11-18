@@ -4,6 +4,7 @@
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
+    require_once BASE_URL."/Librerias/vendor/autoload.php";
     session_start();
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
@@ -445,5 +446,18 @@
         $sql = "SELECT nombre,cuenta FROM cuentasnicsp";
         $request = $con->select_all($sql);
         return $request;
+    }
+    function genBarcodePredial($total,$id){
+        $con = new Mysql();
+        $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
+        $sql = "SELECT * FROM codigosbarras WHERE tipo = '01' AND estado = 'S'";
+        $request = $con->select($sql);
+
+        $codeImg = chr(241).$request['codini'].$request['codigo']."802001".
+        sprintf('%07d', $id)."111005001".chr(241) . '3900' . sprintf('%010d', $total).chr(241) . '96' .date("Ymd");
+
+        $codeHuman = "(".$request['codini'].")".$request['codigo']."(8020)01".
+        sprintf('%07d', $id)."111005001".'(3900)' . sprintf('%010d', $total).'(96)'.date("Ymd");
+        return array("img"=>base64_encode($generator->getBarcode($codeImg, $generator::TYPE_CODE_128)),"human"=>$codeHuman);
     }
 ?>
