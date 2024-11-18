@@ -12,13 +12,15 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
+                    $request = configBasica();
+                    $strNit = $request['nit'];
+                    $strRazon = $request['razonsocial'];
+                    $fileName = 'estado_resultados_'.strtolower($strRazon)."_".$strNit.'';
                     $arrData = json_decode($_POST['data'],true);
                     $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                     $arrFechaFinal = explode("-",$_POST['fecha_final']);
                     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
                     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-                    $intActivo = $arrData['activo'];
-                    $intActivoAnterior = $arrData['activo_anterior'];
                     $arrDet = $arrData['data']['data'];
 
                     $objPHPExcel = new PHPExcel();
@@ -44,7 +46,7 @@
                     ->mergeCells('A1:D1')
                     ->mergeCells('A2:D2')
                     ->mergeCells('B3:D3')
-                    ->setCellValue('A1', 'CONTABILIDAD')
+                    ->setCellValue('A1', $strRazon.' - CONTABILIDAD')
                     ->setCellValue('A2', 'ESTADO DE RESULTADOS')
                     ->setCellValue('A3', 'Fecha')
                     ->setCellValue('A4', 'Código')
@@ -137,7 +139,7 @@
 
                     //----Guardar documento----
                     header('Content-Type: application/vnd.ms-excel');
-                    header('Content-Disposition: attachment;filename="estado_resultados.xlsx"');
+                    header('Content-Disposition: attachment;filename="'.$fileName.'.xlsx"');
                     header('Cache-Control: max-age=0');
                     $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
                     $objWriter->save('php://output');
@@ -147,6 +149,10 @@
         }
         public function exportPdf(){
             if(!empty($_SESSION)){
+                $request = configBasica();
+                $strNit = $request['nit'];
+                $strRazon = $request['razonsocial'];
+                $fileName = 'estado_resultados_'.strtolower($strRazon)."_".$strNit.'';
                 $arrData = json_decode($_POST['data'],true);
                 $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                 $arrFechaFinal = explode("-",$_POST['fecha_final']);
@@ -218,8 +224,7 @@
                 $pdf->MultiCell(47.5,$height,formatNum($arrData['utilidad_anterior']['utilidad']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 
                 $pdf->ln();
-                $pdf->Output('estado_financiero.pdf', 'I');
-
+                $pdf->Output($fileName.'.pdf', 'I');
             }
             die();
         }

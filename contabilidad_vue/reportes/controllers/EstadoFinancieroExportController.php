@@ -12,6 +12,10 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
+                    $request = configBasica();
+                    $strNit = $request['nit'];
+                    $strRazon = $request['razonsocial'];
+                    $fileName = 'estado_financiero_'.strtolower($strRazon)."_".$strNit.'';
                     $arrData = json_decode($_POST['data'],true);
                     $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                     $arrFechaFinal = explode("-",$_POST['fecha_final']);
@@ -44,7 +48,7 @@
                     ->mergeCells('A1:D1')
                     ->mergeCells('A2:D2')
                     ->mergeCells('B3:D3')
-                    ->setCellValue('A1', 'CONTABILIDAD')
+                    ->setCellValue('A1', $strRazon.' - CONTABILIDAD')
                     ->setCellValue('A2', 'ESTADO DE SITUACIÓN FINANCIERA')
                     ->setCellValue('A3', 'Fecha')
                     ->setCellValue('A4', 'Código')
@@ -339,7 +343,7 @@
 
                     //----Guardar documento----
                     header('Content-Type: application/vnd.ms-excel');
-                    header('Content-Disposition: attachment;filename="estado_financiero.xlsx"');
+                    header('Content-Disposition: attachment;filename="'.$fileName.'.xlsx"');
                     header('Cache-Control: max-age=0');
                     $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
                     $objWriter->save('php://output');
@@ -349,7 +353,10 @@
         }
         public function exportPdf(){
             if(!empty($_SESSION)){
-
+                $request = configBasica();
+                $strNit = $request['nit'];
+                $strRazon = $request['razonsocial'];
+                $fileName = 'estado_financiero_'.strtolower($strRazon)."_".$strNit.'';
                 $arrData = json_decode($_POST['data'],true);
                 $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                 $arrFechaFinal = explode("-",$_POST['fecha_final']);
@@ -611,7 +618,7 @@
                 }
 
                 $pdf->ln();
-                $pdf->Output('estado_financiero.pdf', 'I');
+                $pdf->Output($fileName.'.pdf', 'I');
 
             }
             die();
