@@ -36,7 +36,7 @@
                     "vision" => $data["vision"]
                 ];
                 $arrResponse = array("status" => true, "info" => $info, "objetivos" => $objetivos);
-                // echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -54,7 +54,8 @@
                     "$_POST[fechaIni]",
                     "$_POST[fechaFin]",
                     strtoupper(strClean(replaceChar($_POST["vision"]))),
-                    strtoupper(strClean($txtObjetivos))
+                    strtoupper(strClean($txtObjetivos)),
+                    'S'
                 ];
 
                 $response = $this->insertPdt($data);
@@ -66,6 +67,21 @@
                     $arrResponse = array("status" => false, "msg" => "Error en guardar, intente de nuevo");
                 }
 
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function delPdt() {
+            if (!empty($_SESSION)) {
+                $id = (int) $_POST["id"];
+                $resp = $this->changeStatus($id);
+                if ($resp > 0) {
+                    $arrResponse = array("status" => true, "msg" => "PDT elminado con exito");
+                }
+                else {
+                    $arrResponse = array("status" => false, "msg" => "Error en eliminar, intente de nuevo");
+                }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -84,6 +100,8 @@
             $obj->getSearch();
         } else if ($accion == 'getVisualize') {
             $obj->getVisualize();
+        } else if ($accion == "delPdt") {
+            $obj->delPdt();
         }
     }
 ?>

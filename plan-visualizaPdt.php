@@ -32,6 +32,17 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <style>
+            body {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 16px; /* Tamaño estándar */
+                line-height: 1.6; /* Espaciado cómodo */
+                color: #333; /* Color del texto */
+                background-color: #f9f9f9; /* Fondo suave */
+                margin: 0;
+                padding: 0;
+            }
+        </style>
 	</head>
 	<body>
 		<header>
@@ -50,13 +61,9 @@
                     <tr><?php menu_desplegable("plan");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-creaPdt'">
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
-                    </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
-                        <span>Guardar</span>
-                        <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
                     <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-buscaPdt'">
                         <span>Buscar</span>
@@ -84,24 +91,40 @@
                         <div>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <h2>Plan de desarrollo municipal 2024 - 2027</h2>
+                                    <h2 class="m-0">Plan de desarrollo municipal 2024 - 2027</h2>
                                     <h3>Periodo gobierno 2024 - 2027</h3>
-                                    <!-- <label class="form-label m-0" for="">Plan de desarrollo municipal 2024 - 2027</label> -->
-                                    <!-- <label class="form-label m-0" for="">Periodo gobierno 2024 - 2027</label> -->
-
                                 </div>
 
                                 <div class="form-control w-25">
-                                    
-                                    <label class="form-label m-0" for="">Avance general: 33%</label>
+                                    <h2 class="m-0">Avance general: 33%</h2>
                                 </div>
                             </div>
 
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Mandatario: </label>
-                                    <label class="form-label m-0" for="">Fecha inicio: </label>
-                                    <label class="form-label m-0" for="">Fecha de fin: </label>
+                                    <label class="form-label m-0" for="">Mandatario: {{representante}}</label>
+                                    <label class="form-label m-0" for="">Fecha inicio: {{fechaIni}}</label>
+                                    <label class="form-label m-0" for="">Fecha de fin: {{fechaFin}}</label>
+                                </div>
+
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Presupuesto total: $500,000,000</label>
+                                    <progress value="50" max="100"></progress>
+                                </div>
+                            </div>
+
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Visión</label>
+                                    <textarea v-model="vision" style="resize: vertical; height: 200px;"></textarea>
+                                </div>
+                                <div class="form-control w-15">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Objetivos</label>
+                                    <ul v-for="(obj, index) in objetivos">
+                                        <li>{{obj}}</li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
@@ -109,67 +132,153 @@
                 </div>
 
                 <div class="bg-white" v-show="typeVista == 2">
-                    <div>
-                        <h2 class="titulos m-0">Ejes estratégicos</h2>
-                        
-                        <div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Nombre del PDT<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="namePdt">
-                                </div>
-
-                            </div>
+                    <div class="nav-tabs bg-white p-1">
+                        <div class="nav-item" :class="vistaEjes == 1 ? 'active' : ''" @click="vistaEjes = 1">Tabla</div>
+                        <div class="nav-item" :class="vistaEjes == 2 ? 'active' : ''" @click="vistaEjes = 2">Gráfico</div>
+                    </div>
+                    
+                    <div v-show="vistaEjes == 1">
+                        <div class="table-responsive">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Item</th>
+                                        <th>Eje estrategico</th>
+                                        <th>Presupuesto (%)</th>
+                                        <th>Avance (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-center">
+                                        <td>1</td>
+                                        <td>Desarrollo social</td>
+                                        <td>40%</td>
+                                        <td>
+                                            <div>
+                                                <progress value="35" max="100"></progress>
+                                                35%
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
-                    </div>                       
+                    </div>
+
+                    <div v-show="vistaEjes == 2">
+                        <p>Grafico</p>
+                    </div>                      
                 </div>
 
                 <div class="bg-white" v-show="typeVista == 3">
-                    <div>
-                        <h2 class="titulos m-0">Indicadores de resultados</h2>
-                        
-                        <div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Nombre del PDT<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="namePdt">
-                                </div>
-
-                            </div>
+                    <div class="nav-tabs bg-white p-1">
+                        <div class="nav-item" :class="vistaResultados == 1 ? 'active' : ''" @click="vistaResultados = 1">Tabla</div>
+                        <div class="nav-item" :class="vistaResultados == 2 ? 'active' : ''" @click="vistaResultados = 2">Gráfico</div>
+                    </div>
+                    
+                    <div v-show="vistaResultados == 1">
+                        <div class="table-responsive">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Item</th>
+                                        <th>Indicador</th>
+                                        <th>Linea base</th>
+                                        <th>Meta</th>
+                                        <th>Avance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-center">
+                                        <td>1</td>
+                                        <td>Tasa de desempleo</td>
+                                        <td>10%</td>
+                                        <td>7%</td>
+                                        <td>8.5%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
-                    </div>                       
+                    </div>
+
+                    <div v-show="vistaResultados == 2">
+                        <p>Grafico</p>
+                    </div>
                 </div>
 
                 <div class="bg-white" v-show="typeVista == 4">
-                    <div>
-                        <h2 class="titulos m-0">Indicadores de producto</h2>
-                        
-                        <div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Nombre del PDT<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="namePdt">
-                                </div>
+                    <div class="nav-tabs bg-white p-1">
+                        <div class="nav-item" :class="vistaIndicadores == 1 ? 'active' : ''" @click="vistaIndicadores = 1">Tabla</div>
+                        <div class="nav-item" :class="vistaIndicadores == 2 ? 'active' : ''" @click="vistaIndicadores = 2">Gráfico</div>
+                    </div>               
 
-                            </div>
+                    <div v-show="vistaIndicadores == 1">
+                        <div class="table-responsive">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Item</th>
+                                        <th>Indicador</th>
+                                        <th>Meta</th>
+                                        <th>Avance</th>
+                                        <th>Progreso</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-center">
+                                        <td>1</td>
+                                        <td>Kilometros de vías construidas</td>
+                                        <td>100</td>
+                                        <td>400</td>
+                                        <td>
+                                            <progress value="50" max="100"></progress>
+                                            50%
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
-                    </div>                       
+                    </div>
+
+                    <div v-show="vistaIndicadores == 2">
+                        <p>Grafico</p>
+                    </div>
                 </div>
 
                 <div class="bg-white" v-show="typeVista == 5">
-                    <div>
-                        <h2 class="titulos m-0">Iniciativas SGR (Sistema general de regalias)</h2>
-                        
-                        <div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Nombre del PDT<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="namePdt">
-                                </div>
-
-                            </div>
+                    <div class="nav-tabs bg-white p-1">
+                        <div class="nav-item" :class="vistaIniciativas == 1 ? 'active' : ''" @click="vistaIniciativas = 1">Tabla</div>
+                        <div class="nav-item" :class="vistaIniciativas == 2 ? 'active' : ''" @click="vistaIniciativas = 2">Gráfico</div>
+                    </div>                    
+                    
+                    <div v-show="vistaIniciativas == 1">
+                        <div class="table-responsive">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Item</th>
+                                        <th>Iniciativa</th>
+                                        <th>Presupuesto</th>
+                                        <th>Avance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-center">
+                                        <td>1</td>
+                                        <td>Construcción de acueducto rural</td>
+                                        <td>$5.000.000.000</td>
+                                        <td>
+                                            <progress value="50" max="100"></progress>50%
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
-                    </div>                       
+                    </div>
+
+                    <div v-show="vistaIniciativas == 2">
+                        <p>Grafico</p>
+                    </div>
                 </div>
 
             </article>
