@@ -93,7 +93,7 @@
                 <div ref="rTabsContent" class="nav-tabs-content">
                     <div class="nav-content active">
                         <div>
-                            <h2 class="titulos m-0">Creación de contrato</h2>
+                            <h2 class="titulos m-0">Editar contrato laboral</h2>
                             <div class="d-flex w-100">
                                 <div class="w-50 d-flex">
                                     <div class="form-control w-50">

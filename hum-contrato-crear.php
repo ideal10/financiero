@@ -89,7 +89,7 @@
                 <div ref="rTabsContent" class="nav-tabs-content">
                     <div class="nav-content active">
                         <div>
-                            <h2 class="titulos m-0">Creación de contrato</h2>
+                            <h2 class="titulos m-0">Crear contrato laboral</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                             <div class="d-flex w-100">
                                 <div class="w-50 d-flex">
