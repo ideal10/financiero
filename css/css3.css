@@ -3887,7 +3887,7 @@ tbody, td, tfoot, th, thead, tr {
     border-style: solid;
     border-width: 0;
 }
-.colordobleclik{
+/* .colordobleclik{
     background-color: var(--color-warning) !important;
     border-color: var(--color-warning) !important;
     box-shadow: none !important;
@@ -3895,7 +3895,7 @@ tbody, td, tfoot, th, thead, tr {
 .colordobleclik:hover{
     border-color: var(--color-warning) !important;
     box-shadow: none !important;
-}
+} */
 /***********************TABS**********************/
 .nav-tabs{
     display: flex;
