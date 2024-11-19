@@ -114,6 +114,48 @@
             }
             return $request;
         }
+        public function selectSearch(){
+            $sql = "SELECT
+            cab.id,
+            cab.tercero,
+            cab.tipo,
+            cab.periodo,
+            DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_inicial,
+            DATE_FORMAT(cab.fecha_final,'%Y-%m-%d') as fecha_final,
+            cab.banco,
+            cab.cuenta,
+            cab.cargo_id,
+            cab.jornada,
+            cab.contrato,
+            cab.estado,
+            c.nombrecargo as nombre_cargo,
+            s.valor as salario,
+            s.id_nivel as escala,
+            s.nombre as nivel_salarial,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre_tercero,
+            b.nombre as nombre_banco,
+            p.nombre as nombre_periodo,
+            t.direccion,
+            t.tipodoc
+            FROM hum_contratos cab
+            INNER JOIN terceros t ON cab.tercero = t.cedulanit
+            INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo
+            INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+            INNER JOIN humperiodos p ON cab.periodo = p.id_periodo
+            INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
+            WHERE cab.id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
+                $requestRuta = $this->select($sqlRuta);
+                $request['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
+                $request['jornada'] = json_decode($request['jornada'],JSON_UNESCAPED_UNICODE);
+                $request['contrato'] = json_decode($request['contrato'],JSON_UNESCAPED_UNICODE);
+            }
+            return $request;
+        }
         public function insertContrato(string $strTercero, int $intTipoContrato, int $intPeriodoId, string $strFechaInicio, string $strFechaFinal,
             string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato){
 

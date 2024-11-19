@@ -86,7 +86,10 @@
             die();
         }
         public function getSearch(){
-
+            if(!empty($_SESSION)){
+                $request = $this->selectSearch();
+                dep($request);exit;
+            }
             die();
         }
     }
@@ -99,6 +102,8 @@
             $obj->save();
         }else if($_POST['action']=="edit"){
             $obj->getEdit();
+        }else if($_POST['action']=="search"){
+            $obj->getSearch();
         }
     }
 

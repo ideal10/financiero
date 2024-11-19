@@ -65,6 +65,8 @@ var app = new Vue({
             intPageVal: "",
             txtConsecutivo:0,
             txtRutaAnexo:"",
+            arrSearch:[],
+            arrSearchCopy:[]
         }
     },
     mounted() {
@@ -155,17 +157,13 @@ var app = new Vue({
             }
         },
         getSearch:async function(){
-            /*const formData = new FormData();
-            formData.append("action","gen");
-            formData.append("fecha_inicial",this.txtFechaInicial);
-            formData.append("fecha_final",this.txtFechaFinal);
-            formData.append("search",this.txtSearch);
-            this.isLoading = true;
+            const formData = new FormData();
+            formData.append("action","search");
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData;
-            this.txtResultados = this.arrSearchData.length;
-            this.isLoading = false;*/
+            this.arrSearch = objData;
+            this.arrSearchCopy = objData;
+            this.txtResultados = this.arrSearchCopy.length;
         },
         save:async function(){
             if(this.selectContrato == 2){
