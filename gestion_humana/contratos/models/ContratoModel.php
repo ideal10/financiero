@@ -115,18 +115,21 @@
             return $request;
         }
         public function selectSearch(){
+            $arrTipoContrato = [
+                1=>"INDEFINIDO",
+                2=>"FIJO",
+                3=>"OBRA O LABOR"
+            ];
             $sql = "SELECT
             cab.id,
             cab.tercero,
             cab.tipo,
             cab.periodo,
-            DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_inicial,
-            DATE_FORMAT(cab.fecha_final,'%Y-%m-%d') as fecha_final,
+            DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
+            DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
             cab.banco,
             cab.cuenta,
             cab.cargo_id,
-            cab.jornada,
-            cab.contrato,
             cab.estado,
             c.nombrecargo as nombre_cargo,
             s.valor as salario,
@@ -145,14 +148,14 @@
             INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             INNER JOIN humperiodos p ON cab.periodo = p.id_periodo
             INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
-            WHERE cab.id = $this->intConsecutivo";
-            $request = $this->select($sql);
+            ORDER BY cab.id DESC";
+            $request = $this->select_all($sql);
             if(!empty($request)){
-                $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
-                $requestRuta = $this->select($sqlRuta);
-                $request['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
-                $request['jornada'] = json_decode($request['jornada'],JSON_UNESCAPED_UNICODE);
-                $request['contrato'] = json_decode($request['contrato'],JSON_UNESCAPED_UNICODE);
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $request[$i]['fecha_final'] = $request[$i]['tipo'] == 1 ? "N/A" : $request[$i]['fecha_final'];
+                    $request[$i]['tipo'] = $arrTipoContrato[$request[$i]['tipo']];
+                }
             }
             return $request;
         }

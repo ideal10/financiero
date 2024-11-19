@@ -25,6 +25,7 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
+                    $tipo = intval($_POST['tipo']);
                     $arrPeriodo = $arrData['periodo'];
                     $arrCuenta = $arrData['cuenta_bancaria'];
                     $arrCargo = $arrData['cargo'];
@@ -88,7 +89,7 @@
         public function getSearch(){
             if(!empty($_SESSION)){
                 $request = $this->selectSearch();
-                dep($request);exit;
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

@@ -41,7 +41,7 @@
 		</header>
 
         <main id="myapp" v-cloak>
-            <input type="hidden" value = "2" ref="pageType">
+            <input type="hidden" value = "3" ref="pageType">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
@@ -78,40 +78,34 @@
                     </div>
                     <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
                 </div>
-                <div class="table-responsive">
+                <div class="table-responsive overflow-auto" style="height:55vh">
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr>
-                                <th class="text-center">Item</th>
                                 <th>Código</th>
-                                <th>Nombre</th>
-                                <th>Clase</th>
-                                <th>Grupo</th>
-                                <th>Tipo</th>
+                                <th>Tercero</th>
+                                <th>Nombre tercero</th>
+                                <th>Fecha inicio</th>
+                                <th>Fecha fin</th>
+                                <th>Tipo contrato</th>
+                                <th>Cargo</th>
+                                <th>Salario</th>
+                                <th>Periodo de pago</th>
                                 <th>Estado</th>
-                                <th>Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy"
-                            :key="index"
-                            @dblclick="window.location.href='cont-programacionActivosEditar?id='+data.codigo">
-                                <td>{{index+1}}</td>
-                                <td>{{data.codigo}}</td>
-                                <td>{{data.nombre}}</td>
-                                <td>{{data.clase+"-"+data.clase_nombre}}</td>
-                                <td>{{data.grupo+"-"+data.grupo_nombre}}</td>
-                                <td>{{data.tipo+"-"+data.tipo_nombre}}</td>
-                                <td class="text-center"><span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span></td>
-                                <td class="d-flex justify-center">
-                                        <div class="d-flex align-items-center ">
-                                            <label :for="'labelCheckName'+index" class="form-switch">
-                                                <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
-                                                <span></span>
-                                            </label>
-                                        </div>
-                                    </td>
-                                </tr>
+                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-contrato-editar?id='+data.id">
+                                <td>{{data.id}}</td>
+                                <td>{{data.tercero}}</td>
+                                <td>{{data.nombre_tercero}}</td>
+                                <td>{{data.fecha_inicial}}</td>
+                                <td>{{data.fecha_final}}</td>
+                                <td>{{data.tipo}}</td>
+                                <td>{{data.nombre_cargo}}</td>
+                                <td>{{formatNum(data.salario)}}</td>
+                                <td>{{data.nombre_periodo}}</td>
+                                <td>{{data.estado}}</td>
                             </tr>
                         </tbody>
                     </table>

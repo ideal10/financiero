@@ -66,7 +66,9 @@ var app = new Vue({
             txtConsecutivo:0,
             txtRutaAnexo:"",
             arrSearch:[],
-            arrSearchCopy:[]
+            arrSearchCopy:[],
+            txtSearch:"",
+            txtResultados:0,
         }
     },
     mounted() {
@@ -181,22 +183,22 @@ var app = new Vue({
                     Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
                     return false;
                 }
-            }
-            if(this.txtCuentaBancaria == ""){
-                Swal.fire("Atención","Debe escribir la cuenta bancaria.","warning");
-                return false;
-            }
-            if(this.objCargo.codigo == ""){
-                Swal.fire("Atención","Debe asignar el cargo.","warning");
-                return false;
-            }
-            if(this.objTercero.codigo == ""){
-                Swal.fire("Atención","Debe asignar el tercero.","warning");
-                return false;
-            }
-            if(app.arrObligaciones.length == 0){
-                Swal.fire("Atención","Debe asignar las obligaciones del empleado y empleador.","warning");
-                return false;
+                if(this.txtCuentaBancaria == ""){
+                    Swal.fire("Atención","Debe escribir la cuenta bancaria.","warning");
+                    return false;
+                }
+                if(this.objCargo.codigo == ""){
+                    Swal.fire("Atención","Debe asignar el cargo.","warning");
+                    return false;
+                }
+                if(this.objTercero.codigo == ""){
+                    Swal.fire("Atención","Debe asignar el tercero.","warning");
+                    return false;
+                }
+                if(app.arrObligaciones.length == 0){
+                    Swal.fire("Atención","Debe asignar las obligaciones del empleado y empleador.","warning");
+                    return false;
+                }
             }
 
             const obj = {
@@ -317,6 +319,7 @@ var app = new Vue({
             if(type == "modal_tercero")search = this.txtSearchTercero.toLowerCase();
             if(type == "modal_cargo")search = this.txtSearchCargo.toLowerCase();
             if(type=="cod_tercero")search = this.objTercero.codigo;
+            if(type=="search")search = this.txtSearch;
 
             if(type=="modal_tercero"){
                 this.arrTercerosCopy = [...this.arrTerceros.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
@@ -327,6 +330,11 @@ var app = new Vue({
             }else if(type=="cod_tercero"){
                 const data = [...this.arrTerceros.filter(e=>e.codigo == search)];
                 this.objTercero = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
+            }else if(type=="search"){
+                this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre_tercero.toLowerCase().includes(search)
+                || e.nombre_cargo.toLowerCase().includes(search) || e.tipo.toLowerCase().includes(search) || e.nombre_periodo.toLowerCase().includes(search)
+                || e.tercero.toLowerCase().includes(search))];
+                this.txtResultados = this.arrSearchCopy.length;
             }
         },
         exportData:function(){
