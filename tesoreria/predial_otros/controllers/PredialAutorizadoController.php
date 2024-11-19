@@ -2,6 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/PredialAutorizadoModel.php';
+    require_once "../../../Librerias/vendor/autoload.php";
     session_start();
 
     class PredialAutorizadoController extends PredialAutorizadoModel{
@@ -96,7 +97,7 @@
                             $isoDate = $dateTime->format('Y-m-d\TH:i:s.u\Z');
                             $arrDet['pague_hasta']  = $isoDate;
                             $arrDet['private'] = true;
-                            $arrDet['barcode'] = genBarcodePredial($arrDet['totales']['liquidacion'],$id);
+                            $arrDet['barcode'] = $this->genBarcodePredial($arrDet['totales']['liquidacion'],$id);
                             $request = $this->insertFacturaPredial($id,$arrDet);
                             if($request > 0){
                                 insertAuditoria("teso_auditoria","teso_funciones_id",7,"Crear",$request);
@@ -120,6 +121,19 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+        public function genBarcodePredial($total,$id){
+            $con = new Mysql();
+            $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
+            $sql = "SELECT * FROM codigosbarras WHERE tipo = '01' AND estado = 'S'";
+            $request = $con->select($sql);
+
+            $codeImg = chr(241).$request['codini'].$request['codigo']."802001".
+            sprintf('%07d', $id)."111005001".chr(241) . '3900' . sprintf('%010d', $total).chr(241) . '96' .date("Ymd");
+
+            $codeHuman = "(".$request['codini'].")".$request['codigo']."(8020)01".
+            sprintf('%07d', $id)."111005001".'(3900)' . sprintf('%010d', $total).'(96)'.date("Ymd");
+            return array("img"=>base64_encode($generator->getBarcode($codeImg, $generator::TYPE_CODE_128)),"human"=>$codeHuman);
         }
     }
     if($_POST){
