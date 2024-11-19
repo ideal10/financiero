@@ -3732,7 +3732,7 @@ input[type='date'][readonly]
 .colordobleclik
 {
 	cursor:pointer;
-	background-color:hsla(43,100%,65%,1.00)!important;
+	background-color:#dbeafe!important;
 	opacity: 0.9;
 	transition: all 0.5s ease;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
