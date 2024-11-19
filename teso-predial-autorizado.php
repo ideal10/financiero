@@ -59,7 +59,7 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('teso-facturar-estado','','');mypop.focus();">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('teso-predial-autorizado','','');mypop.focus();">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
@@ -72,44 +72,138 @@
                         <div class="d-flex w-100">
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Digite el estado de cuenta a liquidar:</label>
-                                <input type="number" v-model="txtCodigo">
+                                <input type="number" v-model="txtCodigo" @keyup="getData()">
                             </div>
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Nro de liquidacion generado</label>
                                 <input type="text" :value="txtCodigoFactura" disabled>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </section>
-            <div v-show="isModal" class="modal">
-                <div class="modal-dialog modal-lg" >
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Buscar estados</h5>
-                            <button type="button" @click="isModal=false;" class="btn btn-close"><div></div><div></div></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="d-flex flex-column">
-                                <div class="form-control m-0 mb-3">
-                                    <input type="search" v-model="txtSearch" @keyup="search('modal')" placeholder="Buscar cuenta, cuenta bancaria o nombre">
-                                </div>
-                                <div class="form-control m-0 p-2">
-                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultados}}</span></label>
-                                </div>
+                        <h2 class="titulos m-0">Información predial</h2>
+                        <div class="d-flex">
+                            <div class="form-control d-flex flex-row">
+                                <label class="form-label fw-bold">Código catastral:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.codigo_catastro : ""}}</p>
                             </div>
-                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                <table class="table table-hover fw-normal p-2">
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Nro Documento:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.documento :""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Nombre propietario:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.nombre_propietario :""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Área del terreno:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.hectareas+" ha "+objEstado.metros_cuadrados+" m²" : ""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Área construida:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.area_construida+" m²" : ""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Dirección:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.direccion : ""}}</p>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Total:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.total :""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Orden:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.orden : ""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Vigencia:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? arrVigencias[0].vigencia : ""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Avaluo vigente:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? formatNum(objEstado.valor_avaluo) : ""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Tipo predio:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.predio_tipo+" ( Codigo: "+objEstado.predio_tipo_codigo+")" : ""}}</p>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label fw-bold">Destino económico:</label>
+                                <p class="m-0">{{objEstado.codigo_catastro ? objEstado.destino_economico+" ( Codigo: "+objEstado.codigo_destino_economico+")" : ""}}</p>
+                            </div>
+                        </div>
+                        <div v-show="objEstado.codigo_catastro">
+                            <h2 class="titulos m-0">Periodos a liquidar:  </h2>
+                            <div class="table-responsive" >
+                                <table  class="table fw-normal">
                                     <thead>
                                         <tr>
-                                            <th class="text-center">Cuenta</th>
-                                            <th class="text-center">Nombre</th>
+                                            <th class="d-flex justify-center">
+                                                <div class="d-flex align-items-center ">
+                                                    <label for="labelCheckAll" class="form-switch">
+                                                        <input type="checkbox" id="labelCheckAll" v-model="isCheckAll" checked @change="changeAll()">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
+                                            </th>
+                                            <th>Vigencia</th>
+                                            <th>Avaluo</th>
+                                            <th>Tasa x mil</th>
+                                            <th>Valor predial</th>
+                                            <th>Descuento incentivo</th>
+                                            <th>Recaudo predial</th>
+                                            <th>Intereses predial</th>
+                                            <th>Descuento intereses predial</th>
+                                            <th>Bomberil</th>
+                                            <th>Intereses bomberil</th>
+                                            <th>Ambiental</th>
+                                            <th>Intereses ambiental</th>
+                                            <th>Alumbrado</th>
+                                            <th>Liquidación</th>
+                                            <th>Dias de mora</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(data,index) in arrEstados" :key="index" @dblclick="selectItem(data)">
-                                            <td>{{data.codigo}}</td>
-                                            <td>{{data.nombre}}</td>
+                                        <tr v-for="(data,index) in arrVigencias" :key="index">
+                                            <td class="d-flex justify-center">
+                                                <div class="d-flex align-items-center ">
+                                                    <label :for="'labelCheckName'+index" class="form-switch">
+                                                        <input type="checkbox" :id="'labelCheckName'+index" @change="changeStatus(index)" :checked="data.selected">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td>{{data.vigencia}}</td>
+                                            <td>{{formatNum(data.valor_avaluo)}}</td>
+                                            <td>{{data.tasa_por_mil}}</td>
+                                            <td>{{formatNum(data.predial+data.predial_descuento)}}</td>
+                                            <td>{{formatNum(data.predial_descuento)}}</td>
+                                            <td>{{formatNum(data.predial)}}</td>
+                                            <td>{{formatNum(data.predial_intereses)}}</td>
+                                            <td>{{formatNum(data.predial_descuento_intereses)}}</td>
+                                            <td>{{formatNum(data.bomberil)}}</td>
+                                            <td>{{formatNum(data.bomberil_intereses)}}</td>
+                                            <td>{{formatNum(data.ambiental)}}</td>
+                                            <td>{{formatNum(data.ambiental_intereses)}}</td>
+                                            <td>{{formatNum(data.alumbrado)}}</td>
+                                            <td>{{formatNum(data.total_liquidacion)}}</td>
+                                            <td>{{data.dias_mora}}</td>
+                                        </tr>
+                                        <tr class="bg-white fw-bold">
+                                            <td colspan="2">Totales</td>
+                                            <td>{{formatNum(objTotales.total_avaluo)}}</td>
+                                            <td></td>
+                                            <td>{{formatNum(objTotales.total_predial)}}</td>
+                                            <td>{{formatNum(objTotales.total_incentivo)}}</td>
+                                            <td>{{formatNum(objTotales.total_recaudo)}}</td>
+                                            <td>{{formatNum(objTotales.total_predial_intereses)}}</td>
+                                            <td>{{formatNum(objTotales.total_predial_descuento_intereses)}}</td>
+                                            <td>{{formatNum(objTotales.total_bomberil)}}</td>
+                                            <td>{{formatNum(objTotales.total_intereses_bomberil)}}</td>
+                                            <td>{{formatNum(objTotales.total_ambiental)}}</td>
+                                            <td>{{formatNum(objTotales.total_intereses_ambiental)}}</td>
+                                            <td>{{formatNum(objTotales.total_alumbrado)}}</td>
+                                            <td>{{formatNum(objTotales.total_liquidacion)}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -117,7 +211,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
         </main>
 
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
