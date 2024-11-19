@@ -105,7 +105,7 @@
                                 <td>{{data.nombre_cargo}}</td>
                                 <td>{{formatNum(data.salario)}}</td>
                                 <td>{{data.nombre_periodo}}</td>
-                                <td>{{data.estado}}</td>
+                                <td class="text-center"><span :class="[data.estado == 'activo' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado}}</span></td>
                             </tr>
                         </tbody>
                     </table>

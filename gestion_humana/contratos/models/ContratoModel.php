@@ -115,11 +115,7 @@
             return $request;
         }
         public function selectSearch(){
-            $arrTipoContrato = [
-                1=>"INDEFINIDO",
-                2=>"FIJO",
-                3=>"OBRA O LABOR"
-            ];
+
             $sql = "SELECT
             cab.id,
             cab.tercero,
@@ -150,13 +146,6 @@
             INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
-            if(!empty($request)){
-                $total = count($request);
-                for ($i=0; $i < $total; $i++) {
-                    $request[$i]['fecha_final'] = $request[$i]['tipo'] == 1 ? "N/A" : $request[$i]['fecha_final'];
-                    $request[$i]['tipo'] = $arrTipoContrato[$request[$i]['tipo']];
-                }
-            }
             return $request;
         }
         public function insertContrato(string $strTercero, int $intTipoContrato, int $intPeriodoId, string $strFechaInicio, string $strFechaFinal,
@@ -198,6 +187,7 @@
         }
 
         public function insertRuta($id,$ruta){
+            $this->delete("DELETE FROM hum_contratos_anexos WHERE tipo = 'CONTRATO' AND documento_id = $id");
             $sql = "INSERT INTO hum_contratos_anexos(tipo,documento_id,ruta) VALUES(?,?,?)";
             $this->intConsecutivo = $id;
             $this->strRuta = $ruta;

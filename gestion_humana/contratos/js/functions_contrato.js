@@ -130,7 +130,6 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 const data = objData.data;
                 this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
@@ -168,20 +167,22 @@ var app = new Vue({
             this.txtResultados = this.arrSearchCopy.length;
         },
         save:async function(){
-            if(this.selectContrato == 2){
-                if(this.txtFechaTerminacion == ""){
-                    Swal.fire("Atención","El contrato a término fijo debe tener fecha de terminación.","warning");
-                    return false;
-                }
-                const fechaIngreso = new Date(this.txtFechaIngreso);
-                const fechaTerminacion = new Date(this.txtFechaTerminacion);
-                const result = fechaTerminacion.getFullYear() - fechaIngreso.getFullYear();
-                if(result > 3){
-                    Swal.fire("Atención","El contrato a término fijo no puede ser por más de 3 años.","warning");
-                    return false;
-                }else if(fechaTerminacion < fechaIngreso){
-                    Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
-                    return false;
+            if(this.txtConsecutivo == 0){
+                if(this.selectContrato == 2){
+                    if(this.txtFechaTerminacion == ""){
+                        Swal.fire("Atención","El contrato a término fijo debe tener fecha de terminación.","warning");
+                        return false;
+                    }
+                    const fechaIngreso = new Date(this.txtFechaIngreso);
+                    const fechaTerminacion = new Date(this.txtFechaTerminacion);
+                    const result = fechaTerminacion.getFullYear() - fechaIngreso.getFullYear();
+                    if(result > 3){
+                        Swal.fire("Atención","El contrato a término fijo no puede ser por más de 3 años.","warning");
+                        return false;
+                    }else if(fechaTerminacion < fechaIngreso){
+                        Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
+                        return false;
+                    }
                 }
                 if(this.txtCuentaBancaria == ""){
                     Swal.fire("Atención","Debe escribir la cuenta bancaria.","warning");
@@ -197,6 +198,11 @@ var app = new Vue({
                 }
                 if(app.arrObligaciones.length == 0){
                     Swal.fire("Atención","Debe asignar las obligaciones del empleado y empleador.","warning");
+                    return false;
+                }
+            }else{
+                if(app.pdfContrato ==""){
+                    Swal.fire("Atención","Debe seleccionar el archivo antes de guardar.","warning");
                     return false;
                 }
             }
@@ -240,14 +246,18 @@ var app = new Vue({
                     formData.append("action","save");
                     formData.append("data",JSON.stringify(obj));
                     formData.append("pdf",app.pdfContrato);
-                    formData.append("tipo",app.intPageVal);
+                    formData.append("consecutivo",app.txtConsecutivo);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id){
+                        if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
                                 window.location.href='hum-contrato-editar?id='+objData.id;
+                            },1500);
+                        }else{
+                            setTimeout(function(){
+                                window.location.reload();
                             },1500);
                         }
                     }else{

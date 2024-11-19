@@ -25,7 +25,7 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
-                    $tipo = intval($_POST['tipo']);
+                    $intConsecutivo = intval($_POST['consecutivo']);
                     $arrPeriodo = $arrData['periodo'];
                     $arrCuenta = $arrData['cuenta_bancaria'];
                     $arrCargo = $arrData['cargo'];
@@ -43,26 +43,39 @@
                         $strBancoId = $arrCuenta['banco']['codigo'];
                         $strCuentaBanco = $arrCuenta['numero'];
                         $intCargoId = $arrCargo['codigo'];
-                        $request = $this->insertContrato(
-                            $strTercero,
-                            $intTipoContrato,
-                            $intPeriodoId,
-                            $strFechaInicio,
-                            $strFechaFinal,
-                            $strBancoId,
-                            $strCuentaBanco,
-                            $intCargoId,
-                            $strJornada,
-                            $strContrato
-                        );
-                        if($request > 0){
+                        if($intConsecutivo == 0){
+                            $request = $this->insertContrato(
+                                $strTercero,
+                                $intTipoContrato,
+                                $intPeriodoId,
+                                $strFechaInicio,
+                                $strFechaFinal,
+                                $strBancoId,
+                                $strCuentaBanco,
+                                $intCargoId,
+                                $strJornada,
+                                $strContrato
+                            );
+                        }else{
                             if($_FILES['pdf']){
+                                $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                uploadFile($_FILES['pdf'],$ruta);
+                                $request = $this->insertRuta($intConsecutivo,$ruta);
+                            }
+                        }
+
+                        if($request > 0){
+                            if($_FILES['pdf'] && $$intConsecutivo == 0 ){
                                 $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
                                 uploadFile($_FILES['pdf'],$ruta);
                                 $this->insertRuta($request,$ruta);
                             }
-                            $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
-                        }else if($request =="existe"){
+                            if($intConsecutivo == 0){
+                                $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
+                            }else{
+                                $arrResponse = array("status"=>true,"msg"=>"Contrato firmado cargado correctamente.");
+                            }
+                        }else if($request =="existe" && $intConsecutivo == 0){
                             $arrResponse = array("status"=>false,"msg"=>"El tercero ya tiene un contrato asignado. En caso de modificaciones debe dirigirse a novedades de contrato");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Error al guardar, inténtelo de nuevo.");
@@ -89,6 +102,19 @@
         public function getSearch(){
             if(!empty($_SESSION)){
                 $request = $this->selectSearch();
+                if(!empty($request)){
+                    $arrTipoContrato = [
+                        1=>"INDEFINIDO",
+                        2=>"FIJO",
+                        3=>"OBRA O LABOR"
+                    ];
+                    $total = count($request);
+                    for ($i=0; $i < $total; $i++) {
+                        $request[$i]['fecha_final'] = $request[$i]['tipo'] == 1 ? "N/A" : $request[$i]['fecha_final'];
+                        $request[$i]['tipo'] = $arrTipoContrato[$request[$i]['tipo']];
+                        $request[$i]['estado'] = strtolower(($request[$i]['estado']));
+                    }
+                }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
