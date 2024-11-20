@@ -9,27 +9,78 @@
             if(!empty($_SESSION)){
                 $arrData = array(
                     "motivos"=>$this->selectMotivos(),
-                    "contratos"=>$this->selectContratos()
+                    "contratos"=>$this->selectContratos(),
+                    "cargos"=>$this->selectCargos(),
+                    "terceros"=>getTerceros(),
+                    "bancos"=>$this->selectBancos(),
+                    "periodos"=>$this->selectPeriodos(),
                 );
                 echo json_encode($arrData);
             }
         }
         public function save(){
             if(!empty($_SESSION)){
-                dep($_FILES);
-                dep($_POST);exit;
+                if(empty($_POST['novedad']) || empty($_POST['contrato'])){
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }else{
+                    $intConsecutivo = intval($_POST['consecutivo']);
+                    $intNovedad = intval($_POST['novedad']);
+                    $intIdMotivo = intval($_POST['motivo']);
+                    $arrContrato = json_decode($_POST['contrato'],true);
+                    $arrData = json_decode($_POST['data'],true);
+                    $opcion = "";
+                    if($intConsecutivo == 0){
+                        $opcion = 1;
+                        $request = $this->insertData($intNovedad,$intIdMotivo,$arrContrato,$arrData);
+                    }else{
+                        if($_FILES['pdf']){
+                            $ruta = 'renovado_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
+                            uploadFile($_FILES['pdf'],$ruta);
+                            $request = $this->updateRuta($intConsecutivo,$ruta);
+                        }
+                    }
+                    if($request > 0){
+                        if($opcion == 1){
+                            if($_FILES['pdf']){
+                                $ruta = 'renovado_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                uploadFile($_FILES['pdf'],$ruta);
+                                $this->insertRuta($request,$ruta);
+                            }
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                        }else{
+                            $arrResponse = array("status"=>true,"msg"=>"Contrato firmado cargado correctamente.");
+                        }
+                    }else if($request =="existe"){
+                        if($intNovedad == 1){
+                            $arrResponse = array("status"=>false,"msg"=>"Este contrato ya fue renovado, debe retirarlo para renovarlo de nuevo.");
+                        }else if($intNovedad == 2){
+                            $arrResponse = array("status"=>false,"msg"=>"Este contrato ya fue retirado, debe renovarlo para retirarlo de nuevo.");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                    }
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function getEdit(){
             if(!empty($_SESSION)){
-
+                $intId = intval($_POST['codigo']);
+                $request = $this->selectEdit($intId);
+                if(!empty($request)){
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_contratos_novedades","id"));
+                }else{
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos_novedades ","id")-1);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function getSearch(){
             if(!empty($_SESSION)){
-
+                $request = $this->selectSearch();
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

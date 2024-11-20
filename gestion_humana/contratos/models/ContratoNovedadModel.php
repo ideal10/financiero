@@ -7,7 +7,11 @@
     error_reporting(E_ALL);*/
     class ContratoNovedadModel extends Mysql{
         private $intConsecutivo;
+        private $intIdNovedad;
+        private $intIdContrato;
         private $strMotivo;
+        private $intIdMotivo;
+        private $strRuta;
 
         function __construct(){
             parent::__construct();
@@ -54,8 +58,161 @@
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total ; $i++) {
-                    $request[$i]['jornada'] = json_decode($request['jornada'],JSON_UNESCAPED_UNICODE);
-                    $request[$i]['contrato'] = json_decode($request['contrato'],JSON_UNESCAPED_UNICODE);
+                    $request[$i]['jornada'] = json_decode($request[$i]['jornada'],JSON_UNESCAPED_UNICODE);
+                    $request[$i]['contrato'] = json_decode($request[$i]['contrato'],JSON_UNESCAPED_UNICODE);
+                }
+            }
+            return $request;
+        }
+        public function selectCargos(){
+            $sql = "SELECT
+            c.codcargo as codigo,
+            c.nombrecargo as nombre,
+            c.clasificacion,
+            s.valor,
+            s.id_nivel as escala,
+            s.nombre as nivel_salarial
+            FROM planaccargos c
+            INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+            WHERE c.estado = 'S' AND s.estado = 'S' ORDER BY c.codcargo DESC";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectBancos(){
+            $sql = "SELECT codigo, nombre FROM hum_bancosfun WHERE estado='S' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectPeriodos(){
+            $sql = "SELECT id_periodo as codigo,nombre,dias FROM humperiodos ORDER BY id_periodo";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function insertData(int $intIdNovedad,int $intIdMotivo,array $arrContrato, array $arrData){
+            $this->intIdNovedad = $intIdNovedad;
+            $this->intIdContrato = $arrContrato['id'];
+            $this->intIdMotivo = $intIdMotivo;
+            $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
+            $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
+            $strEstado = "";
+            $return ="";
+            if($this->intIdNovedad == 1){
+                $sql = "SELECT * FROM hum_contratos WHERE id = $this->intIdContrato AND estado = 'RENOVADO'";
+                $strEstado = "RENOVADO";
+            }else if($this->intIdNovedad == 2){
+                $sql = "SELECT * FROM hum_contratos WHERE id = $this->intIdContrato AND estado = 'TERMINADO'";
+                $strEstado = "TERMINADO";
+            }
+            $request = $this->select($sql);
+            if(empty($request)){
+                $sql = "INSERT INTO hum_contratos_novedades(contrato_id, tipo,motivo_id) VALUES(?,?,?)";
+                $request = $this->insert($sql,[$this->intIdContrato,$this->intIdNovedad,$intIdMotivo]);
+                $this->update("UPDATE hum_contratos SET estado =? WHERE id = $this->intIdContrato",[$strEstado]);
+                if($this->intIdNovedad == 1){
+                    $sql = "INSERT INTO hum_contratos_renovacion(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,novedad_id)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                    $this->insert($sql,[
+                        $arrData['tercero']['codigo'],
+                        $arrData['contrato'],
+                        $arrData['periodo'],
+                        $arrData['fecha_ingreso'],
+                        $arrData['fecha_terminacion'],
+                        $arrData['cuenta_bancaria']['banco']['codigo'],
+                        $arrData['cuenta_bancaria']['numero'],
+                        $arrData['cargo']['codigo'],
+                        $strJornada,
+                        $strContrato,
+                        $request
+                    ]);
+                }
+                $return = $request;
+            }else{
+                $return = "existe";
+            }
+            return $return;
+        }
+        public function insertRuta($id,$ruta){
+            $sql = "INSERT INTO hum_contratos_anexos(tipo,documento_id,ruta) VALUES(?,?,?)";
+            $this->intConsecutivo = $id;
+            $this->strRuta = $ruta;
+            $request = $this->insert($sql,["RENOVADO",$this->intConsecutivo,$this->strRuta]);
+            return $request;
+        }
+        public function updateRuta($id,$ruta){
+            $this->intConsecutivo = $id;
+            $this->strRuta = $ruta;
+            $sql = "SELECT * FROM hum_contratos_anexos WHERE documento_id = $id";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "UPDATE  hum_contratos_anexos SET ruta = ? WHERE documento_id =$this->intConsecutivo";
+                $request = $this->update($sql,[$this->strRuta]);
+            }else{
+                $request = $this->insertRuta($id,$ruta);
+            }
+            return $request;
+        }
+        public function selectEdit(int $id){
+            $this->intConsecutivo = $id;
+            $sql = "SELECT * FROM hum_contratos_novedades WHERE id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                if($request['tipo']==1){
+                    $sqlRev = "SELECT
+                    cab.id,
+                    cab.tercero,
+                    cab.tipo,
+                    cab.periodo,
+                    DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_inicial,
+                    DATE_FORMAT(cab.fecha_final,'%Y-%m-%d') as fecha_final,
+                    cab.banco,
+                    cab.cuenta,
+                    cab.cargo_id,
+                    cab.novedad_id,
+                    cab.jornada,
+                    cab.contrato,
+                    c.nombrecargo as nombre_cargo,
+                    s.valor as salario,
+                    s.id_nivel as escala,
+                    s.nombre as nivel_salarial,
+                    CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                    ELSE t.razonsocial END AS nombre_tercero,
+                    b.nombre as nombre_banco,
+                    p.nombre as nombre_periodo,
+                    t.direccion,
+                    t.tipodoc
+                    FROM hum_contratos_renovacion cab
+                    INNER JOIN terceros t ON cab.tercero = t.cedulanit
+                    INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo
+                    INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+                    INNER JOIN humperiodos p ON cab.periodo = p.id_periodo
+                    INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
+                    WHERE cab.novedad_id = $this->intConsecutivo";
+                    $requestRev = $this->select($sqlRev);
+                    if(!empty($requestRev)){
+                        $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'RENOVADO'";
+                        $requestRuta = $this->select($sqlRuta);
+                        $requestRev['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
+                        $requestRev['jornada'] = json_decode($requestRev['jornada'],JSON_UNESCAPED_UNICODE);
+                        $requestRev['contrato'] = json_decode($requestRev['contrato'],JSON_UNESCAPED_UNICODE);
+                        $requestRev['id'] = $request['contrato_id'];
+                    }
+                    $request['detalle'] =$requestRev;
+                }
+            }
+            return $request;
+        }
+        public function selectSearch(){
+            $arrNovedad = [
+                1=>"RENOVAR",
+                2=>"RETIRAR"
+            ];
+            $sql = "SELECT *, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM hum_contratos_novedades ORDER BY id DESC";
+            $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $request[$i]['novedad'] = $arrNovedad[$request[$i]['tipo']];
                 }
             }
             return $request;
