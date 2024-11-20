@@ -60,20 +60,21 @@
                             if($_FILES['pdf']){
                                 $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
                                 uploadFile($_FILES['pdf'],$ruta);
-                                $request = $this->insertRuta($intConsecutivo,$ruta);
+                                $request = $this->updateRuta($intConsecutivo,$ruta);
                             }
+                            $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo']);
                         }
 
                         if($request > 0){
-                            if($_FILES['pdf'] && $$intConsecutivo == 0 ){
-                                $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
-                                uploadFile($_FILES['pdf'],$ruta);
-                                $this->insertRuta($request,$ruta);
-                            }
                             if($intConsecutivo == 0){
+                                if($_FILES['pdf']){
+                                    $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                    uploadFile($_FILES['pdf'],$ruta);
+                                    $this->insertRuta($request,$ruta);
+                                }
                                 $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
                             }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Contrato firmado cargado correctamente.");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe" && $intConsecutivo == 0){
                             $arrResponse = array("status"=>false,"msg"=>"El tercero ya tiene un contrato asignado. En caso de modificaciones debe dirigirse a novedades de contrato");

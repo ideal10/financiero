@@ -167,6 +167,10 @@ var app = new Vue({
             this.txtResultados = this.arrSearchCopy.length;
         },
         save:async function(){
+            if(this.objTercero.codigo == ""){
+                Swal.fire("Atención","Debe asignar el tercero.","warning");
+                return false;
+            }
             if(this.txtConsecutivo == 0){
                 if(this.selectContrato == 2){
                     if(this.txtFechaTerminacion == ""){
@@ -192,17 +196,9 @@ var app = new Vue({
                     Swal.fire("Atención","Debe asignar el cargo.","warning");
                     return false;
                 }
-                if(this.objTercero.codigo == ""){
-                    Swal.fire("Atención","Debe asignar el tercero.","warning");
-                    return false;
-                }
+
                 if(app.arrObligaciones.length == 0){
                     Swal.fire("Atención","Debe asignar las obligaciones del empleado y empleador.","warning");
-                    return false;
-                }
-            }else{
-                if(app.pdfContrato ==""){
-                    Swal.fire("Atención","Debe seleccionar el archivo antes de guardar.","warning");
                     return false;
                 }
             }

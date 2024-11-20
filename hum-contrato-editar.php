@@ -147,10 +147,10 @@
                                     </div>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label">Tercero:</label>
+                                    <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
-                                        <input type="text" class="w-25" :value="objTercero.codigo" disabled>
-                                        <input type="text" :value="objTercero.nombre" disabled>
+                                        <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true;terceroType=1" @change="search('cod_tercero')" >
+                                        <input type="text" v-model="objTercero.nombre" disabled>
                                     </div>
                                 </div>
                             </div>
@@ -303,44 +303,6 @@
                                         <tr v-for="(data,index) in arrTercerosCopy" :key="index" @dblclick="selectItem(data,'tercero')">
                                             <td>{{data.codigo}}</td>
                                             <td>{{data.nombre}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-show="isModalCargo" class="modal">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Buscar cargos</h5>
-                            <button type="button" @click="isModalCargo=false;" class="btn btn-close"><div></div><div></div></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="d-flex flex-column">
-                                <div class="form-control m-0 mb-3">
-                                    <input type="search" placeholder="Buscar" v-model="txtSearchCargo" @keyup="search('modal_cargo')" id="labelInputName">
-                                </div>
-                                <div class="form-control m-0 mb-3">
-                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosCargos}}</span></label>
-                                </div>
-                            </div>
-                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                <table class="table table-hover fw-normal">
-                                    <thead class="text-center">
-                                        <tr>
-                                            <th>Código</th>
-                                            <th>Nombre</th>
-                                            <th>Valor</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(data,index) in arrCargosCopy" :key="index" @dblclick="selectItem(data,'cargo')">
-                                            <td>{{data.codigo}}</td>
-                                            <td>{{data.nombre}}</td>
-                                            <td class="text-right">{{formatNum(data.valor)}}</td>
                                         </tr>
                                     </tbody>
                                 </table>

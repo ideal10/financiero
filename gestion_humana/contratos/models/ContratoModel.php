@@ -185,13 +185,35 @@
             }
             return $return;
         }
-
+        public function updateContrato(int $intConsecutivo,string $strTercero){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->strTercero = $strTercero;
+            $sql = "SELECT * FROM hum_contratos WHERE id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "UPDATE hum_contratos SET tercero=? WHERE id = $this->intConsecutivo";
+                $request = $this->update($sql,[$this->strTercero]);
+            }
+            return $request;
+        }
         public function insertRuta($id,$ruta){
-            $this->delete("DELETE FROM hum_contratos_anexos WHERE tipo = 'CONTRATO' AND documento_id = $id");
             $sql = "INSERT INTO hum_contratos_anexos(tipo,documento_id,ruta) VALUES(?,?,?)";
             $this->intConsecutivo = $id;
             $this->strRuta = $ruta;
             $request = $this->insert($sql,["CONTRATO",$this->intConsecutivo,$this->strRuta]);
+            return $request;
+        }
+        public function updateRuta($id,$ruta){
+            $this->intConsecutivo = $id;
+            $this->strRuta = $ruta;
+            $sql = "SELECT * FROM hum_contratos_anexos WHERE documento_id = $id";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "UPDATE  hum_contratos_anexos SET ruta = ? WHERE documento_id =$this->intConsecutivo";
+                $request = $this->update($sql,[$this->strRuta]);
+            }else{
+                $request = $this->insertRuta($id,$ruta);
+            }
             return $request;
         }
     }
