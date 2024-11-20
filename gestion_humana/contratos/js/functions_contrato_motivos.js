@@ -35,7 +35,7 @@ var app = new Vue({
                 this.txtMotivo = objData.data.motivo;
                 this.arrConsecutivos = objData.consecutivos
             }else{
-                window.location.href='hum-contrato-editar?id='+objData.consecutivo;
+                window.location.href='hum-contrato-motivos-editar?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
