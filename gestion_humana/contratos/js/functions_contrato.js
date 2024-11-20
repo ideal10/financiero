@@ -97,7 +97,7 @@ var app = new Vue({
             this.arrSecciones = objData.secciones;
             this.arrUnidades = objData.unidades;
             this.arrPeriodos = objData.periodos;
-            this.selectPeriodo = this.arrPeriodos[0].dias;
+            this.selectPeriodo = this.arrPeriodos[0].codigo;
             this.txtResultadosCargos = this.arrCargosCopy.length;
             this.txtResultadosTerceros = this.arrTercerosCopy.length;
             this.arrObligaciones.push(
@@ -212,7 +212,7 @@ var app = new Vue({
                 fecha_terminacion:this.txtFechaTerminacion,
                 labor:this.txtNombreLabor,
                 contrato:this.selectContrato,
-                periodo:this.arrPeriodos.filter(e=>{return e.dias == app.selectPeriodo})[0],
+                periodo:app.selectPeriodo,
                 cuenta_bancaria:{
                     banco: this.arrBancos.filter(e=>{return e.codigo == app.selectBancos})[0],
                     numero:app.txtCuentaBancaria

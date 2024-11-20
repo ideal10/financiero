@@ -104,7 +104,7 @@
                                     <div class="form-control">
                                         <label class="form-label">Periodo de pago <span class="text-danger fw-bolder">*</span>:</label>
                                         <select v-model="selectPeriodo">
-                                            <option v-for="(data,index) in arrPeriodos" :value="data.dias">{{data.nombre}}</option>
+                                            <option v-for="(data,index) in arrPeriodos" :value="data.codigo">{{data.nombre}}</option>
                                         </select>
                                     </div>
                                 </div>
