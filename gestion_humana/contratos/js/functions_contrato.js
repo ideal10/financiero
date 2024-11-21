@@ -41,6 +41,7 @@ var app = new Vue({
             selectJornada:"1",
             selectContrato:1,
             selectPeriodo:"",
+            selectRiesgo:"",
             arrUnidades:[],
             arrSecciones:[],
             arrSeccionesCopy:[],
@@ -54,6 +55,7 @@ var app = new Vue({
             arrObligaciones:[],
             arrClausulas:[],
             arrPeriodos:[],
+            arrRiesgos:[],
             terceroType:1,
             objTercero:{codigo:"",nombre:""},
             objEps:{codigo:"",nombre:""},
@@ -98,6 +100,8 @@ var app = new Vue({
             this.arrSecciones = objData.secciones;
             this.arrUnidades = objData.unidades;
             this.arrPeriodos = objData.periodos;
+            this.arrRiesgos = objData.riesgos;
+            this.selectRiesgo = this.arrRiesgos[0].codigo;
             this.selectPeriodo = this.arrPeriodos[0].codigo;
             this.txtResultadosCargos = this.arrCargosCopy.length;
             this.txtResultadosTerceros = this.arrTercerosCopy.length;
