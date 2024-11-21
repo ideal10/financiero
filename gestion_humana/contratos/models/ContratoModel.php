@@ -18,6 +18,7 @@
         private $strContrato;
         private $intTipoContrato;
         private $strRuta;
+        private $intAutomatico;
 
         function __construct(){
             parent::__construct();
@@ -86,6 +87,7 @@
             cab.jornada,
             cab.contrato,
             cab.estado,
+            cab.automatico,
             c.nombrecargo as nombre_cargo,
             s.valor as salario,
             s.id_nivel as escala,
@@ -127,6 +129,7 @@
             cab.cuenta,
             cab.cargo_id,
             cab.estado,
+            cab.automatico,
             c.nombrecargo as nombre_cargo,
             s.valor as salario,
             s.id_nivel as escala,
@@ -149,7 +152,7 @@
             return $request;
         }
         public function insertContrato(string $strTercero, int $intTipoContrato, int $intPeriodoId, string $strFechaInicio, string $strFechaFinal,
-            string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato){
+            string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato, int $intAutomatico){
 
             $this->strTercero = $strTercero;
             $this->intTipoContrato = $intTipoContrato;
@@ -161,12 +164,13 @@
             $this->intCargoId = $intCargoId;
             $this->strJornada = $strJornada;
             $this->strContrato = $strContrato;
+            $this->intAutomatico = $intAutomatico;
             $sql = "SELECT * FROM hum_contratos WHERE tercero = '$this->strTercero'";
             $request = $this->select($sql);
             $return ="";
             if(empty($request)){
-                $sql = "INSERT INTO hum_contratos(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato)
-                VALUES(?,?,?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO hum_contratos(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,automatico)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)";
                 $request = $this->insert($sql,[
                     $this->strTercero,
                     $this->intTipoContrato,
@@ -177,7 +181,8 @@
                     $this->strCuentaBanco,
                     $this->intCargoId,
                     $this->strJornada,
-                    $this->strContrato
+                    $this->strContrato,
+                    $this->intAutomatico,
                 ]);
                 $return = $request;
             }else{
@@ -185,14 +190,15 @@
             }
             return $return;
         }
-        public function updateContrato(int $intConsecutivo,string $strTercero){
+        public function updateContrato(int $intConsecutivo,string $strTercero, int $intAutomatico){
             $this->intConsecutivo = $intConsecutivo;
             $this->strTercero = $strTercero;
+            $this->intAutomatico = $intAutomatico;
             $sql = "SELECT * FROM hum_contratos WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "UPDATE hum_contratos SET tercero=? WHERE id = $this->intConsecutivo";
-                $request = $this->update($sql,[$this->strTercero]);
+                $sql = "UPDATE hum_contratos SET tercero=?,automatico=? WHERE id = $this->intConsecutivo";
+                $request = $this->update($sql,[$this->strTercero,$this->intAutomatico]);
             }
             return $request;
         }

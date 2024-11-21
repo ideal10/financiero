@@ -109,7 +109,7 @@
                                         <select :value="selectContrato" disabled>
                                             <option value="1">Indefinido</option>
                                             <option value="2">Fijo</option>
-                                            <option value="3">Obra o labor</option>
+                                            <!--<option value="3">Obra o labor</option>-->
                                         </select>
                                     </div>
                                     <div class="form-control">
@@ -131,6 +131,13 @@
                                     <div class="form-control" v-if="selectContrato == 2">
                                         <label class="form-label">Fecha de terminación:</label>
                                         <input type="date" :value="txtFechaTerminacion" disabled>
+                                    </div>
+                                    <div class="form-control" v-if="selectContrato == 2">
+                                        <label class="form-label">Renovación automática:</label>
+                                        <label for="labelCheckName" class="form-switch">
+                                            <input type="checkbox" id="labelCheckName" v-model="isAutomatico">
+                                            <span></span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>

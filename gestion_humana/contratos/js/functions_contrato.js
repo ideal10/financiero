@@ -69,6 +69,7 @@ var app = new Vue({
             arrSearchCopy:[],
             txtSearch:"",
             txtResultados:0,
+            isAutomatico:0,
         }
     },
     mounted() {
@@ -153,6 +154,7 @@ var app = new Vue({
                 this.txtJornadaLsFinal = data.jornada.horario.final_sabado;
                 this.txtJornadaLdInicio = data.jornada.horario.inicio_domingo;
                 this.txtJornadaLdFinal = data.jornada.horario.final_domingo;
+                this.isAutomatico = parseInt(data.automatico);
             }else{
                 window.location.href='hum-contrato-editar?id='+objData.consecutivo;
             }
@@ -243,6 +245,7 @@ var app = new Vue({
                     formData.append("data",JSON.stringify(obj));
                     formData.append("pdf",app.pdfContrato);
                     formData.append("consecutivo",app.txtConsecutivo);
+                    formData.append("automatico",app.isAutomatico ? 1 : 0);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){

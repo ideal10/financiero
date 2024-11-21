@@ -88,6 +88,7 @@
                                 <th>Fecha inicio</th>
                                 <th>Fecha fin</th>
                                 <th>Tipo contrato</th>
+                                <th>Renovación automática</th>
                                 <th>Cargo</th>
                                 <th>Salario</th>
                                 <th>Periodo de pago</th>
@@ -102,6 +103,7 @@
                                 <td>{{data.fecha_inicial}}</td>
                                 <td>{{data.fecha_final}}</td>
                                 <td>{{data.tipo}}</td>
+                                <td>{{data.automatico}}</td>
                                 <td>{{data.nombre_cargo}}</td>
                                 <td>{{formatNum(data.salario)}}</td>
                                 <td>{{data.nombre_periodo}}</td>

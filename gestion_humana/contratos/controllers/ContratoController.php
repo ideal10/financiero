@@ -22,6 +22,7 @@
             die();
         }
         public function save(){
+            //dep($_POST);exit;
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
@@ -43,6 +44,7 @@
                         $strBancoId = $arrCuenta['banco']['codigo'];
                         $strCuentaBanco = $arrCuenta['numero'];
                         $intCargoId = $arrCargo['codigo'];
+                        $intAutomatico = intval($_POST['automatico']);
                         if($intConsecutivo == 0){
                             $request = $this->insertContrato(
                                 $strTercero,
@@ -54,7 +56,8 @@
                                 $strCuentaBanco,
                                 $intCargoId,
                                 $strJornada,
-                                $strContrato
+                                $strContrato,
+                                $intAutomatico
                             );
                         }else{
                             if($_FILES['pdf']){
@@ -62,7 +65,7 @@
                                 uploadFile($_FILES['pdf'],$ruta);
                                 $request = $this->updateRuta($intConsecutivo,$ruta);
                             }
-                            $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo']);
+                            $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico);
                         }
 
                         if($request > 0){
@@ -111,6 +114,11 @@
                     ];
                     $total = count($request);
                     for ($i=0; $i < $total; $i++) {
+                        if($request[$i]['tipo'] == 2 ){
+                            $request[$i]['automatico'] = $request[$i]['automatico'] == 1 ? "Si" : "No";
+                        }else{
+                            $request[$i]['automatico'] = "N/A";
+                        }
                         $request[$i]['fecha_final'] = $request[$i]['tipo'] == 1 ? "N/A" : $request[$i]['fecha_final'];
                         $request[$i]['tipo'] = $arrTipoContrato[$request[$i]['tipo']];
                         $request[$i]['estado'] = strtolower(($request[$i]['estado']));
