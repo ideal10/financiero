@@ -1,4 +1,18 @@
 <?php
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
+
+$data = [];
+$sqlr = "SELECT * FROM estado_cuentas";
+$result = mysqli_query($linkbd, $sqlr);
+while($row = mysqli_fetch_array($result)) {
+    array_push($data, $row[0]);
+    array_push($data, json_decode($row[1]));
+}
+
+var_dump($data);
+
+
 
 function generaReporteSinPagos($codcatastral,$vigusu1){
 		$linkbd = conectar_v7();
@@ -580,7 +594,7 @@ function generaReporteSinPagos($codcatastral,$vigusu1){
 						elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
 						elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
 						else {$ulfedes01=$rowfd[7];}
-						
+
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 						$fechainiciocobro=$fecha[2];
 						$vigenciacobro=$fecha[3];
