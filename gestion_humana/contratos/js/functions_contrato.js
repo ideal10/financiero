@@ -23,7 +23,11 @@ var app = new Vue({
             txtObligacionEmpleador:"",
             txtObligacionEmpleado:"",
             txtClausula:"",
-            txtFechaIngreso:new Date(new Date().setDate(1)).toISOString().split("T")[0],
+            txtFechaIngreso:new Date().toISOString().split("T")[0],
+            txtFechaEps:new Date().toISOString().split("T")[0],
+            txtFechaArl:new Date().toISOString().split("T")[0],
+            txtFechaAfp:new Date().toISOString().split("T")[0],
+            txtFechaCesantias:new Date().toISOString().split("T")[0],
             txtFechaTerminacion:"",
             txtParagrafo :"",
             txtJornadaLvInicio:"08:00",
@@ -42,6 +46,10 @@ var app = new Vue({
             selectContrato:1,
             selectPeriodo:"",
             selectRiesgo:"",
+            selectVinculacion:"T",
+            selectPttoSalario:"F",
+            selectPttoPagos:"F",
+            selectPagoCesantias:1,
             arrUnidades:[],
             arrSecciones:[],
             arrSeccionesCopy:[],
@@ -56,6 +64,9 @@ var app = new Vue({
             arrClausulas:[],
             arrPeriodos:[],
             arrRiesgos:[],
+            arrVariablesRet:[],
+            arrVariablesPago:[],
+            arrVariablesSsf:[],
             terceroType:1,
             objTercero:{codigo:"",nombre:""},
             objEps:{codigo:"",nombre:""},
@@ -72,6 +83,8 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:0,
             isAutomatico:0,
+            isDescuentosNomina:0,
+            isCheckAll:false,
         }
     },
     mounted() {
@@ -101,6 +114,9 @@ var app = new Vue({
             this.arrUnidades = objData.unidades;
             this.arrPeriodos = objData.periodos;
             this.arrRiesgos = objData.riesgos;
+            this.arrVariablesRet = objData.variables_ret;
+            this.arrVariablesPago = objData.variables_pago;
+            this.arrVariablesSsf = objData.variables_ssf;
             this.selectRiesgo = this.arrRiesgos[0].codigo;
             this.selectPeriodo = this.arrPeriodos[0].codigo;
             this.txtResultadosCargos = this.arrCargosCopy.length;
@@ -159,6 +175,42 @@ var app = new Vue({
                 this.txtJornadaLdInicio = data.jornada.horario.inicio_domingo;
                 this.txtJornadaLdFinal = data.jornada.horario.final_domingo;
                 this.isAutomatico = parseInt(data.automatico);
+                this.isDescuentosNomina = parseInt(data.descuento);
+                this.selectVinculacion = data.ptto.vinculacion;
+                this.selectPttoSalario = data.ptto.ptto_salario;
+                this.selectPttoPagos = data.ptto.ptto_pago;
+                this.selectUnidad = data.ptto.unidad_id;
+
+                this.changeUnidad();
+                this.selectSeccion = data.ptto.seccion_id;
+                this.changeUnidad('seccion');
+                this.selectCentro = data.ptto.cc_id;
+                this.selectPagoCesantias = data.seguridad.cesantias;
+                this.selectRiesgo = data.seguridad.riesgo_id;
+                this.txtParaPensionFuncionario = parseFloat(data.seguridad.pension);
+                this.txtParaSaludFuncionario = parseFloat(data.seguridad.salud);
+                this.objEps = JSON.parse(JSON.stringify([...this.arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_eps)][0]));
+                this.objArl = JSON.parse(JSON.stringify([...this.arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_arl)][0]));
+                this.objAfp = JSON.parse(JSON.stringify([...this.arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_afp)][0]));
+                this.objFondo = JSON.parse(JSON.stringify([...this.arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_fondo)][0]));
+                this.txtFechaEps = data.seguridad.fecha_eps;
+                this.txtFechaArl = data.seguridad.fecha_arl;
+                this.txtFechaAfp = data.seguridad.fecha_afp;
+                this.txtFechaFondo = data.seguridad.fecha_fondo;
+                console.log(this.arrVariablesRet);
+                this.arrVariablesRet.forEach(e => {
+                    for (let i = 0; i < data.descuentos.length; i++) {
+                        const k = data.descuentos[i];
+                        console.log(k.retencion_id +" - "+ e.codigo);
+                        if(k.retencion_id == e.codigo){
+                            e.valor = k.valor;
+                            e.modo_pago = k.modo_pago;
+                            e.variable_pago = k.pago_id;
+                            e.is_checked = k.estado;
+                            break;
+                        }
+                    }
+                });
             }else{
                 window.location.href='hum-contrato-editar?id='+objData.consecutivo;
             }
@@ -173,10 +225,51 @@ var app = new Vue({
             this.txtResultados = this.arrSearchCopy.length;
         },
         save:async function(){
+            let arrDescuentosNomina = [];
             if(this.objTercero.codigo == ""){
                 Swal.fire("Atención","Debe asignar el tercero.","warning");
                 return false;
             }
+            if(this.selectVinculacion =="" || this.selectPttoSalario =="" || this.selectPttoPagos == "" || this.selectUnidad == "-1"
+                || this.selectSeccion == "-1" || this.selectCentro == "-1"){
+                Swal.fire("Atención","Todos los campos de afectación presupuestal son obligatorios.","warning");
+                return false;
+            }
+            if(this.objAfp.codigo =="" || this.objArl.codigo=="" || this.objEps.codigo=="" || this.objFondo.codigo=="" || this.selectPagoCesantias==""
+                || this.selectRiesgo =="" || this.txtParaSaludFuncionario == "" || this.txtParaSaludFuncionario <= 0
+                || this.txtParaPensionFuncionario == "" || this.txtParaPensionFuncionario <= 0
+            ){
+                Swal.fire("Atención","Todos los campos de seguridad social son obligatorios.","warning");
+                return false;
+            }
+            if(this.isDescuentosNomina){
+                arrDescuentosNomina = [...this.arrVariablesRet.filter(function(e){return e.is_checked})];
+                if(arrDescuentosNomina.length == 0){
+                    Swal.fire("Atención","Debe activar y asignarle valor a almenos una variable de retención","warning");
+                    return false;
+                }
+                let flag = true;
+                let type =""
+                for (let i = 0; i < arrDescuentosNomina.length; i++) {
+                    const element = arrDescuentosNomina[i];
+                    if(element.valor<=0){
+                        type="El valor de la variable de retención no puede ser menor o igual a cero.";
+                        flag = false;
+                        break;
+                    }
+                    if(element.variables_pago == ""){
+                        type="Debe seleccionar el tipo de pago a la variable de retención";
+                        flag = false;
+                        break;
+                    }
+
+                }
+                if(!flag){
+                    Swal.fire("Atención",type,"warning");
+                    return false;
+                }
+            }
+
             if(this.txtConsecutivo == 0){
                 if(this.selectContrato == 2){
                     if(this.txtFechaTerminacion == ""){
@@ -208,7 +301,6 @@ var app = new Vue({
                     return false;
                 }
             }
-
             const obj = {
                 fecha_ingreso:this.txtFechaIngreso,
                 fecha_terminacion:this.txtFechaTerminacion,
@@ -233,6 +325,7 @@ var app = new Vue({
                 obligaciones:this.arrObligaciones.filter(function(e){return e.value != ""}),
                 clausulas:this.arrClausulas.filter(function(e){return e.clausula != ""}),
             }
+
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -250,6 +343,26 @@ var app = new Vue({
                     formData.append("pdf",app.pdfContrato);
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("automatico",app.isAutomatico ? 1 : 0);
+                    formData.append("descuentos",JSON.stringify(arrDescuentosNomina));
+                    formData.append("vinculacion",app.selectVinculacion);
+                    formData.append("ptto_salario",app.selectPttoSalario);
+                    formData.append("ptto_pagos",app.selectPttoPagos);
+                    formData.append("unidad",app.selectUnidad);
+                    formData.append("seccion",app.selectSeccion);
+                    formData.append("centro",app.selectCentro);
+                    formData.append("tercero_eps",app.objEps.codigo);
+                    formData.append("tercero_arl",app.objArl.codigo);
+                    formData.append("tercero_afp",app.objAfp.codigo);
+                    formData.append("tercero_fondo",app.objFondo.codigo);
+                    formData.append("fecha_eps",app.txtFechaEps);
+                    formData.append("fecha_arl",app.txtFechaArl);
+                    formData.append("fecha_afp",app.txtFechaAfp);
+                    formData.append("fecha_fondo",app.txtFechaCesantias);
+                    formData.append("is_descuento",app.isDescuentosNomina ? 1 : 0);
+                    formData.append("cesantias",app.selectPagoCesantias);
+                    formData.append("riesgo",app.selectRiesgo);
+                    formData.append("salud",app.txtParaSaludFuncionario);
+                    formData.append("pension",app.txtParaPensionFuncionario);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
@@ -451,6 +564,18 @@ var app = new Vue({
             minutes = minutes < 10 ? '0'+minutes : minutes;
             let strTime = hours + ':' + minutes + ' ' + ampm;
             return strTime;
+        },
+        changeAll:function(){
+            this.arrVariablesRet.forEach(e => {
+                e.is_checked = this.isCheckAll
+            });
+        },
+        changeStatus:function(index){
+            const variable = this.arrVariablesRet[index];
+            variable.is_checked = !variable.is_checked;
+            this.arrVariablesRet[index] = variable;
+            const flag = this.arrVariablesRet.every((e)=>e.is_checked == true);
+            this.isCheckAll = flag;
         },
         nextItem:function(type){
             let id = this.txtConsecutivo;

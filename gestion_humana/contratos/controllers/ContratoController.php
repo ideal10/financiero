@@ -7,6 +7,17 @@
     class ContratoController extends ContratoModel{
         public function initialData(){
             if(!empty($_SESSION)){
+                $arrVariablePago = $this->selectVariablesPago();
+                $arrVariableRet = $this->selectVariablesRet();
+                if(!empty($arrVariableRet)){
+                    $total = count($arrVariableRet);
+                    for ($i=0; $i < $total ; $i++) {
+                        $arrVariableRet[$i]['is_checked'] = false;
+                        $arrVariableRet[$i]['variable_pago'] = $arrVariablePago[0]['codigo'];
+                        $arrVariableRet[$i]['modo_pago'] = "CSF";
+                        $arrVariableRet[$i]['valor'] = 0;
+                    }
+                }
                 $arrResponse = array(
                     "cargos"=>$this->selectCargos(),
                     "terceros"=>getTerceros(),
@@ -15,14 +26,16 @@
                     "bancos"=>$this->selectBancos(),
                     "periodos"=>$this->selectPeriodos(),
                     "centros"=>$this->selectCentros(),
-                    "riesgos"=>$this->selectRiesgos()
+                    "riesgos"=>$this->selectRiesgos(),
+                    "variables_ssf"=>$this->selectVariablesSsf(),
+                    "variables_ret"=>$arrVariableRet,
+                    "variables_pago"=>$arrVariablePago
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function save(){
-            //dep($_POST);exit;
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
@@ -33,9 +46,14 @@
                     $arrTercero = $arrData['tercero'];
                     $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
                     $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
-                    if($arrTercero['codigo'] == "" || $arrCargo['codigo']=="" || $arrCuenta['numero'] == ""){
+                    if($arrTercero['codigo'] == "" || $arrCargo['codigo']=="" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
+                    || empty($_POST['ptto_salario']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
+                    || empty($_POST['centro']) || empty($_POST['tercero_eps']) || empty($_POST['tercero_arl']) || empty($_POST['tercero_afp'])
+                    || empty($_POST['tercero_fondo']) || empty($_POST['fecha_eps']) || empty($_POST['fecha_arl']) || empty($_POST['fecha_afp'])
+                    || empty($_POST['fecha_fondo']) || empty($_POST['cesantias']) || empty($_POST['riesgo']) || empty($_POST['salud']) || empty($_POST['pension'])){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else{
+                        $arrDescuentos = json_decode($_POST['descuentos'],true);
                         $strTercero = strClean($arrTercero['codigo']);
                         $intTipoContrato = intval($arrData['contrato']);
                         $intPeriodoId = intval($arrPeriodo['codigo']);
@@ -45,6 +63,25 @@
                         $strCuentaBanco = $arrCuenta['numero'];
                         $intCargoId = $arrCargo['codigo'];
                         $intAutomatico = intval($_POST['automatico']);
+                        $strVinculacion = strClean($_POST['vinculacion']);
+                        $strPttoSalarios = strClean($_POST['ptto_salario']);
+                        $strPttoPagos = strClean($_POST['ptto_pagos']);
+                        $intUnidad = intval($_POST['unidad']);
+                        $intSeccion = intval($_POST['seccion']);
+                        $strCentro = strClean($_POST['centro']);
+                        $strTerceroEps = strClean($_POST['tercero_eps']);
+                        $strTerceroArl = strClean($_POST['tercero_arl']);
+                        $strTerceroAfp = strClean($_POST['tercero_afp']);
+                        $strTerceroFondo = strClean($_POST['tercero_fondo']);
+                        $strFechaEps = strClean($_POST['fecha_eps']);
+                        $strFechaArl = strClean($_POST['fecha_arl']);
+                        $strFechaAfp = strClean($_POST['fecha_afp']);
+                        $strFechaFondo = strClean($_POST['fecha_fondo']);
+                        $intDescuento = intval($_POST['is_descuento']);
+                        $intCesantias = intval($_POST['cesantias']);
+                        $intRiesgo = intval($_POST['riesgo']);
+                        $floatSalud = floatval($_POST['salud']);
+                        $floatPension = floatval($_POST['pension']);
                         if($intConsecutivo == 0){
                             $request = $this->insertContrato(
                                 $strTercero,
@@ -57,7 +94,8 @@
                                 $intCargoId,
                                 $strJornada,
                                 $strContrato,
-                                $intAutomatico
+                                $intAutomatico,
+                                $intDescuento,
                             );
                         }else{
                             if($_FILES['pdf']){
@@ -65,19 +103,35 @@
                                 uploadFile($_FILES['pdf'],$ruta);
                                 $request = $this->updateRuta($intConsecutivo,$ruta);
                             }
-                            $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico);
+                            $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico,$intDescuento);
                         }
 
                         if($request > 0){
-                            if($intConsecutivo == 0){
-                                if($_FILES['pdf']){
-                                    $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
-                                    uploadFile($_FILES['pdf'],$ruta);
-                                    $this->insertRuta($request,$ruta);
+                            $request_ptto = $this->insertPtto($request,$strVinculacion,$strPttoSalarios,$strPttoPagos,$intUnidad,$intSeccion,$strCentro);
+                            if($request_ptto > 0){
+                                $request_seguridad = $this->insertSeguridad($request,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
+                                    $strFechaEps,$strFechaArl,$strFechaAfp, $strFechaFondo,$intCesantias,$intRiesgo,$floatSalud,$floatPension);
+                                if($request_seguridad > 0){
+                                    $request_descuentos = $this->insertDescuentos($request,$intDescuento,$arrDescuentos);
+                                    if($request_descuentos){
+                                        if($intConsecutivo == 0){
+                                            if($_FILES['pdf']){
+                                                $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                                uploadFile($_FILES['pdf'],$ruta);
+                                                $this->insertRuta($request,$ruta);
+                                            }
+                                            $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
+                                        }else{
+                                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                        }
+                                    }else{
+                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar descuentos de nómina.");
+                                    }
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar seguridad social.");
                                 }
-                                $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
                             }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar afectación presupuestal.");
                             }
                         }else if($request =="existe" && $intConsecutivo == 0){
                             $arrResponse = array("status"=>false,"msg"=>"El tercero ya tiene un contrato asignado. En caso de modificaciones debe dirigirse a novedades de contrato");
