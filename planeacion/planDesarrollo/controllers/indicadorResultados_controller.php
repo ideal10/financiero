@@ -37,7 +37,66 @@
 
         /* buscar */
 
+        public function getSearch() {
+            if (!empty($_SESSION)) {
+                $arrResponse = array("status" => true, "data" => $this->getIndicadores());    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function delIndicador() {
+            if (!empty($_SESSION)) {
+                $id = (int) $_POST["indResultadoId"];
+                $result = $this->changeStatusIndResultado($id);
+                if ($result > 0) {
+                    $arrResponse = array("status" => true, "msg" => "Indicador de resultado ha sido eliminado");    
+                }
+                else {
+                    $arrResponse = array("status" => false, "msg" => "Error, vuelva a intentar");    
+                }   
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
         /* editar */
+        public function getEdit() {
+            if (!empty($_SESSION)) {
+                $id = (int) $_POST["id"];
+                $arrResponse = [
+                    "data" => $this->getEditIndicador($id), 
+                    "selectEjes" => $this->getEditEjes($id), 
+                    "indicadores" => $this->getIndicadoresResultado(), 
+                    "ejes" => $this->getEjesEstrategicos(),
+                    "consecutivos" => $this->searchConsecs()
+                ];    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function saveEdit() {
+            if (!empty($_SESSION))  {
+                $id = (int) $_POST["id"];
+                $indicadorId = $_POST["indicadorId"];
+                $metaCuatrienio = $_POST["metaCuatrienio"];
+                $ejes = json_decode($_POST['ejes'],true);
+
+                $result = $this->updateIndicador($indicadorId, $metaCuatrienio, $id);
+
+                if ($result > 0) {
+                    $this->updateEjes($id, $ejes);
+                    $arrResponse = array("status" => true, "msg" => "Indicador de resultado ha sido actualizado");    
+                }
+                else {
+                    $arrResponse = array("status" => false, "msg" => "Error, vuelva a intentar");    
+                }
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -48,6 +107,14 @@
             $obj->get();
         } else if ($accion == 'save') { 
             $obj->save();
+        } else if ($accion == "getSearch") {
+            $obj->getSearch();
+        } else if ($accion == "delIndicador") {
+            $obj->delIndicador();
+        } else if ($accion == "getEdit") {
+            $obj->getEdit();
+        } else if ($accion == "saveEdit") {
+            $obj->saveEdit();
         }
     }
 ?>
