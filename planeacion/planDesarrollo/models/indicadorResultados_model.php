@@ -18,7 +18,7 @@
         }
 
         public function insertIndicador(int $indicadorId, float $cuatrienio) {
-            $sql = "INSERT INTO plan_indicador_resultado (codigo_indicador_id, meta_cuatrienio, estado) VALUES (?, ?, ?)";
+            $sql = "INSERT INTO plan_indicador_resultado (codigo_resultado_id, meta_cuatrienio, estado) VALUES (?, ?, ?)";
             $data = [$indicadorId, $cuatrienio, "S"];
             $result = $this->insert($sql, $data);
             return $result;
@@ -37,7 +37,7 @@
             $sql = "SELECT IR.id, CIR.codigo_indicador, CIR.nombre_indicador, CIR.unidad_medida, IR.meta_cuatrienio 
             FROM plan_indicador_resultado AS IR 
             INNER JOIN plan_catalogo_indicadores_resultado AS CIR
-            ON IR.codigo_indicador_id = CIR.id
+            ON IR.codigo_resultado_id = CIR.id
             WHERE IR.estado = 'S' ORDER BY IR.id";
             $data = $this->select_all($sql);
             return $data;
@@ -50,10 +50,10 @@
         }
 
         public function getEditIndicador(int $id) {
-            $sql = "SELECT IR.codigo_indicador_id, CIR.codigo_indicador, CIR.nombre_indicador, CIR.unidad_medida, IR.meta_cuatrienio 
+            $sql = "SELECT IR.codigo_resultado_id, CIR.codigo_indicador, CIR.nombre_indicador, CIR.unidad_medida, IR.meta_cuatrienio 
             FROM plan_indicador_resultado AS IR 
             INNER JOIN plan_catalogo_indicadores_resultado AS CIR
-            ON IR.codigo_indicador_id = CIR.id
+            ON IR.codigo_resultado_id = CIR.id
             WHERE IR.id = $id";
             $data = $this->select($sql);
             return $data;
@@ -76,7 +76,7 @@
         }
 
         public function updateIndicador(int $indicadorId, float $cuatrienio, int $id) {
-            $sql = "UPDATE plan_indicador_resultado SET codigo_indicador_id = ?, meta_cuatrienio = ? WHERE id = $id";
+            $sql = "UPDATE plan_indicador_resultado SET codigo_resultado_id = ?, meta_cuatrienio = ? WHERE id = $id";
             $resp = $this->update($sql, [$indicadorId, $cuatrienio]);
             return $resp;
         }
