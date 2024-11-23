@@ -1,122 +1,316 @@
 <?php
-
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	if(empty($_SESSION)){
-		header("location: index.php");
-	}
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html lang=es>
+<html lang="es">
 	<head>
-	<meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Gestión humana</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script>
+			function verUltimaPos(idcta, filas, filtro){
+				var scrtop=$('#divdet').scrollTop();
+				var altura=$('#divdet').height();
+				var numpag=$('#nummul').val();
+				var limreg=$('#numres').val();
+				if((numpag<=0)||(numpag=="")){numpag=0;}
+				if((limreg==0)||(limreg=="")){limreg=10;}
+				numpag++;
+				location.href="hum-editanivelsalarial.php?idr="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+			}
+			function cambioswitch(id,valor)
+			{
+				document.getElementById('idestado').value=id;
+				if(valor==1){despliegamodalm('visible','4','Desea Desactivar esta Normativa','1');}
+				else{despliegamodalm('visible','4','Desea activar esta Normativa','2');}
+			}
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
+			{
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				else
+				{
+					switch(_tip)
+					{
+						case "1":
+							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":
+							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":
+							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+					}
+				}
+			}
+			function funcionmensaje(){document.location.href = "";}
+			function respuestaconsulta(estado,pregunta)
+			{
+				if(estado=="S")
+				{
+					switch(pregunta)
+					{
+						case "1":	document.form2.cambioestado.value="1";break;
+						case "2":	document.form2.cambioestado.value="0";break;
+					}
+				}
+				else
+				{
+					switch(pregunta)
+					{
+						case "1":	document.form2.nocambioestado.value="1";break;
+						case "2":	document.form2.nocambioestado.value="0";break;
+					}
+				}
+				document.form2.submit();
+			}
+		</script>
+		<?php 
+			titlepag();
+			$scrtop=$_GET['scrtop'];
+			if($scrtop=="") $scrtop=0;
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
+				}
+			</script>";
+			$gidcta = $_GET['idcta'];
+			if(isset($_GET['filtro'])){$_POST['nombre']=$_GET['filtro'];}
+		?>
 	</head>
 	<body>
-		<header>
-			<table>
-				<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("hum");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nivelsalarial.php'" class="mgbt">
+					<img src="imagenes/guardad.png" class="mgbt1">
+					<img src="imagenes/buscad.png" class="mgbt1">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
+				</td>
+			</tr>
+		</table>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
+		<?php
+			if($_GET['numpag']!="")
+			{
+				$oculto = $_POST['oculto'];
+				if($oculto !=2 )
+				{
+					$_POST['numres']=$_GET['limreg'];
+					$_POST['numpos']=$_GET['limreg']*($_GET['numpag'] - 1);
+					$_POST['nummul']=$_GET['numpag']-1;
+				}
+			}
+			else
+			{
+				if($_POST['nummul'] == "")
+				{
+					$_POST['numres'] = 10;
+					$_POST['numpos'] = 0;
+					$_POST['nummul'] = 0;
+				}
+			}
+		?>
+		<form name="form2" method="post" action="hum-buscanivelsalarial.php">
+			<?php
+				if($_POST['oculto2'] == "")
+				{
+					$_POST['oculto2'] = "0";
+					$_POST['cambioestado'] = "";
+					$_POST['nocambioestado'] = "";
+				}
+				if($_POST['cambioestado'] != "")
+				{
+					if($_POST['cambioestado'] == "1")
+					{
+						$sqlr="UPDATE humnivelsalarial SET estado='S' WHERE id_nivel='".$_POST['idestado']."'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					}
+					else
+					{
+						$sqlr="UPDATE humnivelsalarial SET estado='N' WHERE id_nivel='".$_POST['idestado']."'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					}
+				}
+				if($_POST['nocambioestado'] != "")
+				{
+					if($_POST['nocambioestado'] == "1" ){$_POST['lswitch1'][$_POST['idestado']] = 1;}
+					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
+					echo"<script>document.form2.nocambioestado.value=''</script>";
+				}
+			?> 
+			<table class="inicio" align="center">
+				<tr>
+					<td class="titulos" colspan="6">.: Buscar niveles salariales </td>
+					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td class="saludo1" style="width:15%;">:: N&deg; C&oacute;digo o nombre</td>
+					<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:35%;"/></td>
+				</tr>
 			</table>
-		</header>
-
-		<form name="form2" method="post" action="">
-			<section id="myapp" v-cloak >
-				<div id="cargando" v-show="isLoading" class="loading" style="z-index: 10000;">
-					<span>Cargando...</span>
-				</div>
-				<nav>
-					<?php menu_desplegable("meci");?>
-					<div class="bg-white group-btn p-1">
-						<button type="button" @click="window.location.href='mipg-nivelSalarial_crear.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-							<span>Nuevo</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
-						</button>
-						<button type="button" @click="window.location.href='mipg-nivelSalarial_buscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-							<span>Buscar</span>
-							<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
-						</button>
-						<button type="button" @click="mypop=window.open('meci-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-							<span>Nueva ventana</span>
-							<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
-						</button>
-						<button type="button" @click="mypop=window.open('mipg-nivelSalarial_buscar.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-							<span class="group-hover:text-white">Duplicar pantalla</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
-						</button></div>
-				</nav>
-				<article>
-					<div class="bg-white">
-						<div>
-							<h2 class="titulos m-0">Buscar niveles salariales</h2>
-							<div class="form-control w-50">
-								<div class="d-flex">
-									<input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search">
-								</div>
-							</div>
-							<h2 class="titulos m-0">Resultados: {{ txtResults }} </h2>
-						</div>
-						<div class="overflow-auto max-vh-50 overflow-x-hidden p-2" ref="tableContainer">
-							<table class="table table-hover fw-normal">
-								<thead>
-									<tr>
-										<th class="text-center">Código</th>
-										<th>Nombre</th>
-										<th class="text-right">Valor</th>
-										<th class="text-center">Estado</th>
-										<th class="text-center">Opciones</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr v-for="(data,index) in arrDataCopy" :key="index" v-bind:class="{ 'bg-warning': data.is_yellow == 1 }" ref="highlightedRow" @dblclick="editItem(data.id_nivel)">
-										<td class="text-center">{{data.id_nivel}}</td>
-										<td>{{data.nombre}}</td>
-										<td class="text-right">{{data.valor}}</td>
-										<td class="text-center">
-											<span :class="[data.estado =='S' || data.estado =='A'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span>
-										</td>
-										<td class="d-flex justify-center">
-											<div class="d-flex align-items-center ">
-												<label :for="'labelCheckName'+index" class="form-switch">
-													<input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
-													<span></span>
-												</label>
-											</div>
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</article>
-			</section>
-		</form>
-
-		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-		<script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="vue/herramientas_mipg/nivel_salarial/buscar/mipg-nivelSalarial_buscar.js?<?= date('d_m_Y_h_i_s');?>"></script>
-
+			<input type="hidden" name="oculto" id="oculto"  value="1">
+			<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"> 
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
+				<?php
+					$crit1="";
+					if ($_POST['nombre'] != "")
+					{$crit1 = "WHERE concat_ws(' ', id_nivel,nombre) LIKE '%".$_POST['nombre']."%'";}
+					$sqlr = "SELECT * FROM humnivelsalarial $crit1 ORDER BY id_nivel";
+					$resp = mysqli_query($linkbd,$sqlr);
+					$_POST['numtop'] = mysqli_num_rows($resp);
+					$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
+					$cond2 = "";
+					if ($_POST['numres']!= "-1")
+					{
+						$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+					}
+					$sqlr = "SELECT * FROM humnivelsalarial $crit1 ORDER BY id_nivel $cond2";
+					$resp = mysqli_query($linkbd,$sqlr);
+					$con = 1;
+					$numcontrol = $_POST['nummul'] + 1;
+					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
+					{
+						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
+						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
+					}
+					else 
+					{
+						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+					}
+					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
+					{
+						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
+						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
+					}
+					else
+					{
+						$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+					}
+					echo "
+					<table class='inicio' align='center' >
+						<tr>
+							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+							<td class='submenu'>
+								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								</select>
+							</td>
+						</tr>
+						<tr><td colspan='2'>Variables encontradas: ".$_POST['numtop']."</td></tr>
+						<tr>
+							<td width='150' class='titulos2'>C&oacute;digo</td>
+							<td class='titulos2'>Nombre</td>
+							<td class='titulos2' style='text-align:center;width:15%;'>Valor</td>
+							<td class='titulos2' colspan='2' style='text-align:center;width:6%;'>Estado</td>
+							<td class='titulos2' style='text-align:center;width:5%;'>Editar</td>
+						</tr>";
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					$filas = 1;
+					while ($row = mysqli_fetch_row($resp))
+					{
+						$con2 = $con + $_POST['numpos'];
+						if($row[3] == 'S')
+						{
+							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
+							$coloracti="#0F0";
+							$_POST['lswitch1'][$row[0]]=0;
+						}
+						else
+						{
+							$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
+							$coloracti = "#C00";
+							$_POST['lswitch1'][$row[0]] = 1;
+						}
+						if($gidcta != "")
+						{
+							if($gidcta == $row[0]){$estilo = 'background-color:yellow';}
+							else {$estilo = "";}
+						}
+						else {$estilo="";}
+						$idcta="'".$row[0]."'";
+						$numfil="'".$filas."'";
+						$filtro="'".$_POST['nombre']."'";
+						echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+							<td>$row[0]</td>
+							<td>$row[1]</td>
+							<td style='text-align:right;'> ".number_format($row[2],2)." &nbsp; </td>
+							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
+							<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>";
+								echo"<td style='text-align:center;'>
+									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
+										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
+									</a>
+								</td>
+							</tr>";
+						$con+=1;
+						$aux=$iter;
+						$iter=$iter2;
+						$iter2=$aux;
+						$filas++;
+					}
+					echo"
+						</table>
+						<table class='inicio'>
+							<tr>
+								<td style='text-align:center;'>
+									<a href='#'>$imagensback</a>&nbsp;
+									<a href='#'>$imagenback</a>&nbsp;&nbsp;";
+					if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+					else{$numfin=9;}
+					for($xx = 1; $xx <= $numfin; $xx++)
+					{
+						if($numcontrol<=9){$numx=$xx;}
+						else{$numx=$xx+($numcontrol-9);}
+						if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
+						else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
+					}
+					echo"			&nbsp;&nbsp;<a href='#'>$imagenforward</a>
+									&nbsp;<a href='#'>$imagensforward</a>
+								</td>
+							</tr>
+						</table>";
+				?>
+			</div>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
+		</form> 
 	</body>
 </html>
