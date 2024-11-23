@@ -25,7 +25,7 @@
         }
 
         public function insertIndicadorEjes(int $indicadorResultadoId, array $ejes) {
-            $sql = "INSERT INTO plan_indicador_resultado_det (indicador_id, eje_estrategico_id) VALUES (?, ?)";
+            $sql = "INSERT INTO plan_indicador_resultado_det (indicador_resultado_id, eje_estrategico_id) VALUES (?, ?)";
             foreach ($ejes as $eje) {
                 $data = [$indicadorResultadoId, $eje["id"]];
                 $this->insert($sql, $data);
@@ -64,7 +64,7 @@
             FROM plan_indicador_resultado_det AS IRD 
             INNER JOIN plan_eje_estrategico AS PEE 
             ON IRD.eje_estrategico_id = PEE.id 
-            WHERE IRD.indicador_id = $id";
+            WHERE IRD.indicador_resultado_id = $id";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -82,10 +82,10 @@
         }
 
         public function updateEjes(int $id, array $ejes) {
-            $sql = "DELETE FROM plan_indicador_resultado_det WHERE indicador_id = $id";
+            $sql = "DELETE FROM plan_indicador_resultado_det WHERE indicador_resultado_id = $id";
             $this->delete($sql);
 
-            $sql = "INSERT INTO plan_indicador_resultado_det (indicador_id, eje_estrategico_id) VALUES (?, ?)";
+            $sql = "INSERT INTO plan_indicador_resultado_det (indicador_resultado_id, eje_estrategico_id) VALUES (?, ?)";
             foreach ($ejes as $eje) {
                 $data = [$id, $eje["id"]];
                 $this->insert($sql, $data);
