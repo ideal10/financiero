@@ -39,7 +39,6 @@
 				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
-
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
 				<div class="loading-container" v-show="isLoading" >

@@ -1533,27 +1533,19 @@
 	}
 	//**** busca tercero
 	function buscatercero($cuenta){
-		$co = 0;
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$sqlr= "select * from terceros where cedulanit='$cuenta' and estado='S'";
-		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res))
-		{
-			if ($r[16] == '1'){
-				$ntercero = $r[5];
-			}else {
-				$ntercero = "$r[1] $r[2] $r[3] $r[4]";
-			}
-			$valor = $r[12];
-			$valor2 = $ntercero;
-			$co+= 1;
-		}
-		if ($co > 0){
-			$nombre = $valor2;
-		}else{
-			$nombre = "";
-		}
+		$sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$cuenta'";
+		$result = mysqli_query($linkbd, $sql);
+		$nomarea = mysqli_fetch_assoc($result);
+		$nombreArray = array_filter([ 
+			$nomarea['nombre1'], 
+			$nomarea['nombre2'], 
+			$nomarea['apellido1'], 
+			$nomarea['apellido2'], 
+			$nomarea['razonsocial'] 
+		]);
+		$nombre = implode(' ', $nombreArray);
 		return $nombre;
 	}
 	//**********************
