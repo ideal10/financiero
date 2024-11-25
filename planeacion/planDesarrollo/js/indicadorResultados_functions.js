@@ -21,6 +21,9 @@ var app = new Vue({
             metaCuatrienio: '',
             ejesEstrategicos: [],
             ejesSelected: [],
+            planes: [],
+            pdtId: '',
+            lineaBase: '',
         }
     },
     mounted() {
@@ -45,6 +48,7 @@ var app = new Vue({
             this.isLoading = false;
             this.indicadores = this.indicadoresCopy = objData.indicadores;
             this.ejesEstrategicos = objData.ejes;
+            this.planes = objData.planes;
         },
 
         async getSearch() {
@@ -69,12 +73,15 @@ var app = new Vue({
             this.indicadores = this.indicadoresCopy = objData.indicadores;
             this.ejesEstrategicos = objData.ejes;
             this.ejesSelected = objData.selectEjes;
+            this.planes = objData.planes;
             this.indicadorId = objData.data.codigo_indicador_id;
             this.arrConsecutivos = objData.consecutivos;
             this.codIndicador = objData.data.codigo_indicador;
             this.nombreIndicador = objData.data.nombre_indicador;
             this.unidadMedida = objData.data.unidad_medida;
             this.metaCuatrienio = objData.data.meta_cuatrienio;
+            this.pdtId = objData.data.pdt_id;
+            this.lineaBase = objData.data.linea_base;
         },
 
         /* metodos para procesar información */
@@ -140,6 +147,11 @@ var app = new Vue({
                 return false;
             }
 
+            if (this.pdtId == "" || this.lineaBase == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
+                return false;
+            }
+
             if (this.ejesSelected.length == 0) {
                 Swal.fire("Atención!","Debes seleccionar al menos un eje estrategico","warning");
                 return false;
@@ -149,6 +161,8 @@ var app = new Vue({
             formData.append("action","save");
             formData.append("indicadorId", this.indicadorId);
             formData.append("metaCuatrienio", this.metaCuatrienio);
+            formData.append("pdtId", this.pdtId);
+            formData.append("lineaBase", this.lineaBase);
             formData.append("ejes", JSON.stringify(this.ejesSelected));
 
             Swal.fire({

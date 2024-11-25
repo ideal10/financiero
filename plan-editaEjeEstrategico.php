@@ -74,6 +74,14 @@
                         <h2 class="titulos m-0">Editar eje estratégico</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                         
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Plan de desarrollo territorial<span class="text-danger fw-bolder">*</span></label>
+                            <select v-model="pdtId">
+                                <option value="" selected>Seleccione</option>
+                                <option v-for="(pdt, index) in planes" :value="pdt.id">{{pdt.nombre_pdt}}</option>
+                            </select>
+                        </div>
+
                         <div>
                             <div class="d-flex">
                                 <div class="form-control w-25">

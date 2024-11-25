@@ -9,7 +9,7 @@
         public function get() {
             if (!empty($_SESSION)) {
                 
-                $arrResponse = array("status" => true, "indicadores" => $this->getIndicadoresResultado(), "ejes" => $this->getEjesEstrategicos());
+                $arrResponse = array("status" => true, "indicadores" => $this->getIndicadoresResultado(), "ejes" => $this->getEjesEstrategicos(), "planes" => $this->planesDesarrolloTerritorial());
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -20,8 +20,10 @@
                 $ejes = json_decode($_POST['ejes'],true);
                 $indicadorId = $_POST["indicadorId"];
                 $cuatrienio = $_POST["metaCuatrienio"];
+                $pdtId = (int) $_POST["pdtId"];
+                $lineaBase = (float) $_POST["lineaBase"];
 
-                $result = $this->insertIndicador($indicadorId, $cuatrienio);
+                $result = $this->insertIndicador($indicadorId, $cuatrienio, $pdtId, $lineaBase);
                 if ($result > 0) {
                     $this->insertIndicadorEjes($result, $ejes);
                     $arrResponse = array("status" => true, "msg" => "Indicador de resultado fue creado", "id" => $result);    
@@ -69,7 +71,8 @@
                     "selectEjes" => $this->getEditEjes($id), 
                     "indicadores" => $this->getIndicadoresResultado(), 
                     "ejes" => $this->getEjesEstrategicos(),
-                    "consecutivos" => $this->searchConsecs()
+                    "consecutivos" => $this->searchConsecs(),
+                    "planes" => $this->planesDesarrolloTerritorial()
                 ];    
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

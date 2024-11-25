@@ -86,6 +86,7 @@
                                 <tr class="text-center">
                                     <th>Id</th>
                                     <th></th>
+                                    <th>PDT</th>
                                     <th class="text-left">Nombre de eje estrategico</th>
                                     <th class="text-left">Descripción</th>
                                     <th>Nivel prioridad</th>
@@ -94,10 +95,11 @@
                             </thead>
                             <tbody>
                                 <tr v-for="(data,index) in dataSearch" :key="index" @dblclick="location.href='plan-editaEjeEstrategico?id='+data.id" class="text-center">
-                                    <td>{{data.id}}</td>
+                                    <td>LE{{data.id}}</td>
                                     <td class="d-flex justify-center align-items-center">
                                         <div class="circle" :style="{ backgroundColor: data.color_representativo}"></div>
                                     </td>
+                                    <td class="text-left">{{data.nombre_pdt}}</td>
                                     <td class="text-left">{{data.nombre}}</td>
                                     <td class="text-left">{{data.descripcion}}</td>
                                     <td>{{data.prioridad}}</td>

@@ -82,6 +82,7 @@
                             <thead>
                                 <tr class="text-center">
                                     <th>Id</th>
+                                    <th>PDT</th>
                                     <th>Código indicador</th>
                                     <th class="text-left">Nombre indicador</th>
                                     <th>Meta cuatrienio</th>
@@ -91,7 +92,8 @@
                             </thead>
                             <tbody>
                                 <tr v-for="(data,index) in dataSearch" :key="index" @dblclick="location.href='plan-editaIndicadorResultado?id='+data.id" class="text-center">
-                                    <td>{{data.id}}</td>
+                                    <td>IR{{data.id}}</td>
+                                    <td class="text-left">{{data.nombre_pdt}}</td>
                                     <td>{{data.codigo_indicador}}</td>
                                     <td class="text-left">{{data.nombre_indicador}}</td>
                                     <td>{{data.meta_cuatrienio}}</td>

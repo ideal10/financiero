@@ -6,9 +6,17 @@
 
     class ejeController extends ejeModel {
         /* crear */
+        public function get() {
+            if (!empty($_SESSION)) {
+                $arrResponse = array("planes" => $this->planesDesarrolloTerritorial());
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+        }
+
         public function save() {
             if (!empty($_SESSION)) {
                 $data = [
+                    (int) $_POST["pdtId"],
                     strtoupper(strClean(replaceChar($_POST["nombre"]))),
                     strtoupper(strClean(replaceChar($_POST["descripcion"]))),
                     (int) $_POST["nivel"],
@@ -42,7 +50,7 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
-                $arrResponse = array("status" => true, "consecutivos" => $this->getConsecutivos(), "data" => $this->getEje($id));
+                $arrResponse = array("status" => true, "consecutivos" => $this->getConsecutivos(), "data" => $this->getEje($id), "planes" => $this->planesDesarrolloTerritorial());
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -52,6 +60,7 @@
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
                 $data = [
+                    (int) $_POST["pdtId"],
                     strtoupper(strClean(replaceChar($_POST["nombre"]))),
                     strtoupper(strClean(replaceChar($_POST["descripcion"]))),
                     (int) $_POST["nivel"],
@@ -94,6 +103,8 @@
         
         if ($accion == 'save') {
             $obj->save();
+        } else if ($accion == "get") {
+            $obj->get();
         } else if ($accion == "getEdit") {
             $obj->getEdit();
         } else if ($accion == "saveEdit") {

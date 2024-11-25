@@ -446,4 +446,10 @@
         $request = $con->select_all($sql);
         return $request;
     }
+    function getVigenciaUsuario($cedula) {
+        $con = new Mysql();
+        $sql = "SELECT dom.tipo AS vigencia FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_inicial = '$cedula' ORDER BY dom.valor_final DESC";
+        $request = $con->select($sql);
+        return $request["vigencia"];
+    }
 ?>

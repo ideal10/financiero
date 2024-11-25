@@ -15,13 +15,15 @@ var app = new Vue({
             descripcion: '',
             nivelPrioridad: '',
             color: '',
+            planes: [],
+            pdtId: '',
         }
     },
     mounted() {
         this.intPageVal = this.$refs.pageType.value;
 
         if (this.intPageVal == 1) {
-            
+            this.get();
         } else if (this.intPageVal == 2) {
             this.getSearch();
         } else if (this.intPageVal == 3) {
@@ -30,6 +32,14 @@ var app = new Vue({
     },
     methods: {
         /* metodos para traer información */
+        async get() {
+            const formData = new FormData();
+            formData.append("action","get");
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.planes = objData.planes;
+        },
+
         async getEdit() {
             this.id = new URLSearchParams(window.location.search).get('id');
             const formData = new FormData();
@@ -42,6 +52,8 @@ var app = new Vue({
             this.descripcion = objData.data.descripcion;
             this.nivelPrioridad = objData.data.prioridad;
             this.color = objData.data.color_representativo;
+            this.pdtId = objData.data.pdt_id;
+            this.planes = objData.planes;
         },
 
         async getSearch() {
@@ -66,13 +78,14 @@ var app = new Vue({
 
         /* Metodos para guardar o actualizar información */
         async save() {
-            if (this.nombreEje == "" || this.descripcion == "" || this.nivelPrioridad == "" || this.color == "") {
+            if (this.nombreEje == "" || this.descripcion == "" || this.nivelPrioridad == "" || this.color == "" || this.pdtId == "") {
                 Swal.fire("Atención!","Todos los campos con * son obligatorios","warning");
                 return false;
             }
 
             const formData = new FormData();
             formData.append("action","save");
+            formData.append("pdtId",this.pdtId);
             formData.append("nombre",this.nombreEje);
             formData.append("descripcion",this.descripcion);
             formData.append("nivel",this.nivelPrioridad);
@@ -106,7 +119,7 @@ var app = new Vue({
         },
 
         async saveEdit() {
-            if (this.nombreEje == "" || this.descripcion == "" || this.nivelPrioridad == "" || this.color == "") {
+            if (this.nombreEje == "" || this.descripcion == "" || this.nivelPrioridad == "" || this.color == "" || this.pdtId == "") {
                 Swal.fire("Atención!","Todos los campos con * son obligatorios","warning");
                 return false;
             }
@@ -114,6 +127,7 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","saveEdit");
             formData.append("id",this.id);
+            formData.append("pdtId",this.pdtId);
             formData.append("nombre",this.nombreEje);
             formData.append("descripcion",this.descripcion);
             formData.append("nivel",this.nivelPrioridad);
