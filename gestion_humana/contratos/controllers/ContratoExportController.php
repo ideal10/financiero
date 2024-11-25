@@ -140,7 +140,7 @@
                         $pdf->setLanguageArray($l);
                     }
                     $pdf->AddPage();
-                    $pdf->SetFont('Helvetica','',11);
+                    $pdf->SetFont('Helvetica','',10);
                     $titulo = '<br><h4 style="text-align:center;margin-bottom:20px;">CONTRATO DE TRABAJO ENTRE '.$strRazon.' Y '.$strNombreTercero.'</h4><br>';
                     $pdf->writeHTML($titulo);
                     $pdf->writeHTML($encabezado);

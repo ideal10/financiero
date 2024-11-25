@@ -57,19 +57,19 @@
                             </path>
                         </svg>
                     </button>
-                    <button type="button" @click="window.location.href='teso-ingresosLiquidacionIngresosBuscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='hum-contrato-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();">
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" @click="mypop=window.open('teso-ingresosLiquidacionIngresosCrear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="mypop=window.open('hum-contrato-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
-                    <button type="button" @click="window.location.href='teso-ingresosLiquidacionIngresosBuscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='hum-contrato-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
                         <span>Atras</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
                     </button>
@@ -80,16 +80,18 @@
                 <!--TABS-->
                 <div ref="rTabs" class="nav-tabs p-1">
                     <div class="nav-item active" @click="showTab(1)">Información general</div>
-                    <div class="nav-item" @click="showTab(2)">Clausula de obligaciones</div>
-                    <div class="nav-item" @click="showTab(3)">Otras cláusulas</div>
-                    <div class="nav-item exclude bg-success text-white" @click="exportData()">Visualizar contrato</div>
+                    <div class="nav-item" @click="showTab(2)">Seguridad social</div>
+                    <div class="nav-item" @click="showTab(3)">Descuentos nómina</div>
+                    <div class="nav-item" @click="showTab(4)">Clausula de obligaciones</div>
+                    <div class="nav-item" @click="showTab(5)">Otras cláusulas</div>
+                    <div class="nav-item" @click="showTab(6)">Contrato</div>
                 </div>
 
                 <!--CONTENIDO TABS-->
                 <div ref="rTabsContent" class="nav-tabs-content">
                     <div class="nav-content active">
                         <div>
-                            <h2 class="titulos m-0">Creación de contrato</h2>
+                            <h2 class="titulos m-0">Crear contrato laboral</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                             <div class="d-flex w-100">
                                 <div class="w-50 d-flex">
@@ -98,13 +100,13 @@
                                         <select v-model="selectContrato">
                                             <option value="1">Indefinido</option>
                                             <option value="2">Fijo</option>
-                                            <option value="3">Obra o labor</option>
+                                            <!--<option value="3">Obra o labor</option>-->
                                         </select>
                                     </div>
                                     <div class="form-control">
                                         <label class="form-label">Periodo de pago <span class="text-danger fw-bolder">*</span>:</label>
                                         <select v-model="selectPeriodo">
-                                            <option v-for="(data,index) in arrPeriodos" :value="data.dias">{{data.nombre}}</option>
+                                            <option v-for="(data,index) in arrPeriodos" :value="data.codigo">{{data.nombre}}</option>
                                         </select>
                                     </div>
                                 </div>
@@ -120,6 +122,13 @@
                                     <div class="form-control" v-if="selectContrato == 2">
                                         <label class="form-label">Fecha de terminación <span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="date" v-model="txtFechaTerminacion">
+                                    </div>
+                                    <div class="form-control" v-if="selectContrato == 2">
+                                        <label class="form-label">Renovación automática:</label>
+                                        <label for="labelCheckName" class="form-switch">
+                                            <input type="checkbox" id="labelCheckName" v-model="isAutomatico">
+                                            <span></span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -206,6 +215,223 @@
                                     </div>
                                 </div>
                             </div>
+                            <h2 class="titulos m-0">Afectación presupuestal</h2>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Vinculación <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectVinculacion">
+                                        <option value="T">Temporal</option>
+                                        <option value="P">Permanente</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Presupuesto salarios <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectPttoSalario">
+                                        <option value="F">Funcionamiento</option>
+                                        <option value="I">Inversión</option>
+                                        <option value="G">Gastos comercialización</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Presupuesto otros pagos <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectPttoPagos">
+                                        <option value="F">Funcionamiento</option>
+                                        <option value="I">Inversión</option>
+                                        <option value="G">Gastos comercialización</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Unidad ejecutora <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectUnidad" @change="changeUnidad()">
+                                        <option value="-1" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrUnidades" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectSeccion" @change="changeUnidad('seccion')">
+                                        <option value="-1" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrSeccionesCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Centro de costo <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectCentro">
+                                        <option value="-1" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrCentrosCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nav-content">
+                        <div class="d-flex">
+                            <div class="w-50">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">EPS <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objEps.codigo" @dblclick="isModalTercero=true;terceroType=2" @change="search('cod_tercero')" >
+                                            <input type="text" v-model="objEps.nombre" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-control w-25">
+                                        <label class="form-label">Fecha EPS <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="date" v-model="txtFechaEps">
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">ARL <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objArl.codigo" @dblclick="isModalTercero=true;terceroType=3" @change="search('cod_tercero')" >
+                                            <input type="text" v-model="objArl.nombre" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-control w-25">
+                                        <label class="form-label">Fecha ARL <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="date" v-model="txtFechaArl">
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">AFP <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objAfp.codigo" @dblclick="isModalTercero=true;terceroType=4" @change="search('cod_tercero')" >
+                                            <input type="text" v-model="objAfp.nombre" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-control w-25">
+                                        <label class="form-label">Fecha AFP <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="date" v-model="txtFechaAfp">
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Fondo de censantías <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objFondo.codigo" @dblclick="isModalTercero=true;terceroType=5" @change="search('cod_tercero')" >
+                                            <input type="text" v-model="objFondo.nombre" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-control w-25">
+                                        <label class="form-label">Fecha cesantías <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="date" v-model="txtFechaCesantias">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="w-50">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Pago de cesantías <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select v-model="selectPagoCesantias">
+                                            <option value="1">Mensual</option>
+                                            <option value="2">Quincenal</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Nivel de riesgo <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select v-model="selectRiesgo">
+                                            <option v-for="(data,index) in arrRiesgos" :value="data.codigo">{{data.codigo+" - "+data.tarifa+" - "+data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Porcentaje salud <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="number" v-model="txtParaSaludFuncionario">
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Porcentaje pensión <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="number" v-model="txtParaPensionFuncionario">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nav-content">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Activar descuentos de nómina (valores mensuales):</label>
+                                <label for="labelCheckName" class="form-switch">
+                                    <input type="checkbox" id="labelCheckName" v-model="isDescuentosNomina">
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="table-responsive overflow-auto" style="height:55vh" v-show="isDescuentosNomina">
+                            <table class="table fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Variable de retención</th>
+                                        <th>Tipo de pago</th>
+                                        <th>Modo de pago</th>
+                                        <th>Valor</th>
+                                        <th>
+                                            <div class="d-flex justify-center">
+                                                <div class="d-flex align-items-center ">
+                                                    <label for="labelCheckAll" class="form-switch">
+                                                        <input type="checkbox" id="labelCheckAll" v-model="isCheckAll" @change="changeAll()">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(data,index) in arrVariablesRet" :key="index">
+                                        <td>{{data.codigo+" - "+data.nombre}}</td>
+                                        <td>
+                                            <div class="d-flex" v-if="data.modo_pago == 'CSF'">
+                                                <div class="form-control">
+                                                    <select v-model="data.variable_pago">
+                                                        <option v-for="(pago,k) in arrVariablesPago" :value="pago.codigo" :key="k">{{pago.codigo+" - "+pago.nombre}}</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex" v-if="data.modo_pago == 'SSF'">
+                                                <div class="form-control">
+                                                    <select v-model="data.variable_pago">
+                                                        <option v-for="(pago,k) in arrVariablesSsf" :value="pago.codigo" :key="k">{{pago.codigo+" - "+pago.nombre}}</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex">
+                                                <div class="form-control">
+                                                    <select v-model="data.modo_pago">
+                                                        <option value="CSF">CSF</option>
+                                                        <option value="SSF">SSF</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex">
+                                                <div class="form-control">
+                                                    <input type="number" v-model="data.valor">
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td >
+                                            <div class="d-flex justify-center">
+                                                <div class="d-flex align-items-center ">
+                                                    <label :for="'labelCheckName'+index" class="form-switch">
+                                                        <input type="checkbox" :id="'labelCheckName'+index" @change="changeStatus(index)" :checked="data.is_checked">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                     <div class="nav-content">
@@ -283,7 +509,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="nav-content"></div>
+                    <div class="nav-content">
+                        <div class="d-flex align-items-center flex-column">
+                            <p class="fw-bold text-center mb-3">Descargue el contrato generado y carguelo firmado. Este proceso también lo puede hacer una vez que haya guardado el contrato.</p>
+                            <button type="button" @click="exportData()" class="btn btn-primary text-center">Descargar contrato</button>
+                            <div class="form-control w-50"><label class="form-label">Contrato firmado:</label> <input type="file" @change="uploadFile(this)" accept="application/pdf"></div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
