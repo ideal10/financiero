@@ -130,7 +130,7 @@ var app = new Vue({
 			formData.append("action","infoInicial");
 			this.isLoading = true;
 			const response = await fetch(URL,{method:"POST",body:formData});
-			const objData = await response.json();console.log(objData );
+			const objData = await response.json();
 			this.txtRazon = objData[0].razonsocial;
 			this.txtNit = objData[0].nit;
 			this.txtSigla = objData[0].sigla;
