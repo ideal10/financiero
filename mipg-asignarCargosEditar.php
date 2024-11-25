@@ -58,15 +58,19 @@
 							<span>Nueva ventana</span>
 							<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
 						</button>
-						<button type="button" @click="mypop=window.open('mipg-asignarCargosCrear.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+						<button type="button" @click="mypop=window.open('mipg-asignarCargosEditar.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span class="group-hover:text-white">Duplicar pantalla</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+						</button>
+						<button type="button" @click="iratras" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+							<span>Atras</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
 						</button>
 					</div>
 				</nav>
 				<article>
 					<div class="bg-white">
-						<h2 class="titulos m-0">Agregar Cargo</h2>
+						<h2 class="titulos m-0">Editar Cargo</h2>
 						<div class="w-100">
 							<p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
 							<div class="d-flex w-100">

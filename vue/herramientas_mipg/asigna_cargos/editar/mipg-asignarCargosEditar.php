@@ -51,8 +51,26 @@
 			$this->intId = $id;
 			$sql = "SELECT * FROM planestructura_terceros ORDER BY codestter ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$total = count($request);
+			for ($i=0; $i < $total; $i++) {
+				$request[$i]['nomfuncionario'] = $this->nombreTercero($request[$i]['cedulanit']);
+			}
 			$data = array_values(array_filter($request,function($e){return $e['codestter'] == $this->intId;}))[0];
 			return array("consecutivos"=>$request,"data"=>$data);
+		}
+		public function nombreTercero($codigo){
+			$sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$codigo'";
+			$result = mysqli_query($this->linkbd, $sql);
+			$nomarea = mysqli_fetch_assoc($result);
+			$nombreArray = array_filter([ 
+				$nomarea['nombre1'], 
+				$nomarea['nombre2'], 
+				$nomarea['apellido1'], 
+				$nomarea['apellido2'], 
+				$nomarea['razonsocial'] 
+			]);
+			$nombre = implode(' ', $nombreArray);
+			return $nombre;
 		}
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(codestter) AS max FROM planestructura_terceros";
@@ -100,12 +118,7 @@
 			$this->arrData = $data;
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM planestructura_terceros WHERE codcargo = '{$this->arrData['cargo']}' AND cedulanit = '{$this->arrData['documento']}'"),MYSQLI_ASSOC);
 			if(empty($request)){
-				$sql = "INSERT INTO planestructura_terceros (codestter, codcargo, cedulanit, estado) VALUES (
-					'{$this->arrData['codigo']}',
-					'{$this->arrData['cargo']}',
-					'{$this->arrData['documento']}',
-					'S'
-				)";
+				$sql = "UPDATE planestructura_terceros SET codcargo = '{$this->arrData['cargo']}', cedulanit = '{$this->arrData['documento']}' WHERE codestter = '{$this->arrData['codigo']}'";
 				$request = intval(mysqli_query($this->linkbd,$sql));
 			}else{
 				$request = "existe";

@@ -34,6 +34,7 @@ var app = new Vue({
 				const data = objData.data.data;
 				this.txtConsecutivo = data.codestter;
 				this.objTercero.documento = data.cedulanit;
+				this.objTercero.nombre = data.nomfuncionario;
 				this.selectCargo = data.codcargo;
 				this.arrConsecutivos = objData.data.consecutivos;
 				
