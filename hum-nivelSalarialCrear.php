@@ -42,33 +42,46 @@
 
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
-                <div id="cargando" v-show="isLoading" class="loading" style="z-index: 10000;">
-                    <span>Cargando...</span>
+                <input type="hidden" value = "1" ref="pageType">
+                <div class="loading-container" v-show="isLoading" >
+                    <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("hum");?></tr>
-                        <tr>
-							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png" @click="window.location.href='hum-nivelSalarialCrear.php'"class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" title="Guardar" @click="save"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.href='hum-nivelSalarialBuscar.php'"   class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="hum-nivelSalarialBuscar"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-							</td>
-						</tr>
 					</table>
+                    <div class="bg-white group-btn p-1" id="newNavStyle">
+                        <button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                            <span>Guardar</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                                <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
+                                </path>
+                            </svg>
+                        </button>
+                        <button type="button" @click="window.location.href='hum-nivelSalarialBuscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                            <span>Buscar</span>
+                            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
+                        </button>
+                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();">
+                            <span>Nueva ventana</span>
+                            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                        </button>
+                        <button type="button" @click="mypop=window.open('hum-nivelSalarialCrear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                            <span class="group-hover:text-white">Duplicar pantalla</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+                        </button>
+                        <button type="button" @click="window.location.href='hum-nivelSalarialBuscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                            <span>Atras</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
+                        </button>
+                    </div>
 				</nav>
 				<article>
                     <div class="bg-white">
-                        <h2 class="titulos m-0">Agregar nivel salarial</h2>
+                        <h2 class="titulos m-0">Crear nivel salarial</h2>
                         <div class="w-75">
                             <p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
                             <div class="d-flex w-100">
-                                <div class="form-control w-25">
-                                    <label class="form-label" for="">Código:</label>
-                                    <input type="text" class="text-center" v-model="txtConsecutivo" disabled>
-                                </div>
                                 <div class="form-control">
                                     <label class="form-label" for="">Nombre<span class="text-danger fw-bolder">*</span>:</label>
                                     <input type="text" v-model="txtNombre">
@@ -88,7 +101,6 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="gestion_humana/nivel_salarial/crear/hum-nivelSalarial.js?<?= date('d_m_Y_h_i_s');?>"></script>
-
+		<script type="module" src="gestion_humana/contratos/js/functions_nivel_salarial.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
