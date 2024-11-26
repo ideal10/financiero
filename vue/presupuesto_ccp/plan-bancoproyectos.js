@@ -202,6 +202,7 @@ var app = new Vue({
 				formData.append("buscar","validacod");
 				formData.append("codi",this.codigo);
 				formData.append("vigen",this.vigencia);
+				formData.append("seccionPresu",this.cunidadejecutora);
 				const response = await fetch(URL,{method:"POST",body:formData});
 				const idProyecto = await response.json();
 				if (idProyecto != null && idProyecto != ""){
@@ -610,6 +611,7 @@ var app = new Vue({
 			formData.append("bpim", this.codigo);
 			formData.append("vigencia", this.vigencia);
 			formData.append("programatico", this.selecproductosa[index][2]);
+            formData.append("seccionPresu", this.cunidadejecutora);
 
 			await axios.post(URL + '?action=consultarProgramatico', formData)
 			.then((response) => {
