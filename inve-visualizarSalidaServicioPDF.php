@@ -104,7 +104,7 @@ EOD;
 
 	//Información entrada servicio
 	$consecutivo = $_POST['consecutivo'];
-	$sql1 = "SELECT fecha, user FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
+	$sql1 = "SELECT fecha, user, certifica_alm FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
 	$res1 = mysqli_query($linkbd,$sql1);
 	$row1 = mysqli_fetch_row($res1);
 	$dia1 = date('d',strtotime($row1[0]));
@@ -276,19 +276,16 @@ EOD;
 		$pdf->ln(20);
 		$v=$pdf->gety();
 	}
-	
-	$pdf->SetFont('helvetica','',8);
-	$pdf->SetX(50);
-	$pdf->Cell(190,5,"QUIEN SUPERVISA",0,0,'C',0,'',0);
-	$pdf->ln(15);
-	$v = $pdf->gety();
-	$pdf->Line(80,$v,200,$v);
-	$pdf->SetFont('helvetica','B',8);
-	$pdf->SetX(50);
-	$pdf->Cell(190,4,$fulanito1,0,1,'C',false,0,0,false,'T','C');
-	$pdf->SetFont('helvetica','',8);
-	$pdf->SetX(50);
-	$pdf->Cell(190,4,$cargof1,0,0,'C',false,0,0,false,'T','C');
+	if ($row1[2] == 1) {
+		$pdf->SetFont('helvetica','',8);
+		$pdf->SetX(50);
+		$pdf->Cell(190,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
+		$pdf->ln(15);
+		$v = $pdf->gety();
+		$pdf->Line(80,$v,200,$v);
+		$pdf->SetFont('helvetica','B',8);
+		$pdf->SetX(50);
+	}
 
 	$pdf->Output('Acta de Recibo.pdf', 'I');
 ?>
