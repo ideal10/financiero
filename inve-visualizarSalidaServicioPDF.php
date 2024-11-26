@@ -264,7 +264,7 @@ EOD;
 	}
 	
 	$v = $pdf->gety();
-	if($v>=251){ 
+	if($v>=230){ 
 		$pdf->AddPage();
 		$pdf->ln(20);
 		$v=$pdf->gety();
