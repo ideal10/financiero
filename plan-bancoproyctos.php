@@ -390,7 +390,7 @@
 				<tr>
 					<td class="tamano01" style="width:4cm">Secci&oacute;n Presupuestal:</td>
 					<td>
-						<input type="text" v-model="unidadejecutora" v-on:dblclick='toggleModalUnidadEje' style="width:100%;height:30px;" v-bind:class="unidadejecutoradobleclick"  autocomplete="off" readonly/>
+						<input type="text" v-model="unidadejecutora" v-on:dblclick='toggleModalUnidadEje' style="width:100%;height:30px;" v-bind:class="unidadejecutoradobleclick"  autocomplete="off" @paste="onPaste" readonly/>
 						<input type="hidden" v-model="cunidadejecutora"/>
 					</td>
 					<td class="tamano01" style="width:7%">Vigencia:</td>
