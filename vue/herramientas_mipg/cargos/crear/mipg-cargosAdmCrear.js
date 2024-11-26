@@ -12,6 +12,7 @@ var app = new Vue({
 			arrDependencia: [],
 			selectNSalarial: 0,
 			arrNSalarial: [],
+            arrRequisitos:[],
 		};
 	},
 	mounted(){
@@ -29,6 +30,7 @@ var app = new Vue({
 			this.arrDependencia = objData.iniDependencia;
 			this.arrNSalarial = objData.iniNSalarial;
 			this.isLoading = false;
+            this.arrRequisitos = objData.requisitos;
 		},
 		save:function(){
 			const vueContext = this;

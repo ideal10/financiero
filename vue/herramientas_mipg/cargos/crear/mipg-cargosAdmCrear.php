@@ -14,7 +14,7 @@
 			case 'save':
 				$obj->save();
 			break;
-			
+
 		}
 	}
 	class Plantilla{
@@ -33,12 +33,40 @@
 					"consecutivo"=>$this->selectConsecutivo(),
 					"iniJefe"=>$this->selectJefe(),
 					"iniDependencia"=>$this->selectDependencia(),
-					"iniNSalarial"=>$this->selectNSalarial()
+					"iniNSalarial"=>$this->selectNSalarial(),
+                    "requisitos"=>$this->selectRequisitos()
 				);
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
 		}
+        public function selectRequisitos(){
+            $sql = "SELECT * FROM hum_caracterizacion_funciones ORDER BY orden";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = [];
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total ; $i++) {
+                    $e = $request[$i];
+                    $idFuncion = $e['id'];
+                    $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
+                    $arrTipos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlTipos),MYSQLI_ASSOC);
+                    if(!empty($arrTipos)){
+                        $totalTipos = count($arrTipos);
+                        for ($j=0; $j < $totalTipos ; $j++) {
+                            $idTipo = $arrTipos[$j]['id'];
+                            $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
+                            $arrRequisitos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlRequisitos),MYSQLI_ASSOC);
+                            $arrTipos[$j]['requisitos'] = $arrRequisitos;
+                        }
+                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $request[$i]['tipos'] = $arrTipos;
+                        array_push($arrData,$request[$i]);
+                    }
+                }
+            }
+            return $arrData;
+        }
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(codcargo) AS max FROM planaccargos";
 			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max']+1;

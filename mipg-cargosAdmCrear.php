@@ -105,8 +105,9 @@
 								</div>
 							</div>
 						</div>
-					</div>
+                        <h2 class="titulos m-0">Requisitos del cargo</h2>
 
+					</div>
 				</article>
 			</div>
 		</section>
