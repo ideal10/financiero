@@ -156,9 +156,9 @@ EOD;
 			<tr>
 				<td style="font-size:12px;font-weight:normal;text-align:justify;">
 					<p style="margin:0">
-						El suscrito <b>'.$fulanito3.'</b> en calidad del '.$cargof3.' del '.$pdf->rs.'
-						se permite realizar el '.$descripcion1.', de SUMINISTRO a la dirección o ubicación
-						<span>________________________________________________, denominado: </span>
+						La entidad de '.$pdf->rs.' se permite realizar el acta de salida con la descripción
+						'.$descripcion1.', con entrega a la dirección o ubicación
+						<span>________________________________________________, con el contrato denominado: </span>
 						<b>'.$descripcion2.'</b>, de la siguiente manera:
 					</p>
 				</td>
@@ -247,20 +247,13 @@ EOD;
 	$pdf->ln(15);
 	$pdf->SetX(50);
 	$pdf->SetFont('helvetica','B',8);
-	$pdf->Cell(80,0,"Firma________________________________________",'',0,'C',0,'',0);
-	$pdf->ln(3);
+	$pdf->Cell(80,5,"Firma a quien reciba",'T',0,'C',0,'',0);
+	// $pdf->ln(3);
 	$pdf->SetX(160);
-	$pdf->Cell(80,5,$fulanito3,'T',2,'C',0,'',0);
+	$pdf->Cell(80,5,"Firma de supervisor",'T',2,'C',0,'',0);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->SetX(50);
-	$pdf->Cell(80,5,"Nombre_______________________________________",0,0,'C',0,'',0);
-	$pdf->SetX(160);
-	$pdf->Cell(80,5,$cargof3,0,1,'C',0,'',0);
-	$pdf->ln(2);
-	$pdf->SetFont('helvetica','B',8);
-	$pdf->SetX(50);
-	$pdf->Cell(80,5,"Cc___________________________________________",0,0,'C',0,'',0);
-	$pdf->SetX(160);
+	
 	
 	
 	$fulanito3 = $row[0];
