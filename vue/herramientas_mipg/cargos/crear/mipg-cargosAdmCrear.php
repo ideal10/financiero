@@ -54,13 +54,20 @@
                     if(!empty($arrTipos)){
                         $totalTipos = count($arrTipos);
                         for ($j=0; $j < $totalTipos ; $j++) {
+
                             $idTipo = $arrTipos[$j]['id'];
                             $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
                             $arrRequisitos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlRequisitos),MYSQLI_ASSOC);
+                            $totalRequisitos = count($arrRequisitos);
+                            for ($k=0; $k < $totalRequisitos ; $k++) {
+                                $arrRequisitos[$k]['is_checked'] = 0;
+                            }
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
+                            $arrTipos[$j]['is_checked'] = 0;
                         }
                         $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
                         $request[$i]['tipos'] = $arrTipos;
+                        $request[$i]['is_checked'] = 0;
                         array_push($arrData,$request[$i]);
                     }
                 }
@@ -94,8 +101,10 @@
 				$varJefe = $_POST['jefe'];
 				$varDependencia = $_POST['dependencia'];
 				$varNivel = $_POST['nsalarial'];
-				$request = $this->insertData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel));
+                $arrRequisitos = json_decode($_POST['requisitos'],true);
+				$request = $this->insertData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel),$arrRequisitos);
 				if(is_numeric($request) && $request> 0 ){
+                    insertAuditoria("mipg_auditoria","mipg_funciones_id",4,"Crear",$varCodigo);
 					$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
 				}else if($request =="existe"){
 					$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
@@ -106,7 +115,7 @@
 			}
 			die();
 		}
-		public function insertData(array $data){
+		public function insertData(array $data,array $requisitos){
 			$this->arrData = $data;
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM planaccargos WHERE nombrecargo = '{$this->arrData['nombre']}'"),MYSQLI_ASSOC);
 			if(empty($request)){
@@ -119,6 +128,20 @@
 					'S'
 				)";
 				$request = intval(mysqli_query($this->linkbd,$sql));
+                if(!empty($requisitos)){
+                    foreach ($requisitos as $e) {
+                        $tipos = $e['tipos'];
+                        foreach ($tipos as $f) {
+                            $req = $f['requisitos'];
+                            foreach ($req as $g) {
+                                if($g['is_checked'] && $f['is_checked'] && $e['is_checked']){
+                                    $sqlReq = "INSERT INTO planaccargos_requisitos(cargo_id,requisito_id) VALUES({$this->arrData['codigo']},{$g['id']})";
+                                    mysqli_query($this->linkbd,$sqlReq);
+                                }
+                            }
+                        }
+                    }
+                }
 			}else{
 				$request = "existe";
 			}

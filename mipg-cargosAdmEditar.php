@@ -70,7 +70,7 @@
 				</nav>
 				<article>
 					<div class="bg-white">
-						<h2 class="titulos m-0">Agregar Cargo</h2>
+						<h2 class="titulos m-0">Editar Cargo</h2>
 						<div class="w-100">
 							<p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
 							<div class="d-flex w-100">
@@ -117,6 +117,48 @@
 								</div>
 							</div>
 						</div>
+                        <div v-if="arrRequisitos.length > 0">
+                            <h2 class="titulos m-0">Requisitos del cargo</h2>
+                            <div class="overflow-auto d-flex mt-2" style="height:40vh">
+                                <div v-for="(area,i) in arrRequisitos" :key="i" class="me-4">
+                                    <div class="form-control" >
+                                        <div class="d-flex align-items-center justify-between" >
+                                            <label class="me-2 fw-bold" :for="'labelCheckName' + i">{{area.nombre}}</label>
+                                            <label :for="'labelCheckName' + i" class="form-switch">
+                                                <input type="checkbox" :id="'labelCheckName' + i" v-model="area.is_checked">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div v-if="area.is_checked" class="ms-4" >
+                                        <div v-for="(tipos,j) in area.tipos" :key="j">
+                                            <div class="form-control mt-3" >
+                                                <div class="d-flex align-items-center justify-between" >
+                                                    <label class="me-2 text-black-light fw-bold" :for="'labelCheckName' +i+j">{{tipos.nombre}}</label>
+                                                    <label :for="'labelCheckName' +i+j" class="form-switch">
+                                                        <input type="checkbox" :id="'labelCheckName'+i+j" v-model="tipos.is_checked">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <div v-if="tipos.is_checked" class="ms-4" >
+                                                <div class="form-control" v-for="(requisitos,k) in tipos.requisitos" :key="k">
+                                                    <div class="d-flex align-items-center justify-between" >
+                                                        <label class="me-2" :for="'labelCheckName' +i+j+k">{{requisitos.nombre}}</label>
+                                                        <label :for="'labelCheckName' +i+j+k" class="form-switch">
+                                                            <input type="checkbox" :id="'labelCheckName'+i+j+k" v-model="requisitos.is_checked">
+                                                            <span></span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 					</div>
 
 				</article>

@@ -13,6 +13,7 @@ var app = new Vue({
 			arrDependencia: [],
 			selectNSalarial: 0,
 			arrNSalarial: [],
+            arrRequisitos:[],
 		};
 	},
 	mounted(){
@@ -30,6 +31,7 @@ var app = new Vue({
 			this.arrJefe = objData.iniJefe;
 			this.arrDependencia = objData.iniDependencia;
 			this.arrNSalarial = objData.iniNSalarial;
+            this.arrRequisitos = objData.requisitos;
 			if(objData.status){
 				const data = objData.data.data;
 				this.txtConsecutivo = data.codcargo;
@@ -68,11 +70,13 @@ var app = new Vue({
 					formData.append("jefe",vueContext.selectJefe);
 					formData.append("dependencia",vueContext.selectDependencia);
 					formData.append("nsalarial",vueContext.selectNSalarial);
+                    formData.append("requisitos",JSON.stringify(vueContext.arrRequisitos));
 					vueContext.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
 					if(objData.status){
 						Swal.fire("Guardado",objData.msg,"success");
+                        //app.getData();
 					}else{
 						Swal.fire("Error",objData.msg,"error");
 					}

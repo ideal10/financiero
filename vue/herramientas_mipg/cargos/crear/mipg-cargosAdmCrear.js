@@ -56,11 +56,15 @@ var app = new Vue({
 					formData.append("jefe",vueContext.selectJefe);
 					formData.append("dependencia",vueContext.selectDependencia);
 					formData.append("nsalarial",vueContext.selectNSalarial);
+                    formData.append("requisitos",JSON.stringify(vueContext.arrRequisitos));
 					vueContext.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
 					if(objData.status){
 						Swal.fire("Guardado",objData.msg,"success");
+                        setTimeout(function(){
+                            window.location.href='mipg-cargosAdmEditar.php?id='+app.txtConsecutivo;
+                        },1500);
 					}else{
 						Swal.fire("Error",objData.msg,"error");
 					}
