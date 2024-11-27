@@ -40,7 +40,8 @@
             FROM srvcortes_detalle AS SCD
             INNER JOIN srvclientes AS SC
             ON SCD.id_cliente = SC.id
-            WHERE SCD.id_corte = $periodoId $filtroRuta";
+            WHERE SCD.id_corte = $periodoId $filtroRuta
+            ORDER BY SC.id_ruta ASC, SC.codigo_ruta ASC";
             $data = $this->select_all($sql);
             return $data;
         }
