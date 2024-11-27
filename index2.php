@@ -338,6 +338,8 @@
 					insertFuncionesAuditoria("gen_funciones", ["Terceros"]);
 					insertFuncionesAuditoria("srv_funciones", ["Radicar Pqr"]);
 					insertFuncionesAuditoria("srv_funciones", ["Respuesta Pqr"]);
+                    insertFuncionesAuditoria("mipg_funciones", ["Caracterizacion de secciones","Caracterizacion tipo de requisitos","Caracterizacion requisitos",
+                    "Cargos administrativos"]);
 				?>
 			</form>
 		</div>
