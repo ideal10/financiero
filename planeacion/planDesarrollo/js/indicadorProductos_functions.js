@@ -62,13 +62,13 @@ var app = new Vue({
             this.isLoading = false;
         },
 
-        // async getSearch() {
-        //     const formData = new FormData();
-        //     formData.append("action","getSearch");
-        //     const response = await fetch(URL,{method:"POST",body:formData});
-        //     const objData = await response.json();
-        //     this.dataSearch = this.dataSearchCopy = objData.data;
-        // },
+        async getSearch() {
+            const formData = new FormData();
+            formData.append("action","getSearch");
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.dataSearch = this.dataSearchCopy = objData.data;
+        },
 
         async getEdit() {
             this.id = new URLSearchParams(window.location.search).get('id');
@@ -85,6 +85,7 @@ var app = new Vue({
             this.ejesEstrategicos = objData.ejes;
             this.indicadoresResultados = objData.indicadoresResultado;
             this.planes = objData.planes;
+            this.arrConsecutivos = objData.consecutivos;
             this.pdtId = objData.data.pdt_id;
             this.indicadorId = objData.data.codigo_producto_id;
             this.codIndicador = objData.data.codigo_indicador;
@@ -112,10 +113,10 @@ var app = new Vue({
                     this.indicadores = [...this.indicadoresCopy.filter(e=>e.codigo_indicador.toLowerCase().includes(search) || e.nombre_indicador.toLowerCase().includes(search) )];
                     break;
                 
-                // case "inputIndicador":
-                //     search = this.txtSearch.toLowerCase();
-                //     this.dataSearch = [...this.dataSearchCopy.filter(e=>e.codigo_indicador.toLowerCase().includes(search) || e.nombre_indicador.toLowerCase().includes(search) || e.id.toLowerCase().includes(search))];
-                //     break;
+                case "inputIndicador":
+                    search = this.txtSearch.toLowerCase();
+                    this.dataSearch = [...this.dataSearchCopy.filter(e=>e.codigo_indicador.toLowerCase().includes(search) || e.nombre_indicador.toLowerCase().includes(search) || e.id.toLowerCase().includes(search) || e.nombre_personalizado.toLowerCase().includes(search))];
+                    break;
 
                 case "modalFuncionario":
                     search = this.txtSearch.toLowerCase();
@@ -155,16 +156,16 @@ var app = new Vue({
             }
         },
         
-        // nextItem:function(type){
-        //     let id = this.id;
-        //     let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-        //     if(type=="next" && this.arrConsecutivos[++index]){
-        //         id = this.arrConsecutivos[index++].id;
-        //     }else if(type=="prev" && this.arrConsecutivos[--index]){
-        //         id = this.arrConsecutivos[index--].id;
-        //     }
-        //     window.location.href="plan-editaIndicadorResultado"+'?id='+id;
-        // },
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="plan-editaIndicadorProducto"+'?id='+id;
+        },
 
         // /* Metodos para guardar o actualizar información */
         async save() {
@@ -219,45 +220,8 @@ var app = new Vue({
             });
         },
 
-        // async delIndicador(id) {
-        //     if (id <= 0) {
-        //         Swal.fire("Atención!","Indicador no valido para eliminar","warning");
-        //         return false;
-        //     }
-
-        //     const formData = new FormData();
-        //     formData.append("action","delIndicador");
-        //     formData.append("indResultadoId", id);
-
-        //     Swal.fire({
-        //         title:"¿Estás segur@ de eliminar?",
-        //         text:"",
-        //         icon: 'warning',
-        //         showCancelButton:true,
-        //         confirmButtonColor: '#3085d6',
-        //         cancelButtonColor: '#d33',
-        //         confirmButtonText:"Sí, eliminar",
-        //         cancelButtonText:"No, cancelar"
-        //     }).then(async function(result) {
-        //         if(result.isConfirmed) {
-        //             const response = await fetch(URL,{method:"POST",body:formData});
-        //             const objData = await response.json();
-
-        //             if (objData.status) {
-        //                 Swal.fire("Eliminado",objData.msg,"success");
-        //                 setTimeout(function(){
-        //                     window.location.reload();
-        //                 },800);
-        //             }
-        //             else {
-        //                 Swal.fire("Error!",objData.msg,"warning");
-        //             }
-        //         }
-        //     });
-        // },
-
         async saveEdit() {
-            if (this.pdtId == "" || this.indicadorId == "" || this.codIndicador == "" || this.nombreIndicador == "" || this.unidadMedida == "" || this.nombrePersonalizado == "") {
+            if (this.pdtId == "" || this.indicadorId == "" || this.codIndicador == "" || this.nombreIndicador == "" || this.unidadMedida == "" || this.nombrePersonalizado == "" || this.id <= 0) {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                 return false;
             }
