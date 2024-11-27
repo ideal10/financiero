@@ -7,17 +7,6 @@
     class ContratoController extends ContratoModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrVariablePago = $this->selectVariablesPago();
-                $arrVariableRet = $this->selectVariablesRet();
-                if(!empty($arrVariableRet)){
-                    $total = count($arrVariableRet);
-                    for ($i=0; $i < $total ; $i++) {
-                        $arrVariableRet[$i]['is_checked'] = false;
-                        $arrVariableRet[$i]['variable_pago'] = $arrVariablePago[0]['codigo'];
-                        $arrVariableRet[$i]['modo_pago'] = "CSF";
-                        $arrVariableRet[$i]['valor'] = 0;
-                    }
-                }
                 $arrResponse = array(
                     "cargos"=>$this->selectCargos(),
                     "terceros"=>getTerceros(),
@@ -27,9 +16,6 @@
                     "periodos"=>$this->selectPeriodos(),
                     "centros"=>$this->selectCentros(),
                     "riesgos"=>$this->selectRiesgos(),
-                    "variables_ssf"=>$this->selectVariablesSsf(),
-                    "variables_ret"=>$arrVariableRet,
-                    "variables_pago"=>$arrVariablePago
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -53,7 +39,6 @@
                     || empty($_POST['fecha_fondo']) || empty($_POST['cesantias']) || empty($_POST['riesgo']) || empty($_POST['salud']) || empty($_POST['pension'])){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else{
-                        $arrDescuentos = json_decode($_POST['descuentos'],true);
                         $strTercero = strClean($arrTercero['codigo']);
                         $intTipoContrato = intval($arrData['contrato']);
                         $intPeriodoId = intval($arrPeriodo['codigo']);
@@ -77,7 +62,6 @@
                         $strFechaArl = strClean($_POST['fecha_arl']);
                         $strFechaAfp = strClean($_POST['fecha_afp']);
                         $strFechaFondo = strClean($_POST['fecha_fondo']);
-                        $intDescuento = intval($_POST['is_descuento']);
                         $intCesantias = intval($_POST['cesantias']);
                         $intRiesgo = intval($_POST['riesgo']);
                         $floatSalud = floatval($_POST['salud']);
@@ -95,7 +79,7 @@
                                 $strJornada,
                                 $strContrato,
                                 $intAutomatico,
-                                $intDescuento,
+                                $arrCargo['requisitos'],
                             );
                         }else{
                             if($_FILES['pdf']){
@@ -103,7 +87,7 @@
                                 uploadFile($_FILES['pdf'],$ruta);
                                 $request = $this->updateRuta($intConsecutivo,$ruta);
                             }
-                            $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico,$intDescuento);
+                            $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico,$arrCargo['requisitos'],$intCargoId);
                         }
 
                         if($request > 0){
@@ -112,20 +96,16 @@
                                 $request_seguridad = $this->insertSeguridad($request,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
                                     $strFechaEps,$strFechaArl,$strFechaAfp, $strFechaFondo,$intCesantias,$intRiesgo,$floatSalud,$floatPension);
                                 if($request_seguridad > 0){
-                                    $request_descuentos = $this->insertDescuentos($request,$intDescuento,$arrDescuentos);
-                                    if($request_descuentos){
-                                        if($intConsecutivo == 0){
-                                            if($_FILES['pdf']){
-                                                $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
-                                                uploadFile($_FILES['pdf'],$ruta);
-                                                $this->insertRuta($request,$ruta);
-                                            }
-                                            $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
-                                        }else{
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+
+                                    if($intConsecutivo == 0){
+                                        if($_FILES['pdf']){
+                                            $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                            uploadFile($_FILES['pdf'],$ruta);
+                                            $this->insertRuta($request,$ruta);
                                         }
+                                        $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
                                     }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar descuentos de nómina.");
+                                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                                     }
                                 }else{
                                     $arrResponse = array("status"=>false,"msg"=>"Error al guardar seguridad social.");
@@ -149,6 +129,33 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
+                    $arrCargoRequisitos = $request['requisitos'];
+                    $arrRequisitos = $this->selectRequisitos();
+                    if(!empty($arrCargoRequisitos)){
+                        for ($i=0; $i < count($arrRequisitos) ; $i++) {
+                            $areas = $arrRequisitos[$i];
+                            $tipos = $areas['tipos'];
+                            for ($j=0; $j < count($tipos) ; $j++) {
+                                $tipo = $tipos[$j];
+                                $requisitos = $tipo['requisitos'];
+                                for ($k=0; $k < count($requisitos)  ; $k++) {
+                                    $requisito = $requisitos[$k];
+                                    $cargoReq = array_values(array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                        return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id'];
+                                    }));
+                                    $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                    $requisito['checked'] = intval($cargoReq[0]['estado']);
+                                    $requisitos[$k] = $requisito;
+                                }
+                                $tipos[$j]['requisitos'] = $requisitos;
+                                $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            }
+                            $arrRequisitos[$i]['tipos'] = $tipos;
+                            $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        }
+                        $request['requisitos'] = $arrRequisitos;
+                    }
                     $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_contratos","id"));
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos ","id")-1);

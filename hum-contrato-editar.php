@@ -84,8 +84,8 @@
                 <!--TABS-->
                 <div ref="rTabs" class="nav-tabs p-1">
                     <div class="nav-item active" @click="showTab(1)">Información general</div>
-                    <div class="nav-item" @click="showTab(2)">Seguridad social</div>
-                    <div class="nav-item" @click="showTab(3)">Descuentos nómina</div>
+                    <div class="nav-item" @click="showTab(2)">Afectación presupuestal</div>
+                    <div class="nav-item" @click="showTab(3)">Seguridad social</div>
                     <div class="nav-item" @click="showTab(4)">Clausula de obligaciones</div>
                     <div class="nav-item" @click="showTab(5)">Otras cláusulas</div>
                     <div class="nav-item" @click="showTab(6)">Contrato</div>
@@ -226,52 +226,87 @@
                                     </div>
                                 </div>
                             </div>
-                            <h2 class="titulos m-0">Afectación presupuestal</h2>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">Vinculación <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectVinculacion">
-                                        <option value="T">Temporal</option>
-                                        <option value="P">Permanente</option>
-                                    </select>
+                            <h2 class="titulos m-0">Cumplimiento de requisitos del cargo</h2>
+                            <div v-if="objCargo.requisitos.length > 0">
+                                <div class="overflow-auto d-flex mt-2" style="height:30vh">
+                                    <div v-for="(area,i) in objCargo.requisitos" :key="i" class="me-4">
+                                        <div class="form-control" v-if="area.is_checked" >
+                                            <div class="d-flex align-items-center justify-between" >
+                                                <label class="me-2 fw-bold" :for="'labelCheckName' + i">{{area.nombre}}</label>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div v-if="area.is_checked" class="ms-4" >
+                                            <div v-for="(tipos,j) in area.tipos" :key="j">
+                                                <div class="form-control" v-if="tipos.is_checked" >
+                                                    <div class="d-flex align-items-center justify-between" >
+                                                        <label class="me-2 text-black-light fw-bold" :for="'labelCheckName' +i+j">{{tipos.nombre}}</label>
+                                                    </div>
+                                                </div>
+                                                <div v-if="tipos.is_checked" class="ms-4" >
+                                                    <hr>
+                                                    <div class="form-control" v-for="(requisitos,k) in tipos.requisitos" :key="k">
+                                                        <div class="d-flex align-items-center justify-between" v-if="requisitos.is_checked" >
+                                                            <label class="me-2" :for="'labelCheckName' +i+j+k">{{requisitos.nombre}}</label>
+                                                            <label :for="'labelCheckName' +i+j+k" class="form-switch">
+                                                                <input type="checkbox" :id="'labelCheckName'+i+j+k" v-model="requisitos.checked">
+                                                                <span></span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="form-control">
-                                    <label class="form-label">Presupuesto salarios <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectPttoSalario">
-                                        <option value="F">Funcionamiento</option>
-                                        <option value="I">Inversión</option>
-                                        <option value="G">Gastos comercialización</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">Presupuesto otros pagos <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectPttoPagos">
-                                        <option value="F">Funcionamiento</option>
-                                        <option value="I">Inversión</option>
-                                        <option value="G">Gastos comercialización</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">Unidad ejecutora <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectUnidad" @change="changeUnidad()">
-                                        <option value="-1" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrUnidades" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectSeccion" @change="changeUnidad('seccion')">
-                                        <option value="-1" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrSeccionesCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">Centro de costo <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectCentro">
-                                        <option value="-1" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrCentrosCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                                    </select>
-                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nav-content">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Vinculación <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectVinculacion">
+                                    <option value="T">Temporal</option>
+                                    <option value="P">Permanente</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Presupuesto salarios <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectPttoSalario">
+                                    <option value="F">Funcionamiento</option>
+                                    <option value="I">Inversión</option>
+                                    <option value="G">Gastos comercialización</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Presupuesto otros pagos <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectPttoPagos">
+                                    <option value="F">Funcionamiento</option>
+                                    <option value="I">Inversión</option>
+                                    <option value="G">Gastos comercialización</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Unidad ejecutora <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectUnidad" @change="changeUnidad()">
+                                    <option value="-1" selected>Seleccione</option>
+                                    <option v-for="(data,index) in arrUnidades" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectSeccion" @change="changeUnidad('seccion')">
+                                    <option value="-1" selected>Seleccione</option>
+                                    <option v-for="(data,index) in arrSeccionesCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Centro de costo <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectCentro">
+                                    <option value="-1" selected>Seleccione</option>
+                                    <option v-for="(data,index) in arrCentrosCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -362,87 +397,6 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="nav-content">
-                        <div class="d-flex">
-                            <div class="form-control">
-                                <label class="form-label">Activar descuentos de nómina (valores mensuales):</label>
-                                <label for="labelCheckName" class="form-switch">
-                                    <input type="checkbox" id="labelCheckName" v-model="isDescuentosNomina">
-                                    <span></span>
-                                </label>
-                            </div>
-                        </div>
-                        <div class="table-responsive overflow-auto" style="height:55vh" v-show="isDescuentosNomina">
-                            <table class="table fw-normal">
-                                <thead>
-                                    <tr class="text-center">
-                                        <th>Variable de retención</th>
-                                        <th>Tipo de pago</th>
-                                        <th>Modo de pago</th>
-                                        <th>Valor</th>
-                                        <th>
-                                            <div class="d-flex justify-center">
-                                                <div class="d-flex align-items-center ">
-                                                    <label for="labelCheckAll" class="form-switch">
-                                                        <input type="checkbox" id="labelCheckAll" v-model="isCheckAll" @change="changeAll()">
-                                                        <span></span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(data,index) in arrVariablesRet" :key="index">
-                                        <td>{{data.codigo+" - "+data.nombre}}</td>
-                                        <td>
-                                            <div class="d-flex" v-if="data.modo_pago == 'CSF'">
-                                                <div class="form-control">
-                                                    <select v-model="data.variable_pago">
-                                                        <option v-for="(pago,k) in arrVariablesPago" :value="pago.codigo" :key="k">{{pago.codigo+" - "+pago.nombre}}</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="d-flex" v-if="data.modo_pago == 'SSF'">
-                                                <div class="form-control">
-                                                    <select v-model="data.variable_pago">
-                                                        <option v-for="(pago,k) in arrVariablesSsf" :value="pago.codigo" :key="k">{{pago.codigo+" - "+pago.nombre}}</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex">
-                                                <div class="form-control">
-                                                    <select v-model="data.modo_pago">
-                                                        <option value="CSF">CSF</option>
-                                                        <option value="SSF">SSF</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex">
-                                                <div class="form-control">
-                                                    <input type="number" v-model="data.valor">
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td >
-                                            <div class="d-flex justify-center">
-                                                <div class="d-flex align-items-center ">
-                                                    <label :for="'labelCheckName'+index" class="form-switch">
-                                                        <input type="checkbox" :id="'labelCheckName'+index" @change="changeStatus(index)" :checked="data.is_checked">
-                                                        <span></span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
                         </div>
                     </div>
                     <div class="nav-content">
