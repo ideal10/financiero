@@ -147,7 +147,7 @@
 				</tr>
 				<tr>
 					<td class="saludo1" >:&middot; Tipo PQR:</td>
-					<td >
+					<td>
 						<select name="tipopqr" id="tipopqr" >
 							<option value="N" <?php if(@ $_POST['tipopqr']=="N"){echo "SELECTED ";}?>>N - Ninguno</option>
 							<option value="P" <?php if(@ $_POST['tipopqr']=="P"){echo "SELECTED ";}?>>P - Petici&oacute;n</option>
