@@ -111,7 +111,7 @@
                     <div ref="rTabsContent" class="nav-tabs-content">
                         <div class="nav-content active" >
                             <div class="d-flex">
-                                <div>
+                                <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
                                     <h2 class="titulos m-0">Crear contrato laboral</h2>
                                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                                     <div class="d-flex w-100">

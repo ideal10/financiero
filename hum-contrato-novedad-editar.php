@@ -122,7 +122,7 @@
                     <div ref="rTabsContent" class="nav-tabs-content">
                         <div class="nav-content active">
                             <div class="d-flex">
-                                <div class="me-2">
+                                <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
                                     <h2 class="titulos m-0">Contrato renovado</h2>
                                     <div class="d-flex w-100">
                                         <div class="w-50 d-flex">
