@@ -147,5 +147,25 @@
             }
             return true;
         }
+
+        public function getDataSearch() {
+            $sql = "SELECT
+            PIP.id,
+            PDT.nombre_pdt,
+            CP.codigo_indicador,
+            CP.indicador_producto AS nombre_indicador,
+            PIP.nombre AS nombre_personalizado,
+            PIP.meta_anual,
+            PIP.meta_cuatrienio,
+            CP.unidad_medida
+            FROM plan_indicador_producto AS PIP
+            INNER JOIN ccpetproductos AS CP
+            ON PIP.codigo_producto_id = CP.id
+            INNER JOIN plan_pdt AS PDT
+            ON PIP.pdt_id = PDT.id
+            ORDER BY PIP.id";
+            $data = $this->select_all($sql);
+            return $data;
+        }
     }
 ?>

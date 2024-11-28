@@ -53,8 +53,8 @@
 
         public function getSearch() {
             if (!empty($_SESSION)) {
-                // $arrResponse = array("status" => true, "data" => $this->getIndicadores());    
-                // echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                $arrResponse = array("status" => true, "data" => $this->getDataSearch());    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -85,7 +85,8 @@
                     "indicadoresResultado" => $this->indicadoresResultado(),
                     "planes" => $this->planesDesarrolloTerritorial(),
                     "indicadores" => $this->getCatalogoIndicadoresProductos(),
-                    "ejesSelected" => $this->getEjesIndicador($id) 
+                    "ejesSelected" => $this->getEjesIndicador($id),
+                    "consecutivos" => $this->searchConsecs(),
                 ];    
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
