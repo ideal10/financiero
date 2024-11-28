@@ -175,6 +175,7 @@
             $this->intIdNovedad = $intIdNovedad;
             $this->intIdContrato = $arrContrato['id'];
             $this->intIdMotivo = $intIdMotivo;
+            $requisitos = $arrData['cargo']['requisitos'];
             $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
             $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
             $strEstado = "";
@@ -207,6 +208,20 @@
                         $strContrato,
                         $request
                     ]);
+                    if(!empty($requisitos)){
+                        foreach ($requisitos as $e) {
+                            $tipos = $e['tipos'];
+                            foreach ($tipos as $f) {
+                                $req = $f['requisitos'];
+                                foreach ($req as $g) {
+                                    if($g['is_checked'] && $f['is_checked'] && $e['is_checked']){
+                                        $sqlReq = "INSERT INTO hum_contratos_requisitos(cargo_id,requisito_id,documento_id,tipo,estado) VALUES(?,?,?,?,?)";
+                                        $this->insert($sqlReq,[$arrData['cargo']['codigo'],$g['id'],$request,"RENOVADO",$g['checked']]);
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 $return = $request;
             }else{
@@ -273,12 +288,23 @@
                     WHERE cab.novedad_id = $this->intConsecutivo";
                     $requestRev = $this->select($sqlRev);
                     if(!empty($requestRev)){
+                        $idCargo = $requestRev['cargo_id'];
                         $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'RENOVADO'";
+
+                        $sqlRequisitos = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id,pr.estado
+                        FROM hum_contratos_requisitos pr
+                        INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                        INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                        INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                        WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND
+                        pr.documento_id = $this->intConsecutivo AND pr.cargo_id = $idCargo AND pr.tipo ='RENOVADO'";
                         $requestRuta = $this->select($sqlRuta);
+
                         $requestRev['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
                         $requestRev['jornada'] = json_decode($requestRev['jornada'],JSON_UNESCAPED_UNICODE);
                         $requestRev['contrato'] = json_decode($requestRev['contrato'],JSON_UNESCAPED_UNICODE);
                         $requestRev['id'] = $request['contrato_id'];
+                        $requestRev['requisitos'] = $this->select_all($sqlRequisitos);
                     }
                     $request['detalle'] =$requestRev;
                 }
