@@ -21,7 +21,6 @@ var app = new Vue({
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
-            this.getData();
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
@@ -39,6 +38,7 @@ var app = new Vue({
             this.selectFunciones = this.arrFunciones[0].id;
         },
         getEdit:async function(){
+            this.getData();
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
             formData.append("action","edit");
