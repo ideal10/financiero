@@ -53,7 +53,7 @@ var app = new Vue({
                 this.selectFunciones = objData.data.funcion_id;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='hum-caracterizacion-tipos-editar?id='+objData.consecutivo;
+                window.location.href='mipg-caracterizacion-tipos-editar?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
@@ -93,7 +93,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-caracterizacion-tipos-editar?id='+objData.id;
+                                window.location.href='mipg-caracterizacion-tipos-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -150,7 +150,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-caracterizacion-tipos-editar?id='+id;
+           window.location.href='mipg-caracterizacion-tipos-editar?id='+id;
         },
     },
 })
