@@ -71,7 +71,7 @@
 				<article>
 					<div class="bg-white">
                         <div class="d-flex">
-                            <div class="me-2">
+                            <div :class="[arrRequisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
                                 <h2 class="titulos m-0">Editar Cargo</h2>
                                 <div class="w-100">
                                     <p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
