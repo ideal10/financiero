@@ -80,6 +80,7 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:0,
             isAutomatico:0,
+            txtEstado:"",
         }
     },
     mounted() {
@@ -189,6 +190,7 @@ var app = new Vue({
                 this.txtFechaArl = data.seguridad.fecha_arl;
                 this.txtFechaAfp = data.seguridad.fecha_afp;
                 this.txtFechaFondo = data.seguridad.fecha_fondo;
+                this.txtEstado = data.estado;
             }else{
                 window.location.href='hum-contrato-editar?id='+objData.consecutivo;
             }

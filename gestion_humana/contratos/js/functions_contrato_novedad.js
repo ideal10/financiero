@@ -122,7 +122,6 @@ var app = new Vue({
                     this.selectBancos = data.banco;
                     this.selectJornada = data.jornada.jornada;
                     this.objCargo = {codigo:data.cargo_id,nombre:data.nombre_cargo,valor:data.salario,escala:data.escala,nivel_salarial:data.nivel_salarial,requisitos:data.requisitos};
-                    console.log(this.objCargo.requisitos);
                     this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc};
                     this.txtJornadaLvInicio = data.jornada.horario.inicio;
                     this.txtJornadaLvFinal = data.jornada.horario.final;

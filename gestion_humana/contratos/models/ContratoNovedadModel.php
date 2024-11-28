@@ -113,7 +113,7 @@
                                         && $areas['id'] == $e['funciones_id'];
                                     });
                                     $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
-                                    $requisito['checked'] = 0;
+                                    $requisito['checked'] = 1;
                                     $requisitos[$l] = $requisito;
                                 }
                                 $tipos[$k]['requisitos'] = $requisitos;

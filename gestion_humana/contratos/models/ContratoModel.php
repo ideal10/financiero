@@ -81,7 +81,7 @@
                                         && $areas['id'] == $e['funciones_id'];
                                     });
                                     $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
-                                    $requisito['checked'] = 0;
+                                    $requisito['checked'] =1;
                                     $requisitos[$l] = $requisito;
                                 }
                                 $tipos[$k]['requisitos'] = $requisitos;
@@ -118,7 +118,7 @@
                                 $arrRequisitos[$k]['is_checked'] = 0;
                             }
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
-                            $arrTipos[$j]['is_checked'] = 0;
+                            $arrTipos[$j]['is_checked'] = 1;
                         }
                         $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
                         $request[$i]['tipos'] = $arrTipos;
