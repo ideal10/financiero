@@ -38,7 +38,6 @@ var app = new Vue({
             this.selectFunciones = this.arrFunciones[0].id;
         },
         getEdit:async function(){
-            this.getData();
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
             formData.append("action","edit");
@@ -46,6 +45,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                this.arrFunciones = objData.funciones;
                 this.txtConsecutivo = objData.data.id;
                 this.txtNombre = objData.data.nombre;
                 this.arrConsecutivos = objData.consecutivos;

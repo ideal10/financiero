@@ -50,7 +50,8 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_caracterizacion_requisito","id"));
+                    $arrResponse = array(
+                        "funciones"=>$this->selectFunciones(),"status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_caracterizacion_requisito","id"));
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_caracterizacion_requisito ","id")-1);
                 }
