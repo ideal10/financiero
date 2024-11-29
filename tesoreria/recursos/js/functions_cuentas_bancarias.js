@@ -33,6 +33,7 @@ var app = new Vue({
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
+            this.getData();
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
@@ -62,17 +63,10 @@ var app = new Vue({
             const objData = await response.json();
             if(objData.status){
                 this.txtConsecutivo = codigo;
-                this.arrTerceros = objData.terceros;
-                this.arrTercerosCopy = objData.terceros;
-                this.arrCuentas = objData.cuentas;
-                this.arrCuentasCopy = objData.cuentas;
-                this.txtResultadosCuentas = this.arrCuentasCopy.length;
-                this.txtResultadosTerceros = this.arrTercerosCopy.length;
                 const data = [...app.arrTerceros.filter(function(e){return e.cedulanit == codigo})][0];
                 this.objTercero = {codigo:data.cedulanit,nombre:data.nombre};
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrDetalles = objData.data;
-
             }else{
                 window.location.href='teso-cuentas-bancarias-editar?id='+objData.consecutivo;
             }
