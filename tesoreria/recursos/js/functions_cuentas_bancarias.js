@@ -61,7 +61,13 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            if(objData.status){
+            if(objData.status){                
+                this.arrTerceros = objData.terceros;
+                this.arrTercerosCopy = objData.terceros;
+                this.arrCuentas = objData.cuentas;
+                this.arrCuentasCopy = objData.cuentas;
+                this.txtResultadosCuentas = this.arrCuentasCopy.length;
+                this.txtResultadosTerceros = this.arrTercerosCopy.length;
                 this.txtConsecutivo = codigo;
                 const data = [...app.arrTerceros.filter(function(e){return e.cedulanit == codigo})][0];
                 this.objTercero = {codigo:data.cedulanit,nombre:data.nombre};
