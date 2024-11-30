@@ -41,9 +41,6 @@
 			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max']+1;
 			return $request;
 		}
-		
-		
-		
 		public function save(){
 			if(!empty($_SESSION)){
 				$varCodigo = $_POST['codigo'];
@@ -51,7 +48,7 @@
 				$varTipopqr = $_POST['tipopqr'];
 				$varTiporespuesta = $_POST['tiporespuesta'];
 				$varTiempo = $_POST['tiempo'];
-				$varDescripcion = $_POST['descripcion'];
+				$varDescripcion = replaceChar(strClean($_POST['descripcion']));
 				$varTipocalendario = $_POST['tipocalendario'];
 				$varAdjuntos = $_POST['adjuntos'];
 				$request = $this->insertData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "tipopqr"=>$varTipopqr, "tiporespuesta"=>$varTiporespuesta, "tiempo"=>$varTiempo, "descripcion"=>$varDescripcion, "tipocalendario"=>$varTipocalendario, "adjuntos"=>$varAdjuntos));

@@ -44,7 +44,7 @@
 			);
 			for ($i = 0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] == "S" ? 1 : 0;
-				$request[$i]['is_yellow'] = $request[$i]['codcargo'] == $_POST['id_gia'] ? 1 : 0;
+				$request[$i]['is_yellow'] = $request[$i]['codigo'] == $_POST['id_gia'] ? 1 : 0;
 				$request[$i]['valAdjunto'] = $request[$i]['adjunto'] == "S" ? 'SI' : 'NO';
 				$request[$i]['tipoDias'] = $request[$i]['tdias'] == "H" ? 'HABILES' : 'CALENDARIO';
 				$request[$i]['tipoPQR'] = isset($tiposPQR[$request[$i]['clasificacion']]) ? $tiposPQR[$request[$i]['clasificacion']] : $request[$i]['clasificacion'];

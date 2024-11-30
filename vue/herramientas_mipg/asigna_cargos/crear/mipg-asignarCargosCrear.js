@@ -102,7 +102,7 @@ var app = new Vue({
 							confirmButtonText: "OK"
 						}).then((result) => {
 							if (result.isConfirmed) {
-								const id = vueContext.txtConsecutivo; // Usa el ID correcto
+								const id = vueContext.txtConsecutivo;
 								window.location.href = 'mipg-asignarCargosEditar.php?id=' + id;
 							}
 						});

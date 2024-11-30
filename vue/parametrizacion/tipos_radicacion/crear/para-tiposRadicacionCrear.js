@@ -10,7 +10,7 @@ var app = new Vue({
 			selectRespuesta: 'N',
 			txtTiempo: 0,
 			txtdescripcion: '',
-			selecTipcal: 'H',
+			selecTipcal: 'N',
 			selectReadjunto: 'S',
 		};
 	},
@@ -29,7 +29,7 @@ var app = new Vue({
 		},
 		save:function(){
 			const vueContext = this;
-			if(this.txtConsecutivo == "" || this.txtNombre == '' || this.txtTiempo == '' || this.txtdescripcion == ''){
+			if(this.txtConsecutivo == "" || this.txtNombre == '' || this.txtTiempo == '' || this.txtdescripcion == '' || (this.txtTiempo > 0 && this.selecTipcal == 'N')){
 				Swal.fire("Error","Todos los campos con (*) son obligatorios","error");
 				return false;
 			}
@@ -52,13 +52,27 @@ var app = new Vue({
 					formData.append("tiporespuesta",vueContext.selectRespuesta);
 					formData.append("tiempo",vueContext.txtTiempo);
 					formData.append("descripcion",vueContext.txtdescripcion);
-					formData.append("tipocalendario",vueContext.selecTipcaln);
+					formData.append("tipocalendario",vueContext.selecTipcal);
 					formData.append("adjuntos",vueContext.selectReadjunto);
 					vueContext.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
 					if(objData.status){
-						Swal.fire("Guardado",objData.msg,"success");
+						Swal.fire({
+							title: "Guardado",
+							text: objData.msg,
+							icon: "success",
+							confirmButtonText: "OK"
+						}).then((result) => {
+							if (result.isConfirmed) {
+								const id = vueContext.txtConsecutivo;
+								window.location.href = 'para-tiposRadicacionEditar.php?id=' + id;
+							}
+						});
+						setTimeout(() => {
+							const id = vueContext.txtConsecutivo;
+							window.location.href = 'para-tiposRadicacionEditar.php?id=' + id;
+						}, 2000);
 					}else{
 						Swal.fire("Error",objData.msg,"error");
 					}
