@@ -108,6 +108,7 @@
 								<div class="form-control w-25">
 									<label class="form-label" for="">Tipo de días<span class="text-danger fw-bolder">*</span>:</label>
 									<select id="labelselecTipcal" v-model="selecTipcal">
+										<option value="N" selected>Sin días</option>
 										<option value="H" selected>Habiles</option>
 										<option value="C" selected>Calendario</option>
 									</select>

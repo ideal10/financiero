@@ -78,7 +78,8 @@
                             "cuenta"=>array_values(array_filter($arrCuentas,function($f)use($e){return $f['codigo']==$e['cuenta'];}))[0]
                         ]);
                     }
-                    $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesobancosctas","tercero"));
+                    $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesobancosctas","tercero"),"terceros"=>getTerceros(),
+                    "cuentas"=>$this->selectCuentas());
                 }else{
                     $consecutivos = getConsecutivos("tesobancosctas","tercero");
                     $arrResponse = array("status"=>false,"consecutivo"=>$consecutivos[count($consecutivos)-1]['id']);

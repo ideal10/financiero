@@ -13,6 +13,7 @@
     --color-black:#000;
     --color-black-light:#444;
     --color-gray:#ccc;
+    --color-yellow:yellow;
     --color-gray-light:#eee;
     --btn-color-primary:#26abd7;
     --btn-color-danger:#dc3545;
@@ -1328,6 +1329,9 @@ table.table.table-base{
 }
 .bg-blue-cyan{
     background-color: var(--color-blue-cyan) !important;
+}
+.bg-yellow{
+    background-color: var(--color-yellow) !important;
 }
 .overflow-auto{
     overflow: auto!important;

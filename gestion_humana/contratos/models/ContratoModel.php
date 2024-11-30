@@ -55,7 +55,79 @@
             INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             WHERE c.estado = 'S' AND s.estado = 'S' ORDER BY c.codcargo DESC";
             $request = $this->select_all($sql);
+            $dataRequisitos = $this->selectRequisitos();
+            if(!empty($request)){
+                $totalCargos = count($request);
+                for ($i=0; $i < $totalCargos ; $i++) {
+                    $id = $request[$i]['codigo'];
+                    $sql = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
+                    FROM planaccargos_requisitos pr
+                    INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                    INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                    INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                    WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
+                    $arrCargoRequisitos = $this->select_all($sql);
+                    if(!empty($arrCargoRequisitos)){
+                        for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                            $areas = $dataRequisitos[$j];
+                            $tipos = $areas['tipos'];
+                            for ($k=0; $k < count($tipos) ; $k++) {
+                                $tipo = $tipos[$k];
+                                $requisitos = $tipo['requisitos'];
+                                for ($l=0; $l < count($requisitos)  ; $l++) {
+                                    $requisito = $requisitos[$l];
+                                    $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                        return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id'];
+                                    });
+                                    $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                    $requisito['checked'] =1;
+                                    $requisitos[$l] = $requisito;
+                                }
+                                $tipos[$k]['requisitos'] = $requisitos;
+                                $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            }
+                            $dataRequisitos[$j]['tipos'] = $tipos;
+                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        }
+                    }
+                    $request[$i]['requisitos'] = $dataRequisitos;
+                }
+            }
             return $request;
+        }
+        public function selectRequisitos(){
+            $sql = "SELECT * FROM hum_caracterizacion_funciones ORDER BY orden";
+            $request = $this->select_all($sql);
+            $arrData = [];
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total ; $i++) {
+                    $e = $request[$i];
+                    $idFuncion = $e['id'];
+                    $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
+                    $arrTipos = $this->select_all($sqlTipos);
+                    if(!empty($arrTipos)){
+                        $totalTipos = count($arrTipos);
+                        for ($j=0; $j < $totalTipos ; $j++) {
+                            $idTipo = $arrTipos[$j]['id'];
+                            $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
+                            $arrRequisitos = $this->select_all($sqlRequisitos);
+                            $totalRequisitos = count($arrRequisitos);
+                            for ($k=0; $k < $totalRequisitos ; $k++) {
+                                $arrRequisitos[$k]['is_checked'] = 0;
+                            }
+                            $arrTipos[$j]['requisitos'] = $arrRequisitos;
+                            $arrTipos[$j]['is_checked'] = 1;
+                        }
+                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $request[$i]['tipos'] = $arrTipos;
+                        $request[$i]['is_checked'] = 0;
+                        array_push($arrData,$request[$i]);
+                    }
+                }
+            }
+            return $arrData;
         }
         public function selectBancos(){
             $sql = "SELECT codigo, nombre FROM hum_bancosfun WHERE estado='S' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
@@ -88,21 +160,6 @@
             INNER JOIN centrocostos_seccionpresupuestal AS T2 ON T1.id_cc = T2.id_cc
             INNER JOIN pptoseccion_presupuestal AS T3 ON T3.id_seccion_presupuestal = T2.id_sp
             WHERE T1.estado = 'S'  ORDER BY CONVERT(T1.id_cc, SIGNED INTEGER)";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-        public function selectVariablesRet(){
-            $sql = "SELECT codigo,nombre FROM humvariablesretenciones WHERE estado = 'S'";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-        public function selectVariablesPago(){
-            $sql =  "SELECT codigo,nombre FROM ccpethumvariables WHERE estado = 'S'";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-        public function selectVariablesSsf(){
-            $sql = "SELECT id as codigo, nombre FROM tesomediodepagossf WHERE estado = 'S' order by id";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -143,6 +200,7 @@
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
+                $idCargo = $request['cargo_id'];
                 $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
 
                 $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = $this->intConsecutivo
@@ -155,16 +213,22 @@
                 FROM hum_contratos_seguridad WHERE contrato_id = $this->intConsecutivo
                 AND fecha = (SELECT MAX(fecha) FROM hum_contratos_seguridad WHERE contrato_id =$this->intConsecutivo)";
 
-                $sqlDescuentos = "SELECT * FROM hum_contratos_descuentos WHERE contrato_id = $this->intConsecutivo
-                AND fecha = (SELECT MAX(fecha) FROM hum_contratos_descuentos WHERE contrato_id =$this->intConsecutivo)";
-
                 $requestRuta = $this->select($sqlRuta);
+
+                $sqlRequisitos = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id,pr.estado
+                    FROM hum_contratos_requisitos pr
+                    INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                    INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                    INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                    WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND
+                    pr.documento_id = $this->intConsecutivo AND pr.cargo_id = $idCargo AND pr.tipo ='CONTRATO'";
+
                 $request['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
                 $request['jornada'] = json_decode($request['jornada'],JSON_UNESCAPED_UNICODE);
                 $request['contrato'] = json_decode($request['contrato'],JSON_UNESCAPED_UNICODE);
                 $request['ptto'] = $this->select($sqlPtto);
                 $request['seguridad']=$this->select($sqlSeguridad);
-                $request['descuentos']=$this->select_all($sqlDescuentos);
+                $request['requisitos'] = $this->select_all($sqlRequisitos);
             }
             return $request;
         }
@@ -204,7 +268,7 @@
             return $request;
         }
         public function insertContrato(string $strTercero, int $intTipoContrato, int $intPeriodoId, string $strFechaInicio, string $strFechaFinal,
-            string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato, int $intAutomatico,int $intDescuento){
+            string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato, int $intAutomatico,array $requisitos){
 
             $this->strTercero = $strTercero;
             $this->intTipoContrato = $intTipoContrato;
@@ -217,13 +281,12 @@
             $this->strJornada = $strJornada;
             $this->strContrato = $strContrato;
             $this->intAutomatico = $intAutomatico;
-            $this->intDescuento = $intDescuento;
             $sql = "SELECT * FROM hum_contratos WHERE tercero = '$this->strTercero'";
             $request = $this->select($sql);
             $return ="";
             if(empty($request)){
-                $sql = "INSERT INTO hum_contratos(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,automatico,descuento)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO hum_contratos(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,automatico)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)";
                 $request = $this->insert($sql,[
                     $this->strTercero,
                     $this->intTipoContrato,
@@ -236,9 +299,22 @@
                     $this->strJornada,
                     $this->strContrato,
                     $this->intAutomatico,
-                    $this->intDescuento
                 ]);
                 $return = $request;
+                if(!empty($requisitos)){
+                    foreach ($requisitos as $e) {
+                        $tipos = $e['tipos'];
+                        foreach ($tipos as $f) {
+                            $req = $f['requisitos'];
+                            foreach ($req as $g) {
+                                if($g['is_checked'] && $f['is_checked'] && $e['is_checked']){
+                                    $sqlReq = "INSERT INTO hum_contratos_requisitos(cargo_id,requisito_id,documento_id,tipo,estado) VALUES(?,?,?,?,?)";
+                                    $this->insert($sqlReq,[$this->intCargoId,$g['id'],$return,"CONTRATO",$g['checked']]);
+                                }
+                            }
+                        }
+                    }
+                }
             }else{
                 $return = "existe";
             }
@@ -298,38 +374,32 @@
             ]);
             return $request;
         }
-        public function insertDescuentos(int $intConsecutivo,int $intDescuento,array $arrDescuentos){
-            $this->intConsecutivo = $intConsecutivo;
-            $flag = true;
-            if($intDescuento){
-                foreach ($arrDescuentos as $data) {
-                    $sql = "INSERT INTO hum_contratos_descuentos(contrato_id,retencion_id,pago_id,modo_pago,valor,estado) VALUES(?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[
-                        $this->intConsecutivo,
-                        $data['codigo'],
-                        $data['variable_pago'],
-                        $data['modo_pago'],
-                        $data['valor'],
-                        $data['is_checked']
-                    ]);
-                    if($request == 0){
-                        $flag = false;
-                        break;
-                    }
-                }
-            }
-            return $flag;
-        }
-        public function updateContrato(int $intConsecutivo,string $strTercero, int $intAutomatico, int $intDescuento){
+        public function updateContrato(int $intConsecutivo,string $strTercero, int $intAutomatico, array $requisitos,int $intCargoId){
             $this->intConsecutivo = $intConsecutivo;
             $this->strTercero = $strTercero;
             $this->intAutomatico = $intAutomatico;
-            $this->intDescuento = $intDescuento;
+            $this->intCargoId = $intCargoId;
             $sql = "SELECT * FROM hum_contratos WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "UPDATE hum_contratos SET tercero=?,automatico=?,descuento=? WHERE id = $this->intConsecutivo";
-                $request = $this->update($sql,[$this->strTercero,$this->intAutomatico,$this->intDescuento]);
+                $sql = "UPDATE hum_contratos SET tercero=?,automatico=? WHERE id = $this->intConsecutivo";
+                $request = $this->update($sql,[$this->strTercero,$this->intAutomatico]);
+                if(!empty($requisitos)){
+                    $this->delete("DELETE FROM hum_contratos_requisitos WHERE cargo_id = $this->intCargoId
+                    AND documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'");
+                    foreach ($requisitos as $e) {
+                        $tipos = $e['tipos'];
+                        foreach ($tipos as $f) {
+                            $req = $f['requisitos'];
+                            foreach ($req as $g) {
+                                if($g['is_checked'] && $f['is_checked'] && $e['is_checked']){
+                                    $sqlReq = "INSERT INTO hum_contratos_requisitos(cargo_id,requisito_id,documento_id,tipo,estado) VALUES(?,?,?,?,?)";
+                                    $this->insert($sqlReq,[$this->intCargoId,$g['id'],$this->intConsecutivo,"CONTRATO",$g['checked']]);
+                                }
+                            }
+                        }
+                    }
+                }
             }
             return $request;
         }

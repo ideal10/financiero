@@ -61,51 +61,53 @@
 					</div>
 				</nav>
 				<article>
-					<div class="bg-white">
-						<h2 class="titulos m-0">Agregar Cargo</h2>
-						<div class="w-100">
-							<p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-							<div class="d-flex w-100">
-								<div class="form-control w-15">
-									<label class="form-label" for="">Código<span class="text-danger fw-bolder">*</span>:</label>
-									<input type="text" class="text-center" v-model="txtConsecutivo" disabled readonly >
-								</div>
-								<div class="form-control">
-									<label class="form-label" for="">Nombre Cargo<span class="text-danger fw-bolder">*</span>:</label>
-									<input type="text" v-model="txtNombreCargo">
-								</div>
-							</div>
-							<div class="d-flex w-100">
-								<div class="form-control">
-									<label class="form-label" for="">Jefe directo:</label>
-									<select id="labelSelectName2" v-model="selectJefe" >
-									<option value="0" selected>NINGUNO</option>
-										<option v-for="(data,index) in arrJefe" :key="index" :value="data.codcargo">
-										{{ data.codcargo}} - {{ data.nombrecargo}}
-										</option>
-									</select>
-								</div>
-								<div class="form-control">
-									<label class="form-label" for="">Dependencia<span class="text-danger fw-bolder">*</span>:</label>
-									<select id="labelSelectName2" v-model="selectDependencia">
-										<option value="0" selected>Seleccione...</option>
-										<option v-for="(data,index) in arrDependencia" :key="index" :value="data.codarea">
-										{{ data.codarea}} - {{ data.nombrearea}}
-										</option>
-									</select>
-								</div>
-								<div class="form-control">
-									<label class="form-label" for="">Nivel Salarial<span class="text-danger fw-bolder">*</span>:</label>
-									<select id="labelSelectName2" v-model="selectNSalarial">
-										<option value="0" selected>Seleccione...</option>
-										<option v-for="(data,index) in arrNSalarial" :key="index" :value="data.id_nivel">
-										{{ data.id_nivel}} - {{ data.nombre}}
-										</option>
-									</select>
-								</div>
-							</div>
-						</div>
-                        <div v-if="arrRequisitos.length > 0">
+					<div class="bg-white d-flex">
+                        <div :class="[arrRequisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
+                            <h2 class="titulos m-0">Agregar Cargo</h2>
+                            <div class="w-100">
+                                <p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+                                <div class="d-flex w-100">
+                                    <div class="form-control w-15">
+                                        <label class="form-label" for="">Código<span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="text" class="text-center" v-model="txtConsecutivo" disabled readonly >
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Nombre Cargo<span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="text" v-model="txtNombreCargo">
+                                    </div>
+                                </div>
+                                <div class="d-flex w-100">
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Jefe directo:</label>
+                                        <select id="labelSelectName2" v-model="selectJefe" >
+                                        <option value="0" selected>NINGUNO</option>
+                                            <option v-for="(data,index) in arrJefe" :key="index" :value="data.codcargo">
+                                            {{ data.codcargo}} - {{ data.nombrecargo}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Dependencia<span class="text-danger fw-bolder">*</span>:</label>
+                                        <select id="labelSelectName2" v-model="selectDependencia">
+                                            <option value="0" selected>Seleccione...</option>
+                                            <option v-for="(data,index) in arrDependencia" :key="index" :value="data.codarea">
+                                            {{ data.codarea}} - {{ data.nombrearea}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Nivel Salarial<span class="text-danger fw-bolder">*</span>:</label>
+                                        <select id="labelSelectName2" v-model="selectNSalarial">
+                                            <option value="0" selected>Seleccione...</option>
+                                            <option v-for="(data,index) in arrNSalarial" :key="index" :value="data.id_nivel">
+                                            {{ data.id_nivel}} - {{ data.nombre}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-50" v-if="arrRequisitos.length > 0">
                             <h2 class="titulos m-0">Requisitos del cargo</h2>
                             <div class="overflow-auto d-flex mt-2" style="height:40vh">
                                 <div v-for="(area,i) in arrRequisitos" :key="i" class="me-4">

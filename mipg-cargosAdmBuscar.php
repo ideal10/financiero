@@ -83,7 +83,7 @@
 									</tr>
 								</thead>
 								<tbody>
-									<tr v-for="(data, index) in arrDataCopy" :key="index" v-bind:class="{ 'bg-warning': data.is_yellow == 1 }" ref="highlightedRow" @dblclick="editItem(data.codcargo)">
+									<tr v-for="(data, index) in arrDataCopy" :key="index" v-bind:class="{ 'bg-yellow': data.is_yellow == 1 }" ref="highlightedRow" @dblclick="editItem(data.codcargo)">
 										<td class="text-center">{{ data.codcargo }}</td>
 										<td>{{ data.nombrecargo }}</td>
 										<td>{{ data.nombreJefe }}</td>
