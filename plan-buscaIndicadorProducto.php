@@ -82,7 +82,7 @@
                                     <th>Código indicador</th>
                                     <th class="text-left">Nombre indicador</th>
                                     <th class="text-left">Nombre personalizado</th>
-                                    <th>Meta anual</th>
+                                    <th>Valor cuatrienio</th>
                                     <th>Meta cuatrienio</th>
                                     <th>Unidad medida</th>
                                 </tr>
@@ -94,7 +94,7 @@
                                     <td>{{data.codigo_indicador}}</td>
                                     <td class="text-left">{{data.nombre_indicador}}</td>
                                     <td class="text-left">{{data.nombre_personalizado}}</td>
-                                    <td>{{data.meta_anual}}</td>
+                                    <td>{{viewFormatNumber(data.valor_cuatrienio)}}</td>
                                     <td>{{data.meta_cuatrienio}}</td>
                                     <td>{{data.unidad_medida}}</td>
                                 </tr>

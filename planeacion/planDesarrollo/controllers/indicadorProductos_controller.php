@@ -14,8 +14,35 @@
                     "funcionarios" => $this->funcionarios(),
                     "indicadoresResultado" => $this->indicadoresResultado(),
                     "planes" => $this->planesDesarrolloTerritorial(),
-                    "indicadores" => $this->getCatalogoIndicadoresProductos()
+                    "sectores" => $this->sectores()
                 ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getPrograma() {
+            if (!empty($_SESSION)) {
+                $codSector = (string) $_POST["codSector"];
+                $arrResponse = array("programas" => $this->programas($codSector));
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getProducto() {
+            if (!empty($_SESSION)) {
+                $codPrograma = (string) $_POST["codPrograma"];
+                $arrResponse = array("productos" => $this->productos($codPrograma));
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getIndicador() {
+            if (!empty($_SESSION)) {
+                $codProducto = (string) $_POST["codProducto"];
+                $arrResponse = array("indicador" => $this->indicadores($codProducto));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -26,14 +53,14 @@
                 $pdtId = (int) $_POST["pdtId"];
                 $indicadorId = (int) $_POST["indicadorId"];
                 $nombrePersonalizado = strClean(replaceChar($_POST["nombrePersonalizado"]));
-                $metaAnual = (float) $_POST["metaAnual"];
+                $valorCuatrienio = (float) $_POST["valor"];
                 $cuatrienio = (float) $_POST["metaCuatrienio"];
                 $lineaBase = (float) $_POST["lineaBase"];
                 $indicadorResultadoId = (int) $_POST["indicadorResultadoId"];
                 $terceroId = (int) $_POST["terceroId"];
                 $ejes = json_decode($_POST['ejes'],true);
 
-                $data = [$pdtId, $indicadorId, $nombrePersonalizado, $metaAnual, $cuatrienio, $lineaBase, $indicadorResultadoId, $terceroId, "S"];
+                $data = [$pdtId, $indicadorId, $nombrePersonalizado, $valorCuatrienio, $cuatrienio, $lineaBase, $indicadorResultadoId, $terceroId, "S"];
                 
                 $consec = $this->insertIndicador($data);
                 if ($consec > 0) {
@@ -78,16 +105,22 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
+                $data = $this->getIndicadorProducto($id);
+                $sector = $this->getDataSector(substr($data["codigo_indicador"], 0, 2));
+                $programa = $this->getDataPrograma(substr($data["codigo_indicador"], 0, 4));
                 $arrResponse = [
-                    "data" => $this->getIndicadorProducto($id), 
+                    "data" => $data, 
                     "ejes" => $this->getEjesEstrategicos(),
                     "funcionarios" => $this->funcionarios(),
                     "indicadoresResultado" => $this->indicadoresResultado(),
                     "planes" => $this->planesDesarrolloTerritorial(),
-                    "indicadores" => $this->getCatalogoIndicadoresProductos(),
+                    "sectores" => $this->sectores(),
                     "ejesSelected" => $this->getEjesIndicador($id),
                     "consecutivos" => $this->searchConsecs(),
+                    "sector" => $sector,
+                    "programa" => $programa
                 ];    
+                
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -99,13 +132,13 @@
                 $pdtId = (int) $_POST["pdtId"];
                 $indicadorId = (int) $_POST["indicadorId"];
                 $nombrePersonalizado = strClean(replaceChar($_POST["nombrePersonalizado"]));
-                $metaAnual = (float) $_POST["metaAnual"];
+                $valorCuatrienio = (float) $_POST["valor"];
                 $cuatrienio = (float) $_POST["metaCuatrienio"];
                 $lineaBase = (float) $_POST["lineaBase"];
                 $indicadorResultadoId = (int) $_POST["indicadorResultadoId"];
                 $terceroId = (int) $_POST["terceroId"];
                 $ejes = json_decode($_POST['ejes'],true);
-                $data = [$pdtId, $indicadorId, $nombrePersonalizado, $metaAnual, $cuatrienio, $lineaBase, $indicadorResultadoId, $terceroId];
+                $data = [$pdtId, $indicadorId, $nombrePersonalizado, $valorCuatrienio, $cuatrienio, $lineaBase, $indicadorResultadoId, $terceroId];
                 $result = $this->updateIndicadorProducto($id, $data);
                 if ($result > 0) {
                     $this->updateEjes($id, $ejes);
@@ -136,6 +169,12 @@
             $obj->getEdit();
         } else if ($accion == "saveEdit") {
             $obj->saveEdit();
+        } else if ($accion == "programa") {
+            $obj->getPrograma();
+        } else if ($accion == "producto") {
+            $obj->getProducto();
+        } else if ($accion == "indicador") {
+            $obj->getIndicador();
         }
     }
 ?>

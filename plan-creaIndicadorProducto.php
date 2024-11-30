@@ -85,21 +85,73 @@
                             </select>
                         </div>
 
+                        <div class="d-flex">
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="codSector" @dblclick="deployModal('sector')" class="colordobleclik" readonly>
+                            </div>
+
+                            <div class="form-control justify-between">
+                                <label class="form-label m-0" for=""></label>
+                                <input type="text" v-model="nomSector" readonly>
+                            </div>
+
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="codPrograma" @dblclick="deployModal('programa')" class="colordobleclik" readonly>
+                            </div>
+
+                            <div class="form-control justify-between">
+                                <label class="form-label m-0" for=""></label>
+                                <input type="text" v-model="nomPrograma" readonly>
+                            </div>
+                        </div>
+
                         <div>
                             <div class="d-flex">
                                 <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Código de indicador<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="codIndicador" @dblclick="modalIndicadores=true" class="colordobleclik" readonly>
+                                    <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" v-model="codProducto" @dblclick="deployModal('producto')" class="colordobleclik" readonly>
+                                </div>
+
+                                <div class="form-control justify-between">
+                                    <label class="form-label m-0" for=""></label>
+                                    <input type="text" v-model="nomProducto" readonly>
+                                </div>
+
+                                <div class="form-control w-25">
+                                    <label class="form-label m-0" for="">Indicador<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" v-model="codIndicador" @dblclick="deployModal('indicador')" class="colordobleclik" readonly>
+                                </div>
+
+                                <div class="form-control justify-between">
+                                    <label class="form-label m-0" for=""></label>
+                                    <input type="text" v-model="nombreIndicador" readonly>
+                                </div>
+                            </div>
+
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Unidad de medida<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" v-model="unidadMedida" readonly>
                                 </div>
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Nombre de indicador<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="nombreIndicador" readonly>
+                                    <label class="form-label m-0" for="">Valor cuatrienio (pesos)<span class="text-danger fw-bolder">*</span></label>
+                                    <div class="form-number number-primary">
+                                        <span></span>
+                                        <input type="text" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
+                                    </div>
                                 </div>
 
-                                <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Unidad de medida<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="unidadMedida" readonly>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Meta cuatrienio<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="number" v-model="metaCuatrienio" class="text-right">
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Linea base<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="number" v-model="lineaBase">
                                 </div>
                             </div>
 
@@ -109,27 +161,14 @@
                                     <input type="text" v-model="nombrePersonalizado">
                                 </div>
 
-                                <div class="form-control">
+                                <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Indicador resultado<span class="text-danger fw-bolder">*</span></label>
-                                    <select v-model="indicadorResultadoId">
-                                        <option value="">Seleccione</option>
-                                        <option v-for="(resultado, index) in indicadoresResultados" :value="resultado.id">{{resultado.codigo_indicador}} - {{resultado.nombre_indicador}}</option>
-                                    </select>
+                                    <input type="text" v-model="codResultado" @dblclick="modalResultado=true;" class="colordobleclik" readonly>
                                 </div>
 
-                                <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Meta anual<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="number" v-model="metaAnual" class="text-right">
-                                </div>
-
-                                <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Meta cuatrienio<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="number" v-model="metaCuatrienio" class="text-right">
-                                </div>
-
-                                <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Linea base<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="number" v-model="lineaBase">
+                                <div class="form-control justify-between">
+                                    <label class="form-label m-0" for=""></label>
+                                    <input type="text" v-model="nomResultado" readonly>
                                 </div>
                             </div>
 
@@ -162,11 +201,114 @@
                     </div>                       
                 </div>
 
+                <!-- modales -->
+                <div v-show="modalSectores" class="modal">
+                    <div class="modal-dialog modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Sectores</h5>
+                                <button type="button" @click="modalSectores=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalSector')" placeholder="Busca código o nombre">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(sec,index) in sectores" :key="index" @click="selectItem('selectSector', sec)">
+                                                <td class="text-center">{{sec.codigo}}</td>
+                                                <td>{{sec.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-show="modalPrograma" class="modal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Programas</h5>
+                                <button type="button" @click="modalPrograma=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalPrograma')" placeholder="Busca código o nombre">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(pro,index) in programas" :key="index" @click="selectItem('selectPrograma', pro)">
+                                                <td class="text-center">{{pro.codigo}}</td>
+                                                <td>{{pro.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-show="modalProducto" class="modal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Productos</h5>
+                                <button type="button" @click="modalProducto=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalProducto')" placeholder="Busca código o nombre">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(produ,index) in productos" :key="index" @click="selectItem('selectProducto', produ)">
+                                                <td class="text-center">{{produ.codigo}}</td>
+                                                <td>{{produ.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div v-show="modalIndicadores" class="modal">
                     <div class="modal-dialog modal-xl" >
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title">Indicadores de producto</h5>
+                                <h5 class="modal-title">Indicadores</h5>
                                 <button type="button" @click="modalIndicadores=false;" class="btn btn-close"><div></div><div></div></button>
                             </div>
                             <div class="modal-body">
@@ -182,8 +324,6 @@
                                                 <th>Código indicador</th>
                                                 <th>Nombre indicador</th>
                                                 <th>Unidad de medida</th>
-                                                <th>Código de producto</th>
-                                                <th>Nombre de producto</th>
                                                 <th>Indicador principal</th>
                                             </tr>
                                         </thead>
@@ -192,9 +332,41 @@
                                                 <td>{{ind.codigo_indicador}}</td>
                                                 <td>{{ind.nombre_indicador}}</td>
                                                 <td>{{ind.unidad_medida}}</td>
-                                                <td>{{ind.cod_producto}}</td>
-                                                <td>{{ind.nombre_producto}}</td>
                                                 <td>{{ind.indicador_principal}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-show="modalResultado" class="modal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Indicadores de resultado</h5>
+                                <button type="button" @click="modalResultado=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalResultado')" placeholder="Busca código o nombre">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(resultado,index) in indicadoresResultados" :key="index" @click="selectItem('selectResultado', resultado)">
+                                                <td class="text-center">{{resultado.codigo_indicador}}</td>
+                                                <td>{{resultado.nombre_indicador}}</td>
                                             </tr>
                                         </tbody>
                                     </table>

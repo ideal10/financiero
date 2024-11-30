@@ -22,15 +22,32 @@
             return $data;
         }
 
-        public function getCatalogoIndicadoresProductos() {
+        public function sectores() {
+            $sql = "SELECT codigo, nombre FROM ccpetsectores ORDER BY codigo";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function programas(string $sector) {
+            $sql = "SELECT codigo, nombre FROM ccpetprogramas WHERE codigo LIKE '$sector%'";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function productos(string $programa) {
+            $sql = "SELECT DISTINCT cod_producto AS codigo, producto AS nombre FROM ccpetproductos WHERE cod_producto LIKE '$programa%'";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function indicadores(string $producto) {
             $sql = "SELECT id, 
             codigo_indicador, 
             indicador_producto AS nombre_indicador, 
             unidad_medida, 
-            cod_producto, 
-            producto AS nombre_producto, 
             indicador_principal 
             FROM ccpetproductos
+            WHERE codigo_indicador LIKE '$producto%'
             ORDER BY id";
             $data = $this->select_all($sql);
             return $data;
@@ -75,7 +92,7 @@
         }
 
         public function insertIndicador(array $data) {
-            $sql = "INSERT INTO plan_indicador_producto (pdt_id, codigo_producto_id, nombre, meta_anual, meta_cuatrienio, linea_base, indicador_resultado_id, tercero_id, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO plan_indicador_producto (pdt_id, codigo_producto_id, nombre, valor_cuatrienio, meta_cuatrienio, linea_base, indicador_resultado_id, tercero_id, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $result = $this->insert($sql, $data);
 
             return $result;
@@ -104,19 +121,39 @@
             p.indicador_producto AS nombre_indicador, 
             p.unidad_medida,
             pip.nombre AS nombre_personalizado,
-            pip.meta_anual,
+            pip.valor_cuatrienio,
             pip.meta_cuatrienio,
             pip.linea_base,
             pip.indicador_resultado_id,
+            pcir.codigo_indicador AS cod_ind_resultado,
+            pcir.nombre_indicador AS nom_ind_resultado,
             pip.tercero_id,
             t.cedulanit,
-            CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS funcionario
+            CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS funcionario,
+            p.cod_producto,
+            p.producto AS nom_producto
             FROM plan_indicador_producto AS pip
             INNER JOIN terceros AS t
             ON pip.tercero_id = t.id_tercero
             INNER JOIN ccpetproductos AS p
             ON pip.codigo_producto_id = p.id
+            INNER JOIN plan_indicador_resultado AS pir
+            ON pip.indicador_resultado_id = pir.id
+            INNER JOIN plan_catalogo_indicadores_resultado AS pcir
+            ON pir.codigo_resultado_id = pcir.id
             WHERE pip.id = $id";
+            $data = $this->select($sql);
+            return $data;
+        }
+
+        public function getDataSector(string $cod) {
+            $sql = "SELECT codigo, nombre FROM ccpetsectores WHERE codigo = '$cod' ORDER BY codigo";
+            $data = $this->select($sql);
+            return $data;
+        }
+
+        public function getDataPrograma(string $cod){
+            $sql = "SELECT codigo, nombre FROM ccpetprogramas WHERE codigo = '$cod'";
             $data = $this->select($sql);
             return $data;
         }
@@ -132,15 +169,16 @@
         }
 
         public function updateIndicadorProducto(int $id, array $data) {
-            $sql = "UPDATE plan_indicador_producto SET pdt_id = ?, codigo_producto_id = ?, nombre = ?, meta_anual = ?, meta_cuatrienio = ?, linea_base = ?, indicador_resultado_id = ?, tercero_id = ? WHERE id = $id";
+            $sql = "UPDATE plan_indicador_producto SET pdt_id = ?, codigo_producto_id = ?, nombre = ?, valor_cuatrienio = ?, meta_cuatrienio = ?, linea_base = ?, indicador_resultado_id = ?, tercero_id = ? WHERE id = $id";
             $resp = $this->update($sql, $data);
+            return $resp;
         }
 
         public function updateEjes(int $id, array $ejes) {
-            $sql = "DELETE FROM plan_indicador_producto_det WHERE indicador_id = $id";
+            $sql = "DELETE FROM plan_indicador_producto_det WHERE indicador_producto_id = $id";
             $this->delete($sql);
 
-            $sql = "INSERT INTO plan_indicador_producto_det (indicador_id, eje_estrategico_id) VALUES (?, ?)";
+            $sql = "INSERT INTO plan_indicador_producto_det (indicador_producto_id, eje_estrategico_id) VALUES (?, ?)";
             foreach ($ejes as $eje) {
                 $data = [$id, $eje["id"]];
                 $this->insert($sql, $data);
@@ -155,7 +193,7 @@
             CP.codigo_indicador,
             CP.indicador_producto AS nombre_indicador,
             PIP.nombre AS nombre_personalizado,
-            PIP.meta_anual,
+            PIP.valor_cuatrienio,
             PIP.meta_cuatrienio,
             CP.unidad_medida
             FROM plan_indicador_producto AS PIP
