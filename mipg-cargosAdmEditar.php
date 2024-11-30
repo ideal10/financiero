@@ -70,87 +70,91 @@
 				</nav>
 				<article>
 					<div class="bg-white">
-						<h2 class="titulos m-0">Editar Cargo</h2>
-						<div class="w-100">
-							<p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-							<div class="d-flex w-100">
-								<div class="form-control w-15">
-									<label class="form-label" for="">Código<span class="text-danger fw-bolder">*</span>:</label>
-									<div class="d-flex">
-										<button type="button" class="btn btn-primary" @click="editItem('prev')"><</button>
-										<input type="text" class="text-center" v-model="txtConsecutivo" @change="editItem()">
-										<button type="button" class="btn btn-primary" @click="editItem('next')">></button>
-									</div>
-								</div>
-								<div class="form-control">
-									<label class="form-label" for="">Nombre Cargo<span class="text-danger fw-bolder">*</span>:</label>
-									<input type="text" v-model="txtNombreCargo">
-								</div>
-							</div>
-							<div class="d-flex w-100">
-								<div class="form-control">
-									<label class="form-label" for="">Jefe directo:</label>
-									<select id="labelSelectName2" v-model="selectJefe" >
-									<option value="0" selected>NINGUNO</option>
-										<option v-for="(data,index) in arrJefe" :key="index" :value="data.codcargo">
-										{{ data.codcargo}} - {{ data.nombrecargo}}
-										</option>
-									</select>
-								</div>
-								<div class="form-control">
-									<label class="form-label" for="">Dependencia<span class="text-danger fw-bolder">*</span>:</label>
-									<select id="labelSelectName2" v-model="selectDependencia">
-										<option value="0" selected>Seleccione...</option>
-										<option v-for="(data,index) in arrDependencia" :key="index" :value="data.codarea">
-										{{ data.codarea}} - {{ data.nombrearea}}
-										</option>
-									</select>
-								</div>
-								<div class="form-control">
-									<label class="form-label" for="">Nivel Salarial<span class="text-danger fw-bolder">*</span>:</label>
-									<select id="labelSelectName2" v-model="selectNSalarial">
-										<option value="0" selected>Seleccione...</option>
-										<option v-for="(data,index) in arrNSalarial" :key="index" :value="data.id_nivel">
-										{{ data.id_nivel}} - {{ data.nombre}}
-										</option>
-									</select>
-								</div>
-							</div>
-						</div>
-                        <div v-if="arrRequisitos.length > 0">
-                            <h2 class="titulos m-0">Requisitos del cargo</h2>
-                            <div class="overflow-auto d-flex mt-2" style="height:40vh">
-                                <div v-for="(area,i) in arrRequisitos" :key="i" class="me-4">
-                                    <div class="form-control" >
-                                        <div class="d-flex align-items-center justify-between" >
-                                            <label class="me-2 fw-bold" :for="'labelCheckName' + i">{{area.nombre}}</label>
-                                            <label :for="'labelCheckName' + i" class="form-switch">
-                                                <input type="checkbox" :id="'labelCheckName' + i" v-model="area.is_checked">
-                                                <span></span>
-                                            </label>
+                        <div class="d-flex">
+                            <div :class="[arrRequisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
+                                <h2 class="titulos m-0">Editar Cargo</h2>
+                                <div class="w-100">
+                                    <p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+                                    <div class="d-flex w-100">
+                                        <div class="form-control w-15">
+                                            <label class="form-label" for="">Código<span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="d-flex">
+                                                <button type="button" class="btn btn-primary" @click="editItem('prev')"><</button>
+                                                <input type="text" class="text-center" v-model="txtConsecutivo" @change="editItem()">
+                                                <button type="button" class="btn btn-primary" @click="editItem('next')">></button>
+                                            </div>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label" for="">Nombre Cargo<span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" v-model="txtNombreCargo">
                                         </div>
                                     </div>
-                                    <hr>
-                                    <div v-if="area.is_checked" class="ms-4" >
-                                        <div v-for="(tipos,j) in area.tipos" :key="j">
-                                            <div class="form-control mt-3" >
-                                                <div class="d-flex align-items-center justify-between" >
-                                                    <label class="me-2 text-black-light fw-bold" :for="'labelCheckName' +i+j">{{tipos.nombre}}</label>
-                                                    <label :for="'labelCheckName' +i+j" class="form-switch">
-                                                        <input type="checkbox" :id="'labelCheckName'+i+j" v-model="tipos.is_checked">
-                                                        <span></span>
-                                                    </label>
-                                                </div>
+                                    <div class="d-flex w-100">
+                                        <div class="form-control">
+                                            <label class="form-label" for="">Jefe directo:</label>
+                                            <select id="labelSelectName2" v-model="selectJefe" >
+                                            <option value="0" selected>NINGUNO</option>
+                                                <option v-for="(data,index) in arrJefe" :key="index" :value="data.codcargo">
+                                                {{ data.codcargo}} - {{ data.nombrecargo}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label" for="">Dependencia<span class="text-danger fw-bolder">*</span>:</label>
+                                            <select id="labelSelectName2" v-model="selectDependencia">
+                                                <option value="0" selected>Seleccione...</option>
+                                                <option v-for="(data,index) in arrDependencia" :key="index" :value="data.codarea">
+                                                {{ data.codarea}} - {{ data.nombrearea}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label" for="">Nivel Salarial<span class="text-danger fw-bolder">*</span>:</label>
+                                            <select id="labelSelectName2" v-model="selectNSalarial">
+                                                <option value="0" selected>Seleccione...</option>
+                                                <option v-for="(data,index) in arrNSalarial" :key="index" :value="data.id_nivel">
+                                                {{ data.id_nivel}} - {{ data.nombre}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="w-50" v-if="arrRequisitos.length > 0">
+                                <h2 class="titulos m-0">Requisitos del cargo</h2>
+                                <div class="overflow-auto d-flex mt-2" style="height:40vh">
+                                    <div v-for="(area,i) in arrRequisitos" :key="i" class="me-4">
+                                        <div class="form-control" >
+                                            <div class="d-flex align-items-center justify-between" >
+                                                <label class="me-2 fw-bold" :for="'labelCheckName' + i">{{area.nombre}}</label>
+                                                <label :for="'labelCheckName' + i" class="form-switch">
+                                                    <input type="checkbox" :id="'labelCheckName' + i" v-model="area.is_checked">
+                                                    <span></span>
+                                                </label>
                                             </div>
-                                            <hr>
-                                            <div v-if="tipos.is_checked" class="ms-4" >
-                                                <div class="form-control" v-for="(requisitos,k) in tipos.requisitos" :key="k">
+                                        </div>
+                                        <hr>
+                                        <div v-if="area.is_checked" class="ms-4" >
+                                            <div v-for="(tipos,j) in area.tipos" :key="j">
+                                                <div class="form-control mt-3" >
                                                     <div class="d-flex align-items-center justify-between" >
-                                                        <label class="me-2" :for="'labelCheckName' +i+j+k">{{requisitos.nombre}}</label>
-                                                        <label :for="'labelCheckName' +i+j+k" class="form-switch">
-                                                            <input type="checkbox" :id="'labelCheckName'+i+j+k" v-model="requisitos.is_checked">
+                                                        <label class="me-2 text-black-light fw-bold" :for="'labelCheckName' +i+j">{{tipos.nombre}}</label>
+                                                        <label :for="'labelCheckName' +i+j" class="form-switch">
+                                                            <input type="checkbox" :id="'labelCheckName'+i+j" v-model="tipos.is_checked">
                                                             <span></span>
                                                         </label>
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                                <div v-if="tipos.is_checked" class="ms-4" >
+                                                    <div class="form-control" v-for="(requisitos,k) in tipos.requisitos" :key="k">
+                                                        <div class="d-flex align-items-center justify-between" >
+                                                            <label class="me-2" :for="'labelCheckName' +i+j+k">{{requisitos.nombre}}</label>
+                                                            <label :for="'labelCheckName' +i+j+k" class="form-switch">
+                                                                <input type="checkbox" :id="'labelCheckName'+i+j+k" v-model="requisitos.is_checked">
+                                                                <span></span>
+                                                            </label>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>

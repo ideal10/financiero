@@ -21,7 +21,6 @@ var app = new Vue({
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
-            this.getData();
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
@@ -46,6 +45,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                this.arrFunciones = objData.funciones;
                 this.txtConsecutivo = objData.data.id;
                 this.txtNombre = objData.data.nombre;
                 this.arrConsecutivos = objData.consecutivos;
@@ -53,7 +53,7 @@ var app = new Vue({
                 this.selectFunciones = objData.data.tipo_id;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='hum-caracterizacion-requisitos-editar?id='+objData.consecutivo;
+                window.location.href='mipg-caracterizacion-requisitos-editar?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
@@ -93,7 +93,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-caracterizacion-requisitos-editar?id='+objData.id;
+                                window.location.href='mipg-caracterizacion-requisitos-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -150,7 +150,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-caracterizacion-requisitos-editar?id='+id;
+           window.location.href='mipg-caracterizacion-requisitos-editar?id='+id;
         },
     },
 })
