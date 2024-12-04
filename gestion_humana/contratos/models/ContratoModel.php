@@ -192,11 +192,11 @@
             t.direccion,
             t.tipodoc
             FROM hum_contratos cab
-            INNER JOIN terceros t ON cab.tercero = t.cedulanit
-            INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo
-            INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-            INNER JOIN humperiodos p ON cab.periodo = p.id_periodo
-            INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+            LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+            LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+            LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
@@ -303,7 +303,7 @@
                         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
                         LEFT JOIN hum_contratos_novedades nov ON nov.id = cab.novedad_id
                         WHERE nov.contrato_id = $idContrato
-                        AND cab.fecha_inicial = (SELECT max(re.fecha_inicial) FROM hum_contratos_renovacion re WHERE re.id = cab.novedad_id)
+                        AND cab.fecha_inicial = (SELECT max(re.fecha_inicial) FROM hum_contratos_renovacion re WHERE re.novedad_id = cab.novedad_id)
                         ORDER BY nov.id DESC";
                         $arrRev = $this->select($sqlRev);
                         $request[$i]['fecha_inicial'] = $arrRev['fecha_inicial'];
@@ -322,10 +322,8 @@
 
             $arrCargos = $this->selectCargos();
             $arrPeriodos = $this->selectPeriodos();
-            $sql="SELECT T1.codfun,
-            GROUP_CONCAT(T1.item ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '-') as nombre,
-            GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '-') as valor,
-            T1.fechain as fecha
+
+            $sql="SELECT T1.codfun,T1.fechain as fecha
             FROM hum_funcionarios T1
             WHERE (T1.item = 'IDCARGO' OR T1.item = 'DOCTERCERO' OR T1.item = 'NUMCUENTA' OR T1.item = 'NOMCUENTA' OR T1.item = 'NUMEPS' OR T1.item = 'NUMARL'
                     OR T1.item = 'NUMAFP' OR T1.item = 'NUMFDC' OR T1.item = 'NUMCC' OR T1.item = 'PERLIQ' OR T1.item = 'TPCESANTIAS'
@@ -334,6 +332,7 @@
             GROUP BY T1.codfun
             ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
             $request = $this->select_all($sql);
+
             $this->delete("TRUNCATE TABLE hum_contratos");
             $this->delete("TRUNCATE TABLE hum_contratos_novedades");
             $this->delete("TRUNCATE TABLE hum_contratos_renovacion");
@@ -341,38 +340,39 @@
             $this->delete("TRUNCATE TABLE hum_contratos_ptto");
             $this->delete("TRUNCATE TABLE hum_contratos_seguridad");
             foreach ($request as $data) {
-                $contrato = explode("-",$data['valor']);
                 $fecha = $data['fecha'];
                 $idFuncionario = $data['codfun'];
                 $tipoContrato = 1;
-                $arrCargo = array_values(array_filter($arrCargos,function($e)use($contrato){return $contrato[0] == $e['codigo'];}));
+                $idCargo = $this->selectTempCampoFuncionario("IDCARGO",$idFuncionario);
+                $arrCargo = array_values(array_filter($arrCargos,function($e)use($idCargo){return $idCargo == $e['codigo'];}));
                 $cargo = 0;
                 $cargoRequisitos = [];
                 if(!empty($arrCargo)){
                     $cargo = $arrCargo[0]['codigo'];
                     $cargoRequisitos = $arrCargo[0]['requisitos'];
                 }
-                $tercero = $contrato[1];
-                $cuenta = $contrato[2];
-                $banco = strval($contrato[3]);
-                $eps = strval($contrato[4]);
-                $arl = strval($contrato[5]);
-                $afp = strval($contrato[6]);
-                $cesantias = strval($contrato[7]);
-                $centro = $contrato[8];
-                $arrPeriodo = array_values(array_filter($arrPeriodos,function($e)use($contrato){return $contrato[9] == $e['dias'];}));
+                $tercero = $this->selectTempCampoFuncionario("DOCTERCERO",$idFuncionario);
+                $cuenta = $this->selectTempCampoFuncionario("NUMCUENTA",$idFuncionario);
+                $banco = $this->selectTempCampoFuncionario("NOMCUENTA",$idFuncionario);
+                $eps = strval($this->selectTempCampoFuncionario("NUMEPS",$idFuncionario));
+                $arl = strval($this->selectTempCampoFuncionario("NUMARL",$idFuncionario));
+                $afp = strval($this->selectTempCampoFuncionario("NUMAFP",$idFuncionario));
+                $cesantias = strval($this->selectTempCampoFuncionario("NUMFDC",$idFuncionario));
+                $centro = strval($this->selectTempCampoFuncionario("NUMCC",$idFuncionario));
+                $idPeriodo = $this->selectTempCampoFuncionario("PERLIQ",$idFuncionario);
+                $arrPeriodo = array_values(array_filter($arrPeriodos,function($e)use($idPeriodo){return $idPeriodo == $e['dias'];}));
                 if(!empty($arrPeriodo)){
                     $periodo = $arrPeriodo[0]['codigo'];
                 }
-                $tipoCesantias = $contrato[10];
-                $nivelArl = $contrato[11];
-                $unidadEjecutora = intval($contrato[12]);
-                $pttoSalario = strval($contrato[13]);
-                $saludFuncionario = floatVal($contrato[14]);
-                $pensionFuncionario = floatVal($contrato[15]);
-                $seccionPresupuestal = intval($contrato[16]);
-                $pttoOtros = strval($contrato[17]);
-                $vinculacion = strval($contrato[18]);
+                $tipoCesantias = $this->selectTempCampoFuncionario("TPCESANTIAS",$idFuncionario);
+                $nivelArl = $this->selectTempCampoFuncionario("NIVELARL",$idFuncionario);
+                $unidadEjecutora = intval($this->selectTempCampoFuncionario("UNIEJECUTORA",$idFuncionario));
+                $pttoSalario = strval($this->selectTempCampoFuncionario("TPRESUPUESTO",$idFuncionario));
+                $saludFuncionario = floatval($this->selectTempCampoFuncionario("PORSF",$idFuncionario));
+                $pensionFuncionario = floatval($this->selectTempCampoFuncionario("PORPF",$idFuncionario));
+                $seccionPresupuestal = intval($this->selectTempCampoFuncionario("SECCIONPRESUP",$idFuncionario));
+                $pttoOtros = strval($this->selectTempCampoFuncionario("TPRESUPUESTOOTROS",$idFuncionario));
+                $vinculacion = strval($this->selectTempCampoFuncionario("TVINCULACION",$idFuncionario));
                 $jornada = '{"jornada":"1","horario":{"inicio":"08:00","final":"17:30","inicio_sabado":"08:00","final_sabado":"13:00","inicio_domingo":"","final_domingo":""}}';
                 $contrato = '{"obligaciones":[{"type":1,"value":"Pagar en la forma pactada el monto equivalente a la remuneración."},{"type":1,"value":"Realizar la afiliación y correspondiente aporte a parafiscales."},{"type":1,"value":"Dotar al TRABAJADOR de los elementos de trabajo necesarios para el correcto desempeño de la gestión contratada."},{"type":1,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 57 del Código Sustantivo del Trabajo."},{"type":2,"value":"Cumplir a cabalidad con el objeto del contrato, en la forma convenida."},{"type":2,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 58 del Código Sustantivo del Trabajo."}],"clausulas":[{"clausula":"Terminación unilateral del contrato. El presente contrato se podrá terminar unilateralmente y sin indemnización alguna, por cualquiera de las partes, siempre y cuando se configure algunas de las situaciones previstas en el artículo 62 del Código Sustantivo del Trabajo o haya incumplimiento grave de alguna cláusula prevista en el contrato de trabajo. Se considera incumplimiento grave el desconocimiento de las obligaciones o prohibiciones previstas en el contrato","paragrafo":""},{"clausula":"Este contrato ha sido redactado estrictamente de acuerdo con la ley y la jurisprudencia y será interpretado de buena fe y en consonancia con el Código Sustantivo del Trabajo  cuyo objeto, definido en su artículo 1º, es lograr la justicia en las relaciones entre empleadores y trabajadores dentro de un espíritu de coordinación económica y equilibrio social.","paragrafo":""},{"clausula":"El presente contrato reemplaza en su integridad y deja sin efecto alguno cualquiera otro contrato verbal o escrito celebrado por las partes con anterioridad. Las modificaciones que se acuerden al presente contrato se anotarán a continuación de su texto.","paragrafo":""}]}';
                 $requestContrato = $this->insertContrato($tercero,$tipoContrato,$periodo,$fecha,"0000-00-00 00:00:00",$banco,$cuenta,$cargo,$jornada,$contrato,0,$cargoRequisitos);
@@ -417,6 +417,22 @@
                     $this->insertSeguridad($requestContrato,$eps,$arl,$afp,$cesantias,$fecha,$fecha,$fecha,$fecha,$tipoCesantias,$nivelArl,$saludFuncionario,$pensionFuncionario);
                 }
             }
+        }
+        public function selectTempCampoFuncionario($campo,$id){
+            $sql = "SELECT COALESCE(h.descripcion, '') AS descripcion
+                    FROM hum_funcionarios AS h
+                    WHERE h.item = '$campo'
+                    AND h.estado = 'S'
+                    AND h.codfun = $id
+                    AND h.fechain = (
+                        SELECT MAX(f.fechain)
+                        FROM hum_funcionarios f
+                        WHERE f.codfun = $id
+                            AND f.item = '$campo'
+                            AND f.estado = 'S'
+                    )";
+            $request = $this->select($sql);
+            return $request['descripcion'];
         }
         public function insertContrato(string $strTercero, int $intTipoContrato, int $intPeriodoId, string $strFechaInicio, string $strFechaFinal,
             string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato, int $intAutomatico,array $requisitos){
