@@ -479,7 +479,7 @@
             $medioPago = $medioPago != 0 ? " AND psrc.medio_pago = '$medioPago'" : "";
             $fuente = $fuente != "" ? " AND psrc.fuente = '$fuente'" : "";
 
-            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero
+            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero, tsrc.id_recaudo
             FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc
             LEFT JOIN tesobancosctas b ON tsrc.cuentabanco = b.cuenta
             WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
