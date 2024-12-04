@@ -49,7 +49,7 @@ var app = new Vue({
             selectVinculacion:"T",
             selectPttoSalario:"F",
             selectPttoPagos:"F",
-            selectPagoCesantias:1,
+            selectPagoCesantias:"A",
             arrUnidades:[],
             arrSecciones:[],
             arrSeccionesCopy:[],
@@ -409,7 +409,7 @@ var app = new Vue({
                 this.objTercero = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
             }else if(type=="search"){
                 this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre_tercero.toLowerCase().includes(search)
-                || e.nombre_cargo.toLowerCase().includes(search) || e.tipo.toLowerCase().includes(search) || e.nombre_periodo.toLowerCase().includes(search)
+                || e.tipo.toLowerCase().includes(search) || e.nombre_periodo.toLowerCase().includes(search)
                 || e.tercero.toLowerCase().includes(search))];
                 this.txtResultados = this.arrSearchCopy.length;
             }

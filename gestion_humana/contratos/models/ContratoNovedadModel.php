@@ -280,11 +280,11 @@
                     t.direccion,
                     t.tipodoc
                     FROM hum_contratos_renovacion cab
-                    INNER JOIN terceros t ON cab.tercero = t.cedulanit
-                    INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo
-                    INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-                    INNER JOIN humperiodos p ON cab.periodo = p.id_periodo
-                    INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
+                    LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+                    LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+                    LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+                    LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+                    LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
                     WHERE cab.novedad_id = $this->intConsecutivo";
                     $requestRev = $this->select($sqlRev);
                     if(!empty($requestRev)){
