@@ -334,21 +334,16 @@
             GROUP BY T1.codfun
             ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
             $request = $this->select_all($sql);
-            $sqlTruncate = "TRUNCATE TABLE hum_contratos";
-            $this->delete($sqlTruncate);
-            $sqlTruncate = "TRUNCATE TABLE hum_contratos_novedades";
-            $this->delete($sqlTruncate);
-            $sqlTruncate = "TRUNCATE TABLE hum_contratos_renovacion";
-            $this->delete($sqlTruncate);
-            $sqlTruncate = "TRUNCATE TABLE hum_contratos_requisitos";
-            $this->delete($sqlTruncate);
-            $sqlTruncate = "TRUNCATE TABLE hum_contratos_ptto";
-            $this->delete($sqlTruncate);
-            $sqlTruncate = "TRUNCATE TABLE hum_contratos_seguridad";
-            $this->delete($sqlTruncate);
+            $this->delete("TRUNCATE TABLE hum_contratos");
+            $this->delete("TRUNCATE TABLE hum_contratos_novedades");
+            $this->delete("TRUNCATE TABLE hum_contratos_renovacion");
+            $this->delete("TRUNCATE TABLE hum_contratos_requisitos");
+            $this->delete("TRUNCATE TABLE hum_contratos_ptto");
+            $this->delete("TRUNCATE TABLE hum_contratos_seguridad");
             foreach ($request as $data) {
                 $contrato = explode("-",$data['valor']);
                 $fecha = $data['fecha'];
+                $idFuncionario = $data['codfun'];
                 $tipoContrato = 1;
                 $arrCargo = array_values(array_filter($arrCargos,function($e)use($contrato){return $contrato[0] == $e['codigo'];}));
                 $cargo = 0;
@@ -385,11 +380,12 @@
                 if($requestContrato=="existe"){
 					$idContrato = $this->select("SELECT id FROM hum_contratos WHERE tercero = '$tercero'")['id'];
                     $sqlNovedad = "INSERT INTO hum_contratos_novedades(contrato_id, tipo,fecha) VALUES(?,?,?)";
-                    $requestNovedad = $this->insert($sqlNovedad,[$idContrato,2,$fecha]);
+                    $requestNovedad = $this->insert($sqlNovedad,[$idContrato,1,$fecha]);
                     $this->update("UPDATE hum_contratos SET estado =? WHERE id = $idContrato",["RENOVADO"]);
-                    $sql = "INSERT INTO hum_contratos_renovacion(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,novedad_id)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                    $sql = "INSERT INTO hum_contratos_renovacion(id,tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,novedad_id)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
+                        $idFuncionario,
                         $tercero,
                         $tipoContrato,
                         $periodo,
