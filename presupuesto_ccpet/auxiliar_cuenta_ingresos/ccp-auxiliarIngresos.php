@@ -551,7 +551,7 @@
             $medioPago = " AND psrc.medio_pago = '$medioPago'";
             $fuente = " AND psrc.fuente = '$fuente'";
 
-            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero
+            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero, tsrc.id_recaudo
             FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc
             LEFT JOIN tesobancosctas b ON tsrc.cuentabanco = b.cuenta
             WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
@@ -566,20 +566,23 @@
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $sqlObj = "SELECT concepto FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
+                    $requestObj = mysqli_query($this->linkbd,$sqlObj)->fetch_assoc();
+                    //dep($requestObj);
                     $estado = "";
-                    $url = "teso-sinrecibocajaver.php?idrecibo=".$e['idrecibo'];
+                    $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
                     array_push($arrData,array(
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
-                        "comprobante"=>"Sin recibo de caja",
+                        "comprobante"=>"Ingresos internos",
                         "consecutivo"=>$e['idrecibo'],
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
-                        "objeto"=>""
+                        "objeto"=>$requestObj['concepto']
                     ));
                     $total+=$e['valor'];
                 }
