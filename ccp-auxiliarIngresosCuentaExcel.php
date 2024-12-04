@@ -495,19 +495,21 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
-                    $url = "teso-sinrecibocajaver.php?idrecibo=".$e['idrecibo'];
+                    $sqlObj = "SELECT concepto FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
+                    $requestObj = mysqli_query($this->linkbd,$sqlObj)->fetch_assoc();
+                    $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
                     array_push($arrData,array(
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
-                        "comprobante"=>"Sin recibo de caja",
+                        "comprobante"=>"Ingresos internos",
                         "consecutivo"=>$e['idrecibo'],
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
-                        "objeto"=>""
+                        "objeto"=>$requestObj['concepto']
                     ));
                     $total+=$e['valor'];
                 }
