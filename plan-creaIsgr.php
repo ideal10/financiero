@@ -79,7 +79,7 @@
 
                         <div class="form-control w-25">
                             <label class="form-label m-0" for="">Plan de desarrollo territorial<span class="text-danger fw-bolder">*</span></label>
-                            <select v-model="pdtId">
+                            <select v-model="pdtId" @change="changeDataPdt()">
                                 <option value="" selected>Seleccione</option>
                                 <option v-for="(pdt, index) in planes" :value="pdt.id">{{pdt.nombre_pdt}}</option>
                             </select>

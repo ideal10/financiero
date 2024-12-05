@@ -9,7 +9,16 @@
         public function get() {
             if (!empty($_SESSION)) {
                 
-                $arrResponse = array("status" => true, "indicadores" => $this->getIndicadoresResultado(), "ejes" => $this->getEjesEstrategicos(), "planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = array("status" => true, "indicadores" => $this->getIndicadoresResultado(), "planes" => $this->planesDesarrolloTerritorial());
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getEjes() {
+            if (!empty($_SESSION)) {
+                $pdtId = $_POST["pdtId"];
+                $arrResponse = array("ejes" => $this->getEjesEstrategicos($pdtId));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -66,11 +75,13 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
+                $data = $this->getEditIndicador($id); 
+                $pdtId = $data["pdt_id"];
                 $arrResponse = [
                     "data" => $this->getEditIndicador($id), 
                     "selectEjes" => $this->getEditEjes($id), 
                     "indicadores" => $this->getIndicadoresResultado(), 
-                    "ejes" => $this->getEjesEstrategicos(),
+                    "ejes" => $this->getEjesEstrategicos($pdtId),
                     "consecutivos" => $this->searchConsecs(),
                     "planes" => $this->planesDesarrolloTerritorial()
                 ];    
@@ -118,6 +129,8 @@
             $obj->getEdit();
         } else if ($accion == "saveEdit") {
             $obj->saveEdit();
+        } else if ($accion == "getEjes") {
+            $obj->getEjes();
         }
     }
 ?>

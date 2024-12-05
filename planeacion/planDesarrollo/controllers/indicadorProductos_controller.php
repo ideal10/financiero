@@ -10,11 +10,21 @@
             if (!empty($_SESSION)) {
                 
                 $arrResponse = [
-                    "ejes" => $this->getEjesEstrategicos(),
                     "funcionarios" => $this->funcionarios(),
-                    "indicadoresResultado" => $this->indicadoresResultado(),
                     "planes" => $this->planesDesarrolloTerritorial(),
                     "sectores" => $this->sectores()
+                ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getDataPdt() {
+            if (!empty($_SESSION)) {
+                $pdtId = $_POST["pdtId"];
+                $arrResponse = [
+                    "ejes" => $this->getEjesEstrategicos($pdtId),
+                    "indicadoresResultado" => $this->indicadoresResultado($pdtId),
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -106,13 +116,14 @@
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
                 $data = $this->getIndicadorProducto($id);
+                $pdtId = $data["pdt_id"];
                 $sector = $this->getDataSector(substr($data["codigo_indicador"], 0, 2));
                 $programa = $this->getDataPrograma(substr($data["codigo_indicador"], 0, 4));
                 $arrResponse = [
                     "data" => $data, 
-                    "ejes" => $this->getEjesEstrategicos(),
+                    "ejes" => $this->getEjesEstrategicos($pdtId),
                     "funcionarios" => $this->funcionarios(),
-                    "indicadoresResultado" => $this->indicadoresResultado(),
+                    "indicadoresResultado" => $this->indicadoresResultado($pdtId),
                     "planes" => $this->planesDesarrolloTerritorial(),
                     "sectores" => $this->sectores(),
                     "ejesSelected" => $this->getEjesIndicador($id),
@@ -175,6 +186,8 @@
             $obj->getProducto();
         } else if ($accion == "indicador") {
             $obj->getIndicador();
+        } else if ($accion == "getDataPdt") {
+            $obj->getDataPdt();
         }
     }
 ?>

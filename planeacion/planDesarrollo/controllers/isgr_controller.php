@@ -10,10 +10,18 @@
             if (!empty($_SESSION)) {
                 $arrResponse = [
                     "planes" => $this->planesDesarrolloTerritorial(),
-                    "ejes" => $this->getEjesEstrategicos(),
                     "funcionarios" => $this->funcionarios(),
                     "sectores" => $this->sectores()
                 ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function changeDataPdt() {
+            if (!empty($_SESSION)) {
+                $pdtId = $_POST["pdtId"];
+                $arrResponse = ["ejes" => $this->getEjesEstrategicos($pdtId)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -69,12 +77,14 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
+                $data = $this->getDataEdit($id);
+                $pdtId = $data["pdt_id"];
                 $arrResponse = [
                     "planes" => $this->planesDesarrolloTerritorial(),
-                    "ejes" => $this->getEjesEstrategicos(),
+                    "ejes" => $this->getEjesEstrategicos($pdtId),
                     "funcionarios" => $this->funcionarios(),
                     "sectores" => $this->sectores(),
-                    "dataEdit" => $this->getDataEdit($id),
+                    "dataEdit" => $data,
                     "ejesSelected" => $this->getDatEjes($id),
                     "bpins" => $this->getDataBpin($id),
                     "consecutivos" => $this->getConsecs()
@@ -128,6 +138,8 @@
             $obj->getEdit();
         } else if ($accion == "saveEdit") {
             $obj->saveEdit();
+        } else if ($accion == "changeDataPdt") {
+            $obj->changeDataPdt();
         }
     }
 ?>

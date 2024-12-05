@@ -29,8 +29,8 @@
             return $data;
         }
 
-        public function getEjesEstrategicos() {
-            $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE estado = 'S'";
+        public function getEjesEstrategicos(int $pdtId) {
+            $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE pdt_id = $pdtId AND estado = 'S'";
             $data = $this->select_all($sql);
             return $data;
         }
