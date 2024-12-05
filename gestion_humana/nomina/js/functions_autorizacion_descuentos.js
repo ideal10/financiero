@@ -159,12 +159,14 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                this.arrCuotas = [];
                 this.arrVariablesPago = objData.variables_pago;
                 this.arrVariablesRet = objData.variables_ret;
                 this.arrVariablesSsf = objData.variables_ssf;
                 this.arrContratos = objData.contratos;
                 this.arrContratosCopy = objData.contratos;
                 this.txtResultadosContrato = this.arrContratosCopy.length;
+                this.txtFecha = objData.data.fecha;
                 this.txtCuotas = objData.data.ncuotas;
                 this.txtEstado = objData.data.estado;
                 this.txtValor = objData.data.deuda;
@@ -188,6 +190,10 @@ var app = new Vue({
                             mes:detalle[i].mes,
                             tipo_pago:detalle[i].tipo_pago,
                             estado:detalle[i].estado,
+                            id_descuento:detalle[i].id_descuento,
+                            id_nomina:detalle[i].id_nomina,
+                            id_egreso:detalle[i].id_egreso,
+                            cuenta_ptto:detalle[i].cuenta_ptto,
                         }
                     );
                 }
@@ -283,12 +289,14 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.id);
+                    formData.append("contrato",item.idfuncionario);
+                    formData.append("retencion",item.id_retencion);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        app.getSearch();
                         Swal.fire("Estado actualizado","","success");
+                        app.getSearch();
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }

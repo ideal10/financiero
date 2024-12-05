@@ -17,7 +17,6 @@
             }
         }
         public function save(){
-            //dep($_POST);exit;
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($_POST['codigo']) || empty($_POST['cuotas']) || empty($_POST['valor']) || empty($arrData)
@@ -37,6 +36,7 @@
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
+
                         $request = $this->insertData(
                             $strDescripcion,
                             $strFecha,
@@ -47,35 +47,33 @@
                             $strVariableRetencion,
                             $strTercero
                         );
+                        $id = $request;
                     }else{
                         $opcion = 2;
+                        $id = $intConsecutivo;
                         $request = $this->updateData(
                             $intConsecutivo,
                             $strDescripcion,
                             $strFecha,
                             $intContrato,
                             $intValorDeuda,
-                            $intValorCuota,
                             $intCuotas,
                             $strModoPago,
-                            $strVariablePago,
                             $strVariableRetencion,
                             $strTercero
                         );
                     }
                     if($request > 0){
+                        $this->insertDet($id,$arrData);
                         if($opcion == 1){
                             //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
-                            $request_det = $this->insertDet($request,$arrData);
-                            if($request_det > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                            }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Error al guardar detalle.");
-                            }
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar",$intConsecutivo);
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
+                    }else if($request =="existe"){
+                        $arrResponse = array("status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }
@@ -112,6 +110,7 @@
                 $intContrato = strClean($_POST['contrato']);
                 $strDescripcion = strClean($_POST['descripcion']);
                 $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion);
+                $this->selectTempCuotas();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -119,8 +118,10 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
+                $idContrato = intval($_POST['contrato']);
+                $idRetencion = strClean($_POST['retencion']);
                 $estado = $_POST['estado'];
-                $request = $this->updateStatus($id,$estado);
+                $request = $this->updateStatus($id,$idContrato,$idRetencion,$estado);
                 if($request == 1){
                     //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar estado",$id);
                     $arrResponse = array("status"=>true);

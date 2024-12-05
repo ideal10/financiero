@@ -51,7 +51,7 @@
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                     </button>
-                    <button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="save()" v-if="txtEstado!='P'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Guardar</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                             <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -98,7 +98,7 @@
                             <input type="date" :value="txtFecha" disabled>
                         </div>
                     </div>
-                    <div class="w-50">
+                    <div class="w-50 d-flex">
                         <div class="form-control">
                             <label class="form-label">Contrato laboral <span class="text-danger fw-bolder">*</span>:</label>
                             <div class="d-flex">
@@ -155,23 +155,52 @@
                                 <th>Mes</th>
                                 <th>Valor</th>
                                 <th>Tipo de pago</th>
+                                <th>Id descuento</th>
+                                <th>Nomina</th>
+                                <th>Egreso</th>
+                                <th>Cuenta presupuestal</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrCuotas" :key="index" >
                                 <td class="text-center">{{data.cuota}}</td>
-                                <td ><div class="d-flex"><div class="form-control"><input type="month" :value="data.mes"></div></div></td>
-                                <td v-if="index < arrCuotas.length-1"><div class="d-flex"><div class="form-control"><input type="text" v-model="data.valor_formateado" @keyup="updateCuotas"></div></div></td>
-                                <td v-else><div class="d-flex"><div class="form-control"><input type="text" :value="data.valor_formateado" disabled></div></div></td>
+                                <td >
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <input type="month" :value="data.mes" v-if="data.estado != 'P'">
+                                            <input type="month" :value="data.mes" v-else disabled>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td v-if="index < arrCuotas.length-1">
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <input type="text" v-model="data.valor_formateado" v-if="data.estado != 'P'" @keyup="updateCuotas">
+                                            <input type="text" v-model="data.valor_formateado" v-else disabled>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td v-else>
+                                    <div class="d-flex">
+                                        <div class="form-control"><input type="text" :value="data.valor_formateado" disabled></div>
+                                    </div>
+                                </td>
                                 <td>
                                     <div class="d-flex">
                                         <div class="form-control">
-                                            <select v-model="data.tipo_pago">
+                                            <select v-model="data.tipo_pago" v-if="data.estado != 'P'">
+                                                <option v-for="(arrData,i) in arrVariablesPago" :value="arrData.codigo" :key="i">{{arrData.codigo+"-"+arrData.nombre}}</option>
+                                            </select>
+                                            <select v-model="data.tipo_pago" v-else disabled>
                                                 <option v-for="(arrData,i) in arrVariablesPago" :value="arrData.codigo" :key="i">{{arrData.codigo+"-"+arrData.nombre}}</option>
                                             </select>
                                         </div>
                                     </div>
                                 </td>
+                                <td class="text-center">{{data.id_descuento}}</td>
+                                <td class="text-center">{{data.id_nomina}}</td>
+                                <td class="text-center">{{data.id_egreso}}</td>
+                                <td class="text-center">{{data.cuenta_ptto}}</td>
                             </tr>
                         </tbody>
                     </table>
