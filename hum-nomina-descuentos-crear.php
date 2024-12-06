@@ -24,14 +24,11 @@
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
 	<body>
 		<header>
@@ -76,7 +73,7 @@
                 </div>
             </nav>
             <section class="bg-white w-100">
-                <h2 class="titulos m-0">Crear descuentos de nómina</h2>
+                <h2 class="titulos m-0">Crear autorizacion descuentos de nómina</h2>
                 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                 <div class="d-flex">
                     <div class="form-control w-25">
@@ -93,16 +90,12 @@
                 </div>
                 <div class="d-flex">
                     <div class="form-control">
-                        <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                        <textarea style="max-height:4rem;" v-model="txtDescripcion"></textarea>
+                        <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
+                        <input type="text" :value="valorCuota" @keyup="setValue(event);getCuotas()">
                     </div>
-                </div>
-                <div class="d-flex">
                     <div class="form-control">
-                        <label class="form-label">Tipo de pago <span class="text-danger fw-bolder">*</span>:</label>
-                        <select v-model="selectTipoPago">
-                            <option v-for="(data,index) in arrVariablesPago" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
-                        </select>
+                        <label class="form-label">Cuotas <span class="text-danger fw-bolder">*</span>:</label>
+                        <input type="number" v-model="txtCuotas" @keyup="getCuotas()">
                     </div>
                     <div class="form-control">
                         <label class="form-label">Modo de pago <span class="text-danger fw-bolder">*</span>:</label>
@@ -125,17 +118,39 @@
                 </div>
                 <div class="d-flex">
                     <div class="form-control">
-                        <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
-                        <input type="text" :value="formatValue" @keyup="setValue(event)">
+                        <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
+                        <textarea style="max-height:4rem;" v-model="txtDescripcion"></textarea>
                     </div>
-                    <div class="form-control">
-                        <label class="form-label">Cuotas <span class="text-danger fw-bolder">*</span>:</label>
-                        <input type="number" v-model="txtCuotas" @keyup="getValorCuota()">
-                    </div>
-                    <div class="form-control">
-                        <label class="form-label">Valor de cuota:</label>
-                        <input type="text" :value="formatNum(txtValorCuota)" disabled>
-                    </div>
+                </div>
+                <h2 class="titulos m-0">Detalle</h2>
+                <div class="overflow-auto" style="height:40vh">
+                    <table class="table fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>No. Cuota</th>
+                                <th>Mes</th>
+                                <th>Valor</th>
+                                <th>Tipo de pago</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(data,index) in arrCuotas" :key="index" >
+                                <td class="text-center">{{data.cuota}}</td>
+                                <td ><div class="d-flex"><div class="form-control"><input type="month" :value="data.mes"></div></div></td>
+                                <td v-if="index < arrCuotas.length-1"><div class="d-flex"><div class="form-control"><input type="text" v-model="data.valor_formateado" @keyup="updateCuotas"></div></div></td>
+                                <td v-else><div class="d-flex"><div class="form-control"><input type="text" :value="data.valor_formateado" disabled></div></div></td>
+                                <td>
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <select v-model="data.tipo_pago">
+                                                <option v-for="(arrData,i) in arrVariablesPago" :value="arrData.codigo" :key="i">{{arrData.codigo+"-"+arrData.nombre}}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
             <!-- MODALES-->
@@ -176,10 +191,7 @@
                 </div>
             </div>
         </main>
-		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-        <script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="gestion_humana/nomina/js/functions_nomina_descuentos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script type="module" src="gestion_humana/nomina/js/functions_autorizacion_descuentos.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

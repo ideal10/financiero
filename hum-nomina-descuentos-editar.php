@@ -24,14 +24,11 @@
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
 	<body>
 		<header>
@@ -54,7 +51,7 @@
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                     </button>
-                    <button type="button" @click="save()" v-if="txtEstado != 'P' " class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="save()" v-if="txtEstado!='P'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Guardar</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                             <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -80,105 +77,130 @@
                 </div>
             </nav>
             <section class="bg-white w-100">
-                <h2 class="titulos m-0">Editar descuentos de nómina</h2>
+                <h2 class="titulos m-0">Editar autorizacion descuentos de nómina</h2>
                 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-                <div class="d-flex">
-                    <div class="form-control w-25">
-                        <label class="form-label" for="">Código:</label>
-                        <div class="d-flex">
-                            <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-                            <input type="text"  style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
-                            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                <div class="w-100 d-flex">
+                    <div class="w-50 d-flex">
+                        <div class="form-control w-25">
+                            <label class="form-label" for="">Código:</label>
+                            <div class="d-flex">
+                                <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                <input type="text"  style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
+                                <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                            </div>
+                        </div>
+                        <div class="form-control w-25">
+                            <label class="form-label">Estado:</label>
+                            <span :class="[txtEstado == 'S'  ? 'badge-success' : txtEstado == 'P' ? 'badge-primary' : 'badge-danger']"class="badge">{{ txtEstado == "S" ? "Activo" : txtEstado == "P" ? "Pagado" : "Inactivo" }}</span>
+                        </div>
+                        <div class="form-control w-50">
+                            <label class="form-label">Fecha:</label>
+                            <input type="date" :value="txtFecha" disabled>
                         </div>
                     </div>
-                    <div class="form-control w-25">
-                        <label class="form-label">Estado:</label>
-                        <span :class="[txtEstado == 'S'  ? 'badge-success' : txtEstado == 'P' ? 'badge-primary' : 'badge-danger']"class="badge">{{ txtEstado == "S" ? "Activo" : txtEstado == "P" ? "Pagado" : "Inactivo" }}</span>
+                    <div class="w-50 d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Contrato laboral <span class="text-danger fw-bolder">*</span>:</label>
+                            <div class="d-flex">
+                                <input type="text" :value="objContrato.codigo" disabled class="w-25">
+                                <input type="text" :value="objContrato.nombre" disabled>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-control w-25">
-                        <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-                        <input type="date" v-model="txtFecha">
+                </div>
+                <div class="w-100 d-flex">
+                    <div class="w-50 d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
+                            <input type="text" :value="valorCuota" disabled>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Cuotas <span class="text-danger fw-bolder">*</span>:</label>
+                            <input type="number" :value="txtCuotas" disabled>
+                        </div>
                     </div>
-                    <div class="form-control">
-                        <label class="form-label">Contrato laboral <span class="text-danger fw-bolder">*</span>:</label>
-                        <div class="d-flex">
-                            <input type="text" v-model="objContrato.codigo" @dblclick="isModalContrato=true" @change="search('cod_contrato');setDescription();" class="colordobleclik w-25">
-                            <input type="text" v-model="objContrato.nombre" disabled>
+                    <div class="w-50 d-flex">
+                        <div class="form-control w-25">
+                            <label class="form-label">Modo de pago <span class="text-danger fw-bolder">*</span>:</label>
+                            <select :value="selectModoPago" disabled>
+                                <option value="CSF">CSF</option>
+                                <option value="SSF">SSF</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Variable de retención <span class="text-danger fw-bolder">*</span>:</label>
+                            <select v-if="selectModoPago == 'CSF'" v-model="selectRetencion" disabled>
+                                <option value="">Seleccione</option>
+                                <option v-for="(data,index) in arrVariablesRet" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
+                            </select>
+                            <select v-if="selectModoPago == 'SSF'" v-model="selectSsf" disabled >
+                                <option value="">Seleccione</option>
+                                <option v-for="(data,index) in arrVariablesSsf" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
+                            </select>
                         </div>
                     </div>
                 </div>
                 <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                        <textarea style="max-height:4rem;" v-model="txtDescripcion"></textarea>
+                        <textarea style="max-height:4rem;" :value="txtDescripcion" disabled></textarea>
                     </div>
                 </div>
-                <div class="d-flex">
-                    <div class="form-control">
-                        <label class="form-label">Tipo de pago <span class="text-danger fw-bolder">*</span>:</label>
-                        <select v-model="selectTipoPago">
-                            <option v-for="(data,index) in arrVariablesPago" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
-                        </select>
-                    </div>
-                    <div class="form-control">
-                        <label class="form-label">Modo de pago <span class="text-danger fw-bolder">*</span>:</label>
-                        <select v-model="selectModoPago">
-                            <option value="CSF">CSF</option>
-                            <option value="SSF">SSF</option>
-                        </select>
-                    </div>
-                    <div class="form-control">
-                        <label class="form-label">Variable de retención <span class="text-danger fw-bolder">*</span>:</label>
-                        <select v-if="selectModoPago == 'CSF'" v-model="selectRetencion" @change="setDescription">
-                            <option value="">Seleccione</option>
-                            <option v-for="(data,index) in arrVariablesRet" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
-                        </select>
-                        <select v-if="selectModoPago == 'SSF'" v-model="selectSsf" @change="setDescription">
-                            <option value="">Seleccione</option>
-                            <option v-for="(data,index) in arrVariablesSsf" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="d-flex">
-                    <div class="form-control">
-                        <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
-                        <input type="text" :value="formatValue" @keyup="setValue(event)">
-                    </div>
-                    <div class="form-control">
-                        <label class="form-label">Cuotas <span class="text-danger fw-bolder">*</span>:</label>
-                        <input type="number" v-model="txtCuotas" @keyup="getValorCuota()">
-                    </div>
-                    <div class="form-control">
-                        <label class="form-label">Valor de cuota:</label>
-                        <input type="text" :value="formatNum(txtValorCuota)" disabled>
-                    </div>
-                </div>
-                <div style="height:35vh" class="overflow-auto">
+                <h2 class="titulos m-0">Detalle</h2>
+                <div class="overflow-auto" style="height:40vh">
                     <table class="table fw-normal">
                         <thead>
                             <tr class="text-center">
-                                <th>Id descuento</th>
-                                <th>Valor</th>
-                                <th>Nomina</th>
-                                <th>Fecha</th>
+                                <th>No. Cuota</th>
                                 <th>Mes</th>
+                                <th>Valor</th>
+                                <th>Tipo de pago</th>
+                                <th>Id descuento</th>
+                                <th>Nomina</th>
                                 <th>Egreso</th>
-                                <th>Fecha</th>
-                                <th>Cancelado a</th>
                                 <th>Cuenta presupuestal</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in objContrato.detalle" :key="index">
-                                <td class="text-center">{{data.id_des}}</td>
-                                <td class="text-right">{{formatNum(data.valor)}}</td>
-                                <td class="text-center">{{data.id_nom}}</td>
-                                <td class="text-center">{{data.fecha}}</td>
-                                <td class="text-center">{{data.mes}}</td>
+                            <tr v-for="(data,index) in arrCuotas" :key="index" >
+                                <td class="text-center">{{data.cuota}}</td>
+                                <td >
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <input type="month" :value="data.mes" v-if="data.estado != 'P'">
+                                            <input type="month" :value="data.mes" v-else disabled>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td v-if="index < arrCuotas.length-1">
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <input type="text" v-model="data.valor_formateado" v-if="data.estado != 'P'" @keyup="updateCuotas">
+                                            <input type="text" v-model="data.valor_formateado" v-else disabled>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td v-else>
+                                    <div class="d-flex">
+                                        <div class="form-control"><input type="text" :value="data.valor_formateado" disabled></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <select v-model="data.tipo_pago" v-if="data.estado != 'P'">
+                                                <option v-for="(arrData,i) in arrVariablesPago" :value="arrData.codigo" :key="i">{{arrData.codigo+"-"+arrData.nombre}}</option>
+                                            </select>
+                                            <select v-model="data.tipo_pago" v-else disabled>
+                                                <option v-for="(arrData,i) in arrVariablesPago" :value="arrData.codigo" :key="i">{{arrData.codigo+"-"+arrData.nombre}}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">{{data.id_descuento}}</td>
+                                <td class="text-center">{{data.id_nomina}}</td>
                                 <td class="text-center">{{data.id_egreso}}</td>
-                                <td class="text-center">{{data.fecha_egreso}}</td>
-                                <td>{{data.ntercero_det}}</td>
-                                <td>{{data.cuentap}}</td>
+                                <td class="text-center">{{data.cuenta_ptto}}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -222,10 +244,7 @@
                 </div>
             </div>
         </main>
-		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="gestion_humana/nomina/js/functions_nomina_descuentos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="gestion_humana/nomina/js/functions_autorizacion_descuentos.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

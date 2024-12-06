@@ -108,30 +108,28 @@
                                 <th>CC/NIT</th>
                                 <th>No. Contrato</th>
                                 <th>Fecha</th>
-                                <th>Valor</th>
-                                <th>Valor cuota</th>
-                                <th>Total cuentas</th>
-                                <th>Cuotas faltantes</th>
+                                <th>Total deuda</th>
+                                <th>Cuotas</th>
+                                <th>Total pagado</th>
                                 <th>Estado</th>
                                 <th>Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-nomina-descuentos-editar?id='+data.id">
+                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-autorizacion-descuentos-editar?id='+data.id">
                                 <td class="text-center">{{data.id}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td>{{data.empleado}}</td>
                                 <td class="text-center">{{data.idfuncionario}}</td>
                                 <td class="text-center">{{data.fecha}}</td>
                                 <td class="text-right">{{formatNum(data.deuda)}}</td>
-                                <td class="text-right">{{formatNum(data.valorcuota)}}</td>
-                                <td class="text-center">{{data.ncuotas}}</td>
-                                <td class="text-center">{{data.cuotas_falta}}</td>
+                                <td class="text-center">{{data.cuotas_pagas+"/"+data.ncuotas}}</td>
+                                <td class="text-right">{{formatNum(data.total_pagado)}}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 'S'  ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : data.estado == "P" ? "Pagado" : "Inactivo" }}</span>
+                                    <span :class="[data.cuotas_pagas > 0 && data.cuotas_pagas != data.ncuotas  ? 'badge-warning' : data.estado == 'P' ? 'badge-primary' : data.estado=='S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.cuotas_pagas > 0 && data.cuotas_pagas !=data.ncuotas ? "Pagando" : data.estado == "P" ? "Pagado" : data.estado=="S" ? "Activo" : "Inactivo" }}</span>
                                 </td>
                                 <td >
-                                    <div class="d-flex justify-center" v-if="data.estado != 'P'">
+                                    <div class="d-flex justify-center" v-if="data.estado != 'P' && data.cuotas_pagas <= 0">
                                         <div class="d-flex align-items-center" >
                                             <label :for="'labelCheckName'+index" class="form-switch">
                                                 <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
@@ -146,10 +144,7 @@
                 </div>
             </section>
         </main>
-		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-        <script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="gestion_humana/nomina/js/functions_nomina_descuentos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script type="module" src="gestion_humana/nomina/js/functions_autorizacion_descuentos.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
