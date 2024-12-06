@@ -59,7 +59,6 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.funcionarios = this.funcionariosCopy = objData.funcionarios;
-            this.ejesEstrategicos = objData.ejes;
             this.planes = objData.planes;
             this.sectores = this.sectoresCopy = objData.sectores;
             this.isLoading = false;
@@ -102,6 +101,20 @@ var app = new Vue({
             this.ejesSelected = objData.ejesSelected;
             this.bpins = objData.bpins;
             this.isLoading = false;
+        },
+
+        async changeDataPdt() {
+            this.ejesEstrategicos = this.ejesSelected = [];
+            if (this.pdtId == "") {
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append("action","changeDataPdt");
+            formData.append("pdtId", this.pdtId);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.ejesEstrategicos = objData.ejes;
         },
 
         // /* metodos para procesar información */

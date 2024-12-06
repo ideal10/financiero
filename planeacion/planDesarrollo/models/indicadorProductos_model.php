@@ -53,8 +53,8 @@
             return $data;
         }
 
-        public function getEjesEstrategicos() {
-            $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE estado = 'S'";
+        public function getEjesEstrategicos(int $pdtId) {
+            $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE pdt_id = $pdtId AND estado = 'S'";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -78,14 +78,14 @@
             return $data;
         }
 
-        public function indicadoresResultado() {
+        public function indicadoresResultado(int $pdtId) {
             $sql = "SELECT PIR.id,
             CIR.codigo_indicador,
             CIR.nombre_indicador
             FROM plan_indicador_resultado AS PIR
             INNER JOIN plan_catalogo_indicadores_resultado AS CIR
             ON PIR.codigo_resultado_id = CIR.id
-            WHERE PIR.estado = 'S'
+            WHERE PIR.pdt_id = $pdtId AND PIR.estado = 'S'
             ORDER BY PIR.id";
             $data = $this->select_all($sql);
             return $data;

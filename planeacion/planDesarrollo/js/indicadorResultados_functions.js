@@ -47,7 +47,6 @@ var app = new Vue({
             const objData = await response.json();
             this.isLoading = false;
             this.indicadores = this.indicadoresCopy = objData.indicadores;
-            this.ejesEstrategicos = objData.ejes;
             this.planes = objData.planes;
         },
 
@@ -82,6 +81,20 @@ var app = new Vue({
             this.metaCuatrienio = objData.data.meta_cuatrienio;
             this.pdtId = objData.data.pdt_id;
             this.lineaBase = objData.data.linea_base;
+        },
+        
+        async searchEjes() {
+            this.ejesSelected = this.ejesEstrategicos = [];
+            if (this.pdtId == "") {
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append("action","getEjes");
+            formData.append("pdtId",this.pdtId);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.ejesEstrategicos = objData.ejes;
         },
 
         /* metodos para procesar información */

@@ -83,8 +83,8 @@ var app = new Vue({
             const objData = await response.json();
             this.sectores = this.sectoresCopy = objData.sectores;
             this.funcionarios = this.funcionariosCopy = objData.funcionarios;
-            this.ejesEstrategicos = objData.ejes;
-            this.indicadoresResultados = this.indicadoresResultadosCopy = objData.indicadoresResultado;
+            // this.ejesEstrategicos = objData.ejes;
+            // this.indicadoresResultados = this.indicadoresResultadosCopy = objData.indicadoresResultado;
             this.planes = objData.planes;
             this.isLoading = false;
         },
@@ -139,6 +139,23 @@ var app = new Vue({
             this.codProducto = objData.data.cod_producto;
             this.nomProducto = objData.data.nom_producto;
             this.isLoading = false;
+        },
+
+        async changeDataPdt() {
+            this.ejesSelected = this.ejesEstrategicos = this.indicadoresResultados = this.indicadoresResultadosCopy = [];
+            this.indicadorResultadoId = this.codResultado = this.nomResultado = "";
+            if (this.pdtId == "") {
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append("action","getDataPdt");
+            formData.append("pdtId", this.pdtId);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+
+            this.ejesEstrategicos = objData.ejes;
+            this.indicadoresResultados = this.indicadoresResultadosCopy = objData.indicadoresResultado;
         },
 
         // /* metodos para procesar información */
