@@ -47,11 +47,11 @@
 				<tr>
 					<td class='saludo1' >
 						<ol id="lista2">
-                            <li class='mgbt3' onClick="location.href='hum-nomina-descuentos-buscar'">Descuentos Nomina</li>
+                            <li class='mgbt3' onClick="location.href='hum-nomina-descuentos-buscar'">Descuentos nómina</li>
+							<li class='mgbt3' onClick="location.href='hum-novedadespagosbuscar.php'">Novedades pagos</li>
 							<li class='mgbt3' onClick="location.href='hum-retencionesbuscar.php'">Ingresar Retenciones</li>
 							<li class='mgbt3' onClick="location.href='hum-incapacidadesbuscar.php'">Ingresar Incapacidades</li>
 							<li class='mgbt3' onClick="location.href='hum-vacacionesagregarbuscar.php'">Ingresar Vacaciones</li>
-							<li class='mgbt3' onClick="location.href='hum-novedadespagosbuscar.php'">Novedad de Pagos Funcionario</li>
 							<li class='mgbt3' onClick="location.href='hum-prepararnomina.php'">Preparar Liquidaci&oacute;n</li>
 							<li class='mgbt3' onClick="location.href='hum-nominacrear.php'">Crear Liquidaci&oacute;n</li>
 							<li class='mgbt3' onClick="location.href='hum-aprobarnomina.php'">Aprobar Nomina</li>
