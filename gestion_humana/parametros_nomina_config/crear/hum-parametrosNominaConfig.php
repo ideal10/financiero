@@ -50,6 +50,7 @@
                     "variables_pago"=>$this->selectVariables(),
                     "variables_parafiscales"=>$this->selectParafiscales(),
                     "terceros" =>$this->selectTerceros(),
+                    "horas"=>$this->selectHorasMensuales(),
                     "data"=>$this->selectData()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
@@ -60,7 +61,7 @@
             $sqlr = "DELETE FROM humparametrosliquida";
 			mysqli_query($this->linkbd,$sqlr);
             $sql = "INSERT INTO humparametrosliquida(sueldo,sub_alimentacion,aux_transporte,cajacompensacion,icbf,sena,iti,esap,arp,
-            salud_empleador,salud_empleado,pension_empleado,pension_empleador,provi_cesantias,int_cesantiaspara,aprueba)
+            salud_empleador,salud_empleado,pension_empleado,pension_empleador,provi_cesantias,int_cesantiaspara,aprueba,horas_mensuales)
             VALUES(
                 '{$data['sueldo']}',
                 '{$data['alimentacion']}',
@@ -77,7 +78,8 @@
                 '{$data['pension_empleador']}',
                 '{$data['cesantias']}',
                 '{$data['interes_cesantias']}',
-                '{$data['aprueba']}'
+                '{$data['aprueba']}',
+                '{$data['horas_mensuales']}'
             )";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
@@ -90,6 +92,12 @@
             $request['tercero'] = mysqli_query($this->linkbd,$sql_tercero)->fetch_assoc();
             return $request;
         }
+        public function selectHorasMensuales(){
+            $sql = "SELECT id as codigo, valor FROM hum_horas_mesuales WHERE estado = 'S'";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            return $request;
+        }
+
         public function selectVariables(){
             $sql = "SELECT codigo, nombre,estado FROM ccpethumvariables WHERE estado = 'S'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);

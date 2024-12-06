@@ -167,29 +167,43 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <h2 class="titulos m-0">Parámetros pago</h2>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Sueldo Personal de Nomina:</label>
-                                    <select id="labelSelectName2" v-model="selectSueldo">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                        <div class="d-flex">
+                            <div class="w-50">
+                                <h2 class="titulos m-0">Parámetros pago</h2>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Sueldo Personal de Nomina:</label>
+                                        <select id="labelSelectName2" v-model="selectSueldo">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Subsidio Alimentacion:</label>
+                                        <select id="labelSelectName2" v-model="selectAlimentacion">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Auxilio Transporte:</label>
+                                        <select id="labelSelectName2" v-model="selectTransporte">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Subsidio Alimentacion:</label>
-                                    <select id="labelSelectName2" v-model="selectAlimentacion">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Auxilio Transporte:</label>
-                                    <select id="labelSelectName2" v-model="selectTransporte">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                            </div>
+                            <div class="w-50">
+                                <h2 class="titulos m-0">Otros parámetros</h2>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Horas mensuales:</label>
+                                        <select id="labelSelectName2" v-model="selectHoras">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrHoras" :key="index" :value="data.codigo">{{data.valor}}</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
