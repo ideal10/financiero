@@ -106,7 +106,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrVariablesPago = objData.variables;
-            this.arrSelectVariablesPago = objData.variables.filter(function(e){return e.codigo != "01" && e.codigo != "02"});
+            this.arrSelectVariablesPago = objData.variables.filter(function(e){return e.codigo != "01" && e.codigo != "02" && e.codigo != "04" && e.codigo != "05"});
             this.selectTipoPago = this.arrSelectVariablesPago[0].codigo;
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
@@ -194,7 +194,7 @@ var app = new Vue({
                 this.arrContratos[index].is_checked = !this.arrContratos[index].is_checked;
                 const flag = this.arrContratos.every((e)=>e.is_checked == true);
                 this.isCheckAll = flag;
-            }else{
+            }else if("sueldo"){
                 const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
                 const arrCabPago = this.arrVariablesPago[indexPago];
                 const arrDetPago =  arrCabPago.detalle;
@@ -209,28 +209,6 @@ var app = new Vue({
                 arrDetPago[index].is_checked_sena=app.tipoParam == "SENA" ? !arrDetPago[index].is_checked_sena : arrDetPago[index].is_checked_sena;
                 arrDetPago[index].is_checked_inst_tecnico=app.tipoParam == "INS" ? !arrDetPago[index].is_checked_inst_tecnico : arrDetPago[index].is_checked_inst_tecnico;
                 arrDetPago[index].is_checked_esap=app.tipoParam == "ESAP" ? !arrDetPago[index].is_checked_esap : arrDetPago[index].is_checked_esap;
-                /*
-                if(this.tipoParam == "SF"){
-                    arrDetPago[index].is_checked_salud_empleado= !arrDetPago[index].is_checked_salud_empleado;
-                }else if(this.tipoParam=="SE"){
-                    arrDetPago[index].is_checked_salud_empresa= !arrDetPago[index].is_checked_salud_empresa;
-                }else if(this.tipoParam == "PF"){
-                    arrDetPago[index].is_checked_pension_empleado= !arrDetPago[index].is_checked_pension_empleado;
-                }else if(this.tipoParam =="PE"){
-                    arrDetPago[index].is_checked_pension_empresa= !arrDetPago[index].is_checked_pension_empresa;
-                }else if(this.tipoParam =="ARL"){
-                    arrDetPago[index].is_checked_arl=!arrDetPago[index].is_checked_arl;
-                }else if(this.tipoParam=="CCF"){
-                    arrDetPago[index].is_checked_ccf=!arrDetPago[index].is_checked_ccf;
-                }else if(this.tipoParam=="ICBF"){
-                    arrDetPago[index].is_checked_icbf=!arrDetPago[index].is_checked_icbf;
-                }else if(this.tipoParam=="SENA"){
-                    arrDetPago[index].is_checked_sena=!arrDetPago[index].is_checked_sena;
-                }else if(this.tipoParam =="INS"){
-                    arrDetPago[index].is_checked_inst_tecnico= !arrDetPago[index].is_checked_inst_tecnico;
-                }else if(this.tipoParam == "ESAP"){
-                    arrDetPago[index].is_checked_esap= !arrDetPago[index].is_checked_esap;
-                }*/
 
                 arrCabPago.is_checked_salud_empleado = arrDetPago.every((e)=>e.is_checked_salud_empleado == true);
                 arrCabPago.is_checked_salud_empresa = arrDetPago.every((e)=>e.is_checked_salud_empresa == true);
@@ -257,19 +235,18 @@ var app = new Vue({
                 const arrCabPago = this.arrVariablesPago[indexPago];
                 const arrDetPago =  arrCabPago.detalle;
                 arrDetPago.forEach(e => {
-                    e.is_checked_salud_empleado=  arrCabPago.is_checked_salud_empleado;
-                    e.is_checked_salud_empresa= arrCabPago.is_checked_salud_empresa ;
-                    e.is_checked_pension_empleado=arrCabPago.is_checked_pension_empleado;
-                    e.is_checked_pension_empresa=arrCabPago.is_checked_pension_empresa;
-                    e.is_checked_arl= arrCabPago.is_checked_arl;
-                    e.is_checked_ccf= arrCabPago.is_checked_ccf;
-                    e.is_checked_icbf= arrCabPago.is_checked_icbf;
-                    e.is_checked_sena=arrCabPago.is_checked_sena;
-                    e.is_checked_inst_tecnico=arrCabPago.is_checked_inst_tecnico;
-                    e.is_checked_esap=app.tipoParam =arrCabPago.is_checked_esap;
+                    if(app.tipoParam == "SF"){e.is_checked_salud_empleado = arrCabPago.is_checked_salud_empleado;}
+                    else if(app.tipoParam == "SE"){e.is_checked_salud_empresa = arrCabPago.is_checked_salud_empresa;}
+                    else if(app.tipoParam == "PF"){e.is_checked_pension_empleado = arrCabPago.is_checked_pension_empleado;}
+                    else if(app.tipoParam == "PE"){e.is_checked_pension_empresa = arrCabPago.is_checked_pension_empresa;}
+                    else if(app.tipoParam == "ARL"){e.is_checked_arl = arrCabPago.is_checked_arl;}
+                    else if(app.tipoParam == "CCF"){e.is_checked_ccf = arrCabPago.is_checked_ccf;}
+                    else if(app.tipoParam == "ICBF"){e.is_checked_icbf = arrCabPago.is_checked_icbf;}
+                    else if(app.tipoParam == "SENA"){e.is_checked_sena = arrCabPago.is_checked_sena;}
+                    else if(app.tipoParam == "INS"){e.is_checked_inst_tecnico = arrCabPago.is_checked_inst_tecnico;}
+                    else if(app.tipoParam == "ESAP"){e.is_checked_esap = arrCabPago.is_checked_esap;}
                 });
                 arrCabPago.detalle = arrDetPago;
-
                 this.arrVariablesPago[indexPago].detalle = arrDetPago;
             }
         },
@@ -568,12 +545,11 @@ var app = new Vue({
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
-        delItem:function(index,type="horas"){
-            if(type=="horas"){
-                /*const codigo = this.arrEmpleadosExtras[index].codigo;
-                this.arrContratos.filter(function(e){return e.codigo == codigo})[0].is_checked = false;
-                this.arrEmpleadosExtras.splice(index,1);*/
-            }
+        delItem:function(index){
+                const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
+                const arrCabPago = this.arrVariablesPago[indexPago];
+                arrCabPago.detalle.splice(index,1);
+                this.arrVariablesPago[indexPago] = arrCabPago;
         },
         selectItem:function ({...data}){
             this.objContrato = data;
