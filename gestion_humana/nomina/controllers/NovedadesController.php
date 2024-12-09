@@ -10,7 +10,8 @@
                 $arrResponse = [
                     "meses"=>$this->selectMeses(),
                     "contratos"=>$this->selectContratos(),
-                    "hora"=>$this->selectHorasMensuales()
+                    "hora"=>$this->selectHorasMensuales(),
+                    "variables"=>$this->selectVariablesPago()
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

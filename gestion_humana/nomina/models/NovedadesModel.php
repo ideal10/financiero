@@ -200,6 +200,22 @@
         public function selectVariablesPago(){
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
             $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total ; $i++) {
+                    $request[$i]['detalle'] = [];
+                    $request[$i]['is_checked_salud_empleado'] = 1;
+                    $request[$i]['is_checked_salud_empresa'] = 1;
+                    $request[$i]['is_checked_pension_empleado'] = 1;
+                    $request[$i]['is_checked_pension_empresa'] = 1;
+                    $request[$i]['is_checked_arl'] = 1;
+                    $request[$i]['is_checked_ccf'] = 1;
+                    $request[$i]['is_checked_icbf'] = 1;
+                    $request[$i]['is_checked_sena'] = 1;
+                    $request[$i]['is_checked_inst_tecnico'] = 1;
+                    $request[$i]['is_checked_esap'] = 1;
+                }
+            }
             return $request;
         }
         public function selectContratos(){
