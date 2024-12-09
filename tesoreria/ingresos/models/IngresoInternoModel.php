@@ -332,15 +332,14 @@
             $sql = "SELECT tr.id_recibos,
             tr.id_recaudo,
             DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
-            cab.concepto,
+            tsr.concepto,
             tr.valor,
             tsr.tercero,
             tr.estado
             FROM tesosinreciboscaja tr
-            INNER JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
             WHERE tr.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal'
-            AND (cab.concepto like '$search%' OR tr.id_recibos like '$search%') AND tr.tipo_mov='101'
+            AND (tsr.concepto like '$search%' OR tr.id_recibos like '$search%') AND tr.tipo_mov='101'
             ORDER BY tr.id_recibos DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
