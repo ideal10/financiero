@@ -119,25 +119,26 @@
                 var factura = document.getElementById('numeroFactura').value;
 				var valor = document.getElementById('valor').value;
                 var tipoMovimiento = document.getElementById('tipoMovimiento').value;
+				let modoRecaudo = document.getElementById("modoRecaudo").value;
 
-				if (codigo != "" && cliente != "" && factura != "" && valor != '' && tipoMovimiento != '-1') 
-                {
-                    var cuotas = parseInt(document.getElementById('cuotas').value);
+				if (codigo == "" || cliente == "" || factura == "" || valor == "" || tipoMovimiento == "-1" || modoRecaudo == "-1") {
+					despliegamodalm('visible','2','Falta información para crear el acuerdo.');
+					return false;
+				}
 
-                    if(cuotas > 0)
-                    {
-                        despliegamodalm('visible','4','Esta Seguro de Guardar','1');		
-                    }
-                    else
-                    {
-                        despliegamodalm('visible','2','Si el cobro va hacer financiado el numero de cuotas debe ser mayor a 0');
-                    }
-                }
-				else 
-				{
+				var cuotas = parseInt(document.getElementById('cuotas').value);
 
-                    despliegamodalm('visible','2','Falta información para crear el acuerdo.');
-                }
+				if (cuotas <= 0) {
+					despliegamodalm('visible','2','Si el cobro va hacer financiado el numero de cuotas debe ser mayor a 0');
+					return false;
+				}
+
+				if (modoRecaudo == "banco" && document.getElementById("banco").value == "") {
+					despliegamodalm('visible','2','Debe seleccionar un banco');
+					return false;
+				}
+
+				despliegamodalm('visible','4','Esta Seguro de Guardar','1');		
 			}
 
 			function actualizar()

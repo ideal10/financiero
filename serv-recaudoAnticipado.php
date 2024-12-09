@@ -118,17 +118,19 @@
 				var recaudo = document.getElementById('modoRecaudo').value;
 				var fecha = document.getElementById('fecha_pago').value;
 
-				if (codigo != '' && cliente != '' && mesesAbonados != '' && recaudo != '-1' && fecha != '') 
-                {
-					document.form2.calcularValorMeses.value = '1';
-					document.form2.buscaValorFactura.value = '1';
-					despliegamodalm('visible','4','Esta Seguro de Guardar','1');   
-                }
-				else 
-				{
+				if (codigo == "" || cliente == "" || mesesAbonados == "" || recaudo == "-1" || fecha == "") {
+					despliegamodalm('visible','2','Falta información para crear el recaudo anticipado.');
+					return false;
+				}
 
-                    despliegamodalm('visible','2','Falta información para crear el acuerdo.');
-                }
+				if (recaudo == "banco" && document.getElementById('banco').value == "") {
+					despliegamodalm('visible','2','Debes seleccionar el banco.');
+					return false;
+				}
+
+				document.form2.calcularValorMeses.value = '1';
+				document.form2.buscaValorFactura.value = '1';
+				despliegamodalm('visible','4','Esta Seguro de Guardar','1'); 
 			}
 
 			function actualizar()
@@ -408,7 +410,7 @@
 						<td class="tamano01" style="width:10%;">Fecha de Pago</td>
 
 						<td style="width:15%;">
-							<input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+							<input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" onchange="" readonly/>
 							
 							<a href="#" onClick="displayCalendarFor('fecha_pago');" title="Calendario">
 								<img src="imagenes/calendario04.png" style="width:25px;">

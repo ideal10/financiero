@@ -151,7 +151,7 @@ tbody, td, tfoot, th, thead, tr {
     padding: 0.5rem;
 }
 table thead{
-    position: sticky; top: 0; z-index: 1;
+    position: sticky; top: 0; z-index: 2;
 }
 .table thead tr,.table tbody tr{
     min-height: 1.5rem;
@@ -744,7 +744,7 @@ table.table.table-base{
     position: absolute;
     left: 0;
     top: 0;
-    z-index: 5;
+    z-index: 1;
     background-color: var(--color-white);
     transition: 0.4s;
     width: 100%;
@@ -1423,8 +1423,11 @@ table.table.table-base{
 .text-primary{
     color:var(--color-primary) !important;
 }
+.text-wrap{
+    text-wrap: wrap !important;
+}
 .text-nowrap{
-    text-wrap: nowrap;
+    text-wrap: nowrap !important;
 }
 .fw-normal{
     font-weight: normal!important;

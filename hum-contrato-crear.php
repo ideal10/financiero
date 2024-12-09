@@ -362,8 +362,8 @@
                                     <div class="form-control">
                                         <label class="form-label">Pago de cesantías <span class="text-danger fw-bolder">*</span>:</label>
                                         <select v-model="selectPagoCesantias">
-                                            <option value="1">Mensual</option>
-                                            <option value="2">Quincenal</option>
+                                            <option value="A">Anual</option>
+                                            <option value="M">Mensual</option>
                                         </select>
                                     </div>
                                 </div>

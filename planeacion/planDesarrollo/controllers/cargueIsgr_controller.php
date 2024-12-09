@@ -35,19 +35,22 @@
                     $documento = $hojaDatos->getCell("F$i")->getValue();
                     $txtBpin = $hojaDatos->getCell("G$i")->getValue();
                     $bpins = explode(",", $txtBpin);
-                    //validaciones
+
+                    /* valida tipo */
                     if ($tipo != "iniciativa" && $tipo != "proyecto" && $tipo != "Iniciativa" && $tipo != "Proyecto") {
                         $error = true;
                         $arrResponse = array("status" => false, "msg" => "Error en el campo tipo en fila $i, revise los datos del formato");        
-                        break;
+                        goto salir;
                     }
 
+                    /* valida cod sector */
                     if ($this->validaSector($codSector) == 0) {
                         $error = true;
                         $arrResponse = array("status" => false, "msg" => "Error en el campo sector en la fila $i, revise los datos del formato");
-                        break;
+                        goto salir;
                     }
 
+                    /* valida lineas estrategicas */
                     foreach ($ejesEstrategico as $eje) {
                         $abreviacion = substr($eje, 0, 2);
                         if ($abreviacion == "LE") {
@@ -55,27 +58,29 @@
                             if ($this->validaEjeEstrategico ($id) == 0) {
                                 $error = true;
                                 $arrResponse = array("status" => false, "msg" => "Error en la linea estrategica en la fila $i, revise los datos del formato");
-                                break;
+                                goto salir;
                             }
                         }
                         else {
                             $error = true;
                             $arrResponse = array("status" => false, "msg" => "Error en la abreviación de la linea estrategica en la fila $i, revise los datos del formato");
-                            break;
+                            goto salir;
                         }
                     }
                     
+                    /* valida documento funcionario */
                     if ($this->validaDocumentoFuncionario($documento) == 0) {
                         $error = true;
                         $arrResponse = array("status" => false, "msg" => "Error en el campo documento funcionario en la fila $i, revise los datos del formato");
-                        break;
+                        goto salir;
                     }
                     
+                    /* valida bpins agregados */
                     foreach ($bpins as $bpin) {
                         if ($this->validaBpin($bpin) == 0) {
                             $error = true;
                             $arrResponse = array("status" => false, "msg" => "Error en el BPIN en la fila $i, revise los datos del formato");
-                            break;
+                            goto salir;
                         }
                     }
 
@@ -90,6 +95,8 @@
                     ];
                     array_push($data, $dataTemp);
                 }
+
+                salir:
 
                 if ($error == false) {
                     $this->insertData($pdtId, $data);
