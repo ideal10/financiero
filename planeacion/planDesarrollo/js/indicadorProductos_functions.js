@@ -1,5 +1,5 @@
 const URL = "planeacion/planDesarrollo/controllers/indicadorProductos_controller.php";
-
+const URLEXCEL = "plan-indicadorProductoExcel.php";
 var app = new Vue({
     el:"#myapp",
     components: { Multiselect: window.VueMultiselect.default },
@@ -453,6 +453,19 @@ var app = new Vue({
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
             
         },
+
+        /* enviar informacion excel o pdf */
+
+        excel() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLEXCEL;       
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
     },
     computed:{
 
