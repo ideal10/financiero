@@ -55,14 +55,17 @@
                 var valor = document.getElementById('valor').value;
                 var tipoMovimiento = document.getElementById('tipoMovimiento').value;
 
-				if (validacionRecaudo != '-1' && numeroFactura != '' && valor != '' && tipoMovimiento != '-1') 
-                {
-                    despliegamodalm('visible','4','Esta Seguro de Guardar','1');
-                }
-				else 
-                {
+                if (numeroFactura == "" || valor == "" || tipoMovimiento == "" || validacionRecaudo == "-1") {
                     despliegamodalm('visible','2','Falta información para crear el recibo de caja');
+                    return false;
                 }
+
+                if (validacionRecaudo == "banco" && document.getElementById('banco').value == "") {
+                    despliegamodalm('visible','2','Debe seleccionar cuenta bancaria');
+                    return false;
+                }
+
+                despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 			}
 			function despliegamodal2(_valor, modal)
 			{
@@ -319,7 +322,7 @@
                     <td class="tamano01" style="width:10%;">Fecha de Pago</td>
 
 					<td style="width:15%;">
-                        <input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+                        <input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" onchange="" readonly/>
                         
                         <a href="#" onClick="displayCalendarFor('fecha_pago');" title="Calendario">
                             <img src="imagenes/calendario04.png" style="width:25px;">
