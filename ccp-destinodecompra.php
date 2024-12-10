@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
                         $rescdp = mysqli_query($linkbd, $sqlrcdp);
                         $rowcdp = mysqli_fetch_row($rescdp);
                         $_POST['solicita'] = $rowcdp[0];
-                        $_POST['objeto'] = $rowcdp[1];
+                        $_POST['objeto'] = str_replace("'", "", $rowcdp[1]);
                         $sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '" . $_POST['ntercero'] . "' ";
                         $rester = mysqli_query($linkbd, $sqlrter);
                         $rowter = mysqli_fetch_row($rester);
