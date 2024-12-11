@@ -24,50 +24,9 @@ var app = new Vue({
             txtDescripcion: "",
             searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             searchFechaFinal:new Date().toISOString().split("T")[0],
-            arrVariablesPago:[
-                {
-                    detalle:[],
-                    is_checked_salud_empleado:1,
-                    is_checked_salud_empresa:1,
-                    is_checked_pension_empleado:1,
-                    is_checked_pension_empresa:1,
-                    is_checked_arl:1,
-                    is_checked_ccf:1,
-                    is_checked_icbf:1,
-                    is_checked_sena:1,
-                    is_checked_inst_tecnico:1,
-                    is_checked_esap:1
-                },
-                {
-                    detalle:[],
-                    is_checked_salud_empleado:1,
-                    is_checked_salud_empresa:1,
-                    is_checked_pension_empleado:1,
-                    is_checked_pension_empresa:1,
-                    is_checked_arl:1,
-                    is_checked_ccf:1,
-                    is_checked_icbf:1,
-                    is_checked_sena:1,
-                    is_checked_inst_tecnico:1,
-                    is_checked_esap:1
-                },{
-                    detalle:[],
-                    is_checked_salud_empleado:1,
-                    is_checked_salud_empresa:1,
-                    is_checked_pension_empleado:1,
-                    is_checked_pension_empresa:1,
-                    is_checked_arl:1,
-                    is_checked_ccf:1,
-                    is_checked_icbf:1,
-                    is_checked_sena:1,
-                    is_checked_inst_tecnico:1,
-                    is_checked_esap:1
-                },
-            ],
+            arrVariablesPago:[{detalle:[]},{detalle:[]},{detalle:[]},],
             arrSelectVariablesPago:[],
-            searchDocumento:"",
-            searchContrato:"",
-            searchDescripcion:"",
+            searchCodigo:"",
             selectMes:1,
             selectTipoPago:"",
             tipoPago:"01",
@@ -75,7 +34,12 @@ var app = new Vue({
             txtHoraMensual:0,
             isCheckAll:false,
             arrEmpleadosExtras:[],
-            txtTotalExtra:0
+            txtTotalExtra:0,
+            txtAuxTransporte:0,
+            txtAuxAlimentacion:0,
+            txtSalarioMinimo:0,
+            txtPrenomina:0,
+            indexOtros:0,
         }
     },
     mounted() {
@@ -106,17 +70,19 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrVariablesPago = objData.variables;
-            this.arrSelectVariablesPago = objData.variables.filter(function(e){return e.codigo != "01" && e.codigo != "02" && e.codigo != "04" && e.codigo != "05"});
-            this.selectTipoPago = this.arrSelectVariablesPago[0].codigo;
+            this.selectTipoPago = "03";
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
             this.txtHoraMensual = objData.hora;
+            this.txtAuxAlimentacion = objData.generales.alimentacion;
+            this.txtAuxTransporte = objData.generales.transporte;
+            this.txtSalarioMinimo = objData.generales.salario;
         },
         search:function(type=""){
             let search = "";
-            if(type == "modal_contrato")search = this.txtSearchTercero.toLowerCase();
+            if(type == "modal_contrato")search = this.txtSearchContrato.toLowerCase();
             if(type=="modal_contrato"){
                 this.arrContratosCopy = [...this.arrContratos.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosContrato = this.arrContratosCopy.length;
@@ -130,46 +96,28 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
-                this.arrCuotas = [];
-                this.arrVariablesPago = objData.variables_pago;
-                this.arrVariablesRet = objData.variables_ret;
-                this.arrVariablesSsf = objData.variables_ssf;
+                const data = objData.data;
+                this.arrConsecutivos = objData.consecutivos;
+                this.txtConsecutivo = codigo;
+                this.arrVariablesPago = objData.variables;
+                this.selectTipoPago = "03";
                 this.arrContratos = objData.contratos;
                 this.arrContratosCopy = objData.contratos;
-                this.txtResultadosContrato = this.arrContratosCopy.length;
-                this.txtFecha = objData.data.fecha;
-                this.txtCuotas = objData.data.ncuotas;
-                this.txtEstado = objData.data.estado;
-                this.txtValor = objData.data.deuda;
-                this.txtConsecutivo = objData.data.id;
-                this.txtDescripcion = objData.data.descripcion;
-                this.selectModoPago = objData.data.modo_pago;
-                this.arrConsecutivos = objData.consecutivos;
-                this.objContrato = [...this.arrContratos.filter(function(e){return e.codigo == objData.data.idfuncionario })][0];
-                if(this.selectModoPago == "CSF"){
-                    this.selectRetencion = objData.data.id_retencion;
-                }else{
-                    this.selectSsf = objData.data.id_retencion;
-                }
-                const detalle = objData.data.detalle;
-                for (let i = 0; i < this.txtCuotas; i++) {
-                    this.arrCuotas.push(
-                        {
-                            cuota:detalle[i].cuota,
-                            valor:detalle[i].valor,
-                            valor_formateado:this.formatMoney(detalle[i].valor),
-                            mes:detalle[i].mes,
-                            tipo_pago:detalle[i].tipo_pago,
-                            estado:detalle[i].estado,
-                            id_descuento:detalle[i].id_descuento,
-                            id_nomina:detalle[i].id_nomina,
-                            id_egreso:detalle[i].id_egreso,
-                            cuenta_ptto:detalle[i].cuenta_ptto,
-                        }
-                    );
-                }
+                this.txtResultadosContrato = objData.contratos.length;
+                this.arrMeses = objData.meses;
+                this.txtHoraMensual = objData.hora;
+                this.txtAuxAlimentacion = objData.generales.alimentacion;
+                this.txtAuxTransporte = objData.generales.transporte;
+                this.txtSalarioMinimo = objData.generales.salario;
+                this.txtHoraMensual = objData.hora;
+                this.txtDescripcion = data.descripcion;
+                this.txtFecha = data.fecha;
+                this.selectMes = data.mes;
+                this.txtAnio = data.vigencia;
+                this.txtEstado = data.estado;
+                this.txtPrenomina = data.prenomina;
             }else{
-                window.location.href='hum-nomina-descuentos-editar?id='+objData.consecutivo;
+                window.location.href='hum-nomina-novedades-editar?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
@@ -177,9 +125,7 @@ var app = new Vue({
             formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
-            formData.append("documento",this.searchDocumento);
-            formData.append("contrato",this.searchContrato);
-            formData.append("descripcion",this.searchDescripcion);
+            formData.append("codigo",this.searchCodigo);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -195,8 +141,7 @@ var app = new Vue({
                 const flag = this.arrContratos.every((e)=>e.is_checked == true);
                 this.isCheckAll = flag;
             }else if("sueldo"){
-                const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
-                const arrCabPago = this.arrVariablesPago[indexPago];
+                const arrCabPago = this.arrVariablesPago[app.indexOtros];
                 const arrDetPago =  arrCabPago.detalle;
                 const index = arrDetPago.findIndex(e=>e.codigo == codigo);
                 arrDetPago[index].is_checked_salud_empleado= app.tipoParam == "SF" ? !arrDetPago[index].is_checked_salud_empleado : arrDetPago[index].is_checked_salud_empleado;
@@ -222,7 +167,7 @@ var app = new Vue({
                 arrCabPago.is_checked_esap = arrDetPago.every((e)=>e.is_checked_esap == true);
                 arrCabPago.detalle = arrDetPago;
 
-                this.arrVariablesPago[indexPago] = arrCabPago;
+                this.arrVariablesPago[app.indexOtros] = arrCabPago;
             }
         },
         changeAll:function(type="contratos"){
@@ -231,8 +176,7 @@ var app = new Vue({
                     e.is_checked = this.isCheckAll;
                 });
             }else{
-                const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
-                const arrCabPago = this.arrVariablesPago[indexPago];
+                const arrCabPago = this.arrVariablesPago[app.indexOtros];
                 const arrDetPago =  arrCabPago.detalle;
                 arrDetPago.forEach(e => {
                     if(app.tipoParam == "SF"){e.is_checked_salud_empleado = arrCabPago.is_checked_salud_empleado;}
@@ -247,26 +191,20 @@ var app = new Vue({
                     else if(app.tipoParam == "ESAP"){e.is_checked_esap = arrCabPago.is_checked_esap;}
                 });
                 arrCabPago.detalle = arrDetPago;
-                this.arrVariablesPago[indexPago].detalle = arrDetPago;
+                this.arrVariablesPago[app.indexOtros].detalle = arrDetPago;
             }
         },
         save:async function(){
-            if(this.objContrato.codigo=="" || this.txtValor <=0 || this.txtCuotas <= 0 || this.txtValor =="" || this.txtCuotas == ""){
+            if(this.txtAnio == "" || this.txtDescripcion == ""){
                 Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                 return false;
             }
-            if(app.arrCuotas.length == 0){
-                Swal.fire("Error","Debe generar las cuotas del acuerdo","error");
+            let flag = app.arrVariablesPago.every(e=>e.detalle.length == 0);
+            if(flag){
+                Swal.fire("Atención!","Debe configurar al menos una novedad.","warning");
                 return false;
             }
-            if(app.arrCuotas[app.arrCuotas.length-1] <=0){
-                Swal.fire("Error","Las cuotas no pueden ser menores o iguales a cero","error");
-                return false;
-            }
-            if(this.selectModoPago == "CSF" && this.selectRetencion =="" || this.selectModoPago == "SSF" && this.selectSsf ==""){
-                Swal.fire("Atención!","Debe seleccionar la variable de retención.","warning");
-                return false;
-            }
+            const data = app.arrVariablesPago.filter(function(e){return e.detalle.length > 0});
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -280,23 +218,20 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("codigo",app.objContrato.codigo);
                     formData.append("consecutivo",app.txtConsecutivo);
-                    formData.append("valor",app.txtValor);
-                    formData.append("cuotas",app.txtCuotas);
+                    formData.append("anio",app.txtAnio);
+                    formData.append("mes",app.selectMes);
                     formData.append("fecha",app.txtFecha);
                     formData.append("descripcion",app.txtDescripcion);
-                    formData.append("tercero",app.objContrato.tercero);
-                    formData.append("data",JSON.stringify(app.arrCuotas));
-                    formData.append("modo_pago",app.selectModoPago);
-                    formData.append("variable_retencion",app.selectModoPago =="CSF" ? app.selectRetencion : app.selectSsf);
+                    formData.append("data",JSON.stringify(data));
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-nomina-descuentos-editar?id='+objData.id;
+                                window.location.href='hum-nomina-novedades-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -322,8 +257,6 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.id);
-                    formData.append("contrato",item.idfuncionario);
-                    formData.append("retencion",item.id_retencion);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
@@ -347,7 +280,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-descuentos-editar?id='+id;
+           window.location.href='hum-nomina-novedades-editar?id='+id;
         },
         setValueElement:function(valor){
             const numericValue = valor.replace(/[^0-9,]/g, "");
@@ -361,76 +294,95 @@ var app = new Vue({
         },
         updateValores:function(){
             this.txtTotalExtra = 0;
-            if(this.tipoPago != ""){
-                const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
-                const arrDetPago =  this.arrVariablesPago[indexPago].detalle;
-                for (let i = 0; i < arrDetPago.length; i++) {
-                    const e = arrDetPago[i];
+            const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
+            for (let i = 0; i < arrDetPago.length; i++) {
+                const e = arrDetPago[i];
 
-                    let valor_ordinaria_diurna= app.setValueElement(e.valor_formateado_ordinaria_diurna);
-                    let valor_ordinaria_nocturna= app.setValueElement(e.valor_formateado_ordinaria_nocturna);
-                    let valor_dominical_diurna= app.setValueElement(e.valor_formateado_dominical_diurna);
-                    let valor_dominical_nocturna= app.setValueElement(e.valor_formateado_dominical_nocturna);
-                    let valor_recargo_nocturno= app.setValueElement(e.valor_formateado_recargo_nocturno);
-                    let valor_recargo_dominical_diurno= app.setValueElement(e.valor_formateado_recargo_dominical_diurno);
-                    let valor_recargo_dominical_nocturno = app.setValueElement(e.valor_formateado_recargo_dominical_nocturno);
-                    let salario = app.setValueElement(e.salario_formateado);
-                    let valorHora = Math.round(salario/app.txtHoraMensual);
-                    let valorDias = Math.round(salario/e.dias);
+                let valor_ordinaria_diurna= app.setValueElement(e.valor_formateado_ordinaria_diurna);
+                let valor_ordinaria_nocturna= app.setValueElement(e.valor_formateado_ordinaria_nocturna);
+                let valor_dominical_diurna= app.setValueElement(e.valor_formateado_dominical_diurna);
+                let valor_dominical_nocturna= app.setValueElement(e.valor_formateado_dominical_nocturna);
+                let valor_recargo_nocturno= app.setValueElement(e.valor_formateado_recargo_nocturno);
+                let valor_recargo_dominical_diurno= app.setValueElement(e.valor_formateado_recargo_dominical_diurno);
+                let valor_recargo_dominical_nocturno = app.setValueElement(e.valor_formateado_recargo_dominical_nocturno);
+                let salario = app.setValueElement(e.salario_formateado);
+                let valorOtros = app.setValueElement(e.valor_otros_formateado);
+                let valorHora = Math.round(salario/app.txtHoraMensual);
+                let valorDias = Math.round((salario/e.dias_original)*e.dias);
 
-                    valor_ordinaria_diurna = parseInt((valorHora*1.25) * parseInt(e.ordinaria_diurna));
-                    valor_ordinaria_nocturna = parseInt((valorHora*1.75) * parseInt(e.ordinaria_nocturna));
-                    valor_dominical_diurna = parseInt((valorHora*2) * parseInt(e.dominical_diurna));
-                    valor_dominical_nocturna = parseInt((valorHora*2.5) * parseInt(e.dominical_nocturna));
-                    valor_recargo_nocturno = parseInt((valorHora*1.35) * parseInt(e.recargo_nocturno));
-                    valor_recargo_dominical_diurno = parseInt((valorHora*1.75) * parseInt(e.recargo_dominical_diurno));
-                    valor_recargo_dominical_nocturno = parseInt((valorHora*2.1) * parseInt(e.recargo_dominical_nocturno));
+                valor_ordinaria_diurna = parseInt((valorHora*1.25) * parseInt(e.ordinaria_diurna));
+                valor_ordinaria_nocturna = parseInt((valorHora*1.75) * parseInt(e.ordinaria_nocturna));
+                valor_dominical_diurna = parseInt((valorHora*2) * parseInt(e.dominical_diurna));
+                valor_dominical_nocturna = parseInt((valorHora*2.5) * parseInt(e.dominical_nocturna));
+                valor_recargo_nocturno = parseInt((valorHora*1.35) * parseInt(e.recargo_nocturno));
+                valor_recargo_dominical_diurno = parseInt((valorHora*1.75) * parseInt(e.recargo_dominical_diurno));
+                valor_recargo_dominical_nocturno = parseInt((valorHora*2.1) * parseInt(e.recargo_dominical_nocturno));
 
-                    let totalExtra = valor_ordinaria_diurna+valor_ordinaria_nocturna+valor_dominical_diurna+valor_dominical_nocturna;
-                    let totalRecargo = valor_recargo_nocturno+valor_recargo_dominical_diurno+valor_recargo_dominical_nocturno;
-                    let total = totalExtra+totalRecargo;
-
-                    e.salario = salario;
-                    e.valor_hora = valorHora;
-                    e.valor_dias = valorDias;
-                    e.total_extra = totalExtra;
-                    e.total_recargo = totalRecargo;
-                    e.total = total;
-
-                    e.valor_formateado_ordinaria_diurna= this.formatMoney(valor_ordinaria_diurna)
-                    e.valor_formateado_ordinaria_nocturna= this.formatMoney(valor_ordinaria_nocturna)
-                    e.valor_formateado_dominical_diurna= this.formatMoney(valor_dominical_diurna)
-                    e.valor_formateado_dominical_nocturna= this.formatMoney(valor_dominical_nocturna)
-                    e.valor_formateado_recargo_nocturno= this.formatMoney(valor_recargo_nocturno)
-                    e.valor_formateado_recargo_dominical_diurno= this.formatMoney(valor_recargo_dominical_diurno)
-                    e.valor_formateado_recargo_dominical_nocturno= this.formatMoney(valor_recargo_dominical_nocturno)
-
-                    e.valor_formateado_dias= this.formatMoney(valorDias)
-                    e.salario_formateado = this.formatMoney(salario);
-                    e.valor_hora_formateado = this.formatMoney(valorHora);
-                    e.total_extra_formateado= this.formatMoney(totalExtra)
-                    e.total_recargo_formateado= this.formatMoney(totalRecargo)
-                    e.total_formateado= this.formatMoney(total)
-                    arrDetPago[i] = e;
-                    app.txtTotalExtra+= total;
+                let totalExtra = valor_ordinaria_diurna+valor_ordinaria_nocturna+valor_dominical_diurna+valor_dominical_nocturna;
+                let totalRecargo = valor_recargo_nocturno+valor_recargo_dominical_diurno+valor_recargo_dominical_nocturno;
+                let total = totalExtra+totalRecargo;
+                let transporte = 0;
+                let alimentacion = 0;
+                if(salario <= app.txtSalarioMinimo*2){
+                    transporte = Math.round((app.txtAuxTransporte/e.dias_original)*e.dias);
+                    alimentacion = Math.round((app.txtAuxAlimentacion/e.dias_original)*e.dias);
                 }
-                this.arrVariablesPago[indexPago].detalle = arrDetPago;
+
+                e.transporte = transporte;
+                e.alimentacion = alimentacion;
+                e.valor_otros = valorOtros;
+                e.salario = salario;
+                e.valor_hora = valorHora;
+                e.valor_dias = valorDias;
+                e.total_extra = totalExtra;
+                e.total_recargo = totalRecargo;
+                e.total = total;
+
+                e.valor_otros_formateado = this.formatMoney(valorOtros);
+                e.valor_formateado_ordinaria_diurna= this.formatMoney(valor_ordinaria_diurna)
+                e.valor_formateado_ordinaria_nocturna= this.formatMoney(valor_ordinaria_nocturna)
+                e.valor_formateado_dominical_diurna= this.formatMoney(valor_dominical_diurna)
+                e.valor_formateado_dominical_nocturna= this.formatMoney(valor_dominical_nocturna)
+                e.valor_formateado_recargo_nocturno= this.formatMoney(valor_recargo_nocturno)
+                e.valor_formateado_recargo_dominical_diurno= this.formatMoney(valor_recargo_dominical_diurno)
+                e.valor_formateado_recargo_dominical_nocturno= this.formatMoney(valor_recargo_dominical_nocturno)
+
+                e.salario_formateado = this.formatMoney(salario);
+                e.valor_hora_formateado = this.formatMoney(valorHora);
+                e.total_extra_formateado= this.formatMoney(totalExtra)
+                e.total_recargo_formateado= this.formatMoney(totalRecargo)
+                e.total_formateado= this.formatMoney(total)
+                arrDetPago[i] = e;
+                app.txtTotalExtra+= total;
             }
+            this.arrVariablesPago[app.indexOtros].detalle = arrDetPago;
+        },
+        changeTipoPago(){
+            this.tipoPago = this.selectTipoPago;
+            const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
+            this.indexOtros = indexPago;
         },
         generarEmpleados(){
             if(this.tipoPago != ""){
-                const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
-                const arrDetPago =  this.arrVariablesPago[indexPago].detalle;
+                const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
                 if(arrDetPago.length > 0){
                     const arrFilter = this.arrContratos.filter(function(e){return e.is_checked});
                     for (let i = 0; i < arrFilter.length; i++) {
                         const e = arrFilter[i];
                         let arrInArray = arrDetPago.filter(function(f){return f.codigo == e.codigo});
                         if(arrInArray.length == 0){
+                            let transporte = 0;
+                            let alimentacion = 0;
+                            if(e.salario <= app.txtSalarioMinimo*2){
+                                transporte = Math.round((app.txtAuxTransporte/e.dias)*e.dias);
+                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*e.dias);
+                            }
                             arrDetPago.push({
+                                transporte:transporte,
+                                alimentacion:alimentacion,
                                 dias:e.dias,
-                                valor_dias:Math.round(e.salario/e.dias),
-                                valor_formateado_dias:this.formatMoney(Math.round(e.salario/e.dias)),
+                                dias_original:e.dias,
+                                valor_dias:Math.round((e.salario/e.dias)*e.dias),
                                 codigo:e.codigo,
                                 nombre:e.nombre,
                                 documento:e.tercero,
@@ -438,6 +390,8 @@ var app = new Vue({
                                 salario_formateado:this.formatMoney(e.salario),
                                 valor_hora_formateado:this.formatMoney(Math.round(e.salario/app.txtHoraMensual)),
                                 valor_hora:Math.round(e.salario/app.txtHoraMensual),
+                                valor_otros:0,
+                                valor_otros_formateado:this.formatMoney(0),
                                 ordinaria_diurna:0,
                                 ordinaria_nocturna:0,
                                 dominical_diurna:0,
@@ -448,7 +402,7 @@ var app = new Vue({
                                 valor_ordinaria_diurna:0,
                                 valor_ordinaria_nocturna:0,
                                 valor_dominical_diurna:0,
-                                valor_dominical_diurna:0,
+                                valor_dominical_nocturna:0,
                                 valor_recargo_nocturno:0,
                                 valor_recargo_dominical_diurno:0,
                                 valor_recargo_dominical_nocturno:0,
@@ -482,10 +436,18 @@ var app = new Vue({
                     const arrFilter = this.arrContratos.filter(function(e){return e.is_checked});
                     arrFilter.forEach(e => {
                         if(e.is_checked){
+                            let transporte = 0;
+                            let alimentacion = 0;
+                            if(e.salario <= app.txtSalarioMinimo*2){
+                                transporte = Math.round((app.txtAuxTransporte/e.dias)*e.dias);
+                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*e.dias);
+                            }
                             arrDetPago.push({
+                                transporte:transporte,
+                                alimentacion:alimentacion,
                                 dias:e.dias,
-                                valor_dias:Math.round(e.salario/e.dias),
-                                valor_formateado_dias:this.formatMoney(Math.round(e.salario/e.dias)),
+                                dias_original:e.dias,
+                                valor_dias:Math.round((e.salario/e.dias)*e.dias),
                                 codigo:e.codigo,
                                 nombre:e.nombre,
                                 documento:e.tercero,
@@ -493,6 +455,8 @@ var app = new Vue({
                                 salario_formateado:this.formatMoney(e.salario),
                                 valor_hora_formateado:this.formatMoney(Math.round(e.salario/app.txtHoraMensual)),
                                 valor_hora:Math.round(e.salario/app.txtHoraMensual),
+                                valor_otros:0,
+                                valor_otros_formateado:this.formatMoney(0),
                                 ordinaria_diurna:0,
                                 ordinaria_nocturna:0,
                                 dominical_diurna:0,
@@ -503,7 +467,7 @@ var app = new Vue({
                                 valor_ordinaria_diurna:0,
                                 valor_ordinaria_nocturna:0,
                                 valor_dominical_diurna:0,
-                                valor_dominical_diurna:0,
+                                valor_dominical_nocturna:0,
                                 valor_recargo_nocturno:0,
                                 valor_recargo_dominical_diurno:0,
                                 valor_recargo_dominical_nocturno:0,
@@ -517,9 +481,6 @@ var app = new Vue({
                                 total_extra:0,
                                 total_recargo:0,
                                 total:0,
-                                total_extra_formateado:0,
-                                total_recargo_formateado:0,
-                                total_formateado:0,
                                 total_extra_formateado:0,
                                 total_recargo_formateado:0,
                                 total_formateado:0,
@@ -538,18 +499,21 @@ var app = new Vue({
                     });
 
                 }
-                this.arrVariablesPago[indexPago].detalle = arrDetPago;
+                this.arrVariablesPago[app.indexOtros].detalle = arrDetPago;
             }
             this.isModalContrato = false;
         },
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
-        delItem:function(index){
-                const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
-                const arrCabPago = this.arrVariablesPago[indexPago];
+        delItem:function(index=""){
+            if(index!="" && index >= 0){
+                const arrCabPago = this.arrVariablesPago[app.indexOtros];
                 arrCabPago.detalle.splice(index,1);
-                this.arrVariablesPago[indexPago] = arrCabPago;
+                this.arrVariablesPago[app.indexOtros] = arrCabPago;
+            }else{
+                this.arrVariablesPago[app.indexOtros].detalle = [];
+            }
         },
         selectItem:function ({...data}){
             this.objContrato = data;
