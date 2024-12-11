@@ -1280,12 +1280,12 @@ tbody, td, tfoot, th, thead, tr {
     border-width: 0;
 }
 .colordobleclik{
-    background-color: var(--color-warning) !important;
-    border-color: var(--color-warning) !important;
+    background-color: var(--color-blue-light) !important;
+    border-color: var(--color-blue-light) !important;
     box-shadow: none !important;
 }
 .colordobleclik:hover{
-    border-color: var(--color-warning) !important;
+    border-color: var(--color-blue) !important;
     box-shadow: none !important;
 }
 /***********************TABS**********************/
