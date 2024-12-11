@@ -341,6 +341,7 @@
                     insertFuncionesAuditoria("mipg_funciones", ["Caracterizacion de secciones","Caracterizacion tipo de requisitos","Caracterizacion requisitos",
                     "Cargos administrativos"]);
                     insertFuncionesAuditoria("hum_funciones", ["Descuentos nomina"]);
+					insertFuncionesAuditoria("srv_funciones", ["Reliquidacion"]);
 				?>
 			</form>
 		</div>

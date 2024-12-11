@@ -247,7 +247,7 @@
 										<td width="20%" style="padding-left: 10px; ">{{ ingreso[0] }}</td>
 										<td>{{ ingreso[1] }}</td>
 										<td width="9%">{{ ingreso[2] }}</td>
-										<td width="30%" v-if="ingreso[2] == 'C' " v-on:dblclick="agregarPresupuesto(ingreso[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; background-color: FBE71B;'>
+										<td width="30%" v-if="ingreso[2] == 'C' " v-on:dblclick="agregarPresupuesto(ingreso[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; background-color: dbeafe; border-radius: 2px;'>
 											{{ formatonumero(valorIngresoCuenta[ingreso[0]]) }}
 										</td>
 										<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> {{ formatonumero(valorIngresoCuenta[ingreso[0]])	 }} </td>
