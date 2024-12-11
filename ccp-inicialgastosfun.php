@@ -258,7 +258,7 @@
 										<td width="40%" >{{ gasto[1] }}</td>
 										<td width="10%" >{{ gasto[2] }}</td>
 
-                                        <td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B;  cursor: pointer !important;'>
+                                        <td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe;  cursor: pointer !important; border-radius: 3px;'>
 
 											 {{ formatonumero(valorIngresoCuenta[gasto[0]]) }}
 

@@ -359,8 +359,9 @@
 							<td style="font: 120% sans-serif; padding-left:10px; width:20%; text-align:right;">{{ formatonumero( vsinclasificador[2] ) }}</td>
 							<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2])"><img src='imagenes/del.png'></td>
 						</tr>
-						<td colspan="6"></td>
-						<td class="saludo1f">{{ pholis() }}</td>
+						<td colspan="5"></td>
+						<td class="saludo1a" style="text-align: right">{{ pholis() }}</td>
+                        <td></td>
 					</tbody>
 				</table>
 			</div>
