@@ -76,7 +76,7 @@
                         <div class="w-50">
                             <div class="d-flex">
                                 <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Id:</label>
+                                    <label class="form-label m-0" for="">Id</label>
                                     <div class="d-flex">
                                         <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
                                         <input type="text" style="text-align:center;" v-model="id" @change="nextItem()" readonly>
@@ -85,7 +85,7 @@
                                 </div>    
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Nombre fuente<span class="text-danger fw-bolder">*</span>:</label>
+                                    <label class="form-label m-0" for="">Nombre fuente<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" v-model="nombre">
                                 </div>
                             </div>

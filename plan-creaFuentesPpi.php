@@ -76,7 +76,7 @@
                         <div class="w-50">
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Nombre fuente<span class="text-danger fw-bolder">*</span>:</label>
+                                    <label class="form-label m-0" for="">Nombre fuente<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" v-model="nombre">
                                 </div>
                             </div>
