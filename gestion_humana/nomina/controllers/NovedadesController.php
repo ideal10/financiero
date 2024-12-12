@@ -37,17 +37,7 @@
                     }else{
                         $opcion = 2;
                         $id = $intConsecutivo;
-                        $request = $this->updateData(
-                            $intConsecutivo,
-                            $strDescripcion,
-                            $strFecha,
-                            $intContrato,
-                            $intValorDeuda,
-                            $intCuotas,
-                            $strModoPago,
-                            $strVariableRetencion,
-                            $strTercero
-                        );
+                        $request = $this->updateData($intConsecutivo,$strFecha,$intMes,$intAnio,$strDescripcion);
                     }
                     if($request > 0){
                         $this->insertDet($id,$strDescripcion,$arrData);
@@ -78,8 +68,6 @@
                     $arrDet = $request['novedad_pago'];
                     $arrDetExtras = $request['novedad_extra'];
                     $arrDetSueldo = array_values(array_filter($arrDet,function($e){return $e['tipo']== "01";}));
-                    $arrDetTransporte = array_values(array_filter($arrDet,function($e){return $e['tipo']== "05";}));
-                    $arrDetAlimentacion = array_values(array_filter($arrDet,function($e){return $e['tipo']== "04";}));
                     $arrVariables = $this->selectVariablesPago();
                     $totalVariables = count($arrVariables);
                     $arrContratos = $this->selectContratos();

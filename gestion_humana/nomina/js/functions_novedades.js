@@ -233,8 +233,6 @@ var app = new Vue({
                             setTimeout(function(){
                                 window.location.href='hum-nomina-novedades-editar?id='+objData.id;
                             },1500);
-                        }else{
-                            app.getEdit();
                         }
                     }else{
                         Swal.fire("Error",objData.msg,"error");

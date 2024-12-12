@@ -124,7 +124,7 @@
                 <div ref="rTabs" class="nav-tabs p-1">
                     <div class="nav-item active" @click="showTab(1);indexOtros=0">Sueldo</div>
                     <div class="nav-item" @click="showTab(2);indexOtros=1">Horas extras</div>
-                    <div class="nav-item" @click="showTab(3);indexOtros=2;selectTipoPago=arrSelectVariablesPago[0].codigo">Otros pagos</div>
+                    <div class="nav-item" @click="showTab(3);indexOtros=2;selectTipoPago=arrVariablesPago[indexOtros].codigo">Otros pagos</div>
                 </div>
                 <div ref="rTabsContent" class="nav-tabs-content">
                     <div class="nav-content active">

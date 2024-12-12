@@ -38,7 +38,7 @@
 		<form name="form2" method="post" action="">
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="2">.: Men&uacute; Tramites Nomina</td>
+					<td class="titulos" colspan="2">.: Menú tramites Nomina</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -48,12 +48,12 @@
 					<td class='saludo1' >
 						<ol id="lista2">
                             <li class='mgbt3' onClick="location.href='hum-nomina-descuentos-buscar'">Descuentos nómina</li>
-							<li class='mgbt3' onClick="location.href='hum-novedadespagosbuscar.php'">Novedades pagos</li>
-							<li class='mgbt3' onClick="location.href='hum-retencionesbuscar.php'">Ingresar Retenciones</li>
-							<li class='mgbt3' onClick="location.href='hum-incapacidadesbuscar.php'">Ingresar Incapacidades</li>
-							<li class='mgbt3' onClick="location.href='hum-vacacionesagregarbuscar.php'">Ingresar Vacaciones</li>
-							<li class='mgbt3' onClick="location.href='hum-prepararnomina.php'">Preparar Liquidaci&oacute;n</li>
-							<li class='mgbt3' onClick="location.href='hum-nominacrear.php'">Crear Liquidaci&oacute;n</li>
+							<li class='mgbt3' onClick="location.href='hum-nomina-novedades-buscar'">Novedades de nómina</li>
+                            <li class='mgbt3' onClick="location.href='hum-nomina-vacaciones-buscar'">Novedades de vacaciones</li>
+                            <li class='mgbt3' onClick="location.href='hum-nomina-incapacidad-buscar'">Novedades de incapacidades</li>
+							<li class='mgbt3' onClick="location.href='hum-retencionesbuscar.php'">Retenciones en la fuente</li>
+							<li class='mgbt3' onClick="location.href='hum-prepararnomina.php'">Preparar liquidación</li>
+							<li class='mgbt3' onClick="location.href='hum-nominacrear.php'">Crear liquidación</li>
 							<li class='mgbt3' onClick="location.href='hum-aprobarnomina.php'">Aprobar Nomina</li>
 						</ol>
 					</td>

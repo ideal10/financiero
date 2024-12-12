@@ -23,23 +23,22 @@
             $this->intAnio = $intAnio;
 
             $sql="INSERT INTO hum_novedadespagos_cab(fecha, mes, descripcion, vigencia, estado) VALUES(?,?,?,?,?)";
-            $request = $this->insert($sql,[
-                $this->strFecha,
-                $this->intMes,
-                $this->strDescripcion,
-                $this->intAnio,
-                "S"
-            ]);
+            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio,"S"]);
             return $request;
         }
         public function insertDet(int $intConsecutivo,string $strDescripcion,array $data){
             $this->intConsecutivo = $intConsecutivo;
             $this->strDescripcion = $strDescripcion;
+
+            $this->delete("DELETE FROM hum_novedadespagos WHERE codigo = $this->intConsecutivo");
+            $this->delete("DELETE FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo");
+
             $sql="INSERT INTO hum_novedadespagos(codigo, tipo, descripcion,idfun,documento,valorb,dias,valord,pse,
             psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,estado) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
             $sqlExtra="INSERT INTO hum_novedadextras(cab_id, contrato_id, ord_diurna,ord_nocturna,dom_diurna,dom_nocturna,rec_nocturna,
             rec_dom_diurna,rec_dom_nocturna,salario,total_extra,total_recargo,total) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
             foreach ($data as $d) {
                 $detalle = $d['detalle'];
                 foreach ($detalle as $det) {
@@ -127,6 +126,7 @@
                             ]
                         );
                     }else if($d['codigo'] == "02"){
+                        //Extras
                         $request = $this->insert($sqlExtra,
                     [
                                 $this->intConsecutivo,
@@ -145,6 +145,7 @@
                             ]
                         );
                     }else{
+                        //Otros pagos
                         $request = $this->insert($sql,
                     [
                                 $this->intConsecutivo,
@@ -174,30 +175,14 @@
             }
             return $request;
         }
-        public function updateData(int $intConsecutivo,string $strDescripcion,string $strFecha, int $intContrato, float $intValorDeuda,int $intCuotas,
-        string $strModoPago, string $strVariableRetencion,string $strTercero){
+        public function updateData(int $intConsecutivo,string $strFecha,int $intMes,int $intAnio, string $strDescripcion){
             $this->intConsecutivo = $intConsecutivo;
             $this->strDescripcion = $strDescripcion;
             $this->strFecha = $strFecha;
-            $this->intContrato = $intContrato;
-            $this->intValorDeuda = $intValorDeuda;
-            $this->intCuotas = $intCuotas;
-            $this->strModoPago = $strModoPago;
-            $this->strVariableRetencion = $strVariableRetencion;
-            $this->strTercero = $strTercero;
-            $sql="UPDATE humretenempleados SET descripcion=?, id_retencion=?, fecha=?, empleado=?, deuda=?, ncuotas=?,
-            estado=?, idfuncionario=?, modo_pago=? WHERE id = $this->intConsecutivo";
-            $request = $this->update($sql,[
-                $this->strDescripcion,
-                $this->strVariableRetencion,
-                $this->strFecha,
-                $this->strTercero,
-                $this->intValorDeuda,
-                $this->intCuotas,
-                "S",
-                $this->intContrato,
-                $this->strModoPago
-            ]);
+            $this->intMes = $intMes;
+            $this->intAnio = $intAnio;
+            $sql="UPDATE hum_novedadespagos_cab SET fecha=?, mes=?, descripcion=?, vigencia=? WHERE id = $this->intConsecutivo";
+            $request = $this->update($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio]);
             return $request;
         }
         public function updateStatus(int $intConsecutivo,string $estado){
