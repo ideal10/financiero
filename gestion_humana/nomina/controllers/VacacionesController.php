@@ -38,7 +38,7 @@
                         $totalVacaciones+=$data['dias'];
                     }
                     $strMeses = implode(" - ",array_unique($arrMeses));
-                    $strMeses = ucwords($strMeses);
+                    $strMeses = ucwords(strtolower($strMeses));
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
