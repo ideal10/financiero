@@ -194,7 +194,7 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","change");
-                    formData.append("id",item.id);
+                    formData.append("id",item.num_vaca);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();

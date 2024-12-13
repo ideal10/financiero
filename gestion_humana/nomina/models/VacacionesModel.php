@@ -109,7 +109,7 @@
         }
         public function updateStatus(int $intConsecutivo,string $estado){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE hum_novedadespagos_cab SET estado = ? WHERE id = $this->intConsecutivo";
+            $sql = "UPDATE hum_vacaciones SET estado = ? WHERE num_vaca = $this->intConsecutivo";
             $request = $this->update($sql,[$estado]);
             return $request;
         }
