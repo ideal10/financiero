@@ -57,23 +57,19 @@
         }
         public function insertDet(int $intConsecutivo,array $data,array $contrato ){
             $this->intConsecutivo = $intConsecutivo;
+            $this->delete("DELETE FROM hum_vacaciones_det WHERE num_vaca = $this->intConsecutivo");
             $sql = "INSERT INTO hum_vacaciones_det(doc_funcionario,num_vaca,mes,dias_vaca,valor_dia,valor_total,estado,cod_fun) VALUES(?,?,?,?,?,?,?,?)";
-            $sqlDet = "SELECT id_det FROM hum_vacaciones_det WHERE num_vaca = $this->intConsecutivo";
-            $arrDet = $this->select_all($sqlDet);
             foreach ($data as $e) {
-                $det = array_values(array_filter($arrDet,function($f)use($e){return $f['id_det'] == $e['id_det'];}));
-                if(empty($det)){
-                    $this->insert($sql,[
-                        $contrato['tercero'],
-                        $this->intConsecutivo,
-                        $e['mes']['id'],
-                        $e['dias'],
-                        $e['valor_dia'],
-                        $e['valor_total'],
-                        "S",
-                        $contrato['codigo']
-                    ]);
-                }
+                $this->insert($sql,[
+                    $contrato['tercero'],
+                    $this->intConsecutivo,
+                    $e['mes']['id'],
+                    $e['dias'],
+                    $e['valor_dia'],
+                    $e['valor_total'],
+                    "S",
+                    $contrato['codigo']
+                ]);
             }
         }
         public function updateData(int $intConsecutivo,string $strFecha,string $strFechaInicial,string $strFechaFinal, string $strCheckArl,
