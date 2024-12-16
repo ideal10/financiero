@@ -85,8 +85,12 @@
                             </div>
                         </div>
                         <div class="form-control">
-                            <label class="form-label">No. Resolución</label>
-                            <input type="text" v-model="txtResolucion">
+                            <label class="form-label">Cod Incapacidad EPS:</label>
+                            <input type="text" v-model="txtCodEps">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Cod Incapacidad Ant. EPS:</label>
+                            <input type="text" v-model="txtCodAntEps">
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label">Fecha Inicial <span class="text-danger fw-bolder">*</span>:</label>
@@ -137,6 +141,18 @@
                                 <option v-for="(data,index) in arrMeses" :value="data.id">{{data.nombre}}</option>
                             </select>
                         </div>
+                        <div class="form-control w-50">
+                            <label class="form-label">Tipo de incapacidad<span class="text-danger fw-bolder">*</span>:</label>
+                            <select v-model="selectLicencia">
+                                <option v-for="(data,index) in arrLicencias" :value="data.id">{{data.nombre}}</option>
+                            </select>
+                        </div>
+                        <div class="form-control w-50">
+                            <label class="form-label">Incapacidad (%):</label>
+                            <select v-model="selectPorcentaje">
+                                <option v-for="(data,index) in arrPorcentajes" :value="data.porcentaje">{{data.porcentaje}}</option>
+                            </select>
+                        </div>
                         <div class="form-control">
                             <label class="form-label">Dias de vacaciones <span class="text-danger fw-bolder">*</span>:</label>
                             <input type="number" v-model="txtDias">
@@ -151,6 +167,8 @@
                         <table class="table fw-normal">
                             <thead class="text-center">
                                 <th>Mes</th>
+                                <th>Tipo</th>
+                                <th>Porcentaje</th>
                                 <th>Dias</th>
                                 <th>Valor dia</th>
                                 <th>Valor total</th>
@@ -161,8 +179,10 @@
                                 </th>
                             </thead>
                             <tbody>
-                                <tr v-for="(data,index) in arrVacaciones" :key="index">
+                                <tr v-for="(data,index) in arrDetalle" :key="index">
                                     <td>{{data.mes.nombre}}</td>
+                                    <td>{{data.licencia.nombre}}</td>
+                                    <td class="text-center">{{data.porcentaje}}</td>
                                     <td class="text-center">{{data.dias}}</td>
                                     <td class="text-right">{{formatMoney(data.valor_dia)}}</td>
                                     <td class="text-right">{{formatMoney(data.valor_total)}}</td>
@@ -175,7 +195,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="3" class="text-right fw-bold">Total</td>
+                                    <td colspan="5" class="text-right fw-bold">Total</td>
                                     <td class="text-right">{{formatMoney(txtTotal)}}</td>
                                 </tr>
                             </tfoot>

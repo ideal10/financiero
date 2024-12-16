@@ -16,14 +16,15 @@
         private $strCheckPara;
         private $intTotal;
         private $intTotalVacaciones;
-        private $strResolucion;
+        private $strCodEps;
+        private $strCodEpsAnt;
 
         function __construct(){
             parent::__construct();
         }
 
         public function insertData(string $strFecha,string $strFechaInicial,string $strFechaFinal, string $strCheckArl,
-        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,array $arrContrato,string $strResolucion){
+        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,array $arrContrato,string $strCodEps,string $strCodEpsAnt){
             $this->strFecha = $strFecha;
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
@@ -33,14 +34,16 @@
             $this->strMeses = $strMeses;
             $this->intTotal = $intTotal;
             $this->intTotalVacaciones = $intTotalVacaciones;
-            $this->strResolucion = $strResolucion;
+            $this->strCodEps = $strCodEps;
+            $this->strCodEpsAnt = $strCodEpsAnt;
 
-            $sql="INSERT INTO hum_vacaciones(fecha,doc_funcionario,num_resolucion,salario,fecha_ini,fecha_fin,valor_total,paga_ibc,paga_arl,paga_para,
-            meses,dias_total,estado,cod_fun) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            $sql="INSERT INTO hum_incapacidades (fecha,doc_funcionario,cod_inca_n,cod_inca_a,salario,fecha_ini,fecha_fin,valor_total,paga_ibc,paga_arl,paga_para,
+            meses,dias_total,estado,cod_fun) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->strFecha,
                 $arrContrato['tercero'],
-                $this->strResolucion,
+                $this->strCodEps,
+                $this->strCodEpsAnt,
                 $arrContrato['salario'],
                 $this->strFechaInicial,
                 $this->strFechaFinal,
@@ -57,27 +60,27 @@
         }
         public function insertDet(int $intConsecutivo,array $data,array $contrato ){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "INSERT INTO hum_vacaciones_det(doc_funcionario,num_vaca,mes,dias_vaca,valor_dia,valor_total,estado,cod_fun) VALUES(?,?,?,?,?,?,?,?)";
-            $sqlDet = "SELECT id_det FROM hum_vacaciones_det WHERE num_vaca = $this->intConsecutivo";
-            $arrDet = $this->select_all($sqlDet);
+            $this->delete("DELETE FROM hum_incapacidades_det WHERE num_inca = $this->intConsecutivo");
+            $sql = "INSERT INTO hum_incapacidades_det(doc_funcionario,num_inca,tipo_inca,porcentaje,mes,dias_inca,valor_dia,valor_total,estado,cod_fun)
+            VALUES(?,?,?,?,?,?,?,?,?,?)";
             foreach ($data as $e) {
-                $det = array_values(array_filter($arrDet,function($f)use($e){return $f['id_det'] == $e['id_det'];}));
-                if(empty($det)){
-                    $this->insert($sql,[
-                        $contrato['tercero'],
-                        $this->intConsecutivo,
-                        $e['mes']['id'],
-                        $e['dias'],
-                        $e['valor_dia'],
-                        $e['valor_total'],
-                        "S",
-                        $contrato['codigo']
-                    ]);
-                }
+                $this->insert($sql,[
+                    $contrato['tercero'],
+                    $this->intConsecutivo,
+                    $e['licencia']['id'],
+                    $e['porcentaje'],
+                    $e['mes']['id'],
+                    $e['dias'],
+                    $e['valor_dia'],
+                    $e['valor_total'],
+                    "S",
+                    $contrato['codigo']
+                ]);
+
             }
         }
         public function updateData(int $intConsecutivo,string $strFecha,string $strFechaInicial,string $strFechaFinal, string $strCheckArl,
-        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,array $arrContrato,string $strResolucion){
+        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,array $arrContrato,string $strCodEps,string $strCodEpsAnt){
             $this->strFecha = $strFecha;
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
@@ -87,14 +90,16 @@
             $this->strMeses = $strMeses;
             $this->intTotal = $intTotal;
             $this->intTotalVacaciones = $intTotalVacaciones;
-            $this->strResolucion = $strResolucion;
+            $this->strCodEps = $strCodEps;
+            $this->strCodEpsAnt = $strCodEpsAnt;
             $this->intConsecutivo = $intConsecutivo;
 
-            $sql="UPDATE hum_vacaciones SET num_resolucion=?,salario=?,fecha_ini=?,fecha_fin=?,valor_total=?,paga_ibc=?,paga_arl=?,paga_para=?,
-            meses=?,dias_total=? WHERE num_vaca = $this->intConsecutivo";
+            $sql="UPDATE hum_incapacidades SET cod_inca_n=?,cod_inca_a=?,salario=?,fecha_ini=?,fecha_fin=?,valor_total=?,paga_ibc=?,paga_arl=?,paga_para=?,
+            meses=?,dias_total=? WHERE num_inca = $this->intConsecutivo";
 
             $request = $this->update($sql,[
-                $this->strResolucion,
+                $this->strCodEps,
+                $this->strCodEpsAnt,
                 $arrContrato['salario'],
                 $this->strFechaInicial,
                 $this->strFechaFinal,
@@ -109,23 +114,25 @@
         }
         public function updateStatus(int $intConsecutivo,string $estado){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE hum_novedadespagos_cab SET estado = ? WHERE id = $this->intConsecutivo";
+            $sql = "UPDATE hum_incapacidades SET estado = ? WHERE num_inca = $this->intConsecutivo";
             $request = $this->update($sql,[$estado]);
             return $request;
         }
         public function selectEdit($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT num_vaca,fecha,doc_funcionario,num_resolucion,salario, fecha_ini,fecha_fin, paga_ibc,paga_arl,paga_para,estado,cod_fun
-            FROM hum_vacaciones WHERE num_vaca = $this->intConsecutivo";
+            $sql = "SELECT fecha,doc_funcionario,cod_inca_n,cod_inca_a,salario,fecha_ini,fecha_fin,valor_total,paga_ibc,paga_arl,paga_para,
+            meses,dias_total,estado,cod_fun
+            FROM hum_incapacidades WHERE num_inca = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT id_det,mes,dias_vaca as dias,valor_dia,valor_total FROM hum_vacaciones_det WHERE num_vaca = $this->intConsecutivo AND estado != 'D'";
+                $sql = "SELECT id_det,mes,dias_inca as dias,valor_dia,valor_total,porcentaje,tipo_inca
+                FROM hum_incapacidades_det WHERE num_inca = $this->intConsecutivo AND estado != 'D'";
                 $request['det'] = $this->select_all($sql);
             }
             return $request;
         }
         public function selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strTercero){
-            $sql = "SELECT cab.num_vaca,
+            $sql = "SELECT cab.num_inca,
             cab.valor_total,
             cab.estado,
             cab.meses,
@@ -135,10 +142,10 @@
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,
             DATE_FORMAT(cab.fecha_ini,'%d/%m/%Y') as fecha
-            FROM hum_vacaciones cab
+            FROM hum_incapacidades cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
-            WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
-            ORDER BY cab.num_vaca DESC";
+            WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_inca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
+            ORDER BY cab.num_inca DESC";
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -147,7 +154,12 @@
             return $request;
         }
         public function selectLicencias(){
-            $sql = "SELECT * FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS'";
+            $sql = "SELECT valor_final as id,valor_inicial as nombre FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS'";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectPorcentajes(){
+            $sql="SELECT codigo as id,porcentaje FROM hum_porcentajesinca WHERE estado='S' ";
             $request = $this->select_all($sql);
             return $request;
         }

@@ -4,12 +4,15 @@
     require_once '../models/IncapacidadModel.php';
     session_start();
 
-    class VacacionesController extends IncapacidadModel{
+    class IncapacidadController extends IncapacidadModel{
         public function getData(){
             if(!empty($_SESSION)){
                 $arrResponse = [
                     "meses"=>$this->selectMeses(),
                     "contratos"=>$this->selectContratos(),
+                    "licencias"=>$this->selectLicencias(),
+                    "porcentajes"=>$this->selectPorcentajes(),
+                    "generales"=>$this->selectGenerales()
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -28,7 +31,8 @@
                     $strCheckEps = strClean($_POST['check_eps']);
                     $strCheckPara = strClean($_POST['check_para']);
                     $intConsecutivo = intval($_POST['consecutivo']);
-                    $strResolucion = strClean($_POST['resolucion']);
+                    $strCodEps = strtoupper(strClean($_POST['cod_eps']));
+                    $strCodEpsAnt = strtoupper(strClean($_POST['cod_eps_ant']));
                     $arrMeses = [];
                     $totalValor = 0;
                     $totalVacaciones = 0;
@@ -53,7 +57,8 @@
                             $totalValor,
                             $totalVacaciones,
                             $arrContrato,
-                            $strResolucion
+                            $strCodEps,
+                            $strCodEpsAnt
                         );
                         $id = $request;
                     }else{
@@ -71,7 +76,8 @@
                             $totalValor,
                             $totalVacaciones,
                             $arrContrato,
-                            $strResolucion
+                            $strCodEps,
+                            $strCodEpsAnt
                         );
                     }
                     if($request > 0){
@@ -98,6 +104,7 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
+                    $arrLicencias = $this->selectLicencias();
                     $arrContratos = $this->selectContratos();
                     $arrMeses = $this->selectMeses();
                     $arrDet = $request['det'];
@@ -111,6 +118,7 @@
                     for ($i=0; $i < $totalDet ; $i++) {
                         $e = $arrDet[$i];
                         $e['mes'] = array_values(array_filter($arrMeses,function($f)use($e){return $f['id'] == $e['mes'];}))[0];
+                        $e['licencia'] = array_values(array_filter($arrLicencias,function($f)use($e){return $f['id'] == $e['tipo_inca'];}))[0];
                         $e['valor_dia'] = intval($e['valor_dia']);
                         $e['valor_total'] = intval($e['valor_total']);
                         $arrDet[$i] = $e;
@@ -121,9 +129,12 @@
                     "status"=>true,
                     "meses"=>$arrMeses,
                     "contratos"=>$arrContratos,
-                    "consecutivos"=>getConsecutivos("hum_vacaciones","num_vaca"));
+                    "licencias"=>$arrLicencias,
+                    "porcentajes"=>$this->selectPorcentajes(),
+                    "generales"=>$this->selectGenerales(),
+                    "consecutivos"=>getConsecutivos("hum_incapacidades","num_inca"));
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_vacaciones ","num_vaca")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_incapacidades ","num_inca")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -158,7 +169,7 @@
     }
 
     if($_POST){
-        $obj = new VacacionesController();
+        $obj = new IncapacidadController();
         if($_POST['action'] == "save"){
             $obj->save();
         }else if($_POST['action']=="edit"){

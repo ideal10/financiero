@@ -18,20 +18,26 @@ var app = new Vue({
             arrContratosCopy:[],
             arrMeses:[],
             arrDetalle:[],
+            arrPorcentajes:[],
+            arrLicencias:[],
             txtEstado:"",
             objContrato:{codigo:"",nombre:"",salario:""},
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaInicial:new Date().toISOString().split("T")[0],
             txtFechaFinal:"",
-            txtResolucion:"",
+            txtCodEps:"",
+            txtCodAntEps:"",
             txtVigencia:new Date().getFullYear(),
             txtValor:0,
             txtDias:1,
+            txtSalarioMinimo:0,
             searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             searchFechaFinal:new Date().toISOString().split("T")[0],
             searchCodigo:"",
             searchTercero:"",
             selectMes:1,
+            selectLicencia:"",
+            selectPorcentaje:"",
             checkEps:true,
             checkArl:false,
             checkPara:false,
@@ -72,6 +78,11 @@ var app = new Vue({
             const objData = await response.json();
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
+            this.arrLicencias = objData.licencias;
+            this.arrPorcentajes = objData.porcentajes;
+            this.selectPorcentaje = this.arrPorcentajes[0].porcentaje;
+            this.selectLicencia = this.arrLicencias[0].id;
+            this.txtSalarioMinimo = parseInt(objData.generales.salario);
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
         },
@@ -103,9 +114,15 @@ var app = new Vue({
                 this.arrContratosCopy = objData.contratos;
                 this.txtResultadosContrato = objData.contratos.length;
                 this.arrMeses = objData.meses;
+                this.arrLicencias = objData.licencias;
+                this.arrPorcentajes = objData.porcentajes;
+                this.selectPorcentaje = this.arrPorcentajes[0].porcentaje;
+                this.selectLicencia = this.arrLicencias[0].id;
+                this.txtSalarioMinimo = parseInt(objData.generales.salario);
                 this.objContrato = data.contrato;
                 this.txtEstado = data.estado;
-                this.txtResolucion = data.num_resolucion;
+                this.txtCodEps = data.cod_inca_n;
+                this.txtCodAntEps = data.cod_inca_a;
                 this.selectMes = 1;
                 this.checkEps = data.paga_ibc;
                 this.checkArl = data.paga_arl;
@@ -160,7 +177,8 @@ var app = new Vue({
                     formData.append("fecha",app.txtFecha);
                     formData.append("fecha_inicial",app.txtFechaInicial);
                     formData.append("fecha_final",app.txtFechaFinal);
-                    formData.append("resolucion",app.txtResolucion);
+                    formData.append("cod_eps",app.txtCodEps);
+                    formData.append("cod_eps_ant",app.txtCodAntEps);
                     formData.append("check_eps",app.checkEps == true? "S" : "N");
                     formData.append("check_arl",app.checkArl == true ? "S" : "N");
                     formData.append("check_para",app.checkPara == true ? "S" : "N");
@@ -194,7 +212,7 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","change");
-                    formData.append("id",item.id);
+                    formData.append("id",item.num_inca);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
@@ -240,15 +258,96 @@ var app = new Vue({
                 return false;
             }
             let valorDia = Math.ceil(app.objContrato.salario/30);
-            let valorTotal = valorDia*this.txtDias;
-            this.arrDetalle.push(
-                {
-                    mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
-                    dias:app.txtDias,
-                    valor_dia:valorDia,
-                    valor_total:valorTotal
+            let valorDiaMin = Math.ceil(app.txtSalarioMinimo/30);
+            let licencia = this.arrLicencias.filter(function(e){return e.id == app.selectLicencia})[0];
+            let porcentaje = this.selectPorcentaje;
+            let totalDosDias = 0;
+            let valorDemasDias = 0;
+            let valorTotal = 0;
+
+            if(licencia.id=="LR"){
+                if(porcentaje == 100){
+                    if(this.txtDias > 2){
+                        totalDosDias = valorDia * 2;
+                        valorDemasDias = (valorDia * 66.667) / 100;
+                        if(valorDemasDias <= valorDiaMin){
+                            valorDemasDias = valorDiaMin;
+                        }
+                        valorDemasDias = Math.ceil(valorDemasDias);
+                        let totalDemasDias = valorDemasDias *(this.txtDias-2);
+                        this.arrDetalle.push(
+                            {
+                                mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
+                                licencia:licencia,
+                                porcentaje:100,
+                                dias:2,
+                                valor_dia:valorDia,
+                                valor_total:totalDosDias
+                            },
+                            {
+                                mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
+                                licencia:licencia,
+                                porcentaje:66.667,
+                                dias:this.txtDias-2,
+                                valor_dia:valorDemasDias,
+                                valor_total:totalDemasDias
+                            }
+                        );
+                    }
+                }else{
+                    valorDia = (valorDia*porcentaje)/100;
+                    if(valorDia <= valorDiaMin){
+                        valorDia = valorDiaMin;
+                    }
+                    valorDia = Math.ceil(valorDia);
+                    valorTotal = this.txtDias*valorDia;
+                    this.arrDetalle.push(
+                        {
+                            mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
+                            licencia:licencia,
+                            porcentaje:porcentaje,
+                            dias:this.txtDias,
+                            valor_dia:valorDia,
+                            valor_total:valorTotal
+                        },
+                    );
                 }
-            );
+            }else if(licencia.id=="LNR"){
+                this.arrDetalle.push(
+                    {
+                        mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
+                        licencia:licencia,
+                        porcentaje:0,
+                        dias:app.txtDias,
+                        valor_dia:0,
+                        valor_total:0
+                    }
+                );
+            }else if(licencia.id=="LP" || licencia.id=="LM"){
+                this.arrDetalle.push(
+                    {
+                        mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
+                        licencia:licencia,
+                        porcentaje:100,
+                        dias:app.txtDias,
+                        valor_dia:valorDia,
+                        valor_total:valorDia*app.txtDias
+                    }
+                );
+            }else{
+                valorDia = Math.ceil((valorDia*porcentaje)/100);
+                valorTotal = valorDia*this.txtDias;
+                this.arrDetalle.push(
+                    {
+                        mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
+                        licencia:licencia,
+                        porcentaje:porcentaje,
+                        dias:app.txtDias,
+                        valor_dia:valorDia,
+                        valor_total:valorTotal
+                    }
+                );
+            }
             this.getTotal();
         },
         getTotal:function(){
