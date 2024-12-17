@@ -115,7 +115,7 @@
                                     <label class="form-label m-0" for="">Valor recursos<span class="text-danger fw-bolder">*</span></label>
                                     <div class="form-number number-primary">
                                         <span></span>
-                                        <input type="text" v-model="recursoFormat" @input="formatInputNumber('recursoFormat', 'recurso')">
+                                        <input type="text" v-model="recursoFormat" @input="formatInputNumber('recursoFormat', 'recurso')" class="text-right">
                                     </div>
                                 </div>
                             </div>

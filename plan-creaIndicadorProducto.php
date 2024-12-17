@@ -140,7 +140,7 @@
                                     <label class="form-label m-0" for="">Valor cuatrienio (pesos)<span class="text-danger fw-bolder">*</span></label>
                                     <div class="form-number number-primary">
                                         <span></span>
-                                        <input type="text" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
+                                        <input type="text" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')" class="text-right">
                                     </div>
                                 </div>
 
