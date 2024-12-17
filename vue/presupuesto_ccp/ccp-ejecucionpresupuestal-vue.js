@@ -2405,5 +2405,10 @@ var app = new Vue({
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
 
+        nombreSeccion: function(sec){
+            let  nomSeccion = this.seccionesPresupuestales.find(x => x[0] == sec);
+            return nomSeccion == undefined ? '' : nomSeccion[1];
+        }
+
     }
 });

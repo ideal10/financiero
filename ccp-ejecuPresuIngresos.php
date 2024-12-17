@@ -254,7 +254,7 @@
                                 <tbody>
                                     <tr v-for="(det,index) in arbolIngresos" :style="esBienesServicios(det[0]) == true ? myStyle : ''" v-bind:class="[det[8] != '' ? 'bienesServicios' : (det[2] === 'C' ? 'captura' : 'agregado'), (index % 2 ? 'contenidonew00' : 'contenidonew01')]" v-on:dblclick="auxiliarDetalle(det)">
 										<td style="width:3%; text-align:center; ">{{ det[3] }}</td>
-										<td style="width:3%; text-align:center;">{{ det[4] }}</td>
+										<td style="width:3%; text-align:center;">{{ det[4] }} {{ nombreSeccion(det[4]) }}</td>
 										<td style="width:5%; text-align:left;">{{ det[0] }}</td>
 										<td style="text-align:left;">{{ det[1] }}</td>
                                         <td>{{ det[19] }}</td>

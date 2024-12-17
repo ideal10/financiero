@@ -462,6 +462,11 @@ let app = new Vue({
                 window.open(x, '_blank');
                 window.focus();
             }
+        },
+
+        nombreSeccion: function(sec){
+            let  nomSeccion = this.seccionPresupuestal.find(x => x[0] == sec);
+            return nomSeccion == undefined ? '' : nomSeccion[1];
         }
     }
 });

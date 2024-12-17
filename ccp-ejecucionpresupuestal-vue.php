@@ -433,7 +433,7 @@
                                 <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[19]) < 0 ? 'colorFila1' : (Math.trunc(row[15]) < Math.trunc(row[16]) ? 'colorFila1' : (Math.trunc(row[16]) < Math.trunc(row[17]) ? 'colorFila1' : (Math.trunc(row[17]) < Math.trunc(row[18]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
 
                                     <td style="width:2%;">{{ row[7] }} {{ row[8] }}</td>
-                                    <td style="width:2%;">{{ row[4] }}</td>
+                                    <td style="width:2%;">{{ row[4] }} {{ nombreSeccion(row[4]) }}</td>
                                     <td style="width:2%;">{{ row[5] }}</td>
                                     <td style="width:5%;" v-on:dblclick="auxiliarDetalle(row)" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[0] }}</td>
                                     <td>{{ row[1] }}</td>
