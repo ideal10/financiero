@@ -38,10 +38,11 @@
 
             $sqlExtra="INSERT INTO hum_novedadextras(cab_id, contrato_id, ord_diurna,ord_nocturna,dom_diurna,dom_nocturna,rec_nocturna,
             rec_dom_diurna,rec_dom_nocturna,salario,total_extra,total_recargo,total) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
-
             foreach ($data as $d) {
                 $detalle = $d['detalle'];
+                //dep($detalle);
                 foreach ($detalle as $det) {
+                    $det['salario'] = $det['salario'] !="" ? $det['salario'] : 0;
                     $det['is_checked_salud_empleado'] = $det['is_checked_salud_empleado'] != 1 ? "N" : "S";
                     $det['is_checked_salud_empresa'] = $det['is_checked_salud_empresa'] != 1 ? "N" : "S";
                     $det['is_checked_pension_empleado'] = $det['is_checked_pension_empleado'] != 1 ? "N" : "S";
