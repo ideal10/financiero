@@ -140,8 +140,8 @@
                     $dataTemp["value_ppto"] = round($presupuesto["valuePresupuesto"], 2);
                     $dataTemp["value_cont"] = round($valueContabilidad, 2);
                     $valorTotalModulo += round($acuerdo["valor_abonado"], 2);
-                    $valorTotalCont += round($presupuesto["valuePresupuesto"], 2);
-                    $valorTotalPresu +=  round($valueContabilidad, 2);
+                    $valorTotalPresu += round($presupuesto["valuePresupuesto"], 2);
+                    $valorTotalCont +=  round($valueContabilidad, 2);
                     array_push($data, $dataTemp);
                 }
             
@@ -278,6 +278,67 @@
                 $dataTemp["value_ppto"] = round($presupuesto["valuePresupuesto"], 2);
     
                 echo json_encode($dataTemp,JSON_UNESCAPED_UNICODE);
+            }
+
+            die();
+        }
+
+        public function reflejarMasivoPptoRecaudo() {
+
+            if(!empty($_SESSION))  {
+                $fechaIni = $_POST['fechaIni'];
+                $fechaFin = $_POST['fechaFin'];
+                $vigencia = "";
+    
+                $sqlRecaudo = "SELECT numero_factura, fecha_recaudo, valor_pago, descuento_intereses, codigo_recaudo FROM srv_recaudo_factura WHERE fecha_recaudo BETWEEN '$fechaIni' AND '$fechaFin'";
+                $recaudo = $this->select_all($sqlRecaudo);
+
+                foreach($recaudo as $recaudo) {
+                    $consecutivo = $valorSubTotal = $valorTotal = 0;
+                    $consecutivo = $recaudo["codigo_recaudo"];
+
+                    $sql_delete_ppto = "DELETE FROM srv_recaudo_factura_ppto WHERE codigo_recaudo = $consecutivo";
+                    $this->delete($sql_delete_ppto);
+
+                    $fechaComoEntero = strtotime($recaudo["fecha_recaudo"]);
+                    $vigencia = date("Y", $fechaComoEntero);
+
+                    $sqlDetalle = "SELECT id_servicio AS servicioId, SUM(credito) AS valueCredito, SUM(debito) AS valueDebito FROM srvdetalles_facturacion WHERE numero_facturacion = $recaudo[numero_factura] AND tipo_movimiento = '101' GROUP BY id_servicio;";
+                    $detalles = $this->select_all($sqlDetalle);
+
+                    foreach ($detalles as $key => $detalle) {
+                        $valorServicio = 0;
+                        $valorServicio = $detalle["valueCredito"] - $detalle["valueDebito"];
+        
+                        if ($recaudo["descuento_intereses"] > 0) {
+                            $interesesServicio = $descuento = $porcentaje = 0;
+                            $interesesServicio = $this->searchValueInteresServ($recaudo["numero_factura"], $detalle["servicioId"]);
+                            $porcentaje = $recaudo["descuento_intereses"] / 100;
+                            $descuento = round(($interesesServicio * $porcentaje), 2);
+                            $valorServicio = $valorServicio - $descuento;
+                        }
+                        $valorServicio = ceil($valorServicio / 100);
+                        $valorServicio = $valorServicio * 100;               
+                        $valorSubTotal = $valorSubTotal + $valorServicio;
+        
+                        if ($valorSubTotal > $recaudo["valor_pago"]) {
+                            $valorServicio = $recaudo["valor_pago"] - $valorTotal;
+                        }
+        
+                        $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $detalle[servicioId]";
+                        $servicio = $this->select($sqlServicio);
+                        
+                        $sqlInsertPresu = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                        $datosInsert = [$consecutivo, $detalle['servicioId'], $valorServicio, $vigencia, $servicio['cuenta'], $servicio['fuente'], $servicio['productoservicio'], $servicio['seccion_presupuestal'], 'CSF', '1'];
+                        $this->insert($sqlInsertPresu, $datosInsert);
+                        
+                        $valorTotal = $valorTotal + $valorServicio;
+                    }
+                }
+
+                $status = true;
+    
+                echo json_encode($status,JSON_UNESCAPED_UNICODE);
             }
 
             die();
@@ -662,6 +723,8 @@
         }
         else if ($_POST["action"] == "reflejaCont02") {
             $obj->reflejaContAcuerdo();
+        } else if ($_POST["action"] == "reflejarMasivoPptoRecaudo") {
+            $obj->reflejarMasivoPptoRecaudo();
         }
     }
 

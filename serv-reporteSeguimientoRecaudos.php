@@ -99,7 +99,7 @@
                                     <th>Fecha</th>
                                     <th>Servicios publicos</th>
                                     <th>Presupuesto</th>
-                                    <th>Reflejar</th>
+                                    <th>Reflejar <button type="button" class="btn btn-primary btn-sm" v-if="valorTotalModulo != valorTotalPresu" @click="refejaMasivoPptoRecaudo()" >Reflejar</button></th>
                                     <th>Contabilidad</th>
                                     <th>Reflejar</th>
                                 </tr>
@@ -133,9 +133,9 @@
                                 <tr class="fw-bold">
                                     <td class="text-right" colspan="4">Total:</td>
                                     <td class="text-right">{{formatNumero(valorTotalModulo)}}</td>
-                                    <td class="text-right">{{formatNumero(valorTotalCont)}}</td>
-                                    <td></td>
                                     <td class="text-right">{{formatNumero(valorTotalPresu)}}</td>
+                                    <td></td> 
+                                    <td class="text-right">{{formatNumero(valorTotalCont)}}</td>
                                 </tr>
                             </tfoot>
                         </table>

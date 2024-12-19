@@ -92,6 +92,21 @@ var app = new Vue({
             }
         },
 
+        async refejaMasivoPptoRecaudo() {
+            const formData = new FormData();
+            formData.append("action","reflejarMasivoPptoRecaudo");
+            formData.append("fechaIni",this.fechaIni);
+            formData.append("fechaFin",this.fechaFin);
+            this.isLoading = true;
+            
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+
+            
+            this.searchData();
+            this.isLoading = false;
+        },
+
         // downloadFormat: function(format) {
         //     const form = document.createElement("form");
         //     form.method = "post";
