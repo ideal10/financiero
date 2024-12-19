@@ -78,54 +78,6 @@
                                 "S"
                             ]
                         );
-                        //Transporte
-                        $request = $this->insert($sql,
-                    [
-                                $this->intConsecutivo,
-                                "05",
-                                $this->strDescripcion,
-                                $det['codigo'],
-                                $det['documento'],
-                                $det['salario'],
-                                $det['dias'],
-                                $det['transporte'],
-                                $det['is_checked_salud_empleado'],
-                                $det['is_checked_salud_empresa'],
-                                $det['is_checked_pension_empleado'],
-                                $det['is_checked_pension_empresa'],
-                                $det['is_checked_arl'],
-                                $det['is_checked_ccf'],
-                                $det['is_checked_icbf'],
-                                $det['is_checked_sena'],
-                                $det['is_checked_inst_tecnico'],
-                                $det['is_checked_esap'],
-                                "S"
-                            ]
-                        );
-                        //Alimentacion
-                        $request = $this->insert($sql,
-                    [
-                                $this->intConsecutivo,
-                                "04",
-                                $this->strDescripcion,
-                                $det['codigo'],
-                                $det['documento'],
-                                $det['salario'],
-                                $det['dias'],
-                                $det['alimentacion'],
-                                $det['is_checked_salud_empleado'],
-                                $det['is_checked_salud_empresa'],
-                                $det['is_checked_pension_empleado'],
-                                $det['is_checked_pension_empresa'],
-                                $det['is_checked_arl'],
-                                $det['is_checked_ccf'],
-                                $det['is_checked_icbf'],
-                                $det['is_checked_sena'],
-                                $det['is_checked_inst_tecnico'],
-                                $det['is_checked_esap'],
-                                "S"
-                            ]
-                        );
                     }else if($d['codigo'] == "02"){
                         //Extras
                         $request = $this->insert($sqlExtra,
@@ -147,6 +99,9 @@
                         );
                     }else{
                         //Otros pagos
+                        $valor = $det['valor_otros'];
+                        if($d['codigo'] == "05"){$valor = $det['transporte'];
+                        }else if($d['codigo']=="04"){$valor = $det['alimentacion'];}
                         $request = $this->insert($sql,
                     [
                                 $this->intConsecutivo,
@@ -156,7 +111,7 @@
                                 $det['documento'],
                                 $det['salario'],
                                 $det['dias'],
-                                $det['valor_otros'],
+                                $valor,
                                 $det['is_checked_salud_empleado'],
                                 $det['is_checked_salud_empresa'],
                                 $det['is_checked_pension_empleado'],
@@ -172,7 +127,6 @@
                         );
                     }
                 }
-
             }
             return $request;
         }

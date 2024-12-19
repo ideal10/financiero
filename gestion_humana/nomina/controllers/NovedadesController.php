@@ -31,7 +31,6 @@
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-
                         $request = $this->insertData($strFecha,$intMes,$intAnio,$strDescripcion);
                         $id = $request;
                     }else{
@@ -79,22 +78,12 @@
                             $totalDetVar = count($arrDetSueldo);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $sueldo = $arrDetSueldo[$j];
-                                $transporte = 0;
-                                $alimentacion = 0;
-                                if($sueldo['valorb'] <= $arrGenerales['salario']*2  ){
-                                    $transporte = array_values(array_filter($arrDet,function($e)use($sueldo){
-                                        return $e['tipo']== "05" && $sueldo['documento'] == $e['documento'];
-                                    }))[0]['valord'];
-                                    $alimentacion = array_values(array_filter($arrDet,function($e)use($sueldo){
-                                        return $e['tipo']== "04" && $sueldo['documento'] == $e['documento'];
-                                    }))[0]['valord'];
-                                }
                                 $contrato = array_values(array_filter(
                                     $arrContratos,function($co)use($sueldo){return $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'];})
                                 )[0];
                                 array_push($detalle,[
-                                    "transporte"=>$transporte,
-                                    "alimentacion"=>$alimentacion,
+                                    "transporte"=>0,
+                                    "alimentacion"=>0,
                                     "dias"=>$sueldo['dias'],
                                     "dias_original"=>$contrato['dias'],
                                     "valor_dias"=>round(($sueldo['valorb']/$contrato['dias'])*$sueldo['dias']),
@@ -220,10 +209,12 @@
                                 $sueldo = $arrDetOtros[$j];
                                 $contrato = array_values(array_filter(
                                     $arrContratos,function($co)use($sueldo){return $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'];})
-                                )[0];
+                                    )[0];
+                                $transporte = $e['codigo'] == "05" ? $sueldo['valord'] : 0;
+                                $alimentacion = $e['codigo'] == "04" ? $sueldo['valord'] : 0;
                                 array_push($detalle,[
-                                    "transporte"=>0,
-                                    "alimentacion"=>0,
+                                    "transporte"=>$transporte,
+                                    "alimentacion"=>$alimentacion,
                                     "dias"=>$sueldo['dias'],
                                     "dias_original"=>$contrato['dias'],
                                     "valor_dias"=>round(($sueldo['valorb']/$contrato['dias'])*$sueldo['dias']),
