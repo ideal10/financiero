@@ -176,7 +176,9 @@
         $strUsuario = $_SESSION['usuario'];
         $strCedula = $_SESSION['cedulausu'];
         $nombreFuncion = ucwords(strtolower($nombreFuncion));
-        verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion);
+        if($nombreFuncion != "" && $tablaFuncion != ""){
+            verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion);
+        }
         $strIp = getRealIP();
         $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
         $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
