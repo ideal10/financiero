@@ -390,7 +390,7 @@
     }
     function getMediosDePago(){
         $con = new Mysql();
-        $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco FROM tesomediodepago WHERE estado='S'";
+        $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco, id as medio_pago FROM tesomediodepago WHERE estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
