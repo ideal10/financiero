@@ -81,7 +81,7 @@
                     <h2 class="titulos m-0">Editar novedades de nómina</h2>
                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                     <div class="d-flex">
-                        <div class="form-control w-25">
+                        <div class="form-control w-50">
                             <label class="form-label" for="">Código:</label>
                             <div class="d-flex">
                                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
@@ -135,7 +135,7 @@
                                 <button type="button" class="btn btn-primary" @click="isModalContrato=true;">Seleccionar contratos</button>
                             </div>
                         </div>
-                        <div class="overflow-auto" style="height:40vh">
+                        <div class="overflow-auto" style="height:35vh">
                             <table class="table fw-normal">
                                 <thead class="text-center">
                                     <tr>
@@ -415,7 +415,7 @@
                                 <button type="button" class="btn btn-primary" @click="isModalContrato=true;">Seleccionar contratos</button>
                             </div>
                         </div>
-                        <div class="overflow-auto" style="height:40vh">
+                        <div class="overflow-auto" style="height:35vh">
                             <table class="table fw-normal">
                                 <thead class="text-center">
                                     <tr>
@@ -695,7 +695,7 @@
                                 <button type="button" class="btn btn-primary" @click="isModalContrato=true;">Seleccionar contratos</button>
                             </div>
                         </div>
-                        <div class="overflow-auto" style="height:40vh">
+                        <div class="overflow-auto" style="height:35vh">
                             <table class="table fw-normal">
                                 <thead class="text-center">
                                     <tr>
@@ -980,7 +980,7 @@
                                 <span class="text-primary fw-bold text-center">{{"El valor hora se calculará con base en " + txtHoraMensual+" horas mensuales"}}</span>
                             </div>
                         </div>
-                        <div class="overflow-auto" style="height:40vh">
+                        <div class="overflow-auto" style="height:35vh">
                             <table class="table fw-normal">
                                 <thead class="text-center">
                                     <tr >
@@ -1124,7 +1124,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="overflow-auto" style="height:40vh">
+                        <div class="overflow-auto" style="height:35vh">
                             <table class="table fw-normal">
                                 <thead class="text-center">
                                     <tr>
