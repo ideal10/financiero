@@ -99,7 +99,7 @@
                                             <th>Contrato</th>
                                             <th>Documento</th>
                                             <th>Empleado</th>
-                                            <th>Básico</th>
+                                            <th v-if="data.codigo == '01' || data.codigo == '02'">Básico</th>
                                             <th v-if="data.codigo == '01'">Auxilio de transporte</th>
                                             <th v-if="data.codigo == '01'">Subsidio de alimentación</th>
                                             <th>Dias</th>
@@ -110,6 +110,7 @@
                                             <th v-if="data.codigo == '02'">Total extra</th>
                                             <th v-if="data.codigo == '02'">Total recargos</th>
                                             <th v-if="data.codigo == '02'">Total</th>
+                                            <th v-if="data.codigo != '02' && data.codigo != '01'">Valor</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -117,7 +118,7 @@
                                             <td class="text-center">{{det.contrato.codigo}}</td>
                                             <td>{{det.contrato.tercero}}</td>
                                             <td>{{det.contrato.nombre}}</td>
-                                            <td class="text-right">{{formatMoney(det.salario)}}</td>
+                                            <td class="text-right" v-if="data.codigo == '01' || data.codigo == '02'">{{formatMoney(det.salario)}}</td>
                                             <td class="text-right" v-if="data.codigo == '01'">{{formatMoney(det.transporte)}}</td>
                                             <td class="text-right" v-if="data.codigo == '01'">{{formatMoney(det.alimentacion)}}</td>
                                             <td class="text-center">{{det.dias}}</td>
@@ -128,6 +129,7 @@
                                             <td class="text-right" v-if="data.codigo == '02'">{{formatMoney(det.total_extra)}}</td>
                                             <td class="text-right" v-if="data.codigo == '02'">{{formatMoney(det.total_recargo)}}</td>
                                             <td class="text-right" v-if="data.codigo == '02'">{{formatMoney(det.total)}}</td>
+                                            <td class="text-right" v-if="data.codigo != '02' && data.codigo != '01'">{{formatMoney(det.valor_otros)}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
