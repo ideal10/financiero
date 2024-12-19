@@ -170,15 +170,25 @@
             }
         }
     }
-    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo){
+    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = ''){
         $con = new Mysql();
         $strAccion = strClean(ucwords(strtolower($strAccion)));
         $strUsuario = $_SESSION['usuario'];
         $strCedula = $_SESSION['cedulausu'];
+        verificaNombreFuncion($intFuncion, $nombreFuncion);
         $strIp = getRealIP();
         $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
         $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
         $con->insert($sql,$arrData);
+    }
+    function verificaNombreFuncion($intFuncion, $nombreFuncion){
+        $con = new Mysql();
+        $sql = "SELECT * FROM teso_funciones WHERE id = $intFuncion";
+        $request = $con->select($sql);
+        if(empty($request)){
+            $sqlrInsert = "INSERT INTO teso_funciones(id, nombre) VALUES(?,?)";
+            $con->insert($sqlrInsert,array($intFuncion,$nombreFuncion));
+        }
     }
     function formatNum(int $num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
         $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
@@ -348,6 +358,13 @@
         $request = $con->select_all($sql);
         return $request;
     }
+
+    function getCentroCosto($code){
+        $con = new Mysql();
+        $sql= "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $code";
+        $request = $con->select($sql);
+        return $request;
+    }
     function getConceptoDet($code,$module,$type,$center){
         $type = strtoupper($type);
         $con = new Mysql();
@@ -359,13 +376,19 @@
     }
     function getCuentasBancos(){
         $con = new Mysql();
-        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
         FROM tesobancosctas TB1
         INNER JOIN terceros TB2
         ON TB1.tercero = TB2.cedulanit
         INNER JOIN cuentasnicsp TB3
         ON TB1.cuenta=TB3.cuenta
         WHERE TB1.estado='S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getMediosDePago(){
+        $con = new Mysql();
+        $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco FROM tesomediodepago WHERE estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
