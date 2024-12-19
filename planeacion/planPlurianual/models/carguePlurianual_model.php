@@ -77,7 +77,7 @@
                 $this->insert($sql_det, $value_fuente_12);
                 $value_fuente_13 = [$plurianualId, 13, $d["fuente_13"]["valor_01"], $d["fuente_13"]["valor_02"], $d["fuente_13"]["valor_03"], $d["fuente_13"]["valor_04"]];
                 $this->insert($sql_det, $value_fuente_13);
-                $value_fuente_14 = [$plurianualId, 13, $d["fuente_14"]["valor_01"], $d["fuente_14"]["valor_02"], $d["fuente_14"]["valor_03"], $d["fuente_14"]["valor_04"]];
+                $value_fuente_14 = [$plurianualId, 14, $d["fuente_14"]["valor_01"], $d["fuente_14"]["valor_02"], $d["fuente_14"]["valor_03"], $d["fuente_14"]["valor_04"]];
                 $this->insert($sql_det, $value_fuente_14);
                 $value_fuente_15 = [$plurianualId, 15, $d["fuente_15"]["valor_01"], $d["fuente_15"]["valor_02"], $d["fuente_15"]["valor_03"], $d["fuente_15"]["valor_04"]];
                 $this->insert($sql_det, $value_fuente_15);
