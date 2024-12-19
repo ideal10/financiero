@@ -170,24 +170,25 @@
             }
         }
     }
-    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = ''){
+    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = '',string $tablaFuncion=""){
         $con = new Mysql();
         $strAccion = strClean(ucwords(strtolower($strAccion)));
         $strUsuario = $_SESSION['usuario'];
         $strCedula = $_SESSION['cedulausu'];
-        verificaNombreFuncion($intFuncion, $nombreFuncion);
+        $nombreFuncion = ucwords(strtolower($nombreFuncion));
+        verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion);
         $strIp = getRealIP();
         $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
         $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
         $con->insert($sql,$arrData);
     }
 
-    function verificaNombreFuncion($intFuncion, $nombreFuncion){
+    function verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion){
         $con = new Mysql();
-        $sql = "SELECT * FROM teso_funciones WHERE id = $intFuncion";
+        $sql = "SELECT * FROM $tablaFuncion WHERE id = $intFuncion";
         $request = $con->select($sql);
         if(empty($request)){
-            $sqlrInsert = "INSERT INTO teso_funciones(id, nombre) VALUES(?,?)";
+            $sqlrInsert = "INSERT INTO $tablaFuncion(id, nombre) VALUES(?,?)";
             $con->insert($sqlrInsert,array($intFuncion,$nombreFuncion));
         }
     }
