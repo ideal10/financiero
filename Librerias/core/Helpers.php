@@ -181,6 +181,7 @@
         $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
         $con->insert($sql,$arrData);
     }
+<<<<<<< HEAD
     function verificaNombreFuncion($intFuncion, $nombreFuncion){
         $con = new Mysql();
         $sql = "SELECT * FROM teso_funciones WHERE id = $intFuncion";
@@ -191,6 +192,9 @@
         }
     }
     function formatNum(int $num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
+=======
+    function formatNum($num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
+>>>>>>> refs/remotes/origin/master
         $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
