@@ -18,13 +18,15 @@
         private $intTotalVacaciones;
         private $strCodEps;
         private $strCodEpsAnt;
+        private $intVigencia;
 
         function __construct(){
             parent::__construct();
         }
 
         public function insertData(string $strFecha,string $strFechaInicial,string $strFechaFinal, string $strCheckArl,
-        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,array $arrContrato,string $strCodEps,string $strCodEpsAnt){
+        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,
+        array $arrContrato,string $strCodEps,string $strCodEpsAnt,int $intVigencia){
             $this->strFecha = $strFecha;
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
@@ -36,9 +38,9 @@
             $this->intTotalVacaciones = $intTotalVacaciones;
             $this->strCodEps = $strCodEps;
             $this->strCodEpsAnt = $strCodEpsAnt;
-
+            $this->intVigencia = $intVigencia;
             $sql="INSERT INTO hum_incapacidades (fecha,doc_funcionario,cod_inca_n,cod_inca_a,salario,fecha_ini,fecha_fin,valor_total,paga_ibc,paga_arl,paga_para,
-            meses,dias_total,estado,cod_fun) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            meses,dias_total,estado,cod_fun,vigencia) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->strFecha,
                 $arrContrato['tercero'],
@@ -55,14 +57,16 @@
                 $this->intTotalVacaciones,
                 "S",
                 $arrContrato['codigo'],
+                $this->intVigencia
             ]);
             return $request;
         }
-        public function insertDet(int $intConsecutivo,array $data,array $contrato ){
+        public function insertDet(int $intConsecutivo,array $data,array $contrato,int $intVigencia ){
             $this->intConsecutivo = $intConsecutivo;
+            $this->intVigencia = $intVigencia;
             $this->delete("DELETE FROM hum_incapacidades_det WHERE num_inca = $this->intConsecutivo");
-            $sql = "INSERT INTO hum_incapacidades_det(doc_funcionario,num_inca,tipo_inca,porcentaje,mes,dias_inca,valor_dia,valor_total,estado,cod_fun)
-            VALUES(?,?,?,?,?,?,?,?,?,?)";
+            $sql = "INSERT INTO hum_incapacidades_det(doc_funcionario,num_inca,tipo_inca,porcentaje,mes,dias_inca,
+            valor_dia,valor_total,estado,cod_fun,vigencia) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
             foreach ($data as $e) {
                 $this->insert($sql,[
                     $contrato['tercero'],
@@ -74,13 +78,15 @@
                     $e['valor_dia'],
                     $e['valor_total'],
                     "S",
-                    $contrato['codigo']
+                    $contrato['codigo'],
+                    $this->intVigencia
                 ]);
 
             }
         }
         public function updateData(int $intConsecutivo,string $strFecha,string $strFechaInicial,string $strFechaFinal, string $strCheckArl,
-        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,array $arrContrato,string $strCodEps,string $strCodEpsAnt){
+        string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,
+        array $arrContrato,string $strCodEps,string $strCodEpsAnt,int $intVigencia){
             $this->strFecha = $strFecha;
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
@@ -93,9 +99,10 @@
             $this->strCodEps = $strCodEps;
             $this->strCodEpsAnt = $strCodEpsAnt;
             $this->intConsecutivo = $intConsecutivo;
+            $this->intVigencia = $intVigencia;
 
             $sql="UPDATE hum_incapacidades SET cod_inca_n=?,cod_inca_a=?,salario=?,fecha_ini=?,fecha_fin=?,valor_total=?,paga_ibc=?,paga_arl=?,paga_para=?,
-            meses=?,dias_total=? WHERE num_inca = $this->intConsecutivo";
+            meses=?,dias_total=?,vigencia=? WHERE num_inca = $this->intConsecutivo";
 
             $request = $this->update($sql,[
                 $this->strCodEps,
@@ -108,7 +115,8 @@
                 $this->strCheckArl,
                 $this->strCheckPara,
                 $this->strMeses,
-                $this->intTotalVacaciones
+                $this->intTotalVacaciones,
+                $this->intVigencia
             ]);
             return $request;
         }
