@@ -293,6 +293,23 @@ var app = new Vue({
                                 valor_total:totalDemasDias
                             }
                         );
+                    }else{
+                        valorDia = (valorDia*porcentaje)/100;
+                        if(valorDia <= valorDiaMin){
+                            valorDia = valorDiaMin;
+                        }
+                        valorDia = Math.ceil(valorDia);
+                        valorTotal = this.txtDias*valorDia;
+                        this.arrDetalle.push(
+                            {
+                                mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
+                                licencia:licencia,
+                                porcentaje:porcentaje,
+                                dias:this.txtDias,
+                                valor_dia:valorDia,
+                                valor_total:valorTotal
+                            },
+                        );
                     }
                 }else{
                     valorDia = (valorDia*porcentaje)/100;
