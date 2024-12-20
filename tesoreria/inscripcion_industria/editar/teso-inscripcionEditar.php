@@ -174,7 +174,7 @@
             FROM tesoindustria
             WHERE tercero = '$cedula' AND ageliquidado >= '$año' AND ageliquidado <= '$this->strVigencia' AND estado != 'N'
             ORDER BY ageliquidado";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),mode: MYSQLI_ASSOC);
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             //Obtengo la cantidad de años que se deben liquidar desde la fecha de registro
             for ($i=$año; $i <= $this->strVigencia; $i++) {
                 array_push($arrAños,$i);
