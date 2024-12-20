@@ -73,13 +73,25 @@
                     <div>
                         <h2 class="titulos m-0">Creación plurianual</h2>
                         
-                        <div class="form-control w-25">
-                            <label class="form-label m-0" for="">Plan de desarrollo territorial<span class="text-danger fw-bolder">*</span></label>
-                            <select v-model="pdtId" @change="getData()">
-                                <option value="" selected>Seleccione</option>
-                                <option v-for="(pdt, index) in planes" :value="pdt.id">{{pdt.nombre_pdt}}</option>
-                            </select>
+                        <div class="d-flex w-50">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Plan de desarrollo territorial<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="pdtId" @change="getData()">
+                                    <option value="" selected>Seleccione</option>
+                                    <option v-for="(pdt, index) in planes" :value="pdt.id">{{pdt.nombre_pdt}}</option>
+                                </select>
+                            </div>
+
+                            <div class="form-control w-50">
+                                <label class="form-label m-0" for="">Id:</label>
+                                <div class="d-flex">
+                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                    <input type="text" style="text-align:center;" v-model="id" @change="nextItem()" readonly>
+                                    <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                </div>
+                            </div>    
                         </div>
+                        
 
                         <div ref="rTabs" class="nav-tabs bg-white p-1">
                             <div class="nav-item" :class="tabInformacion == true ? 'active' : ''" @click="tabInformacion=true;tabValores=false;">Plan plurianual</div>

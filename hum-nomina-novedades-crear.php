@@ -83,7 +83,9 @@
                         </div>
                         <div class="form-control">
                             <label class="form-label">Año<span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="number" min="1900" max="2099" step="1" v-model="txtAnio"/>
+                            <select v-model="selectVigencia">
+                                <option v-for="(data,index) in arrVigencias" :key="index" :value="data">{{data}}</option>
+                            </select>
                         </div>
                         <div class="form-control">
                             <label class="form-label">Mes<span class="text-danger fw-bolder">*</span>:</label>
@@ -106,6 +108,10 @@
                     <div class="nav-item" @click="showTab(3);indexOtros=3">Subsidio de alimentación</div>
                     <div class="nav-item" @click="showTab(4);indexOtros=1">Horas extras</div>
                     <div class="nav-item" @click="showTab(5);indexOtros=2;selectTipoPago=arrSelectVariablesPago[0].codigo">Otros pagos</div>
+                    <div class="nav-item" @click="showTab(6);">Vacaciones</div>
+                    <div class="nav-item" @click="showTab(7);">Incapacidades</div>
+                    <div class="nav-item" @click="showTab(8);">Descuentos</div>
+                    <div class="nav-item" @click="showTab(9);">Retenciones</div>
                 </div>
                 <div ref="rTabsContent" class="nav-tabs-content">
                     <div class="nav-content active">
@@ -120,8 +126,12 @@
                                 <thead class="text-center">
                                     <tr>
                                         <th>Empleado</th>
+                                        <th>CC/NIT</th>
                                         <th>Básico</th>
                                         <th>Días</th>
+                                        <th>Vacaciones</th>
+                                        <th>Incapacidades</th>
+                                        <th>Dias laborados</th>
                                         <th>Básico</th>
                                         <th>
                                             <div class="d-flex">
@@ -273,6 +283,7 @@
                                 <tbody>
                                     <tr v-for="(data,index) in arrVariablesPago[indexOtros].detalle" :key="index">
                                         <td>{{data.nombre}}</td>
+                                        <td>{{data.documento}}</td>
                                         <td>
                                             <div class="d-flex">
                                                 <div class="form-control">
@@ -287,6 +298,9 @@
                                                 </div>
                                             </div>
                                         </td>
+                                        <td class="text-center">{{data.dias_vacaciones}}</td>
+                                        <td class="text-center">{{data.dias_incapacidad}}</td>
+                                        <td class="text-center">{{data.dias_laborados}}</td>
                                         <td class="text-right">{{formatMoney(data.valor_dias)}}</td>
                                         <td>
                                             <div class="d-flex justify-center align-items-center">
@@ -1375,6 +1389,10 @@
                             </table>
                         </div>
                     </div>
+                    <div class="nav-content"></div>
+                    <div class="nav-content"></div>
+                    <div class="nav-content"></div>
+                    <div class="nav-content"></div>
                 </div>
             </section>
             <!-- MODALES-->

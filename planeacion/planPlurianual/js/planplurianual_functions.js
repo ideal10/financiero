@@ -121,6 +121,7 @@ var app = new Vue({
             formData.append("id", this.id);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.arrConsecutivos = objData.consecutivos;
             this.planes = objData.planes;
             this.sectoresCopy = this.sectores = objData.sectores;
             this.pdtId = objData.data.pdt_id;
@@ -213,7 +214,7 @@ var app = new Vue({
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href="plan-editaFuentesPpi"+'?id='+id;
+            window.location.href="plan-editaPlurianual"+'?id='+id;
         },
 
         sumaTotales() {
