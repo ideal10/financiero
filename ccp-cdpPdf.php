@@ -278,7 +278,7 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
               $v=$pdf->gety();
           } */
     $pdf->setFont('helvetica', 'B', 6);
-    $pdf->ln(4);
+    $pdf->ln(10);
     $v = $pdf->gety();
     if ($v >= 180) {
         $pdf->AddPage();
