@@ -7,9 +7,11 @@
     class NovedadesController extends NovedadesModel{
         public function getData(){
             if(!empty($_SESSION)){
+                $intMes = intval($_POST['mes']);
+                $intAnio = intval($_POST['anio']);
                 $arrResponse = [
                     "meses"=>$this->selectMeses(),
-                    "contratos"=>$this->selectContratos(),
+                    "contratos"=>$this->selectContratos($intAnio,$intMes),
                     "hora"=>$this->selectHorasMensuales(),
                     "variables"=>$this->selectVariablesPago(),
                     "generales"=>$this->selectGenerales()
@@ -60,6 +62,8 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
+                $intMes = intval($_POST['mes']);
+                $intAnio = intval($_POST['anio']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
                     $arrGenerales = $this->selectGenerales();
@@ -69,7 +73,7 @@
                     $arrDetSueldo = array_values(array_filter($arrDet,function($e){return $e['tipo']== "01";}));
                     $arrVariables = $this->selectVariablesPago();
                     $totalVariables = count($arrVariables);
-                    $arrContratos = $this->selectContratos();
+                    $arrContratos = $this->selectContratos($intAnio,$intMes);
                     unset($request['novedad_pago'],$request['novedad_extra']);
                     for ($i=0; $i < $totalVariables ; $i++) {
                         $e = $arrVariables[$i];

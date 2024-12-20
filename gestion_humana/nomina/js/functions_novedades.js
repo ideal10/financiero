@@ -40,6 +40,8 @@ var app = new Vue({
             txtSalarioMinimo:0,
             txtPrenomina:0,
             indexOtros:0,
+            arrVigencias:[],
+            selectVigencia:0,
         }
     },
     mounted() {
@@ -65,8 +67,17 @@ var app = new Vue({
             : `$${formattedInteger}`;
         },
         getData:async function(){
+            for (let i = 2019; i <= new Date().getFullYear(); i++) {
+                this.arrVigencias.unshift(i);
+            }
+            this.selectMes = new Date().getMonth()+1;
+            this.selectVigencia = this.arrVigencias[0];
+
             const formData = new FormData();
             formData.append("action","get");
+            formData.append("anio",this.selectVigencia);
+            formData.append("mes",this.selectMes);
+
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrVariablesPago = objData.variables;
@@ -79,6 +90,7 @@ var app = new Vue({
             this.txtAuxAlimentacion = objData.generales.alimentacion;
             this.txtAuxTransporte = objData.generales.transporte;
             this.txtSalarioMinimo = objData.generales.salario;
+
         },
         search:function(type=""){
             let search = "";
@@ -93,6 +105,8 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
+            formData.append("anio",app.selectVigencia);
+            formData.append("mes",app.selectMes);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
@@ -219,7 +233,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","save");
                     formData.append("consecutivo",app.txtConsecutivo);
-                    formData.append("anio",app.txtAnio);
+                    formData.append("anio",app.selectVigencia);
                     formData.append("mes",app.selectMes);
                     formData.append("fecha",app.txtFecha);
                     formData.append("descripcion",app.txtDescripcion);
@@ -371,16 +385,22 @@ var app = new Vue({
                         if(arrInArray.length == 0){
                             let transporte = 0;
                             let alimentacion = 0;
+                            let vacaciones = parseInt(e.dias_vacaciones);
+                            let incapacidad = parseInt(e.dias_incapacidad);
+                            let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
                             if(e.salario <= app.txtSalarioMinimo*2){
-                                transporte = Math.round((app.txtAuxTransporte/e.dias)*e.dias);
-                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*e.dias);
+                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
+                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }
                             arrDetPago.push({
                                 transporte:transporte,
                                 alimentacion:alimentacion,
                                 dias:e.dias,
                                 dias_original:e.dias,
-                                valor_dias:Math.round((e.salario/e.dias)*e.dias),
+                                dias_laborados:diasLaborados,
+                                dias_vacaciones:e.dias_vacaciones,
+                                dias_incapacidad:e.dias_incapacidad,
+                                valor_dias:Math.round((e.salario/e.dias)*diasLaborados),
                                 codigo:e.codigo,
                                 nombre:e.nombre,
                                 documento:e.tercero,
@@ -436,16 +456,22 @@ var app = new Vue({
                         if(e.is_checked){
                             let transporte = 0;
                             let alimentacion = 0;
+                            let vacaciones = parseInt(e.dias_vacaciones);
+                            let incapacidad = parseInt(e.dias_incapacidad);
+                            let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
                             if(e.salario <= app.txtSalarioMinimo*2){
-                                transporte = Math.round((app.txtAuxTransporte/e.dias)*e.dias);
-                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*e.dias);
+                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
+                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }
                             arrDetPago.push({
                                 transporte:transporte,
                                 alimentacion:alimentacion,
                                 dias:e.dias,
                                 dias_original:e.dias,
-                                valor_dias:Math.round((e.salario/e.dias)*e.dias),
+                                dias_laborados:diasLaborados,
+                                dias_vacaciones:e.dias_vacaciones,
+                                dias_incapacidad:e.dias_incapacidad,
+                                valor_dias:Math.round((e.salario/e.dias)*diasLaborados),
                                 codigo:e.codigo,
                                 nombre:e.nombre,
                                 documento:e.tercero,
