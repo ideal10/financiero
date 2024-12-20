@@ -7,12 +7,12 @@
     class LiquidacionIngresoController extends LiquidacionIngresoModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "terceros"=>$this->selectTerceros(),
-                    "centros"=>$this->selectCentroCostos(),
+                    "secciones"=>$this->selectSeccionesPresupuestales(),
                     "ingresos"=>$this->selectIngresos(),
                     "liquidaciones"=>$this->selectLiquidaciones()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -24,11 +24,11 @@
                     if($strMov == "101"){
                         if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
                             if(empty($_POST['concepto']) || empty($_POST['tercero'])){
-                                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                                $arrResponse = ["status" => false,"msg"=> "Error de datos"];
                             }else{
                                 $arrData = json_decode($_POST['data'],true);
                                 if(!is_array($arrData) || empty($arrData)){
-                                    $arrResponse = array("status"=>false,"msg"=>"No hay ingresos para guardar.");
+                                    $arrResponse = ['status'=> false,'msg'=> 'No hay ingresos para guardar.'];
                                 }else{
                                     $intCausacion = intval($_POST['causacion']);
                                     $strFecha = strClean($_POST['fecha']);
@@ -36,28 +36,26 @@
                                     $strConcepto = $intCausacion == 2 ? "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$strConcepto : $strConcepto;
                                     $strConcepto = strtoupper($strConcepto);
                                     $strTercero = strClean($_POST['tercero']);
+                                    $strMedioPago = strClean($_POST['mediopago']) == "CSF" ? 1 : 2;
                                     $floatTotal = floatval($_POST['total']);
-                                    $intConsecutivo = searchConsec("tesosinrecaudos", "id_recaudo");
+                                    $intConsecutivo = searchConsec("tesorecaudotransferencialiquidar", "id_recaudo");
                                     $request = $this->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
                                     if($request > 0){
-                                        $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero);
+                                        $request = $this->insertLiquidacionCab($intConsecutivo, $strFecha, $floatTotal, $strConcepto, $strTercero, $strMedioPago);
                                         if($request > 0){
-                                            $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
-                                            if($request > 0){
-                                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo);
-                                            }else{
-                                                $arrResponse = array("status"=>false,"msg"=>"Error en el detalle");
-                                            }
+                                            $request = $this->insertLiquidacionDet($request, $arrData, $intCausacion, $intConsecutivo, $strTercero);
+                                            /* $request = $this->insertLiquidacionDet($request,$strFecha,$intCausacion,$intConsecutivo,$strTercero); */
+                                            $arrResponse = $request > 0 ? ["status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo] : ["status"=>false,"msg"=>"Error en el detalle"];
                                         }else{
-                                            $arrResponse =  array("status"=>false,"msg"=>"Error en la cabecera del recaudo");
+                                            $arrResponse = ["status"=>false,"msg"=> "Error en la cabecera del recaudo"];
                                         }
                                     }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                                        $arrResponse = ["status"=>false,"msg"=> "Error en la cabecera del comprobante"];
                                     }
                                 }
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                            $arrResponse = ["status"=>false,"msg"=> "Usuario, esta fecha se encuentra bloqueda."];
                         }
                     }else{
                         if(checkBlock($_SESSION['cedulausu'],$_POST['fecha_rev'])){
@@ -67,7 +65,7 @@
                                 $strFechaRev = strClean($_POST['fecha_rev']);
                                 $strConceptoRev = strtoupper(strClean(replaceChar($_POST['concepto_rev'])));
                                 $intId = floatval($_POST['id_rev']);
-                                $request = $this->selectRecaudo($intId);
+                                $request = $this->selectRecaudoTransferenciaLiquidar($intId);
                                 if(!empty($request)){
                                     $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
                                     if($requestRev > 0){
@@ -105,9 +103,9 @@
                         if(count($request) > 1){
                             $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
                         }
-                        $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesosinrecaudos","id_recaudo"));
+                        $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesorecaudotransferencialiquidar","id_recaudo"));
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinrecaudos ","id_recaudo")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesorecaudotransferencialiquidar ","id_recaudo")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

@@ -29,6 +29,7 @@
                     $strCheckPara = strClean($_POST['check_para']);
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $strResolucion = strClean($_POST['resolucion']);
+                    $intVigencia = explode("-",$strFecha)[0];
                     $arrMeses = [];
                     $totalValor = 0;
                     $totalVacaciones = 0;
@@ -53,7 +54,8 @@
                             $totalValor,
                             $totalVacaciones,
                             $arrContrato,
-                            $strResolucion
+                            $strResolucion,
+                            $intVigencia
                         );
                         $id = $request;
                     }else{
@@ -71,11 +73,12 @@
                             $totalValor,
                             $totalVacaciones,
                             $arrContrato,
-                            $strResolucion
+                            $strResolucion,
+                            $intVigencia
                         );
                     }
                     if($request > 0){
-                        $this->insertDet($id,$arrData,$arrContrato);
+                        $this->insertDet($id,$arrData,$arrContrato,$intVigencia);
                         if($opcion == 1){
                             //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);

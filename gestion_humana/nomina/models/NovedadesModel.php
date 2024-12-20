@@ -40,7 +40,6 @@
             rec_dom_diurna,rec_dom_nocturna,salario,total_extra,total_recargo,total) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
             foreach ($data as $d) {
                 $detalle = $d['detalle'];
-                //dep($detalle);
                 foreach ($detalle as $det) {
                     $det['salario'] = $det['salario'] !="" ? $det['salario'] : 0;
                     $det['is_checked_salud_empleado'] = $det['is_checked_salud_empleado'] != 1 ? "N" : "S";
@@ -216,7 +215,9 @@
             }
             return $request;
         }
-        public function selectContratos(){
+        public function selectContratos(int $intAnio,int $intMes){
+            $this->intMes = $intMes;
+            $this->intAnio = $intAnio;
             $sql = "SELECT
             cab.id as codigo,
             cab.tercero,
@@ -300,6 +301,16 @@
                         $request[$i]['tipo'] = $arrRev['tipo'];
 
                     }
+                    $sqlVacaciones = "SELECT COALESCE(SUM(dias_vaca),0) as vacaciones FROM hum_vacaciones_det
+                    WHERE doc_funcionario = '{$contrato['tercero']}' AND mes = '$this->intMes'
+                    AND vigencia = '$this->intAnio' AND estado = 'S'";
+
+                    $sqlIncapacidad = "SELECT COALESCE(SUM(dias_inca),0) as incapacidad FROM hum_incapacidades_det
+                    WHERE doc_funcionario = '{$contrato['tercero']}' AND mes = '$this->intMes'
+                    AND vigencia = '$this->intAnio' AND estado = 'S'";
+
+                    $request[$i]['dias_vacaciones'] = $this->select($sqlVacaciones)['vacaciones'];
+                    $request[$i]['dias_incapacidad'] = $this->select($sqlIncapacidad)['incapacidad'];
                     $request[$i]['is_checked'] = 0;
                 }
             }

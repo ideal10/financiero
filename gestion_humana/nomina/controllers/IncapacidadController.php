@@ -33,6 +33,7 @@
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $strCodEps = strtoupper(strClean($_POST['cod_eps']));
                     $strCodEpsAnt = strtoupper(strClean($_POST['cod_eps_ant']));
+                    $intVigencia = explode("-",$strFecha)[0];
                     $arrMeses = [];
                     $totalValor = 0;
                     $totalVacaciones = 0;
@@ -58,7 +59,8 @@
                             $totalVacaciones,
                             $arrContrato,
                             $strCodEps,
-                            $strCodEpsAnt
+                            $strCodEpsAnt,
+                            $intVigencia
                         );
                         $id = $request;
                     }else{
@@ -77,11 +79,12 @@
                             $totalVacaciones,
                             $arrContrato,
                             $strCodEps,
-                            $strCodEpsAnt
+                            $strCodEpsAnt,
+                            $intVigencia
                         );
                     }
                     if($request > 0){
-                        $this->insertDet($id,$arrData,$arrContrato);
+                        $this->insertDet($id,$arrData,$arrContrato,$intVigencia);
                         if($opcion == 1){
                             //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
