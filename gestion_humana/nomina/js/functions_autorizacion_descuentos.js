@@ -117,10 +117,6 @@ var app = new Vue({
                 this.arrCuotas[i].valor = valor;
                 this.arrCuotas[i].valor_formateado = this.formatMoney(valor);
                 if(i < this.txtCuotas-1){
-                    /*if(this.arrCuotas[i].valor <=0){
-                        Swal.fire("Error","La cuota no puede ser menor o igual a cero, debe corregir.","error");
-                        return false;
-                    }*/
                     totalCuotas += parseFloat(this.arrCuotas[i].valor);
                 }
             }

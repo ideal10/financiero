@@ -116,7 +116,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-autorizacion-descuentos-editar?id='+data.id">
+                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-nomina-descuentos-editar?id='+data.id">
                                 <td class="text-center">{{data.id}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td>{{data.empleado}}</td>

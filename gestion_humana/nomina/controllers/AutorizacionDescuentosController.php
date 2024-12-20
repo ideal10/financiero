@@ -110,7 +110,7 @@
                 $intContrato = strClean($_POST['contrato']);
                 $strDescripcion = strClean($_POST['descripcion']);
                 $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion);
-                $this->selectTempCuotas();
+                //$this->selectTempCuotas();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

@@ -167,7 +167,7 @@
                                 <td >
                                     <div class="d-flex">
                                         <div class="form-control">
-                                            <input type="month" :value="data.mes" v-if="data.estado != 'P'">
+                                            <input type="month" v-model="data.mes" v-if="data.estado != 'P'">
                                             <input type="month" :value="data.mes" v-else disabled>
                                         </div>
                                     </div>
