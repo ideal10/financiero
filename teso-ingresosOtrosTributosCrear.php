@@ -147,7 +147,7 @@
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs inicio">
                         <div class="nav-item active" @click="showTab(1)">Ingresos</div>
-                        <div class="nav-item" @click="showTab(2)">Fuentes</div>
+                        <div v-show="selectSimple == 'S'" class="nav-item" @click="showTab(2)">Fuentes</div>
                     </div>
                     <!--CONTENIDO TABS-->
                     <div ref="rTabsContent" class="nav-tabs-content">
@@ -175,14 +175,14 @@
                                         </tr>
 
                                         <tr>
-                                            <td style="width:10%;">.: Tipo:</td>
+                                            <td>.: Tipo:</td>
                                             <td>
                                                 <select style="width:100%" v-model="selectSimple">
                                                     <option value="S" selected>Simple</option>
                                                     <option value="C">Compuesto</option>
                                                 </select>
                                             </td>
-                                            <td style="width:10%;">.: Destino:</td>
+                                            <td>.: Destino:</td>
                                             <td>
                                                 <select style="width:100%" v-model="selectDestino">
                                                     <option value="" selected>Otros</option>
@@ -191,7 +191,7 @@
                                                     <option value="M">Municipal</option>
                                                 </select>
                                             </td>
-                                            <td style="width:10%;">.: Tipo ingreso:</td>
+                                            <td>.: Tipo ingreso:</td>
                                             <td>
                                                 <select style="width:100%" v-model="selectTipoIngreso">
                                                     <option value="" selected>Otro</option>
@@ -202,7 +202,7 @@
                                                     <option value="educacion">Educacion ssf</option>
                                                 </select>
                                             </td>
-                                            <td style="width:10%;">.: Contabilizar liquidación:</td>
+                                            <td>.: Contabilizar liquidación:</td>
                                             <td>
                                                 <select style="width:100%" v-model="selectContabilizar">
                                                     <option value="S" selected>Si</option>
@@ -214,7 +214,7 @@
                                             <td class="titulos" colspan="9">.: Detalle ingreso</td>
                                         </tr>
                                         <tr>
-                                            <td style="width:10%;">.: Concepto contable:</td>
+                                            <td>.: Concepto contable:</td>
                                             <td colspan="2">
                                                 <select style="width:100%" v-model="selectConcepto">
                                                     <option disabled selected>Seleccione</option>
@@ -223,16 +223,20 @@
                                                     </option>
                                                 </select>
                                             </td>
-                                            <td style="width:5%;" v-show="selectTerceros == 2">.: ¿Afecta presupuesto?</td>
-                                            <td style="width:5%;" v-show="selectTerceros == 2">
+                                            <td v-show="selectTerceros == 2">.: ¿Afecta presupuesto?</td>
+                                            <td v-show="selectTerceros == 2">
                                                 <select style="width:100%" v-model="selectIsPresupuesto" @change="afectaPresupuesto">
                                                     <option value="1">No</option>
                                                     <option value="2">Si</option>
                                                 </select>
                                             </td>
-                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2" style="width:5%;">.: Cuenta presupuestal:</td>
-                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2"><input type="text" class="colordobleclik" v-model="objCuenta.codigo" @dblclick="isModal=true" readonly  style="width:100%"></td>
-                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2" colspan="4" ><input disabled readonly style="width:100%;" v-model="objCuenta.nombre" type="text"></td>
+                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2">.: Cuenta presupuestal:</td>
+                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2">
+                                                <input type="text" class="colordobleclik" v-model="objCuenta.codigo" @dblclick="isModal=true" readonly  style="width:100%">
+                                            </td>
+                                            <td v-show="selectIsPresupuesto == 2 && selectTerceros == 2" colspan="4" >
+                                                <input disabled readonly style="width:100%;" v-model="objCuenta.nombre" type="text">
+                                            </td>
                                         </tr>
                                         <tr>
                                             <td v-show="intType == 1 && selectIsPresupuesto == 2 && selectTerceros == 2" style="width:10%;">.: CUIN:</td>
@@ -250,6 +254,15 @@
                                             <td style="width:10%;">.: Porcentaje:</td>
 
                                             <td><input type="number" v-model="intPorcentaje" style="width:100%"></td>
+
+                                            <td v-show="selectSimple == 'C'">.: Fuente:</td>
+                                            <td v-show="selectSimple == 'C'">
+                                                <input type="text" class="colordobleclik" v-model="objFuenteComp.codigo" @dblclick="isModalFuenteComp=true" readonly  style="width:100%">
+                                            </td>
+                                            <td v-show="selectSimple == 'C'" colspan="2">
+                                                <input style="width:100%;" v-model="objFuenteComp.nombre" type="text" disabled readonly>
+                                            </td>
+
                                             <td v-show="selectSimple == 'C'"><input @click="add" type="button" style="width:100%" class="btn btn-primary" value="Agregar"></td>
                                         </tr>
                                     </tbody>
@@ -265,18 +278,18 @@
                                     <table class='inicio' align='center'>
                                         <thead>
                                             <tr >
-                                                <th class="titulosnew00" style="width: 16.6%;">Cuenta</th>
-                                                <th class="titulosnew00" style="width: 27.6%;">Nombre cuenta</th>
-                                                <th class="titulosnew00" style="width: 27.6%;">Concepto</th>
+                                                <th class="titulosnew00" style="width: 20.6%;">Cuenta CCPET</th>
+                                                <th class="titulosnew00" style="width: 20.6%;">Fuente</th>
+                                                <th class="titulosnew00" style="width: 20.6%;">Concepto</th>
                                                 <th class="titulosnew00" style="width: 16.6%;">Cuenta clasificadora</th>
-                                                <th class="titulosnew00" style="width: 5.6%;">Porcentaje</th>
+                                                <th class="titulosnew00" style="width: 16.6%;">Porcentaje</th>
                                                 <th class="titulosnew00" style="width: 5.6%;"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr align='center' style="height:50px;" v-for="(data,index) in arrDetalleIngreso" :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                                <td>{{ data.cuenta }}</td>
-                                                <td>{{ data.nombre_cuenta }}</td>
+                                                <td>{{ data.cuenta }} - {{ data.nombre_cuenta }}</td>
+                                                <td>{{ data.fuente }} - {{ data.nombre_fuente }}</td>
                                                 <td>{{ data.concepto }}</td>
                                                 <td>{{ data.cuenta_clasificadora }}</td>
                                                 <td>{{ data.porcentaje }}%</td>
@@ -529,6 +542,47 @@
                                         </thead>
                                         <tbody>
                                             <tr v-for="(data,index) in arrModalFuente" @click="selectItem(data,'fuente');isModalFuente=false;"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+                                                <td style="width:25%">{{ data.codigo}}</td>
+                                                <td style="width:65%">{{ data.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+                <div v-show="isModalFuenteComp">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-container">
+                                    <table class="inicio ancho">
+                                        <tr>
+                                            <td class="titulos" colspan="2" >.: Buscar fuente</td>
+                                            <td class="cerrar" style="width:7%" @click="isModalFuenteComp = false">Cerrar</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="search" v-model="strSearch" @keyup="search('modal_fuente')"placeholder="Buscar por código o nombre" style="width: 100%;">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="titulos" colspan="3" >.: Resultados de búsqueda</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total: {{ intResultsFuente}}</td>
+                                        </tr>
+                                    </table>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <tr>
+                                                <th style="width:25%" class="titulosnew00" >Código</th>
+                                                <th style="width:65%" class="titulosnew00" >Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrModalFuente" @click="selectItem(data,'fuenteComp');isModalFuenteComp=false;"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
                                                 <td style="width:25%">{{ data.codigo}}</td>
                                                 <td style="width:65%">{{ data.nombre}}</td>
                                             </tr>
