@@ -10,6 +10,7 @@ var app = new Vue({
             isModalBienes:false,
             isModalCuin:false,
             isModalFuente:false,
+            isModalFuenteComp:false,
             selectTerceros:2,
             selectSimple:"S",
             selectConcepto:"",
@@ -40,7 +41,9 @@ var app = new Vue({
             objServicio:{"codigo":"","nombre":""},
             objBienes:{"codigo":"","nombre":""},
             objCuin:{"codigo":"","nombre":""},
-            objFuente:{"codigo":"","nombre":""}
+            objFuente:{"codigo":"","nombre":""},
+            objFuenteComp:{"codigo":"","nombre":""},
+            fuenteComp:"",
         }
     },
     mounted() {
@@ -128,6 +131,9 @@ var app = new Vue({
             }else if(type =="fuente"){
                 this.objFuente.codigo = item.codigo;
                 this.objFuente.nombre = item.nombre;
+            }else if(type =="fuenteComp"){
+                this.objFuenteComp.codigo = item.codigo;
+                this.objFuenteComp.nombre = item.nombre;
             }
         },
         addFuente: function(){
@@ -206,7 +212,9 @@ var app = new Vue({
                     "cuenta_clasificadora":clasificador,
                     "porcentaje":porcentaje,
                     "id_concepto":idConcepto,
-                    "tipo_concepto":this.selectSimple
+                    "tipo_concepto":this.selectSimple,
+                    "fuente":this.objFuenteComp.codigo,
+                    "nombre_fuente":this.objFuenteComp.nombre
                 }
             );
             this.arrDetalleIngreso = arrDetalleCuentas;
@@ -282,10 +290,13 @@ var app = new Vue({
                 }
                 fuentes = this.arrDetalleFuentes;
                 cuenta = this.objCuenta.codigo;
-                if(fuentes.length <= 0){
-                    Swal.fire("Error","Debe agregar al menos una fuente.","error");
-                    return false;
+                if(this.selectSimple != "C"){
+                    if(fuentes.length <= 0){
+                        Swal.fire("Error","Debe agregar al menos una fuente.","error");
+                        return false;
+                    }
                 }
+
             }
             if(this.selectSimple == "C"){
                 let totalCuentas = this.arrDetalleIngreso.length
