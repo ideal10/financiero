@@ -34,7 +34,8 @@
             $this->delete("DELETE FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo");
 
             $sql="INSERT INTO hum_novedadespagos(codigo, tipo, descripcion,idfun,documento,valorb,dias,valord,pse,
-            psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,estado) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,estado,dias_vacaciones,dias_incapacidad,dias_laborados)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
             $sqlExtra="INSERT INTO hum_novedadextras(cab_id, contrato_id, ord_diurna,ord_nocturna,dom_diurna,dom_nocturna,rec_nocturna,
             rec_dom_diurna,rec_dom_nocturna,salario,total_extra,total_recargo,total) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -74,7 +75,10 @@
                                 $det['is_checked_sena'],
                                 $det['is_checked_inst_tecnico'],
                                 $det['is_checked_esap'],
-                                "S"
+                                "S",
+                                $det['dias_vacaciones'],
+                                $det['dias_incapacidad'],
+                                $det['dias_laborados'],
                             ]
                         );
                     }else if($d['codigo'] == "02"){
@@ -121,7 +125,10 @@
                                 $det['is_checked_sena'],
                                 $det['is_checked_inst_tecnico'],
                                 $det['is_checked_esap'],
-                                "S"
+                                "S",
+                                $det['dias_vacaciones'],
+                                $det['dias_incapacidad'],
+                                $det['dias_laborados'],
                             ]
                         );
                     }
@@ -151,7 +158,8 @@
             FROM hum_novedadespagos_cab WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT tipo,idfun,documento,valorb,dias,valord,pse,psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap
+                $sql = "SELECT tipo,idfun,documento,valorb,dias,valord,pse,psr,ppe,ppr,parl,pccf,picbf,
+                psena,pitec,pesap,dias_vacaciones,dias_incapacidad,dias_laborados
                 FROM hum_novedadespagos WHERE codigo = $this->intConsecutivo";
                 $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo";
                 $request['novedad_pago'] = $this->select_all($sql);
@@ -308,7 +316,20 @@
                     $sqlIncapacidad = "SELECT COALESCE(SUM(dias_inca),0) as incapacidad FROM hum_incapacidades_det
                     WHERE doc_funcionario = '{$contrato['tercero']}' AND mes = '$this->intMes'
                     AND vigencia = '$this->intAnio' AND estado = 'S'";
+                    /*
+                    $mesTemp =$this->intMes < 10 ? "0".$this->intMes : $this->intMes;
+                    $fechaDescuento = $this->intAnio."-".$mesTemp;
 
+                    $sqlDescuentos = "SELECT
+                    cab.descripcion,
+                    det.valor,
+                    det.cuota
+                    FROM humretenempleados cab
+                    INNER JOIN humretenempleados_det det ON cab.id = det.cab_id
+                    WHERE cab.empleado = '{$contrato['tercero']}' AND SUBSTR(cab.fecha,1,7) = '$fechaDescuento'
+                    AND SUBSTR(det.mes,1,7) = '$fechaDescuento' AND cab.estado = 'S' AND det.estado='S'";
+
+                    $request[$i]['descuentos'] = $this->select_all($sqlDescuentos);*/
                     $request[$i]['dias_vacaciones'] = $this->select($sqlVacaciones)['vacaciones'];
                     $request[$i]['dias_incapacidad'] = $this->select($sqlIncapacidad)['incapacidad'];
                     $request[$i]['is_checked'] = 0;

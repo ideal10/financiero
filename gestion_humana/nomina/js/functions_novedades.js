@@ -16,7 +16,20 @@ var app = new Vue({
             arrConsecutivos:[],
             arrContratos:[],
             arrContratosCopy:[],
-            arrMeses:[],
+            arrMeses:[
+                { id: 1, nombre: 'Enero' },
+                { id: 2, nombre: 'Febrero' },
+                { id: 3, nombre: 'Marzo' },
+                { id: 4, nombre: 'Abril' },
+                { id: 5, nombre: 'Mayo' },
+                { id: 6, nombre: 'Junio' },
+                { id: 7, nombre: 'Julio' },
+                { id: 8, nombre: 'Agosto' },
+                { id: 9, nombre: 'Septiembre' },
+                { id: 10, nombre: 'Octubre' },
+                { id: 11, nombre: 'Noviembre' },
+                { id: 12, nombre: 'Diciembre' }
+            ],
             txtEstado:"",
             objContrato:{codigo:"",nombre:""},
             txtAnio: new Date().getFullYear(),
@@ -47,14 +60,16 @@ var app = new Vue({
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
+            this.initData();
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
         }else{
-            this.getData();
+            this.initData();
         }
     },
     methods: {
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
@@ -66,18 +81,18 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
-        getData:async function(){
+        initData:function(){
             for (let i = 2019; i <= new Date().getFullYear(); i++) {
                 this.arrVigencias.unshift(i);
             }
             this.selectMes = new Date().getMonth()+1;
             this.selectVigencia = this.arrVigencias[0];
-
+        },
+        getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
             formData.append("anio",this.selectVigencia);
             formData.append("mes",this.selectMes);
-
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrVariablesPago = objData.variables;
@@ -85,7 +100,6 @@ var app = new Vue({
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
             this.txtResultadosContrato = objData.contratos.length;
-            this.arrMeses = objData.meses;
             this.txtHoraMensual = objData.hora;
             this.txtAuxAlimentacion = objData.generales.alimentacion;
             this.txtAuxTransporte = objData.generales.transporte;
@@ -105,8 +119,6 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
-            formData.append("anio",app.selectVigencia);
-            formData.append("mes",app.selectMes);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
@@ -127,7 +139,7 @@ var app = new Vue({
                 this.txtDescripcion = data.descripcion;
                 this.txtFecha = data.fecha;
                 this.selectMes = data.mes;
-                this.txtAnio = data.vigencia;
+                this.selectVigencia = data.vigencia;
                 this.txtEstado = data.estado;
                 this.txtPrenomina = data.prenomina;
             }else{
@@ -309,6 +321,9 @@ var app = new Vue({
             const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
             for (let i = 0; i < arrDetPago.length; i++) {
                 const e = arrDetPago[i];
+                let vacaciones = parseInt(e.dias_vacaciones);
+                let incapacidad = parseInt(e.dias_incapacidad);
+                let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
 
                 let valor_ordinaria_diurna= app.setValueElement(e.valor_formateado_ordinaria_diurna);
                 let valor_ordinaria_nocturna= app.setValueElement(e.valor_formateado_ordinaria_nocturna);
@@ -320,7 +335,7 @@ var app = new Vue({
                 let salario = app.setValueElement(e.salario_formateado);
                 let valorOtros = app.setValueElement(e.valor_otros_formateado);
                 let valorHora = Math.round(salario/app.txtHoraMensual);
-                let valorDias = Math.round((salario/e.dias_original)*e.dias);
+                let valorDias = Math.round((salario/e.dias_original)*diasLaborados);
 
                 valor_ordinaria_diurna = parseInt((valorHora*1.25) * parseInt(e.ordinaria_diurna));
                 valor_ordinaria_nocturna = parseInt((valorHora*1.75) * parseInt(e.ordinaria_nocturna));
@@ -336,8 +351,8 @@ var app = new Vue({
                 let transporte = 0;
                 let alimentacion = 0;
                 if(salario <= app.txtSalarioMinimo*2){
-                    transporte = Math.round((app.txtAuxTransporte/e.dias_original)*e.dias);
-                    alimentacion = Math.round((app.txtAuxAlimentacion/e.dias_original)*e.dias);
+                    transporte = Math.round((app.txtAuxTransporte/e.dias_original)*diasLaborados);
+                    alimentacion = Math.round((app.txtAuxAlimentacion/e.dias_original)*diasLaborados);
                 }
 
                 e.transporte = transporte;
@@ -349,6 +364,7 @@ var app = new Vue({
                 e.total_extra = totalExtra;
                 e.total_recargo = totalRecargo;
                 e.total = total;
+                e.dias_laborados = diasLaborados
 
                 e.valor_otros_formateado = this.formatMoney(valorOtros);
                 e.valor_formateado_ordinaria_diurna= this.formatMoney(valor_ordinaria_diurna)
