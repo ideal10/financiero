@@ -37,7 +37,7 @@
             $return ="";
             if(empty($request)){
                 $sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
-                estado, idfuncionario, modo_pago) VALUES(?,?,?,?,?,?,?,?,?)";
+                estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
                 $request = $this->insert($sql,[
                     $this->strDescripcion,
                     $this->strVariableRetencion,
@@ -47,7 +47,9 @@
                     $this->intCuotas,
                     "S",
                     $this->intContrato,
-                    $this->strModoPago
+                    $this->strModoPago,
+                    "H",
+                    "01"
                 ]);
                 $return = $request;
             }else{
