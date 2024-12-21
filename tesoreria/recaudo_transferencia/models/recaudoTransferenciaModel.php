@@ -37,11 +37,11 @@
         }
         public function selectIngresoRecaudo(int $intRecaudo,string $strEstado, string $strMov,$intConsecutivo = ""){
             $condicion = "";
-            $this->intConsecutivo = $intConsecutivo;
+            $this->intConsecutivo = $intRecaudo;
             if($this->intConsecutivo !=""){
-                $condicion =" AND id_recaudo = $this->intConsecutivo";
+                $condicion =" AND idcomp = $this->intConsecutivo";
             }
-            $sql = "SELECT * FROM tesosinreciboscaja
+            $sql = "SELECT * FROM tesorecaudotransferencia
             WHERE tipo_mov = '$strMov' AND estado = '$strEstado' $condicion";
             $request = $this->select($sql);
             return $request;
