@@ -246,7 +246,7 @@
             END AS nombre
             FROM hum_contratos c
             INNER JOIN terceros t ON t.cedulanit = c.tercero
-            WHERE c.estado != 'TERMINADO'";
+            WHERE c.estado != 'TERMINADO' ORDER BY c.id DESC";
             $request = $this->select_all($sql);
             return $request;
         }

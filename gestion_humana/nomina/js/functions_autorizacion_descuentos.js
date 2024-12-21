@@ -136,7 +136,7 @@ var app = new Vue({
         },
         search:function(type=""){
             let search = "";
-            if(type == "modal_contrato")search = this.txtSearchTercero.toLowerCase();
+            if(type == "modal_contrato")search = this.txtSearchContrato.toLowerCase();
             if(type=="cod_contrato")search = this.objContrato.codigo;
 
             if(type=="modal_contrato"){
