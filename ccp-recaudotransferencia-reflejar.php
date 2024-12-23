@@ -804,7 +804,7 @@ $linkbd_v7 -> set_charset("utf8");
                                                 $medio_pa = 'SSF';
                                             }
 
-                                            $sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valor, '$_POST[vigencia]', '$fuenteFinanciacion', '$rowi[7]', '$rowSeccionPresupuestal[0]', '$medio_pa', '1')";
+                                            $sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valor, '$_POST[vigencia]', '$fuenteFinanciacion', '$rowi[7]', '".$_POST['dcc'][$x]."', '$medio_pa', '1')";
                                             mysqli_query($linkbd_v7, $sqlr);
                                         }
                                     }
