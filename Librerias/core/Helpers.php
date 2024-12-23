@@ -370,12 +370,24 @@
         $request = $con->select($sql);
         return $request;
     }
-    function getConceptoDet($code,$module,$type,$center){
+    function getConceptoDet($code,$module,$type,$center,$date=""){
+        $date = $date == "" ? date("Y-m-d") : $date;
         $type = strtoupper($type);
         $con = new Mysql();
-        $sql="SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        ORDER BY DATE(fechainicial) DESC";
+        $sql="(SELECT * FROM conceptoscontables_det
+        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center' 
+        AND fechainicial = fechainicial <= '$date'
+        AND debito = 'S' 
+        ORDER BY fechainicial DESC
+        LIMIT 1)
+        UNION ALL
+        (SELECT * FROM conceptoscontables_det
+        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center' 
+        AND fechainicial = fechainicial <= '$date'
+        AND credito = 'S' 
+        ORDER BY fechainicial DESC
+        LIMIT 1)
+        ";
         $request = $con->select_all($sql);
         return $request;
     }
