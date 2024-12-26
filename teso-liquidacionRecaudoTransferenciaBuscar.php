@@ -105,6 +105,7 @@
                                         <th>Fecha</th>
                                         <th>CC/NIT</th>
                                         <th>Contribuyente</th>
+                                        <th>Medio de pago</th>
                                         <th>Total</th>
                                         <th>Estado</th>
                                     </tr>
@@ -116,6 +117,7 @@
                                         <td class="text-center">{{data.fecha}}</td>
                                         <td>{{data.tercero}}</td>
                                         <td>{{data.nombre}}</td>
+                                        <td>{{data.medio_pago == 1 ? 'CSF' : 'SSF'}}</td>
                                         <td class="text-right">{{data.total_format}}</td>
                                         <td class="text-center">
                                             <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'P' ? 'Pagado' : 'Reversado'}}</span>

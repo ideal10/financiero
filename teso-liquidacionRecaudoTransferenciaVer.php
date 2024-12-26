@@ -95,11 +95,11 @@
                                     <option value="301">Documento reversado</option>
                                 </select>
                             </div>
-                            <div class="form-control w-25" v-if="txtStatus == 'P'">
+                            <div class="form-control w-50" v-if="txtRecaudoTransferencia > 0">
                                 <label class="form-label">Recaudo Transferencia:</label>
                                 <div class="d-flex">
-                                    <input type="number" class="text-center" :value="txtIngresoInterno" disabled>
-                                    <button type="button" class="btn btn-primary" @click="mypop=window.open('teso-ingresoInternoEditar?id='+txtIngresoInterno,'',''); mypop.focus();">Ver</button>
+                                    <input type="number" class="text-center" :value="txtRecaudoTransferencia" disabled>
+                                    <button type="button" class="btn btn-primary" @click="mypop=window.open('teso-recaudoTransferenciaVer?id='+txtRecaudoTransferencia,'',''); mypop.focus();">Ver</button>
                                 </div>
                             </div>
                             <div class="form-control">
@@ -117,6 +117,13 @@
                                 <div class="form-control w-25">
                                     <label class="form-label">Fecha:</label>
                                     <input type="date" :value="txtFecha" disabled>
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectMedioPago" disabled>
+                                        <option value="CSF">Con SF</option>
+                                        <option value="SSF">Sin SF</option>
+                                    </select>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label">Tercero:</label>

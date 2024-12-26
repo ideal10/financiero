@@ -23,7 +23,7 @@ var app = new Vue({
             txtValor:'',
             txtValorSinFormato:'',
             txtTotal:0,
-            txtIngresoInterno:"",
+            txtRecaudoTransferencia:"",
             txtConcepto:"",
             selectCentro:"",
             selectSeccion:"",
@@ -97,7 +97,7 @@ var app = new Vue({
             const objData = await response.json();
             if(objData.status){
                 const recibo = objData.data.recibo;
-                this.txtIngresoInterno = recibo.ingreso_interno;
+                this.txtRecaudoTransferencia = recibo.recaudo_transferencia;
                 if(recibo.estado == "R"){
                     const reversado = objData.data.reversado;
                     this.txtFechaRev = reversado.fecha;
@@ -110,6 +110,7 @@ var app = new Vue({
                 this.txtFecha = recibo.fecha;
                 this.txtConcepto = recibo.concepto;
                 this.txtStatus = recibo.estado;
+                this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
                 this.arrExportData = recibo;
                 const arrDet = recibo.det;
                 arrDet.forEach(e => {
