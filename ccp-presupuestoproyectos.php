@@ -97,6 +97,9 @@
 	</head>
 	<body>
 		<div id="myapp" v-cloak>
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
 			<table>
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
@@ -215,7 +218,7 @@
 					</td>
 					<td class="tamano01" style="width:3cm">Proyecto:</td>
 					<td >
-						<input type="text" v-model="proyectoradicado" v-on:dblclick='toggleModalproyectoradicado' style="width:100%;height:30px;" v-bind:class="proyectoradicadodobleclick"  autocomplete="off" readonly/>
+						<input type="text" v-model="proyectoradicado" @dblclick="isModalRubro=true" style="width:100%;height:30px;" v-bind:class="proyectoradicadodobleclick"  autocomplete="off" readonly/>
 						<input type="hidden" v-model="cproyectoradicado"/>
 					</td>
 
@@ -223,7 +226,7 @@
 			</table>
 			<table class="inicio ancho">
 				<tr>
-					<td class='tamano01' style="width:3cm;">Id. Producto:</td>
+					<td class='tamano01' style="width:3cm;">Ind. Producto:</td>
 					<td style="width:30%;">
 						<select v-show="(selecproductosa.length > 0) ? true : false" v-model="identproducto" style="width:100%;text-transform: uppercase;" v-on:click="guardarIdProducto(vcproducto[3])">
 							<option v-for="(vcproducto, index) in selecproductosa" :value="vcproducto[3]" >{{ vcproducto[3] }}</option>
@@ -1154,6 +1157,81 @@
 					</div>
 				</transition>
 			</div>
+
+            <div v-show="isModalRubro" class="modal">
+                <div class="modal-dialog modal-xl" >
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar proyectos</h5>
+                            <button type="button" @click="isModalRubro=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex">
+                                <div class="form-control" >
+                                    <label class="form-label m-0" for="">Sector:</label>
+                                    <select @change="filter('sector')" v-model="selectSector">
+                                        <option value="0"  selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrSectores" :key="index" :value="data.codigo">
+                                            {{data.codigo+"-"+data.nombre}}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control" >
+                                    <label class="form-label m-0" for="">Programa:</label>
+                                    <select @change="filter('programa')"  v-model="selectPrograma">
+                                        <option value="0"  selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrProgramas" :key="index" :value="data.codigo">
+                                            {{data.codigo+"-"+data.nombre}}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control" >
+                                    <label class="form-label m-0" for="">Producto:</label>
+                                    <select @change="filter('producto')"  v-model="selectProducto">
+                                        <option value="0" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrProductos" :key="index" :value="data.codigo">
+                                            {{data.codigo+"-"+data.nombre}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal p-2">
+                                    <thead>
+                                        <tr>
+                                            <th>Proyecto</th>
+                                            <th>Nombre</th>
+                                            <th>Sector</th>
+                                            <th>Nombre sector</th>
+                                            <th>Programa</th>
+                                            <th>Nombre programa</th>
+                                            <th>Producto</th>
+                                            <th>Nombre producto</th>
+                                            <th>Indicador producto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrBpimCopy" :key="index" @dblclick="carganuevodocumento(data.id)">
+                                            <td>{{data.codigo}}</td>
+                                            <td>{{data.nombre}}</td>
+                                            <td>{{data.sector}}</td>
+                                            <td>{{data.nombre_sector}}</td>
+                                            <td>{{data.programa}}</td>
+                                            <td>{{data.nombre_programa}}</td>
+                                            <td>{{data.producto}}</td>
+                                            <td>{{data.nombre_producto}}</td>
+                                            <td>{{data.indicador}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"  @click="isModalRubro=false;">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 			<input type="hidden" v-model="idproyecto" :value="idproyecto=<?php echo $_GET['idr']; ?>"/>
 			<input type="hidden" name="oculto" value="1">
 		</div>

@@ -178,6 +178,24 @@ var app = new Vue({
 		codigoidentproducto:[],
 		idProducto: '',
 		preuba: 0,
+        
+
+        isModalRubro:false,
+        isLoading:false,
+        selectSector:0,
+        selectPrograma:0,
+        selectProducto:0,
+        selectSectorData:0,
+        selectProgramaData:0,
+        selectProductoData:0,
+        arrBpim:[],
+        arrProgramas:[],
+        arrSectores:[],
+        arrProductos:[],
+        arrProgramasData:[],
+        arrSectoresData:[],
+        arrProductosData:[],
+        arrBpimCopy:[],
 	},
 	created()
 	{
@@ -190,6 +208,7 @@ var app = new Vue({
 		this.cargayears();
 		this.buscarvigencias();
 		this.idinicial(this.idproyecto);
+        this.getData();
 	},
 	computed:
 	{
@@ -201,6 +220,22 @@ var app = new Vue({
 	},
 	methods:
 	{
+        getData: async function(){
+            const formData = new FormData();
+            formData.append("action","get");
+            this.isLoading = true;
+            const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrBpim = objData.bpim;
+            this.arrSectores = objData.sectores;
+            this.arrSectoresData = objData.sectores;
+            this.arrFuentesCopy = objData.fuentes;
+            this.arrBpimCopy = objData.bpim;
+            this.arrData = objData.proyectos;
+            this.arrDataCopy = objData.proyectos;
+            this.txtResultadosBpim = this.arrBpim.length;
+        },
 		pholis: function()
 		{
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(this.preuba);
@@ -2413,6 +2448,28 @@ var app = new Vue({
 					}
 				);
 			}
-		}
+		},
+        filter:function(type=""){
+            console.log(type, this.selectSector);
+            if(type=="sector" && this.selectSector != 0){
+                this.arrProductos = [];
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector})];
+                this.arrProgramas = Array.from(new Set(
+                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.programa,nombre:e.nombre_programa})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="programa" && this.selectPrograma != 0){
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector && e.programa==app.selectPrograma})];
+                this.arrProductos = Array.from(new Set(
+                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.producto,nombre:e.nombre_producto})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="producto" && this.selectProducto != 0){
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{
+                    return e.sector==app.selectSector && e.programa==app.selectPrograma && e.producto==app.selectProducto}
+                )];
+            }else{
+                this.arrBpimCopy = [...this.arrBpim];
+            }
+        },
 	},
+    
 });
