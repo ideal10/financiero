@@ -113,6 +113,18 @@
                 WHERE det.doc_funcionario = '$tercero' AND det.mes = $mes
                 AND det.vigencia = $vigencia AND cab.estado = 'S'";
 
+                $mesTemp =$mes < 10 ? "0".$mes : $mes;
+                $fechaDescuento = $vigencia."-".$mesTemp;
+
+                $sqlDescuentos = "SELECT
+                cab.descripcion,
+                det.valor,
+                det.cuota
+                FROM humretenempleados cab
+                INNER JOIN humretenempleados_det det ON cab.id = det.cab_id
+                WHERE cab.empleado = '$tercero' AND SUBSTR(cab.fecha,1,7) = '$fechaDescuento'
+                AND SUBSTR(det.mes,1,7) = '$fechaDescuento' AND cab.estado = 'S' AND det.estado='S'";
+
                 $arrVacaciones = $this->select($sqlVacaciones);
                 $arrIncapacidad = $this->select($sqlIncapacidad);
                 $totalDiasNovedad = 0;
