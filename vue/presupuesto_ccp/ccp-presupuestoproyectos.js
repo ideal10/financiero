@@ -202,10 +202,10 @@ var app = new Vue({
 		//this.idproyecto=3;
 	},
 	mounted:
-	function()
+	async function()
 	{
 		this.fetchMembers();
-		this.cargayears();
+		await this.cargayears();
 		this.buscarvigencias();
 		this.idinicial(this.idproyecto);
         this.getData();
@@ -231,9 +231,9 @@ var app = new Vue({
             this.arrSectores = objData.sectores;
             this.arrSectoresData = objData.sectores;
             this.arrFuentesCopy = objData.fuentes;
-            this.arrBpimCopy = objData.bpim;
+            this.arrBpimCopy = objData.bpim.filter((item) => item.vigencia_proyecto == this.vigencia);
             this.arrData = objData.proyectos;
-            this.arrDataCopy = objData.proyectos;
+            this.arrDataCopy = objData.proyectos
             this.txtResultadosBpim = this.arrBpim.length;
         },
 		pholis: function()

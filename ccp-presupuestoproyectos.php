@@ -212,7 +212,7 @@
 				<tr>
 					<td class="tamano01" style="width:7%">Vigencia:</td>
 					<td style="width:7%">
-						<select v-model="vigencia" style="width:100%">
+						<select v-model="vigencia" v-on:change="getData()" style="width:100%">
 							<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
 						</select>
 					</td>
