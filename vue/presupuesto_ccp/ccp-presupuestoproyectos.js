@@ -227,7 +227,7 @@ var app = new Vue({
             const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrBpim = objData.bpim;
+            this.arrBpim = objData.bpim.filter((item) => item.vigencia_proyecto == this.vigencia);
             this.arrSectores = objData.sectores;
             this.arrSectoresData = objData.sectores;
             this.arrFuentesCopy = objData.fuentes;
