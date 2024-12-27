@@ -81,8 +81,8 @@
                         <table class="table table-hover fw-normal">
                             <thead>
                                 <tr>
-                                    <th>PDT</th>
                                     <th class="text-center">Id</th>
+                                    <th>PDT</th>
                                     <th class="text-center">Linea estrategica</th>
                                     <th>Sector</th>
                                     <th>Programa</th>
@@ -91,8 +91,8 @@
                             </thead>
                             <tbody>
                                 <tr v-for="(data,index) in dataSearch" :key="index" @dblclick="location.href='plan-editaPlurianual?id='+data.id">
+                                    <td class="text-center">{{data.id}}</td>    
                                     <td>{{data.nombre_pdt}}</td>
-                                    <td class="text-center">{{data.id}}</td>
                                     <td class="text-center">LE{{data.eje_estrategico_id}}</td>
                                     <td>{{data.sectorCod}}-{{data.sectorName}}</td>
                                     <td>{{data.programaCod}}-{{data.programaName}}</td>
