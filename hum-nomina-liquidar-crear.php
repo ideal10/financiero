@@ -70,75 +70,79 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Preparar liquidacion</h2>
+                    <h2 class="titulos m-0">Liquidar</h2>
                     <div class="d-flex">
                         <div class="form-control w-25">
                             <label class="form-label">Fecha:</label>
                             <input type="date" v-model="searchFechaInicial">
                         </div>
                         <div class="form-control">
-                            <label class="form-label">Novedades:</label>
+                            <label class="form-label">Preliquidaciones:</label>
                             <select v-model="selectNovedad" @change="getSelectedNovedad">
+                                <option value="">Seleccione</option>
                                 <option v-for="(data,index) in arrNovedades" :value="data.id">{{data.id+" - "+data.nombre+" - "+data.vigencia+" - "+data.descripcion}}</option>
                             </select>
                         </div>
                     </div>
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs p-1">
-                        <div class="nav-item" :class="[index+1 == 1 ? 'active' : '']"
-                            v-if="data.codigo != '04' && data.codigo != '05'" v-for="(data,index) in objNovedad.det" :key="index" @click="showTab(index+1)">
-                            {{ data.nombre}}
-                        </div>
+                        <div class="nav-item active" @click="showTab(1);">Liquidacion individual</div>
+                        <div class="nav-item" @click="showTab(2);">Liquidacion global</div>
+                        <div class="nav-item" @click="showTab(3);">Aportes parafiscales</div>
+                        <div class="nav-item" @click="showTab(4);">Presupuesto</div>
+                        <div class="nav-item" @click="showTab(5);">Descuentos</div>
+                        <div class="nav-item" @click="showTab(6);">Retenciones</div>
                     </div>
                     <div ref="rTabsContent" class="nav-tabs-content">
-                        <div class="nav-content" :class="[index+1 == 1 ? 'active' : '']" v-if="data.codigo != '04' && data.codigo != '05'" v-for="(data,index) in objNovedad.det" :key="index" @click="showTab(index+1)">
+                        <div class="nav-content active">
                             <div class="overflow-auto" style="height:60vh">
                                 <table class="table fw-normal">
                                     <thead class="text-center">
                                         <tr>
-                                            <th>Contrato</th>
-                                            <th>Documento</th>
+                                            <th>Tipo</th>
                                             <th>Empleado</th>
-                                            <th v-if="data.codigo == '01' || data.codigo == '02'">Básico</th>
-                                            <th v-if="data.codigo == '01'">Auxilio de transporte</th>
-                                            <th v-if="data.codigo == '01'">Subsidio de alimentación</th>
-                                            <th>Dias</th>
-                                            <th v-if="data.codigo == '02'">Horas</th>
-                                            <th v-if="data.codigo == '01'">Dias incapacidad</th>
-                                            <th v-if="data.codigo == '01'">Dias vacaciones</th>
-                                            <th v-if="data.codigo == '01'">Devengado</th>
-                                            <th v-if="data.codigo == '02'">Total extra</th>
-                                            <th v-if="data.codigo == '02'">Total recargos</th>
-                                            <th v-if="data.codigo == '02'">Total</th>
-                                            <th v-if="data.codigo != '02' && data.codigo != '01'">Valor</th>
+                                            <th>CC/NIT</th>
+                                            <th>Básico</th>
+                                            <th>Dias liquidados</th>
+                                            <th>Valor</th>
+                                            <th>IBC</th>
+                                            <th>Base Parafiscales</th>
+                                            <th>Base ARP</th>
+                                            <th>ARP</th>
+                                            <th>Salud empleado</th>
+                                            <th>Salud empresa</th>
+                                            <th>Total salud</th>
+                                            <th>Pensión empleado</th>
+                                            <th>Pensión empresa</th>
+                                            <th>Total pensión</th>
+                                            <th>FSP</th>
+                                            <th>Retencion en la fuente</th>
+                                            <th>Otras deducciones</th>
+                                            <th>Total deducciones</th>
+                                            <th>Neto a pagar</th>
+                                            <th>CCF</th>
+                                            <th>SENA</th>
+                                            <th>ICBF</th>
+                                            <th>Inst. Técnico</th>
+                                            <th>ESAP</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        <tr v-for="(det,i) in data.detalle" :key="i">
-                                            <td class="text-center">{{det.contrato.codigo}}</td>
-                                            <td>{{det.contrato.tercero}}</td>
-                                            <td>{{det.contrato.nombre}}</td>
-                                            <td class="text-right" v-if="data.codigo == '01' || data.codigo == '02'">{{formatMoney(det.salario)}}</td>
-                                            <td class="text-right" v-if="data.codigo == '01'">{{formatMoney(det.transporte)}}</td>
-                                            <td class="text-right" v-if="data.codigo == '01'">{{formatMoney(det.alimentacion)}}</td>
-                                            <td class="text-center">{{det.dias}}</td>
-                                            <td class="text-center" v-if="data.codigo == '02'">{{det.total_horas}}</td>
-                                            <td class="text-center" v-if="data.codigo == '01'">{{det.dias}}</td>
-                                            <td class="text-center" v-if="data.codigo == '01'">{{det.dias}}</td>
-                                            <td class="text-right" v-if="data.codigo == '01'">{{formatMoney(det.total_salario)}}</td>
-                                            <td class="text-right" v-if="data.codigo == '02'">{{formatMoney(det.total_extra)}}</td>
-                                            <td class="text-right" v-if="data.codigo == '02'">{{formatMoney(det.total_recargo)}}</td>
-                                            <td class="text-right" v-if="data.codigo == '02'">{{formatMoney(det.total)}}</td>
-                                            <td class="text-right" v-if="data.codigo != '02' && data.codigo != '01'">{{formatMoney(det.valor_otros)}}</td>
-                                        </tr>
+                                    <tbody ref="tableData">
+
                                     </tbody>
                                 </table>
+                            </div>
                         </div>
+                        <div class="nav-content"></div>
+                        <div class="nav-content"></div>
+                        <div class="nav-content"></div>
+                        <div class="nav-content"></div>
+                        <div class="nav-content"></div>
                     </div>
                 </div>
             </section>
         </main>
 		<script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="gestion_humana/nomina/js/functions_preparar.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="gestion_humana/nomina/js/functions_liquidar.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

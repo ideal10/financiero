@@ -309,13 +309,18 @@
                         $request[$i]['tipo'] = $arrRev['tipo'];
 
                     }
-                    $sqlVacaciones = "SELECT COALESCE(SUM(dias_vaca),0) as vacaciones FROM hum_vacaciones_det
-                    WHERE doc_funcionario = '{$contrato['tercero']}' AND mes = '$this->intMes'
-                    AND vigencia = '$this->intAnio' AND estado = 'S'";
+                    $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as vacaciones
+                    FROM hum_vacaciones_det det
+                    LEFT JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
+                    WHERE det.doc_funcionario = '{$contrato['tercero']}' AND det.mes = '$this->intMes'
+                    AND det.vigencia = '$this->intAnio' AND cab.estado = 'S'";
 
-                    $sqlIncapacidad = "SELECT COALESCE(SUM(dias_inca),0) as incapacidad FROM hum_incapacidades_det
-                    WHERE doc_funcionario = '{$contrato['tercero']}' AND mes = '$this->intMes'
-                    AND vigencia = '$this->intAnio' AND estado = 'S'";
+                    $sqlIncapacidad = "SELECT COALESCE(SUM(det.dias_inca),0) as incapacidad
+                    FROM hum_incapacidades_det det
+                    LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
+                    WHERE det.doc_funcionario = '{$contrato['tercero']}' AND det.mes = '$this->intMes'
+                    AND det.vigencia = '$this->intAnio' AND cab.estado = 'S'";
+
                     /*
                     $mesTemp =$this->intMes < 10 ? "0".$this->intMes : $this->intMes;
                     $fechaDescuento = $this->intAnio."-".$mesTemp;

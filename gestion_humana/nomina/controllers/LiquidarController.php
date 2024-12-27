@@ -1,10 +1,10 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/PrepararModel.php';
+    require_once '../models/LiquidarModel.php';
     session_start();
 
-    class PrepararController extends PrepararModel{
+    class LiquidarController extends LiquidarModel{
         public function getData(){
             if(!empty($_SESSION)){
                 $request = $this->selectNovedades();
@@ -14,8 +14,10 @@
                 $totalVariables = count($arrVariables);
                 $arrContratos = $this->selectContratos();
                 if(!empty($request)){
+                    /*
                     $totalNovedades = count($request);
                     for ($i=0; $i < $totalNovedades ; $i++) {
+
                         $arrDet = $request[$i]['novedad_pago'];
                         $arrDetExtras = $request[$i]['novedad_extra'];
                         $arrDetSueldo = array_values(array_filter($arrDet,function($e){return $e['tipo']== "01";}));
@@ -235,7 +237,7 @@
                             $arrVariables[$j]['detalle'] = $detalle;
                         }
                         $request[$i]['det'] = array_values(array_filter($arrVariables,function($vp){return !empty($vp['detalle']);}));
-                    }
+                    }*/
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -552,10 +554,142 @@
             }
             die();
         }
+        public function getSelectNov(){
+            if(!empty($_SESSION)){
+                $intCodigo = intval($_POST['codigo']);
+                $arrNovedades = $this->selectNovedad($intCodigo);
+                $arrNovedades = $this->getHtmlNovedades($arrNovedades);
+                $arrData = array("html"=>$arrNovedades['html'],"novedades"=>$arrNovedades['novedades']);
+                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function getHtmlNovedades(array $arrNovedades){
+            $arrFondoSolidario = $this->selectFondoSolidario();
+            $html="";
+            $total = count($arrNovedades);
+            for ($i=0; $i < $total; $i++) {
+                $totalValor = 0;
+                $totalBaseIBC = 0;
+                $totalBasePara = 0;
+                $totalBaseArl = 0;
+                $totalSaludEmpleado = 0;
+                $totalSaludEmpresa = 0;
+                $totalPensionEmpleado = 0;
+                $totalPensionEmpresa = 0;
+                $totalSalud = 0;
+                $totalPension = 0;
+                $totalFondoSolidario = 0;
+                $totalArl = 0;
+                $arrNovDet = $arrNovedades[$i];
+                $totalDet = count($arrNovDet);
+                for ($j=0; $j < $totalDet; $j++) {
+                    $det = $arrNovDet[$j];
+                    $intBaseIBC = 0;
+                    $intBasePara = 0;
+                    $intBaseArl = 0;
+                    $intSaludEmpleado = 0;
+                    $intSaludEmpresa = 0;
+                    $intPensionEmpleado = 0;
+                    $intPensionEmpresa = 0;
+                    $intTotalSalud = 0;
+                    $intTotalPension = 0;
+                    $intFondoSolidario = 0;
+                    $intArl = 0;
+                    //Salud y Pension
+                    if($det['pse'] == "S"){
+                        $totalPorcentajeSalud = $det['salud']+$det['salud_empresa'];
+                        $totalPorcentajePension = $det['pension']+$det['pension_empresa'];
+                        $intBaseIBC = $det['total'];
+                        //Salud
+                        $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
+                        $intSaludEmpleado = $intBaseIBC*$det['salud'];
+                        $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
+                        //Pension
+                        $intTotalPension = $totalPorcentajePension*$intBaseIBC;
+                        $intPensionEmpleado = $intBaseIBC*$det['pension'];
+                        $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
+                        //Fondo Solidario
+                        $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){
+                            return $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal'];
+                        }));
+                        if(!empty($arrPorcentajeFondo)){
+                            $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
+                        }
+                    }
+                    //ARL
+                    if($det['parl'] =="S"){
+                        $intBaseArl = $det['total'];
+                        $intArl = $intBaseArl*$det['arl'];
+                    }
+                    if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
+                        $intBasePara = $det['total'];
+                    }
+                    $totalValor+=$det['total'];
+                    $totalBaseIBC+=$intBaseIBC;
+                    $totalBasePara +=$intBasePara;
+                    $totalBaseArl +=$intBaseArl;
+                    $totalSaludEmpleado +=$intSaludEmpleado;
+                    $totalPensionEmpleado +=$intPensionEmpleado;
+                    $totalSaludEmpresa +=$intSaludEmpresa;
+                    $totalSalud +=$intTotalSalud;
+                    $totalPensionEmpleado +=$intPensionEmpleado;
+                    $totalPensionEmpresa +=$intPensionEmpresa;
+                    $totalPension +=$intTotalPension;
+                    $totalFondoSolidario +=$intFondoSolidario;
+                    $totalArl+=$intArl;
+                    $html.='
+                    <tr>
+                        <td>'.$det['nombre'].'</td>
+                        <td>'.$det['nombre_tercero'].'</td>
+                        <td>'.$det['documento'].'</td>
+                        <td class="text-right">'.formatNum($det['salario']).'</td>
+                        <td class="text-center">'.$det['dias'].'</td>
+                        <td class="text-right">'.formatNum($det['total']).'</td>
+                        <td class="text-right">'.formatNum($intBaseIBC).'</td>
+                        <td class="text-right">'.formatNum($intBasePara).'</td>
+                        <td class="text-right">'.formatNum($intBaseArl).'</td>
+                        <td class="text-right">'.formatNum($intArl).'</td>
+                        <td class="text-right">'.formatNum($intSaludEmpleado).'</td>
+                        <td class="text-right">'.formatNum($intSaludEmpresa).'</td>
+                        <td class="text-right">'.formatNum($intTotalSalud).'</td>
+                        <td class="text-right">'.formatNum($intPensionEmpleado).'</td>
+                        <td class="text-right">'.formatNum($intPensionEmpresa).'</td>
+                        <td class="text-right">'.formatNum($intTotalPension).'</td>
+                        <td class="text-right">'.formatNum($intFondoSolidario).'</td>
+                        <td class="text-right">'.formatNum(0).'</td>
+                        <td class="text-right">'.formatNum(0).'</td>
+                        <td class="text-right">'.formatNum(0).'</td>
+                    </tr>
+                    ';
+                }
+                $html.='
+                    <tr class="bg-secondary fw-bold">
+                        <td colspan="5" class="text-right">Total</td>
+                        <td class="text-right">'.formatNum($totalValor).'</td>
+                        <td class="text-right">'.formatNum($totalBaseIBC).'</td>
+                        <td class="text-right">'.formatNum($totalBasePara).'</td>
+                        <td class="text-right">'.formatNum($totalBaseArl).'</td>
+                        <td class="text-right">'.formatNum($totalArl).'</td>
+                        <td class="text-right">'.formatNum($totalSaludEmpleado).'</td>
+                        <td class="text-right">'.formatNum($totalSaludEmpresa).'</td>
+                        <td class="text-right">'.formatNum($totalSalud).'</td>
+                        <td class="text-right">'.formatNum($totalPensionEmpleado).'</td>
+                        <td class="text-right">'.formatNum($totalPensionEmpresa).'</td>
+                        <td class="text-right">'.formatNum($totalPension).'</td>
+                        <td class="text-right">'.formatNum($totalFondoSolidario).'</td>
+                        <td class="text-right">'.formatNum(0).'</td>
+                        <td class="text-right">'.formatNum(0).'</td>
+                        <td class="text-right">'.formatNum(0).'</td>
+                    </tr>
+                ';
+            }
+            return array("html"=>$html,"novedades"=>$arrNovedades);
+        }
     }
 
     if($_POST){
-        $obj = new PrepararController();
+        $obj = new LiquidarController();
         if($_POST['action'] == "save"){
             $obj->save();
         }else if($_POST['action']=="edit"){
@@ -566,6 +700,8 @@
             $obj->changeData();
         }else if($_POST['action']=="get"){
             $obj->getData();
+        }else if($_POST['action']=="nov"){
+            $obj->getSelectNov();
         }
     }
 

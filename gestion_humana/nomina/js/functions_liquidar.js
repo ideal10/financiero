@@ -1,4 +1,4 @@
-const URL ='gestion_humana/nomina/controllers/PrepararController.php';
+const URL ='gestion_humana/nomina/controllers/LiquidarController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -46,7 +46,7 @@ var app = new Vue({
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='hum-nomina-preparar-editar?id='+objData.consecutivo;
+                window.location.href='hum-nomina-liquidar-editar?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
@@ -64,12 +64,17 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrNovedades = objData;
-            this.selectNovedad = this.arrNovedades[0].id;
-            this.getSelectedNovedad();
         },
-        getSelectedNovedad:function(){
-            const data = [...this.arrNovedades.filter(e=>e.id == app.selectNovedad)];
-            this.objNovedad = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {det:[]};
+        getSelectedNovedad:async function(){
+            if(this.selectNovedad !=""){
+                const formData = new FormData();
+                formData.append("action","nov");
+                formData.append("codigo",this.selectNovedad);
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                console.log(objData.html);
+                this.$refs.tableData.innerHTML = objData.html;
+            }
         },
         save:async function(){
             if(this.txtValor=="" || this.txtValor <=0){
