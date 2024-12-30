@@ -251,7 +251,7 @@
 						<input type="text" v-model="metaf" ref ="metaf" v-on:dblclick='toggleModal13' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/>
 						<input type="hidden" v-model="cmetaf"/>
 					</td> -->
-					<td class='tamano01'>Medio de Pago:</td>
+					<td class='tamano01'>CSF/SSF:</td>
 					<td >
 						<select v-model="mediopago" style="width:100%" v-bind:class="parpadeomediopago" v-on:click="parpadeomediopago='';" >
 							<option disabled value="">Seleccione un medio de pago</option>
