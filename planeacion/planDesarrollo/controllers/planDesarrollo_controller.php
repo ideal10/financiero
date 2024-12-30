@@ -33,9 +33,9 @@
                     "periodo" => $data["periodo"],
                     "fechaIni" => $data["fecha_inicio"],
                     "fechaFin" => $data["fecha_final"],
-                    "vision" => $data["vision"]
+                    "vision" => $data["vision"],
                 ];
-                $arrResponse = array("status" => true, "info" => $info, "objetivos" => $objetivos);
+                $arrResponse = array("status" => true, "info" => $info, "objetivos" => $objetivos, "lineasEstrategicas" => $this->getLineasEstrategicas($id), "indicadoresResultado" => $this->getIndicadoresResultado($id), "indicadoresProducto" => $this->getIndicadoresProducto($id), "iniciativasSGR" => $this->getIniciativasSGR($id), "presupuesto" => $this->getPresupuestoTotal($id));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

@@ -17,7 +17,6 @@ var app = new Vue({
             vistaIndicadores: 1,
             vistaIniciativas: 1,
 
-
             representante: '',
             periodos: [],
             periodo: '',
@@ -29,7 +28,13 @@ var app = new Vue({
             objetivos: [],
             pdts: [],
             pdtsCopy: [],
+            presupuestoTotal: 0,
 
+            //datos visualizar
+            lineasEstrategicas: [],
+            indicadoresResultado: [],
+            indicadoresProducto: [],
+            iniciativasSGR: [],
         }
     },
     mounted() {
@@ -68,6 +73,7 @@ var app = new Vue({
             
             this.id = new URLSearchParams(window.location.search).get('id');
             if (this.id > 0) {
+                this.isLoading = true;
                 const formData = new FormData();
                 formData.append("action","getVisualize");
                 formData.append("id",this.id);
@@ -80,6 +86,12 @@ var app = new Vue({
                 this.fechaFin = this.formatFecha(objData.info.fechaFin);
                 this.vision = objData.info.vision;
                 this.objetivos = objData.objetivos;
+                this.lineasEstrategicas = objData.lineasEstrategicas;
+                this.indicadoresResultado = objData.indicadoresResultado;
+                this.indicadoresProducto = objData.indicadoresProducto;
+                this.iniciativasSGR = objData.iniciativasSGR;
+                this.presupuestoTotal = objData.presupuesto;
+                this.isLoading = false;
             }
         },
 
@@ -202,6 +214,11 @@ var app = new Vue({
         
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
+        },
+
+        viewFormatNumber: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+            
         },
     },
     computed:{

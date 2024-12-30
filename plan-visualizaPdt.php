@@ -82,7 +82,7 @@
             <article>
                 <div ref="rTabs" class="nav-tabs bg-white p-1">
                     <div class="nav-item" :class="typeVista == 1 ? 'active' : ''" @click="typeVista = 1">Plan de desarrollo</div>
-                    <div class="nav-item" :class="typeVista == 2 ? 'active' : ''" @click="typeVista = 2">Ejes estratégicos</div>
+                    <div class="nav-item" :class="typeVista == 2 ? 'active' : ''" @click="typeVista = 2">Linea estrategica</div>
                     <div class="nav-item" :class="typeVista == 3 ? 'active' : ''" @click="typeVista = 3">Indicadores de resultado</div>
                     <div class="nav-item" :class="typeVista == 4 ? 'active' : ''" @click="typeVista = 4">Indicadores de producto</div>
                     <div class="nav-item" :class="typeVista == 5 ? 'active' : ''" @click="typeVista = 5">Iniciativa SGR</div>
@@ -112,7 +112,7 @@
                                 </div>
 
                                 <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Presupuesto total: $500,000,000</label>
+                                    <label class="form-label m-0" for="">Presupuesto total: {{viewFormatNumber(presupuestoTotal)}}</label>
                                     <progress value="50" max="100"></progress>
                                 </div>
                             </div>
@@ -147,15 +147,17 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th>Item</th>
-                                        <th>Eje estrategico</th>
+                                        <th class="text-left">Linea estrategica</th>
+                                        <th>Nivel de prioridad</th>
                                         <th>Presupuesto (%)</th>
                                         <th>Avance (%)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="text-center">
-                                        <td>1</td>
-                                        <td>Desarrollo social</td>
+                                    <tr v-for="(linea,index) in lineasEstrategicas" :key="index" class="text-center">
+                                        <td>LE-{{linea.id}}</td>
+                                        <td class="text-left">{{linea.nombre}}</td>
+                                        <td>{{linea.prioridad}}</td>
                                         <td>40%</td>
                                         <td>
                                             <div>
@@ -186,19 +188,19 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th>Item</th>
-                                        <th>Indicador</th>
+                                        <th class="text-left">Indicador</th>
                                         <th>Linea base</th>
-                                        <th>Meta</th>
+                                        <th>Meta cuatrienio</th>
                                         <th>Avance</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="text-center">
-                                        <td>1</td>
-                                        <td>Tasa de desempleo</td>
-                                        <td>10%</td>
-                                        <td>7%</td>
-                                        <td>8.5%</td>
+                                    <tr v-for="(IR,index) in indicadoresResultado" :key="index" class="text-center">
+                                        <td>IR-{{IR.id}}</td>
+                                        <td class="text-left">{{IR.nombre_indicador}}</td>
+                                        <td>{{IR.linea_base}}</td>
+                                        <td>{{IR.meta_cuatrienio}}</td>
+                                        <td>0</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -223,16 +225,20 @@
                                     <tr class="text-center">
                                         <th>Item</th>
                                         <th>Indicador</th>
-                                        <th>Meta</th>
+                                        <th>Linea base</th>
+                                        <th>Meta cuatrienio</th>
+                                        <th>Valor cuatrienio</th>
                                         <th>Avance</th>
                                         <th>Progreso</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="text-center">
-                                        <td>1</td>
-                                        <td>Kilometros de vías construidas</td>
-                                        <td>100</td>
+                                    <tr v-for="(IP,index) in indicadoresProducto" :key="index" class="text-center">
+                                        <td>IP-{{IP.id}}</td>
+                                        <td class="text-left">{{IP.nombre}}</td>
+                                        <td>{{IP.linea_base}}</td>
+                                        <td>{{IP.meta_cuatrienio}}</td>
+                                        <td>{{viewFormatNumber(IP.valor_cuatrienio)}}</td>
                                         <td>400</td>
                                         <td>
                                             <progress value="50" max="100"></progress>
@@ -261,16 +267,18 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th>Item</th>
-                                        <th>Iniciativa</th>
+                                        <th class="text-left">Iniciativa</th>
+                                        <th>Tipo</th>
                                         <th>Presupuesto</th>
                                         <th>Avance</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="text-center">
-                                        <td>1</td>
-                                        <td>Construcción de acueducto rural</td>
-                                        <td>$5.000.000.000</td>
+                                    <tr v-for="(SGR,index) in iniciativasSGR" :key="index" class="text-center">
+                                        <td>ISGR-{{SGR.id}}</td>
+                                        <td class="text-left">{{SGR.nombre}}</td>
+                                        <td>{{SGR.tipo}}</td>
+                                        <td>{{viewFormatNumber(SGR.recurso_indicativo)}}</td>
                                         <td>
                                             <progress value="50" max="100"></progress>50%
                                         </td>
