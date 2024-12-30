@@ -52,7 +52,7 @@
 							<li onClick="location.href='ccp-vigenciadelgasto.php'" style="cursor:pointer;">Vigencia del gasto</li>
 							<li onClick="location.href='ccp-generarclasificadorgastos.php'" style="cursor:pointer;">Crear Clasificadores de gastos.</li>
 							<li onClick="location.href='ccp-generarclasificadoringresos.php'" style="cursor:pointer;">Crear Clasificadores de ingresos.</li>
-							<li onClick="location.href='ccp-seleccionarcuentasingresos.php'" style="cursor:pointer;">Marcar cuentas de ingresos para recaudar.</li>
+							<li onClick="location.href='ccp-seleccionarcuentasingresos.php'" style="cursor:pointer;">Codificacion catalogo de presupuesto entidad territorial.</li>
                             <li onClick="location.href='ccpet-catalogoCompIngresoBuscar.php'" style="cursor:pointer;">Clasificador complementario de ingresos.</li>
                             <li onClick="location.href='ccpet-catalogoSuperavitBuscar.php'" style="cursor:pointer;">Clasificador de superavit.</li>
 						</ol>
