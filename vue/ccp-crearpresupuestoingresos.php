@@ -22,7 +22,26 @@ if($action == 'show'){
     $vigenciaDelGasto = $_GET['vigenciaDelGasto'];
     $medioPago = $_GET['medioPago'];
 
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
+    $sql = "WITH RECURSIVE jerarquia AS (
+                SELECT 
+                    t1.codigo, t1.nombre, t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento
+                FROM cuentasingresosccpet t1
+                INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
+                WHERE t1.version = $maxVersion
+
+                UNION ALL
+
+                SELECT 
+                    t1.codigo, t1.nombre, t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento
+                FROM cuentasingresosccpet t1
+                INNER JOIN jerarquia j ON t1.codigo = j.padre
+                WHERE t1.version = $maxVersion
+            )
+            SELECT DISTINCT *
+            FROM jerarquia
+            ORDER BY codigo";
+    //echo $sql;
+    //$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
     $res=mysqli_query($linkbd,$sql);
     $ingresos = array();
     $valorPorCuenta = array();
