@@ -104,16 +104,20 @@
                                     <th class="titulosnew00" style="width:20%; border-right: 1px solid black">Rubro</th>
                                     <th class="titulosnew00" style="border-right: 1px solid black">Nombre</th>
                                     <th class="titulosnew00" style="width:10%;">Tipo</th>
+                                    <td class="titulosnew00" style="width: 30%;">Acciones</td>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(det,index) in rubrosIngresos" style="font-size: large;" :style = "[(det[2] === 'A' ? 'font-weight: bold' : 'cursor: pointer'), estaEnArray(det[0]) ? myStyleSeleccionados : ''] " v-bind:class="[(index % 2 ? 'contenidonew00' : 'contenidonew01')]" v-on:click="selRubro(det)">
+                                <tr v-for="(det,index) in rubrosIngresos" style="font-size: large;" :style = "[(det[2] === 'A' ? 'font-weight: bold' : myStyleAgregados), estaEnArray(det[0]) ? myStyleSeleccionados : ''] " v-bind:class="[(index % 2 ? 'contenidonew00-01' : contenidonew01-01), det[4] != null ? 'contenidoAuxiliar' : '']" v-on:click="selRubro(det)">
                                     <td style="width:20%; padding-left: 10px; border-right: 1px solid black">{{ det[0] }}</td>
                                     <td style="border-right: 1px solid black; padding-left: 10px;">{{ det[1] }}</td>
                                     <td style="width:10%; text-align:center;">{{ det[2] }}</td>
-
-
-
+                                    <td style="text-align: center;">
+                                        <button type="button" v-if="det[4] == null && det[2] == 'C'" class="btn btn-primary btn-sm" @click="agregarAxuliar(det)">Agregar o Eliminar Auxiliar</button>
+                                        
+                                        <!-- <button type="button" v-if="det[4] != null && det[2] == 'C'" class="btn btn-danger btn-sm" @click="eliminarAuxiliar(det)">Eliminar Auxiliar</button>
+                                        </button> -->
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -129,7 +133,7 @@
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important; height: 600px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important; height: 600px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important; height: 600px !important;" scrollable>
                                         <div class="modal-header" style="background-color: #E1E2E2; ">
 
                                             <h5 class="modal-title">Rubros seleccionados</h5>
@@ -164,7 +168,6 @@
                                                     <tbody>
 
                                                         <tr v-for="(rubroSel, index) in rubrosSeleccionadosModal" style="font-size: large;" :style = "rubroSel[2] === 'A' ? 'font-weight: bold' : 'cursor: pointer'" v-bind:class="[(index % 2 ? 'contenidonew00' : 'contenidonew01')]">
-
                                                             <td style="width:20%; padding-left: 10px; border-right: 1px solid black">{{ rubroSel[0] }}</td>
                                                             <td style="border-right: 1px solid black; padding-left: 10px;">{{ rubroSel[1] }}</td>
                                                             <td style="width:10%; text-align:center;">{{ rubroSel[2] }}</td>
@@ -187,6 +190,76 @@
                         </div>
                     </transition>
                 </div>
+
+                <div v-show="mostarAgregarAuxiliar">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important; height: 600px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important; height: 600px !important;" scrollable>
+                                        <div class="modal-header" style="background-color: #E1E2E2; ">
+
+                                            <h5 class="modal-title">Agregar Auxiliar</h5>
+
+                                            <div class="close" style = "opacity: 1; display: flex; gap: 10px;">
+                                                <h6>{{ rubroSeleccionado }} </h6>
+                                            </div>
+
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="mostarAgregarAuxiliar = false">&times;</span>
+                                            </button>
+                                        </div>
+
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row d-flex justify-content-end" 
+                                                    style="margin: 4px; border-radius: 4px; background-color: #E1E2E2;">
+                                                    <button 
+                                                        type="button" 
+                                                        class="btn btn-primary btn-sm" 
+                                                        @click="agregarOtroAuxiliar" 
+                                                        >
+                                                        Agregar Auxiliar
+                                                    </button>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style=" width:20%; font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Codigo Auxiliar</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">NombreDel Clasificador</td>
+                                                            <td class="titulos" style=" width:10%; font: 120% sans-serif; ">Quitar</td>
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 400px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                <table class='inicio inicio--no-shadow'>
+                                                    <tbody>
+
+                                                        <tr v-for="(rubroSel, index) in auxiliaresDelRubro" style="font-size: large;" v-bind:class="[(index % 2 ? 'contenidonew00' : 'contenidonew01')]">
+                                                            <td style="width:20%; padding-left: 10px; border-right: 1px solid black">{{ rubroSel[0] }}</td>
+                                                            <td style="border-right: 1px solid black; padding-left: 10px;">
+                                                                <input type="text" v-model="rubroSel[5]" style="width: 100%;" onchange="agregarNombreAuxiliar(rubroSel[0], rubroSel[5])">
+                                                            </td>
+                                                            <td style="width:10%; text-align:center;">
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="quitarAuxiliar(rubroSel)">Quitar</button>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" @click="guardarAuxiliares">Guardar</button>
+                                            <button type="button" class="btn btn-secondary" @click="mostarAgregarAuxiliar = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+
             </section>
         </form>
 

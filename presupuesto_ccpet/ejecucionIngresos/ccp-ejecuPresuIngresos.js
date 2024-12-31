@@ -223,7 +223,7 @@ let app = new Vue({
                 this.loading = true;
 
                 let formData1 = new FormData();
-                console.log(this.results);
+
                 for(let i=0; i <= this.results.length-1; i++){
                     const val = this.results[i].length-1;
                     for(let x = 0; x <= val; x++){
@@ -260,7 +260,6 @@ let app = new Vue({
             if(this.results_det.length > 0){
                 this.detalles = await this.filtrarPorClasificador(this.detalles);
             }
-
         },
 
         cuentasMayoresAux(){
@@ -269,9 +268,9 @@ let app = new Vue({
             const ordenPorNiveles = partsPorNiveles.reverse().map((e,i) => {
                 return { nivel: partsPorNiveles.length - i, descontar: e.length + 1}
             });
-            
+
             this.detalles.forEach(element => {
-                
+
                 let resultado = this.accounts.find( cuenta => cuenta[0] === element[3] );
                 let nivelCuenta = 0;
 

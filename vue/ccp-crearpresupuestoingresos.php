@@ -24,7 +24,9 @@ if($action == 'show'){
 
     $sql = "WITH RECURSIVE jerarquia AS (
                 SELECT 
-                    t1.codigo, t1.nombre, t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento
+                    IF(t1.codigo_auxiliar IS NULL, t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+                    IF(t1.codigo_auxiliar IS NULL, t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+                    t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento, t1.codigo_auxiliar, t1.nombre_auxiliar
                 FROM cuentasingresosccpet t1
                 INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
                 WHERE t1.version = $maxVersion
@@ -32,14 +34,16 @@ if($action == 'show'){
                 UNION ALL
 
                 SELECT 
-                    t1.codigo, t1.nombre, t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento
+                    IF(t1.codigo_auxiliar IS NULL, t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+                    IF(t1.codigo_auxiliar IS NULL, t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP,
+                    t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento, t1.codigo_auxiliar, t1.nombre_auxiliar
                 FROM cuentasingresosccpet t1
                 INNER JOIN jerarquia j ON t1.codigo = j.padre
                 WHERE t1.version = $maxVersion
             )
             SELECT DISTINCT *
             FROM jerarquia
-            ORDER BY codigo";
+            ORDER BY codigoP";
     //echo $sql;
     //$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
     $res=mysqli_query($linkbd,$sql);
