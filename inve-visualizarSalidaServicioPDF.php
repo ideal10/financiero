@@ -215,7 +215,7 @@ EOD;
 			$pdf->Cell(40,$altura,$row1[5],1,0,'C',1,'',0);//modelo
 			$pdf->Cell(33,$altura,$row1[6],1,0,'C',1,'',0);//serial
 			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);//cantidad
-			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);//valor
+			$pdf->Cell(41,$altura, "$".number_format($row1[3],2,',','.').' ',1,1,'R',1,'',0);//valor
 
 		}
 	}

@@ -79,7 +79,7 @@
                 $this->MultiCell($w[0],$alturas,$row['cod_articulo'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[1],$alturas,$row['nom_articulo'],0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[2],$alturas,$row['cantidad'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[3],$alturas,'$'.number_format($row['valor'],0,",","."),0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[3],$alturas,'$'.number_format($row['valor'],2,",","."),0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
                 $total+=$row['valor'];
                 $this->Ln();
                 if($this->GetY()>170){
