@@ -127,7 +127,7 @@ EOD;
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
 	$fulanito2 = buscatercero($row1[0]);
-	$documento2 = number_format($row1[0],0,',','.');
+	$documento2 = number_format($row1[0],2,',','.');
 	$descripcion2 = $row1[1];
 
 	$sqlAlmacen="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";

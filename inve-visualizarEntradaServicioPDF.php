@@ -206,7 +206,7 @@
 	$documento1 = $row1[2];
 
 	$fulanito2 = buscatercero($row1[0]);
-	$documento2 = number_format($row1[0],0,',','.');
+	$documento2 = number_format($row1[0],2,',','.');
 
 	$descripcion2 = $row1[1];
 
