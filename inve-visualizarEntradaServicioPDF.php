@@ -93,7 +93,7 @@
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-($w[2]+$w[3]), 6, '', '', 0, 'R');
             $this->Cell($w[count($w)-2], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'L');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format($total, 2), '', 0, 'L');
             $getY = $this->getY();
             if($getY >= 169){
                 $this->addPage();
