@@ -32,7 +32,7 @@
                 $found = false;
                 foreach ($fuentes as &$fuente) {
                     if ($fuente["codFuente"] == $gasto["fuente"]) {
-                        $fuente["gastos"] = round($gasto["gasto"], 2);
+                        $fuente["gastos"] = $fuente["gastos"] + round($gasto["gasto"], 2);
                         $fuente["diferencia"] = $fuente["ingresos"] - $fuente["gastos"];
                         $found = true;
                         break;
@@ -57,8 +57,8 @@
                 $found = false;
                 foreach ($fuentes as &$fuente) {
                     if ($fuente["codFuente"] == $gasto["fuente"]) {
-                        $fuente["gastos"] = round($gasto["gasto"], 2);
-                        $fuente["diferencia"] = round(($fuente["ingresos"] - $gasto["gasto"]), 2);
+                        $fuente["gastos"] = $fuente["gastos"] + round($gasto["gasto"], 2);
+                        $fuente["diferencia"] = round(($fuente["ingresos"] - $fuente["gastos"]), 2);
                         $found = true;
                         break;
                     }

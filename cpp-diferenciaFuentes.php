@@ -77,7 +77,7 @@
             <article>
                 <div class="bg-white">
                     <div>
-                        <h2 class="titulos m-0">Comparacion de fuentes presupuesto inicial</h2>
+                        <h2 class="titulos m-0">Comparacion de fuentes en presupuesto inicial</h2>
 
                         <div>
                             <div class="d-flex w-25">
