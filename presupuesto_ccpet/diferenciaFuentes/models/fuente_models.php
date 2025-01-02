@@ -58,7 +58,7 @@
                 foreach ($fuentes as &$fuente) {
                     if ($fuente["codFuente"] == $gasto["fuente"]) {
                         $fuente["gastos"] = round($gasto["gasto"], 2);
-                        $fuente["diferencia"] = $fuente["ingresos"] - $fuente["gastos"];
+                        $fuente["diferencia"] = round(($fuente["ingresos"] - $gasto["gasto"]), 2);
                         $found = true;
                         break;
                     }
