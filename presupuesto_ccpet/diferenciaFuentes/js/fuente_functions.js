@@ -1,5 +1,6 @@
 const URL = "presupuesto_ccpet/diferenciaFuentes/controllers/fuente_controller.php";
 const URLEXCEL = "cpp-diferenciaFuentesExcel.php";
+const URLPDF = "ccp-diferenciaFuentesPdf.php";
 
 var app = new Vue({
     el:"#myapp",
@@ -51,7 +52,11 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";
-            form.action = URLEXCEL;
+            if (type == "pdf") {
+                form.action = URLPDF;
+            } else {
+                form.action = URLPDF;
+            }
             
             function addField(name,value){
                 const input = document.createElement("input");
