@@ -178,8 +178,8 @@ $pdf->Cell(25, 7, "SOLICITANTE:", 'RB', 0, 'L', true);
 $pdf->SetFont('helvetica', '', 7);
 $pdf->Cell(252, 7, $_POST['solicita'], 0, 1, 'L', false, 0, 0, false, '', 'C');
 $pdf->SetFont('helvetica', 'B', 8);
-$contobj = $pdf->getNumLines($_POST['objeto'], 148);
-$altobj = $contobj * 2;
+$contobj = $pdf->getNumLines($_POST['objeto'], 252);
+$altobj = $contobj * 3;
 $pdf->SetFillColor(245, 245, 245);
 $pdf->Cell(25, $altobj, "OBJETO:", 'R', 0, 'L', true);
 $pdf->SetFont('helvetica', '', 7);
@@ -278,7 +278,7 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
               $v=$pdf->gety();
           } */
     $pdf->setFont('helvetica', 'B', 6);
-    $pdf->ln(10);
+    $pdf->ln(30);
     $v = $pdf->gety();
     if ($v >= 180) {
         $pdf->AddPage();
