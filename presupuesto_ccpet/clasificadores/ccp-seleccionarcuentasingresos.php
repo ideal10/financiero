@@ -98,11 +98,11 @@
             $sql = "DELETE FROM cuentasingresosccpet WHERE codigo_auxiliar IS NOT NULL AND version = $maxVersion AND codigo = '$rubro' AND codigo_auxiliar = '$codigo_auxiliar'";
             $res = mysqli_query($linkbd, $sql);
 
-            $sqlrSelect = "SELECT padre, municipio, departamento, nivel FROM cuentasingresosccpet WHERE codigo = '$rubro' AND version = $maxVersion limit 1";
+            $sqlrSelect = "SELECT padre, municipio, departamento, nivel, nombre FROM cuentasingresosccpet WHERE codigo = '$rubro' AND version = $maxVersion limit 1";
             $respSelect = mysqli_query($linkbd, $sqlrSelect);
             $rowSelect = mysqli_fetch_row($respSelect);
 
-            $sql = "INSERT INTO cuentasingresosccpet(codigo, nombre, padre, nivel, version, tipo, municipio, departamento, codigo_auxiliar, nombre_auxiliar) VALUES ('$rubro', '$nombre', '$rowSelect[0]', '$rowSelect[3]', $maxVersion, '$tipo', '$rowSelect[1]', '$rowSelect[2]', '$codigo_auxiliar', '$nombre_auxiliar')";
+            $sql = "INSERT INTO cuentasingresosccpet(codigo, nombre, padre, nivel, version, tipo, municipio, departamento, codigo_auxiliar, nombre_auxiliar) VALUES ('$rubro', '$rowSelect[4]', '$rowSelect[0]', '$rowSelect[3]', $maxVersion, '$tipo', '$rowSelect[1]', '$rowSelect[2]', '$codigo_auxiliar', '$nombre_auxiliar')";
             $res = mysqli_query($linkbd, $sql);
         }
 

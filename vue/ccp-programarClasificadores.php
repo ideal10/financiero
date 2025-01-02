@@ -149,8 +149,8 @@ if($action=='list_clasi'){
     {
         array_push($list_clasi, $row);
     }
-    array_push($list_clasi, array(0=>"4",1=>"Clasificador complementario de ingresos"));
-    array_push($list_clasi, array(0=>"5",1=>"Clasificador superavit"));
+    /* array_push($list_clasi, array(0=>"4",1=>"Clasificador complementario de ingresos"));
+    array_push($list_clasi, array(0=>"5",1=>"Clasificador superavit")); */
 	$out['list_clasi'] = $list_clasi;
 }
 

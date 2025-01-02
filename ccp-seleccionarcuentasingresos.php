@@ -104,7 +104,8 @@
                                     <th class="titulosnew00" style="width:20%; border-right: 1px solid black">Rubro</th>
                                     <th class="titulosnew00" style="border-right: 1px solid black">Nombre</th>
                                     <th class="titulosnew00" style="width:10%;">Tipo</th>
-                                    <td class="titulosnew00" style="width: 30%;">Acciones</td>
+                                    <td class="titulosnew00" style="width: 20%;">Acciones</td>
+                                    <td class="titulosnew00" style="width: 20%;">Programar Clasificadores</td>
                                 </tr>
                             </thead>
                             <tbody>
@@ -114,9 +115,14 @@
                                     <td style="width:10%; text-align:center;">{{ det[2] }}</td>
                                     <td style="text-align: center;">
                                         <button type="button" v-if="det[4] == null && det[2] == 'C'" class="btn btn-primary btn-sm" @click="agregarAxuliar(det)">Agregar o Eliminar Auxiliar</button>
+
+                                        
                                         
                                         <!-- <button type="button" v-if="det[4] != null && det[2] == 'C'" class="btn btn-danger btn-sm" @click="eliminarAuxiliar(det)">Eliminar Auxiliar</button>
                                         </button> -->
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <button type="button" v-if="det[4] == null && det[2] == 'C'" class="btn btn-secondary btn-sm" @click="programarCuentas(det[0])">Programar Clasificadores</button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -259,6 +265,63 @@
                         </div>
                     </transition>
                 </div>
+
+                <div v-show="showModal">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Programar Clasificadores</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<!-- Default unchecked -->
+										<div v-for="clasificador in listClasi" class="custom-control custom-checkbox">
+											<input type="checkbox" class="custom-control-input" :value="clasificador[0]" v-model="checkedClasificadores" style="z-index: 2000;">
+											<label class="custom-control-label" for="ingresos">{{ clasificador[1] }}</label>
+										</div>
+										
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-primary" v-on:click="guardarClasificadores()">Guardar</button>
+										<button type="button" class="btn btn-secondary" @click="showModal = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+
+                <div v-show="showModal_respuesta">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog" role="document">
+									<div class="modal-content">
+									<div class="modal-header">
+										<h5 class="modal-title"></h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_respuesta = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body_1">
+										<!-- Default unchecked -->
+										<h3 style="font: 120% sans-serif; text-align:center">Se guardo exitosamente!!</h3>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_respuesta = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
 
             </section>
         </form>

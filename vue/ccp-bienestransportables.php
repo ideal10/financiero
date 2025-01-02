@@ -152,8 +152,14 @@ if($action=='searchSubClase'){
 if($action=='searchGeneral'){
 
     $keywordGeneral = $_POST['keywordGeneral'];
+
+    $ultimoD = '';
+
+    if(isset($_GET['ultimoDigito'])){
+        $ultimoD = $_GET['ultimoDigito'];
+    }
     
-    $sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc,ud FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND LENGTH(grupo) = 7";
+    $sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc,ud FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND grupo LIKE '$ultimoD%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND LENGTH(grupo) = 7";
     
     $res = mysqli_query($linkbd,$sql);
     $subClasesGeneral = array();

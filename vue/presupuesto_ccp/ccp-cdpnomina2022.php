@@ -461,13 +461,26 @@
     
 
     if($action == 'guardarCdp'){
-       
         $user = $_SESSION['nickusu'];
         $estado = '';
         if($_POST["tipoDeMovimiento"] == '201'){
             $estado = 'S';
         }else{
             $estado = 'R';
+        }
+
+        $vigencia = $_POST["vigencia"];
+
+        $sqlr = "SELECT MAX(consvigencia) FROM ccpetcdp WHERE vigencia = $vigencia AND tipo_mov = '201'";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($r = mysqli_fetch_row($res)){
+            $maximo = $r[0];
+        }
+        if(!$maximo){
+            $consecutivo = 1;
+        }
+        else{
+            $consecutivo = $maximo+1;
         }
         
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
@@ -478,11 +491,7 @@
         $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
 
         if(mysqli_query($linkbd, $sqlr)){
-
             for($x = 0; $x < count($_POST["detallesCdp"]); $x++){
-
-                $vigencia = '';
-                $consecutivo = '';
                 $rubro = '';
                 $fuente = '';
                 $valor = '';
@@ -497,9 +506,6 @@
                 $chip = '';
                 $productoservicio = '';
                 
-
-                $vigencia = $_POST["vigencia"];
-                $consecutivo = $_POST["consecutivo"];
                 $rubro = $_POST["detallesCdp"][$x][1];
                 $fuente = $_POST["detallesCdp"][$x][4];
                 $valor = $_POST["detallesCdp"][$x][2];
@@ -544,9 +550,7 @@
         $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
         $res = mysqli_query($linkbd,$sqlr);
         $row = mysqli_fetch_row($res);
-    
         $tieneCpc =  $row[0];
-        
         $out['tieneCpc'] = $tieneCpc;
 
     }

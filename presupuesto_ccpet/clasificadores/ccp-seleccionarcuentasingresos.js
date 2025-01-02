@@ -24,15 +24,28 @@ const app = Vue.createApp({
         mostarAgregarAuxiliar: false,
         rubroSeleccionado: '',
         auxiliaresDelRubro: [],
+
+        showModal: false,
+        checkedClasificadores : [],
+
+        checkedClasificadores_1 : [],
+        noMember: false,
+        show_resultados: false,
+        show_table_search: false,
+        listClasi: [],
+        showModal_respuesta: false,
+        cuentasSeleccionadas: [],
+
       }
     },
 
     created() {
         this.cargarCuentas();
+        
     },
 
     mounted() {
-       
+        this.listClasificadores();
     },
 
     computed: {
@@ -46,6 +59,16 @@ const app = Vue.createApp({
     },
 
     methods: {
+
+        async listClasificadores(){
+            let listaC = [];
+            await axios.post('vue/ccp-programarClasificadores.php?action=list_clasi')
+            .then(function(response){
+                listaC = response.data.list_clasi;
+                /* app.listClasi = response.data.list_clasi; */
+            });
+            this.listClasi = listaC;
+        },
         
         getParametros(name){
             //Captura parametros
@@ -188,7 +211,6 @@ const app = Vue.createApp({
             var i = this.rubrosSeleccionados.findIndex( (element) => {
                 return element[0] === item[0]
             });
-            console.log(i);
             if ( i !== -1 ) {
                 this.rubrosSeleccionados.splice( i, 1 );
             }
@@ -321,7 +343,7 @@ const app = Vue.createApp({
                                     showConfirmButton: false,
                                     timer: 1500
                                 }).then((response) => {
-                                        this.redireccionar();
+                                        this.cargarCuentas();
                                     });
                             }else{
                             
@@ -343,7 +365,76 @@ const app = Vue.createApp({
                     'warning'
                 );
             }
-        }
+        },
+
+        async programarCuentas(rubro){
+            this.showModal = !this.showModal;
+            this.checkedClasificadores = [];
+            let clasi = [];
+            this.cuentasSeleccionadas = [];
+            this.cuentasSeleccionadas.push(rubro);
+            await axios.post('vue/ccp-programarClasificadores.php?action=buscarCuenta&cuenta=' + rubro)
+            .then(function(response){
+
+                app.checkedClasificadores_1 = response.data.clasificadores;
+                /* app.cuentasSeleccionadas = response.data.cuentas; */
+                
+                if(response.data.cuentas == ''){
+                    app.noMember = true;
+                    app.show_resultados = false;
+                    app.show_table_search = true;
+
+                }
+                else{
+                    app.noMember = false;
+                    app.show_resultados = true;
+                    app.show_table_search = true;
+                }
+                if(response.data.clasificadores != ''){
+                    var parsedobj1 = JSON.parse(JSON.stringify(app.checkedClasificadores_1));
+                    app.checkedClasificadores_1 = [];
+                    app.checkedClasificadores_1 = parsedobj1[0];
+                    // if(app.checkedClasificadores_1 != undefined){
+                    var partes = app.checkedClasificadores_1[0].split(',');
+                    // }
+                    
+                    for(let i = 0; i < partes.length; i++){
+                        
+                        clasi.push(partes[i]);
+                    }
+                }
+            });
+            this.checkedClasificadores = clasi;
+        },
+
+        guardarClasificadores: async function(){
+            this.codigosSeleccionado = [];
+            let modal = false;
+            let modal_respuesta = false;
+
+            var clasi = this.checkedClasificadores.join();
+            for(var i=0; i< this.cuentasSeleccionadas.length; i++)
+            {
+                this.codigosSeleccionado.push(this.cuentasSeleccionadas[i]);
+
+            }
+
+            var formData = new FormData();
+            formData.append("clasificadores", clasi);
+            formData.append("cuentas", this.codigosSeleccionado);
+            
+            await axios.post('vue/ccp-programarClasificadores.php?action=guardarClasificadores', formData)
+                .then(function(response){
+                    console.log(response.data);
+                if(response.data.insertaBien){
+                    modal = false
+                    modal_respuesta = true
+                    
+                }
+            });
+            this.showModal = modal;
+            this.showModal_respuesta = modal_respuesta;
+        },
 
 
     }
