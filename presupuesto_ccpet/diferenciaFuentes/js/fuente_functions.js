@@ -1,5 +1,5 @@
 const URL = "presupuesto_ccpet/diferenciaFuentes/controllers/fuente_controller.php";
-const URLEXCEL = "plan-indicativoExcel.php";
+const URLEXCEL = "cpp-diferenciaFuentesExcel.php";
 
 var app = new Vue({
     el:"#myapp",
@@ -47,12 +47,23 @@ var app = new Vue({
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
         },
         /* enviar informacion excel o pdf */
-        excel() {
+        donwload(type) {
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";
-            form.action = URLEXCEL;       
+            form.action = URLEXCEL;
             
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("vigencia", this.vigenciaSelected);
+            addField("fuentes", JSON.stringify(this.fuentes));
+
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
