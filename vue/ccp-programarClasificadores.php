@@ -182,6 +182,47 @@ if($action == "traeDatosCodigoPadre"){
 	$out['codespadre'] = $codespadre;
 }
 
+if($action == "buscarClasificador"){
+   
+    $sql="SELECT clasificadores, cuenta FROM ccpetprogramarclasificadores ";
+    $res=mysqli_query($linkbd,$sql);
+    $cadena = [];
+    while($row=mysqli_fetch_row($res))
+    {
+        $flag = false;
+        $clasificadores_separados = explode(",", $row[0]);
+        $nomClasi = [];
+
+        for($i = 0; $i < count($clasificadores_separados); $i++)
+        {
+            if($clasificadores_separados[$i]== 4)$nomClasi_concat[] ="Clasificador complementario de ingresos";
+            if($clasificadores_separados[$i]== 5)$nomClasi_concat[] ="Clasificador superavit";
+            $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
+            $res_c = mysqli_query($linkbd, $sql_c);
+            $row_c = mysqli_fetch_row($res_c);
+            if(!empty($row_c)){$nomClasi[] = $row_c[0];}
+        }
+        $cadena[$row[1]] = implode(" - ", $nomClasi);
+        
+    }
+    $out['nomClasi'] = $cadena;
+    /* $flag = false;
+    $clasificadores_separados = explode(",", $row[0]);
+    $nomClasi = array();
+
+    for($i = 0; $i < count($clasificadores_separados); $i++)
+    {
+        if($clasificadores_separados[$i]== 4)$nomClasi_concat[] ="Clasificador complementario de ingresos";
+        if($clasificadores_separados[$i]== 5)$nomClasi_concat[] ="Clasificador superavit";
+        $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
+        $res_c = mysqli_query($linkbd, $sql_c);
+        $row_c = mysqli_fetch_row($res_c);
+        if(!empty($row_c)){$nomClasi[] = $row_c[0];}
+    }
+    $cadena = implode(" - ", $nomClasi);
+    $out['nomClasi'] = $cadena; */
+}
+
 header("Content-type: application/json");
 echo json_encode($out);
 die();

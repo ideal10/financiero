@@ -35,6 +35,7 @@ const app = Vue.createApp({
         listClasi: [],
         showModal_respuesta: false,
         cuentasSeleccionadas: [],
+        nomClasificador: [],
 
       }
     },
@@ -44,8 +45,9 @@ const app = Vue.createApp({
         
     },
 
-    mounted() {
+    async mounted() {
         this.listClasificadores();
+        await this.buscarClasificador();
     },
 
     computed: {
@@ -309,7 +311,7 @@ const app = Vue.createApp({
         },
 
         guardarAuxiliares(){
-            if(this.auxiliaresDelRubro.length != 0){
+            /* if(this.auxiliaresDelRubro.length != 0){ */
                 this.mostarAgregarAuxiliar = false;
                 Swal.fire({
                     title: 'Esta seguro de guardar?',
@@ -331,6 +333,8 @@ const app = Vue.createApp({
                             }
                             
                         }
+
+                        formData.append("rubroSel", this.rubroSeleccionado.split(' - ')[0]);
                         
                         axios.post(URL + '?action=guardarAuxiliares', formData)
                         .then((response) => {
@@ -358,13 +362,13 @@ const app = Vue.createApp({
                         
                     }
                 });
-            }else{
+            /* }else{
                 Swal.fire(
                     'Falta informaci&oacute;n para guardar clasificaci&oacute;n.',
                     'Verifique que todos los campos esten diligenciados.',
                     'warning'
                 );
-            }
+            } */
         },
 
         async programarCuentas(rubro){
@@ -436,6 +440,14 @@ const app = Vue.createApp({
             this.showModal_respuesta = modal_respuesta;
         },
 
+        buscarClasificador:  function(){
+            
+             axios.post('vue/ccp-programarClasificadores.php?action=buscarClasificador')
+            .then((response) => {
+                this.nomClasificador = response.data.nomClasi;
+            });
+            
+        },
 
     }
 })

@@ -80,6 +80,11 @@
     if($action == 'guardarAuxiliares'){
         $user = $_SESSION['nickusu'];
 
+        $rubroSel = $_POST['rubroSel'];
+
+        $sql = "DELETE FROM cuentasingresosccpet WHERE codigo_auxiliar IS NOT NULL AND version = $maxVersion AND codigo = '$rubroSel' AND codigo_auxiliar != ''";
+        $res = mysqli_query($linkbd, $sql);
+
         for($x = 0; $x < count($_POST["detallesAd"]); $x++){
             $rubro = '';
             $nombre = '';
@@ -95,8 +100,7 @@
             $codigo_auxiliar = $_POST["detallesAd"][$x][4];
             $nombre_auxiliar = $_POST["detallesAd"][$x][5];
 
-            $sql = "DELETE FROM cuentasingresosccpet WHERE codigo_auxiliar IS NOT NULL AND version = $maxVersion AND codigo = '$rubro' AND codigo_auxiliar = '$codigo_auxiliar'";
-            $res = mysqli_query($linkbd, $sql);
+            
 
             $sqlrSelect = "SELECT padre, municipio, departamento, nivel, nombre FROM cuentasingresosccpet WHERE codigo = '$rubro' AND version = $maxVersion limit 1";
             $respSelect = mysqli_query($linkbd, $sqlrSelect);
