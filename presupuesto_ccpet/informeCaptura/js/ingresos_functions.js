@@ -37,8 +37,10 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","getData");
             formData.append("vigencia",this.vigenciaSelected);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             this.data = objData.data;
             this.total = objData.total;
             
