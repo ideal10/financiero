@@ -88,7 +88,6 @@ var app = new Vue({
         if(intPageVal == 1){
             this.getData();
         }else if(intPageVal == 2){
-            this.getData();
             this.getEdit();
         }else{
             this.getSearch();
@@ -147,6 +146,19 @@ var app = new Vue({
             const objData = await response.json();
             if(objData.status){
                 const data = objData.data;
+                this.arrBancos = objData.bancos;
+                this.arrTerceros = objData.terceros;
+                this.arrTercerosCopy = objData.terceros;
+                this.arrCargos = objData.cargos;
+                this.arrCargosCopy = objData.cargos;
+                this.arrCentros = objData.centros;
+                this.arrSecciones = objData.secciones;
+                this.arrUnidades = objData.unidades;
+                this.arrPeriodos = objData.periodos;
+                this.arrRiesgos = objData.riesgos;
+                this.arrRequisitos = objData.requisitos;
+                this.txtResultadosCargos = this.arrCargosCopy.length;
+                this.txtResultadosTerceros = this.arrTercerosCopy.length;
                 this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
                 this.txtConsecutivo = data.id;
                 this.txtCuentaBancaria = data.cuenta;
