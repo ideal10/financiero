@@ -349,7 +349,7 @@
 										</div>
                                         <div>
                                             <h6 style="margin: 0px 12px">{{ cuentaActual }} - {{ nombreCuentaActual }}</h6>
-                                            <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'Con situacion de fondos' : 'Sin situacion de fondos' }}</h6>
+                                            <!-- <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'Con situacion de fondos' : 'Sin situacion de fondos' }}</h6> -->
                                         </div>
                                         <div class="modal-body">
                                             <div style="margin: 2px 0 0 0;">
@@ -567,7 +567,7 @@
 
                                         <div>
                                             <h6 style="margin: 0px 12px">{{ cuentaActual }} - {{ nombreCuentaActual }}</h6>
-                                            <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'Con situacion de fondos' : 'Sin situacion de fondos' }}</h6>
+                                            <!-- <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'Con situacion de fondos' : 'Sin situacion de fondos' }}</h6> -->
                                         </div>
 
                                         <div v-show="bienTransportable_p != ''">
