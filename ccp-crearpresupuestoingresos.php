@@ -554,7 +554,7 @@
                                     <div class="modal-content"  style = "width: 100% !important; height: 600px !important;" scrollable>
                                         <div class="modal-header" style="background-color: #E1E2E2; ">
 
-                                            <h5 class="modal-title">Asignar presupuesto</h5>
+                                            <h5 class="modal-title">Atributos</h5>
 
                                             <div class="close" style = "opacity: 1; display: flex; gap: 10px;">
                                                 <h6>{{  }} </h6>
