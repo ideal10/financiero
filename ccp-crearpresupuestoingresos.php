@@ -244,11 +244,11 @@
 										$co ='zebra1';
 										$co2='zebra2';
 									?>
-									<tr v-for="ingreso in ingresos" :class=" ingreso[2] == 'A' ? 'background_active' : 'background_active_1' " class='<?php echo $co; ?>' style="font: 130% sans-serif;">
+									<tr v-for="ingreso in ingresos" :class=" ingreso[2] == 'A' ? 'background_active' : 'background_active_1' " v-on:dblclick=" ingreso[2] == 'A' ? '' : agregarPresupuesto(ingreso[0], ingreso[1])" :style = "ingreso[2] == 'A' ? '' : 'text-rendering: optimizeLegibility; cursor: pointer !important; background-color: dbeafe; border-radius: 2px;'" class='<?php echo $co; ?>' style="font: 130% sans-serif;">
 										<td width="20%" style="padding-left: 10px; ">{{ ingreso[0] }}</td>
 										<td>{{ ingreso[1] }}</td>
 										<td width="9%">{{ ingreso[2] }}</td>
-										<td width="30%" v-if="ingreso[2] == 'C' " v-on:dblclick="agregarPresupuesto(ingreso[0], ingreso[1])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; background-color: dbeafe; border-radius: 2px;'>
+										<td width="30%" v-if="ingreso[2] == 'C' "  style='text-rendering: optimizeLegibility; text-align:center; '>
 											{{ formatonumero(valorIngresoCuenta[ingreso[0]]) }}
 										</td>
 										<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> {{ formatonumero(valorIngresoCuenta[ingreso[0]])	 }} </td>
