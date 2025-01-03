@@ -93,7 +93,7 @@
 
                                 <div class="form-control justify-between">
                                     <label for=""></label>
-                                    <label for="" class="fw-bold">Valot total de presupuesto de ingresos: {{viewFormatNumber(total)}}</label>
+                                    <label for="" class="fw-bold">Valor total de presupuesto de ingresos: {{viewFormatNumber(total)}}</label>
                                 </div>
                             </div>
                           
