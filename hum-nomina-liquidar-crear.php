@@ -50,7 +50,7 @@
                     <tr><?php menu_desplegable("hum");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" @click="window.location.href='hum-nomina-preparar-crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='hum-nomina-liquidar-crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                     </button>
@@ -58,7 +58,7 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" @click="mypop=window.open('hum-nomina-preparar-buscar','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="mypop=window.open('hum-nomina-liquidar-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
@@ -87,11 +87,8 @@
                     <!--TABS-->
                     <div ref="rTabs" class="nav-tabs p-1">
                         <div class="nav-item active" @click="showTab(1);">Liquidacion individual</div>
-                        <div class="nav-item" @click="showTab(2);">Liquidacion global</div>
+                        <div class="nav-item" @click="showTab(2);">Descuentos</div>
                         <div class="nav-item" @click="showTab(3);">Aportes parafiscales</div>
-                        <div class="nav-item" @click="showTab(4);">Presupuesto</div>
-                        <div class="nav-item" @click="showTab(5);">Descuentos</div>
-                        <div class="nav-item" @click="showTab(6);">Retenciones</div>
                     </div>
                     <div ref="rTabsContent" class="nav-tabs-content">
                         <div class="nav-content active">
@@ -127,17 +124,39 @@
                                             <th>ESAP</th>
                                         </tr>
                                     </thead>
-                                    <tbody ref="tableData">
-
-                                    </tbody>
+                                    <tbody ref="tableData"></tbody>
                                 </table>
                             </div>
                         </div>
-                        <div class="nav-content"></div>
-                        <div class="nav-content"></div>
-                        <div class="nav-content"></div>
-                        <div class="nav-content"></div>
-                        <div class="nav-content"></div>
+                        <div class="nav-content">
+                            <div class="overflow-auto" style="height:60vh">
+                                <table class="table fw-normal">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th>Empleado</th>
+                                            <th>CC/NIT</th>
+                                            <th>Cuota</th>
+                                            <th>Descripción</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody ref="tableDataDesc"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="nav-content">
+                            <div class="overflow-auto" style="height:60vh">
+                                <table class="table fw-normal">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th>Aportes parafiscales</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody ref="tableDataAportes"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>

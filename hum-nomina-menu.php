@@ -52,7 +52,7 @@
                             <li class='mgbt3' onClick="location.href='hum-nomina-incapacidad-buscar'">Novedades de incapacidades</li>
 							<li class='mgbt3' onClick="location.href='hum-retencionesbuscar.php'">Retenciones en la fuente</li>
 							<li class='mgbt3' onClick="location.href='hum-nomina-novedades-buscar'">Preparar de nómina</li>
-							<li class='mgbt3' onClick="location.href='hum-nominacrear.php'">Crear liquidación</li>
+							<li class='mgbt3' onClick="location.href='hum-nomina-liquidar-crear'">Crear liquidación</li>
 							<li class='mgbt3' onClick="location.href='hum-aprobarnomina.php'">Aprobar Nomina</li>
 						</ol>
 					</td>

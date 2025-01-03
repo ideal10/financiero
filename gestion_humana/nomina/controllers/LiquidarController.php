@@ -2,9 +2,11 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/LiquidarModel.php';
+    require_once '../models/LiquidarTrait.php';
     session_start();
 
     class LiquidarController extends LiquidarModel{
+        use LiquidarTrait;
         public function getData(){
             if(!empty($_SESSION)){
                 $request = $this->selectNovedades();
@@ -14,230 +16,7 @@
                 $totalVariables = count($arrVariables);
                 $arrContratos = $this->selectContratos();
                 if(!empty($request)){
-                    /*
-                    $totalNovedades = count($request);
-                    for ($i=0; $i < $totalNovedades ; $i++) {
 
-                        $arrDet = $request[$i]['novedad_pago'];
-                        $arrDetExtras = $request[$i]['novedad_extra'];
-                        $arrDetSueldo = array_values(array_filter($arrDet,function($e){return $e['tipo']== "01";}));
-                        unset($request[$i]['novedad_pago'],$request[$i]['novedad_extra']);
-                        for ($j=0; $j < $totalVariables ; $j++) {
-                            $e = $arrVariables[$j];
-                            $detalle = [];
-                            if($e['codigo']=="01"){
-                                $totalDetVar = count($arrDetSueldo);
-                                for ($k=0; $k < $totalDetVar; $k++) {
-                                    $sueldo = $arrDetSueldo[$k];
-                                    $transporte = 0;
-                                    $alimentacion = 0;
-                                    if($sueldo['valorb'] <= $arrGenerales['salario']*2  ){
-                                        $transporte = array_values(array_filter($arrDet,function($e)use($sueldo){
-                                            return $e['tipo']== "05" && $sueldo['documento'] == $e['documento'];
-                                        }))[0]['valord'];
-                                        $alimentacion = array_values(array_filter($arrDet,function($e)use($sueldo){
-                                            return $e['tipo']== "04" && $sueldo['documento'] == $e['documento'];
-                                        }))[0]['valord'];
-                                    }
-                                    $contrato = array_values(array_filter(
-                                        $arrContratos,function($co)use($sueldo){return $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'];})
-                                    )[0];
-                                    array_push($detalle,[
-                                        "transporte"=>$transporte,
-                                        "alimentacion"=>$alimentacion,
-                                        "total_salario" =>$transporte+$alimentacion+$sueldo['valorb'],
-                                        "dias"=>$sueldo['dias'],
-                                        "dias_original"=>$contrato['dias'],
-                                        "valor_dias"=>round(($sueldo['valorb']/$contrato['dias'])*$sueldo['dias']),
-                                        "contrato"=>$contrato,
-                                        "salario"=>$sueldo['valorb'],
-                                        "salario_formateado"=>formatNum($sueldo['valorb']),
-                                        "valor_hora_formateado"=>formatNum(round($sueldo['valorb']/$horaMensual)),
-                                        "valor_hora"=>round($sueldo['valorb']/$horaMensual),
-                                        "valor_otros"=>0,
-                                        "valor_otros_formateado"=>formatNum(0),
-                                        "ordinaria_diurna"=>0,
-                                        "ordinaria_nocturna"=>0,
-                                        "dominical_diurna"=>0,
-                                        "dominical_nocturna"=>0,
-                                        "recargo_nocturno"=>0,
-                                        "recargo_dominical_diurno"=>0,
-                                        "recargo_dominical_nocturno"=>0,
-                                        "valor_ordinaria_diurna"=>0,
-                                        "valor_ordinaria_nocturna"=>0,
-                                        "valor_dominical_diurna"=>0,
-                                        "valor_dominical_nocturna"=>0,
-                                        "valor_recargo_nocturno"=>0,
-                                        "valor_recargo_dominical_diurno"=>0,
-                                        "valor_recargo_dominical_nocturno"=>0,
-                                        "valor_formateado_ordinaria_diurna"=>formatNum(0),
-                                        "valor_formateado_ordinaria_nocturna"=>formatNum(0),
-                                        "valor_formateado_dominical_diurna"=>formatNum(0),
-                                        "valor_formateado_dominical_nocturna"=>formatNum(0),
-                                        "valor_formateado_recargo_nocturno"=>formatNum(0),
-                                        "valor_formateado_recargo_dominical_diurno"=>formatNum(0),
-                                        "valor_formateado_recargo_dominical_nocturno"=>formatNum(0),
-                                        "total_extra"=>0,
-                                        "total_recargo"=>0,
-                                        "total"=>0,
-                                        "total_extra_formateado"=>0,
-                                        "total_recargo_formateado"=>0,
-                                        "total_formateado"=>0,
-                                        "is_checked_salud_empleado"=>$sueldo['pse'] == "S" ? 1 : 0,
-                                        "is_checked_salud_empresa"=>$sueldo['psr'] == "S" ? 1 : 0,
-                                        "is_checked_pension_empleado"=>$sueldo['ppe'] == "S" ? 1 : 0,
-                                        "is_checked_pension_empresa"=>$sueldo['ppr'] == "S" ? 1 : 0,
-                                        "is_checked_arl"=>$sueldo['parl'] == "S" ? 1 : 0,
-                                        "is_checked_ccf"=>$sueldo['pccf'] == "S" ? 1 : 0,
-                                        "is_checked_icbf"=>$sueldo['picbf'] == "S" ? 1 : 0,
-                                        "is_checked_sena"=>$sueldo['psena'] == "S" ? 1 : 0,
-                                        "is_checked_inst_tecnico"=>$sueldo['pitec'] == "S" ? 1 : 0,
-                                        "is_checked_esap"=>$sueldo['pesap'] == "S" ? 1 : 0,
-                                    ]);
-                                }
-                            }else if($e['codigo']=="02"){
-                                $totalDetVar = count($arrDetExtras);
-                                for ($k=0; $k < $totalDetVar; $k++) {
-                                    $extra = $arrDetExtras[$k];
-                                    $contrato = array_values(array_filter($arrContratos,function($co)use($extra){return $co['codigo']==$extra['contrato_id'];}))[0];
-                                    $valorHora = round($extra['salario']/$horaMensual);
-                                    $valorExtraDiurna = ($valorHora*1.25)*$extra['ord_diurna'];
-                                    $valorExtraNocturna = ($valorHora*1.75)*$extra['ord_nocturna'];
-                                    $valorExtraDomDiurna = ($valorHora*2)*$extra['dom_diurna'];
-                                    $valorExtraDomNocturna = ($valorHora*2.5)*$extra['dom_nocturna'];
-                                    $valorRecNocturno = ($valorHora*1.35)*$extra['rec_nocturna'];
-                                    $valorRecDomNocturno = ($valorHora*1.75)*$extra['rec_dom_diurna'];
-                                    $valorRecDomDiurno = ($valorHora*2.1)*$extra['rec_dom_nocturna'];
-                                    $totalExtras = $extra['ord_diurna']+$extra['ord_nocturna']+$extra['dom_diurna']+$extra['dom_nocturna']+
-                                    $extra['rec_nocturna']+$extra['rec_dom_diurna']+$extra['rec_dom_nocturna'];
-                                    array_push($detalle,[
-                                        "transporte"=>0,
-                                        "alimentacion"=>0,
-                                        "total_horas" =>$totalExtras,
-                                        "dias"=>ceil($totalExtras/24),
-                                        "dias_original"=>$contrato['dias'],
-                                        "valor_dias"=>round(($extra['salario']/$contrato['dias'])*$contrato['dias']),
-                                        "contrato"=>$contrato,
-                                        "salario"=>$extra['salario'],
-                                        "salario_formateado"=>formatNum($extra['salario']),
-                                        "valor_hora_formateado"=>formatNum($valorHora),
-                                        "valor_hora"=>$valorHora,
-                                        "valor_otros"=>0,
-                                        "valor_otros_formateado"=>formatNum(0),
-                                        "ordinaria_diurna"=>$extra['ord_diurna'],
-                                        "ordinaria_nocturna"=>$extra['ord_nocturna'],
-                                        "dominical_diurna"=>$extra['dom_diurna'],
-                                        "dominical_nocturna"=>$extra['dom_nocturna'],
-                                        "recargo_nocturno"=>$extra['rec_nocturna'],
-                                        "recargo_dominical_diurno"=>$extra['rec_dom_diurna'],
-                                        "recargo_dominical_nocturno"=>$extra['rec_dom_nocturna'],
-                                        "valor_ordinaria_diurna"=>$valorExtraDiurna,
-                                        "valor_ordinaria_nocturna"=>$valorExtraNocturna,
-                                        "valor_dominical_diurna"=>$valorExtraDomDiurna,
-                                        "valor_dominical_nocturna"=>$valorExtraDomNocturna,
-                                        "valor_recargo_nocturno"=>$valorRecNocturno,
-                                        "valor_recargo_dominical_diurno"=>$valorRecDomDiurno,
-                                        "valor_recargo_dominical_nocturno"=>$valorRecDomNocturno,
-                                        "valor_formateado_ordinaria_diurna"=>formatNum($valorExtraDiurna),
-                                        "valor_formateado_ordinaria_nocturna"=>formatNum($valorExtraNocturna),
-                                        "valor_formateado_dominical_diurna"=>formatNum($valorExtraDomDiurna),
-                                        "valor_formateado_dominical_nocturna"=>formatNum($valorExtraDomNocturna),
-                                        "valor_formateado_recargo_nocturno"=>formatNum($valorRecNocturno),
-                                        "valor_formateado_recargo_dominical_diurno"=>formatNum($valorRecDomDiurno),
-                                        "valor_formateado_recargo_dominical_nocturno"=>formatNum($valorRecDomNocturno),
-                                        "total_extra"=>$extra['total_extra'],
-                                        "total_recargo"=>$extra['total_recargo'],
-                                        "total"=>$extra['total'],
-                                        "total_extra_formateado"=>formatNum($extra['total_extra']),
-                                        "total_recargo_formateado"=>formatNum($extra['total_recargo']),
-                                        "total_formateado"=>formatNum($extra['total']),
-                                        "is_checked_salud_empleado"=>1,
-                                        "is_checked_salud_empresa"=>1,
-                                        "is_checked_pension_empleado"=>1,
-                                        "is_checked_pension_empresa"=>1,
-                                        "is_checked_arl"=>1,
-                                        "is_checked_ccf"=>1,
-                                        "is_checked_icbf"=>1,
-                                        "is_checked_sena"=>1,
-                                        "is_checked_inst_tecnico"=>1,
-                                        "is_checked_esap"=>1,
-                                    ]);
-                                }
-                            }else{
-                                $arrDetOtros = array_values(array_filter($arrDet,function($ot) use($e){return $ot['tipo']== $e['codigo'];}));
-                                $totalDetVar = count($arrDetOtros);
-                                for ($k=0; $k < $totalDetVar; $k++) {
-                                    $sueldo = $arrDetOtros[$k];
-                                    $contrato = array_values(array_filter(
-                                        $arrContratos,function($co)use($sueldo){return $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'];})
-                                    )[0];
-                                    array_push($detalle,[
-                                        "transporte"=>0,
-                                        "alimentacion"=>0,
-                                        "dias"=>$sueldo['dias'],
-                                        "dias_original"=>$contrato['dias'],
-                                        "valor_dias"=>round(($sueldo['valorb']/$contrato['dias'])*$sueldo['dias']),
-                                        "contrato"=>$contrato,
-                                        "salario"=>$sueldo['valorb'],
-                                        "salario_formateado"=>formatNum($sueldo['valorb']),
-                                        "valor_hora_formateado"=>formatNum(round($sueldo['valorb']/$horaMensual)),
-                                        "valor_hora"=>round($sueldo['valorb']/$horaMensual),
-                                        "valor_otros"=>$sueldo['valord'],
-                                        "valor_otros_formateado"=>formatNum($sueldo['valord']),
-                                        "ordinaria_diurna"=>0,
-                                        "ordinaria_nocturna"=>0,
-                                        "dominical_diurna"=>0,
-                                        "dominical_nocturna"=>0,
-                                        "recargo_nocturno"=>0,
-                                        "recargo_dominical_diurno"=>0,
-                                        "recargo_dominical_nocturno"=>0,
-                                        "valor_ordinaria_diurna"=>0,
-                                        "valor_ordinaria_nocturna"=>0,
-                                        "valor_dominical_diurna"=>0,
-                                        "valor_dominical_nocturna"=>0,
-                                        "valor_recargo_nocturno"=>0,
-                                        "valor_recargo_dominical_diurno"=>0,
-                                        "valor_recargo_dominical_nocturno"=>0,
-                                        "valor_formateado_ordinaria_diurna"=>formatNum(0),
-                                        "valor_formateado_ordinaria_nocturna"=>formatNum(0),
-                                        "valor_formateado_dominical_diurna"=>formatNum(0),
-                                        "valor_formateado_dominical_nocturna"=>formatNum(0),
-                                        "valor_formateado_recargo_nocturno"=>formatNum(0),
-                                        "valor_formateado_recargo_dominical_diurno"=>formatNum(0),
-                                        "valor_formateado_recargo_dominical_nocturno"=>formatNum(0),
-                                        "total_extra"=>0,
-                                        "total_recargo"=>0,
-                                        "total"=>0,
-                                        "total_extra_formateado"=>0,
-                                        "total_recargo_formateado"=>0,
-                                        "total_formateado"=>0,
-                                        "is_checked_salud_empleado"=>$sueldo['pse'] == "S" ? 1 : 0,
-                                        "is_checked_salud_empresa"=>$sueldo['psr'] == "S" ? 1 : 0,
-                                        "is_checked_pension_empleado"=>$sueldo['ppe'] == "S" ? 1 : 0,
-                                        "is_checked_pension_empresa"=>$sueldo['ppr'] == "S" ? 1 : 0,
-                                        "is_checked_arl"=>$sueldo['parl'] == "S" ? 1 : 0,
-                                        "is_checked_ccf"=>$sueldo['pccf'] == "S" ? 1 : 0,
-                                        "is_checked_icbf"=>$sueldo['picbf'] == "S" ? 1 : 0,
-                                        "is_checked_sena"=>$sueldo['psena'] == "S" ? 1 : 0,
-                                        "is_checked_inst_tecnico"=>$sueldo['pitec'] == "S" ? 1 : 0,
-                                        "is_checked_esap"=>$sueldo['pesap'] == "S" ? 1 : 0,
-                                    ]);
-                                }
-                            }
-                            $arrVariables[$j]['is_checked_salud_empleado'] = count(array_filter($detalle,function($f){return $f['is_checked_salud_empleado'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_salud_empresa'] = count(array_filter($detalle,function($f){return $f['is_checked_salud_empresa'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_pension_empleado'] = count(array_filter($detalle,function($f){return $f['is_checked_pension_empleado'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_pension_empresa'] = count(array_filter($detalle,function($f){return $f['is_checked_pension_empresa'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_arl'] = count(array_filter($detalle,function($f){return $f['is_checked_arl'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_ccf'] = count(array_filter($detalle,function($f){return $f['is_checked_ccf'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_icbf'] = count(array_filter($detalle,function($f){return $f['is_checked_icbf'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_sena'] = count(array_filter($detalle,function($f){return $f['is_checked_sena'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_inst_tecnico'] = count(array_filter($detalle,function($f){return $f['is_checked_inst_tecnico'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['is_checked_esap'] = count(array_filter($detalle,function($f){return $f['is_checked_esap'] == 1; })) > 0 ? 1 : 0;
-                            $arrVariables[$j]['detalle'] = $detalle;
-                        }
-                        $request[$i]['det'] = array_values(array_filter($arrVariables,function($vp){return !empty($vp['detalle']);}));
-                    }*/
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -558,15 +337,39 @@
             if(!empty($_SESSION)){
                 $intCodigo = intval($_POST['codigo']);
                 $arrNovedades = $this->selectNovedad($intCodigo);
-                $arrNovedades = $this->getHtmlNovedades($arrNovedades);
-                $arrData = array("html"=>$arrNovedades['html'],"novedades"=>$arrNovedades['novedades']);
+                $arrNovedades = $this->getCalcNovedades($arrNovedades);
+                $arrHtml = $this->getHtml($arrNovedades);
+                $arrData = array(
+                    "html_liquidacion"=>$arrHtml['html_liquidacion'],
+                    "html_descuentos"=>$arrHtml['html_descuentos'],
+                    "html_parafiscales"=>$arrHtml['html_parafiscales'],
+                    "data"=>$arrNovedades
+                );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        public function getHtmlNovedades(array $arrNovedades){
+        public function getCalcNovedades(array $arrNovedades){
+            $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrFondoSolidario = $this->selectFondoSolidario();
-            $html="";
+            $netoAporteCcf = 0;
+            $netoAporteArl = 0;
+            $netoAporteIcbf = 0;
+            $netoAporteSena = 0;
+            $netoAporteEsap = 0;
+            $netoAporteIns = 0;
+            $netoValor = 0;
+            $netoFsp = 0;
+            $netoSaludEmpleado = 0;
+            $netoSaludEmpresa = 0;
+            $netoTotalSalud = 0;
+            $netoPensionEmpleado = 0;
+            $netoPensionEmpresa = 0;
+            $netoPensionTotal = 0;
+            $netoRetencion = 0;
+            $netoOtrosDescuentos = 0;
+            $netoTotalDescuentos = 0;
+            $netoTotalPagado = 0;
             $total = count($arrNovedades);
             for ($i=0; $i < $total; $i++) {
                 $totalValor = 0;
@@ -581,10 +384,21 @@
                 $totalPension = 0;
                 $totalFondoSolidario = 0;
                 $totalArl = 0;
-                $arrNovDet = $arrNovedades[$i];
+                $totalRetencion = 0;
+                $totalOtroDesc = 0;
+                $totalDescuentos = 0;
+                $totalNeto = 0;
+                $totalAporteCcf=0;
+                $totalAporteSena = 0;
+                $totalAporteIcbf = 0;
+                $totalAporteInst = 0;
+                $totalAporteEsap = 0;
+                $arrNovDet = $arrNovedades[$i]['novedades'];
                 $totalDet = count($arrNovDet);
                 for ($j=0; $j < $totalDet; $j++) {
                     $det = $arrNovDet[$j];
+                    $intDescuento = $det['descuento'];
+                    $intValor = $det['total'];
                     $intBaseIBC = 0;
                     $intBasePara = 0;
                     $intBaseArl = 0;
@@ -595,37 +409,42 @@
                     $intTotalSalud = 0;
                     $intTotalPension = 0;
                     $intFondoSolidario = 0;
+                    $intRetencion = 0;
+                    $intAporteCcf=0;
+                    $intAporteSena = 0;
+                    $intAporteIcbf = 0;
+                    $intAporteInst = 0;
+                    $intAporteEsap = 0;
                     $intArl = 0;
-                    //Salud y Pension
-                    if($det['pse'] == "S"){
-                        $totalPorcentajeSalud = $det['salud']+$det['salud_empresa'];
-                        $totalPorcentajePension = $det['pension']+$det['pension_empresa'];
-                        $intBaseIBC = $det['total'];
-                        //Salud
-                        $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
-                        $intSaludEmpleado = $intBaseIBC*$det['salud'];
-                        $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
-                        //Pension
-                        $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                        $intPensionEmpleado = $intBaseIBC*$det['pension'];
-                        $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
-                        //Fondo Solidario
-                        $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){
-                            return $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal'];
-                        }));
-                        if(!empty($arrPorcentajeFondo)){
-                            $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
-                        }
+
+                    $data = $this->calcNovedad($det,$arrFondoSolidario);
+
+                    $intBaseArl =  $data['intBaseArl'];
+                    $intBaseIBC = $data['base_ibc'];
+                    $intBasePara = $data['base_para'];
+                    $intArl = $data['valor_arl'];
+                    $intSaludEmpleado = $data['valor_salud_empleado'];
+                    $intSaludEmpresa = $data['valor_salud_empresa'];
+                    $intTotalSalud = $data['valor_total_salud'];
+                    $intPensionEmpleado = $data['valor_pension_empleado'];
+                    $intPensionEmpresa = $data['valor_pension_empresa'];
+                    $intTotalPension = $data['valor_total_pension'];
+                    $intFondoSolidario = $data['valor_fondo'];
+                    $intAporteCcf = $data['aporte_ccf'];
+                    $intAporteIcbf = $data['aporte_icbf'];
+                    $intAporteSena = $data['aporte_sena'];
+                    $intAporteInst = $data['aporte_inst'];
+                    $intAporteEsap = $data['aporte_esap'];
+
+                    $intTotalDescuentos = $intDescuento+$intFondoSolidario+$intSaludEmpleado+$intPensionEmpleado+$intRetencion;
+                    if(isset($det['novedad']) && $det['novedad'] == 2){
+                        $intValor = 0;
+                        $intNeto = $intValor-$intTotalDescuentos;
+                        $totalNeto+=0;
+                    }else{
+                        $intNeto = $intValor-$intTotalDescuentos;
+                        $totalNeto+=$intNeto;
                     }
-                    //ARL
-                    if($det['parl'] =="S"){
-                        $intBaseArl = $det['total'];
-                        $intArl = $intBaseArl*$det['arl'];
-                    }
-                    if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
-                        $intBasePara = $det['total'];
-                    }
-                    $totalValor+=$det['total'];
                     $totalBaseIBC+=$intBaseIBC;
                     $totalBasePara +=$intBasePara;
                     $totalBaseArl +=$intBaseArl;
@@ -638,53 +457,107 @@
                     $totalPension +=$intTotalPension;
                     $totalFondoSolidario +=$intFondoSolidario;
                     $totalArl+=$intArl;
-                    $html.='
-                    <tr>
-                        <td>'.$det['nombre'].'</td>
-                        <td>'.$det['nombre_tercero'].'</td>
-                        <td>'.$det['documento'].'</td>
-                        <td class="text-right">'.formatNum($det['salario']).'</td>
-                        <td class="text-center">'.$det['dias'].'</td>
-                        <td class="text-right">'.formatNum($det['total']).'</td>
-                        <td class="text-right">'.formatNum($intBaseIBC).'</td>
-                        <td class="text-right">'.formatNum($intBasePara).'</td>
-                        <td class="text-right">'.formatNum($intBaseArl).'</td>
-                        <td class="text-right">'.formatNum($intArl).'</td>
-                        <td class="text-right">'.formatNum($intSaludEmpleado).'</td>
-                        <td class="text-right">'.formatNum($intSaludEmpresa).'</td>
-                        <td class="text-right">'.formatNum($intTotalSalud).'</td>
-                        <td class="text-right">'.formatNum($intPensionEmpleado).'</td>
-                        <td class="text-right">'.formatNum($intPensionEmpresa).'</td>
-                        <td class="text-right">'.formatNum($intTotalPension).'</td>
-                        <td class="text-right">'.formatNum($intFondoSolidario).'</td>
-                        <td class="text-right">'.formatNum(0).'</td>
-                        <td class="text-right">'.formatNum(0).'</td>
-                        <td class="text-right">'.formatNum(0).'</td>
-                    </tr>
-                    ';
+                    $totalOtroDesc+=$intDescuento;
+                    $totalRetencion+=$intRetencion;
+                    $totalDescuentos+=$intTotalDescuentos;
+                    $totalAporteCcf+=$intAporteCcf;
+                    $totalAporteEsap+=$intAporteEsap;
+                    $totalAporteIcbf+=$intAporteIcbf;
+                    $totalAporteInst+=$intAporteInst;
+                    $totalAporteSena+=$intAporteSena;
+
+                    $totalValor+=$intValor;
+                    $det['valor_ibc'] = $intBaseIBC;
+                    $det['valor_ibc_para'] = $intBasePara;
+                    $det['valor_ibc_arl'] = $intBaseArl;
+                    $det['valor_salud_empleado'] = $intSaludEmpleado;
+                    $det['valor_salud_empresa'] = $intSaludEmpresa;
+                    $det['valor_total_salud'] = $intTotalSalud;
+                    $det['valor_pension_empleado'] = $intPensionEmpleado;
+                    $det['valor_pension_empresa'] = $intPensionEmpresa;
+                    $det['valor_total_pension'] = $intTotalPension;
+                    $det['valor_fondo'] = $intFondoSolidario;
+                    $det['valor_descuento'] = $intDescuento;
+                    $det['valor_retencion'] = $intRetencion;
+                    $det['valor_total_descuentos'] = $intTotalDescuentos;
+                    $det['valor_aporte_ccf'] = $intAporteCcf;
+                    $det['valor_aporte_sena'] = $intAporteSena;
+                    $det['valor_aporte_icbf'] = $intAporteIcbf;
+                    $det['valor_aporte_inst'] = $intAporteInst;
+                    $det['valor_aporte_esap'] = $intAporteEsap;
+                    $det['valor_arl'] = $intArl;
+                    $det['valor_neto'] = $intNeto;
+                    $arrNovDet[$j] = $det;
+
                 }
-                $html.='
-                    <tr class="bg-secondary fw-bold">
-                        <td colspan="5" class="text-right">Total</td>
-                        <td class="text-right">'.formatNum($totalValor).'</td>
-                        <td class="text-right">'.formatNum($totalBaseIBC).'</td>
-                        <td class="text-right">'.formatNum($totalBasePara).'</td>
-                        <td class="text-right">'.formatNum($totalBaseArl).'</td>
-                        <td class="text-right">'.formatNum($totalArl).'</td>
-                        <td class="text-right">'.formatNum($totalSaludEmpleado).'</td>
-                        <td class="text-right">'.formatNum($totalSaludEmpresa).'</td>
-                        <td class="text-right">'.formatNum($totalSalud).'</td>
-                        <td class="text-right">'.formatNum($totalPensionEmpleado).'</td>
-                        <td class="text-right">'.formatNum($totalPensionEmpresa).'</td>
-                        <td class="text-right">'.formatNum($totalPension).'</td>
-                        <td class="text-right">'.formatNum($totalFondoSolidario).'</td>
-                        <td class="text-right">'.formatNum(0).'</td>
-                        <td class="text-right">'.formatNum(0).'</td>
-                        <td class="text-right">'.formatNum(0).'</td>
-                    </tr>
-                ';
+
+                $netoAporteCcf += $totalAporteCcf;
+                $netoAporteArl += $totalArl;
+                $netoAporteIcbf += $totalAporteIcbf;
+                $netoAporteSena += $totalAporteSena;
+                $netoAporteEsap += $totalAporteEsap;
+                $netoAporteIns += $totalAporteInst;
+                $netoValor += $totalValor;
+                $netoSaludEmpleado += $totalSaludEmpleado;
+                $netoSaludEmpresa += $totalSaludEmpresa;
+                $netoTotalSalud += $totalSalud;
+                $netoPensionEmpleado += $totalPensionEmpleado;
+                $netoPensionEmpresa += $totalPensionEmpresa;
+                $netoPensionTotal += $totalPension;
+                $netoRetencion += $totalRetencion;
+                $netoOtrosDescuentos += $totalOtroDesc;
+                $netoTotalDescuentos += $totalDescuentos;
+                $netoTotalPagado += $totalNeto;
+                $netoFsp += $totalFondoSolidario;
+
+                $arrNovedades[$i]['totales']['total_valor'] = $totalValor;
+                $arrNovedades[$i]['totales']['total_base_ibc'] = $totalBaseIBC;
+                $arrNovedades[$i]['totales']['total_base_para'] = $totalBasePara;
+                $arrNovedades[$i]['totales']['total_base_arl'] = $totalBaseArl;
+                $arrNovedades[$i]['totales']['total_arl'] = $totalArl;
+                $arrNovedades[$i]['totales']['total_salud_empleado'] = $totalSaludEmpleado;
+                $arrNovedades[$i]['totales']['total_salud_empresa'] = $totalSaludEmpresa;
+                $arrNovedades[$i]['totales']['total_salud'] = $totalSalud;
+                $arrNovedades[$i]['totales']['total_pension_empleado'] = $totalPensionEmpleado;
+                $arrNovedades[$i]['totales']['total_pension_empresa'] = $totalPensionEmpresa;
+                $arrNovedades[$i]['totales']['total_pension'] = $totalPension;
+                $arrNovedades[$i]['totales']['total_fondo'] = $totalFondoSolidario;
+                $arrNovedades[$i]['totales']['total_retencion'] = $totalRetencion;
+                $arrNovedades[$i]['totales']['total_otros_desc'] = $totalOtroDesc;
+                $arrNovedades[$i]['totales']['total_descuentos'] = $totalDescuentos;
+                $arrNovedades[$i]['totales']['total_neto'] = $totalNeto;
+                $arrNovedades[$i]['totales']['total_aporte_ccf'] = $totalAporteCcf;
+                $arrNovedades[$i]['totales']['total_aporte_sena'] = $totalAporteSena;
+                $arrNovedades[$i]['totales']['total_aporte_icbf'] = $totalAporteIcbf;
+                $arrNovedades[$i]['totales']['total_aporte_inst'] = $totalAporteInst;
+                $arrNovedades[$i]['totales']['total_aporte_esap'] = $totalAporteEsap;
+                $arrNovedades[$i]['novedades'] = $arrNovDet;
             }
-            return array("html"=>$html,"novedades"=>$arrNovedades);
+            $arrData=array(
+                "neto"=>[
+                    "neto_ccf"=>$netoAporteCcf,
+                    "neto_arl"=>$netoAporteArl,
+                    "neto_icbf"=>$netoAporteIcbf,
+                    "neto_sena"=>$netoAporteSena,
+                    "neto_esap"=>$netoAporteEsap,
+                    "neto_inst"=>$netoAporteIns,
+                    "neto_devengado"=>$netoValor,
+                    "neto_salud_empleado"=>$netoSaludEmpleado,
+                    "neto_salud_empresa"=>$netoSaludEmpresa,
+                    "neto_total_salud"=>$netoTotalSalud,
+                    "neto_pension_empleado"=>$netoPensionEmpleado,
+                    "neto_pension_empresa"=>$netoPensionEmpresa,
+                    "neto_total_pension"=>$netoPensionTotal,
+                    "neto_fsp"=>$netoFsp,
+                    "neto_retencion"=>$netoRetencion,
+                    "neto_otros_descuentos"=>$netoOtrosDescuentos,
+                    "neto_total_descuentos"=>$netoTotalDescuentos,
+                    "neto_total_pagado"=>$netoTotalPagado
+                ],
+                "parafiscales"=>$arrParafiscales,
+                "novedades"=>$arrNovedades
+            );
+            return $arrData;
         }
     }
 

@@ -72,8 +72,10 @@ var app = new Vue({
                 formData.append("codigo",this.selectNovedad);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
-                console.log(objData.html);
-                this.$refs.tableData.innerHTML = objData.html;
+                console.log(objData);
+                this.$refs.tableData.innerHTML = objData.html_liquidacion;
+                this.$refs.tableDataDesc.innerHTML = objData.html_descuentos;
+                this.$refs.tableDataAportes.innerHTML = objData.html_parafiscales;
             }
         },
         save:async function(){

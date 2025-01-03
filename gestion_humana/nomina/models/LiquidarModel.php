@@ -73,9 +73,10 @@
                 $arrNovedades = array_values(array_filter($request,function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
-                $seguridad = array_values(array_filter($arrContratos,function($e)use($tercero){
+                $contrato = array_values(array_filter($arrContratos,function($e)use($tercero){
                     return $tercero == $e['tercero'];
-                }))[0]['seguridad'];
+                }))[0];
+                $seguridad = $contrato['seguridad'];
                 $floatPension = floatval($seguridad['pension']);
                 $floatSalud = floatval($seguridad['salud']);
                 $floatArl = floatval($seguridad['arl']);
@@ -99,7 +100,7 @@
                 }
                 //Vacaciones
                 $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
-                COALESCE(SUM(det.valor_total),0) as total
+                COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
                 FROM hum_vacaciones_det det
                 LEFT JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
                 WHERE det.doc_funcionario = '$tercero' AND det.mes = $mes
@@ -107,11 +108,15 @@
 
                 //Incapacidades
                 $sqlIncapacidad = "SELECT COALESCE(SUM(det.dias_inca),0) as dias,
-                COALESCE(SUM(det.valor_total),0) as total
+                COALESCE(SUM(det.valor_total),0) as total,
+                cab.paga_ibc,
+                cab.paga_arl,
+                cab.paga_para,
+                cab.salario
                 FROM hum_incapacidades_det det
                 LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
                 WHERE det.doc_funcionario = '$tercero' AND det.mes = $mes
-                AND det.vigencia = $vigencia AND cab.estado = 'S'";
+                AND det.vigencia = $vigencia AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
 
                 $mesTemp =$mes < 10 ? "0".$mes : $mes;
                 $fechaDescuento = $vigencia."-".$mesTemp;
@@ -119,7 +124,8 @@
                 $sqlDescuentos = "SELECT
                 cab.descripcion,
                 det.valor,
-                det.cuota
+                det.cuota,
+                det.tipo_pago as tipo
                 FROM humretenempleados cab
                 INNER JOIN humretenempleados_det det ON cab.id = det.cab_id
                 WHERE cab.empleado = '$tercero' AND SUBSTR(cab.fecha,1,7) = '$fechaDescuento'
@@ -127,54 +133,84 @@
 
                 $arrVacaciones = $this->select($sqlVacaciones);
                 $arrIncapacidad = $this->select($sqlIncapacidad);
+                $arrDescuentos = $this->select_all($sqlDescuentos);
                 $totalDiasNovedad = 0;
-                $totalValorNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
-                    $totalValorNovedad += $arrVacaciones['total'];
-                    $arrExtra['documento'] = $tercero;
-                    $arrExtra['nombre_tercero'] = $arrNovedades[0]['nombre_tercero'];
-                    $arrExtra['nombre'] = "HORAS EXTRAS, DOMINICALES, FESTIVOS Y RECARGOS";
-                    $arrExtra['tipo'] ="02";
-                    $arrExtra['dias'] = $totalDias;
                     array_push($arrNovedades,[
                         "documento"=>$tercero,
-                        "salario"=>$arrComun['salario'],
+                        "salario"=>$arrVacaciones['salario'],
                         "nombre_tercero"=>$arrComun['nombre_tercero'],
                         "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
                         "dias"=>$arrVacaciones['dias'],
                         "total"=>$arrVacaciones['total'],
+                        "pse"=>$arrVacaciones['paga_ibc'],
+                        "psr"=>$arrVacaciones['paga_ibc'],
+                        "ppe"=>$arrVacaciones['paga_ibc'],
+                        "ppr"=>$arrVacaciones['paga_ibc'],
+                        "parl"=>$arrVacaciones['paga_arl'],
+                        "pccf"=>$arrVacaciones['paga_para'],
+                        "psena"=>$arrVacaciones['paga_para'],
+                        "picbf"=>$arrVacaciones['paga_para'],
+                        "pitec"=>$arrVacaciones['paga_para'],
+                        "pesap"=>$arrVacaciones['paga_para'],
+                        "periodo"=>$contrato['dias'],
+                        "novedad"=>2,
                     ]);
                 }
                 if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
                     $totalDiasNovedad += $arrIncapacidad['dias'];
-                    $totalValorNovedad += $arrIncapacidad['total'];
                     array_push($arrNovedades,[
                         "documento"=>$tercero,
-                        "salario"=>$arrComun['salario'],
+                        "salario"=>$arrIncapacidad['salario'],
                         "nombre_tercero"=>$arrComun['nombre_tercero'],
                         "nombre"=>"INCAPACIDADES - SUELDO PERSONAL DE NOMINA",
                         "dias"=>$arrIncapacidad['dias'],
                         "total"=>$arrIncapacidad['total'],
+                        "pse"=>$arrIncapacidad['paga_ibc'],
+                        "psr"=>$arrIncapacidad['paga_ibc'],
+                        "ppe"=>$arrIncapacidad['paga_ibc'],
+                        "ppr"=>$arrIncapacidad['paga_ibc'],
+                        "parl"=>$arrIncapacidad['paga_arl'],
+                        "pccf"=>$arrIncapacidad['paga_para'],
+                        "psena"=>$arrIncapacidad['paga_para'],
+                        "picbf"=>$arrIncapacidad['paga_para'],
+                        "pitec"=>$arrIncapacidad['paga_para'],
+                        "pesap"=>$arrIncapacidad['paga_para'],
+                        "periodo"=>$contrato['dias'],
+                        "novedad"=>1
                     ]);
                 }
                 $totalNovedades = count($arrNovedades);
                 for ($j=0; $j < $totalNovedades; $j++) {
-                    if($arrNovedades[$j]['tipo'] == "01"){
-                        $arrNovedades[$j]['dias'] = $arrNovedades[$j]['dias']-$totalDiasNovedad;
-                        $arrNovedades[$j]['total'] = $arrNovedades[$j]['total']-$totalValorNovedad;
-                    }else if($arrNovedades[$j]['tipo'] == "04" || $arrNovedades[$j]['tipo'] == "04"){
-                        $arrNovedades[$j]['dias'] = $arrNovedades[$j]['dias']-$totalDiasNovedad;
+                    $totalDescuentos = 0;
+                    $novedad = $arrNovedades[$j];
+                    $novedad['descuento'] = 0;
+                    $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
+                        return $novedad['tipo'] == $e['tipo'];
+                    }));
+                    if(!empty($arrNovedadDescuento)){
+                        foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
+                        $novedad['descuento'] = $totalDescuentos;
                     }
+                    if($novedad['tipo'] == "01"){
+                        $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
+                    }else if($novedad['tipo'] == "04" || $novedad['tipo'] == "05"){
+                        $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
+                    }
+                    $arrNovedades[$j] = $novedad;
                     $arrNovedades[$j]['pension'] = $floatPension/100;
                     $arrNovedades[$j]['salud'] = $floatSalud/100;
                     $arrNovedades[$j]['arl'] = $floatArl/100;
-                    $arrNovedades[$j]['salud_empresa'] = $arrParafiscales['salud_empresa']/100;
-                    $arrNovedades[$j]['pension_empresa'] = $arrParafiscales['pension_empresa']/100;
+                    $arrNovedades[$j]['salud_empresa'] = $arrParafiscales['salud_empresa']['porcentaje']/100;
+                    $arrNovedades[$j]['pension_empresa'] = $arrParafiscales['pension_empresa']['porcentaje']/100;
+                    $arrNovedades[$j]['aporte_ccf'] = $arrParafiscales['aporte_ccf']['porcentaje']/100;
+                    $arrNovedades[$j]['aporte_sena'] = $arrParafiscales['aporte_sena']['porcentaje']/100;
+                    $arrNovedades[$j]['aporte_icbf'] = $arrParafiscales['aporte_icbf']['porcentaje']/100;
+                    $arrNovedades[$j]['aporte_inst'] = $arrParafiscales['aporte_inst']['porcentaje']/100;
+                    $arrNovedades[$j]['aporte_esap'] = $arrParafiscales['aporte_esap']['porcentaje']/100;
                 }
-
-
-                array_push($arrData,$arrNovedades);
+                array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales));
             }
             return $arrData;
         }
@@ -182,8 +218,13 @@
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $this->select_all($sql);
             return [
-                "salud_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==26;}))[0]['porcentaje'],
-                "pension_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==25;}))[0]['porcentaje']
+                "salud_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==26;}))[0],
+                "pension_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==25;}))[0],
+                "aporte_ccf"=>array_values(array_filter($request,function($e){return $e['codigo']==28;}))[0],
+                "aporte_sena"=>array_values(array_filter($request,function($e){return $e['codigo']==31;}))[0],
+                "aporte_icbf"=>array_values(array_filter($request,function($e){return $e['codigo']==30;}))[0],
+                "aporte_inst"=>array_values(array_filter($request,function($e){return $e['codigo']==33;}))[0],
+                "aporte_esap"=>array_values(array_filter($request,function($e){return $e['codigo']==32;}))[0],
             ];
         }
         public function selectFondoSolidario(){
