@@ -10,6 +10,8 @@ var app = new Vue({
             data: [],
             vigencias: [],
             vigenciaSelected: '',
+            total: 0,
+
         }
     },
     mounted() {
@@ -38,6 +40,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.data = objData.data;
+            this.total = objData.total;
             
         },
         /* metodos para procesar información */
@@ -66,7 +69,7 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-
+            addField("total", this.total);
             addField("data", JSON.stringify(this.data));
 
             document.body.appendChild(form);

@@ -78,17 +78,22 @@
                         <h2 class="titulos m-0">Informe de captura de presupuesto inicial de ingresos</h2>
 
                         <div>
-                            <div class="d-flex w-25">
-                                <div class="form-control">
+                            <div class="d-flex">
+                                <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Vigencia<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="vigenciaSelected">
                                         <option v-for="(vigencia,index) in vigencias" :key="index" :value="vigencia.vigencia">{{vigencia.vigencia}}</option>
                                     </select>
                                 </div>
 
-                                <div class="form-control justify-between">
+                                <div class="form-control justify-between w-25">
                                     <label for=""></label>
                                     <button type="button" class="btn btn-primary" @click="getData()">Generar reporte</button>
+                                </div>
+
+                                <div class="form-control justify-between">
+                                    <label for=""></label>
+                                    <label for="" class="fw-bold">Valot total de presupuesto de ingresos: {{viewFormatNumber(total)}}</label>
                                 </div>
                             </div>
                           

@@ -41,6 +41,12 @@
             return $value;
         }
 
+        public function valorTotalPresuInicialIngresos($vigencia) {
+            $sql = "SELECT SUM(valor) AS valor FROM ccpetinicialing WHERE vigencia = '$vigencia'";
+            $value = $this->select($sql);
+            return $value["valor"];
+        }
+
         public function getPresuIngresos($vigencia) {
             $dataCuentas = array();
             $version = $this->versionIngresos();

@@ -12,7 +12,8 @@
 	$servicio = $_POST["servicio"];
 
 	$objPHPExcel = new PHPExcel();
-	
+	$total = number_format($_POST["total"], 2);
+
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
 		->setLastModifiedBy("IDEAL10")
@@ -21,10 +22,37 @@
 		->setDescription("ccp")
 		->setKeywords("ccp")
 		->setCategory("Presupuesto");
+        $objPHPExcel->getActiveSheet()->mergeCells('A1:C1');
+        $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Presupuesto de ingresos total: $".$total);
+        $objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
+        $objFont=$objPHPExcel->getActiveSheet()->getStyle("A1")->getFont();
+        $objFont->setName('Courier New');
+        $objFont->setSize(15);
+        $objFont->setBold(true);
+        $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
+        $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+        $objAlign=$objPHPExcel->getActiveSheet()->getStyle("A1")->getAlignment(); 
+        $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+
+        $objPHPExcel-> getActiveSheet ()
+            -> getStyle ("A1")	
+            -> getFill ()
+            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> getStartColor ()
+            -> setRGB ('A6E5F3');
+        $borders = array(
+            'borders' => array(
+                'allborders' => array(
+                    'style' => PHPExcel_Style_Border::BORDER_THIN,
+                    'color' => array('argb' => 'FF000000'),
+                )
+            ),
+        );
 
     $data = json_decode($_POST['data'], true);
 
-	$i=1;
+	$i=2;
     
 	foreach ($data as $key => $d) {
         if ($d["tipo"] == "T") {

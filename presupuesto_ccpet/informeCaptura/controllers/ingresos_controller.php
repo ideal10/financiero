@@ -16,7 +16,7 @@
 
         public function getData() {
             $vigencia = $_POST["vigencia"];
-            $arrResponse = array("data" => $this->getPresuIngresos($vigencia));
+            $arrResponse = array("data" => $this->getPresuIngresos($vigencia), "total" => $this->valorTotalPresuInicialIngresos($vigencia));
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
