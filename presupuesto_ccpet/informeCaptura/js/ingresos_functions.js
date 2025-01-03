@@ -1,6 +1,6 @@
 const URL = "presupuesto_ccpet/informeCaptura/controllers/ingresos_controller.php";
 const URLEXCEL = "cpp-informeCapturaIngresosExcel.php";
-const URLPDF = "ccp-diferenciaFuentesPdf.php";
+const URLPDF = "ccp-informeCapturaIngresosPdf.php";
 
 var app = new Vue({
     el:"#myapp",

@@ -23,7 +23,7 @@
 		->setKeywords("ccp")
 		->setCategory("Presupuesto");
         $objPHPExcel->getActiveSheet()->mergeCells('A1:C1');
-        $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Presupuesto de ingresos total: $".$total);
+        $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "PRESUPUESTO TOTAL DE INGRESOS: $".$total);
         $objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
         $objFont=$objPHPExcel->getActiveSheet()->getStyle("A1")->getFont();
         $objFont->setName('Courier New');
