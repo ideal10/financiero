@@ -101,19 +101,21 @@
                         <table class = "tabla-ejecucion">
                             <thead>
                                 <tr style="text-align:Center;">
-                                    <th class="titulosnew00" style="width:20%; border-right: 1px solid black">Rubro</th>
+                                    <th class="titulosnew00" style="width:20%; border-right: 1px solid black; width: 10%;">Rubro</th>
                                     <th class="titulosnew00" style="border-right: 1px solid black">Nombre</th>
-                                    <th class="titulosnew00" style="width:10%;">Tipo</th>
-                                    <td class="titulosnew00" style="width: 20%;">Acciones</td>
-                                    <td class="titulosnew00" style="width: 20%;">Programar Clasificadores</td>
+                                    <!-- <th class="titulosnew00" style="width:10%;">Tipo</th> -->
+                                    <td class="titulosnew00" style="width: 15%; border-right: 1px solid black">Acciones</td>
+                                    <td class="titulosnew00" style="width: 15%; border-right: 1px solid black">Programar Clasificadores</td>
+                                    <td class="titulosnew00" style="width: 10%;">Clasificadores</td>
+                                    
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="(det,index) in rubrosIngresos" style="font-size: large;" :style = "[(det[2] === 'A' ? 'font-weight: bold' : myStyleAgregados), estaEnArray(det[0]) ? myStyleSeleccionados : ''] " v-bind:class="[(index % 2 ? 'contenidonew00-01' : contenidonew01-01), det[4] != null ? 'contenidoAuxiliar' : '']" v-on:click="selRubro(det)">
-                                    <td style="width:20%; padding-left: 10px; border-right: 1px solid black">{{ det[0] }}</td>
+                                    <td style="width:10%; padding-left: 10px; border-right: 1px solid black">{{ det[0] }}</td>
                                     <td style="border-right: 1px solid black; padding-left: 10px;">{{ det[1] }}</td>
-                                    <td style="width:10%; text-align:center;">{{ det[2] }}</td>
-                                    <td style="text-align: center;">
+                                    <!-- <td style="width:10%; text-align:center;">{{ det[2] }}</td> -->
+                                    <td style="text-align: center;border-right: 1px solid black">
                                         <button type="button" v-if="det[4] == null && det[2] == 'C'" class="btn btn-primary btn-sm" @click="agregarAxuliar(det)">Agregar o Eliminar Auxiliar</button>
 
                                         
@@ -121,8 +123,11 @@
                                         <!-- <button type="button" v-if="det[4] != null && det[2] == 'C'" class="btn btn-danger btn-sm" @click="eliminarAuxiliar(det)">Eliminar Auxiliar</button>
                                         </button> -->
                                     </td>
-                                    <td style="text-align: center;">
+                                    <td style="text-align: center; border-right: 1px solid black">
                                         <button type="button" v-if="det[4] == null && det[2] == 'C'" class="btn btn-secondary btn-sm" @click="programarCuentas(det[0])">Programar Clasificadores</button>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        {{ nomClasificador[det[0]] }}
                                     </td>
                                 </tr>
                             </tbody>

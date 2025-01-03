@@ -35,6 +35,7 @@ const app = Vue.createApp({
         listClasi: [],
         showModal_respuesta: false,
         cuentasSeleccionadas: [],
+        nomClasificador: [],
 
       }
     },
@@ -44,8 +45,9 @@ const app = Vue.createApp({
         
     },
 
-    mounted() {
+    async mounted() {
         this.listClasificadores();
+        await this.buscarClasificador();
     },
 
     computed: {
@@ -436,6 +438,14 @@ const app = Vue.createApp({
             this.showModal_respuesta = modal_respuesta;
         },
 
+        buscarClasificador:  function(){
+            
+             axios.post('vue/ccp-programarClasificadores.php?action=buscarClasificador')
+            .then((response) => {
+                this.nomClasificador = response.data.nomClasi;
+            });
+            
+        },
 
     }
 })

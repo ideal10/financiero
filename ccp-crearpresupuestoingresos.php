@@ -342,14 +342,14 @@
 								<div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
 									<div class="modal-content"  style = "width: 100% !important;" scrollable>
 										<div class="modal-header">
-                                            <h5 class="modal-title">Fuentes</h5>
+                                            <h5 class="modal-title">Atributos</h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                 <span aria-hidden="true" @click="showModal_fuentes = false">&times;</span>
                                             </button>
 										</div>
                                         <div>
                                             <h6 style="margin: 0px 12px">{{ cuentaActual }} - {{ nombreCuentaActual }}</h6>
-                                            <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'CON SITUACION DE FONDOS' : 'SIN SITUACION DE FONDOS' }}</h6>
+                                            <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'Con situacion de fondos' : 'Sin situacion de fondos' }}</h6>
                                         </div>
                                         <div class="modal-body">
                                             <div style="margin: 2px 0 0 0;">
@@ -567,7 +567,7 @@
 
                                         <div>
                                             <h6 style="margin: 0px 12px">{{ cuentaActual }} - {{ nombreCuentaActual }}</h6>
-                                            <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'CON SITUACION DE FONDOS' : 'SIN SITUACION DE FONDOS' }}</h6>
+                                            <h6 style="margin: 0px 12px">{{ selectMedioPago == 'CSF' ? 'Con situacion de fondos' : 'Sin situacion de fondos' }}</h6>
                                         </div>
 
                                         <div v-show="bienTransportable_p != ''">
@@ -587,21 +587,31 @@
                                         <div class="modal-body">
                                             <div class="row" style="margin-left: 15px; margin-top: 15px;">
                                                 <form class="form-inline">
-                                                    <div class="form-group">
-                                                        <label for="valorSolo">Valor:</label>
-                                                        <input type="number" v-model="valorSolo" v-on:keydown.enter.prevent="guardarValorSolo" class="form-control form-control-sm mx-sm-3">
-                                                        {{ formatonumero(valorSolo) }}
-                                                    </div>
-                                                </form>
-                                            </div>
+                                                    <div class="row">
+                                                        <div class="col-4">
+                                                            <div class="form-group">
+                                                                <label for="valorSolo">Situción/Fondo:</label>
+                                                                <select v-model="selectMedioPago" v-on:change="buscarIngresos" class="form-control select" style = "font-size: 10px; margin-top:4px">
+                                                                    <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
+                                                                        {{ option.text }}
+                                                                    </option>
+                                                                </select>
+                                                            </div>
 
-                                            <div class="row d-flex" style="width: 100%; margin: 10px 0 0 0;">
-                                                <div class="col-12">
-                                                    <label class="form-label">Detalle Sectorial:</label>
-                                                    <select class="form-control form-control-sm" v-model="detSectorial" >
-                                                        <option v-for="SeldetSecto in detSecto" :value="SeldetSecto[0]">{{ SeldetSecto[0] }} - {{ SeldetSecto[1] }}</option>
-                                                    </select>
-                                                </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <div class="form-group w-100">
+                                                                <label for="valorSolo">Valor (Presupuesto inicial):</label>
+                                                                <input type="number" v-model="valorSolo" v-on:keydown.enter.prevent="guardarValorSolo" class="form-control form-control-sm mx-sm-3">
+                                                                {{ formatonumero(valorSolo) }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+
+                                                    
+                                                </form>
+
                                             </div>
 
                                             <div class="row d-flex" style="width: 100%; margin: 10px 0 0 0;">
@@ -657,6 +667,8 @@
                                                     
                                                 </div>
 
+                                                
+
                                                 <!-- <div class="row d-flex" style="width: 100%; margin: 10px 0 0 0;">
                                                     <div class="col-4">
                                                             <label class="form-label">Porcentaje:</label>
@@ -686,6 +698,26 @@
                                                     </div>
                                                     
                                                 </div> -->
+                                            </div>
+                                            <div class="row d-flex" style="width: 100%; margin: 10px 0 0 0;">
+                                                <div class="col-12">
+                                                    <label class="form-label">Detalle Sectorial:</label>
+                                                    <select class="form-control form-control-sm" v-model="detSectorial" >
+                                                        <option v-for="SeldetSecto in detSecto" :value="SeldetSecto[0]">{{ SeldetSecto[0] }} - {{ SeldetSecto[1] }}</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="row d-flex" style="width: 100%; margin: 10px 0 0 0;">
+                                                <div class="col-12">
+                                                    <label class="form-label">Tercero:</label>
+                                                </div>
+                                                <div class="col-3">
+                                                    <input class="form-control" v-on:dblclick="buscaVentanaModal('1')" v-model="cuin_p" type="text"  style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; background-color: dbeafe; border-radius: 2px;'>
+                                                </div>
+                                                <div class="col-9">
+                                                    <input class="form-control" v-model="nombreCuin_p" type="text"  readonly>
+                                                    <!-- {{ this.nombreCuin_p == '' ? 'No Plica' : this.nombreCuin_p }} -->
+                                                </div>
                                             </div>
                                             <!-- <div style="margin: 2px 0 0 0;" v-show="mostrarDetalleDestinacion">
                                                 <div class="row d-flex justify-content-end" 
