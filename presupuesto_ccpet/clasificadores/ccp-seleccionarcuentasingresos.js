@@ -193,7 +193,8 @@ const app = Vue.createApp({
 
             if(rubro != undefined && rubro[2] == 'C'){
                 const parsedobj = JSON.stringify(this.rubrosSeleccionados);
-                if(parsedobj.includes(rubro[0])){
+                
+                if(this.rubrosSeleccionados.some(selectedRubro => selectedRubro[0] === rubro)){
                     
                     this.removeItemFromArr(rubro);
                 }else{
@@ -210,6 +211,7 @@ const app = Vue.createApp({
         },
 
         removeItemFromArr(item){
+            
             var i = this.rubrosSeleccionados.findIndex( (element) => {
                 return element[0] === item[0]
             });
@@ -218,9 +220,8 @@ const app = Vue.createApp({
             }
         }, 
 
-        estaEnArray(rubro){
-            const parsedobj = JSON.stringify(this.rubrosSeleccionados);
-            return parsedobj.includes(rubro)
+        estaEnArray(rubro) {
+            return this.rubrosSeleccionados.some(selectedRubro => selectedRubro[0] === rubro);
         },
 
         visualizarCuentas(){
