@@ -97,7 +97,7 @@
                                 </div>
                             </div>
                           
-                            <div class="table-responsive">
+                            <div class="table-responsive" style="height: 400px;">
                                 <table class="table table-hover fw-normal">
                                     <tbody>
                                         <tr v-for="(d,index) in data" :key="index" :class = "d.tipo == 'A' ? 'fw-bold' : ''">
