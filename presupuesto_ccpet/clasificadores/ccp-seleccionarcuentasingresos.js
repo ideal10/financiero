@@ -192,9 +192,9 @@ const app = Vue.createApp({
         selRubro(rubro){
 
             if(rubro != undefined && rubro[2] == 'C'){
-                const parsedobj = JSON.stringify(this.rubrosSeleccionados);
+                //const parsedobj = JSON.stringify(this.rubrosSeleccionados);
                 
-                if(this.rubrosSeleccionados.some(selectedRubro => selectedRubro[0] === rubro)){
+                if(this.rubrosSeleccionados.some(selectedRubro => selectedRubro[0] === rubro[0])){
                     
                     this.removeItemFromArr(rubro);
                 }else{
