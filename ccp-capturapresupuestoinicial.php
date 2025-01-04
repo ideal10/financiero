@@ -64,8 +64,11 @@ date_default_timezone_set("America/Bogota");
                     <li onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" style="cursor:pointer;">Asignar
                         Presupuesto de inversión
                     </li>
-                    <li onClick="location.href='cpp-diferenciaFuentes.php'" style="cursor:pointer;">
+                    <li onClick="location.href='cpp-diferenciaFuentes'" style="cursor:pointer;">
                         Diferencia entre fuentes de financiamiento
+                    </li>
+                    <li onClick="location.href='cpp-informeCapturaIngresos'" style="cursor:pointer;">
+                        Liquidación de presupuesto de ingresos
                     </li>
                 </ol>
             </td>
