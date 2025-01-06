@@ -144,7 +144,7 @@ let app = new Vue({
 
         async separarRubrosFuentes(){
             await this.rubrosInicial.map((e) => {
-                let partesRubros = e[0].split('-');
+                let partesRubros = e[0].split('*');
                 this.fuentesUsadas.push(partesRubros[1]);
                 this.cuentasUsadas.push(partesRubros[0]);
             });
@@ -284,7 +284,7 @@ let app = new Vue({
                 let niveles = ordenPorNiveles.filter(niv => niv.nivel <= nivelCuenta);
 
                 let restante = 0;
-
+                
                 niveles.forEach(elementNiv => {
                     let resultArbol = [];
                     let largo =  resultado[0].length-restante;
@@ -298,84 +298,87 @@ let app = new Vue({
                     if(resultArbol == undefined){
 
                         let ramas = [];
-                        ramas.push(resultadoBusqueda[0]);
-                        ramas.push(resultadoBusqueda[1]);
-                        ramas.push(resultadoBusqueda[2]);
-                        if(resultadoBusqueda[2] == 'C'){
-                            ramas.push(element[1]);
-                            ramas.push(element[2]);
-                            ramas.push(element[5]);
-                            ramas.push(element[17]);
-                            ramas.push(element[6]);
-                            ramas.push(element[7]);
-                            ramas.push(element[18]);
-                            ramas.push(element[8]);
-                            ramas.push(element[9]);
-                            ramas.push(element[10]);
-                            ramas.push(element[11]);
-                            ramas.push(element[12]);
-                            ramas.push(element[13]);
-                            ramas.push(element[14]);
-                            ramas.push(element[15]);
-                            ramas.push(element[16]);
-                            ramas.push(element[19]);
-                            ramas.push(element[20]);
+                        if(resultadoBusqueda[0]!==''){
+                            ramas.push(resultadoBusqueda[0]);
+                            ramas.push(resultadoBusqueda[1]);
+                            ramas.push(resultadoBusqueda[2]);
+                            if(resultadoBusqueda[2] == 'C'){
+                                ramas.push(element[1]);
+                                ramas.push(element[2]);
+                                ramas.push(element[5]);
+                                ramas.push(element[17]);
+                                ramas.push(element[6]);
+                                ramas.push(element[7]);
+                                ramas.push(element[18]);
+                                ramas.push(element[8]);
+                                ramas.push(element[9]);
+                                ramas.push(element[10]);
+                                ramas.push(element[11]);
+                                ramas.push(element[12]);
+                                ramas.push(element[13]);
+                                ramas.push(element[14]);
+                                ramas.push(element[15]);
+                                ramas.push(element[16]);
+                                ramas.push(element[19]);
+                                ramas.push(element[20]);
 
-                        }else{
-
-                            let largoCuenta = resultadoBusqueda[0].length;
-                            let arregloSum = this.detalles.filter(elementSum =>
-                                (elementSum[3].substring(0, largoCuenta) == resultadoBusqueda[0])
-                            );
-                            let totalIni = 0;
-                            let totalAd = 0;
-                            let totalRed = 0;
-                            let totalDef = 0;
-                            let totalRecAnt = 0;
-                            let totalRecConsulta = 0;
-                            let totalRec = 0;
-                            let totalPorRec = 0;
-                            let enEjecucion = 0;
-                            arregloSum.forEach(elementSuma => {
-                                if(elementSuma[7] === ''){
-                                    totalIni = parseFloat(totalIni) + parseFloat(elementSuma[8]);
-                                    totalAd = parseFloat(totalAd) + parseFloat(elementSuma[9]);
-                                    totalRed = parseFloat(totalRed) + parseFloat(elementSuma[10]);
-                                    totalDef = parseFloat(totalDef) + parseFloat(elementSuma[11]);
-                                    totalRecAnt = parseFloat(totalRecAnt) + parseFloat(elementSuma[12]);
-                                    totalRecConsulta = parseFloat(totalRecConsulta) + parseFloat(elementSuma[13]);
-                                    totalRec = parseFloat(totalRec) + parseFloat(elementSuma[14]);
-                                    totalPorRec = parseFloat(totalPorRec) + parseFloat(elementSuma[15]);
-                                }
-                            });
-                            if(totalDef == 0 && element[7] == ''){
-                                enEjecucion = Math.round(((totalRec) * 100),2);
-                            }else if(element[7] != ''){
-                                enEjecucion = Math.round((0),2);
                             }else{
-                                enEjecucion = Math.round(((totalRec/totalDef) * 100),2);
+
+                                let largoCuenta = resultadoBusqueda[0].length;
+                                let arregloSum = this.detalles.filter(elementSum =>
+                                    (elementSum[3].substring(0, largoCuenta) == resultadoBusqueda[0])
+                                );
+                                let totalIni = 0;
+                                let totalAd = 0;
+                                let totalRed = 0;
+                                let totalDef = 0;
+                                let totalRecAnt = 0;
+                                let totalRecConsulta = 0;
+                                let totalRec = 0;
+                                let totalPorRec = 0;
+                                let enEjecucion = 0;
+                                arregloSum.forEach(elementSuma => {
+                                    if(elementSuma[7] === ''){
+                                        totalIni = parseFloat(totalIni) + parseFloat(elementSuma[8]);
+                                        totalAd = parseFloat(totalAd) + parseFloat(elementSuma[9]);
+                                        totalRed = parseFloat(totalRed) + parseFloat(elementSuma[10]);
+                                        totalDef = parseFloat(totalDef) + parseFloat(elementSuma[11]);
+                                        totalRecAnt = parseFloat(totalRecAnt) + parseFloat(elementSuma[12]);
+                                        totalRecConsulta = parseFloat(totalRecConsulta) + parseFloat(elementSuma[13]);
+                                        totalRec = parseFloat(totalRec) + parseFloat(elementSuma[14]);
+                                        totalPorRec = parseFloat(totalPorRec) + parseFloat(elementSuma[15]);
+                                    }
+                                });
+                                if(totalDef == 0 && element[7] == ''){
+                                    enEjecucion = Math.round(((totalRec) * 100),2);
+                                }else if(element[7] != ''){
+                                    enEjecucion = Math.round((0),2);
+                                }else{
+                                    enEjecucion = Math.round(((totalRec/totalDef) * 100),2);
+                                }
+                                /*ramas.push('');
+                                ramas.push('');*/
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push('');
+                                ramas.push(totalIni);
+                                ramas.push(totalAd);
+                                ramas.push(totalRed);
+                                ramas.push(totalDef);
+                                ramas.push(totalRecAnt);
+                                ramas.push(totalRecConsulta);
+                                ramas.push(totalRec);
+                                ramas.push(totalPorRec);
+                                ramas.push(enEjecucion);
                             }
-                            /*ramas.push('');
-                            ramas.push('');*/
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push('');
-                            ramas.push(totalIni);
-                            ramas.push(totalAd);
-                            ramas.push(totalRed);
-                            ramas.push(totalDef);
-                            ramas.push(totalRecAnt);
-                            ramas.push(totalRecConsulta);
-                            ramas.push(totalRec);
-                            ramas.push(totalPorRec);
-                            ramas.push(enEjecucion);
+                            this.arbolIngresos.push(ramas);
                         }
 
-                        this.arbolIngresos.push(ramas);
+                        
                     }else{
                         let resultArbolFuente = this.arbolIngresos.find(cuentaArbol => {
                             cuentaArbol[0] == element[3] && cuentaArbol[3] == element[1] &&
@@ -386,7 +389,7 @@ let app = new Vue({
                         );
                         if(resultArbolFuente == undefined){
 
-                            if(resultadoBusqueda[2] == 'C'){
+                            if(resultadoBusqueda[0] != '' && resultadoBusqueda[2] == 'C'){
                                 let ramas = [];
                                 ramas.push(resultadoBusqueda[0]);
                                 ramas.push(resultadoBusqueda[1]);
