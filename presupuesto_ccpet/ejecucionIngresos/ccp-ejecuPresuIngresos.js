@@ -284,20 +284,23 @@ let app = new Vue({
                 let niveles = ordenPorNiveles.filter(niv => niv.nivel <= nivelCuenta);
 
                 let restante = 0;
-                
-                niveles.forEach(elementNiv => {
+
+                for(let i = 0; i <= niveles.length-1; i++){
+                //niveles.forEach(elementNiv => {
                     let resultArbol = [];
-                    let largo =  resultado[0].length-restante;
+                    let partsCuenta = resultado[0].split('-');
+                    let largo = partsCuenta[1] ? resultado[0].length-restante + partsCuenta[1].length - 1 : resultado[0].length-restante;
 
                     let cuentaABuscar = resultado[0].substring(0, largo);
 
                     let resultadoBusqueda = this.accounts.find(cuenta => cuenta[0] === cuentaABuscar );
-
+                    
                     if(resultadoBusqueda === undefined)resultadoBusqueda = ["","","C",""];
                     resultArbol = this.arbolIngresos.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[0]);
                     if(resultArbol == undefined){
 
                         let ramas = [];
+                        
                         if(resultadoBusqueda[0]!==''){
                             ramas.push(resultadoBusqueda[0]);
                             ramas.push(resultadoBusqueda[1]);
@@ -417,8 +420,9 @@ let app = new Vue({
                             }
                         }
                     }
-                    restante += elementNiv.descontar;
-                })
+                    restante += niveles[i].descontar;
+                    //i = partsCuenta[1] ? i + 1 : i;
+                };
 
             })
 
