@@ -26,6 +26,8 @@
 
         $vigencia = $_POST['vigencia'];
 
+        $nivelR = $_POST['nivel'] == '-1' ? '' : "AND nivel <= '".$_POST['nivel']."'";
+
         $sqlrIni = "SELECT DISTINCT cuenta, fuente FROM ccpetinicialing WHERE vigencia = '".$vigencia."'";
         $resIni = mysqli_query($linkbd, $sqlrIni);
         while($rowIni = mysqli_fetch_row($resIni)){
@@ -63,7 +65,9 @@
         $sqlrAccounts = "SELECT 
                             IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
                             IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
-                            tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
+                            IF(nivel = '".$_POST['nivel']."', 'C', tipo) AS tipo,
+                            nivel 
+                            FROM cuentasingresosccpet WHERE version = $maxVersion $nivelR";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
             array_push($accounts, $rowAccounts);

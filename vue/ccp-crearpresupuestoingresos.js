@@ -1326,7 +1326,7 @@ var app = new Vue({
                     formData
                 )
                 .then(function(response){
-                    //console.log(response.data);
+                    console.log(response.data);
                     if(response.data.insertaBien){
                         app.buscarIngresos();
                         app.showModal_Solo_Presupuesto = false;

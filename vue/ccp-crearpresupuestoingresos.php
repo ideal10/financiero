@@ -167,7 +167,11 @@ if($action=='guardarValorSolo'){
     $sqlrDS = "DELETE FROM ccpet_detallesectorial WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND fuente = '".$_POST['fuente']."' AND seccion = '".$_POST['unidadEjecutora']."'";
     mysqli_query($linkbd, $sqlrDS);
 
-    $sql = "DELETE FROM ccpetinicialing WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND seccion_presupuestal = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medio_pago = '".$_POST['medioPago']."' AND vigencia_gasto = '".$_POST['vigenciaDelGasto']."' AND vigencia = '".$_POST['vigencia']."' AND producto_servicio = '".$_POST['producto_servicio']."'";
+    $producto_serv =  $_POST['producto_servicio'] == 'undefined' ? '' : " AND producto_servicio = '".$_POST['producto_servicio']."'";
+
+    $producto_serv_in =  $_POST['producto_servicio'] == 'undefined' ? '' : "'".$_POST['producto_servicio']."'";
+
+    $sql = "DELETE FROM ccpetinicialing WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND seccion_presupuestal = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medio_pago = '".$_POST['medioPago']."' AND vigencia_gasto = '".$_POST['vigenciaDelGasto']."' AND vigencia = '".$_POST['vigencia']."' $producto_serv ";
         mysqli_query($linkbd, $sql);
     
         if($_POST['valorSolo'] >= 0){
@@ -175,7 +179,7 @@ if($action=='guardarValorSolo'){
             $sqlDsI = "INSERT INTO ccpet_detallesectorial(cuenta, fuente, seccion, detalle_sectorial) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '$detalSectorial')";
             mysqli_query($linkbd, $sqlDsI);
             
-            $sql = "INSERT INTO ccpetinicialing (cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, vigencia, valor, finalizar, producto_servicio, cuenta_cuin) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '".$_POST['vigenciaDelGasto']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."', '".$_POST['valorSolo']."', 'N', '".$_POST['producto_servicio']."', '".$_POST['cuenta_cuin']."')";//echo $sql;
+            $sql = "INSERT INTO ccpetinicialing (cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, vigencia, valor, finalizar, producto_servicio, cuenta_cuin) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '".$_POST['vigenciaDelGasto']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."', '".$_POST['valorSolo']."', 'N', $producto_serv_in, '".$_POST['cuenta_cuin']."')";//echo $sql;
     
             //$sql="INSERT INTO  ccpetinicialvalorgastos (cuenta, valor, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorSolo']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
             if(mysqli_query($linkbd, $sql))

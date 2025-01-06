@@ -180,7 +180,7 @@
 								<td style = "width: 8%;">
 									<label class="labelR" for="">Fuente:</label>
 								</td>
-								<td>
+								<td colspan="2">
 									<div>
 										<multiselect
 											v-model="valueFuentes"
@@ -221,9 +221,21 @@
 										</option>
 									</select>
 								</td>
+                                <td>
+                                	<label class="labelR">Niveles:</label>
+								</td>
 								<td>
-                            		<button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
-                        		</td>
+									<select style="width:80%;" v-model="nivelRubro" @change="cuentasDelClasificador">
+										<option value="-1">Todos...</option>
+										<option v-for="nivel in nivelesRubro" v-bind:value="nivel">
+											{{ nivel }}
+										</option>
+									</select>
+                                    <td>
+                                        <button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
+                                    </td>
+								</td>
+								
                             </tr>
                         </table>
 
