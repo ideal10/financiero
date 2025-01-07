@@ -165,7 +165,7 @@
                                 </select>
                             </td>
                             <td style = "width: 10%;">
-                                <label class="labelR">Secci&oacute;n:</label>
+                                <label class="labelR">Dependencia:</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
