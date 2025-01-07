@@ -446,7 +446,7 @@
                                     </div>
 
                                     <div class="col-md-2" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Secci&oacute;n Presupuestal: </label>
+                                        <label for="" style="margin-bottom: 0;">Dependencia: </label>
                                     </div>
                                     <div class="col-md-1" style="padding: 1px">
                                         <select v-model="selectUnidadEjecutora" class="form-control select" style = "font-size: 10px; margin-top:4px">
@@ -653,7 +653,7 @@
                                     <tr>
                                         <td width="5%" class='titulos' style="font: 80% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Tipo traslado</td>
                                         <td width="5%" class='titulos' style="font: 80% sans-serif; ">Tipo de gasto</td>
-                                        <td width="10%" class='titulos' style="font: 80% sans-serif; ">Sec. Presupuestal</td>
+                                        <td width="10%" class='titulos' style="font: 80% sans-serif; ">Dependencia</td>
                                         <td width="5%" class='titulos' style="font: 80% sans-serif; ">Medio pago</td>
                                         <td width="7%" class='titulos' style="font: 80% sans-serif; ">Vig. del gasto</td>
                                         <td width="10%" class='titulos' style="font: 80% sans-serif; ">Proyecto</td>

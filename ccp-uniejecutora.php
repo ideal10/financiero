@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
     <form name="form2" method="post" action="">
         <table class="inicio" align="center">
             <tr>
-                <td class="titulos" colspan="6">.: Crear Unidad Ejecutora</td>
+                <td class="titulos" colspan="6">.: Crear Sección Presupuestal</td>
                 <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
             </tr>
             <tr>

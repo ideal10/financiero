@@ -176,8 +176,8 @@
                     $row++;
 
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValue("A$row", "Unidad ejecutora")
-                    ->setCellValue("B$row", "Sección presupuestal")
+                    ->setCellValue("A$row", "Sección")
+                    ->setCellValue("B$row", "Dependencia")
                     ->setCellValue("C$row", "Vigencia gasto")
                     ->setCellValue("D$row", "Rubro")
                     ->setCellValue("E$row", "Nombre")

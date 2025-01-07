@@ -491,7 +491,7 @@ date_default_timezone_set("America/Bogota");
                 </tr>
                 <tr style="text-align: center;">
                     <td class="titulos2">Tipo de Gasto</td>
-                    <td class="titulos2">Sec. Presupuestal</td>
+                    <td class="titulos2">Dependencia</td>
                     <td class="titulos2">Medio de Pago</td>
                     <td class="titulos2">Vig. de Gasto</td>
                     <td class="titulos2">Proyecto</td>

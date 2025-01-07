@@ -178,7 +178,7 @@
 			?>
 			<table  class="inicio" align="center" >
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Unidad Ejecutora</td>
+					<td class="titulos" colspan="4">:: Buscar Sección presupuestal</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>

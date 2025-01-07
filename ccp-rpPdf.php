@@ -175,7 +175,7 @@ $pdf->SetFont('helvetica', 'B', 6);
 $pdf->Cell(20, 5, 'Rubro', 0, 0, 'C', 1);
 $pdf->SetY($y);
 $pdf->Cell(21);
-$pdf->Cell(30, 5, 'Sec. presu.', 0, 0, 'C', 1);
+$pdf->Cell(30, 5, 'Dependencia', 0, 0, 'C', 1);
 $pdf->SetY($y);
 $pdf->Cell(52);
 $pdf->Cell(20, 5, 'Medio pago', 0, 0, 'C', 1);

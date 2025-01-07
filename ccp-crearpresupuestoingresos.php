@@ -180,7 +180,7 @@
 					<div class="col-12">
 						<div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
 						<div class="col-md-2" style="display: grid; align-content:center;">
-								<label for="" style="margin-bottom: 0; font-size:15px;">Secci&oacute;n Presupuestal: </label>
+								<label for="" style="margin-bottom: 0; font-size:15px;">Dependencia: </label>
 							</div>
 							<div class="col-md-2" style="padding: 4px">
                                 <select v-model="selectUnidadEjecutora" v-on:change="buscarIngresos" class="form-control select" style = "font-size: 10px; margin-top:4px">
@@ -413,7 +413,7 @@
 								<div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
 									<div class="modal-content"  style = "width: 100% !important;" scrollable>
 										<div class="modal-header">
-											<h5 class="modal-title">Bientes transportables</h5>
+											<h5 class="modal-title">CPC - Bientes transportables</h5>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 												<span aria-hidden="true" @click="showModal_bienes_transportables = false">&times;</span>
 											</button>
@@ -484,7 +484,7 @@
 								<div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
 									<div class="modal-content"  style = "width: 100% !important;" scrollable>
 										<div class="modal-header">
-											<h5 class="modal-title">Servicios</h5>
+											<h5 class="modal-title">CPC - Servicios</h5>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 												<span aria-hidden="true" @click="showModal_servicios = false">&times;</span>
 											</button>

@@ -129,7 +129,7 @@
                         <div class="d-flex w-50">
                             <div class="form-control flex-row align-items-center">
                                 <label class="form-label m-0 w-15" for="">Rubro:</label>
-                                <input placeholder="Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago" type="text" id="rubroPresupuestal" name="rubroPresupuestal"  v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off">
+                                <input placeholder="Programático-BPIM-fuente-Dependencia-vigencia del gasto-medio de pago" type="text" id="rubroPresupuestal" name="rubroPresupuestal"  v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off">
                             </div>
                             <div class="form-control flex-row align-items-center">
                                 <label class="form-label m-0" for="">Tipo de Gasto:</label>
@@ -140,7 +140,7 @@
                         </div>
                         <div class="d-flex w-50">
                             <div class="form-control flex-row align-items-center">
-                                <label class="form-label m-0 w-100" for="">Sección presupuestal:</label>
+                                <label class="form-label m-0 w-100" for="">Dependencia:</label>
                                 <select v-model="selectUnidadEjecutora" v-on:change="parametrosCompletos">
                                     <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
                                         {{ unidad[0] }} - {{ unidad[1] }}
@@ -280,7 +280,7 @@
                             <thead>
                                 <tr class="text-center">
                                     <th>Tipo de gasto</th>
-                                    <th>Sec. Presupuestal</th>
+                                    <th>Dependencia</th>
                                     <th>Medio pago</th>
                                     <th>Vig. del gasto</th>
                                     <th>Proyecto</th>
@@ -1009,7 +1009,7 @@
                                 <thead>
                                     <tr style="text-align:Center;">
                                         <th class="titulosnew00" style="width:7%;">Tipo de gasto</th>
-                                        <th class="titulosnew00" style="width:8%;">Sec. Presupuestal</th>
+                                        <th class="titulosnew00" style="width:8%;">Dependencia</th>
                                         <th class="titulosnew00" style="width:7%;">Medio pago</th>
                                         <th class="titulosnew00" style="width:7%;">Vig. del gasto</th>
                                         <th class="titulosnew00" style="width:7%;">Proyecto</th>

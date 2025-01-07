@@ -553,7 +553,7 @@
                                 <thead>
                                     <tr>
                                         <td class='titulos' style="font: 110% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Tipo de gasto</td>
-                                        <td class='titulos' style="font: 110% sans-serif;">Secci&oacute;n</td>
+                                        <td class='titulos' style="font: 110% sans-serif;">Dependencia</td>
                                         <td class='titulos' style="font: 110% sans-serif;">CSF</td>
                                         <td class='titulos' style="font: 110% sans-serif;">Vig. del gasto</td>
                                         <td class='titulos' style="font: 110% sans-serif;">Cuenta</td>

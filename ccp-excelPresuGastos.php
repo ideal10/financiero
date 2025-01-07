@@ -129,7 +129,7 @@
 	$objPHPExcel->getActiveSheet()->getStyle('A4:T4')->applyFromArray($bordersTitle);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A4', 'Vig gasto')
-        ->setCellValue('B4', 'Sec presupuestal')
+        ->setCellValue('B4', 'Dependencia')
         ->setCellValue('C4', 'Codigo cuenta')
         ->setCellValue('D4', 'Nombre cuenta')
         ->setCellValue('E4', 'Codigo fuente')

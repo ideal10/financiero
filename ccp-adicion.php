@@ -417,7 +417,7 @@
                                             <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
                                         <div class="col-md-6" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
-                                            <label for="" style="margin-bottom: 0;">Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago</label>
+                                            <label for="" style="margin-bottom: 0;">Programático-BPIM-fuente-dependencia-vigencia del gasto-medio de pago</label>
                                         </div>
                                     </div>
 
@@ -448,7 +448,7 @@
                                         </div>
 
                                         <div class="col-md-1" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Uni. Ejecutora: </label>
+                                            <label for="" style="margin-bottom: 0;">Sección: </label>
                                         </div>
                                         <div class="col-md-1" style="padding: 1px">
                                             <select v-model="selectUniEjecutora" class="form-control select" v-on:change="seccionPresupuestal" style = "font-size: 10px; margin-top:4px" >
@@ -459,7 +459,7 @@
                                         </div>
 
                                         <div class="col-md-1" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Sec. ppto: </label>
+                                            <label for="" style="margin-bottom: 0;">Dependencia: </label>
                                         </div>
                                         <div class="col-md-1" style="padding: 1px">
                                             <select v-model="selectUnidadEjecutora" class="form-control select" style = "font-size: 10px; margin-top:4px">
@@ -655,7 +655,7 @@
                                     <theads>
                                         <tr>
                                             <td width="5%" class='titulos' style="font: 90% sans-serif; ">Uni. Ejecu</td>
-                                            <td width="10%" class='titulos' style="font: 90% sans-serif; ">Sec. Presupuestal</td>
+                                            <td width="10%" class='titulos' style="font: 90% sans-serif; ">Dependencia</td>
                                             <td width="5%" class='titulos' style="font: 90% sans-serif; ">Medio pago</td>
                                             <td width="7%" class='titulos' style="font: 110% sans-serif; ">Vig. del gasto</td>
                                             <td width="10%" class='titulos' style="font: 90% sans-serif; ">Proyecto</td>

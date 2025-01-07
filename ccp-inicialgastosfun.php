@@ -186,7 +186,7 @@
                     <div class="col-12">
                         <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
                             <div class="col-md-2" style="display: grid; align-content:center;">
-								<label for="" style="margin-bottom: 0; font-size:15px;">Secci&oacute;n Presupuestal: </label>
+								<label for="" style="margin-bottom: 0; font-size:15px;">Dependencia: </label>
 							</div>
 							<div class="col-md-2" style="padding: 4px">
                                 <select v-model="selectUnidadEjecutora" v-on:change="buscarGastos" class="form-control select" style = "font-size: 10px; margin-top:4px">

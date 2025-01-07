@@ -119,7 +119,7 @@
                             <thead>
                                 <tr class="text-center">
                                     <th>Tipo de gasto</th>
-                                    <th>Sec. Presupuestal</th>
+                                    <th>Dependencia</th>
                                     <th>Medio pago</th>
                                     <th>Vig. del gasto</th>
                                     <th>Proyecto</th>

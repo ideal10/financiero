@@ -155,7 +155,7 @@
                         </tr>
                         <tr>
                             <td style = "width: 10%;">
-                                <label class="labelR">Secci&oacute;n:</label>
+                                <label class="labelR">Dependencia</label>
                             </td>
                             <td style = "width: 12%;">
                                 <select style = "width: 98.5%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
@@ -322,7 +322,7 @@
                             <thead>
                                 <tr style="text-align:Center;">
                                     <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
-                                    <th class="titulosnew00" style="width:2%;">Sec. Presupuestal</th>
+                                    <th class="titulosnew00" style="width:2%;">Dependencia</th>
                                     <th class="titulosnew00" style="width:5%;">Rubro</th>
                                     <th class="titulosnew00">Nombre</th>
                                     <th class="titulosnew00" style="width:2%;">Tipo</th>

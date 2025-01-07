@@ -85,7 +85,7 @@
                         </tr>
                         <tr>
                             <td style = "width: 10%;">
-                                <label class="labelR">Unidad</label>
+                                <label class="labelR">Sección</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectUnidad" v-on:change="seccionPresupuestal">
@@ -96,7 +96,7 @@
                                 </select>
                             </td>
                             <td style = "width: 10%;">
-                                <label class="labelR">Secci&oacute;n:</label>
+                                <label class="labelR">Dependencia:</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
@@ -107,7 +107,7 @@
                                 </select>
                             </td>
                             <td style = "width: 10%;">
-                                <label class="labelR">CSF/SSF:</label>
+                                <label class="labelR">Situción/Fondo:</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda">
