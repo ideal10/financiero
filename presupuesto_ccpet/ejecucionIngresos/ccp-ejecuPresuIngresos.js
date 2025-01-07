@@ -40,13 +40,23 @@ let app = new Vue({
         clasificadores: [],
         selectClasificador: '-1',
 
-        nivelRubro: '-1',
-        nivelesRubro: [],
-
         results_det:[],
         cuentaMaxLargo: '',
 
         arbolIngresos: [],
+
+        nivelRubro: '-1',
+        nivelesRubro:  {
+            1: '1',
+            2: '2',
+            3: '3',
+            4: '4',
+            5: '5',
+            6: '6',
+            7: '7',
+            8: '8',
+            9: '9',
+        },
 
     },
 
@@ -98,11 +108,9 @@ let app = new Vue({
             let partesFecha = fechaIn.split('/');
             let formDataDet = new FormData();
             formDataDet.append("vigencia", partesFecha[2])
-            formDataDet.append("nivel", this.nivelRubro)
             await axios.post('presupuesto_ccpet/clasificadores/ccp-generarclasificadoringresos.php', formDataDet)
                 .then(
                     (response) => {
-                        console.log(response.data);
                         this.rubrosInicial = response.data.rubrosInicial;
                         this.accounts = response.data.accounts;
                         this.fuentes = response.data.fuentes;
@@ -137,7 +145,6 @@ let app = new Vue({
             const resData = buscaNombreRubros(dataArr, this.accountsAux);
 
             this.results = ordenarArbol(this.accountsMayor, resData);
-            
 
             this.resultsBuscar = [...this.results];
 
@@ -149,23 +156,11 @@ let app = new Vue({
         },
 
         async separarRubrosFuentes(){
-            //cuentas usadas en los rubros por niveles
-            this.cuentasUsadas = [];
             await this.rubrosInicial.map((e) => {
                 let partesRubros = e[0].split('*');
                 this.fuentesUsadas.push(partesRubros[1]);
-                if(this.nivelRubro !== '-1'){
-                    let partes = partesRubros[0].split('.');
-                    let cuentaNivel = partes.slice(0, this.nivelRubro).join('.')
-                    this.cuentasUsadas.push(cuentaNivel);
-                }else{
-                    this.cuentasUsadas.push(partesRubros[0]);
-                }
+                this.cuentasUsadas.push(partesRubros[0]);
             });
-
-            //eliminar duplicados
-            this.fuentesUsadas = [...new Set(this.fuentesUsadas)];
-            this.cuentasUsadas = [...new Set(this.cuentasUsadas)];
 
             this.organizarFuentes();
             this.orderAccounts();
@@ -205,7 +200,6 @@ let app = new Vue({
                 this.seccionPresupuestal = response.data.secPresupuestal;
                 this.vigenciaGasto = response.data.vigGasto;
                 this.cuentaMaxLargo = response.data.cuentaMaxLargo;
-                this.nivelesRubro = response.data.nivelesRubro;
             }).catch((error) => {
                 this.error = true;
                 console.log(error)
@@ -242,6 +236,7 @@ let app = new Vue({
                 this.loading = true;
 
                 let formData1 = new FormData();
+
                 for(let i=0; i <= this.results.length-1; i++){
                     const val = this.results[i].length-1;
                     for(let x = 0; x <= val; x++){
@@ -280,13 +275,13 @@ let app = new Vue({
             }
         },
 
-        cuentasMayoresAux(){
+        async cuentasMayoresAux(){
             const partsPorNiveles = this.cuentaMaxLargo.split('.');
 
             const ordenPorNiveles = partsPorNiveles.reverse().map((e,i) => {
                 return { nivel: partsPorNiveles.length - i, descontar: e.length + 1}
             });
-            
+
             this.detalles.forEach(element => {
 
                 let resultado = this.accounts.find( cuenta => cuenta[0] === element[3] );
@@ -307,10 +302,10 @@ let app = new Vue({
                 //niveles.forEach(elementNiv => {
                     let resultArbol = [];
                     let partsCuenta = resultado[0].split('-');
-                    let largo = partsCuenta[1] ? resultado[0].length-restante + partsCuenta[1].length : resultado[0].length-restante;
+                    let largo = partsCuenta[1] ? resultado[0].length-restante + partsCuenta[1].length - 1 : resultado[0].length-restante;
 
                     let cuentaABuscar = resultado[0].substring(0, largo);
-                    //console.log(cuentaABuscar);
+
                     let resultadoBusqueda = this.accounts.find(cuenta => cuenta[0] === cuentaABuscar );
                     
                     if(resultadoBusqueda === undefined)resultadoBusqueda = ["","","C",""];
@@ -347,9 +342,8 @@ let app = new Vue({
 
                                 let largoCuenta = resultadoBusqueda[0].length;
                                 let arregloSum = this.detalles.filter(elementSum =>
-                                     (elementSum[3].substring(0, largoCuenta) == resultadoBusqueda[0] && elementSum[3].split('-').length == 1)
+                                    (elementSum[3].substring(0, largoCuenta) == resultadoBusqueda[0])
                                 );
-                                //console.log(this.detalles);
                                 let totalIni = 0;
                                 let totalAd = 0;
                                 let totalRed = 0;
@@ -360,7 +354,6 @@ let app = new Vue({
                                 let totalPorRec = 0;
                                 let enEjecucion = 0;
                                 arregloSum.forEach(elementSuma => {
-                                    
                                     if(elementSuma[7] === ''){
                                         totalIni = parseFloat(totalIni) + parseFloat(elementSuma[8]);
                                         totalAd = parseFloat(totalAd) + parseFloat(elementSuma[9]);
@@ -446,7 +439,18 @@ let app = new Vue({
 
             })
 
+            await this.filtrarPorNivel(this.nivelRubro);
+
             this.arbolIngresos.sort()
+        },
+
+        // filtrar los rubros segun el nivel
+        async filtrarPorNivel(nivel){
+            if(nivel != '-1'){
+                this.arbolIngresos = this.arbolIngresos.filter((element) => {
+                    return  element[0].split('.').length <= nivel;
+                });
+            }
         },
 
         async filtrarPorClasificador(filtrarRubros){
