@@ -196,7 +196,6 @@ let app = new Vue({
 
             await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosIniciales')
             .then((response) => {
-
                 this.seccionPresupuestal = response.data.secPresupuestal;
                 this.vigenciaGasto = response.data.vigGasto;
                 this.cuentaMaxLargo = response.data.cuentaMaxLargo;
@@ -276,6 +275,7 @@ let app = new Vue({
         },
 
         async cuentasMayoresAux(){
+            //console.log(this.cuentaMaxLargo)
             const partsPorNiveles = this.cuentaMaxLargo.split('.');
 
             const ordenPorNiveles = partsPorNiveles.reverse().map((e,i) => {
@@ -438,7 +438,6 @@ let app = new Vue({
                 };
 
             })
-
             await this.filtrarPorNivel(this.nivelRubro);
 
             this.arbolIngresos.sort()
