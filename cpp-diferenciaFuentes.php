@@ -107,13 +107,25 @@
                                         <tr v-for="(fuente,index) in fuentes" :key="index">
                                             <td class="text-center">{{fuente.codFuente}}</td>
                                             <td class="text-left">{{fuente.nombreFuente}}</td>
-                                            <td class="text-right">{{viewFormatNumber(fuente.ingresos)}}</td>
-                                            <td class="text-right">{{viewFormatNumber(fuente.gastos)}}</td>
-                                            <td class="text-right">{{viewFormatNumber(fuente.diferencia)}}</td>
+                                            <td class="text-right" style="width: 10%;">{{viewFormatNumber(fuente.ingresos)}}</td>
+                                            <td class="text-right" style="width: 10%;">{{viewFormatNumber(fuente.gastos)}}</td>
+                                            <td class="text-right" style="width: 10%;">{{viewFormatNumber(fuente.diferencia)}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
+                                
                             </div>
+                            <table class="table table-hover fw-normal">
+                                <thead>  
+                                    <tr>
+                                        <th colspan="3">Total</th>
+                                        <th class="text-right" style="width: 10%;">{{ viewFormatNumber(totalIngesos) }}</th>
+                                        <th class="text-right" style="width: 10%;">{{ viewFormatNumber(totalGastos) }}</th>
+                                        <th class="text-right" style="width: 10%;">{{ viewFormatNumber(totalDiferencias) }}</th>
+                                        <th style="width:1%;"></th>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
                     </div>                       
                 </div>

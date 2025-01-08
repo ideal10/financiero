@@ -10,11 +10,15 @@ var app = new Vue({
             fuentes: [],
             vigencias: [],
             vigenciaSelected: '',
+            totalIngesos: 0,
+            totalGastos: 0,
+            totalDiferencias: 0
         }
     },
     mounted() {
         this.get();
     },
+
     methods: {
         /* metodos para traer información */
         async get() {
@@ -38,6 +42,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.fuentes = objData.fuentes;
+            this.saldosTotales();
         },
         /* metodos para procesar información */
     
@@ -68,11 +73,28 @@ var app = new Vue({
 
             addField("vigencia", this.vigenciaSelected);
             addField("fuentes", JSON.stringify(this.fuentes));
-
+            
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
+
+            
+        },
+        
+        //saldos totales
+        saldosTotales() {
+            console.log(this.fuentes);
+            this.totalIngesos = 0;
+            this.totalGastos = 0;
+            this.totalDiferencias = 0;
+            for (let index = 0; index < this.fuentes.length; index++) {
+                this.totalIngesos += this.fuentes[index].ingresos;
+                this.totalGastos += this.fuentes[index].gastos;
+                this.totalDiferencias += this.fuentes[index].diferencia;
+            
+            }
         }
+        
     },
     computed:{
 
