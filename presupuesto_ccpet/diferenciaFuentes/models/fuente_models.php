@@ -99,22 +99,54 @@
         }
 
         public function getValuesGastos($vigencia) {
-            $sql = "SELECT fuente, SUM(valor) AS gasto FROM ccpetinicialgastosfun WHERE vigencia = '$vigencia' GROUP BY fuente ORDER BY fuente ASC";
-            $gastos = $this->select_all($sql);
+            $bases = $this->getBases();
+            $gastos = [];
+
+            foreach ($bases as $base) {
+                $conectar = new Mysql($base["base"], $base["usuario"]);
+                $sql = "SELECT fuente, SUM(valor) AS gasto FROM ccpetinicialgastosfun WHERE vigencia = '$vigencia' GROUP BY fuente ORDER BY fuente ASC";
+                $gastosBase = $conectar->select_all($sql);
+
+                foreach ($gastosBase as $gasto) {
+                    $gastos = array_merge($gastos, array(array("fuente" => $gasto["fuente"], "gasto" => $gasto["gasto"])));
+                }
+
+            }
             return $gastos;
         }
 
         public function getValuesGastosInv($vigencia) {
-            $sql = "SELECT det.id_fuente AS fuente,
-            SUM(det.valorcsf + det.valorssf) AS gasto
-            FROM ccpproyectospresupuesto AS cab
-            INNER JOIN ccpproyectospresupuesto_presupuesto AS det
-            ON cab.id = det.codproyecto
-            WHERE cab.vigencia = '$vigencia' AND cab.estado = 'S'
-            GROUP BY det.id_fuente
-            ORDER BY det.id_fuente ASC";
-            $gastos = $this->select_all($sql);
+
+            $bases = $this->getBases();
+
+            $gastos = [];
+
+            foreach ($bases as $base) {
+                $conectar = new Mysql($base["base"], $base["usuario"]);
+
+                $sql = "SELECT det.id_fuente AS fuente,
+                SUM(det.valorcsf + det.valorssf) AS gasto
+                FROM ccpproyectospresupuesto AS cab
+                INNER JOIN ccpproyectospresupuesto_presupuesto AS det
+                ON cab.id = det.codproyecto
+                WHERE cab.vigencia = '$vigencia' AND cab.estado = 'S'
+                GROUP BY det.id_fuente
+                ORDER BY det.id_fuente ASC";
+                $gastosBase = $conectar->select_all($sql);
+
+                foreach ($gastosBase as $gasto) {
+                    $gastos = array_merge($gastos, array(array("fuente" => $gasto["fuente"], "gasto" => $gasto["gasto"])));
+                }
+            }
+
             return $gastos; 
+        }
+
+        public function getBases() {
+            $con = new Mysql();
+            $sql = "SELECT codigo,base, usuario FROM redglobal";
+            $request = $con->select_all($sql);
+            return $request;
         }
 
         public function getNombreFuente($fuente) {
