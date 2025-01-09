@@ -35,7 +35,6 @@
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-
                         $request = $this->insertData($strFecha,$intMes,$intAnio,$strDescripcion);
                         $id = $request;
                     }else{
@@ -338,13 +337,7 @@
                 $intCodigo = intval($_POST['codigo']);
                 $arrNovedades = $this->selectNovedad($intCodigo);
                 $arrNovedades = $this->getCalcNovedades($arrNovedades);
-                $arrHtml = $this->getHtml($arrNovedades);
-                $arrData = array(
-                    "html_liquidacion"=>$arrHtml['html_liquidacion'],
-                    "html_descuentos"=>$arrHtml['html_descuentos'],
-                    "html_parafiscales"=>$arrHtml['html_parafiscales'],
-                    "data"=>$arrNovedades
-                );
+                $arrData = $this->getDataT($arrNovedades);
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -418,8 +411,7 @@
                     $intArl = 0;
 
                     $data = $this->calcNovedad($det,$arrFondoSolidario);
-
-                    $intBaseArl =  $data['intBaseArl'];
+                    $intBaseArl =  $data['base_arl'];
                     $intBaseIBC = $data['base_ibc'];
                     $intBasePara = $data['base_para'];
                     $intArl = $data['valor_arl'];
@@ -430,11 +422,11 @@
                     $intPensionEmpresa = $data['valor_pension_empresa'];
                     $intTotalPension = $data['valor_total_pension'];
                     $intFondoSolidario = $data['valor_fondo'];
-                    $intAporteCcf = $data['aporte_ccf'];
-                    $intAporteIcbf = $data['aporte_icbf'];
-                    $intAporteSena = $data['aporte_sena'];
-                    $intAporteInst = $data['aporte_inst'];
-                    $intAporteEsap = $data['aporte_esap'];
+                    $intAporteCcf = $data['valor_aporte_ccf'];
+                    $intAporteIcbf = $data['valor_aporte_icbf'];
+                    $intAporteSena = $data['valor_aporte_sena'];
+                    $intAporteInst = $data['valor_aporte_inst'];
+                    $intAporteEsap = $data['valor_aporte_esap'];
 
                     $intTotalDescuentos = $intDescuento+$intFondoSolidario+$intSaludEmpleado+$intPensionEmpleado+$intRetencion;
                     if(isset($det['novedad']) && $det['novedad'] == 2){

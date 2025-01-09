@@ -17,6 +17,9 @@ var app = new Vue({
             txtResultados:0,
             arrConsecutivos:[],
             arrNovedades:[],
+            arrLiquidacion:[],
+            arrDescuentos:[],
+            arrParafiscales:[],
             objNovedad:{det:[]},
             txtEstado:"",
             selectNovedad:"",
@@ -72,10 +75,14 @@ var app = new Vue({
                 formData.append("codigo",this.selectNovedad);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
+                this.arrLiquidacion = objData.liquidacion;
+                this.arrDescuentos = objData.descuentos;
+                this.arrParafiscales = objData.parafiscales;
                 console.log(objData);
+                /*
                 this.$refs.tableData.innerHTML = objData.html_liquidacion;
                 this.$refs.tableDataDesc.innerHTML = objData.html_descuentos;
-                this.$refs.tableDataAportes.innerHTML = objData.html_parafiscales;
+                this.$refs.tableDataAportes.innerHTML = objData.html_parafiscales;*/
             }
         },
         save:async function(){

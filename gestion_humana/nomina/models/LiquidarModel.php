@@ -7,19 +7,79 @@
     error_reporting(E_ALL);*/
     class LiquidarModel extends Mysql{
         private $intConsecutivo;
-        private $strDescripcion;
+        private $intIdNovedad;
         private $strFecha;
         private $intMes;
-        private $intAnio;
+        private $intVigencia;
+        private $intTotal;
 
         function __construct(){
             parent::__construct();
         }
-
-        public function updateStatus(int $intConsecutivo,string $estado){
+        public function insertRetencion(string $strFecha,array $arrNovedad,int $intTotal){
+            $this->intTotal = $intTotal;
+            $this->strFecha = $strFecha;
+            $this->intIdNovedad = $arrNovedad['id'];
+            $sql = "INSERT INTO hum_retencionesfun_cab (novedad_id,total,fecha) VALUES(?,?,?)";
+            $request = $this->insert($sql,[$this->intIdNovedad,$this->intTotal,$this->strFecha]);
+            return $request;
+        }
+        public function updateRetencion(int $intConsecutivo,string $strFecha,int $intTotal){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE hum_novedadespagos_cab SET estado = ? WHERE id = $this->intConsecutivo";
+            $this->intTotal = $intTotal;
+            $this->strFecha = $strFecha;
+            $sql = "UPDATE hum_retencionesfun_cab SET total=?,fecha=? WHERE id = $this->intConsecutivo";
+            $request = $this->update($sql,[$this->intTotal,$this->strFecha]);
+            return $request;
+        }
+        public function insertRetencionDet(int $intConsecutivo, array $arrData){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->delete("DELETE FROM hum_retencionesfun WHERE cc = $this->intConsecutivo");
+            foreach ($arrData as $data) {
+                $sql="INSERT INTO hum_retencionesfun (docfuncionario,nomfuncionario,valorretencion,tipopago,cod_funcionario,cc)
+                VALUES(?,?,?,?,?,?)";
+                $this->insert($sql,[
+                    $data['documento'],
+                    $data['nombre'],
+                    $data['retencion'],
+                    $data['tipo_pago'],
+                    $data['id'],
+                    $this->intConsecutivo
+                ]);
+            }
+        }
+        public function selectRetencionEdit(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT id,novedad_id,date_format(fecha,'%Y-%m-%d') as fecha,estado
+            FROM hum_retencionesfun_cab WHERE id=$this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT cod_funcionario,valorretencion as retencion,tipopago as tipo_pago
+                FROM hum_retencionesfun WHERE cc =$this->intConsecutivo";
+                $request['detalle'] = $this->select_all($sql);
+            }
+            return $request;
+        }
+        public function updateRetencionesStatus(int $intConsecutivo,string $estado){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE hum_retencionesfun_cab SET estado = ? WHERE id = $this->intConsecutivo";
             $request = $this->update($sql,[$estado]);
+            return $request;
+        }
+        public function selectRetencionesSearch($strFechaInicial,$strFechaFinal,$strCodigo){
+            $sql = "SELECT id,
+            novedad_id,
+            estado,
+            total,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
+            FROM hum_retencionesfun_cab
+            WHERE fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND id LIKE '$strCodigo%'
+            ORDER BY id DESC";
+            $request = $this->select_all($sql);
+            $total = count($request);
+            for ($i=0; $i < $total; $i++) {
+                $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+            }
             return $request;
         }
         public function selectNovedades(){
@@ -33,18 +93,6 @@
             INNER JOIN meses mon ON mon.id = cab.mes
             WHERE cab.estado ='S' AND cab.prenomina =0 ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
-            /*
-            if(!empty($request)){
-                $total = count($request);
-                for ($i=0; $i < $total ; $i++) {
-                    $this->intConsecutivo = $request[$i]['id'];
-                    $sql = "SELECT tipo,idfun,documento,valorb,dias,valord,pse,psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap
-                    FROM hum_novedadespagos WHERE codigo = $this->intConsecutivo";
-                    $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo";
-                    $request[$i]['novedad_pago'] = $this->select_all($sql);
-                    $request[$i]['novedad_extra'] = $this->select_all($sqlExtra);
-                }
-            }*/
             return $request;
         }
         public function selectNovedad(int $intConsecutivo){
@@ -64,7 +112,7 @@
             LEFT JOIN ccpethumvariables var ON var.codigo = det.tipo
             WHERE det.codigo = $this->intConsecutivo";
             $request = $this->select_all($sql);
-            $arrTerceros = array_unique(array_column($request,'documento'));
+            $arrTerceros = array_values(array_unique(array_column($request,'documento')));
             $arrContratos = $this->selectContratos();
             $total = count($arrTerceros);
             $arrData = [];
@@ -85,7 +133,7 @@
                 $mes = $arrComun['mes'];
                 $vigencia = $arrComun['vigencia'];
                 //Horas extras
-                $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo AND contrato_id = $idFuncionario";
+                $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = '$this->intConsecutivo' AND contrato_id = '$idFuncionario'";
                 $arrExtra = $this->select($sqlExtra);
                 if(!empty($arrExtra)){
                     $totalHoras = $arrExtra['ord_diurna']+$arrExtra['ord_nocturna']+$arrExtra['rec_dom_diurna']+
@@ -103,8 +151,8 @@
                 COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
                 FROM hum_vacaciones_det det
                 LEFT JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
-                WHERE det.doc_funcionario = '$tercero' AND det.mes = $mes
-                AND det.vigencia = $vigencia AND cab.estado = 'S'";
+                WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
+                AND det.vigencia = '$vigencia' AND cab.estado = 'S'";
 
                 //Incapacidades
                 $sqlIncapacidad = "SELECT COALESCE(SUM(det.dias_inca),0) as dias,
@@ -115,8 +163,8 @@
                 cab.salario
                 FROM hum_incapacidades_det det
                 LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
-                WHERE det.doc_funcionario = '$tercero' AND det.mes = $mes
-                AND det.vigencia = $vigencia AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
+                WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
+                AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
 
                 $mesTemp =$mes < 10 ? "0".$mes : $mes;
                 $fechaDescuento = $vigencia."-".$mesTemp;
@@ -268,7 +316,7 @@
             return !empty($request) ? $request['valor'] : 0;
         }
         public function selectGenerales(){
-            $sql = "SELECT salario,transporte,alimentacion FROM admfiscales ORDER BY vigencia DESC";
+            $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
             $request = $this->select($sql);
             return $request;
         }

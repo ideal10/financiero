@@ -70,7 +70,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Liquidar</h2>
+                    <h2 class="titulos m-0">Liquidar nómina</h2>
                     <div class="d-flex">
                         <div class="form-control w-25">
                             <label class="form-label">Fecha:</label>
@@ -124,7 +124,60 @@
                                             <th>ESAP</th>
                                         </tr>
                                     </thead>
-                                    <tbody ref="tableData"></tbody>
+                                    <tbody ref="tableData">
+                                        <tr v-for="(data,index) in arrLiquidacion" v-if="data.type=='det'">
+                                            <td>{{data.nombre}}</td>
+                                            <td>{{data.nombre_tercero}}</td>
+                                            <td>{{data.documento}}</td>
+                                            <td class="text-right">{{formatMoney(data.salario)}}</td>
+                                            <td class="text-center">{{data.dias}}</td>
+                                            <td class="text-right">{{formatMoney(data.total)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_ibc)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_ibc_para)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_ibc_arl)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_arl)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_salud_empleado)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_salud_empresa)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_total_salud)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_pension_empleado)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_pension_empresa)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_total_pension)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_fondo)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_retencion)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_descuento)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_total_descuentos)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_neto)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_aporte_ccf)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_aporte_sena)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_aporte_icbf)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_aporte_inst)}}</td>
+                                            <td class="text-right">{{formatMoney(data.valor_aporte_esap)}}</td>
+                                        </tr>
+                                        <tr v-for="(data,index) in arrLiquidacion" v-if="data.type=='total'">
+                                            <td colspan="5" class="text-right">Total</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_valor)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_base_ibc)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_base_para)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_base_arl)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_arl)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_salud_empleado)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_salud_empresa)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_salud)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_pension_empleado)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_pension_empresa)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_pension)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_fondo)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_retencion)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_otros_desc)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_descuentos)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_neto)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_aporte_ccf)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_aporte_sena)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_aporte_icbf)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_aporte_inst)}}</td>
+                                            <td class="text-right">{{formatMoney(data.total.total_aporte_esap)}}</td>
+                                        </tr>
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
