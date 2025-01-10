@@ -2177,7 +2177,7 @@ var app = new Vue({
                     sumSaldo += Number.parseFloat(element[19]);
                 }
 
-                if(substring(element[0], 0, 2) !== '2.' && element[2] == 'C'){
+                if(element[0].substring(0, 2) !== '2.' && element[2] == 'C'){
                     sumInicial += Number.parseFloat(element[9]);
                     sumAdicion += Number.parseFloat(element[10]);
                     sumReduccion += Number.parseFloat(element[11]);
