@@ -46,8 +46,8 @@
     			<tr>
 					<td>
 						<ol id="lista2">
-                            <li onclick="location.href='plan-buscaIsgr'" style="cursor:pointer">Plan anual de adquisiciones</li>
-                            <li onclick="location.href='plan-cargueIsgr'" style="cursor:pointer">Cargue masivo Plan anual de adquisiciones</li>
+                            <li onclick="location.href='plan-plancomprasbuscar'" style="cursor:pointer">Plan anual de adquisiciones</li>
+                            <li onclick="location.href='plan-carguePaa'" style="cursor:pointer">Cargue masivo Plan anual de adquisiciones</li>
 						</ol>
 					</td>
 				</tr>
