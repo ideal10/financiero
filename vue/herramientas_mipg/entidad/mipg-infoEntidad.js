@@ -62,16 +62,16 @@ var app = new Vue({
 		},
 		iniTercero: async function() {
 			const formData = new FormData();
-            formData.append("action","iniTerceros");
-            this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrTerceros = objData.terceros;
-            this.arrTercerosCopy = objData.terceros;
-            this.txtResultados = this.arrTerceros.length;
-            if(objData.data.tercero != null){
-                this.objTercero = objData.data.tercero;
-            }
+			formData.append("action","iniTerceros");
+			this.isLoading = true;
+			const response = await fetch(URL,{method:"POST",body:formData});
+			const objData = await response.json();
+			this.arrTerceros = objData.terceros;
+			this.arrTercerosCopy = objData.terceros;
+			this.txtResultados = this.arrTerceros.length;
+			if(objData.data.tercero != null){
+				this.objTercero = objData.data.tercero;
+			}
 		},
 		search: function(type = "", objeto = "objArl") {
 			let obj = null; 
@@ -162,15 +162,15 @@ var app = new Vue({
 			this.objEsap.documento = objData[0].esap_cod;
 		},
 		showTab:function(tab){
-            let tabs = this.$refs.rTabs.children;
-            let tabsContent = this.$refs.rTabsContent.children;
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
-            }
-            tabs[tab-1].classList.add("active");
-            tabsContent[tab-1].classList.add("active")
-        },
+			let tabs = this.$refs.rTabs.children;
+			let tabsContent = this.$refs.rTabsContent.children;
+			for (let i = 0; i < tabs.length; i++) {
+				tabs[i].classList.remove("active");
+				tabsContent[i].classList.remove("active")
+			}
+			tabs[tab-1].classList.add("active");
+			tabsContent[tab-1].classList.add("active")
+		},
 		confirmSave: function(){
 			if(this.txtRazon != ''){
 				if(this.txtNit != ''){
