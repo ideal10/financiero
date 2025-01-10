@@ -1,4 +1,4 @@
-const URL ='vue/herramientas_mipg/ventanilla_unica/Visualizar/mipg-ventanillaUnicaVisualizar.php';
+const URL ='vue/herramientas_mipg/tareas_ideal/responder/mipg-tereasIdealResponder.php';
 var app = new Vue({
 	el: '#myapp',
 	data() {
@@ -27,8 +27,10 @@ var app = new Vue({
 			txtResultados2: 0,
 			listaFuncionarios: [],
 			listaArchivos: [],
+			listaArchivosR: [],
 			numerorAnterior: '',
-			numerorSiguiente: ''
+			numerorSiguiente: '',
+			objeto: ''
 		};
 	},
 	mounted: async function(){
@@ -239,6 +241,17 @@ var app = new Vue({
 					window.location.href='mipg-ventanillaUnicaVisualizar.php?id='+id;
 				}
 			}
+		},
+		agregarArchivo: function(event) {
+			const archivo = event.target.files[0];
+			if (archivo) {
+				this.listaArchivosR.push(archivo);
+			}
+		},
+		eliminarArchivo: function(index) {
+			this.listaArchivosR.splice(index, 1); 
+		},
+		save: async function() {
 		}
 	}
 });
