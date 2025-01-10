@@ -2214,6 +2214,7 @@ var app = new Vue({
             let sumSaldo = 0;
             let sumTot = [];
 
+            console.log(this.arbolFuncionamiento);
             await this.arbolFuncionamiento.forEach(element => {
 
                 if(element[2] == 'C'){
