@@ -754,7 +754,7 @@
                                             </div>
                                             <div class="modal-body" style = "height: 400px; overflow: scroll; overflow-x: hidden;">
 
-                                                <div v-show="mostrarDivisionServicios">
+                                                <!-- <div v-show="mostrarDivisionServicios">
                                                     <div style="margin: 2px 0 0 0;">
                                                         <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
@@ -879,8 +879,8 @@
                                                             </tbody>
                                                         </table>
                                                     </div>
-                                                </div>
-                                                <div v-show="mostrarSubClaseServicios">
+                                                </div> -->
+                                                <div>
                                                     <div style="margin: 2px 0 0 0;">
                                                         <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
                                                             <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
@@ -888,7 +888,7 @@
                                                             </div>
 
                                                             <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                                <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de subclase" v-on:keyup="searchMonitorSubClases" v-model="searchSubClase.keywordSubClase">
+                                                                <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de subclase" v-on:keyup="searchMonitorSubClasesServicios" v-model="searchSubClase.keywordSubClase">
                                                             </div>
                                                         </div>
                                                         <table>
