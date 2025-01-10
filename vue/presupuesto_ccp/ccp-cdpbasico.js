@@ -2472,8 +2472,9 @@ var app = new Vue({
 
                             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
                             .then((response) => {
-
                                 if(response.data.insertaBien){
+                                    this.consecutivo = response.data.consecutivo;
+                                    
                                     Swal.fire({
                                         position: 'top-end',
                                         icon: 'success',

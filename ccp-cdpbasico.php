@@ -1041,7 +1041,43 @@
                         </div>
                     </article>
 
-                    <div v-show="showModal_cdps_rev">
+                    <div v-show="showModal_cdps_rev" class="modal">
+                        <div class="modal-dialog modal-lg" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Cdps con saldo</h5>
+                                    <button type="button" @click="showModal_cdps_rev = false" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <!-- <div class="form-control m-0 mb-3">
+                                            <input type="search" placeholder="Buscar" v-on:keyup="searchMonitorCuenta" v-model="searchCuenta.keywordCuenta">
+                                        </div> -->
+                                    </div>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Codigo</th>
+                                                    <th>Nombre</th>
+                                                    <th>Tipo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="cdp in cdps_rev" v-on:click="seleccionarCdpRev(cdp)" >
+                                                    <td>{{cdp[0]}}</td>
+                                                    <td>{{cdp[2]}}</td>
+                                                    <td>{{ formatonumero(cdp[3]) }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div v-show="showModal_cdps_rev">
                         <transition name="modal">
                             <div class="modal-mask">
                                 <div class="modal-wrapper">
@@ -1062,7 +1098,7 @@
 
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
                                                             <input type="text" class="form-control" placeholder="Buscar por objeto o numero de CDP" style="font: sans-serif; " v-on:keyup="searchMonitorCdpRev" v-model="searchCdpRev.keywordCdpRev">
-                                                        </div> -->
+                                                        </div> 
                                                     </div>
                                                     <table>
                                                         <thead>
@@ -1104,7 +1140,7 @@
                                 </div>
                             </div>
                         </transition>
-                    </div>
+                    </div> -->
 
                 </div>
 
