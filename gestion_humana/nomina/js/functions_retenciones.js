@@ -49,10 +49,7 @@ var app = new Vue({
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
                 this.arrData = objData.data.detalle;
-                this.arrData.forEach(e => {
-                    e.retencion_formato = this.formatMoney(e.retencion);
-                    e.variables = objData.variables;
-                });
+                this.arrData.forEach(e => {e.retencion_formato = this.formatMoney(e.retencion);});
             }else{
                 window.location.href='hum-nomina-retenciones-editar?id='+objData.consecutivo;
             }
@@ -83,11 +80,10 @@ var app = new Vue({
                 formData.append("codigo",this.selectNovedad);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
-                this.arrData = objData.data;
+                this.arrData = objData;
                 this.arrData.forEach(e => {
                     e.retencion_formato = this.formatMoney(e.retencion);
-                    e.variables = objData.variables;
-                    e.tipo_pago = objData.variables[0].codigo;
+                    e.tipo_pago = e.variables[0].codigo;
                 });
             }
         },

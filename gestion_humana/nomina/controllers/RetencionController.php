@@ -56,7 +56,7 @@
                 $request = $this->selectRetencionEdit($intId);
                 if(!empty($request)){
                     $arrData = $this->getSelectNov($request['novedad_id']);
-                    $dataNovedad = $arrData['data'];
+                    $dataNovedad = $arrData;
                     $total = count($dataNovedad);
                     for ($i=0; $i < $total ; $i++) {
                         $e=$dataNovedad[$i];
@@ -74,7 +74,6 @@
                             "detalle"=>$dataNovedad,
                             "estado"=>$request['estado'],
                         ),
-                        "variables"=>$arrData['variables'],
                         "novedades"=>$this->selectNovedades(),
                         "consecutivos"=>getConsecutivos("hum_retencionesfun_cab","id")
                     );
@@ -112,15 +111,11 @@
         }
         public function getSelectNov($intCodigo =""){
             if(!empty($_SESSION)){
-                $intCodigo = $intCodigo != "" ? $intCodigo : intval($_POST['codigo']);
+                $codigo = $intCodigo != "" ? $intCodigo : intval($_POST['codigo']);
                 $intUvt = $this->selectGenerales()['uvt'];
-                $arrNovedades = $this->selectNovedad($intCodigo);
+                $arrNovedades = $this->selectNovedad($codigo);
                 $arrNovedades = $this->getCalcNovedades($arrNovedades);
                 $arrData = $this->getCalcRetencionesT($arrNovedades,$intUvt);
-                $arrData = array(
-                    "data"=>$arrData,
-                    "variables"=>$this->selectVariablesPago()
-                );
                 if($intCodigo ==""){
                     echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }else{
