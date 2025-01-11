@@ -97,7 +97,7 @@
 
                     $statusVigenciasFuturas = strtoupper(strClean(replaceChar($hojaDatos->getCell("J$i")->getValue())));
 
-                    if ($statusVigenciasFuturas != "NA" && $statusVigenciasFuturas != "N/A" && $statusVigenciasFuturas != "NO SOLICITADAS" && $statusVigenciasFuturas != "SOLICITADAS" && $statusVigenciasFuturas != "APROBADAS") {
+                    if ($statusVigenciasFuturas != "NA" && $statusVigenciasFuturas != "NO SOLICITADAS" && $statusVigenciasFuturas != "SOLICITADAS" && $statusVigenciasFuturas != "APROBADAS") {
                         $error = true;
                         $arrResponse = array("status" => false, "msg" => "Error en estado de solicitud de vigencias futuras en la fila $i, revisa el formato");
                         goto salir;
