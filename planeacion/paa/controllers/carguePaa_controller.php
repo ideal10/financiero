@@ -87,17 +87,17 @@
                     $valorVigencia = (float) $hojaDatos->getCell("H$i")->getValue();
                     $valorVigencia = round($valorVigencia, 2);
 
-                    $requiereVigFuturas = strClean(replaceChar($hojaDatos->getCell("I$i")->getValue()));
+                    $requiereVigFuturas = strtoupper(strClean(replaceChar($hojaDatos->getCell("I$i")->getValue())));
                     
-                    if ($requiereVigFuturas != "Si" && $requiereVigFuturas != "No") {
+                    if ($requiereVigFuturas != "SI" && $requiereVigFuturas != "NO") {
                         $error = true;
                         $arrResponse = array("status" => false, "msg" => "Error en requiere vigencias futuras en la fila $i, revisa el formato");
                         goto salir;
                     }
 
-                    $statusVigenciasFuturas = strClean(replaceChar($hojaDatos->getCell("J$i")->getValue()));
+                    $statusVigenciasFuturas = strtoupper(strClean(replaceChar($hojaDatos->getCell("J$i")->getValue())));
 
-                    if ($statusVigenciasFuturas != "NA" && $statusVigenciasFuturas != "No solicitadas" && $statusVigenciasFuturas != "Solicitadas" && $statusVigenciasFuturas != "Aprobadas") {
+                    if ($statusVigenciasFuturas != "NA" && $statusVigenciasFuturas != "NO SOLICITADAS" && $statusVigenciasFuturas != "SOLICITADAS" && $statusVigenciasFuturas != "APROBADAS") {
                         $error = true;
                         $arrResponse = array("status" => false, "msg" => "Error en estado de solicitud de vigencias futuras en la fila $i, revisa el formato");
                         goto salir;
