@@ -1,7 +1,16 @@
 <?php
     trait LiquidarTrait{
         public function getDataT(array $arrNovedades){
+            $arrNeto = $arrNovedades['neto'];
             $arrParafiscales = $arrNovedades['parafiscales'];
+            $arrNewParafiscales[0] = $arrParafiscales['aporte_ccf'];
+            $arrNewParafiscales[1] = $arrParafiscales['aporte_esap'];
+            $arrNewParafiscales[2] = $arrParafiscales['aporte_icbf'];
+            $arrNewParafiscales[3] = $arrParafiscales['aporte_inst'];
+            $arrNewParafiscales[4] = $arrParafiscales['aporte_sena'];
+            $arrNewParafiscales[5] = $arrParafiscales['aporte_arl'];
+            $arrNewParafiscales[6] = $arrParafiscales['pension_empresa'];
+            $arrNewParafiscales[7] = $arrParafiscales['salud_empresa'];
             $arrNovedades = $arrNovedades['novedades'];
             $arrLiquidacion = [];
             $arrDescuentos = [];
@@ -9,20 +18,24 @@
             for ($i=0; $i < $total; $i++) {
                 $arrNovDet = $arrNovedades[$i]['novedades'];
                 $arrTempDescuentos = $arrNovedades[$i]['descuentos'];
-                $descuentos = [];
+                $totalDescuento = 0;
                 foreach ($arrTempDescuentos as $desc) {
-                    array_push($descuentos,array(
-                        "descuentos"=>$arrNovDet[0]['nombre_tercero'],
-                        "documento"=>$arrNovDet[0]['nombre_tercero'],
+                    $totalDescuento+=$desc['valor'];
+                    array_push($arrDescuentos,array(
+                        "nombre"=>$arrNovDet[0]['nombre_tercero'],
+                        "documento"=>$arrNovDet[0]['documento'],
                         "cuota"=>$desc['cuota'],
                         "descripcion"=>$desc['descripcion'],
                         "valor"=>$desc['valor'],
+                        "type"=>"valor"
                     ));
                 }
-                array_push($arrDescuentos,array(
-                    "data"=>$descuentos,
-                    "neto"=>$arrNovedades[$i]['totales']['total_otros_desc']
-                ));
+                if($totalDescuento > 0){
+                    array_push($arrDescuentos,array(
+                        "valor"=>$totalDescuento,
+                        "type"=>"total"
+                    ));
+                }
                 foreach ($arrNovDet as $det) {
                     array_push($arrLiquidacion,array(
                         "type"=>"det",
@@ -59,7 +72,8 @@
             return array(
                 "descuentos"=>$arrDescuentos,
                 "liquidacion"=>$arrLiquidacion,
-                "parafiscales"=>$arrParafiscales
+                "parafiscales"=>$arrNewParafiscales,
+                "neto"=>$arrNeto
             );
         }
         public function getCalcRetencionesT(array $arrNovedades,int $uvt){
@@ -71,39 +85,11 @@
                 $totalFactor = 0;
                 $arrNovDet = $arrNovedades[$i]['novedades'];
                 $arrTotales = $arrNovedades[$i]['totales'];
+                $arrVariables = [];
                 foreach ($arrNovDet as $det) {
+                    array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
                     if($det['tipo'] != "06" || $det['tipo'] != "17"){$totalDevengado+=$det['total'];}
                     if($det['tipo'] =="05" || $det['tipo'] =="04" || $det['tipo'] =="01"){$totalFactor += $det['total'];}
-                    /*
-                    array_push($arrLiquidacion,array(
-                        "type"=>"det",
-                        "nombre"=>$det['nombre'],
-                        "nombre_tercero"=>$det['nombre_tercero'],
-                        "documento"=>$det['documento'],
-                        "salario"=>$det['salario'],
-                        "dias"=>$det['dias'],
-                        "total"=>$det['total'],
-                        "valor_ibc"=>$det['valor_ibc'],
-                        "valor_ibc_para"=>$det['valor_ibc_para'],
-                        "valor_ibc_arl"=>$det['valor_ibc_arl'],
-                        "valor_arl"=>$det['valor_arl'],
-                        "valor_salud_empleado"=>$det['valor_salud_empleado'],
-                        "valor_salud_empresa"=>$det['valor_salud_empresa'],
-                        "valor_total_salud"=>$det['valor_total_salud'],
-                        "valor_pension_empleado"=>$det['valor_pension_empleado'],
-                        "valor_pension_empresa"=>$det['valor_pension_empresa'],
-                        "valor_total_pension"=>$det['valor_total_pension'],
-                        "valor_fondo"=>$det['valor_fondo'],
-                        "valor_retencion"=>$det['valor_retencion'],
-                        "valor_descuento"=>$det['valor_descuento'],
-                        "valor_total_descuentos"=>$det['valor_total_descuentos'],
-                        "valor_neto"=>$det['valor_neto'],
-                        "valor_aporte_ccf"=>$det['valor_aporte_ccf'],
-                        "valor_aporte_sena"=>$det['valor_aporte_sena'],
-                        "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
-                        "valor_aporte_inst"=>$det['valor_aporte_inst'],
-                        "valor_aporte_esap"=>$det['valor_aporte_esap'],
-                    ));*/
                 }
                 $totalIngresosNoConstitutivos = intval($arrTotales['total_salud_empleado']+$arrTotales['total_pension_empleado']+$arrTotales['total_fondo']);
                 $totalIngresoNeto = intval($totalDevengado-$totalIngresosNoConstitutivos);
@@ -139,11 +125,11 @@
                             "total_uvt_retenido"=>$totalUvtRetenido,
                             "total_retenido"=>$totalRetenido,
                             "retencion"=>$totalRetenido,
+                            "variables"=>$arrVariables
                         )
                     );
                 }
             }
-            //dep($arrRetenciones);exit;
             return $arrRetenciones;
         }
         public function calcPorcentajeRet($uvt){
@@ -260,22 +246,22 @@
             }
 
             return [
-                "base_ibc"=>$intBaseIBC,
-                "base_para"=>$intBasePara,
-                "base_arl"=>$intBaseArl,
-                "valor_arl"=>$intArl,
-                "valor_salud_empleado"=>$intSaludEmpleado,
-                "valor_salud_empresa"=>$intSaludEmpresa,
-                "valor_total_salud"=>$intTotalSalud,
-                "valor_pension_empleado"=>$intPensionEmpleado,
-                "valor_pension_empresa"=>$intPensionEmpresa,
-                "valor_total_pension"=>$intTotalPension,
-                "valor_fondo"=>$intFondoSolidario,
-                "valor_aporte_ccf"=>$intAporteCcf,
-                "valor_aporte_sena"=>$intAporteSena,
-                "valor_aporte_icbf"=>$intAporteIcbf,
-                "valor_aporte_inst"=>$intAporteInst,
-                "valor_aporte_esap"=>$intAporteEsap
+                "base_ibc"=>round($intBaseIBC),
+                "base_para"=>round($intBasePara),
+                "base_arl"=>round($intBaseArl),
+                "valor_arl"=>round($intArl),
+                "valor_salud_empleado"=>round($intSaludEmpleado/100)*100,
+                "valor_salud_empresa"=>round($intSaludEmpresa/100)*100,
+                "valor_total_salud"=>round($intTotalSalud/100)*100,
+                "valor_pension_empleado"=>round($intPensionEmpleado/100)*100,
+                "valor_pension_empresa"=>round($intPensionEmpresa/100)*100,
+                "valor_total_pension"=>round($intTotalPension/100)*100,
+                "valor_fondo"=>round($intFondoSolidario),
+                "valor_aporte_ccf"=>round($intAporteCcf),
+                "valor_aporte_sena"=>round($intAporteSena),
+                "valor_aporte_icbf"=>round($intAporteIcbf),
+                "valor_aporte_inst"=>round($intAporteInst),
+                "valor_aporte_esap"=>round($intAporteEsap)
             ];
         }
     }

@@ -19,6 +19,7 @@ var app = new Vue({
             arrNovedades:[],
             arrLiquidacion:[],
             arrDescuentos:[],
+            arrNeto:[],
             arrParafiscales:[],
             objNovedad:{det:[]},
             txtEstado:"",
@@ -78,11 +79,7 @@ var app = new Vue({
                 this.arrLiquidacion = objData.liquidacion;
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;
-                console.log(objData);
-                /*
-                this.$refs.tableData.innerHTML = objData.html_liquidacion;
-                this.$refs.tableDataDesc.innerHTML = objData.html_descuentos;
-                this.$refs.tableDataAportes.innerHTML = objData.html_parafiscales;*/
+                this.arrNeto = objData.neto;
             }
         },
         save:async function(){

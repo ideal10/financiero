@@ -10,14 +10,6 @@
         public function getData(){
             if(!empty($_SESSION)){
                 $request = $this->selectNovedades();
-                $arrGenerales = $this->selectGenerales();
-                $horaMensual = $this->selectHorasMensuales();
-                $arrVariables = $this->selectVariablesPago();
-                $totalVariables = count($arrVariables);
-                $arrContratos = $this->selectContratos();
-                if(!empty($request)){
-
-                }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -292,14 +284,15 @@
                         $arrVariables[$i]['detalle'] = $detalle;
                     }
                     $arrResponse = array(
-                    "status"=>true,
-                    "data"=>$request,
-                    "meses"=>$this->selectMeses(),
-                    "contratos"=>$arrContratos,
-                    "hora"=>$horaMensual,
-                    "variables"=>$arrVariables,
-                    "generales"=>$arrGenerales,
-                    "consecutivos"=>getConsecutivos("hum_novedadespagos_cab","id"));
+                        "status"=>true,
+                        "data"=>$request,
+                        "meses"=>$this->selectMeses(),
+                        "contratos"=>$arrContratos,
+                        "hora"=>$horaMensual,
+                        "variables"=>$arrVariables,
+                        "generales"=>$arrGenerales,
+                        "consecutivos"=>getConsecutivos("hum_novedadespagos_cab","id")
+                    );
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_novedadespagos_cab ","id")-1);
                 }
@@ -402,7 +395,7 @@
                     $intTotalSalud = 0;
                     $intTotalPension = 0;
                     $intFondoSolidario = 0;
-                    $intRetencion = 0;
+                    $intRetencion = $det['retencion'];
                     $intAporteCcf=0;
                     $intAporteSena = 0;
                     $intAporteIcbf = 0;
@@ -525,6 +518,15 @@
                 $arrNovedades[$i]['totales']['total_aporte_esap'] = $totalAporteEsap;
                 $arrNovedades[$i]['novedades'] = $arrNovDet;
             }
+            $arrParafiscales['aporte_ccf']['valor'] = $netoAporteCcf;
+            $arrParafiscales['aporte_sena']['valor'] = $netoAporteSena;
+            $arrParafiscales['aporte_icbf']['valor'] = $netoAporteIcbf;
+            $arrParafiscales['aporte_inst']['valor'] = $netoAporteIns;
+            $arrParafiscales['aporte_esap']['valor'] = $netoAporteEsap;
+            $arrParafiscales['salud_empresa']['valor'] = $netoTotalSalud;
+            $arrParafiscales['pension_empresa']['valor'] = $netoPensionTotal;
+            $arrParafiscales['aporte_arl']['nombre'] = "APORTES GENERALES AL SISTEMA DE RIESGOS LABORALES";
+            $arrParafiscales['aporte_arl']['valor'] = $netoAporteArl;
             $arrData=array(
                 "neto"=>[
                     "neto_ccf"=>$netoAporteCcf,

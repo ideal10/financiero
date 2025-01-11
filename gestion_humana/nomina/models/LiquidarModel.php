@@ -98,6 +98,7 @@
         public function selectNovedad(int $intConsecutivo){
             $arrParafiscales = $this->selectParafiscales();
             $this->intConsecutivo = $intConsecutivo;
+            //Novedad
             $sql = "SELECT det.tipo,det.idfun as contrato_id,det.documento,det.valorb as salario,
             det.dias,det.valord as total,det.pse,det.psr,det.ppe,det.ppr,det.parl,det.dias_laborados,
             det.pccf,det.picbf,det.psena,det.pitec,det.pesap,var.nombre,
@@ -111,20 +112,32 @@
             LEFT JOIN terceros t ON det.documento = t.cedulanit
             LEFT JOIN ccpethumvariables var ON var.codigo = det.tipo
             WHERE det.codigo = $this->intConsecutivo";
+            //Retención
+            $sqlRetencion="SELECT det.valorretencion as retencion,
+            det.docfuncionario as documento,
+            det.tipopago as tipo_pago
+            FROM hum_retencionesfun det
+            INNER JOIN hum_retencionesfun_cab cab ON cab.id = det.cc
+            WHERE cab.estado = 'S' AND cab.novedad_id = $this->intConsecutivo";
             $request = $this->select_all($sql);
+            $requestRet = $this->select_all($sqlRetencion);
             $arrTerceros = array_values(array_unique(array_column($request,'documento')));
             $arrContratos = $this->selectContratos();
             $total = count($arrTerceros);
             $arrData = [];
             for ($i=0; $i < $total ; $i++) {
                 $tercero = $arrTerceros[$i];
-                $arrNovedades = array_values(array_filter($request,function($e)use($tercero){
+                $arrRetenciones = array_values(array_filter($requestRet,function($e)use($tercero){
+                    return $tercero == $e['documento'];
+                }));
+                $arrNovedades = array_values(array: array_filter($request,function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
                 $contrato = array_values(array_filter($arrContratos,function($e)use($tercero){
                     return $tercero == $e['tercero'];
                 }))[0];
                 $seguridad = $contrato['seguridad'];
+                $presupuesto = $contrato['presupuesto'];
                 $floatPension = floatval($seguridad['pension']);
                 $floatSalud = floatval($seguridad['salud']);
                 $floatArl = floatval($seguridad['arl']);
@@ -234,9 +247,13 @@
                     $totalDescuentos = 0;
                     $novedad = $arrNovedades[$j];
                     $novedad['descuento'] = 0;
+                    $novedad['retencion'] = 0;
                     $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                         return $novedad['tipo'] == $e['tipo'];
                     }));
+                    if(!empty($arrRetenciones) && $novedad['tipo'] == $arrRetenciones[0]['tipo_pago']){
+                        $novedad['retencion'] = $arrRetenciones[0]['retencion'];
+                    }
                     if(!empty($arrNovedadDescuento)){
                         foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
                         $novedad['descuento'] = $totalDescuentos;
@@ -308,12 +325,10 @@
             }
             return $request;
         }
-        public function selectHorasMensuales(){
-            $sql = "SELECT h.valor
-            FROM hum_horas_mesuales h
-            INNER JOIN humparametrosliquida l ON l.horas_mensuales = h.id";
+        public function selectParametrosNomina(){
+            $sql = "SELECT * FROM humparametrosliquida";
             $request = $this->select($sql);
-            return !empty($request) ? $request['valor'] : 0;
+            return $request;
         }
         public function selectGenerales(){
             $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
@@ -413,6 +428,8 @@
                     FROM hum_contratos_seguridad seg
                     INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
                     WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC";
+                    $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = {$contrato['codigo']} ORDER BY id DESC";
+                    $request[$i]['presupuesto'] =  $this->select($sqlPtto);
                     $request[$i]['seguridad'] = $this->select($sqlSeg);
                     $request[$i]['is_checked'] = 0;
                 }
