@@ -200,6 +200,7 @@
                                         :multiple="true"
                                         :taggable="false"
                                         @input = "cambiaCriteriosBusqueda"
+                                        @open="cambiaCriteriosBusqueda"
                                     ></multiselect>
                                 </div>
                                 <!-- <select style="width:90%" v-model="vigencia" v-on:Change="cambiaCriteriosBusqueda">

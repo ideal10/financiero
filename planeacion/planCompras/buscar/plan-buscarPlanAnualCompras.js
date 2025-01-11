@@ -1,5 +1,4 @@
 const URL = 'planeacion/planCompras/buscar/plan-buscarPlanAnualCompras.php';
-import { filtroEnArrayDeObjetos } from './../../../funciones.js';
 
 var app = new Vue({
     el:'#myapp',
@@ -8,48 +7,60 @@ var app = new Vue({
         arrDataCopy:[],
         results:0,
         searchValue: '',
-        tableData: ''
+        tableData: '',
+        isLoading: false,
+        txtSearch: '',
     }, 
     async mounted() {
-        await this.show();
+        this.get();
     },
     methods:{
-        show:  async function(){
-            const response = await fetch(URL);
-            this.arrData = await response.json();
-            this.arrDataCopy = await this.arrData;
-            this.results = await this.arrData.length;
-
+        /* metodos para traer información */
+        async get() {
+            const formData = new FormData();
+            formData.append("action","get");
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrData = objData;
+            this.arrDataCopy = objData;
         },
-        edit: function(id){
-            window.location.href='plan-planAnualComprasEditar.php?id='+id;
-        },/*
-        search: async function() {
-            const data = this.arrDataCopy;
-            
-            let text = this.searchValue;
-            let resultado = [];
-            resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
-            
-            this.arrData = resultado;
-            this.results = this.arrData.length
-
-        }*/
-        search: function(){
-            let text = this.searchValue.toLowerCase();
-            const rows = this.$refs.tableData.children;
-			let total = 0;
-            for (let j = 0; j < rows.length; j++) {
-				let string = rows[j].getAttribute("data-r").toLowerCase();
-				if(string.includes(text)){
-					total++;
-					rows[j].style.display="";
-				}else{
-					rows[j].style.display="none";
-				}
-			}  
-            this.results = total;
+        
+        async searchData() {
+            let search = "";
+            search = this.txtSearch.toLowerCase();
+            this.arrData = [...this.arrDataCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.descripcion.toLowerCase().includes(search))];
         },
+
+        async elimina(id, index) {
+            const formData = new FormData();
+            formData.append("action","elimina");
+            formData.append("id", parseInt(id));
+
+            Swal.fire({
+                title:"¿Estás segur@ de eliminar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, eliminar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if (objData.status) {
+                        Swal.fire("Eliminado",objData.msg,"success");
+                            app.arrDataCopy.splice(index, 1); 
+                            app.arrData = app.arrDataCopy;
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
         printPDF: function(){
             window.open('plan-plancompraspdf.php','_blank')
         },
@@ -58,6 +69,19 @@ var app = new Vue({
         },
         formatoNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
-        }
+        },
+        formatFecha: function(fecha) {
+            // Separar la fecha en componentes
+            const parts = fecha.split('-');
+            if (parts.length !== 3) {
+                throw new Error('Formato de fecha inválido. Use Y-m-d.');
+            }
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+        
+            // Retornar la fecha en el formato deseado
+            return `${day}/${month}/${year}`;
+        },
     }
 })

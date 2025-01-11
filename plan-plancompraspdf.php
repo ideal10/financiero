@@ -174,35 +174,30 @@
     $pdf->Cell(12,5,'Codigo',0,0,'C',1); 
 	$pdf->SetY($y);
 	$pdf->Cell(13);
-	$pdf->Cell(23,5,'Codigos UNSPSC',0,0,'C',1);
-	$pdf->SetY($y);
-	$pdf->Cell(37);
-	$pdf->Cell(23,5,'Clasificadores ',0,0,'C',1);
+	$pdf->Cell(24,5,'Codigos UNSPSC',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->SetFont('helvetica','B',7);
-	$pdf->Cell(61);
-	$pdf->Cell(50,5,'Descripción',0,0,'C',1);
+	$pdf->Cell(38);
+	$pdf->Cell(55,5,'Descripción',0,0,'C',1);
 	$pdf->SetY($y);
-	$pdf->Cell(112);
-	$pdf->MultiCell(18,5,'Fecha Estimada',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+	$pdf->Cell(94);
+	$pdf->MultiCell(19,5,'Fecha Estimada',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 	$pdf->SetY($y);
-	$pdf->Cell(131);
-    $pdf->MultiCell(22,5,'Duración Estimada',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+	$pdf->Cell(114);
+    $pdf->MultiCell(23,5,'Duración Estimada',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 	$pdf->SetY($y);
-	$pdf->Cell(154);
-    $pdf->MultiCell(25,5,'Modalidad Selección',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+	$pdf->Cell(138);
+    $pdf->MultiCell(40,5,'Modalidad Selección',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 	$pdf->SetY($y);
-	$pdf->Cell(180);
-	$pdf->MultiCell(25,5,'Fuente',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+	$pdf->Cell(179);
+	$pdf->MultiCell(40,5,'Fuente',0,'C',1,1,'','',true,'',false,true,0,'M',true);
 	$pdf->SetY($y);
-	$pdf->Cell(206);
-    $pdf->MultiCell(25,5,'Valor Estimado',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+	$pdf->Cell(220);
+    $pdf->MultiCell(26,5,'Valor Estimado',0,'C',1,1,'','',true,'',false,true,0,'M',true);
     $pdf->SetY($y);
-	$pdf->Cell(232);
-    $pdf->MultiCell(27,5,'Valor Estimado Vigente Actual',0,'C',1,1,'','',true,'',false,true,0,'M',true);
-    $pdf->SetY($y);
-	$pdf->Cell(260);
-    $pdf->MultiCell(17,5,'Estado',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+	$pdf->Cell(247);
+    $pdf->MultiCell(29,5,'Valor Estimado Vigente Actual',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+    
 	$pdf->SetFont('helvetica','',6);
 	$cont=0;
 	$pdf->ln(1);
@@ -212,10 +207,10 @@
 	$resp = mysqli_query($linkbd,$sqlr);
     while ($row =mysqli_fetch_row($resp)) 
 	{
-		$fuentes=str_replace("-","\n",$row[9]);
+		$fuentes=mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_fuentes_paa WHERE codigo='$row[9]'"))[0];
         $comcodigo=str_replace("-","\n",$row[4]);
 		$clasificadores=str_replace("-","\n",$row[16]);
-		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT modalidad FROM contramodalidad WHERE id='$row[8]'"))[0];
+		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$row[8]'"))[0];
 		$arrDuracion = explode("/",$row[7]);
         $arrDuracion[0] = intval($arrDuracion[0]);
         $arrDuracion[1] = intval($arrDuracion[1]);
@@ -224,14 +219,6 @@
         if($arrDuracion[1]>0)$duracion = $arrDuracion[1]." meses";
         if($arrDuracion[1]>0 && $arrDuracion[0]>0)$duracion = $arrDuracion[0]." dias ".$arrDuracion[1]." meses";
 		
-		$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
-		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
-		switch($row[14])
-		{
-			case 'S':	$estados='Activo';break;
-			case 'A':	$estados='Ligado';break;
-			case 'N':	$estados='Inactivo';
-		}
         if($vv>=170)
         { 
             $pdf->AddPage();
@@ -267,15 +254,13 @@
         $pdf->cell(0.2);
         $pdf->MultiCell(12,$altura,$row[0],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(24,$altura,$primul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(24,$altura,$quinto,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(51,$altura,$segmul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(60,$altura,$segmul,0,'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(19,$altura,date('d/m/Y',strtotime($row[6])),0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(23,$altura,$duracion,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(26,$altura,$termul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(26,$altura,$cuamul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,$altura,$termul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,$altura,$cuamul,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(26,$altura,'$'.number_format($row[10],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(29,$altura,'$'.number_format($row[11],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(17,$altura,$estados,0,'C',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(29,$altura,'$'.number_format($row[11],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
         $con++;
 		//if($con == 87)break;
 	}
