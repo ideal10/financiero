@@ -77,14 +77,15 @@ var app = new Vue({
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrLiquidacion = objData.liquidacion;
+                console.log(this.arrLiquidacion);
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;
                 this.arrNeto = objData.neto;
             }
         },
         save:async function(){
-            if(this.txtValor=="" || this.txtValor <=0){
-                Swal.fire("Atención!","El campo no puede estar vacio.","warning");
+            if(this.selectNovedad==""){
+                Swal.fire("Atención!","Debe seleccionar la novedad a liquidar","warning");
                 return false;
             }
 
@@ -101,19 +102,21 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("valor",app.txtValor);
+                    formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return e.id == app.selectNovedad})[0]));
+                    formData.append("data",JSON.stringify(app.arrLiquidacion));
                     formData.append("consecutivo",app.txtConsecutivo);
+                    formData.append("fecha",app.txtFecha);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && app.txtConsecutivo == 0){
+                        /*if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
                                 window.location.href='hum-horas-mensuales-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
-                        }
+                        }*/
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }

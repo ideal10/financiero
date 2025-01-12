@@ -16,6 +16,57 @@
         function __construct(){
             parent::__construct();
         }
+        public function insertLiquidacion(string $strFecha,$intMes,$intVigencia){
+            $this->strFecha = $strFecha;
+            $this->intMes = $intMes;
+            $this->intVigencia = $intVigencia;
+            $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado) VALUES(?,?,?,?)";
+            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S"]);
+            return $request;
+        }
+        public function insertLiquidacionDet(int $intConsecutivo,array $arrData){
+            $this->intConsecutivo = $intConsecutivo;
+            foreach ($arrData as $data) {
+                if($data['type']=="det"){
+                    $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud, 
+                    saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf, 
+                    sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud, 
+                    totalpension, tipopago, idfuncionario)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    $this->insert($sql,[
+                        $this->intConsecutivo,
+                        $data['documento'],
+                        $data['salario'],
+                        $data['dias'],
+                        $data['total'],
+                        $data['valor_ibc'],
+                        $data['valor_salud_empleado'],
+                        $data['valor_salud_empresa'],
+                        $data['valor_pension_empleado'],
+                        $data['valor_pension_empresa'],
+                        $data['valor_fondo'],
+                        $data['valor_retencion'],
+                        $data['valor_descuento'],
+                        $data['valor_total_descuentos'],
+                        $data['valor_neto'],
+                        "S",
+                        $data['valor_aporte_ccf'],
+                        $data['valor_aporte_sena'],
+                        $data['valor_aporte_icbf'],
+                        $data['valor_aporte_inst'],
+                        $data['valor_aporte_esap'],
+                        $data['tipo_fondo'],
+                        $data['valor_ibc_para'],
+                        $data['valor_ibc_arl'],
+                        $data['valor_arl'],
+                        $data['valor_total_salud'],
+                        $data['valor_total_pension'],
+                        $data['tipo_pago'],
+                        $data['id'],
+                    ]);
+                }
+            }
+        }
         public function insertRetencion(string $strFecha,array $arrNovedad,int $intTotal){
             $this->intTotal = $intTotal;
             $this->strFecha = $strFecha;
@@ -274,6 +325,7 @@
                     $arrNovedades[$j]['aporte_icbf'] = $arrParafiscales['aporte_icbf']['porcentaje']/100;
                     $arrNovedades[$j]['aporte_inst'] = $arrParafiscales['aporte_inst']['porcentaje']/100;
                     $arrNovedades[$j]['aporte_esap'] = $arrParafiscales['aporte_esap']['porcentaje']/100;
+                    $arrNovedades[$j]['tipo_fondo'] = $seguridad['tipo_fondo'];
                 }
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales));
             }
@@ -424,9 +476,10 @@
                         $request[$i]['tipo'] = $arrRev['tipo'];
 
                     }
-                    $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl
+                    $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl,te.tipoemprse as tipo_fondo
                     FROM hum_contratos_seguridad seg
                     INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
+                    LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento 
                     WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC";
                     $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = {$contrato['codigo']} ORDER BY id DESC";
                     $request[$i]['presupuesto'] =  $this->select($sqlPtto);

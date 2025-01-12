@@ -39,6 +39,8 @@
                 foreach ($arrNovDet as $det) {
                     array_push($arrLiquidacion,array(
                         "type"=>"det",
+                        "tipo_pago"=>$det['tipo'],
+                        "id"=>$det['contrato_id'],
                         "nombre"=>$det['nombre'],
                         "nombre_tercero"=>$det['nombre_tercero'],
                         "documento"=>$det['documento'],
@@ -65,6 +67,7 @@
                         "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
                         "valor_aporte_inst"=>$det['valor_aporte_inst'],
                         "valor_aporte_esap"=>$det['valor_aporte_esap'],
+                        "tipo_fondo"=>$det['tipo_fondo']
                     ));
                 }
                 array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));
