@@ -20,24 +20,25 @@
             $arrData = [];
             $total = count($arrFuentes);
             for ($i=0; $i < $total ; $i++) {
-                $fuente = $arrFuentes[$i]['codigo'];
+                $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
+                $fuente = $partsFuente[0];
 
                 $sqlGastos = "SELECT COALESCE(SUM(pp.valorcsf)+SUM(pp.valorssf),0)  as total,
                 pp.vigencia_gasto as vigencia
                 FROM ccpproyectospresupuesto p
                 INNER JOIN ccpproyectospresupuesto_presupuesto pp ON p.id = pp.codproyecto
                 WHERE p.estado = 'S' AND p.vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal')
-                AND pp.vigencia_gasto like '$this->strGasto%' AND pp.id_fuente = '$fuente' GROUP BY pp.vigencia_gasto";
+                AND pp.vigencia_gasto like '$this->strGasto%' AND pp.id_fuente LIKE '$fuente%' GROUP BY pp.vigencia_gasto";
 
                 $sqlGastos2 = "SELECT COALESCE(SUM(valor),0) as total,vigencia_gasto as vigencia,fuente
                 FROM ccpetinicialgastosfun
                 WHERE vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal')
-                AND vigencia_gasto like '$strGasto%' AND fuente = '$fuente' GROUP BY vigencia_gasto";
+                AND vigencia_gasto like '$strGasto%' AND fuente LIKE '$fuente%' GROUP BY vigencia_gasto";
 
                 $sqlIngresos = "SELECT COALESCE(SUM(valor),0) as total,vigencia_gasto as vigencia,fuente
                 FROM ccpetinicialing
                 WHERE vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal')
-                AND vigencia_gasto like '$strGasto%' AND fuente = '$fuente' GROUP BY vigencia_gasto";
+                AND vigencia_gasto like '$strGasto%' AND fuente LIKE '$fuente%' GROUP BY vigencia_gasto";
 
                 $arrGastos = $this->select_all($sqlGastos);
                 $arrGastos2 = $this->select_all($sqlGastos2);
@@ -51,12 +52,12 @@
                     foreach ($arrGastos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "dato"=>"inicial",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -64,12 +65,12 @@
                     foreach ($arrGastos2 as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "dato"=>"inicial",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -77,12 +78,12 @@
                     foreach ($arrIngresos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"inicial",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -95,17 +96,18 @@
             $this->strGasto = $strGasto;
             $total = count($arrFuentes);
             for ($i=0; $i < $total ; $i++) {
-                $fuente = $arrFuentes[$i]['codigo'];
+                $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
+                $fuente = $partsFuente[0];
 
                 $sqlGastos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                 FROM ccpet_adiciones
                 WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND codigo_vigenciag like '$this->strGasto%' AND fuente = '$fuente' AND tipo_cuenta='I' GROUP BY codigo_vigenciag";
+                AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' GROUP BY codigo_vigenciag";
 
                 $sqlIngresos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                 FROM ccpet_adiciones
                 WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND codigo_vigenciag like '$this->strGasto%' AND fuente = '$fuente' AND tipo_cuenta='G' GROUP BY codigo_vigenciag";
+                AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' GROUP BY codigo_vigenciag";
 
                 $arrIngresos = $this->select_all($sqlIngresos);
                 $arrGastos = $this->select_all($sqlGastos);
@@ -117,12 +119,12 @@
                     foreach ($arrGastos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "dato"=>"adicion",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -130,12 +132,12 @@
                     foreach ($arrIngresos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"adicion",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -148,17 +150,18 @@
             $this->strGasto = $strGasto;
             $total = count($arrFuentes);
             for ($i=0; $i < $total ; $i++) {
-                $fuente = $arrFuentes[$i]['codigo'];
+                $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
+                $fuente = $partsFuente[0];
 
                 $sqlGastos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                 FROM ccpet_reducciones
                 WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND codigo_vigenciag like '$this->strGasto%' AND fuente = '$fuente' AND tipo_cuenta='I' GROUP BY codigo_vigenciag";
+                AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' GROUP BY codigo_vigenciag";
 
                 $sqlIngresos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                 FROM ccpet_reducciones
                 WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND codigo_vigenciag like '$this->strGasto%' AND fuente = '$fuente' AND tipo_cuenta='G' GROUP BY codigo_vigenciag";
+                AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' GROUP BY codigo_vigenciag";
 
                 $arrIngresos = $this->select_all($sqlIngresos);
                 $arrGastos = $this->select_all($sqlGastos);
@@ -170,12 +173,12 @@
                     foreach ($arrGastos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "dato"=>"reduccion",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -183,12 +186,12 @@
                     foreach ($arrIngresos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"reduccion",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -201,17 +204,18 @@
             $this->strGasto = $strGasto;
             $total = count($arrFuentes);
             for ($i=0; $i < $total ; $i++) {
-                $fuente = $arrFuentes[$i]['codigo'];
+                $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
+                $fuente = $partsFuente[0];
 
                 $sqlCredito = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                 FROM ccpet_traslados
                 WHERE estado='S'  AND tipo = 'C' AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND codigo_vigenciag like '$this->strGasto%' AND fuente = '$fuente'";
+                AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%'";
 
                 $sqlContracredito = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                 FROM ccpet_traslados
                 WHERE estado='S'  AND tipo = 'R' AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND codigo_vigenciag like '$this->strGasto%' AND fuente = '$fuente'";
+                AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%'";
 
                 $arrCredito = $this->select_all($sqlCredito);
                 $arrContracredito = $this->select_all($sqlContracredito);
@@ -223,12 +227,12 @@
                     foreach ($arrCredito as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"credito",
                             "dato"=>"traslado",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -236,12 +240,12 @@
                     foreach ($arrContracredito as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"contracredito",
                             "dato"=>"traslado",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -254,31 +258,32 @@
             $this->strGasto = $strGasto;
             $total = count($arrFuentes);
             for ($i=0; $i < $total ; $i++) {
-                $fuente = $arrFuentes[$i]['codigo'];
+                $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
+                $fuente = $partsFuente[0];
 
                 $sqlRecibo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesoreciboscaja cab
                 INNER JOIN pptorecibocajappto det ON cab.id_recibos = det.idrecibo
                 WHERE NOT(cab.estado='N' OR cab.estado='R') AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlSinRecibo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesosinreciboscaja cab
                 INNER JOIN pptosinrecibocajappto det ON cab.id_recibos = det.idrecibo
                 WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlNotasBancarias = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesonotasbancarias_cab cab
                 INNER JOIN pptonotasbanppto det ON cab.id_comp=det.idrecibo
                 WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlRecaudoTransferencia = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesorecaudotransferencia cab
                 INNER JOIN pptoingtranppto det ON det.idrecibo=cab.id_recaudo
                 WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlRetencionEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesoegresos cab
@@ -286,44 +291,44 @@
                 WHERE cab.estado!='N' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
                 AND det.vigencia_gasto like '$this->strGasto%' AND cab.tipo_mov='201'
                 AND det.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=cab.id_egreso  AND tra.tipo_mov='401')
-                AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlSuperavit = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesosuperavit cab
                 INNER JOIN tesosuperavit_det det ON cab.id=det.id_tesosuperavit
                 WHERE cab.estado ='S' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlRetencionOtrosEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesopagotercerosvigant cab
                 INNER JOIN pptoretencionotrosegresos det ON cab.id_pago=det.idrecibo
                 WHERE cab.estado !='N' AND det.tipo='egreso' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlRetencionPago = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesoordenpago cab
                 INNER JOIN pptoretencionpago det ON cab.id_orden=det.idrecibo
                 WHERE cab.estado !='N' AND det.tipo='orden' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' AND cab.tipo_mov='201'
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' AND cab.tipo_mov='201'
                 AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=cab.id_orden  AND tca.tipo_mov='401') GROUP BY det.vigencia_gasto";
 
                 $sqlRecaudoFactura = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM srv_recaudo_factura cab
                 INNER JOIN srv_recaudo_factura_ppto det ON cab.codigo_recaudo=det.codigo_recaudo
                 WHERE cab.estado !='REVERSADO' AND cab.fecha_recaudo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlRecaudoFacturaAcuerdo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM srv_acuerdo_cab cab
                 INNER JOIN srv_acuerdo_ppto det ON cab.codigo_acuerdo=det.codigo_acuerdo
                 WHERE cab.estado_acuerdo !='Reversado' AND cab.fecha_acuerdo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlReservas = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesoreservas cab
                 INNER JOIN tesoreservas_det det ON cab.id=det.id_reserva
                 WHERE cab.estado ='S' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
 
                 $arrRecibo = $this->select_all($sqlRecibo);
@@ -354,12 +359,12 @@
                     foreach ($arrRecibo as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -367,12 +372,12 @@
                     foreach ($arrSinRecibo as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -380,12 +385,12 @@
                     foreach ($arrNotasBancarias as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -393,12 +398,12 @@
                     foreach ($arrRecaudoTransferencia as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -406,12 +411,12 @@
                     foreach ($arrRetencionEgresos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -419,12 +424,12 @@
                     foreach ($arrSuperavit as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -432,12 +437,12 @@
                     foreach ($arrRetencionOtrosEgresos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -445,12 +450,12 @@
                     foreach ($arrRetencionPago as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -458,12 +463,12 @@
                     foreach ($arrRecaudoFactura as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -471,12 +476,12 @@
                     foreach ($arrRecaudoFacturaAcuerdo as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -484,12 +489,12 @@
                     foreach ($arrReservas as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"ingreso",
                             "dato"=>"recaudo",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -502,19 +507,20 @@
             $this->strGasto = $strGasto;
             $total = count($arrFuentes);
             for ($i=0; $i < $total ; $i++) {
-                $fuente = $arrFuentes[$i]['codigo'];
+                $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
+                $fuente = $partsFuente[0];
 
                 $sqlEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.codigo_vigenciag,'') as vigencia
                 FROM tesoegresos cab
                 INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
                 WHERE det.tipo_mov='201' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.tipo_mov = '201'
-                AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.codigo_vigenciag";
+                AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.codigo_vigenciag";
 
                 $sqlEgresos2 = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.codigo_vigenciag,'') as vigencia
                 FROM tesoegresos cab
                 INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
                 WHERE det.tipo_mov='401' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.tipo_mov = '401'
-                AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente = '$fuente' GROUP BY det.codigo_vigenciag";
+                AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.codigo_vigenciag";
 
                 $sqlEgresoNomina = "SELECT COALESCE(SUM(det.valordevengado),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesoegresosnomina cab
@@ -522,7 +528,7 @@
                 WHERE det.tipo_mov='201' AND cab.tipo_mov = '201'
                 AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
                 AND det.vigencia_gasto like '$this->strGasto%' AND
-                cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $sqlEgresoNomina2 = "SELECT COALESCE(SUM(det.valordevengado),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                 FROM tesoegresosnomina cab
@@ -530,7 +536,7 @@
                 WHERE det.tipo_mov='401' AND cab.tipo_mov = '401'
                 AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
                 AND det.vigencia_gasto like '$this->strGasto%' AND
-                cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente = '$fuente' GROUP BY det.vigencia_gasto";
+                cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
 
                 $arrEgresos = $this->select_all($sqlEgresos);
                 $arrEgresosNomina = $this->select_all($sqlEgresoNomina);
@@ -544,25 +550,25 @@
                     foreach ($arrEgresos as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "movimiento"=>"201",
                             "dato"=>"pago",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                     foreach ($arrEgresos2 as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "movimiento"=>"401",
                             "dato"=>"pago",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -570,25 +576,25 @@
                     foreach ($arrEgresosNomina as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "movimiento"=>"201",
                             "dato"=>"pago",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                     foreach ($arrEgresosNomina2 as $data) {
                         array_push($arrData,array(
                             "nombre"=>$arrFuentes[$i]['nombre'],
-                            "codigo"=>$arrFuentes[$i]['codigo'],
+                            "codigo"=>$fuente,
                             "vigencia"=>$data['vigencia'],
                             "total"=>$data['total'],
                             "tipo"=>"egreso",
                             "movimiento"=>"401",
                             "dato"=>"pago",
-                            "llave"=>$arrFuentes[$i]['codigo']."-".$data['vigencia']
+                            "llave"=>$fuente."-".$data['vigencia']
                         ));
                     }
                 }
@@ -598,7 +604,7 @@
         public function selectFuentes(){
             $sql="SELECT codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
-            WHERE version = '1' ORDER BY codigo_fuente ASC";
+            WHERE version = '1' AND codigo_fuente NOT LIKE '%_%' ORDER BY codigo_fuente ASC";
             $request = $this->select_all($sql);
             if(!empty($request)){
                 $total = count($request);
