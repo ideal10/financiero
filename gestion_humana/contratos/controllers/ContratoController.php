@@ -178,7 +178,7 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
-                $this->selectTempFuncionarios();
+                //$this->selectTempFuncionarios();
                 $request = $this->selectSearch();
                 if(!empty($request)){
                     $arrTipoContrato = [
