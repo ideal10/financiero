@@ -24,27 +24,12 @@
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
-                    $opcion="";
-                    if($intConsecutivo == 0){
-                        $opcion = 1;
-                        $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia);
-                        $id = $request;
-                    }else{
-                        $opcion = 2;
-                        $id = $intConsecutivo;
-                        $request = $this->updateLiquidacion($intConsecutivo,$strFecha,$intMes,$intVigencia);
-                    }
+                    $intIdNovedad = intval($arrNovedad['id']);
+                    $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad);
                     if($request > 0){
-                        if($opcion == 1){
-                            $this->insertLiquidacionDet($id,$arrData);
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                        }else{
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar",$intConsecutivo);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
-                        }
-                    }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo.");
+                        $this->insertLiquidacionDet($intConsecutivo,$arrData);
+                        //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
+                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }
@@ -55,7 +40,190 @@
         }
         public function getEdit(){
             if(!empty($_SESSION)){
-                
+                $intId = intval($_POST['codigo']);
+                $request = $this->selectLiquidacion($intId);
+                if(!empty($request)){
+                    $arrLiquidacion = [];
+                    $arrDet = $request['detalle'];
+                    $arrTerceros = array_values(array_unique(array_column($arrDet,"documento")));
+                    $netoAporteCcf = 0;
+                    $netoAporteArl = 0;
+                    $netoAporteIcbf = 0;
+                    $netoAporteSena = 0;
+                    $netoAporteEsap = 0;
+                    $netoAporteIns = 0;
+                    $netoValor = 0;
+                    $netoFsp = 0;
+                    $netoSaludEmpleado = 0;
+                    $netoSaludEmpresa = 0;
+                    $netoTotalSalud = 0;
+                    $netoPensionEmpleado = 0;
+                    $netoPensionEmpresa = 0;
+                    $netoPensionTotal = 0;
+                    $netoRetencion = 0;
+                    $netoOtrosDescuentos = 0;
+                    $netoTotalDescuentos = 0;
+                    $netoTotalPagado = 0;
+                    foreach ($arrTerceros as $tercero) {
+                        $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
+                        $totalValor = 0;
+                        $totalBaseIBC = 0;
+                        $totalBasePara = 0;
+                        $totalBaseArl = 0;
+                        $totalSaludEmpleado = 0;
+                        $totalSaludEmpresa = 0;
+                        $totalPensionEmpleado = 0;
+                        $totalPensionEmpresa = 0;
+                        $totalSalud = 0;
+                        $totalPension = 0;
+                        $totalFondoSolidario = 0;
+                        $totalArl = 0;
+                        $totalRetencion = 0;
+                        $totalOtroDesc = 0;
+                        $totalDescuentos = 0;
+                        $totalNeto = 0;
+                        $totalAporteCcf=0;
+                        $totalAporteSena = 0;
+                        $totalAporteIcbf = 0;
+                        $totalAporteInst = 0;
+                        $totalAporteEsap = 0;
+                        foreach ($detalle as $det) {
+                            $totalBaseIBC+=$det['valor_ibc'];
+                            $totalBasePara +=$det['valor_ibc_para'];
+                            $totalBaseArl +=$det['valor_ibc_arl'];
+                            $totalSaludEmpleado +=$det['valor_salud_empleado'];
+                            $totalSaludEmpresa +=$det['valor_salud_empresa'];
+                            $totalPensionEmpleado +=$det['valor_pension_empleado'];
+                            $totalPensionEmpresa +=$det['valor_pension_empresa'];
+                            $totalSalud +=$det['valor_total_salud'];
+                            $totalPension +=$det['valor_total_pension'];
+                            $totalFondoSolidario +=$det['valor_fondo'];
+                            $totalArl+=$det['valor_arl'];
+                            $totalOtroDesc+=$det['valor_descuento'];
+                            $totalRetencion+=$det['valor_retencion'];
+                            $totalDescuentos+=$det['valor_total_descuentos'];
+                            $totalAporteCcf+=$det['valor_aporte_ccf'];
+                            $totalAporteEsap+=$det['valor_aporte_esap'];
+                            $totalAporteIcbf+=$det['valor_aporte_icbf'];
+                            $totalAporteInst+=$det['valor_aporte_inst'];
+                            $totalAporteSena+=$det['valor_aporte_sena'];
+                            $totalNeto += $det['valor_neto'];
+                            $totalValor+=$det['total'];
+                            array_push($arrLiquidacion,array(
+                                "type"=>"det",
+                                "tipo_pago"=>$det['tipo_pago'],
+                                "id"=>$det['id'],
+                                "nombre"=>$det['nombre_variable'],
+                                "nombre_tercero"=>$det['nombre'],
+                                "documento"=>$det['documento'],
+                                "salario"=>$det['salario'],
+                                "dias"=>$det['dias'],
+                                "total"=>$det['total'],
+                                "valor_ibc"=>$det['valor_ibc'],
+                                "valor_ibc_para"=>$det['valor_ibc_para'],
+                                "valor_ibc_arl"=>$det['valor_ibc_arl'],
+                                "valor_arl"=>$det['valor_arl'],
+                                "valor_salud_empleado"=>$det['valor_salud_empleado'],
+                                "valor_salud_empresa"=>$det['valor_salud_empresa'],
+                                "valor_total_salud"=>$det['valor_total_salud'],
+                                "valor_pension_empleado"=>$det['valor_pension_empleado'],
+                                "valor_pension_empresa"=>$det['valor_pension_empresa'],
+                                "valor_total_pension"=>$det['valor_total_pension'],
+                                "valor_fondo"=>$det['valor_fondo'],
+                                "valor_retencion"=>$det['valor_retencion'],
+                                "valor_descuento"=>$det['valor_descuento'],
+                                "valor_total_descuentos"=>$det['valor_total_descuentos'],
+                                "valor_neto"=>$det['valor_neto'],
+                                "valor_aporte_ccf"=>$det['valor_aporte_ccf'],
+                                "valor_aporte_sena"=>$det['valor_aporte_sena'],
+                                "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
+                                "valor_aporte_inst"=>$det['valor_aporte_inst'],
+                                "valor_aporte_esap"=>$det['valor_aporte_esap'],
+                            ));
+                        }
+                        $netoAporteCcf += $totalAporteCcf;
+                        $netoAporteArl += $totalArl;
+                        $netoAporteIcbf += $totalAporteIcbf;
+                        $netoAporteSena += $totalAporteSena;
+                        $netoAporteEsap += $totalAporteEsap;
+                        $netoAporteIns += $totalAporteInst;
+                        $netoValor += $totalValor;
+                        $netoSaludEmpleado += $totalSaludEmpleado;
+                        $netoSaludEmpresa += $totalSaludEmpresa;
+                        $netoTotalSalud += $totalSalud;
+                        $netoPensionEmpleado += $totalPensionEmpleado;
+                        $netoPensionEmpresa += $totalPensionEmpresa;
+                        $netoPensionTotal += $totalPension;
+                        $netoRetencion += $totalRetencion;
+                        $netoOtrosDescuentos += $totalOtroDesc;
+                        $netoTotalDescuentos += $totalDescuentos;
+                        $netoTotalPagado += $totalNeto;
+                        $netoFsp += $totalFondoSolidario;
+                        array_push($arrLiquidacion,array(
+                            "type"=>"total",
+                            "total"=> array(
+                                'total_valor' =>$totalValor,
+                                'total_base_ibc' => $totalBaseIBC,
+                                'total_base_para' => $totalBasePara,
+                                'total_base_arl' => $totalBaseArl,
+                                'total_arl' => $totalArl,
+                                'total_salud_empleado' => $totalSaludEmpleado,
+                                'total_salud_empresa' => $totalSaludEmpresa,
+                                'total_salud' => $totalSalud,
+                                'total_pension_empleado' => $totalPensionEmpleado,
+                                'total_pension_empresa' => $totalPensionEmpresa,
+                                'total_pension' => $totalPension,
+                                'total_fondo' => $totalFondoSolidario,
+                                'total_retencion' => $totalRetencion,
+                                'total_otros_desc' => $totalOtroDesc,
+                                'total_descuentos' => $totalDescuentos,
+                                'total_neto' => $totalNeto,
+                                'total_aporte_ccf' => $totalAporteCcf,
+                                'total_aporte_sena' => $totalAporteSena,
+                                'total_aporte_icbf' => $totalAporteIcbf,
+                                'total_aporte_inst' => $totalAporteInst,
+                                'total_aporte_esap' => $totalAporteEsap,
+                            )
+                        ));
+                    }
+                    $arrResponse = array(
+                        "status"=>true,
+                        "data"=>array(
+                            "id"=>$request['id_nom'],
+                            "mes"=>$request['mes'],
+                            "fecha"=>$request['fecha'],
+                            "estado"=>$request['estado'],
+                            "vigencia"=>$request['vigencia'],
+                            "detalle"=>array(
+                                "liquidacion"=>$arrLiquidacion,
+                                "neto"=>[
+                                    "neto_ccf"=>$netoAporteCcf,
+                                    "neto_arl"=>$netoAporteArl,
+                                    "neto_icbf"=>$netoAporteIcbf,
+                                    "neto_sena"=>$netoAporteSena,
+                                    "neto_esap"=>$netoAporteEsap,
+                                    "neto_inst"=>$netoAporteIns,
+                                    "neto_devengado"=>$netoValor,
+                                    "neto_salud_empleado"=>$netoSaludEmpleado,
+                                    "neto_salud_empresa"=>$netoSaludEmpresa,
+                                    "neto_total_salud"=>$netoTotalSalud,
+                                    "neto_pension_empleado"=>$netoPensionEmpleado,
+                                    "neto_pension_empresa"=>$netoPensionEmpresa,
+                                    "neto_total_pension"=>$netoPensionTotal,
+                                    "neto_fsp"=>$netoFsp,
+                                    "neto_retencion"=>$netoRetencion,
+                                    "neto_otros_descuentos"=>$netoOtrosDescuentos,
+                                    "neto_total_descuentos"=>$netoTotalDescuentos,
+                                    "neto_total_pagado"=>$netoTotalPagado
+                                ],
+                            ),
+                        ),
+                        "consecutivos"=>getConsecutivos("humnomina ","id_nom")
+                    );
+                }else{
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("humnomina ","id_nom")-1);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -64,7 +232,7 @@
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
-                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo);
+                $request = $this->selectLiquidacionesSearch($strFechaInicial,$strFechaFinal,$strCodigo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -72,8 +240,7 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $request = $this->updateStatus($id,$estado);
+                $request = $this->updateLiquidacion($id);
                 if($request == 1){
                     //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar estado",$id);
                     $arrResponse = array("status"=>true);
@@ -193,7 +360,6 @@
                     $totalBasePara +=$intBasePara;
                     $totalBaseArl +=$intBaseArl;
                     $totalSaludEmpleado +=$intSaludEmpleado;
-                    $totalPensionEmpleado +=$intPensionEmpleado;
                     $totalSaludEmpresa +=$intSaludEmpresa;
                     $totalSalud +=$intTotalSalud;
                     $totalPensionEmpleado +=$intPensionEmpleado;

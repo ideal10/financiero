@@ -16,12 +16,15 @@
         function __construct(){
             parent::__construct();
         }
-        public function insertLiquidacion(string $strFecha,$intMes,$intVigencia){
+        public function insertLiquidacion(string $strFecha,$intMes,$intVigencia,$intIdNovedad){
             $this->strFecha = $strFecha;
             $this->intMes = $intMes;
             $this->intVigencia = $intVigencia;
+            $this->intIdNovedad = $intIdNovedad;
             $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado) VALUES(?,?,?,?)";
             $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S"]);
+            $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
+            $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
             return $request;
         }
         public function insertLiquidacionDet(int $intConsecutivo,array $arrData){
@@ -83,6 +86,14 @@
             $request = $this->update($sql,[$this->intTotal,$this->strFecha]);
             return $request;
         }
+        public function updateLiquidacion(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
+            $request = $this->update($sql,['N']);
+            $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina = $this->intConsecutivo",[0]);
+            $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo",[0]);
+            return $request;
+        }
         public function insertRetencionDet(int $intConsecutivo, array $arrData){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM hum_retencionesfun WHERE cc = $this->intConsecutivo");
@@ -101,7 +112,7 @@
         }
         public function selectRetencionEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT id,novedad_id,date_format(fecha,'%Y-%m-%d') as fecha,estado
+            $sql = "SELECT id,novedad_id,date_format(fecha,'%Y-%m-%d') as fecha,estado,id_nom
             FROM hum_retencionesfun_cab WHERE id=$this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
@@ -122,6 +133,7 @@
             novedad_id,
             estado,
             total,
+            id_nom,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
             FROM hum_retencionesfun_cab
             WHERE fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND id LIKE '$strCodigo%'
@@ -130,6 +142,69 @@
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+            }
+            return $request;
+        }
+        public function selectLiquidacionesSearch($strFechaInicial,$strFechaFinal,$strCodigo){
+            $sql = "SELECT cab.id_nom as id,
+            cab.vigencia,
+            cab.estado,
+            me.nombre as mes,
+            nov.descripcion,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+            FROM humnomina cab
+            LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina
+            LEFT JOIN meses me ON me.id = cab.mes
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id_nom LIKE '$strCodigo%'
+            ORDER BY cab.id_nom DESC";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectLiquidacion(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,
+            cab.vigencia,cab.estado 
+            FROM humnomina cab
+            LEFT JOIN meses m ON cab.mes = m.id
+            WHERE cab.id_nom = $this->intConsecutivo";  
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT det.id_nom, 
+                det.cedulanit as documento, 
+                det.salbas as salario, 
+                det.diaslab dias, 
+                det.devendias as total, 
+                det.ibc as valor_ibc, 
+                det.salud as valor_salud_empleado, 
+                det.saludemp as valor_salud_empresa, 
+                det.pension as valor_pension_empleado, 
+                det.pensionemp as valor_pension_empresa, 
+                det.fondosolid as valor_fondo, 
+                det.retefte as valor_retencion, 
+                det.otrasdeduc as valor_descuento, 
+                det.totaldeduc as valor_total_descuentos, 
+                det.netopagar as valor_neto,
+                det.cajacf as valor_aporte_ccf, 
+                det.sena as valor_aporte_sena, 
+                det.icbf as valor_aporte_icbf, 
+                det.instecnicos as valor_aporte_inst, 
+                det.esap as valor_aporte_esap,
+                det.basepara as valor_ibc_para, 
+                det.basearp as valor_ibc_arl, 
+                det.arp as valor_arl, 
+                det.totalsalud as valor_total_salud, 
+                det.totalpension as valor_total_pension, 
+                det.tipopago as tipo_pago, 
+                det.idfuncionario as id,
+                vap.nombre as nombre_variable,
+                CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                ELSE t.razonsocial END AS nombre
+                FROM humnomina_det det 
+                LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
+                LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
+                WHERE det.id_nom = $this->intConsecutivo";
+                $request['detalle'] = $this->select_all($sql);    
             }
             return $request;
         }
