@@ -73,6 +73,7 @@
                             "fecha"=>$request['fecha'],
                             "detalle"=>$dataNovedad,
                             "estado"=>$request['estado'],
+                            "id_nom"=>$request['id_nom']
                         ),
                         "novedades"=>$this->selectNovedades(),
                         "consecutivos"=>getConsecutivos("hum_retencionesfun_cab","id")

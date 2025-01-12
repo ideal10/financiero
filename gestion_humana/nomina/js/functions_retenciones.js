@@ -20,6 +20,7 @@ var app = new Vue({
             arrData:[],
             objNovedad:{det:[]},
             txtEstado:"",
+            txtNom:0,
             selectNovedad:"",
         }
     },
@@ -48,6 +49,7 @@ var app = new Vue({
                 this.txtConsecutivo = objData.data.id;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
+                this.txtNom = objData.data.id_nom;
                 this.arrData = objData.data.detalle;
                 this.arrData.forEach(e => {e.retencion_formato = this.formatMoney(e.retencion);});
             }else{

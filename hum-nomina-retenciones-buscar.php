@@ -110,10 +110,10 @@
                                 <td class="text-center">{{data.novedad_id}}</td>
                                 <td class="text-right">{{formatMoney(data.total)}}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 'S'  ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == 'S' ? 'Activo'  : 'Inactivo' }}</span>
+                                    <span :class="[data.estado == 'S' && data.id_nom == 0  ? 'badge-success' : data.estado=='P' ? 'badge-primary' : data.id_nom > 0 && data.estado == 'S' ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.id_nom==0 ? 'Activo' : data.estado=='P' ? 'Pagado' : data.id_nom > 0 && data.estado == 'S' ? 'Liquidado' : 'Inactivo' }}</span>
                                 </td>
                                 <td>
-                                    <div class="d-flex justify-center">
+                                    <div class="d-flex justify-center" v-if="data.id_nom == 0">
                                         <div class="d-flex align-items-center" >
                                             <label :for="'labelCheckName'+index" class="form-switch">
                                                 <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
