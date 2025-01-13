@@ -393,7 +393,7 @@
 				$valconsumo1b = $rowlecturas1b[0];
 				$lectura1b = $rowlecturas1b[1];
 				$contari = 0;
-				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '2' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
+				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '2' AND id_estrato = '$idestrato' AND version = $rowcorte[4] AND estado = 'S' ORDER BY rango_final ASC";
 				$restarifas1b = mysqli_query($linkbd,$sqltarifas1b);
 				while ($rowtarifas1b = mysqli_fetch_row($restarifas1b)){
 					$rangocb[$contari] = $rowtarifas1b[0];
