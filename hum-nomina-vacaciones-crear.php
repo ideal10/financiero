@@ -90,11 +90,11 @@
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label">Fecha Inicial <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="date" v-model="txtFechaInicial">
+                            <input type="date" v-model="txtFechaInicial" @change="calcularDias()">
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label">Fecha final <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="date" v-model="txtFechaFinal">
+                            <input type="date" v-model="txtFechaFinal" @change="calcularDias()">
                         </div>
                     </div>
                     <div class="d-flex">
@@ -162,7 +162,7 @@
                             </thead>
                             <tbody>
                                 <tr v-for="(data,index) in arrVacaciones" :key="index">
-                                    <td>{{data.mes.nombre}}</td>
+                                    <td>{{data.nombre}}</td>
                                     <td class="text-center">{{data.dias}}</td>
                                     <td class="text-right">{{formatMoney(data.valor_dia)}}</td>
                                     <td class="text-right">{{formatMoney(data.valor_total)}}</td>

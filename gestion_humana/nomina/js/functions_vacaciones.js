@@ -234,6 +234,47 @@ var app = new Vue({
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+        calcularDias:function(){
+            if(app.objContrato.codigo == ""){
+                this.txtFechaFinal = "";
+                Swal.fire("Atención!","Debe seleccionar el contrato laboral.","warning");
+                return false;
+            }
+            if(this.txtFechaFinal < this.txtFechaInicial){
+                this.txtFechaFinal = "";
+                Swal.fire("Atención!","La fecha final no puede ser menor a la inicial.","warning");
+                return false;
+            }
+            let totalDias = 0;
+            let valorDia = Math.ceil(app.objContrato.salario/30);
+            const arrData = [];
+            const fechaInicial = new Date(this.txtFechaInicial);
+            const fechaFinal = new Date(this.txtFechaFinal);
+            while (fechaInicial <= fechaFinal) {
+                let mesActual = fechaInicial.getMonth()+1;
+                let objMes = arrData.find(function(e){return e.mes ===mesActual});
+                /*
+                console.log(mesActual);*/
+                if(!objMes){
+                    objMes = {
+                        "mes":mesActual,
+                        "nombre":app.arrMeses.filter(function(e){return e.id == mesActual})[0].nombre,
+                        "dias":0,
+                        "valor_dia":0,
+                        "valor_total":0
+                    }
+                    arrData.push(objMes);
+                }
+                objMes.dias+=1;
+                objMes.valor_dia = valorDia;
+                objMes.valor_total = valorDia*objMes.dias;
+                totalDias += 1;
+
+                fechaInicial.setDate(fechaInicial.getDate()+1);
+            }
+            this.arrVacaciones = arrData;
+            this.txtDias = totalDias;
+        },
         addItem:function(){
             if(this.objContrato.salario == "" || this.txtDias <= 0 || this.txtDias == ""){
                 Swal.fire("Atención!","El salario y los dias no pueden estar vacios.","warning");
