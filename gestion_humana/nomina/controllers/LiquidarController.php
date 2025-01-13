@@ -21,13 +21,12 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $strFecha = strClean($_POST['fecha']);
-                    $intConsecutivo = intval($_POST['consecutivo']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
                     $intIdNovedad = intval($arrNovedad['id']);
                     $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad);
                     if($request > 0){
-                        $this->insertLiquidacionDet($intConsecutivo,$arrData);
+                        $this->insertLiquidacionDet($request,$arrData);
                         //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                     }else{

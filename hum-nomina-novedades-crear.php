@@ -74,7 +74,7 @@
             </nav>
             <section class="bg-white w-100">
                 <div class="nav-content active">
-                    <h2 class="titulos m-0">Crear novedades de nómina</h2>
+                    <h2 class="titulos m-0">Crear preliquidación de nómina</h2>
                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                     <div class="d-flex">
                         <div class="form-control">

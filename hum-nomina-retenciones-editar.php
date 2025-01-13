@@ -83,7 +83,7 @@
                 <div>
                     <h2 class="titulos m-0">Editar retenciones de nómina</h2>
                     <div class="d-flex">
-                        <div class="form-control w-25">
+                        <div class="form-control w-50">
                             <label class="form-label" for="">Código:</label>
                             <div class="d-flex">
                                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
@@ -99,12 +99,16 @@
                             <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
                             <input type="date" v-model="txtFecha">
                         </div>
-                        <div class="form-control">
+                        <div class="form-control" v-if="txtNom == 0">
                             <label class="form-label">Preliquidaciones <span class="text-danger fw-bolder">*</span>:</label>
                             <select v-model="selectNovedad" disabled>
                                 <option value="">Seleccione</option>
                                 <option v-for="(data,index) in arrNovedades" :value="data.id">{{data.id+" - "+data.nombre+" - "+data.vigencia+" - "+data.descripcion}}</option>
                             </select>
+                        </div>
+                        <div class="form-control" v-if="txtNom != 0">
+                            <label class="form-label">Preliquidación <span class="text-danger fw-bolder">*</span>:</label>
+                            <input type="text" disabled v-model="selectNovedad">
                         </div>
                     </div>
                     <div class="overflow-auto" style="height:60vh">

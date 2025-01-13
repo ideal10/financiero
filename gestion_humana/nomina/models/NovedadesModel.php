@@ -209,16 +209,16 @@
                 $total = count($request);
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['detalle'] = [];
-                    $request[$i]['is_checked_salud_empleado'] = 1;
-                    $request[$i]['is_checked_salud_empresa'] = 1;
-                    $request[$i]['is_checked_pension_empleado'] = 1;
-                    $request[$i]['is_checked_pension_empresa'] = 1;
-                    $request[$i]['is_checked_arl'] = 1;
-                    $request[$i]['is_checked_ccf'] = 1;
-                    $request[$i]['is_checked_icbf'] = 1;
-                    $request[$i]['is_checked_sena'] = 1;
-                    $request[$i]['is_checked_inst_tecnico'] = 1;
-                    $request[$i]['is_checked_esap'] = 1;
+                    $request[$i]['is_checked_salud_empleado'] = $request[$i]['psalud'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_salud_empresa'] = $request[$i]['psalud'] == "S" ? 1 : 0;;
+                    $request[$i]['is_checked_pension_empleado'] = $request[$i]['ppension'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_pension_empresa'] = $request[$i]['ppension'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_arl'] = $request[$i]['parl'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_ccf'] = $request[$i]['pparafiscal'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_icbf'] = $request[$i]['pparafiscal'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_sena'] = $request[$i]['pparafiscal'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_inst_tecnico'] = $request[$i]['pparafiscal'] == "S" ? 1 : 0;
+                    $request[$i]['is_checked_esap'] = $request[$i]['pparafiscal'] == "S" ? 1 : 0;
                 }
             }
             return $request;
