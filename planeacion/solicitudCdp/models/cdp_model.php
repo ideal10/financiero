@@ -130,18 +130,16 @@
             return $data;
         }
 
-        public function search_saldo($data) {
-            $parametros = [
-                'rubro' => $data['rubro'], /* -> cuenta */
-                'fuente' => $data['fuente'],
-                'vigencia' => $this->vigencia,
-                'tipo_gasto' => $data['tipo_gasto'], /* -> tipo presupuesto 1 o 3 */
-                'seccion_presupuestal' => $data['seccion_presupuestal'],
-                'medio_pago' => $data['medio_pago'],
-                'vigencia_gasto' => $data['vigencia_gasto'],
-                'codProyecto' => $data['codProyecto'],
-                'programatico' => $data['programatico'], /* indicador */
-            ];
+        public function get_detalles_sectorial() {
+            $sql = "SELECT codigo, concepto AS nombre FROM cuipo_sec_prog_gastos ORDER BY id";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function get_politicas_publicas() {
+            $sql = "SELECT codigo, nombre FROM ccpet_politicapublica ORDER BY codigo";
+            $data = $this->select_all($sql);
+            return $data;
         }
         /* Create data */
       

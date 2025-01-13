@@ -19,19 +19,18 @@ var app = new Vue({
             codArea: '',
             /* datos paa */
             modalPaa: false,
-            paa: [],
-            paaCopy: [],
+            paa: [], paaCopy: [],
             idPaa: '',
             codPaa: '',
             nomPaa: '',
             modalidad: '',
+            objeto: '',
             /* tipo presupuesto */
             tipoPresupuesto: '',
             tipoGastos: [],
             tipoGasto: '',
             modalSectores: false,
-            sectores: [],
-            sectoresCopy: [],
+            sectores: [], sectoresCopy: [],
             codSector: '',
             nomSector: '',
             /* contrato o acto */
@@ -47,34 +46,35 @@ var app = new Vue({
             vigenciasGastos: [],
             vigGasto: '1',
             modalCuentasCcpet: false,
-            cuentasccpet: [],
-            cuentasccpetCopy: [],
+            cuentasccpet: [], cuentasccpetCopy: [],
             cuenta: '',
             modalFuentes: false,
-            fuentes: [],
-            fuentesCopy: [],
+            fuentes: [], fuentesCopy: [],
             codFuente: '',
+            /* Funcionamiento */
             modalCpc: false,
-            arrayCpc: [],
-            arrayCpcCopy: [],
+            arrayCpc: [], arrayCpcCopy: [],
             cpc: '',
+            /* inversion */
             modalPrograma: false,
-            programas: [],
-            programasCopy: [],
+            programas: [], programasCopy: [],
             codPrograma: '',
             codSubPrograma: '',
             modalProducto: false,
-            productos: [],
-            productosCopy: [],
+            productos: [], productosCopy: [],
             codProducto: '',
             modalIndicador: false,
-            indicadores: [],
-            indicadoresCopy: [],
+            indicadores: [], indicadoresCopy: [],
             codIndicador: '',
             modalBpin: false,
-            arrayBpin: [],
-            arrayBpinCopy: [],
+            arrayBpin: [], arrayBpinCopy: [],
             codBpin: '',
+            modalDetalleSectorial: false,
+            arraySectorial: [], arraySectorialCopy: [],
+            codSectorial: '',
+            modalPoliticaPublica: false,
+            politicasPublicas: [], politicasPublicasCopy: [],
+            codPoliticaPublica: '',
         }
     },
     mounted() {
@@ -101,6 +101,8 @@ var app = new Vue({
             this.secciones = objData.secciones;
             this.vigenciasGastos = objData.vigGasto;
             this.fuentes = this.fuentesCopy = objData.fuentes;
+            this.arraySectorial = this.arraySectorialCopy = objData.detalleSectorial;
+            this.politicasPublicas = this.politicasPublicasCopy = objData.politicasPublicas;
             this.isLoading = false;
         },
 
@@ -280,7 +282,17 @@ var app = new Vue({
                     search = this.txtSearch.toLowerCase();
                     this.arrayBpin = [...this.arrayBpinCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                     break;
+
+                case "modalDetSectorial":
+                    search = this.txtSearch.toLowerCase();
+                    this.arraySectorial = [...this.arraySectorialCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                    break;
                     
+                case "modalPolitica":
+                    search = this.txtSearch.toLowerCase();
+                    this.politicasPublicas = [...this.politicasPublicasCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                    break;
+
                 default:
                     console.log("Error, opción no encontrada");
                     break;
@@ -350,6 +362,18 @@ var app = new Vue({
                     this.codBpin = item.codigo;
                     this.modalBpin = false;
                     this.arrayBpin = this.arrayBpinCopy;
+                    break;
+
+                case "modalDetSectorial":
+                    this.codSectorial = item.codigo;
+                    this.modalDetalleSectorial = false;
+                    this.arraySectorial = this.arraySectorialCopy;
+                    break;
+
+                case "modalPolitica":
+                    this.codPoliticaPublica = item.codigo;
+                    this.modalPoliticaPublica = false;
+                    this.politicasPublicas = this.politicasPublicasCopy;
                     break;
 
                 default:

@@ -16,6 +16,8 @@
                     "secciones" => $this->get_secciones_ppto(),
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
+                    "detalleSectorial" => $this->get_detalles_sectorial(),
+                    "politicasPublicas" => $this->get_politicas_publicas()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
@@ -97,7 +99,7 @@
                     ];
                 }
                 
-                $saldo = $this->search_saldo($data);
+                // $saldo = $this->search_saldo($data);
             }
             die();
         }
