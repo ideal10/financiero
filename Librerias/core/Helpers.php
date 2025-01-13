@@ -492,4 +492,16 @@
         $request = $con->select($sql);
         return $request["vigencia"];
     }
+    function getVersionGastosCcpet() {
+        $con = new Mysql();
+        $sql = "SELECT MAX(version) AS version FROM cuentasccpet";
+        $request = $con->select($sql);
+        return $request["version"];
+    }
+    function getVersionFuentesCcpet() {
+        $con = new Mysql();
+        $sql = "SELECT MAX(version) AS version FROM ccpet_fuentes_cuipo";
+        $request = $con->select($sql);
+        return $request["version"];
+    }
 ?>
