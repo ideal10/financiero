@@ -22,8 +22,10 @@
                     }
                     if($request > 0){
                         if($opcion == 1){
+                            insertAuditoria("hum_auditoria","hum_funciones_id",10,"Crear",$request,"Motivos de retiro de contrato","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
+                            insertAuditoria("hum_auditoria","hum_funciones_id",10,"Editar",$intConsecutivo,"Motivos de retiro de contrato","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
