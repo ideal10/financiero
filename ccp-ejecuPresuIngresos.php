@@ -191,6 +191,7 @@
 											:multiple="true"
 											:taggable="false"
 											@input = "cambiaCriteriosBusqueda"
+                                            @open="cambiaCriteriosBusqueda"
 										></multiselect>
 									</div>
 								</td>
@@ -239,7 +240,7 @@
                             </tr>
                         </table>
 
-						<div class='subpantalla estilos-scroll' style='height:54vh; margin-top:0px; resize: vertical;'>
+						<div class='subpantalla estilos-scroll' v-show="mostrarEjecucion" style='height:54vh; margin-top:0px; resize: vertical;'>
                             <table class = "tabla-ejecucion">
                                 <thead>
                                     <tr style="text-align:Center;">

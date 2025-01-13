@@ -335,7 +335,7 @@
                     FROM ccpetrp_detalle AS TB2, ccpetrp AS TB1
                     WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                     AND TB1.consvigencia = '$e[consvigencia]'  AND TB1.vigencia = '$e[vigencia]' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
-                    AND TB2.cuenta = '%$cuenta%' AND TB1.tipo_mov LIKE '4%' AND TB2.tipo_mov LIKE '4%' AND TB2.bpim LIKE '%$bpim%'
+                    AND TB2.cuenta LIKE '%$cuenta%' AND TB1.tipo_mov LIKE '4%' AND TB2.tipo_mov LIKE '4%' AND TB2.bpim LIKE '%$bpim%'
                     AND TB2.indicador_producto LIKE '%$programatico%' $secPresupuestal AND TB2.fuente = '$fuente'
                     $medioPago $vigGasto";
                     $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';

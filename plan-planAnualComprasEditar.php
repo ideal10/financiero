@@ -1,393 +1,293 @@
 <?php
+
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-
 	require 'comun.inc';
 	require 'funciones.inc';
-
 	session_start();
-    date_default_timezone_set("America/Bogota");
+    if(empty($_SESSION)){
+        header("location: index.php");
+    }
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-    <head>
-        <meta http-equiv="Content-Type" content="text/html" charset="UTF-8"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: IDEAL 10 - Planeación</title>
-        <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+<html lang=es>
+	<head>
+    <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Planeación estrategica</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-        <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <?php titlepag();?>
-    </head>
-    <body>
-        <div id="myapp">
-            <div id="cargando" v-if="isLoading" class="loading" style="z-index: 10000;">
-                <span>Cargando...</span>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+	</head>
+	<body>
+		<header>
+			<table>
+				<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
+			</table>
+		</header>
+
+        <section id="myapp" v-cloak>
+            <input type="hidden" value = "2" ref="pageType">
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
-            <!--HEADER -->
-            <header>
+            <nav>
                 <table>
-                    <tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
+                    <tr><?php menu_desplegable("plan");?></tr>
                 </table>
-                <nav>
-                    <table>
-                        <tr><?php menu_desplegable("plan");?></tr>
-                        <tr>
-                            <td colspan="3" class="cinta">
-                                <img src="imagenes/add.png" onClick="location.href='plan-planAnualCompras'" class="mgbt" title="Nuevo">
-                                <img src="imagenes/guarda.png" @click="setData" title="Guardar"  class="mgbt">
-                                <img src="imagenes/busca.png" onClick="location.href='plan-plancomprasbuscar'" class="mgbt" title="Buscar">
-                                <img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                            </td>
-                        </tr>
-                    </table>
-                </nav>
-            </header>
-            <!--MODALS-->
-            <div v-show="isModalProductos">
-                <transition name="modal">
-                    <div class="modal-mask">
-                        <div class="modal-wrapper">
-                            <div class="modal-container">
-                                <table class="inicio ancho">
-                                    <tr>
-                                        <td class="titulos" colspan="2" >Listado de productos UNSPSC</td>
-                                        <td class="cerrar" style="width:7%" @click="isModalProductos = false;strBuscar=''">Cerrar</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <input type="text" v-model="strBuscarProductoModal" v-on:keyup="search('producto')" placeholder="Buscar por código o nombre" style="width: 100%;">
-                                        </td>
-                                        <td>
-                                            <input type="button" class="btn btn-primary" @click="search('producto')" value="Buscar" >
-                                        </td>
-                                    </tr>
-                                </table>
-                                <table class='tablamv'>
-                                    <thead>
-                                        <tr style="text-align:center;">
-                                            <th class="titulosnew00" style="width: 20%;">Código UNSPSC</th>
-                                            <th class="titulosnew00">Nombre</th>
-                                            <th style="width: 1%;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-show="arrModalProductos == 0 ">
-                                            <td colspan="7">
-                                                <div style="text-align: center; color:#222; font-size:large" class="h4 text-primary text-center">
-                                                    Utilice el filtro para buscar productos.
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr @click="selectItem(producto,'producto');isModalProductos = false" v-for="(producto,index) in arrModalProductos" v-bind:key="producto.codigo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                            <td style="width:20%; text-align:center;">{{producto.codigo}}</td>
-                                            <td style="text-align:left;"> {{producto.nombre}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </transition>
-            </div> 
-            <div v-show="isModalBienes">
-                <transition name="modal">
-                    <div class="modal-mask">
-                        <div class="modal-wrapper">
-                            <div class="modal-container">
-                                <table class="inicio ancho">
-                                    <tr>
-                                        <td class="titulos" colspan="2" >
-                                            {{intCodeType >= 70 && intCodeType <= 94 ? 
-                                            ".: Clasificadores presupuestas de servicios del 5 - 9:" : ".: Clasificadores presupuestas bienes transportables del 0 - 4:"}}
-                                        </td>
-                                        <td class="cerrar" style="width:7%" @click="isModalBienes = false">Cerrar</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <input type="text" v-model="strBuscarBienModal" v-on:keyup="search('clasificacion')" placeholder="Buscar por código o nombre" style="width: 100%;">
-                                        </td>
-                                        <td>
-                                            <input type="button" class="btn btn-primary" @click="search('clasificacion')" value="Buscar" >
-                                        </td>
-                                    </tr>
-                                </table>
-                                <table class='tablamv'>
-                                    <thead>
-                                        <tr style="text-align:center;">
-                                            <th class="titulosnew00" style="width: 20%;">Código</th>
-                                            <th class="titulosnew00">Nombre</th>
-                                            <th style="width: 1%;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-show="arrModalBienes == 0 ">
-                                            <td colspan="7">
-                                                <div style="text-align: center; color:#222; font-size:large" class="h4 text-primary text-center">
-                                                    Utilice el filtro para buscar clasificadores.
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr @click="selectItem(bien,'bien');isModalBienes = false" v-for="(bien,index) in arrModalBienes" v-bind:key="bien.grupo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                            <td style="width:20%; text-align:center;">{{bien.grupo}}</td>
-                                            <td style="text-align:left;"> {{bien.titulo}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </transition>
-			</div>
-            <div v-show="isModalFuentes">
-                <transition name="modal">
-                    <div class="modal-mask">
-                        <div class="modal-wrapper">
-                            <div class="modal-container">
-                                <table class="inicio ancho">
-                                    <tr>
-                                        <td class="titulos" colspan="2" >Fuentes CCPET</td>
-                                        <td class="cerrar" style="width:7%" @click="isModalFuentes = false;">Cerrar</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <input type="text"  v-model="strBuscarFuenteModal" v-on:keyup="search('fuente')" placeholder="Buscar por código o nombre" style="width: 100%;">
-                                        </td>
-                                        <td>
-                                            <input type="button" class="btn btn-primary" @click="search('fuente')" value="Buscar" >
-                                        </td>
-                                    </tr>
-                                </table>
-                                <table class='tablamv'>
-                                    <thead>
-                                        <tr style="text-align:center;">
-                                            <th class="titulosnew00" style="width: 20%;">Código</th>
-                                            <th class="titulosnew00">Nombre</th>
-                                            <th style="width: 1%;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-show="arrModalFuentes == 0 ">
-                                            <td colspan="7">
-                                                <div style="text-align: center; color:#222; font-size:large" class="h4 text-primary text-center">
-                                                    Utilice el filtro para buscar fuentes.
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr 
-                                            @click="selectItem(fuente,'fuente');isModalFuentes = false" 
-                                            v-for="(fuente,index) in arrModalFuentes" 
-                                            v-bind:key="fuente.codigo" 
-                                            v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'"
-                                        >
-                                            <td style="width:20%; text-align:center;">{{fuente.codigo}}</td>
-                                            <td style="text-align:left;"> {{fuente.nombre}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </transition>
-            </div> 
-            <!--CONTENT -->
-            <main>
-                <div>
-                    <!--GENERAL DETAILS -->
-                    <table class="inicio">
-                        <tr>
-                            <td class="titulos" colspan="8">.: Editar plan de adquisición</td>
-                        </tr>
-                        <tr>
-                            <td class="textonew01" style="width:10%;">.: Fecha registro:</td>
-                            <td style="width: 11%;">
-                                <input type="text" v-model="dateFechaRegistro" onKeyUp="return tabular(event,this)" id="fechaReg" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReg');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                            </td>
-    
-                            <td class="textonew01" style="width:10%;">.: Fecha estimada inicio:</td>
-                            <td style="width: 11%;">
-                                <input type="text" v-model="dateFechaInicio" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
-                            </td>
-    
-                            <td class="textonew01" style="width:10%;">.: Duración contrato  (días / meses):</td>
-                            <td style="width: 11%;">
-                                <input type="number" v-model="intDias"  style="text-align:center; width: 45%;">
-                                <input type="number" v-model="intMeses" style="text-align:center; width: 45%;">
-                            </td>
-    
-                            <td class="textonew01" style="width:10%;">.: Modalidad selección:</td>
-                            <td style="width: 11%;">
-                                <select  style="width: 100%;" v-model="intModalidad">
-                                    <option value="">Seleccionar modalidad</option>
-                                    <option v-for="option in arrModalidades" v-bind:key="option.id" v-bind:value="option.id">
-                                        {{option.modalidad}}
-                                    </option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="textonew01" style="width:10%;">.: Descripción:</td>
-                            <td colspan="7">
-                                <textarea  style="width: 100%;resize:none" v-model="strDescripcion" rows=2></textarea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="textonew01" style="width:10%;">.: Valor estimado:</td>
-                            <td style="width: 11%; text-align:center;">
-                                <input type="number" v-model="intValorEstimado" style="width: 99%; text-align:center;">
-                                {{ formatNumero(intValorEstimado) }}
-                            </td>
-    
-                            <td class="textonew01" style="width:10%;">.: Valor estimado <br> vigencia actual:</td>
-                            <td style="width: 11%; text-align:center;">
-                                <input type="number"  v-model="intValorEstimadoActual" style="width: 99%; text-align:center;">
-                                {{ formatNumero(intValorEstimadoActual) }}
-                            </td>
-    
-                            <td class="textonew01" style="width:10%;">.: Requiere vigencias futuras:</td>
-                            <td style="width: 11%;">
-                                <select v-model="selectReqVigenciaFutura">
-                                    <option value="">Seleccionar vigencia</option>
-                                    <option value="S">Si</option>
-                                    <option value="N">No</option>
-                                </select>
-                            </td>
-    
-                            <td class="textonew01" style="width:10%;">.: Estado vigencias futuras:</td>
-                            <td>
-                                <select v-model="selectEstadoVigenciaFutura">
-                                    <option value="">Seleccionar vigencias futuras</option>
-                                    <option value="1">N/A</option>
-                                    <option value="2">No solicitadas</option>
-                                    <option value="3">Si solicitadas</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="textonew01" style="width:10%;">.: Contacto responsable:</td>
-                            <td colspan="3">
-                                <input type="text" v-model="strContacto" style="width: 95%;">
-                            </td>
-    
-                            <td class="textonew01" style="width:10%;">.: Cargo responsable:</td>
-                            <td colspan="3">
-                                <input type="text"  v-model="strCargo" style="width: 95%;">
-                            </td>
-                        </tr>
-                    </table>
-                    <!--PRODUCTS -->
-                    <table class="inicio">
-                        <tr>
-                            <td class="titulos2" colspan="15">.: Agregar productos</td>
-                        </tr>
-                        <tr>
-                            <td class="textonew01" style="width:10%;">.: Producto:</td>
-                            <td style="width: 11%;">
-                                <input type="text"  v-model="strBuscarProductoCodigo" v-on:keyup.enter="search('cod_producto')" v-on:change="search('cod_producto')" @dblclick="isModalProductos=true" class="colordobleclik" autocomplete="off">
-                            </td>
-                            <td colspan="2">
-                                <textarea  style="width: 99%;"  v-model="objProducto.nombre" readonly></textarea>
-                                <!-- <input type="text" v-model="productName" style="width: 99%;" readonly> -->
-                            </td>
+                <div class="bg-white group-btn p-1" id="newNavStyle">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-planAnualCompras'">
+                        <span>Nuevo</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="update()">
+                        <span>Guardar</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-plancomprasbuscar'">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('plan-principal.php','',''); mypop.focus();">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='plan-menuPlanAnualAdquisiciones.php'">
+                        <span>Atrás</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
+                    </button>
+                </div>
+            </nav>
+            <article>
+                <div class="bg-white">
+                    <div>
+                        <h2 class="titulos m-0">Editar plan anual de adquisición</h2>
+                        
+                        <div>
+                            <div class="d-flex">
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Fecha creación<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="date" v-model="fechaCreacion" class="text-center">
+                                </div>
 
-                            <!-- Clasificador de bienes transportables -->
-                            <td v-show="isFieldBienes">
-                                <table >
-                                    <tr>
-                                        <td  class="textonew01"  style="width:20%;" >
-                                        {{intCodeType >= 70 && intCodeType <= 94 ? ".: Clasificadores de servicios" : ".: Clasificadores bienes transportables:"}}
-                                        </td>
-                                        <td style="width: 11%;" >
-                                            <input type="text" v-model="strBuscarBienCodigo" @dblclick="isModalBienes=true" v-on:keyup.enter="search('cod_bien')" v-on:change="search('cod_bien')"   class="colordobleclik" autocomplete="off">
-                                        </td>
-                                        <td colspan="2">
-                                            <textarea v-model="objBien.titulo" style="width: 99%;"  readonly></textarea>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                            <td>
-                                <input type="button" @click="addProducto" class="btn btn-primary" value="Agregar producto">
-                            </td>
-                        </tr>
-                    </table>
-                    <div class='subpantalla' style='height:20vh; width:100%; margin-top:0px;  overflow-x:hidden'>
-                        <table class='inicio'>        
-                            <tbody>
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Fecha inicio<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="date" v-model="fechaInicio" class="text-center">
+                                </div>
+
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="number" v-model="duracion" class="text-center">
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Modalidad<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="codModalidad">
+                                        <option value="">Seleccione</option>
+                                        <option v-for="modalidad in modalidades" :value="modalidad.codigo">{{modalidad.nombre}}</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Fuente<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="codFuente">
+                                        <option value="">Seleccione</option>
+                                        <option v-for="fuente in fuentes" :value="fuente.codigo">{{fuente.nombre}}</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Descripción<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" v-model="descripcion">
+                                </div>
+                            </div>
+
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Valor estimado<span class="text-danger fw-bolder">*</span></label>
+                                    <div class="form-number number-primary">
+                                        <span></span>
+                                        <input type="text" v-model="valorEstimadoFormat" @input="formatInputNumber('valorEstimadoFormat', 'valorEstimado')" class="text-right">
+                                    </div>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Valor vigencia actual<span class="text-danger fw-bolder">*</span></label>
+                                    <div class="form-number number-primary">
+                                        <span></span>
+                                        <input type="text" v-model="valorVigenciaFormat" @input="formatInputNumber('valorVigenciaFormat', 'valorVigencia')" class="text-right">
+                                    </div>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Requiere vigencias futuras<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="vigenciasFuturas">
+                                        <option value="">Seleccione</option>
+                                        <option value="Si">Si</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Estado vigencias futuras<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="statusVigenciasFuturas">
+                                        <option value="">Seleccione</option>
+                                        <option value="NA">NA</option>
+                                        <option value="No solicitadas">No solicitadas</option>
+                                        <option value="Solicitadas">Solicitadas</option>
+                                        <option value="Aprobadas">Aprobadas</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Nombre responsable<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="responsableName">
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Cargo<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="responsableCargo">
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="codProducto" @dblclick="modalProductos=true;" @change="getProducto()" class="colordobleclik" placeholder="Código UNSPSC">
+                            </div>
+
+                            <div class="form-control justify-between">
+                                <label class="form-label m-0" for=""></label>
+                                <input type="text" v-model="nameProducto" readonly>
+                            </div>
+
+                            <div class="form-control justify-between w-25">
+                                <label for=""></label>
+                                <button type="button" @click="addProducto()" class="btn btn-primary">Agregar</button>
+                            </div>
+                        </div>
+                    </div>         
+                    
+                    <div class="table-responsive" style="height: 30%;">
+                        <table class="table table-hover fw-normal">
+                            <thead>
                                 <tr>
-                                    <th class="titulosnew00" style="width: 20%;">Código Producto</th>
-                                    <th class="titulosnew00">Nombre</th>
-                                    <th class="titulosnew00" style="width: 20%;">CPC</th>
-                                    <th class="titulosnew00" style="width: 20%;">CPC Nombre</th>
-                                    <th class="titulosnew00" style="width: 10%;">Eliminar</th>
+                                    <th class="text-center" style="width: 20%;">Código UNSPSC</th>
+                                    <th>Nombre</th>
+                                    <th class="text-center">Opción</th>
                                 </tr>
-
-                                <tr v-for="(producto,index) in arrProductos" v-bind:key="producto.codigo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                    <td style="text-align: center;">{{producto.codigo}}</td>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(producto,index) in productosSelect" :key="index">
+                                    <td class="text-center">{{producto.codigo}}</td>
                                     <td>{{producto.nombre}}</td>
-                                    <td style="text-align: center;">{{producto.cpc}}</td>
-                                    <td>{{producto.cpc_titulo}}</td>
-                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delProducto(producto)"></td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-danger btn-sm m-1" @click="delProducto(index)">
+                                            Eliminar
+                                        </button>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
-                    <!--FONTS -->
-                    <table class="inicio">
-                        <tr>
-                            <td class="titulos2" colspan="15">.: Agregar fuentes</td>
-                        </tr>
-                        <tr>
-                            <td class="textonew01" style="width:10%;">.: Fuente:</td>
-                            <td style="width: 11%;">
-                                <input type="text" 
-                                v-model="strBuscarFuenteCodigo" 
-                                @dblclick="isModalFuentes=true;" 
-                                v-on:keyup.enter="search('cod_fuente')" 
-                                v-on:change="search('cod_fuente')" class="colordobleclik" autocomplete="off">
-                            </td>
-                            <td colspan="2">
-                                <textarea  v-model="objFuente.nombre" style="width: 99%;" readonly></textarea>
-                            </td>
+                </div>
 
-                            <td>
-                                <input type="button" class="btn btn-primary"  @click="addFuente" value="Agregar fuente">
-                            </td>
-                        </tr>
-                    </table>
-                    <div class='subpantalla' style='height:15vh; width:100%; margin-top:0px; overflow-x:hidden'>
-                        <table class=''>        
-                            <thead>
-                                <tr>
-                                    <th class="titulosnew00" style="width: 20%;">Código fuente</th>
-                                    <th class="titulosnew00">Nombre</th>
-                                    <th class="titulosnew00" style="width: 10%;">Eliminar</th>
-                                </tr>
+                <!-- modales -->
+                <div v-show="modalProductos" class="modal">
+                    <div class="modal-dialog modal-xl">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Productos</h5>
+                                <button type="button" @click="modalProductos=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden">
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label m-0" for="">Nivel uno<span class="text-danger fw-bolder">*</span></label>
+                                            <select v-model="nivelUno" @change="clearNiveles()">
+                                                <option value="">Seleccione</option>
+                                                <option v-for="uno in productosNivelUno" :value="uno.codigo">{{uno.codigo}}-{{uno.nombre}}</option>
+                                            </select>
+                                        </div>
 
-                                <tr v-for="(fuente,index) in arrFuentes" v-bind:key="fuente.codigo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
-                                    <td style="text-align: center;">{{fuente.codigo}}</td>
-                                    <td>{{fuente.nombre}}</td>
-                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delFuente(fuente)"></td>
-                                </tr>
-                            </thead>
-                        </table>
+                                        <div class="form-control">
+                                            <label class="form-label m-0" for="">Nivel dos<span class="text-danger fw-bolder">*</span></label>
+                                            <select v-model="nivelDos" @change="clearNiveles()">
+                                                <option value="">Seleccione</option>
+                                                <option v-for="dos in productosNivelDos" :value="dos.codigo" v-if="dos.padre == nivelUno">{{dos.codigo}}-{{dos.nombre}}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label m-0" for="">Nivel tres<span class="text-danger fw-bolder">*</span></label>
+                                            <select v-model="nivelTres" @change="clearNiveles()">
+                                                <option value="">Seleccione</option>
+                                                <option v-for="tres in productosNivelTres" :value="tres.codigo" v-if="tres.padre == nivelDos">{{tres.codigo}}-{{tres.nombre}}</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-control">
+                                            <label class="form-label m-0" for="">Nivel cuatro<span class="text-danger fw-bolder">*</span></label>
+                                            <select v-model="nivelCuatro" @change="getNivelCinco()">
+                                                <option value="">Seleccione</option>
+                                                <option v-for="cuatro in productosNivelCuatro" :value="cuatro.codigo" v-if="cuatro.padre == nivelTres">{{cuatro.codigo}}-{{cuatro.nombre}}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearch" @keyup="searchData('modalProductos')" placeholder="Busca código o nombre">
+                                        </div>
+                                    </div>
+                                    
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" style="width: 20%;">Código</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(producto,index) in productos" :key="index" @click="selectItem('selectProducto', producto)">
+                                                <td class="text-center">{{producto.codigo}}</td>
+                                                <td>{{producto.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </main>
-        </div>
-        <footer>
-            <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-            <script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-            <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-            <script src="Librerias/vue/vue.min.js"></script>
-            <script src="Librerias/vue/axios.min.js"></script>
-            <script type="module" src="planeacion/planCompras/editar/plan-editarPlanAnualCompras.js?<?= date('d_m_Y_h_i_s');?>"></script>
-        </footer>
-    </body>
+            </article>
+        </section>
+
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="planeacion/paa/js/paa_functions.js"></script>
+
+	</body>
 </html>

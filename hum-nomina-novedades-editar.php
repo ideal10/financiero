@@ -78,7 +78,7 @@
             </nav>
             <section class="bg-white w-100">
                 <div class="nav-content active">
-                    <h2 class="titulos m-0">Editar novedades de nómina</h2>
+                    <h2 class="titulos m-0">Editar preliquidación de nómina</h2>
                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                     <div class="d-flex">
                         <div class="form-control w-50">
@@ -91,7 +91,7 @@
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label">Estado:</label>
-                            <span :class="[txtEstado == 'S' && txtPrenomina == 0  ? 'badge-success' : txtPrenomina > 0 && txtEstado == 'S' ? 'badge-warning' : 'badge-danger']" class="badge">{{ txtEstado == "S" && txtPrenomina == 0 ? "Activo" : txtPrenomina > 0 ? "Prenomina" : "Inactivo" }}</span>
+                            <span :class="[txtEstado == 'S' && txtPrenomina == 0  ? 'badge-success' : txtPrenomina > 0 && txtEstado == 'S' ? 'badge-warning' : 'badge-danger']" class="badge">{{ txtEstado == "S" && txtPrenomina == 0 ? "Activo" : txtPrenomina > 0 ? "Liquidado" : "Inactivo" }}</span>
                         </div>
                         <div class="form-control">
                             <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>

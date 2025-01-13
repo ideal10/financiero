@@ -163,6 +163,7 @@ var app = new Vue({
         searchCdpRev : {keywordCdpRev: ''},
 
         rubroPresupuestal: '',
+        ultimoDigito: '',
 
     },
 
@@ -1693,8 +1694,10 @@ var app = new Vue({
                 case "2":
                     this.showModal_bienes_transportables = true;
                     app.show_table_search = false;
-                    this.fetchMembersBienes();
+                    
                     var ultimoCaracter = cuentaCpc.substr(-1,1);
+                    this.ultimoDigito = ultimoCaracter;
+                    this.fetchMembersBienes(ultimoCaracter);
                     var cuentaArr = [];
                     cuentaArr[0] = ultimoCaracter;
                     cuentaArr[1] = "nombre";
@@ -1705,8 +1708,10 @@ var app = new Vue({
                 case "3":
                     this.showModal_servicios = true;
                     app.show_table_search = false;
-                    this.fetchMembersServicios();
+                    
                     var ultimoCaracter = cuentaCpc.substr(-1,1);
+                    this.ultimoDigito = ultimoCaracter;
+                    this.fetchMembersServicios(ultimoCaracter);
                     var cuentaArr = [];
                     cuentaArr[0] = ultimoCaracter;
                     cuentaArr[1] = "nombre";
@@ -1717,10 +1722,11 @@ var app = new Vue({
 
         },
 
-        fetchMembersBienes: function(){
-            axios.post('vue/ccp-bienestransportables.php')
+        fetchMembersBienes: function(ultimoDigito){
+            axios.post('vue/ccp-bienestransportables.php?action=searchGeneral&ultimoDigito='+ultimoDigito)
                 .then(function(response){
-                    app.secciones = response.data.secciones;
+                    app.bienes_transportables = response.data.bienes_transportables;
+                    //app.secciones = response.data.secciones;
                 });
         },
 
@@ -2168,7 +2174,7 @@ var app = new Vue({
             app.subClases = [];
             app.mostrarSubClase = false;
             this.searchSubClase= {keywordSubClase: ''};
-            axios.post('vue/ccp-bienestransportables.php?action=searchClase&grupoSearch='+this.grupo_p, keywordClase)
+            axios.post('vue/ccp-bienestransportables.php?action=searchClase1&ultimoDigito='+this.ultimoDigito, keywordClase)
                 .then(function(response){
                     app.clases = response.data.clases;
                     if(response.data.clases == ''){
@@ -2187,9 +2193,30 @@ var app = new Vue({
 
         searchMonitorSubClases: function() {
             var keywordSubClase = app.toFormData(app.searchSubClase);
-            axios.post('vue/ccp-bienestransportables.php?action=searchSubClase&subClaseSearch='+this.clase_p, keywordSubClase)
+            axios.post('vue/ccp-bienestransportables.php?action=searchSubClase1&ultimoDigito='+this.ultimoDigito, keywordSubClase)
                 .then(function(response){
+                    console.log(response.data);
                     app.subClases = response.data.subClases;
+                    if(response.data.subClases == ''){
+                        app.noMember = true;
+                        // app.show_table_search = false
+                    }
+                    else{
+                        app.noMember = false;
+                        //app.show_table_search = true
+                    }
+
+                });
+
+
+        },
+
+        searchMonitorSubClasesServicios: function() {
+            var keywordSubClase = app.toFormData(app.searchSubClase);
+            axios.post('vue/ccp-servicios.php?action=searchSubClase1&ultimoDigito='+this.ultimoDigito, keywordSubClase)
+                .then(function(response){
+                    console.log(response.data);
+                    app.subClasesServicios = response.data.subClases;
                     if(response.data.subClases == ''){
                         app.noMember = true;
                         // app.show_table_search = false
@@ -2238,10 +2265,11 @@ var app = new Vue({
 
         },
 
-        fetchMembersServicios: function(){
-            axios.post('vue/ccp-servicios.php')
+        fetchMembersServicios: function(ultimoDigito){
+            axios.post('vue/ccp-servicios.php?action=searchGeneral&ultimoDigito='+ultimoDigito)
                 .then(function(response){
-                    app.seccionesServicios = response.data.secciones;
+                    app.subClasesServicios = response.data.subClasesGeneral;
+                    //app.seccionesServicios = response.data.secciones;
                 });
         },
 
@@ -2472,8 +2500,9 @@ var app = new Vue({
 
                             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
                             .then((response) => {
-
                                 if(response.data.insertaBien){
+                                    this.consecutivo = response.data.consecutivo;
+                                    
                                     Swal.fire({
                                         position: 'top-end',
                                         icon: 'success',

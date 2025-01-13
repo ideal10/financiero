@@ -468,6 +468,22 @@
         $estado = '';
         if($_POST["tipoDeMovimiento"] == '201'){
             $estado = 'S';
+
+            $consecutivo = 0;
+            $sqlr = "SELECT MAX(consvigencia) FROM ccpetcdp WHERE vigencia='".$_POST["vigencia"]."' AND tipo_mov='201'";
+            $res = mysqli_query($linkbd, $sqlr);
+            while($r = mysqli_fetch_row($res)){
+                $maximo = $r[0];
+            }
+            if(!$maximo){
+                $consecutivo = 1;
+            }
+            else{
+                $consecutivo = $maximo+1;
+            }
+
+            $_POST["consecutivo"] = $consecutivo;
+
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
@@ -477,10 +493,16 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
+        //verificar si ya existe un cdp con el mismo consecutivo y estado
 
+        $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
+        $res = mysqli_query($linkbd, $sqlrB);
+        if(mysqli_num_rows($res) == 0){
+            $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
+            mysqli_query($linkbd, $sqlr);
+        }
 
-        if(mysqli_query($linkbd, $sqlr)){
+        if(count($_POST["detallesCdp"]) > 0){
 
             for($x = 0; $x < count($_POST["detallesCdp"]); $x++){
 
@@ -554,6 +576,8 @@
         }else{
             $out['insertaBien'] = false;
         }
+
+        $out['consecutivo'] = $_POST["consecutivo"];
 
     }
 

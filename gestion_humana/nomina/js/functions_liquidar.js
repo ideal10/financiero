@@ -6,7 +6,8 @@ var app = new Vue({
             isLoading:false,
             intPageVal: "",
             txtConsecutivo:0,
-            txtValor:0,
+            txtMes:"",
+            txtVigencia:0,
             arrSearch:[],
             arrSearchCopy:[],
             txtSearch:"",
@@ -17,6 +18,10 @@ var app = new Vue({
             txtResultados:0,
             arrConsecutivos:[],
             arrNovedades:[],
+            arrLiquidacion:[],
+            arrDescuentos:[],
+            arrNeto:[],
+            arrParafiscales:[],
             objNovedad:{det:[]},
             txtEstado:"",
             selectNovedad:"",
@@ -41,10 +46,16 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                const detalle = objData.data.detalle;
                 this.txtConsecutivo = objData.data.id;
-                this.txtValor = objData.data.valor;
+                this.txtMes = objData.data.mes;
+                this.txtFecha = objData.data.fecha;
+                this.txtVigencia = objData.data.vigencia;
+                this.txtEstado = objData.data.estado;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
+                this.arrNeto = detalle.neto;
+                this.arrLiquidacion = detalle.liquidacion;
             }else{
                 window.location.href='hum-nomina-liquidar-editar?id='+objData.consecutivo;
             }
@@ -52,6 +63,8 @@ var app = new Vue({
         getSearch:async function(){
             const formData = new FormData();
             formData.append("action","search");
+            formData.append("fecha_inicial",this.searchFechaInicial);
+            formData.append("fecha_final",this.searchFechaFinal);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrSearch = objData;
@@ -72,18 +85,17 @@ var app = new Vue({
                 formData.append("codigo",this.selectNovedad);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
-                console.log(objData);
-                this.$refs.tableData.innerHTML = objData.html_liquidacion;
-                this.$refs.tableDataDesc.innerHTML = objData.html_descuentos;
-                this.$refs.tableDataAportes.innerHTML = objData.html_parafiscales;
+                this.arrLiquidacion = objData.liquidacion;
+                this.arrDescuentos = objData.descuentos;
+                this.arrParafiscales = objData.parafiscales;
+                this.arrNeto = objData.neto;
             }
         },
         save:async function(){
-            if(this.txtValor=="" || this.txtValor <=0){
-                Swal.fire("Atención!","El campo no puede estar vacio.","warning");
+            if(this.selectNovedad==""){
+                Swal.fire("Atención!","Debe seleccionar la novedad a liquidar","warning");
                 return false;
             }
-
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -97,19 +109,19 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("valor",app.txtValor);
+                    formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return e.id == app.selectNovedad})[0]));
+                    formData.append("data",JSON.stringify(app.arrLiquidacion));
                     formData.append("consecutivo",app.txtConsecutivo);
+                    formData.append("fecha",app.txtFecha);
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && app.txtConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href='hum-horas-mensuales-editar?id='+objData.id;
-                            },1500);
-                        }else{
-                            app.getEdit();
-                        }
+                        setTimeout(function(){
+                            window.location.href='hum-nomina-liquidar-editar?id='+objData.id;
+                        },1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -118,8 +130,8 @@ var app = new Vue({
         },
         changeStatus:function(item){
             Swal.fire({
-                title:"¿Estás segur@ de cambiar el estado?",
-                text:"",
+                title:"¿Estás segur@ de anular esta liquidación?",
+                text:"Tendrás que volverla a hacer...",
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -131,20 +143,16 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.id);
-                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        let index = app.arrSearch.findIndex(e => e.id == item.id);
-                        app.arrSearch[index].estado = item.estado =='S' ? 'N' : 'S';
-                        app.arrSearch[index].is_status = app.arrSearch[index].estado =='S' ? 1 : 0;
-                        app.search();
-                        Swal.fire("Estado actualizado","","success");
+                        app.getSearch();
+                        Swal.fire("Liquidación anulada","","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.search();
+                    app.getSearch();
                 }
             });
 
@@ -157,7 +165,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-preparar-crear?id='+id;
+           window.location.href='hum-nomina-liquidar-editar?id='+id;
         },
         formatMoney:function(valor){
             valor = new String(valor);

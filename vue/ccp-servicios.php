@@ -148,6 +148,29 @@ if($action=='searchSubClase'){
 	$out['subClases'] = $subClases;
 }
 
+if($action=='searchSubClase1'){
+
+    $keywordSubClase = $_POST['keywordSubClase'];
+    //$subClaseSearch = $_GET['subClaseSearch'];
+    $ultimoD = '';
+
+    if(isset($_GET['ultimoDigito'])){
+        $ultimoD = $_GET['ultimoDigito'];
+    }
+
+    $sql="SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordSubClase%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND grupo LIKE '$ultimoD%' AND (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)";
+    
+    $res=mysqli_query($linkbd,$sql);
+    $subClases = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($subClases, $row);
+    }
+
+	$out['subClases'] = $subClases;
+}
+
 if($action=='searchGeneral')
 {
 	$keywordGeneral = $_POST['keywordGeneralServicio'];

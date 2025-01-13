@@ -70,7 +70,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Buscar novedades de nomina</h2>
+                    <h2 class="titulos m-0">Buscar preliquidaciones de nomina</h2>
                     <div class="d-flex">
                         <div class="form-control">
                             <label class="form-label">Fecha Inicial:</label>
@@ -112,9 +112,9 @@
                                 <td class="text-center">{{data.vigencia}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 'S' && data.prenomina == 0  ? 'badge-success' : data.estado == 'S' && data.prenomina > 0 ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.prenomina == 0  ? 'Activo' : data.estado == 'S' && data.prenomina > 0 ? 'Prenomina' : 'Inactivo' }}</span>
+                                    <span :class="[data.estado == 'S' && data.prenomina == 0  ? 'badge-success' : data.estado == 'S' && data.prenomina > 0 ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.prenomina == 0  ? 'Activo' : data.estado == 'S' && data.prenomina > 0 ? 'Liquidado' : 'Inactivo' }}</span>
                                 </td>
-                                <td >
+                                <td>
                                     <div class="d-flex justify-center" v-if="data.prenomina == 0">
                                         <div class="d-flex align-items-center" >
                                             <label :for="'labelCheckName'+index" class="form-switch">

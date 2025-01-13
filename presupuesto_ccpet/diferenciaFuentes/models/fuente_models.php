@@ -15,9 +15,10 @@
             $fuentes = [];
             $ingresos = $this->getValuesIngresos($vigencia);
             foreach ($ingresos as $ingreso) {
+                $fuentesParts = explode("_", $ingreso["fuente"]);
                 $data = array(
-                    "codFuente" => $ingreso["fuente"],
-                    "nombreFuente" => $this->getNombreFuente($ingreso["fuente"]),
+                    "codFuente" => $fuentesParts[0],
+                    "nombreFuente" => $this->getNombreFuente($fuentesParts[0]),
                     "ingresos" => round($ingreso["ingreso"], 2),
                     "gastos" => 0,
                     "diferencia" => round($ingreso["ingreso"], 2) - 0
@@ -28,10 +29,13 @@
 
             $gastos = $this->getValuesGastos($vigencia);
             
-            foreach ($gastos as $gasto) {
+            foreach ($gastos as &$gasto) {
                 $found = false;
+                $fuentesParts = explode("_", $gasto["fuente"]);
                 foreach ($fuentes as &$fuente) {
-                    if ($fuente["codFuente"] == $gasto["fuente"]) {
+                    
+
+                    if ($fuente["codFuente"] == $fuentesParts[0]) {
                         $fuente["gastos"] = $fuente["gastos"] + round($gasto["gasto"], 2);
                         $fuente["diferencia"] = $fuente["ingresos"] - $fuente["gastos"];
                         $found = true;
@@ -41,8 +45,8 @@
 
                 if (!$found) {
                     $data = array(
-                        "codFuente" => $gasto["fuente"],
-                        "nombreFuente" => $this->getNombreFuente($gasto["fuente"]),
+                        "codFuente" => $fuentesParts[0],
+                        "nombreFuente" => $this->getNombreFuente($fuentesParts[0]),
                         "ingresos" => 0,
                         "gastos" => round($gasto["gasto"], 2),
                         "diferencia" => 0 - round($gasto["gasto"], 2)
@@ -55,8 +59,9 @@
             
             foreach ($gastoInv as &$gasto) {
                 $found = false;
+                $fuentesParts = explode("_", $gasto["fuente"]);
                 foreach ($fuentes as &$fuente) {
-                    if ($fuente["codFuente"] == $gasto["fuente"]) {
+                    if ($fuente["codFuente"] == $fuentesParts[0]) {
                         $fuente["gastos"] = $fuente["gastos"] + round($gasto["gasto"], 2);
                         $fuente["diferencia"] = round(($fuente["ingresos"] - $fuente["gastos"]), 2);
                         $found = true;
@@ -66,8 +71,8 @@
 
                 if (!$found) {
                     $data = array(
-                        "codFuente" => $gasto["fuente"],
-                        "nombreFuente" => $this->getNombreFuente($gasto["fuente"]),
+                        "codFuente" => $fuentesParts[0],
+                        "nombreFuente" => $this->getNombreFuente($fuentesParts[0]),
                         "ingresos" => 0,
                         "gastos" => round($gasto["gasto"], 2),
                         "diferencia" => 0 - round($gasto["gasto"], 2)

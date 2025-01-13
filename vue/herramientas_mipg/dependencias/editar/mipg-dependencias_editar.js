@@ -24,7 +24,6 @@ var app = new Vue({
 			this.isLoading = true;
 			const response = await fetch(URL,{method:"POST",body:formData});
 			const objData = await response.json();
-			console.log(objData);
 			if(objData.status){
 				const data = objData.data.data;
 				this.txtConsecutivo = data.codarea;

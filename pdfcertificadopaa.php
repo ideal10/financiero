@@ -178,7 +178,7 @@
 		$res=mysqli_query($linkbd,$sql);
 		$fila=mysqli_fetch_row($res);
 		$solicitante=$fila[0];
-		$sqlr2="SELECT modalidad FROM contramodalidad WHERE id='$modalidad'";
+		$sqlr2="SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$modalidad'";
 		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 		$sqlr3="SELECT UPPER(CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)) FROM terceros WHERE cedulanit='$solicitante' ";
 		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));

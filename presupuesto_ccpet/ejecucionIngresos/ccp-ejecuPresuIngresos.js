@@ -58,6 +58,8 @@ let app = new Vue({
             9: '9',
         },
 
+        mostrarEjecucion: false,
+
     },
 
     mounted: function(){
@@ -186,6 +188,7 @@ let app = new Vue({
             this.fuentesOpciones();
             this.detalles = [];
             this.arbolIngresos = [];
+            this.mostrarEjecucion = false;
         },
 
         fuenteConNombre({ fuente, nombre }){
@@ -257,6 +260,7 @@ let app = new Vue({
                     console.log(error)
                 }).finally(() => {
 
+                    this.mostrarEjecucion = true;
                     this.loading = false;
 
                 });
