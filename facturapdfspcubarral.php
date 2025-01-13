@@ -96,7 +96,16 @@
 			$rowestrato = mysqli_fetch_row($resestrato);
 			$estrato = $rowestrato[0];
 			$tipoestrato = $rowestrato[1];
-			$porcentaje_sub_des = $rowestrato[2] ;
+
+			$sql_cargo_fijo = "SELECT subsidio, contribucion FROM srvcargo_fijo WHERE id_estrato = '$idestrato' AND version = $rowcorte[4]";
+			$row_cargo_fijo = mysqli_fetch_row(mysqli_query($linkbd, $sql_cargo_fijo));
+			if ($row_cargo_fijo[0] == 0) {
+				$porcentaje_sub_des = $row_cargo_fijo[1];
+			} else if ($row_cargo_fijo[1] == 0) {
+				$porcentaje_sub_des = $row_cargo_fijo[0];
+			} else {
+				$porcentaje_sub_des = 0;
+			}
 
 			$sqlusosuelo = "SELECT nombre FROM srvtipo_uso WHERE id = '$tipoestrato'";
 			$resusosuelo = mysqli_query($linkbd,$sqlusosuelo);
