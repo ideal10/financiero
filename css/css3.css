@@ -19,7 +19,15 @@
     --btn-hover-color-warning: #eeb302;
 }
 
-html,body {overflow:hidden;}
+html, body {
+    overflow: hidden;
+}
+
+@-moz-document url-prefix() {
+    html, body {
+        overflow: visible !important;
+    }
+}
 
 #bgventanamodal
 {
@@ -5300,4 +5308,3 @@ table.table.table-base{
         text-wrap: wrap;
     }
 }
-
