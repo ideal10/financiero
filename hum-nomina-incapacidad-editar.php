@@ -89,6 +89,10 @@
                                 <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                             </div>
                         </div>
+                        <div class="form-control w-25">
+                            <label class="form-label">Estado:</label>
+                            <span :class="[txtEstado == 'S'  ? 'badge-success' : 'badge-danger']" class="badge">{{ txtEstado == "S" ? "Activo" : "Inactivo" }}</span>
+                        </div>
                         <div class="form-control">
                             <label class="form-label">Contrato laboral <span class="text-danger fw-bolder">*</span>:</label>
                             <div class="d-flex">

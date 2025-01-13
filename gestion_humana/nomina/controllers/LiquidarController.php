@@ -27,7 +27,7 @@
                     $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad);
                     if($request > 0){
                         $this->insertLiquidacionDet($request,$arrData);
-                        //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
+                        insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
@@ -241,7 +241,7 @@
                 $id = intval($_POST['id']);
                 $request = $this->updateLiquidacion($id);
                 if($request == 1){
-                    //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar estado",$id);
+                    insertAuditoria("hum_auditoria","hum_funciones_id",4,"Anular",$id,"Liquidaciones de nomina","hum_funciones");
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");

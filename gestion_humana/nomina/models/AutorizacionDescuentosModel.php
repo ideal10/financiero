@@ -85,8 +85,8 @@
             $this->strModoPago = $strModoPago;
             $this->strVariableRetencion = $strVariableRetencion;
             $this->strTercero = $strTercero;
-            $sql="UPDATE humretenempleados SET descripcion=?, id_retencion=?, fecha=?, empleado=?, deuda=?, ncuotas=?,
-            estado=?, idfuncionario=?, modo_pago=? WHERE id = $this->intConsecutivo";
+            $sql="UPDATE humretenempleados SET descripcion=?, id_retencion=?, fecha=?, empleado=?, deuda=?, ncuotas=?,idfuncionario=?, modo_pago=?
+            WHERE id = $this->intConsecutivo";
             $request = $this->update($sql,[
                 $this->strDescripcion,
                 $this->strVariableRetencion,
@@ -94,7 +94,6 @@
                 $this->strTercero,
                 $this->intValorDeuda,
                 $this->intCuotas,
-                "S",
                 $this->intContrato,
                 $this->strModoPago
             ]);
