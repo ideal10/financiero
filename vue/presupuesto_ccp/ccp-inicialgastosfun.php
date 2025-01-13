@@ -81,6 +81,17 @@
         $out['vigenciasDelGasto'] = $vigenciasDelGasto;
     }
 
+    if($action == 'areas'){
+        $sql = "SELECT * FROM planacareas WHERE estado = 'S'";
+        $res = mysqli_query($linkbd, $sql);
+        $areas = array();
+
+        while ($row = mysqli_fetch_row($res)) {
+            array_push($areas, $row);
+        }
+        $out['areas'] = $areas;
+    }
+
     if($action == 'buscarClasificadores'){
         $cuenta = $_GET['cuentaIngreso'];
         $sql = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
