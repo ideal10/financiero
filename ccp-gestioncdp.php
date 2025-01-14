@@ -71,6 +71,7 @@ date_default_timezone_set("America/Bogota");
                     <ol id="lista2">
 
                         <li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico</li>
+                        <li onClick="location.href='ccp-solicitudcdp.php'" style="cursor:pointer">Solicitudes CDP</li>
                         <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina
                         </li>
 
