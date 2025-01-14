@@ -173,10 +173,6 @@
                             </div>
                         </div>
 
-                        <!-- <div class="d-flex">
-                           
-                        </div> -->
-
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Objeto<span class="text-danger fw-bolder">*</span></label>
@@ -223,7 +219,7 @@
                                 </select>
                             </div>
 
-                            <div class="form-control">
+                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
                                 <label class="form-label m-0" for="">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
                             </div>
@@ -286,7 +282,7 @@
                                 <label class="form-label m-0" for="">Saldo</label>
                                 <div class="form-number number-primary">
                                     <span></span>
-                                    <input type="text" class="text-right" readonly>
+                                    <input type="text" class="text-right" v-model="viewFormatNumber(saldo)" readonly>
                                 </div>
                             </div>
 
@@ -294,7 +290,7 @@
                                 <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
                                 <div class="form-number number-primary">
                                     <span></span>
-                                    <input type="text" class="text-right">
+                                    <input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
                                 </div>
                             </div>
 

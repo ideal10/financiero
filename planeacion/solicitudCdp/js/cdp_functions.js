@@ -75,6 +75,10 @@ var app = new Vue({
             modalPoliticaPublica: false,
             politicasPublicas: [], politicasPublicasCopy: [],
             codPoliticaPublica: '',
+            /* valores */
+            saldo: '',
+            valor: '',
+            valorFormat: '',
         }
     },
     mounted() {
@@ -385,11 +389,13 @@ var app = new Vue({
         },
 
         async calcularSaldo() {
+            const formData = new FormData();
+
             if (this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) {
                 if (this.codSeccion == "" || this.medioPago == "" || this.vigGasto == "" || this.cuenta == "" || this.codFuente == "") {
                     return false;
                 }
-                const formData = new FormData();
+                
                 formData.append("action","saldo");
                 formData.append("tipoPresupuesto", 1);
                 formData.append("codSeccion",this.codSeccion);
@@ -397,20 +403,26 @@ var app = new Vue({
                 formData.append("vigGasto",this.vigGasto);
                 formData.append("cuenta",this.cuenta);
                 formData.append("codFuente",this.codFuente);
-
-                const response = await fetch(URL,{method:"POST",body:formData});
-                const objData = await response.json();
             } 
             else if (this.tipoPresupuesto == 2 || this.tipoPresuDet == 2) {
-                if (this.codSeccion == "" || this.medioPago == "" || this.vigGasto == "" || this.cuenta == "" || this.codFuente == "" || this.codIndicador == "" || this.codBpin == "") {
+                if (this.codSeccion == "" || this.medioPago == "" || this.vigGasto == "" || this.codFuente == "" || this.codIndicador == "" || this.codBpin == "") {
                     return false;
                 }
 
-                const formData = new FormData();
-                formData.append("action","get");
-                const response = await fetch(URL,{method:"POST",body:formData});
-                const objData = await response.json();
+                formData.append("action","saldo");
+                formData.append("tipoPresupuesto", 3);
+                formData.append("codSeccion",this.codSeccion);
+                formData.append("medioPago",this.medioPago);
+                formData.append("vigGasto",this.vigGasto);
+                formData.append("cuenta",this.cuenta);
+                formData.append("codFuente",this.codFuente);
+                formData.append("indicador",this.codIndicador);
+                formData.append("bpin",this.codBpin);   
             }
+
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.saldo = objData.saldo;
         },
         
         /* Metodos para guardar o actualizar información */
