@@ -174,6 +174,7 @@ var app = new Vue({
         fechaSolicitud : '',
         fechaVencimiento : '',
         area_Solicitante : '',
+        areaSolicitante_cod : '',
 
         sectores: [],
         programas: [],
@@ -260,6 +261,7 @@ var app = new Vue({
             this.solicitud = solicitud[0];
             this.fechaSolicitud = solicitud[3];
             this.fechaVencimiento = solicitud[4];
+            this.areaSolicitante_cod = solicitud[5];
             this.area_Solicitante = this.areaSolicitante(solicitud[5]);
             this.objeto = solicitud[14];
 
@@ -2586,6 +2588,7 @@ var app = new Vue({
                             formData.append("totalCdp", this.totalCdp);
                             formData.append("tipoDeMovimiento", this.tipoMovimiento);
                             formData.append("solicitud", this.solicitud);
+                            formData.append("areaSolicitante", this.areaSolicitante_cod);
 
                             axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=guardarCdp', formData)
                             .then((response) => {

@@ -644,6 +644,7 @@
 
         $user = $_SESSION['nickusu'];
         $estado = '';
+        $area_solicitante = $_POST["areaSolicitante"];
         if($_POST["tipoDeMovimiento"] == '201'){
             $estado = 'S';
 
@@ -662,8 +663,11 @@
 
             $_POST["consecutivo"] = $consecutivo;
 
-            $sqlrUpdateSolicitud = "UPDATE plan_solicitud_cdp SET estado = 'A' WHERE id = '".$_POST["consecutivo"]."'";
+            $sqlrUpdateSolicitud = "UPDATE plan_solicitud_cdp SET estado = 'A' WHERE id = '".$_POST["solicitud"]."'";
             mysqli_query($linkbd, $sqlrUpdateSolicitud);
+
+            $sqlrInsert = "INSERT INTO ccpet_solicitud_cdp (id_solicitud_cdp, vigencia, consecutivo) VALUES ('".$_POST["solicitud"]."', '".$_POST["vigencia"]."', '".$_POST["consecutivo"]."')";
+            mysqli_query($linkbd, $sqlrInsert);
 
         }else{
             $estado = 'R';
@@ -750,7 +754,7 @@
                     $rubro = $_POST["detallesCdp"][$x][6];
                 } */
 
-                $sqlrD = "INSERT INTO ccpetcdp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip) VALUES ('".$vigencia."', '".$consecutivo."', '".trim($rubro)."', '".trim($productoservicio)."', '".trim($fuente)."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".trim($indicador_producto)."', '".$medio_pago."', '".$codigo_vigenciag."', '".trim($bpim)."', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."')";
+                $sqlrD = "INSERT INTO ccpetcdp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area) VALUES ('".$vigencia."', '".$consecutivo."', '".trim($rubro)."', '".trim($productoservicio)."', '".trim($fuente)."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".trim($indicador_producto)."', '".$medio_pago."', '".$codigo_vigenciag."', '".trim($bpim)."', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."', '".$area_solicitante."')";
                 mysqli_query($linkbd, $sqlrD);
             }
             $out['insertaBien'] = true;
