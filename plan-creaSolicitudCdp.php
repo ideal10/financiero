@@ -59,7 +59,7 @@
                         <span>Guardar</span>
                         <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href=''">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-buscaSolicitudCdp'">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
                     </button>
@@ -197,9 +197,9 @@
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Dependencia<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="codSeccion" @change="calcularSaldo()">
+                                <select v-model="codDependencia" @change="nameDependencia();calcularSaldo()">
                                     <option value="">Seleccione</option>
-                                    <option v-for="seccion in secciones" :value="seccion.codigo">{{seccion.nombre}}</option>
+                                    <option v-for="seccion in secciones" :value="seccion">{{seccion.nombre}}</option>
                                 </select>
                             </div>
 
@@ -215,7 +215,7 @@
                                 <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="vigGasto" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
-                                    <option v-for="vig in vigenciasGastos" :value="vig.codigo">{{vig.nombre}}</option>
+                                    <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
                                 </select>
                             </div>
 
@@ -296,7 +296,7 @@
 
                             <div class="form-control justify-between w-15">
                                 <label class="form-label m-0" for=""></label>
-                                <button type="button" @click="addBpin()" class="btn btn-primary">Agregar</button>
+                                <button type="button" @click="addDet()" class="btn btn-primary">Agregar</button>
                             </div>
                         </div>
                     </div>
@@ -312,21 +312,31 @@
                                     <th>Cuenta</th>
                                     <th>Fuente</th>
                                     <th>CPC</th>
-                                    <th>Sector</th>
-                                    <th>Programa</th>
-                                    <th>SubPrograma</th>
-                                    <th>Producto</th>
                                     <th>Indicador</th>
                                     <th>BPIN</th>
                                     <th>Detalle sectorial</th>
                                     <th>Politica</th>
                                     <th>Valor</th>
+                                    <th>Opciones</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- <tr v-for="(data,index) in dataSearch" :key="index" @dblclick="location.href='plan-editaIsgr?id='+data.id" class="text-center"> -->
-                                <tr>
-                                  
+                                <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
+                                    <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : "Fun/inv"}}</td>
+                                    <td>{{det.nameDependencia}}</td>
+                                    <td>{{det.medioPago}}</td>
+                                    <td>{{det.nameVigGasto}}</td>
+                                    <td>{{det.cuenta}}</td>
+                                    <td>{{det.codFuente}}</td>
+                                    <td>{{det.cpc}}</td>
+                                    <td>{{det.codIndicador}}</td>
+                                    <td>{{det.bpin}}</td>
+                                    <td>{{det.codSectorial}}</td>
+                                    <td>{{det.codPoliticaPublica}}</td>
+                                    <td>{{viewFormatNumber(det.valor)}}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(data.id)">Eliminar</button>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

@@ -125,7 +125,7 @@
         }
 
         public function get_bpin($indicador, $seccion) {
-            $sql = "SELECT pc.codigo, pc.nombre FROM ccpproyectospresupuesto AS pc INNER JOIN ccpproyectospresupuesto_productos AS pd ON pc.id = pd.codproyecto WHERE pc.idunidadej = '$seccion' AND pc.vigencia = '$this->vigencia' AND pd.indicador = '$indicador'";
+            $sql = "SELECT pc.id, pc.codigo, pc.nombre FROM ccpproyectospresupuesto AS pc INNER JOIN ccpproyectospresupuesto_productos AS pd ON pc.id = pd.codproyecto WHERE pc.idunidadej = '$seccion' AND pc.vigencia = '$this->vigencia' AND pd.indicador = '$indicador'";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -147,8 +147,70 @@
             $saldo = saldoRubroGastoCcpet($parametros);
             return $saldo;
         }
+
+        private function search_consec($vigencia) {
+            $sql = "SELECT MAX(consecutivo) AS consecutivo FROM plan_solicitud_cdp WHERE vigencia = '$vigencia'";
+            $data = $this->select($sql);
+            $consecutivo = $data["consecutivo"] == 0 ? 1 : $data["consecutivo"] + 1;
+            return $consecutivo;
+        }
+
+        public function search_data() {
+            $sql = "SELECT ps.vigencia, ps.consecutivo, ps.fecha_solicitud, ps.fecha_vencimiento, a.nombrearea AS nombre_area, ps.objeto, ps.estado FROM plan_solicitud_cdp AS ps INNER JOIN planacareas AS a ON ps.id_area_solicitante = a.codarea WHERE ps.vigencia = '$this->vigencia' ORDER BY consecutivo DESC";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         /* Create data */
-      
+        public function create_cab($data) {
+            $consecutivo = $this->search_consec($this->vigencia);
+            $sql = "INSERT INTO plan_solicitud_cdp (vigencia, consecutivo, fecha_solicitud, fecha_vencimiento, id_area_solicitante, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto, objeto, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        
+            $values = [
+                $this->vigencia,
+                $consecutivo,
+                $data["fechaSolicitud"],
+                $data["fechaVencimiento"],
+                $data["codAreaSolicitante"],
+                $data["idPaa"],
+                $data["tipoPresupuesto"],
+                $data["tipoGasto"],
+                $data["codSector"],
+                $data["tipoDocumento"],
+                $data["tipoContrato"],
+                $data["numeroActo"],
+                $data["fechaActo"],
+                $data["objeto"],
+                "S"
+            ];
+
+            $resp = $this->insert($sql, $values);
+            return $resp;
+        }
+
+        public function create_det($id, $data){
+            $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            
+            foreach ($data as $d) {
+                $values = [
+                    $id,
+                    $d["tipoPresupuesto"], 
+                    $d["codDependencia"],
+                    $d["medioPago"],
+                    $d["vigGasto"],
+                    $d["cuenta"],
+                    $d["codFuente"],
+                    $d["cpc"],
+                    $d["codIndicador"],
+                    $d["idBpin"],
+                    $d["codSectorial"],
+                    $d["codPoliticaPublica"],
+                    $d["valor"]
+                ]; 
+        
+                $this->insert($sql, $values);
+            }
+        }
         /* Update data */
        
         /* Delate data */
