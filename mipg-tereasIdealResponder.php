@@ -43,7 +43,7 @@
 				<nav>
 					<?php menu_desplegable("meci");?>
 					<div class="bg-white group-btn p-1">
-					<button type="button" @click="save" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+						<button type="button" @click="save" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span>Guardar</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path></svg>
 						</button>
@@ -62,10 +62,11 @@
 					<div ref="rTabs" class="nav-tabs bg-white p-1">
 						<div class="nav-item active" @click="showTab(1)">&nbsp&nbspInformación General&nbsp&nbsp</div>
 						<div class="nav-item"  @click="showTab(2)">&nbsp&nbspInformación Remitente&nbsp&nbsp</div>
-						<div class="nav-item"  @click="showTab(3)">&nbsp&nbspAsignar Responsables&nbsp&nbsp</div>
+						<div class="nav-item"  @click="showTab(3)">&nbsp&nbspResponsables&nbsp&nbsp</div>
 						<div class="nav-item"  @click="showTab(4)">&nbsp&nbspArchivos Adjuntos&nbsp&nbsp</div>
 						<div class="nav-item"  @click="showTab(5)">&nbsp&nbspHistorial&nbsp&nbsp</div>
 						<div class="nav-item"  @click="showTab(6)">&nbsp&nbspResponder&nbsp&nbsp</div>
+						<div class="nav-item"  @click="showTab(7)">&nbsp&nbspRedirigir&nbsp&nbsp</div>
 					</div>
 					<!--CONTENIDO TABS-->
 					<div ref="rTabsContent" class="nav-tabs-content bg-white">
@@ -295,7 +296,7 @@
 								<div class="d-flex">
 									<div class="form-control">
 										<label class="form-label m-0" for="">Respuesta:</label>
-										<textarea class="resize-vertical" id="objeto" name="objeto" rows="6" v-model="objeto"></textarea>
+										<textarea class="resize-vertical" id="txtRespuesta" name="txtRespuesta" rows="6" v-model="txtRespuesta"></textarea>
 									</div>
 								</div>
 							</div>
@@ -335,8 +336,74 @@
 								</div>
 							</div>
 						</div>
+						<div class="nav-content"><!--Pestaña 7-->
+							<h2 class="titulos m-0">Redirigir Documento Radicado</h2>
+							<div class="bg-white">
+								<div class="d-flex">
+									<div class="form-control">
+										<label class="form-label m-0" for="">Concepto:</label>
+										<textarea class="resize-vertical" id="txtConcepto" name="txtConcepto" rows="6" v-model="txtConcepto"></textarea>
+									</div>
+								</div>
+							</div>
+							<h2 class="titulos m-0">Elegir Nuevo Responsable</h2>
+							<div class="d-flex w-100">
+								<div class="form-control w-25">
+									<label class="form-label" for="">Documento Funcionario<span class="text-danger fw-bolder">*</span>:</label>
+									<input type="text"  class="colordobleclik" @dblclick="isModal2=true" @change="search2('documento', 'objFuncionario')" v-model="objFuncionario.documento">
+								</div>
+								<div class="form-control">
+									<label class="form-label" for="">Nombre Funcionario<span class="text-danger fw-bolder">*</span>:</label>
+									<input type="text" v-model="objFuncionario.nombre" disabled readonly>
+								</div>
+								<div class="form-control justify-between w-25">
+									<label for=""></label>
+								</div>
+							</div>
+						</div>
 					</div>
 				</article>
+				<!-- MODALES -->
+				<div v-show="isModal2" class="modal">
+					<div class="modal-dialog modal-lg" >
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Buscar Funcionarios</h5>
+								<button type="button" @click="isModal2=false;" class="btn btn-close"><div></div><div></div></button>
+							</div>
+							<div class="modal-body">
+								<div class="d-flex flex-column">
+									<div class="form-control m-0 mb-3">
+										<input type="search" placeholder="Buscar" v-model="txtBuscar2" @keyup="search2()" id="labelInputName2">
+									</div>
+									<div class="form-control m-0 mb-3">
+										<label class="form-label" for="labelInputName2">Resultados: <span class="fw-bold">{{txtResultados2}}</span></label>
+									</div>
+								</div>
+								<div class="overflow-auto max-vh-50 overflow-x-hidden" >
+									<table class="table table-hover fw-normal">
+										<thead>
+											<tr>
+												<th>Item</th>
+												<th>Nombre</th>
+												<th>Documento</th>
+												<th>Cargo</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr v-for="(data,index) in arrFuncionariosCopy" @dblclick="selectItem2(data)" :key="index">
+												<td>{{index+1}}</td>
+												<td>{{data.nombre}}</td>
+												<td>{{data.documento}}</td>
+												<td>{{data.nombrecargo}}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div> 
 			</div>
 		</section>
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>

@@ -78,7 +78,7 @@
 										<th class="text-center">Días Respuesta</th>
 										<th class="text-center">Descripcción</th>
 										<th class="text-center">Adjunto</th>
-                                        <th class="text-center">Tipo PQR</th>
+										<th class="text-center">Tipo PQR</th>
 										<th class="text-center">Estado</th>
 										<th class="text-center">Opción</th>
 									</tr>
@@ -90,7 +90,7 @@
 										<td>{{ data.dias}} {{ data.tipoDias}}</td>
 										<td>{{ data.descripcion }}</td>
 										<td>{{ data.valAdjunto }}</td>
-                                        <td>{{ data.tipoPQR }}</td>
+										<td>{{ data.tipoPQR }}</td>
 										<td class="text-center">
 											<span :class="[data.estado === 'S' || data.estado === 'A' ? 'badge-success' : 'badge-danger']" class="badge">
 											{{ data.estado === 'S' ? 'Activo' : 'Inactivo' }}

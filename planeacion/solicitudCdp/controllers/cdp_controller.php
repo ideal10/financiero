@@ -77,8 +77,8 @@
         public function bpin() {
             if (!empty($_SESSION)) {
                 $codIndicador = $_POST["codIndicador"];
-                $codSeccion = $_POST["codSeccion"];
-                $arrResponse = array("bpin" => $this->get_bpin($codIndicador, $codSeccion));
+                $codDependencia = $_POST["codDependencia"];
+                $arrResponse = array("bpin" => $this->get_bpin($codIndicador, $codDependencia));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

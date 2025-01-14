@@ -17,6 +17,15 @@
 			case 'obtenerMinMax':
 				$obj->obtenerMinMax();
 			break;
+			case 'iniFuncionarios':
+				$obj->iniFuncionarios();
+			break;
+			case 'iniFuncionarios':
+				$obj->iniFuncionarios();
+			break;
+			case 'save':
+				$obj->guardaRespuesta();
+			break;
 			case 'uploadFiles': 
 				$obj->uploadFiles($_POST['txtRadicado'], $_FILES['archivos']); 
 			break;
@@ -149,26 +158,120 @@
 		}
 		public function obtenerMinMax() {
 			$id = $_POST['id'];
-			
-			// Encontrar el número anterior
-			$stmtAnterior = $this->linkbd->prepare("SELECT numeror FROM planacradicacion WHERE numeror < ? ORDER BY numeror DESC LIMIT 1");
-			$stmtAnterior->bind_param('i', $id);
+			$cargo = $_POST['cargo'];
+		
+			// Encontrar el número anterior con el cargo correspondiente
+			$stmtAnterior = $this->linkbd->prepare(
+				"SELECT p.numeror, r.estado
+				FROM planacradicacion AS p
+				INNER JOIN planacresponsables AS r ON p.numeror = r.codradicacion
+				WHERE p.numeror < ? AND r.codcargo = ? AND p.tipot = r.tipot
+				ORDER BY p.numeror DESC LIMIT 1"
+			);
+			$stmtAnterior->bind_param('ii', $id, $cargo);
 			$stmtAnterior->execute();
 			$resultAnterior = $stmtAnterior->get_result();
 			$resultAnterior = $resultAnterior->fetch_assoc();
 			$anterior = isset($resultAnterior['numeror']) ? $resultAnterior['numeror'] : null;
+			$estadoAnterior = isset($resultAnterior['estado']) ? $resultAnterior['estado'] : null;
 			$stmtAnterior->close();
 		
-			// Encontrar el número siguiente
-			$stmtSiguiente = $this->linkbd->prepare("SELECT numeror FROM planacradicacion WHERE numeror > ? ORDER BY numeror ASC LIMIT 1");
-			$stmtSiguiente->bind_param('i', $id);
+			// Encontrar el número siguiente con el cargo correspondiente
+			$stmtSiguiente = $this->linkbd->prepare(
+				"SELECT p.numeror, r.estado
+				FROM planacradicacion AS p
+				INNER JOIN planacresponsables AS r ON p.numeror = r.codradicacion
+				WHERE p.numeror > ? AND r.codcargo = ? AND p.tipot = r.tipot
+				ORDER BY p.numeror ASC LIMIT 1"
+			);
+			$stmtSiguiente->bind_param('ii', $id, $cargo);
 			$stmtSiguiente->execute();
 			$resultSiguiente = $stmtSiguiente->get_result();
 			$resultSiguiente = $resultSiguiente->fetch_assoc();
 			$siguiente = isset($resultSiguiente['numeror']) ? $resultSiguiente['numeror'] : null;
+			$estadoSiguiente = isset($resultSiguiente['estado']) ? $resultSiguiente['estado'] : null;
 			$stmtSiguiente->close();
 		
-			echo json_encode(['anterior' => $anterior, 'siguiente' => $siguiente], JSON_UNESCAPED_UNICODE);
+			echo json_encode(
+				[
+					'anterior' => $anterior, 
+					'estadoAnterior' => $estadoAnterior,
+					'siguiente' => $siguiente,
+					'estadoSiguiente' => $estadoSiguiente
+				], 
+				JSON_UNESCAPED_UNICODE
+			);
 		}		
+		public function iniFuncionarios(){
+			if(!empty($_SESSION)){
+				$arrData = array(
+					"funcionarios" =>$this->selectFuncionarios()
+				);
+				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+			}
+			die();
+		}
+		public function selectFuncionarios(){
+			$sql="SELECT CONCAT(t.razonsocial, ' ', t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS nombre, t.cedulanit AS documento, pl.nombrecargo, pl.codcargo, pl.dependencia , pa.nombrearea
+			FROM planestructura_terceros pt 
+			INNER JOIN terceros t ON pt.cedulanit = t.cedulanit 
+			INNER JOIN planaccargos pl ON pt.codcargo = pl.codcargo 
+			INNER JOIN planacareas pa ON pa.codarea = pl.dependencia WHERE pt.estado = 'S';";
+			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$total = count($request);
+			for ($i=0; $i < $total; $i++) {
+				$sql = "SELECT id_usu FROM usuarios WHERE cc_usu = '".$request[$i]['documento']."' AND est_usu = '1'";
+				$usuarios = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+				$totalUsuarios = count($usuarios);
+				$request[$i]['usuarioest'] = $totalUsuarios > 0 ? 'S' : 'N';
+			}
+			return $request;
+		}
+		public function guardaRespuesta(){
+			if(!empty($_SESSION)){
+				$vRadicado = $_POST["Radicado"];
+				$vEstado = $_POST["Estado"];
+				$vRespuesta = $_POST["Respuesta"];
+				$vConcepto = $_POST["Concepto"];
+				$vdocFuncionario = $_POST["docFuncionario"];
+				$this->uploadFiles($vRadicado, $_FILES['archivos']);
+
+			}
+			die();
+		}
+		public function uploadFiles($txtRadicado, $files) {
+			$uploadDir = '../../../../informacion/documentosradicados/RP/' . $txtRadicado . '/'; 
+			$zipDir = '../../../../informacion/documentosradicados/RP/zip/'; 
+			if (!file_exists($uploadDir)) { 
+				mkdir($uploadDir, 0777, true); 
+			}
+			if (!file_exists($zipDir)) { 
+				mkdir($zipDir, 0777, true); 
+			}
+			$zip = new ZipArchive();
+			$zipFile = $zipDir . $txtRadicado . '.zip';
+			if ($zip->open($zipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
+				foreach ($files['name'] as $key => $name) { 
+					$tmpName = $files['tmp_name'][$key]; 
+					$destino = $uploadDir . $name; 
+					
+					// Mover archivo a la carpeta correspondiente
+					if (move_uploaded_file($tmpName, $destino)) { 
+						// Agregar archivo al ZIP
+						if ($zip->addFile($destino, $name)) {
+							// Archivo agregado al ZIP exitosamente
+						} else {
+							echo 'Error al agregar el archivo: ' . $name;
+						}
+						$this->saveFileNameToDatabase($this->getNextArchivoId(), $txtRadicado, $name);
+					} else {
+						echo 'Error al mover el archivo: ' . $name;
+					}
+				}
+				$zip->close();
+			} else {
+				echo 'Error al crear el archivo ZIP';
+			}
+		}
 	}
 ?>

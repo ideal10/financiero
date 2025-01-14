@@ -205,7 +205,7 @@ var app = new Vue({
 			}); 
 			this.txtResultados2 = this.arrFuncionariosCopy.length; 
 		},
-		selectItem2: function({...item}){
+		selectItem2		: function({...item}){
 			this.objFuncionario = item;
 			this.isModal2 = false;
 		},

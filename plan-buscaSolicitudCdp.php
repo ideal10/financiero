@@ -92,6 +92,7 @@
                                     <th>Area solicitante</th>
                                     <th>Objeto</th>
                                     <th>Estado</th>
+                                    <th>Opciones</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -106,6 +107,9 @@
                                         <span :class="[data.estado == 'S' ? 'badge-warning' : ((data.estado == 'N') ? 'badge-danger' : 'badge-success')]" class="badge">
                                             {{ (data.estado == 'S') ? "Activo" : ((data.estado == 'N') ? "Anulado" : "Aprobado") }}
                                         </span>
+                                    </td>
+                                    <td v-show="data.estado == 'S'">
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="">Eliminar</button>
                                     </td>
                                 </tr>
                             </tbody>
