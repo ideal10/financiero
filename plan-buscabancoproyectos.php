@@ -36,7 +36,7 @@
 				display: table;
 				transition: opacity .3s ease;
 			}
-			.modal-wrapper 
+			.modal-wrapper
 			{
 				display: table-cell;
 				vertical-align: middle;
