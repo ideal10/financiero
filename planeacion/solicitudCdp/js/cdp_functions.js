@@ -82,6 +82,7 @@ var app = new Vue({
             saldo: '',
             valor: '',
             valorFormat: '',
+            valorTotalDet: 0,
             /* agregar */
             arrayDetalles: [],
 
@@ -492,12 +493,13 @@ var app = new Vue({
                 codPoliticaPublica: this.codPoliticaPublica,
                 valor: this.valor
             });
-    
+            this.valorTotalDet = parseFloat(this.valorTotalDet) + parseFloat(this.valor); 
             this.arrayDetalles.push(dataTemp);
             this.tipoPresuDet = this.cuenta = this.codFuente = this.cpc = this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = this.codSectorial = this.codPoliticaPublica = this.saldo = this.valorFormat = this.valor = "";
         },
 
         delDet(index) {
+
             this.arrayDetalles.splice(index, 1);
         },
         
