@@ -79,8 +79,10 @@
                                 uploadFile($_FILES['pdf'],$ruta);
                                 $this->insertRuta($request,$ruta);
                             }
+                            insertAuditoria("hum_auditoria","hum_funciones_id",11,"Crear",$request,"Novedad de contrato","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
+                            insertAuditoria("hum_auditoria","hum_funciones_id",11,"Editar",$intConsecutivo,"Novedad de contrato","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Contrato firmado cargado correctamente.");
                         }
                     }else if($request =="existe"){

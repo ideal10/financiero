@@ -31,8 +31,10 @@
                     }
                     if($request > 0){
                         if($opcion == 1){
+                            insertAuditoria("mipg_auditoria","mipg_funciones_id",3,"Crear",$request);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
+                            insertAuditoria("mipg_auditoria","mipg_funciones_id",3,"Editar",$intConsecutivo);
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
@@ -72,6 +74,7 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
+                    insertAuditoria("mipg_auditoria","mipg_funciones_id",3,"Editar estado",$id);
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");

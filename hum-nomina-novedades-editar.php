@@ -115,7 +115,7 @@
                     </div>
                     <div class="d-flex justify-center" v-if="txtPrenomina > 0 && txtEstado == 'S'">
                         <div class="form-control">
-                            <span class="text-danger fw-bold text-center">Esta novedad ya tiene una prenomina asignada, cualquier cambio realizado no se guardará.</span>
+                            <span class="text-danger fw-bold text-center">Esta preliquidación ya está liqudidada, cualquier cambio realizado no se guardará.</span>
                         </div>
                     </div>
                 </div>

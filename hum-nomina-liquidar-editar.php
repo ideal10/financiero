@@ -86,7 +86,7 @@
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label">Estado:</label>
-                            <span :class="[txtEstado == 'S'  ? 'badge-success' : 'badge-danger']" class="badge">{{ txtEstado == "S" ? "Activo" : "Inactivo" }}</span>
+                            <span :class="[txtEstado == 'S'  ? 'badge-success' : 'badge-danger']" class="badge">{{ txtEstado == "S" ? "Activo" : "Anulado" }}</span>
                         </div>
                         <div class="form-control">
                             <label class="form-label">Fecha:</label>

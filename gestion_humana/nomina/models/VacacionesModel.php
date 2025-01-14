@@ -67,7 +67,7 @@
                 $this->insert($sql,[
                     $contrato['tercero'],
                     $this->intConsecutivo,
-                    $e['mes']['id'],
+                    $e['mes'],
                     $e['dias'],
                     $e['valor_dia'],
                     $e['valor_total'],

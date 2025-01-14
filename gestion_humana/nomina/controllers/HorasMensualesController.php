@@ -22,8 +22,10 @@
                     }
                     if($request > 0){
                         if($opcion == 1){
+                            insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Horas mensuales","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
+                            insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Horas mensuales","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
@@ -62,6 +64,7 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
+                    insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar estado",$id,"Horas mensuales","hum_funciones");
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");

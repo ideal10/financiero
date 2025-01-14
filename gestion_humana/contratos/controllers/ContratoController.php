@@ -104,7 +104,9 @@
                                             $this->insertRuta($request,$ruta);
                                         }
                                         $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
+                                        insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Contratos laborales","hum_funciones");
                                     }else{
+                                        insertAuditoria("hum_auditoria","hum_funciones_id",9,"Editar",$intConsecutivo,"Contratos laborales","hum_funciones");
                                         $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                                     }
                                 }else{

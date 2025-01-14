@@ -31,9 +31,9 @@
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
                 if($data['type']=="det"){
-                    $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud, 
-                    saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf, 
-                    sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud, 
+                    $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
+                    saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
+                    sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
@@ -163,48 +163,48 @@
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,
-            cab.vigencia,cab.estado 
+            cab.vigencia,cab.estado
             FROM humnomina cab
             LEFT JOIN meses m ON cab.mes = m.id
-            WHERE cab.id_nom = $this->intConsecutivo";  
+            WHERE cab.id_nom = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT det.id_nom, 
-                det.cedulanit as documento, 
-                det.salbas as salario, 
-                det.diaslab dias, 
-                det.devendias as total, 
-                det.ibc as valor_ibc, 
-                det.salud as valor_salud_empleado, 
-                det.saludemp as valor_salud_empresa, 
-                det.pension as valor_pension_empleado, 
-                det.pensionemp as valor_pension_empresa, 
-                det.fondosolid as valor_fondo, 
-                det.retefte as valor_retencion, 
-                det.otrasdeduc as valor_descuento, 
-                det.totaldeduc as valor_total_descuentos, 
+                $sql = "SELECT det.id_nom,
+                det.cedulanit as documento,
+                det.salbas as salario,
+                det.diaslab dias,
+                det.devendias as total,
+                det.ibc as valor_ibc,
+                det.salud as valor_salud_empleado,
+                det.saludemp as valor_salud_empresa,
+                det.pension as valor_pension_empleado,
+                det.pensionemp as valor_pension_empresa,
+                det.fondosolid as valor_fondo,
+                det.retefte as valor_retencion,
+                det.otrasdeduc as valor_descuento,
+                det.totaldeduc as valor_total_descuentos,
                 det.netopagar as valor_neto,
-                det.cajacf as valor_aporte_ccf, 
-                det.sena as valor_aporte_sena, 
-                det.icbf as valor_aporte_icbf, 
-                det.instecnicos as valor_aporte_inst, 
+                det.cajacf as valor_aporte_ccf,
+                det.sena as valor_aporte_sena,
+                det.icbf as valor_aporte_icbf,
+                det.instecnicos as valor_aporte_inst,
                 det.esap as valor_aporte_esap,
-                det.basepara as valor_ibc_para, 
-                det.basearp as valor_ibc_arl, 
-                det.arp as valor_arl, 
-                det.totalsalud as valor_total_salud, 
-                det.totalpension as valor_total_pension, 
-                det.tipopago as tipo_pago, 
+                det.basepara as valor_ibc_para,
+                det.basearp as valor_ibc_arl,
+                det.arp as valor_arl,
+                det.totalsalud as valor_total_salud,
+                det.totalpension as valor_total_pension,
+                det.tipopago as tipo_pago,
                 det.idfuncionario as id,
                 vap.nombre as nombre_variable,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre
-                FROM humnomina_det det 
+                FROM humnomina_det det
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                 WHERE det.id_nom = $this->intConsecutivo";
-                $request['detalle'] = $this->select_all($sql);    
+                $request['detalle'] = $this->select_all($sql);
             }
             return $request;
         }
@@ -256,7 +256,7 @@
                 $arrRetenciones = array_values(array_filter($requestRet,function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
-                $arrNovedades = array_values(array: array_filter($request,function($e)use($tercero){
+                $arrNovedades = array_values(array_filter($request,function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
                 $contrato = array_values(array_filter($arrContratos,function($e)use($tercero){
@@ -554,7 +554,7 @@
                     $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl,te.tipoemprse as tipo_fondo
                     FROM hum_contratos_seguridad seg
                     INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
-                    LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento 
+                    LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento
                     WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC";
                     $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = {$contrato['codigo']} ORDER BY id DESC";
                     $request[$i]['presupuesto'] =  $this->select($sqlPtto);

@@ -59,7 +59,7 @@
                         <span>Guardar</span>
                         <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-plancomprasbuscar'">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-buscaSolicitudCdp'">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
                     </button>
@@ -67,16 +67,16 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='plan-menuPlanAnualAdquisiciones.php'">
+                    <!-- <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='plan-menuPlanAnualAdquisiciones.php'">
                         <span>Atrás</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
-                    </button>
+                    </button> -->
                 </div>
             </nav>
             <article>
                 <div class="bg-white">
                     <div>
-                        <h2 class="titulos m-0">Crea plan anual de adquisición</h2>
+                        <h2 class="titulos m-0">Solicitud de CDP</h2>
                         
                         <div class="d-flex">
                             <div class="form-control w-25">
@@ -173,14 +173,10 @@
                             </div>
                         </div>
 
-                        <!-- <div class="d-flex">
-                           
-                        </div> -->
-
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Objeto<span class="text-danger fw-bolder">*</span></label>
-                                <textarea></textarea>
+                                <input type="text" v-model="objeto">
                             </div>
                         </div>
                     </div>         
@@ -201,9 +197,9 @@
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Dependencia<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="codSeccion" @change="calcularSaldo()">
+                                <select v-model="codDependencia" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
-                                    <option v-for="seccion in secciones" :value="seccion.codigo">{{seccion.nombre}}</option>
+                                    <option v-for="seccion in secciones" :value="seccion">{{seccion.nombre}}</option>
                                 </select>
                             </div>
 
@@ -219,11 +215,11 @@
                                 <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="vigGasto" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
-                                    <option v-for="vig in vigenciasGastos" :value="vig.codigo">{{vig.nombre}}</option>
+                                    <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
                                 </select>
                             </div>
 
-                            <div class="form-control">
+                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
                                 <label class="form-label m-0" for="">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
                             </div>
@@ -274,19 +270,19 @@
 
                             <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Detalle sectorial<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" readonly>
+                                <input type="text" class="text-center colordobleclik" v-model="codSectorial" @dblclick="modalDetalleSectorial=true;" readonly>
                             </div>
 
                             <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Politica pública<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" readonly>
+                                <input type="text" class="text-center colordobleclik" v-model="codPoliticaPublica" @dblclick="modalPoliticaPublica=true;" readonly>
                             </div>
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Saldo</label>
                                 <div class="form-number number-primary">
                                     <span></span>
-                                    <input type="text" class="text-right" readonly>
+                                    <input type="text" class="text-right" v-model="viewFormatNumber(saldo)" readonly>
                                 </div>
                             </div>
 
@@ -294,18 +290,18 @@
                                 <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
                                 <div class="form-number number-primary">
                                     <span></span>
-                                    <input type="text" class="text-right">
+                                    <input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
                                 </div>
                             </div>
 
                             <div class="form-control justify-between w-15">
                                 <label class="form-label m-0" for=""></label>
-                                <button type="button" @click="addBpin()" class="btn btn-primary">Agregar</button>
+                                <button type="button" @click="addDet()" class="btn btn-primary">Agregar</button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="table-responsive">
+                    <div class="table-responsive" style="height: 30%;">
                         <table class="table table-hover fw-normal">
                             <thead>
                                 <tr class="text-center">
@@ -316,23 +312,39 @@
                                     <th>Cuenta</th>
                                     <th>Fuente</th>
                                     <th>CPC</th>
-                                    <th>Sector</th>
-                                    <th>Programa</th>
-                                    <th>SubPrograma</th>
-                                    <th>Producto</th>
                                     <th>Indicador</th>
                                     <th>BPIN</th>
                                     <th>Detalle sectorial</th>
                                     <th>Politica</th>
                                     <th>Valor</th>
+                                    <th>Opciones</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- <tr v-for="(data,index) in dataSearch" :key="index" @dblclick="location.href='plan-editaIsgr?id='+data.id" class="text-center"> -->
-                                <tr>
-                                  
+                                <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
+                                    <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : "Fun/inv"}}</td>
+                                    <td>{{det.nameDependencia}}</td>
+                                    <td>{{det.medioPago}}</td>
+                                    <td>{{det.nameVigGasto}}</td>
+                                    <td>{{det.cuenta}}</td>
+                                    <td>{{det.codFuente}}</td>
+                                    <td>{{det.cpc}}</td>
+                                    <td>{{det.codIndicador}}</td>
+                                    <td>{{det.bpin}}</td>
+                                    <td>{{det.codSectorial}}</td>
+                                    <td>{{det.codPoliticaPublica}}</td>
+                                    <td>{{viewFormatNumber(det.valor)}}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(data.id)">Eliminar</button>
+                                    </td>
                                 </tr>
                             </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td class="text-right" colspan="11">Total:</td>
+                                    <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>
@@ -650,6 +662,74 @@
                     </div>
                 </div>
                 
+                <div v-show="modalDetalleSectorial" class="modal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Detalle sectorial</h5>
+                                <button type="button" @click="modalDetalleSectorial=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalDetSectorial')" placeholder="Busca código o descripción">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th>Descripción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(sectorial,index) in arraySectorial" :key="index" @click="selectItem('modalDetSectorial', sectorial)">
+                                                <td class="text-center">{{sectorial.codigo}}</td>
+                                                <td>{{sectorial.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-show="modalPoliticaPublica" class="modal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Politicas públicas</h5>
+                                <button type="button" @click="modalPoliticaPublica=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalPolitica')" placeholder="Busca código o descripción">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th>Descripción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(politica,index) in politicasPublicas" :key="index" @click="selectItem('modalPolitica', politica)">
+                                                <td class="text-center">{{politica.codigo}}</td>
+                                                <td>{{politica.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </article>
         </section>
 

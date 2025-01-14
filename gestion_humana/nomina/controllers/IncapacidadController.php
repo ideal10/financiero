@@ -24,6 +24,7 @@
                 if( empty($_POST['fecha_final'])  || empty($arrData)|| empty($arrContrato)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
+                    $strTipo = strClean($_POST['tipo']);
                     $strFecha = strClean($_POST['fecha']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
@@ -38,7 +39,7 @@
                     $totalValor = 0;
                     $totalVacaciones = 0;
                     foreach ($arrData as $data) {
-                        array_push($arrMeses,$data['mes']['nombre']);
+                        array_push($arrMeses,$data['nombre']);
                         $totalValor+=$data['valor_total'];
                         $totalVacaciones+=$data['dias'];
                     }
@@ -60,7 +61,8 @@
                             $arrContrato,
                             $strCodEps,
                             $strCodEpsAnt,
-                            $intVigencia
+                            $intVigencia,
+                            $strTipo
                         );
                         $id = $request;
                     }else{
@@ -80,16 +82,17 @@
                             $arrContrato,
                             $strCodEps,
                             $strCodEpsAnt,
-                            $intVigencia
+                            $intVigencia,
+                            $strTipo
                         );
                     }
                     if($request > 0){
-                        $this->insertDet($id,$arrData,$arrContrato,$intVigencia);
+                        $this->insertDet($id,$arrData,$arrContrato,$intVigencia,$strTipo);
                         if($opcion == 1){
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",7,"Crear",$request,"Novedad de incapacidades","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar",$intConsecutivo);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",7,"Editar",$intConsecutivo,"Novedad de incapacidades","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
@@ -110,23 +113,12 @@
                     $arrLicencias = $this->selectLicencias();
                     $arrContratos = $this->selectContratos();
                     $arrMeses = $this->selectMeses();
-                    $arrDet = $request['det'];
-                    $totalDet = count($arrDet);
                     $contrato = array_values(array_filter($arrContratos,function($e)use($request){return $request['doc_funcionario'] == $e['tercero'];}))[0];
                     $contrato['salario'] = $request['salario'];
                     $request['contrato'] = $contrato;
                     $request['paga_ibc'] = $request['paga_ibc'] == "S" ? 1 : 0;
                     $request['paga_arl'] = $request['paga_arl'] == "S" ? 1 : 0;
                     $request['paga_para'] = $request['paga_para'] == "S" ? 1 : 0;
-                    for ($i=0; $i < $totalDet ; $i++) {
-                        $e = $arrDet[$i];
-                        $e['mes'] = array_values(array_filter($arrMeses,function($f)use($e){return $f['id'] == $e['mes'];}))[0];
-                        $e['licencia'] = array_values(array_filter($arrLicencias,function($f)use($e){return $f['id'] == $e['tipo_inca'];}))[0];
-                        $e['valor_dia'] = intval($e['valor_dia']);
-                        $e['valor_total'] = intval($e['valor_total']);
-                        $arrDet[$i] = $e;
-                    }
-                    $request['det'] = $arrDet;
                     $arrResponse = array(
                     "data" => $request,
                     "status"=>true,
@@ -160,7 +152,7 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
-                    //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar estado",$id);
+                    insertAuditoria("hum_auditoria","hum_funciones_id",7,"Editar estado",$id,"Novedad de incapacidades","hum_funciones");
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");

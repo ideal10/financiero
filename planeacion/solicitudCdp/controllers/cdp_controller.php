@@ -16,6 +16,8 @@
                     "secciones" => $this->get_secciones_ppto(),
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
+                    "detalleSectorial" => $this->get_detalles_sectorial(),
+                    "politicasPublicas" => $this->get_politicas_publicas()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
@@ -75,8 +77,8 @@
         public function bpin() {
             if (!empty($_SESSION)) {
                 $codIndicador = $_POST["codIndicador"];
-                $codSeccion = $_POST["codSeccion"];
-                $arrResponse = array("bpin" => $this->get_bpin($codIndicador, $codSeccion));
+                $codDependencia = $_POST["codDependencia"];
+                $arrResponse = array("bpin" => $this->get_bpin($codIndicador, $codDependencia));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -86,22 +88,73 @@
             if (!empty($_SESSION))  {
                 if($_POST["tipoPresupuesto"] == 1) {
                     $data = [
-                        'rubro' => $_POST['cuenta'],
+                        'cuenta' => $_POST['cuenta'],
                         'fuente' => $_POST['codFuente'],
-                        'tipo_gasto' => $_POST['tipoPresupuesto'],
-                        'seccion_presupuestal' => $_POST['codSeccion'],
+                        'tipo_presupuesto' => $_POST['tipoPresupuesto'],
+                        'dependencia' => $_POST['codDependencia'],
                         'medio_pago' => $_POST['medioPago'],
-                        'vigencia_gasto' => $_POST['vigGasto'],
-                        'codProyecto' => "",
-                        'programatico' => "",
+                        'vig_gasto' => $_POST['vigGasto'],
+                        'bpin' => "",
+                        'indicador' => "",
+                        'vigencia' => ""
+                    ];
+                } else if ($_POST["tipoPresupuesto"] == 3) {
+                    $data = [
+                        'cuenta' => $_POST['cuenta'],
+                        'fuente' => $_POST['codFuente'],
+                        'tipo_presupuesto' => $_POST['tipoPresupuesto'],
+                        'dependencia' => $_POST['codDependencia'],
+                        'medio_pago' => $_POST['medioPago'],
+                        'vig_gasto' => $_POST['vigGasto'],
+                        'bpin' => $_POST['bpin'],
+                        'indicador' => $_POST['indicador'],
+                        'vigencia' => ""
                     ];
                 }
-                
-                $saldo = $this->search_saldo($data);
+                $arrResponse = array("saldo" => $this->search_saldo($data));
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function save() {
+            if (!empty($_SESSION)) {
+                $dataCab = [
+                    "fechaSolicitud" => $_POST["fechaSolicitud"],
+                    "fechaVencimiento" => $_POST["fechaVencimiento"],
+                    "codAreaSolicitante" => $_POST["codArea"],
+                    "idPaa" => $_POST["idPaa"],
+                    "tipoPresupuesto" => $_POST["tipoPresupuesto"],
+                    "tipoGasto" => $_POST["tipoGasto"],
+                    "codSector" => $_POST["codSector"],
+                    "tipoDocumento" => $_POST["tipoDocumento"],
+                    "tipoContrato" => $_POST["tipoContrato"],
+                    "numeroActo" => $_POST["numeroActo"],
+                    "fechaActo" => $_POST["fechaActo"],
+                    "objeto" => strClean(replaceChar($_POST["objeto"]))
+                ];
+                $resp = $this->create_cab($dataCab);
+                if ($resp > 0) {
+                    $detalles = json_decode($_POST['detalles'],true);
+                    $this->create_det($resp, $detalles);
+                    $arrResponse = array("status" => true, "msg" => "Guardado exitoso", "id" => $resp);
+                } else {
+                    $arrResponse = array("status" => false, "msg" => "Error en guardado");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         /* buscar */
+        public function getSearch() {
+            if (!empty($_SESSION)) {
+                $arrResponse = array(
+                    "data" => $this->search_data()
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
 
         /* editar */
     }
@@ -126,6 +179,10 @@
             $obj->bpin();
         } else if ($accion == "saldo") {
             $obj->saldo();
+        } else if ($accion == "save") {
+            $obj->save();
+        } else if ($accion == "getSearch") {
+            $obj->getSearch();
         }
     }
 ?>

@@ -89,6 +89,10 @@
                                 <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                             </div>
                         </div>
+                        <div class="form-control w-25">
+                            <label class="form-label">Estado:</label>
+                            <span :class="[txtEstado == 'S'  ? 'badge-success' : 'badge-danger']" class="badge">{{ txtEstado == "S" ? "Activo" : "Inactivo" }}</span>
+                        </div>
                         <div class="form-control">
                             <label class="form-label">Contrato laboral <span class="text-danger fw-bolder">*</span>:</label>
                             <div class="d-flex">
@@ -96,21 +100,15 @@
                                 <input type="text" :value="objContrato.nombre" disabled>
                             </div>
                         </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Cod Incapacidad EPS:</label>
-                            <input type="text" v-model="txtCodEps">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Cod Incapacidad Ant. EPS:</label>
-                            <input type="text" v-model="txtCodAntEps">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Fecha Inicial <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="date" v-model="txtFechaInicial">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Fecha final <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="date" v-model="txtFechaFinal">
+                        <div class="w-50 d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Cod Incapacidad EPS:</label>
+                                <input type="text" v-model="txtCodEps">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Cod Incapacidad Ant. EPS:</label>
+                                <input type="text" v-model="txtCodAntEps">
+                            </div>
                         </div>
                     </div>
                     <div class="d-flex">
@@ -143,35 +141,31 @@
                         </div>
                     </div>
                     <div class="d-flex">
-                        <div class="form-control">
-                            <label class="form-label">Salario básico <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="text" :value="valorDato" @keyup="setValue(event);">
+                        <div class="w-50 d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Salario básico <span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="text" :value="valorDato" @keyup="setValue(event);" @change="calcularDias()">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Tipo de incapacidad<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectLicencia" @change="calcularDias()">
+                                    <option v-for="(data,index) in arrLicencias" :value="data.id">{{data.nombre}}</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="form-control w-50">
-                            <label class="form-label">Mes<span class="text-danger fw-bolder">*</span>:</label>
-                            <select v-model="selectMes">
-                                <option v-for="(data,index) in arrMeses" :value="data.id">{{data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control w-50">
-                            <label class="form-label">Tipo de incapacidad<span class="text-danger fw-bolder">*</span>:</label>
-                            <select v-model="selectLicencia">
-                                <option v-for="(data,index) in arrLicencias" :value="data.id">{{data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control w-50">
-                            <label class="form-label">Incapacidad (%):</label>
-                            <select v-model="selectPorcentaje">
-                                <option v-for="(data,index) in arrPorcentajes" :value="data.porcentaje">{{data.porcentaje}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Dias de vacaciones <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="number" v-model="txtDias">
-                        </div>
-                        <div class="form-control justify-between">
-                            <label class="form-label"></label>
-                            <button type="button" @click="addItem" class="btn btn-primary">Agregar</button>
+                        <div class="w-50 d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Fecha Inicial <span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="date" v-model="txtFechaInicial" @change="calcularDias()">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Fecha final <span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="date" v-model="txtFechaFinal" @change="calcularDias()">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Total dias:</label>
+                                <input type="text" v-model="txtDias" disabled>
+                            </div>
                         </div>
                     </div>
                     <h2 class="titulos m-0 mt-2">Detalle</h2>
@@ -179,35 +173,23 @@
                         <table class="table fw-normal">
                             <thead class="text-center">
                                 <th>Mes</th>
-                                <th>Tipo</th>
                                 <th>Porcentaje</th>
                                 <th>Dias</th>
                                 <th>Valor dia</th>
                                 <th>Valor total</th>
-                                <th>
-                                    <div class="d-flex justify-center">
-                                        <button type="button" @click="delItem()" class="btn btn-danger">x</button>
-                                    </div>
-                                </th>
                             </thead>
                             <tbody>
                                 <tr v-for="(data,index) in arrDetalle" :key="index">
-                                    <td>{{data.mes.nombre}}</td>
-                                    <td>{{data.licencia.nombre}}</td>
-                                    <td class="text-center">{{data.porcentaje}}</td>
+                                    <td>{{data.nombre}}</td>
+                                    <td class="text-center">{{data.porcentaje+"%"}}</td>
                                     <td class="text-center">{{data.dias}}</td>
                                     <td class="text-right">{{formatMoney(data.valor_dia)}}</td>
                                     <td class="text-right">{{formatMoney(data.valor_total)}}</td>
-                                    <td>
-                                        <div class="d-flex justify-center">
-                                            <button type="button" @click="delItem(index)" class="btn btn-danger">x</button>
-                                        </div>
-                                    </td>
                                 </tr>
                             </tbody>
                             <tfoot>
-                                <tr>
-                                    <td colspan="5" class="text-right fw-bold">Total</td>
+                                <tr class="bg-secondary fw-bold">
+                                    <td colspan="4" class="text-right fw-bold">Total</td>
                                     <td class="text-right">{{formatMoney(txtTotal)}}</td>
                                 </tr>
                             </tfoot>

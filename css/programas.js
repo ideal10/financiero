@@ -1014,3 +1014,4 @@ window.addEventListener("load", function(){
     getNavInfo();
     validCurrentPage();
 });
+

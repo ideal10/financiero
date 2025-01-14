@@ -9,7 +9,7 @@
             if(!empty($_SESSION)){
                 $arrResponse = [
                     "meses"=>$this->selectMeses(),
-                    "contratos"=>$this->selectContratos(),
+                    "contratos"=>$this->selectContratos()
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -34,7 +34,7 @@
                     $totalValor = 0;
                     $totalVacaciones = 0;
                     foreach ($arrData as $data) {
-                        array_push($arrMeses,$data['mes']['nombre']);
+                        array_push($arrMeses,$data['nombre']);
                         $totalValor+=$data['valor_total'];
                         $totalVacaciones+=$data['dias'];
                     }
@@ -80,10 +80,10 @@
                     if($request > 0){
                         $this->insertDet($id,$arrData,$arrContrato,$intVigencia);
                         if($opcion == 1){
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",6,"Crear",$request,"Novedad de vacaciones","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar",$intConsecutivo);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",6,"Editar",$intConsecutivo,"Novedad de vacaciones","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
@@ -149,7 +149,7 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
-                    //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar estado",$id);
+                    insertAuditoria("hum_auditoria","hum_funciones_id",6,"Editar estado",$id,"Novedad de vacaciones","hum_funciones");
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");

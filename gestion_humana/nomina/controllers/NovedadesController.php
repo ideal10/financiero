@@ -43,14 +43,12 @@
                     if($request > 0){
                         $this->insertDet($id,$strDescripcion,$arrData);
                         if($opcion == 1){
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",2,"Crear",$request,"Preliquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar",$intConsecutivo);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",2,"Editar",$intConsecutivo,"Preliquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
-                    }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }
@@ -321,7 +319,8 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
-                    //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar estado",$id);
+                    insertAuditoria("hum_auditoria","hum_funciones_id",2,"Editar estado",$id,"Preliquidaciones de nomina","hum_funciones");
+
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");

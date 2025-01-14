@@ -36,10 +36,10 @@
                     if($request > 0){
                         $this->insertRetencionDet($id,$arrData);
                         if($opcion == 1){
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Crear",$request);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",3,"Crear",$request,"Retenciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar",$intConsecutivo);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",3,"Editar",$intConsecutivo,"Retenciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else{
@@ -101,7 +101,7 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateRetencionesStatus($id,$estado);
                 if($request == 1){
-                    //insertAuditoria("hum_auditoria","hum_funciones_id",1,"Editar estado",$id);
+                    insertAuditoria("hum_auditoria","hum_funciones_id",3,"Editar estado",$id,"Retenciones de nomina","hum_funciones");
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");
