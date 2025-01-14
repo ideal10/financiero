@@ -4,6 +4,7 @@ var app = new Vue({
 	data() {
 		return {
 			isLoading:false,
+			isModal2:false,
 			txtDivipola: '',
 			txtRadicado: '',
 			txtFecha: '',
@@ -21,6 +22,7 @@ var app = new Vue({
 			arrTerceros: [],
 			arrTercerosCopy: [],
 			txtResultados: 0,
+			txtBuscar2: '',
 			objFuncionario:{nombre:"", documento:"", nombrecargo:"", codcargo:"", dependencia:"", nombrearea:"", usuarioest:""},
 			arrFuncionarios: [],
 			arrFuncionariosCopy: [],
@@ -29,15 +31,18 @@ var app = new Vue({
 			listaArchivos: [],
 			listaArchivosR: [],
 			numerorAnterior: '',
+			estadoAnterior: '',
 			numerorSiguiente: '',
-			objeto: ''
+			estadoSiguiente: '',
+			txtRespuesta: '',
+			txtConcepto: ''
 		};
 	},
 	mounted: async function(){
-		
 		await this.infoInicial();
 		this.iniTipoRadica();
 		this.obtenerMinMax();
+		this.iniFuncionario();
 	},
 	methods: {
 		infoInicial: async function(){
@@ -131,13 +136,14 @@ var app = new Vue({
 				codigo = objData.consecutivo;
 				//window.location.href="mipg-ventanillaUnicaEditar?id="+codigo
 			}
-			this.isLoading = false;
 		},
 		obtenerMinMax: async function(){ 
-			let id = new URLSearchParams(window.location.search).get('id');
+			const id = new URLSearchParams(window.location.search).get('id');
+			const cargo = new URLSearchParams(window.location.search).get('carg');
 			const formData = new FormData(); 
 			formData.append("action", "obtenerMinMax"); 
 			formData.append("id", id);
+			formData.append("cargo", cargo);
 			try { 
 				const response = await fetch(URL, { method: "POST", body: formData }); 
 				const objData = await response.json(); 
@@ -145,11 +151,14 @@ var app = new Vue({
 					console.error('Error:', objData.error); 
 				} else { 
 					this.numerorAnterior = objData.anterior; 
-					this.numerorSiguiente = objData.siguiente;
+					this.estadoAnterior = objData.estadoAnterior;
+					this.numerorSiguiente = objData.siguiente; console.log(this.numerorAnterior,objData.estadoAnterior,this.numerorSiguiente );
+					this.estadoSiguiente = objData.estadoSiguiente;
 				} 
 			} catch (error) { 
 				console.error('Hubo un error al hacer la solicitud:', error); 
-			} 
+			}
+			this.isLoading = false;
 		},
 		formatDate: function (fecha) { 
 			let date = new Date(fecha); 
@@ -182,7 +191,6 @@ var app = new Vue({
 			const response = await fetch(URL,{method:"POST",body:formData});
 			const objData = await response.json();
 			this.arrTipoRadica = objData;
-			this.isLoading = false;
 		},
 		iniTercero: async function() {
 			const formData = new FormData();
@@ -229,16 +237,29 @@ var app = new Vue({
 			link.click();
 			document.body.removeChild(link); 
 		},
-		editItem: function(idTab){ 
+		editItem: function(idTab){
+			const cargo = new URLSearchParams(window.location.search).get('carg');
 			if(idTab == 'prev'){
 				if(this.numerorAnterior !== '' && this.numerorAnterior !== null){
 					let id = this.numerorAnterior;
-					window.location.href='mipg-ventanillaUnicaVisualizar.php?id='+id;
+					let estado = this.estadoAnterior;
+					const cargo = new URLSearchParams(window.location.search).get('carg');
+					if(estado === 'AN'){
+						window.location.href='mipg-tereasIdealResponder.php?id='+id+'&est='+estado+'&carg='+cargo;
+					} else {
+						window.location.href='mipg-tereasIdealVisualizar.php?id='+id+'&est='+estado+'&carg='+cargo;
+					}
 				}
 			} else { 
 				if(this.numerorSiguiente !== '' && this.numerorSiguiente !== null){
 					let id = this.numerorSiguiente;
-					window.location.href='mipg-ventanillaUnicaVisualizar.php?id='+id;
+					let estado = this.estadoSiguiente;
+					const cargo = new URLSearchParams(window.location.search).get('carg');
+					if(estado === 'AN'){
+						window.location.href='mipg-tereasIdealResponder.php?id='+id+'&est='+estado+'&carg='+cargo;
+					} else {
+						window.location.href='mipg-tereasIdealVisualizar.php?id='+id+'&est='+estado+'&carg='+cargo;
+					}
 				}
 			}
 		},
@@ -249,9 +270,80 @@ var app = new Vue({
 			}
 		},
 		eliminarArchivo: function(index) {
-			this.listaArchivosR.splice(index, 1); 
+			this.listaArchivosR.splice(index, 1);
+		},
+		search2: function(type = "", objeto = "objFuncionario") {
+			let obj = null; 
+			if (type === "documento") {
+				obj = this.arrFuncionarios.find(e => e.documento == this[objeto].documento); 
+				if (obj && !this.listaFuncionarios.some(funcionario => funcionario.funDocumento === obj.documento)) { 
+					this[objeto].nombre = obj.nombre;
+					this[objeto].nombrecargo = obj.nombrecargo;
+					this[objeto].codcargo = obj.codcargo;
+					this[objeto].dependencia = obj.dependencia;
+					this[objeto].nombrearea = obj.nombrearea;
+					this[objeto].usuarioest = obj.usuarioest;
+				} else { 
+					this[objeto].documento = ""; 
+					Swal.fire('No encontrado', 'No se encuentra almacenado ese funcionario o ya está agregado.', 'warning'); 
+				}
+			} else { 
+				this.filterFuncionarios();
+			} 
+		},
+		selectItem2: function({...item}){
+			this.objFuncionario = item;
+			this.isModal2 = false;
 		},
 		save: async function() {
+			if((this.txtRespuesta !== '' && this.txtRespuesta !== null) || (this.txtRespuesta !== '' && this.txtRespuesta !== null)){
+				Swal.fire({
+					title: "¿Estás segur@ de Guardar?",
+					icon: 'warning',
+					showCancelButton: true,
+					confirmButtonColor: '#3085d6',
+					cancelButtonColor: '#d33',
+					confirmButtonText: "Sí, guardar",
+					cancelButtonText: "No, cancelar"
+				}).then(async function(result) {
+					const id = new URLSearchParams(window.location.search).get('id');
+					const estado = new URLSearchParams(window.location.search).get('est');
+					const cargo = new URLSearchParams(window.location.search).get('carg');
+					const formData = new FormData();
+					formData.append("action", "save");
+					formData.append("Radicado", id);
+					formData.append("Estado",estado);
+					formData.append("Respuesta", app.txtRespuesta);
+					formData.append("Concepto", app.txtConcepto);
+					formData.append("docFuncionario", app.objFuncionario.documento);
+					app.listaArchivosR.forEach(archivo => { 
+						formData.append('archivos[]', archivo); 
+					});
+					const response = await fetch(URL, { method: "POST", body: formData });
+					const objData = await response.json();
+					if (objData.status) {
+						app.isLoading = false;
+						Swal.fire({
+							title: "Guardado",
+							text: objData.msg,
+							icon: "success",
+							confirmButtonText: "OK"
+						}).then((result) => {
+							if (result.isConfirmed) {
+								window.location.href='mipg-tereasIdealVisualizar.php?id='+id+'&est='+estado+'&carg='+cargo;;
+							}
+						});
+						setTimeout(() => {
+							window.location.href='mipg-tereasIdealVisualizar.php?id='+id+'&est='+estado+'&carg='+cargo;
+						}, 2000);
+					} else {
+						Swal.fire("Error", objData.msg, "error");
+						console.error("Errores: ", objData.errors);
+					}
+				});
+			} else {
+				Swal.fire("Error","Debe ingresar la información en Responder o Redirigir","error")
+			}
 		}
 	}
 });

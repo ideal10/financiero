@@ -63,6 +63,8 @@ var app = new Vue({
 		},
 		searchx: function() {
 		},
+		iniFecha: function() {
+		},
 		editItem: function(id, estado, responsable, tipoTarea){
 			if(tipoTarea === 'RA'){
 				if(responsable === '1'){
@@ -75,7 +77,7 @@ var app = new Vue({
 						break;
 						case 'AN':
 							let carg = app.cargoUsuario;
-							window.location.href='mipg-tereasIdealResponder.php?id='+id+'&est='+estado+'&carg'+carg;
+							window.location.href='mipg-tereasIdealResponder.php?id='+id+'&est='+estado+'&carg='+carg;
 						break;
 					}
 				}
