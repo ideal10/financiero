@@ -197,7 +197,7 @@
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Dependencia<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="codDependencia" @change="nameDependencia();calcularSaldo()">
+                                <select v-model="codDependencia" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
                                     <option v-for="seccion in secciones" :value="seccion">{{seccion.nombre}}</option>
                                 </select>
