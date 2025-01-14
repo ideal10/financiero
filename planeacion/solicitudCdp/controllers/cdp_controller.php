@@ -88,18 +88,31 @@
             if (!empty($_SESSION))  {
                 if($_POST["tipoPresupuesto"] == 1) {
                     $data = [
-                        'rubro' => $_POST['cuenta'],
+                        'cuenta' => $_POST['cuenta'],
                         'fuente' => $_POST['codFuente'],
-                        'tipo_gasto' => $_POST['tipoPresupuesto'],
-                        'seccion_presupuestal' => $_POST['codSeccion'],
+                        'tipo_presupuesto' => $_POST['tipoPresupuesto'],
+                        'dependencia' => $_POST['codSeccion'],
                         'medio_pago' => $_POST['medioPago'],
-                        'vigencia_gasto' => $_POST['vigGasto'],
-                        'codProyecto' => "",
-                        'programatico' => "",
+                        'vig_gasto' => $_POST['vigGasto'],
+                        'bpin' => "",
+                        'indicador' => "",
+                        'vigencia' => ""
+                    ];
+                } else if ($_POST["tipoPresupuesto"] == 3) {
+                    $data = [
+                        'cuenta' => $_POST['cuenta'],
+                        'fuente' => $_POST['codFuente'],
+                        'tipo_presupuesto' => $_POST['tipoPresupuesto'],
+                        'dependencia' => $_POST['codSeccion'],
+                        'medio_pago' => $_POST['medioPago'],
+                        'vig_gasto' => $_POST['vigGasto'],
+                        'bpin' => $_POST['bpin'],
+                        'indicador' => $_POST['indicador'],
+                        'vigencia' => ""
                     ];
                 }
-                
-                // $saldo = $this->search_saldo($data);
+                $arrResponse = array("saldo" => $this->search_saldo($data));
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

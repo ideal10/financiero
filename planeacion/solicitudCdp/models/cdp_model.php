@@ -141,6 +141,12 @@
             $data = $this->select_all($sql);
             return $data;
         }
+
+        public function search_saldo($parametros) {
+            $parametros["vigencia"] = $this->vigencia;
+            $saldo = saldoRubroGastoCcpet($parametros);
+            return $saldo;
+        }
         /* Create data */
       
         /* Update data */
