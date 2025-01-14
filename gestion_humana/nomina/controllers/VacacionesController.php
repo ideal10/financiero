@@ -9,7 +9,7 @@
             if(!empty($_SESSION)){
                 $arrResponse = [
                     "meses"=>$this->selectMeses(),
-                    "contratos"=>$this->selectContratos(),
+                    "contratos"=>$this->selectContratos()
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -34,7 +34,7 @@
                     $totalValor = 0;
                     $totalVacaciones = 0;
                     foreach ($arrData as $data) {
-                        array_push($arrMeses,$data['mes']['nombre']);
+                        array_push($arrMeses,$data['nombre']);
                         $totalValor+=$data['valor_total'];
                         $totalVacaciones+=$data['dias'];
                     }

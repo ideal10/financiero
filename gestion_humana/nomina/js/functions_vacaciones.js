@@ -18,6 +18,7 @@ var app = new Vue({
             arrContratosCopy:[],
             arrMeses:[],
             arrVacaciones:[],
+            arrFestivos:[""],
             txtEstado:"",
             objContrato:{codigo:"",nombre:"",salario:""},
             txtFecha:new Date().toISOString().split("T")[0],
@@ -112,8 +113,7 @@ var app = new Vue({
                 this.checkPara = data.paga_para;
                 this.txtFechaInicial = data.fecha_ini;
                 this.txtFechaFinal = data.fecha_fin;
-                this.arrVacaciones = data.det;
-                this.getTotal();
+                this.calcularDias();
             }else{
                 window.location.href='hum-nomina-vacaciones-editar?id='+objData.consecutivo;
             }
@@ -234,7 +234,7 @@ var app = new Vue({
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
-        calcularDias:function(){
+        calcularDias: async function(){
             if(app.objContrato.codigo == ""){
                 this.txtFechaFinal = "";
                 Swal.fire("Atención!","Debe seleccionar el contrato laboral.","warning");
@@ -246,66 +246,46 @@ var app = new Vue({
                 return false;
             }
             let totalDias = 0;
+            let totalValor = 0;
             let valorDia = Math.ceil(app.objContrato.salario/30);
             const arrData = [];
             const fechaInicial = new Date(this.txtFechaInicial);
             const fechaFinal = new Date(this.txtFechaFinal);
+            const responseFestivosInicial = await fetch("https://api-colombia.com/api/v1/Holiday/year/"+fechaInicial.getFullYear());
+            const responseFestivosFinal = await fetch("https://api-colombia.com/api/v1/Holiday/year/"+fechaFinal.getFullYear());
+            let festivosInicial = await responseFestivosInicial.json();
+            let festivosFinal = await responseFestivosFinal.json();
+            festivosInicial = festivosInicial.map(function(e){return new Date(e.date).toISOString().split("T")[0]})
+            festivosFinal = festivosFinal.map(function(e){return new Date(e.date).toISOString().split("T")[0]});
             while (fechaInicial <= fechaFinal) {
                 let mesActual = fechaInicial.getMonth()+1;
-                let objMes = arrData.find(function(e){return e.mes ===mesActual});
-                /*
-                console.log(mesActual);*/
-                if(!objMes){
-                    objMes = {
-                        "mes":mesActual,
-                        "nombre":app.arrMeses.filter(function(e){return e.id == mesActual})[0].nombre,
-                        "dias":0,
-                        "valor_dia":0,
-                        "valor_total":0
+                let vigencia = fechaInicial.getFullYear();
+                let dia = fechaInicial.getDay();
+                let objMes = arrData.find(function(e){return e.mes ===mesActual && e.vigencia == vigencia});
+                let dateString = fechaInicial.toISOString().split("T")[0];
+                if(dia != 0 && !festivosInicial.includes(dateString) && !festivosInicial.includes(dateString)){
+                    if(!objMes){
+                        objMes = {
+                            "mes":mesActual,
+                            "nombre":app.arrMeses.filter(function(e){return e.id == mesActual})[0].nombre,
+                            "vigencia":vigencia,
+                            "dias":0,
+                            "valor_dia":0,
+                            "valor_total":0
+                        }
+                        arrData.push(objMes);
                     }
-                    arrData.push(objMes);
+                    objMes.dias+=1;
+                    objMes.valor_dia = valorDia;
+                    objMes.valor_total = valorDia*objMes.dias;
+                    totalDias += 1;
                 }
-                objMes.dias+=1;
-                objMes.valor_dia = valorDia;
-                objMes.valor_total = valorDia*objMes.dias;
-                totalDias += 1;
-
                 fechaInicial.setDate(fechaInicial.getDate()+1);
             }
+            arrData.forEach(e => {totalValor+=e.valor_total});
             this.arrVacaciones = arrData;
             this.txtDias = totalDias;
-        },
-        addItem:function(){
-            if(this.objContrato.salario == "" || this.txtDias <= 0 || this.txtDias == ""){
-                Swal.fire("Atención!","El salario y los dias no pueden estar vacios.","warning");
-                return false;
-            }
-            let valorDia = Math.ceil(app.objContrato.salario/30);
-            let valorTotal = valorDia*this.txtDias;
-            this.arrVacaciones.push(
-                {
-                    mes:app.arrMeses.filter(function(e){return e.id == app.selectMes})[0],
-                    dias:app.txtDias,
-                    valor_dia:valorDia,
-                    valor_total:valorTotal
-                }
-            );
-            this.getTotal();
-        },
-        getTotal:function(){
-            this.txtTotal = 0;
-            for (let i = 0; i < app.arrVacaciones.length; i++) {
-                const e = this.arrVacaciones[i];
-                this.txtTotal += e.valor_total;
-            }
-        },
-        delItem:function(index="del"){
-            if(index >= 0){
-                this.arrVacaciones.splice(index,1);
-            }else if(index=="del"){
-                this.arrVacaciones = [];
-            }
-            this.getTotal();
+            this.txtTotal = totalValor;
         },
         selectItem:function ({...data}){
             this.objContrato = data;
