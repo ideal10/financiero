@@ -462,7 +462,7 @@ var app = new Vue({
                 }
             } 
             else if (this.tipoPresupuesto == 2 || this.tipoPresuDet == 2) {
-                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "") {
+                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador == "" || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "") {
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
