@@ -33,6 +33,7 @@
 
                 for ($i=4; $i <= $lastRowFormatos ; $i++) {
                     //pasa de número a fecha Y-m-d
+                    $fechaIni = "2024-01-01";
                     $mes = strtoupper(strClean(replaceChar($hojaDatos->getCell("A$i")->getValue())));
                     switch ($mes) {
                         case 'ENERO':
@@ -75,6 +76,7 @@
                         $fechaIni = "2024-01-01";
                             break;
                     }
+                    
                     //Limpia los códigos de espacios dobles, luego lo vuelve array y valida que todos tengan 8 cifras y valida que existan en el catalogo como producto
                     $codigos = $hojaDatos->getCell("B$i")->getValue();
                     $codigos = preg_replace("/\s+/", " ", trim($codigos));

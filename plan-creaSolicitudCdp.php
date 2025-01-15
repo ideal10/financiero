@@ -139,7 +139,7 @@
 
                             <div class="form-control justify-between w-25" v-show="tipoPresupuesto==2">
                                 <label class="form-label m-0" for=""></label>
-                                <input type="text" v-model="nomSector">
+                                <input type="text" v-model="nomSector" readonly>
                             </div>
 
 
@@ -230,7 +230,7 @@
                             </div>
 
                             <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
-                                <label class="form-label m-0" for="">CPC<span class="text-danger fw-bolder">*</span></label>
+                                <label class="form-label m-0" for="">CPC</label>
                                 <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
                             </div>
                         </div>

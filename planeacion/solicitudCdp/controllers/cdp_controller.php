@@ -156,7 +156,33 @@
             die();
         }
 
+        public function anula() {
+            if (!empty($_SESSION)) {
+                $id = $_POST["id"];
+                $resp = $this->anula_solicitud($id);
+                if ($resp > 0) {
+                    $arrResponse = array("status" => true, "msg" => "Anulado con exito");
+                } else {
+                    $arrResponse = array("status" => false, "msg" => "Error al anular");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
         /* editar */
+        public function visualizar() {
+            if (!empty($_SESSION))  {
+                $id = $_POST["id"];
+                $dataCab = $this->get_data_cab($id);
+                $dataDet = $this->get_data_det($id);
+                $valorTotal = $this->sum_total_det($id);
+                $consecutivos = $this->get_consecutivos();
+                $arrResponse = array("consecutivos" => $consecutivos, "cabecera" => $dataCab, "detalle" => $dataDet, "total" => $valorTotal);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -183,6 +209,10 @@
             $obj->save();
         } else if ($accion == "getSearch") {
             $obj->getSearch();
+        } else if ($accion == "anula") {
+            $obj->anula();
+        } else if ($accion == "visualizar") {
+            $obj->visualizar();
         }
     }
 ?>
