@@ -518,8 +518,8 @@ date_default_timezone_set("America/Bogota");
                     <td class="titulos2">Cuenta CCPET</td>
                     <td class="titulos2">Fuente</td>
                     <td class="titulos2">CPC</td>
-                    <td class="titulos2">Divipola</td>
-                    <td class="titulos2">CHIP</td>
+                    <!-- <td class="titulos2">Divipola</td>
+                    <td class="titulos2">CHIP</td> -->
                     <td class="titulos2">Valor</td>
                 </tr>
                 <?php
@@ -552,8 +552,6 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:20%;'>" . $_POST['dcuenta'][$x] . "</td>
 								<td style='width:10%;'>" . $_POST['dfuente'][$x] . "</td>
 								<td style='width:20%;'>" . $_POST['dproductoservicio'][$x] . " - " . $_POST['nomCpc'][$x] . "</td>
-								<td style='width:20%;'>" . $_POST['ddivipola'][$x] . "</td>
-								<td style='width:20%;'>" . $_POST['dchip'][$x] . "</td>
 								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 							</tr>";
                     $gas = $_POST['dvalor'][$x];
@@ -573,7 +571,7 @@ date_default_timezone_set("America/Bogota");
 						<input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
 						<input type='hidden' name='letras' id='letras' value='$_POST[letras]'/>
 						<tr class=$iter1>
-							<td colspan='10' style='text-align:right;'>Total:</td>
+							<td colspan='8' style='text-align:right;'>Total:</td>
 							<td style='text-align:right;'>$_POST[cuentagas]</td>
 						</tr>
 						<tr>

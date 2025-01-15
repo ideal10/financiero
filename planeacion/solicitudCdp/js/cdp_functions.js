@@ -797,6 +797,7 @@ var app = new Vue({
             this.nombreBpinSeleccionado = data.nombre;
             this.codFuente = data.fuente;
             this.nomSector = data.nombre_sector;
+            this.idBpin = item.id;
             this.isModalRubro = false;
             this.calcularSaldo();
             console.log(data);
@@ -811,6 +812,7 @@ var app = new Vue({
             this.bpimSeleccionado = '';
             this.nombreBpinSeleccionado = '';
             this.codFuente = '';
+            this.idBpin = '';
             this.isModalRubro = false;
         }
     },
