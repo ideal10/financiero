@@ -46,18 +46,21 @@ class MYPDF extends TCPDF
         $this->Cell(0.1);
         $this->Cell(26, 25, '', 'R', 0, 'L');
         $this->SetY(8);
-        $this->SetX(80);
+        $this->SetX(67);
         $this->SetFont('helvetica', 'B', 9);
         $this->Cell(160, 15, strtoupper("$rs"), 0, 0, 'C');
         $this->SetFont('helvetica', 'B', 7);
         $this->SetY(12);
-        $this->SetX(80);
+        $this->SetX(67);
         $this->Cell(160, 15, 'NIT: ' . $nit, 0, 0, 'C');
         //*****************************************************************************************************************************
         $this->SetFont('helvetica', 'B', 9);
         $this->SetY(23);
-        $this->SetX(36);
-        $this->Cell(251, 12, "CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL", 'T', 0, 'C');
+        $this->SetX(36.2);
+        $this->Cell(251, 12, '', 'T', 0, 'C');
+        $this->SetY(23);
+        $this->SetX(20);
+        $this->Cell(251, 12, "CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL", '', 0, 'C');
         $this->SetFont('helvetica', 'B', 6);
         $this->SetY(10);
         $this->SetX(257);
@@ -164,10 +167,10 @@ if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
     $crit3 = " AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
 
-$pdf->SetFont('helvetica', 'B', 8);
-$pdf->MultiCell(277, 5, 'EL SUSCRITO ' . $_POST['nomcargo'][0], '0', 'C');
+$pdf->SetFont('helvetica', 'B', 10);
+$pdf->MultiCell(277, 5, 'EL SUSCRITO ' . strtoupper($_POST['nomcargo'][0]), '0', 'C');
 $pdf->Cell(277, 4, 'CERTIFICA:', 0, 0, 'C');
-$pdf->SetFont('helvetica', '', 7);
+$pdf->SetFont('helvetica', '', 9);
 $pdf->ln(5);
 $pdf->MultiCell(277, 4, 'Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de ' . $_POST['vigencia'] . ', existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:', 0, 'L', false, 1, '', '', true, 0, false, true, 0, 'T', false);
 $pdf->ln(2);
@@ -175,15 +178,19 @@ $pdf->SetFont('helvetica', 'B', 8);
 $y = $pdf->GetY();
 $pdf->SetFillColor(245, 245, 245);
 $pdf->Cell(25, 7, "SOLICITANTE:", 'RB', 0, 'L', true);
-$pdf->SetFont('helvetica', '', 7);
+$pdf->SetFont('helvetica', '', 9);
 $pdf->Cell(252, 7, $_POST['solicita'], 0, 1, 'L', false, 0, 0, false, '', 'C');
 $pdf->SetFont('helvetica', 'B', 8);
+
 $contobj = $pdf->getNumLines($_POST['objeto'], 252);
-$altobj = $contobj * 3;
+$altobj = $contobj * 4;
+
 $pdf->SetFillColor(245, 245, 245);
 $pdf->Cell(25, $altobj, "OBJETO:", 'R', 0, 'L', true);
-$pdf->SetFont('helvetica', '', 7);
+$pdf->SetFont('helvetica', '', 9);
 $pdf->MultiCell(252, $altobj, $_POST['objeto'], 'T', 'L', false, 1, '', '', true, 0, false, true, '', 'T', false);
+
+
 
 $pdf->RoundedRect(10, $y, 277, $altobj + 7, 1, '1111');
 $pdf->ln(2);
@@ -293,10 +300,10 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
             $pdf->Line(170, $v, 260, $v);
             $v2 = $pdf->gety();
             $pdf->Cell(150, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-            $pdf->Cell(150, 4, '' . $_POST['nomcargo'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+            $pdf->Cell(150, 4, '' . strtoupper($_POST['nomcargo'][0][$x]), 0, 1, 'C', false, 0, 0, false, 'T', 'C');
             $pdf->SetY($v2);
             $pdf->Cell(410, 4, '' . $_POST['ppto'][$x + 1], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-            $pdf->Cell(410, 4, '' . $_POST['nomcargo'][$x + 1], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+            $pdf->Cell(410, 4, '' . strtoupper($_POST['nomcargo'][$x + 1]), 0, 1, 'C', false, 0, 0, false, 'T', 'C');
 
         } else {
             $v = $v + 5;
@@ -304,7 +311,7 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
 
             $pdf->Line(105, $v, 195, $v);
             $pdf->Cell(280, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-            $pdf->Cell(280, 4, '' . $_POST['nomcargo'][$x], 0, 0, 'C', false, 0, 0, false, 'T', 'C');
+            $pdf->Cell(280, 4, '' . strtoupper($_POST['nomcargo'][$x]), 0, 0, 'C', false, 0, 0, false, 'T', 'C');
         }
         $v3 = $pdf->gety();
     }

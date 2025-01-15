@@ -33,7 +33,49 @@
 
                 for ($i=4; $i <= $lastRowFormatos ; $i++) {
                     //pasa de número a fecha Y-m-d
-                    $fechaIni = $this->convertirNumeroAFecha($hojaDatos->getCell("A$i")->getValue());
+                    $fechaIni = "2024-01-01";
+                    $mes = strtoupper(strClean(replaceChar($hojaDatos->getCell("A$i")->getValue())));
+                    switch ($mes) {
+                        case 'ENERO':
+                            $fechaIni = "2024-01-01";
+                            break;
+                        case 'FEBRERO':
+                            $fechaIni = "2024-02-01";
+                            break;
+                        case 'MARZO':
+                            $fechaIni = "2024-03-01";
+                            break;
+                        case 'ABRIL':
+                            $fechaIni = "2024-04-01";
+                            break;
+                        case 'MAYO':
+                            $fechaIni = "2024-05-01";
+                            break;
+                        case 'JUNIO':
+                            $fechaIni = "2024-06-01";
+                            break;
+                        case 'JULIO':
+                            $fechaIni = "2024-07-01";
+                            break;
+                        case 'AGOSTO':
+                            $fechaIni = "2024-08-01";
+                            break;
+                        case 'SEPTIEMBRE':
+                            $fechaIni = "2024-09-01";
+                            break;
+                        case 'OCTUBRE':
+                            $fechaIni = "2024-10-01";
+                            break;
+                        case 'NOVIEMBRE':
+                            $fechaIni = "2024-11-01";
+                            break;
+                        case 'DICIEMBRE':
+                            $fechaIni = "2024-12-01";
+                            break;
+                        default:
+                        $fechaIni = "2024-01-01";
+                            break;
+                    }
                     
                     //Limpia los códigos de espacios dobles, luego lo vuelve array y valida que todos tengan 8 cifras y valida que existan en el catalogo como producto
                     $codigos = $hojaDatos->getCell("B$i")->getValue();
