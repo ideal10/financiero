@@ -437,6 +437,7 @@ var app = new Vue({
                     this.modalidad = item.nombre_modalidad;
                     this.modalPaa = false;
                     this.paa = this.paaCopy;
+                    this.objeto =item.descripcion
                     break;
 
                 case "modalSector":

@@ -166,6 +166,8 @@
                                     <option value="1">Obra</option>
                                     <option value="2">Consultora servicio</option>
                                     <option value="3">Suministro y/o compraventa</option>
+                                    <option value="4">Prestacion de servicios</option>
+                                    <option value="5">Otro</option>
                                 </select>
                             </div>
 
