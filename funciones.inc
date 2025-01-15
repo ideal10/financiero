@@ -1538,12 +1538,12 @@
 		$sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$cuenta'";
 		$result = mysqli_query($linkbd, $sql);
 		$nomarea = mysqli_fetch_assoc($result);
-		$nombreArray = array_filter([ 
-			$nomarea['nombre1'], 
-			$nomarea['nombre2'], 
-			$nomarea['apellido1'], 
-			$nomarea['apellido2'], 
-			$nomarea['razonsocial'] 
+		$nombreArray = array_filter([
+			$nomarea['nombre1'],
+			$nomarea['nombre2'],
+			$nomarea['apellido1'],
+			$nomarea['apellido2'],
+			$nomarea['razonsocial']
 		]);
 		$nombre = implode(' ', $nombreArray);
 		return $nombre;
@@ -2788,11 +2788,15 @@
 		} else {
 			$fechabackup = 'Sin Fecha';
 		}
+
 		$nombre_archivo = $_SERVER['REQUEST_URI'];
-		if ( strpos($nombre_archivo, '/') !== FALSE ){
-			$nombre_archivo = array_pop(explode('/', $nombre_archivo));
+
+        if (strpos($nombre_archivo, '/') !== false) {
+            $exploded = explode('/', $nombre_archivo);
+			$nombre_archivo = array_pop($exploded);
 		}
-		$htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
+
+        $htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
         <div class="d-flex"><button type="button" onClick="location.href=\'principal.php\'" class="btn btn-dropdown">Inicio</button>';
 		switch ($modulo){
 			case "plan":{
@@ -2963,7 +2967,7 @@
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][1].'</ul>
+							<ul>'.@$_SESSION['linksette'][1].'</ul>
 						</div>
 					</div>
                     <div class="dropdown-container">
