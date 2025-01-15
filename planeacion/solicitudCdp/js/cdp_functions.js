@@ -1,5 +1,5 @@
 const URL = "planeacion/solicitudCdp/controllers/cdp_controller.php";
-const URLEXCEL = "";
+const URLEXCEL = "plan-solicitudCdpExcel.php";
 const URLPDF = "";
 
 var app = new Vue({
@@ -74,19 +74,44 @@ var app = new Vue({
             idBpin: '',
             modalDetalleSectorial: false,
             arraySectorial: [], arraySectorialCopy: [],
-            codSectorial: '',
+            codSectorial: '0',
             modalPoliticaPublica: false,
             politicasPublicas: [], politicasPublicasCopy: [],
-            codPoliticaPublica: '',
+            codPoliticaPublica: '1000',
             /* valores */
             saldo: '',
             valor: '',
             valorFormat: '',
+            valorTotalDet: 0,
             /* agregar */
             arrayDetalles: [],
 
             //buscar
             dataSearch: [], dataSearchCopy: [],
+
+            //visualizar
+            arrConsecutivos: [],
+            consecutivo: '',
+
+            //Variables agregadas por Ricardo
+            isModalRubro:false,
+            selectSector:0,
+            selectPrograma:0,
+            selectProducto:0,
+            selectSectorData:0,
+            selectProgramaData:0,
+            selectProductoData:0,
+            arrBpim:[],
+            arrProgramas:[],
+            arrSectores:[],
+            arrProductos:[],
+            arrProgramasData:[],
+            arrSectoresData:[],
+            arrProductosData:[],
+            arrBpimCopy:[],
+
+            bpimSeleccionado: '',
+            nombreBpinSeleccionado: '',
         }
     },
     mounted() {
@@ -94,11 +119,59 @@ var app = new Vue({
 
         if (this.intPageVal == 1) {
             this.get();
+            //Funcion agregadas por Ricardo
+            this.getData();
         } else if (this.intPageVal == 2) {
             this.getSearch();
-        } 
+        } else if (this.intPageVal == 3) {
+            this.getVisualizar();
+        }
+
+        
     },
     methods: {
+
+        /* metodos para traer información del Proyecto */
+
+        getData: async function(){
+            const formData = new FormData();
+            formData.append("action","get");
+            this.isLoading = true;
+            const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrBpim = objData.bpim;
+            this.arrSectores = objData.sectores;
+            this.arrSectoresData = objData.sectores;
+            this.arrFuentesCopy = objData.fuentes;
+            this.arrBpimCopy = objData.bpim;
+            this.arrData = objData.proyectos;
+            this.arrDataCopy = objData.proyectos
+            this.txtResultadosBpim = this.arrBpim.length;
+        },
+
+        filter:function(type=""){
+            console.log(type, this.selectSector);
+            if(type=="sector" && this.selectSector != 0){
+                this.arrProductos = [];
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector})];
+                this.arrProgramas = Array.from(new Set(
+                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.programa,nombre:e.nombre_programa})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="programa" && this.selectPrograma != 0){
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector && e.programa==app.selectPrograma})];
+                this.arrProductos = Array.from(new Set(
+                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.producto,nombre:e.nombre_producto})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="producto" && this.selectProducto != 0){
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{
+                    return e.sector==app.selectSector && e.programa==app.selectPrograma && e.producto==app.selectProducto}
+                )];
+            }else{
+                this.arrBpimCopy = [...this.arrBpim];
+            }
+        },
+
         /* metodos para traer información */
         async get() {
             const formData = new FormData();
@@ -111,7 +184,9 @@ var app = new Vue({
             this.tipoGastos = objData.tipoGastos;
             this.sectores = this.sectoresCopy = objData.sectores;
             this.secciones = objData.secciones;
+            this.codDependencia = this.secciones[0];
             this.vigenciasGastos = objData.vigGasto;
+            this.vigGasto = this.vigenciasGastos[0];
             this.fuentes = this.fuentesCopy = objData.fuentes;
             this.arraySectorial = this.arraySectorialCopy = objData.detalleSectorial;
             this.politicasPublicas = this.politicasPublicasCopy = objData.politicasPublicas;
@@ -126,6 +201,33 @@ var app = new Vue({
             const objData = await response.json();
             this.dataSearch = this.dataSearchCopy = objData.data;
             this.isLoading = false;
+        },
+
+        async getVisualizar() {
+            this.id = new URLSearchParams(window.location.search).get('id');
+            const formData = new FormData();
+            formData.append("action","visualizar");
+            formData.append("id",this.id);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrConsecutivos = objData.consecutivos;
+            this.consecutivo = objData.cabecera.consecutivo;
+            this.fechaSolicitud = objData.cabecera.fecha_solicitud;
+            this.fechaVencimiento = objData.cabecera.fecha_solicitud;
+            this.codPaa = objData.cabecera.codigo_plan_compras;
+            this.modalidad = objData.cabecera.nombre_modalidad;
+            this.nomPaa = objData.cabecera.descripcion_plan_compras;
+            this.codArea = objData.cabecera.nombrearea;
+            this.tipoPresupuesto = objData.cabecera.tipo_presupuesto;
+            this.codSector = objData.cabecera.cod_sector;
+            this.nomSector = objData.cabecera.nombre_sector;
+            this.tipoDocumento = objData.cabecera.tipo_documento;
+            this.tipoContrato = objData.cabecera.tipo_contrato;
+            this.numeroActo = objData.cabecera.numero_acto;
+            this.fechaActo = objData.cabecera.fecha_acto;
+            this.objeto = objData.cabecera.objeto;
+            this.arrayDetalles = objData.detalle;
+            this.valorTotalDet = objData.total;
         },
 
         /* metodos para procesar información */
@@ -158,7 +260,7 @@ var app = new Vue({
 
             switch (option) {
                 case "cuentaccpet":
-                    if (this.tipoPresupuesto == "" || (this.tipoPresupuesto == 3 && this.tipoPresuDet == "")) {
+                    if (this.tipoPresupuesto == "") {
                         Swal.fire("Atención!","Debe seleccionar primero el tipo de presupuesto","warning");
                         return false;
                     }
@@ -335,6 +437,7 @@ var app = new Vue({
                     this.modalidad = item.nombre_modalidad;
                     this.modalPaa = false;
                     this.paa = this.paaCopy;
+                    this.objeto =item.descripcion
                     break;
 
                 case "modalSector":
@@ -462,7 +565,7 @@ var app = new Vue({
                 }
             } 
             else if (this.tipoPresupuesto == 2 || this.tipoPresuDet == 2) {
-                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "") {
+                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador == "" || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "") {
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
@@ -492,12 +595,13 @@ var app = new Vue({
                 codPoliticaPublica: this.codPoliticaPublica,
                 valor: this.valor
             });
-    
+            this.valorTotalDet = parseFloat(this.valorTotalDet) + parseFloat(this.valor); 
             this.arrayDetalles.push(dataTemp);
             this.tipoPresuDet = this.cuenta = this.codFuente = this.cpc = this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = this.codSectorial = this.codPoliticaPublica = this.saldo = this.valorFormat = this.valor = "";
         },
 
         delDet(index) {
+
             this.arrayDetalles.splice(index, 1);
         },
         
@@ -564,7 +668,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                windows.location.reload();
+                                window.location.reload();
                                 // window.location.href="plan-planAnualComprasEditar"+'?id='+objData.id;
                             },1500);
                         }
@@ -576,7 +680,49 @@ var app = new Vue({
             });
         },
 
+        async anulaSolicitud(id, index) {
+            const formData = new FormData();
+            formData.append("action","anula");
+            formData.append("id",id);
+
+            Swal.fire({
+                title:"¿Estás segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        app.dataSearchCopy[index].estado = 'N';
+                        app.dataSearch[index].estado = 'N';
+                        Swal.fire("Guardado",objData.msg,"success");
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
         /* Formatos para mostrar información */
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="plan-visualizarSolicitudCdp"+'?id='+id;
+        },
+
         formatInputNumber(conFormato, sinFormato) {
             this[conFormato] = this.formatNumber(this[conFormato]);
             this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
@@ -618,7 +764,55 @@ var app = new Vue({
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
         },
+
         /* enviar informacion excel o pdf */
+        excel: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLEXCEL;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("data", JSON.stringify(this.dataSearch));
+        
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        selectProyecto: function(data) {
+            this.codSector = data.sector;
+            this.codPrograma = data.programa;
+            this.codProducto = data.producto;
+            this.codIndicador = data.indicador;
+            this.codBpin = data.codigo;
+            this.bpimSeleccionado = data.codigo;
+            this.nombreBpinSeleccionado = data.nombre;
+            this.codFuente = data.fuente;
+            this.nomSector = data.nombre_sector;
+            this.isModalRubro = false;
+            this.calcularSaldo();
+            console.log(data);
+        },
+
+        limpiarProyecto: function() {
+            this.codSector = '';
+            this.codPrograma = '';
+            this.codProducto = '';
+            this.codIndicador = '';
+            this.codBpin = '';
+            this.bpimSeleccionado = '';
+            this.nombreBpinSeleccionado = '';
+            this.codFuente = '';
+            this.isModalRubro = false;
+        }
     },
     computed:{
 

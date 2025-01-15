@@ -307,11 +307,23 @@
                                     </option>
                                 </select>
                             </div>
+
+                            <div class="col-md-2" style="display: grid; align-content:center;">
+								<label for="" style="margin-bottom: 0; ">Origen:</label>
+							</div>
+							<div class="col-md-2" style="padding: 4px">
+                                <select v-model="origen" class="form-control select" v-on:change="selectOrigen()" style = "font-size: 10px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
+                                    <option v-bind:value = "-1">Seleccione una opción</option>
+                                    <option v-for="origen in origenes" v-bind:value = "origen.value">
+                                        {{ origen.text }}
+                                    </option>
+                                </select>
+                            </div>
 						</div>
 					</div>
                 </div>
 
-                <div v-show="mostrarCrearRp">
+                <div v-show = "origen != -1" v-show="mostrarCrearRp">
 
                     <div class="row">
                         <div class="col-12">
@@ -323,11 +335,26 @@
                         <div class="col-12">
                             <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
-                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                <!-- <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0;">Consecutivo:</label>
                                 </div>
                                 <div class="col-md-1" style="padding: 1px">
                                     <input type="text" id="consecutivo" name="consecutivo" class="form-control" style =  text-align:center;" v-model="consecutivo" readonly>
+                                </div> -->
+
+                                <div v-show="show_cdp_basico" class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-size:14px;">N&uacute;mero cdp:</label>
+                                </div>
+
+                                <div v-show="show_cdp_basico" class="col-md-1" style="padding: 2px">
+                                    <input type="text" id="cdp" name="cdp" class="form-control colordobleclik" style =  text-align:center;"  v-on:dblclick="ventanaCdp" v-on:change = "buscarCdp"  v-model="cdp" autocomplete="off" >
+                                </div>
+
+                                <div v-show="show_registro_contrato" class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0;">Reg. contrato:</label>
+                                </div>
+                                <div v-show="show_registro_contrato" class="col-md-1" style="padding: 1px">
+                                    <input type="text" id="reg_contrato" name="reg_contrato" class="form-control colordobleclik" style =  text-align:center;" v-on:dblclick="ventanaRegistroContrato" v-model="reg_contrato" readonly>
                                 </div>
 
                                 <div class="col-md-1" style="display: grid; align-content:center;">
@@ -373,14 +400,6 @@
                             <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
                                 <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0; font-size:14px;">N&uacute;mero cdp:</label>
-                                </div>
-
-                                <div class="col-md-1" style="padding: 2px">
-                                    <input type="text" id="cdp" name="cdp" class="form-control colordobleclik" style =  text-align:center;"  class="form-control colordobleclik" v-on:dblclick="ventanaCdp" v-on:change = "buscarCdp"  v-model="cdp" autocomplete="off" >
-                                </div>
-
-                                <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0;">Fecha Cdp:</label>
                                 </div>
                                 <div class="col-md-1" style="padding: 1px">
@@ -402,7 +421,8 @@
                                     <label for="" style="margin-bottom: 0;">Objeto:</label>
                                 </div>
                                 <div class="col-md-10" style="padding: 1px">
-                                    <input type="text" id="objeto" name="objeto" class="form-control" v-model="objeto">
+                                    <textarea class="resize-vertical" id="objeto" name="objeto" rows="2" v-model="objeto" style="max-height:100px; width: 100%;"></textarea>
+                                    <!-- <input type="text" id="objeto" name="objeto" class="form-control" v-model="objeto"> -->
                                 </div>
 
 
@@ -416,7 +436,7 @@
                                 </div>
 
                                 <div class="col-md-1" style="padding: 2px">
-                                    <input type="text" id="tercero" name="tercero" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:change = "buscarTercero" onDblClick="despliegamodal2('visible','2')" autocomplete="off">
+                                    <input type="text" id="tercero" name="tercero" v-model="tercero" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:change = "buscarTercero" onDblClick="despliegamodal2('visible','2')" autocomplete="off">
                                 </div>
                                 <div class="col-md-3" style="padding: 2px">
                                     <input type="text" id="ntercero" name="ntercero" class="form-control" readonly>
@@ -480,6 +500,112 @@
 							</div>
 						</transition>
 					</div>
+
+                    <div v-show="showModal_reg_contrato" class="modal">
+                        <div class="modal-dialog modal-lg" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Contratos Registrados</h5>
+                                    <button type="button" @click="showModal_reg_contrato = false" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Contrato</th>
+                                                    <th>Fecha Registro</th>
+                                                    <th>Objeto</th>
+                                                    <th>Valor</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="reg_contrato in reg_contratos" v-on:click="seleccionarRegContrato(reg_contrato)">
+                                                    <td>{{ reg_contrato.contrato }}</td>
+                                                    <td>{{ reg_contrato.fecha }}</td>
+                                                    <td>{{ reg_contrato.objeto }}</td>
+                                                    <td>{{ reg_contrato.valor }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-show="showModal_cpc" class="modal">
+                        <div class="modal-dialog modal-lg" >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Seleccionar CPC</h5>
+                                    <button type="button" @click="verificarSaldos" class="btn btn-close"><div></div><div></div></button>
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" placeholder="Buscar" v-on:keyup="searchGeneralCpc" v-model="searchGeneral.keywordGeneral">
+                                    </div>
+                                </div>
+                                <div class="modal-body">
+                                    <p>{{ cuenta_ccpet_cpc }}, Valor del rubro: {{ formatonumero(valorRubroSel) }} </p>
+                                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Código CPC</th>
+                                                    <th>Nombre CPC</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="cpc in catalogo_cpc" v-on:click="seleccionarCpc(cpc[0], cpc[1])">
+                                                    <td>{{ cpc[0] }}</td>
+                                                    <td>{{ cpc[1] }}</td>
+                                                    <td>{{  }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                        
+
+                                    </div>
+                                    <div class="modal-footer">
+                                        <table class="table table-hover fw-normal">
+                                            <thead>
+                                                <tr>
+                                                    <th>Código CPC</th>
+                                                    <th>Nombre CPC</th>
+                                                    <th>Agrega Valor</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(cpc_seleccionado, index) in codigo_cpc_seleccionados">
+                                                    <td>{{ cpc_seleccionado[0] }}</td>
+                                                    <td>{{ cpc_seleccionado[1] }}</td>
+                                                    <td>
+                                                        <input type="number" min="00" v-on:change="calcularTotal(cpc_seleccionado[0], valorGastoCpc[cpc_seleccionado[0]], cpc_seleccionado[1])" v-model="valorGastoCpc[cpc_seleccionado[0]]" style="text-align:center;">
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-danger" @click="eliminarCpc(cpc_seleccionado[0], valorGastoCpc[cpc_seleccionado[0]])">Eliminar</button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="2" style="text-align:right;">Total:</td>
+                                                    <td style="text-align:center;">{{ formatonumero(totalCpc) }}</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+
+                                        <button type="button" class="btn btn-secondary" @click="verificarSaldos">Cerrar</button>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <div v-show="showModal_cdp">
                         <transition name="modal">
@@ -552,17 +678,17 @@
                             <table class="table table-bordered table-hover">
                                 <thead>
                                     <tr>
-                                        <td class='titulos' style="font: 110% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Tipo de gasto</td>
-                                        <td class='titulos' style="font: 110% sans-serif;">Dependencia</td>
+                                        <!-- <td class='titulos' style="font: 110% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Tipo de gasto</td> -->
+                                        <td class='titulos' style="font: 110% sans-serif; padding-left:2px; border-radius: 5px 0 0 0;">Dependencia</td>
                                         <td class='titulos' style="font: 110% sans-serif;">CSF</td>
                                         <td class='titulos' style="font: 110% sans-serif;">Vig. del gasto</td>
-                                        <td class='titulos' style="font: 110% sans-serif;">Cuenta</td>
+                                        <td class='titulos' style="font: 110% sans-serif;">Cuenta CCPET</td>
                                         <td class='titulos' style="font: 110% sans-serif;">BPIM</td>
-                                        <td class='titulos' style="font: 110% sans-serif;">Program&aacute;tico MGA</td>
+                                        <td class='titulos' style="font: 110% sans-serif;">Indicador Producto</td>
                                         <td class='titulos' style="font: 110% sans-serif;">Fuentes</td>
                                         <td class='titulos' style="font: 110% sans-serif;">CPC</td>
-                                        <td class='titulos' style="font: 110% sans-serif;">Divipola</td>
-                                        <td class='titulos' style="font: 110% sans-serif;">Terceros CHIP</td>
+                                        <!-- <td class='titulos' style="font: 110% sans-serif;">Divipola</td>
+                                        <td class='titulos' style="font: 110% sans-serif;">Terceros CHIP</td> -->
                                         <td class='titulos' style="font: 110% sans-serif; padding-right:5px;">Valor</td>
                                     </tr>
                                 </thead>
@@ -572,18 +698,18 @@
                                         $co2='zebra2';
                                     ?>
                                     <tr v-for="(detalle, index) in detallesCdp"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; height: 5px; cursor: pointer !important; style=\"cursor: hand\";'>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[18] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[17] }}</td>
+                                        <!-- <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[18] }}</td> -->
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[17] }} {{ buscarDependencia(detalle[17]) }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[12] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[14] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[3] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[16] }} </td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }} </td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[19] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[20] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:#29FFA3;" align="right" v-on:dblclick="cambiarValor(index)" >
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[14] }} {{ buscarVigencia(detalle[14]) }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[3] }} {{ buscarCuentaCcp(detalle[3]) }} </td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[16] }} {{ buscarBpim(detalle[16]) }} </td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }} {{ buscarFuente(detalle[5]) }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px;  background-color:#b3aca4;" v-on:dblclick="verificarCpc(index, detalle[3])">{{ detalle[4] }} {{ buscarCpcAgregados(detalle[3])  }} </td>
+                                        <!-- <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[19] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[20] }}</td> -->
+                                        <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:#b3aca4;" align="center" v-on:dblclick="cambiarValor(index)" >
                                             {{ formatonumero(valorReg[index]) }}
                                         </td>
 
@@ -596,7 +722,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr class='saludo1'>
-                                        <td colspan = '11' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
+                                        <td colspan = '8' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
                                         <td align="right" style='font-size:14px;'> {{ formatonumero(totalRp()) }}</td>
                                     </tr>
                                 </tfoot>

@@ -296,7 +296,7 @@
                                     <th>Producto</th>
                                     <th>Indicador Producto</th>
                                     <th>Proyecto</th>
-                                    <th>Cuenta</th>
+                                    <th>Cuenta CCPET</th>
                                     <th>Fuente</th>
                                     <th>CPC</th>
                                     <th>Medio pago</th>

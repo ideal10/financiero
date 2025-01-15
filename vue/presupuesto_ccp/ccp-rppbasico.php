@@ -72,6 +72,55 @@
         $out['cdps'] = $cdps;
     }
 
+    if($action == 'cargarRegContratos'){
+
+        $regContratos = array();
+        $fecha = $_GET['fecha'];
+        $vigencia = $_GET['vigencia'];
+        $sqlr = "SELECT * FROM ccp_registro_contrato WHERE estado = 'S' AND vigencia = '$vigencia'";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_assoc($res)){
+            array_push($regContratos, $row);
+        }
+
+        $out['regContratos'] = $regContratos;
+    }
+
+    if($action == 'cuentasCcpet'){
+
+        $cuentasCppet = [];
+        $proyectos = [];
+        $fuentes = [];
+
+        $sqlr = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND version = $maxVersion";
+        $res = mysqli_query($linkbd, $sqlr);
+
+        while($row = mysqli_fetch_row($res)){
+            array_push($cuentasCppet, $row);
+        }
+
+        $sqlrProyectos = "SELECT codigo, nombre FROM ccpproyectospresupuesto";
+        $resProyectos = mysqli_query($linkbd, $sqlrProyectos);
+        while($row = mysqli_fetch_row($resProyectos)){
+            array_push($proyectos, $row);
+        }
+
+        $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
+        $resFuentes = mysqli_query($linkbd, $sqlrFuentes);
+        while($row = mysqli_fetch_row($resFuentes)){
+            array_push($fuentes, $row);
+        }
+
+        $out['fuentes'] = $fuentes;
+
+        $out['proyectos'] = $proyectos;
+
+        $out['cuentasCppet'] = $cuentasCppet;
+
+
+
+    }
+
     if($action == 'cargarRps'){
 
         $rps = array();
@@ -290,7 +339,6 @@
             $sqlr = "UPDATE ccpetrp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
         }
-        /* var_dump($_POST["detallesRp"]); */
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
@@ -308,55 +356,57 @@
         if(mysqli_query($linkbd, $sqlr)){
 
             for($x = 0; $x < count($_POST["detallesRp"]); $x++){
+                
+                    $vigencia = '';
+                    $consecutivo = '';
+                    $rubro = '';
+                    $fuente = '';
+                    $valor = '';
+                    $saldo = '';
+                    $indicador_producto = '';
+                    $medio_pago = '';
+                    $codigo_vigenciag = '';
+                    $bpim = '';
+                    $seccion_presupuestal = '';
+                    $tipo_gasto = '';
+                    $divipola = '';
+                    $chip = '';
+                    $productoservicio = '';
 
-                $vigencia = '';
-                $consecutivo = '';
-                $rubro = '';
-                $fuente = '';
-                $valor = '';
-                $saldo = '';
-                $indicador_producto = '';
-                $medio_pago = '';
-                $codigo_vigenciag = '';
-                $bpim = '';
-                $seccion_presupuestal = '';
-                $tipo_gasto = '';
-                $divipola = '';
-                $chip = '';
-                $productoservicio = '';
+                    $vigencia = $_POST["vigencia"];
+                    $consecutivo = $_POST["consecutivo"];
+                    if($estado == 'S'){
 
-                $vigencia = $_POST["vigencia"];
-                $consecutivo = $_POST["consecutivo"];
-                if($estado == 'S'){
-
-                    $rubro = $_POST["detallesRp"][$x][3];
-                    $fuente = $_POST["detallesRp"][$x][5];
-                    $valor = $_POST["valorPorReg"][$x];
-                    $saldo = $_POST["valorPorReg"][$x];
-                    $indicador_producto = $_POST["detallesRp"][$x][11];
-                    $medio_pago = $_POST["detallesRp"][$x][12];
-                    $codigo_vigenciag = $_POST["detallesRp"][$x][14];
-                    $bpim = $_POST["detallesRp"][$x][16];
-                    $seccion_presupuestal = $_POST["detallesRp"][$x][17];
-                    $tipo_gasto = $_POST["detallesRp"][$x][18];
-                    $divipola = $_POST["detallesRp"][$x][19];
-                    $chip = $_POST["detallesRp"][$x][20];
-                    $productoservicio = $_POST["detallesRp"][$x][4];
-                }else{
-                    $rubro = $_POST["detallesRp"][$x][3];
-                    $fuente = $_POST["detallesRp"][$x][5];
-                    $valor = $_POST["valorRev"][$x];
-                    $saldo = $_POST["valorRev"][$x];
-                    $indicador_producto = $_POST["detallesRp"][$x][11];
-                    $medio_pago = $_POST["detallesRp"][$x][12];
-                    $codigo_vigenciag = $_POST["detallesRp"][$x][14];
-                    $bpim = $_POST["detallesRp"][$x][16];
-                    $seccion_presupuestal = $_POST["detallesRp"][$x][17];
-                    $tipo_gasto = $_POST["detallesRp"][$x][18];
-                    $divipola = $_POST["detallesRp"][$x][19];
-                    $chip = $_POST["detallesRp"][$x][20];
-                    $productoservicio = $_POST["detallesRp"][$x][4];
-                }
+                        $rubro = $_POST["detallesRp"][$x][3];
+                        $fuente = $_POST["detallesRp"][$x][5];
+                        $valor = $_POST["valorPorReg"][$x];
+                        $saldo = $_POST["valorPorReg"][$x];
+                        $indicador_producto = $_POST["detallesRp"][$x][11];
+                        $medio_pago = $_POST["detallesRp"][$x][12];
+                        $codigo_vigenciag = $_POST["detallesRp"][$x][14];
+                        $bpim = $_POST["detallesRp"][$x][16];
+                        $seccion_presupuestal = $_POST["detallesRp"][$x][17];
+                        $tipo_gasto = $_POST["detallesRp"][$x][18];
+                        $divipola = $_POST["detallesRp"][$x][19];
+                        $chip = $_POST["detallesRp"][$x][20];
+                        $productoservicio = $_POST["detallesRp"][$x][4];
+                    }else{
+                        $rubro = $_POST["detallesRp"][$x][3];
+                        $fuente = $_POST["detallesRp"][$x][5];
+                        $valor = $_POST["valorRev"][$x];
+                        $saldo = $_POST["valorRev"][$x];
+                        $indicador_producto = $_POST["detallesRp"][$x][11];
+                        $medio_pago = $_POST["detallesRp"][$x][12];
+                        $codigo_vigenciag = $_POST["detallesRp"][$x][14];
+                        $bpim = $_POST["detallesRp"][$x][16];
+                        $seccion_presupuestal = $_POST["detallesRp"][$x][17];
+                        $tipo_gasto = $_POST["detallesRp"][$x][18];
+                        $divipola = $_POST["detallesRp"][$x][19];
+                        $chip = $_POST["detallesRp"][$x][20];
+                        $productoservicio = $_POST["detallesRp"][$x][4];
+                    }
+                
+                
 
 
                 /* $rubro = $_POST["detallesCdp"][$x][10];

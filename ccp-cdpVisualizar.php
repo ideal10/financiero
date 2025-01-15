@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
             switch ($row[5]) {
                 case 'S':
                     $_POST['estadoc'] = 'ACTIVO';
-                    $color = " style='background-color:#0CD02A ;color:#fff'";
+                    $color = " style='background-color:#58afb8 ;color:#fff'";
                     break;
                 case 'C':
                     $_POST['estadoc'] = 'COMPLETO';
@@ -371,8 +371,7 @@ date_default_timezone_set("America/Bogota");
     <form name="form2" method="post" action="">
         <table class="inicio ancho">
             <tr>
-                <td class="titulos" colspan="9">.: Certificado Disponibilidad Presupuestal </td>
-                <td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
+                <td class="titulos" colspan="10">.: Certificado Disponibilidad Presupuestal </td>
             </tr>
             <tr>
                 <td style="width:9%;" class="saludo1">N&uacute;mero:</td>
@@ -431,6 +430,13 @@ date_default_timezone_set("America/Bogota");
                         echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[movimiento]' />";
                         ?>
                     </select>
+                    <?php
+                    if (($_POST['numrp'] == 0) && ($_POST['estadoc'] == 'ACTIVO')) {
+
+                        echo "<td><em class='botonflecharoja' onClick='anular();'>Anular</em></td>";
+
+                    }
+                    ?>
                     <input name="estado" type="hidden" id="estado" value="<?php echo $_POST['estado'] ?>">
                 </td>
             </tr>
@@ -439,8 +445,9 @@ date_default_timezone_set("America/Bogota");
                 <?php
                 if (($_POST['numrp'] == 0) && ($_POST['estadoc'] == 'ACTIVO')) {
                     echo "
-							<td colspan='7'><input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='" . $_POST['solicita'] . "'></td>
-							<td><em class='botonflecharoja' onClick='anular();'>Anular</em></td>";
+							<td colspan='8'>
+                                <input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='" . $_POST['solicita'] . "'>
+                            </td>";
 
                 } else {
                     echo "
@@ -450,12 +457,13 @@ date_default_timezone_set("America/Bogota");
             </tr>
             <tr>
                 <td class="saludo1">Objeto:</td>
-                <td colspan="8"><input type="text" name="objeto" style="width:100%;" id="objeto"
-                        onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST['objeto']) ?>">
+                <td colspan="8">
+                    <textarea name="objeto" id="objeto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; " class="estilos-scroll"><?php echo htmlspecialchars($_POST['objeto'])?></textarea>
+                    
                 </td>
             </tr>
             <tr>
-                <td class="saludo1">Versión TRD:</td>
+                <!-- <td class="saludo1">Versión TRD:</td>
                 <td>
                     <input type="text" name="versionTRD" id="versionTRD" value="<?php echo $_POST['versionTRD'] ?>"
                         style="width:100%;">
@@ -469,7 +477,7 @@ date_default_timezone_set("America/Bogota");
                 <td class="saludo1">Código TRD:</td>
                 <td>
                     <input type="text" name="codigoTRD" id="codigoTRD" value="<?php echo $_POST['codigoTRD'] ?>">
-                </td>
+                </td> -->
 
             </tr>
         </table>
@@ -498,10 +506,10 @@ date_default_timezone_set("America/Bogota");
         <div class="subpantalla" style="height:50%; width:99.6%; overflow-x:hidden;">
             <table class="inicio" width="99%">
                 <tr>
-                    <td class="titulos" colspan="12">Detalle CDP</td>
+                    <td class="titulos" colspan="11">Detalle CDP</td>
                 </tr>
                 <tr style="text-align: center;">
-                    <td class="titulos2">Tipo de Gasto</td>
+                    <!-- <td class="titulos2">Tipo de Gasto</td> -->
                     <td class="titulos2">Dependencia</td>
                     <td class="titulos2">Medio de Pago</td>
                     <td class="titulos2">Vig. de Gasto</td>
@@ -535,8 +543,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dchip[]' value='" . $_POST['dchip'][$x] . "'/>
 							<input type='hidden' name='dvalor[]' value='" . $_POST['dvalor'][$x] . "'/>
 							<tr style='text-align:center;' class=$iter1>
-								<td style='width:10%;>1</td>
-								<td style='width:10%;> " . $_POST['dtipoGasto'][$x] . "</td>
+								<td style='width:10%;></td>
 								<td style='width:15%;'>" . $_POST['dsecPresupuestal'][$x] . "</td>
 								<td style='width:5%;'>" . $_POST['dmedioPago'][$x] . "</td>
 								<td style='width:5%;'>" . $_POST['dvigGasto'][$x] . "</td>
@@ -566,7 +573,7 @@ date_default_timezone_set("America/Bogota");
 						<input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
 						<input type='hidden' name='letras' id='letras' value='$_POST[letras]'/>
 						<tr class=$iter1>
-							<td colspan='11' style='text-align:right;'>Total:</td>
+							<td colspan='10' style='text-align:right;'>Total:</td>
 							<td style='text-align:right;'>$_POST[cuentagas]</td>
 						</tr>
 						<tr>

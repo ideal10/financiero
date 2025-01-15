@@ -194,6 +194,29 @@ if($action=='searchGeneral')
 	$out['subClasesGeneral'] = $subClasesGeneral;
 }
 
+if($action=='searchGeneral1')
+{
+	$keywordGeneral = $_POST['keywordGeneral'];
+    $ultimoD = '';
+
+    if(isset($_GET['ultimoDigito'])){
+        $ultimoD = $_GET['ultimoDigito'];
+    }
+
+	$sql = "SELECT MAX(version) FROM ccpetservicios";
+	$res = mysqli_query($linkbd,$sql);
+	$row=mysqli_fetch_row($res);
+	$maxversion=$row[0];
+	$sql = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version='$maxversion' AND grupo LIKE '$ultimoD%' AND (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)";
+	$res = mysqli_query($linkbd,$sql);
+	$subClasesGeneral = array();
+	while($row=mysqli_fetch_row($res))
+	{
+		array_push($subClasesGeneral, $row);
+	}
+	$out['subClasesGeneral'] = $subClasesGeneral;
+}
+
 if($seccion != "")
 {
     $sqlr = "SELECT grupo, titulo FROM ccpetservicios WHERE padre = '$seccion'";

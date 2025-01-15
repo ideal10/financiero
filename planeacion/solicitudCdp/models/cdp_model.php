@@ -58,9 +58,10 @@
         public function get_cuentas_ccpet_funcionamiento($tipoGasto) {
             $filtro = "codigo LIKE '2.1%' ";
             if ($tipoGasto != 0) {
-                $filtro = "codigo LIKE '$tipoGasto%' ";
+                $filtro = "t1.codigo LIKE '$tipoGasto%' ";
             }
-            $sql = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND $filtro AND version = $this->versionGastos ORDER BY codigo";
+            $sql = "SELECT t1.codigo, t1.nombre FROM cuentasccpet t1 INNER JOIN ccpetinicialgastosfun t2 ON t1.codigo = t2.cuenta WHERE t1.version = $this->versionGastos AND $filtro GROUP BY t1.codigo ORDER BY t1.codigo";
+            //$sql = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND $filtro AND version = $this->versionGastos ORDER BY codigo";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -156,7 +157,74 @@
         }
 
         public function search_data() {
-            $sql = "SELECT ps.vigencia, ps.consecutivo, ps.fecha_solicitud, ps.fecha_vencimiento, a.nombrearea AS nombre_area, ps.objeto, ps.estado FROM plan_solicitud_cdp AS ps INNER JOIN planacareas AS a ON ps.id_area_solicitante = a.codarea WHERE ps.vigencia = '$this->vigencia' ORDER BY consecutivo DESC";
+            $sql = "SELECT ps.id, ps.vigencia, ps.consecutivo, ps.fecha_solicitud, ps.fecha_vencimiento, a.nombrearea AS nombre_area, ps.objeto, ps.estado FROM plan_solicitud_cdp AS ps INNER JOIN planacareas AS a ON ps.id_area_solicitante = a.codarea WHERE ps.vigencia = '$this->vigencia' ORDER BY consecutivo DESC";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function get_data_cab($id) {
+            $sql = "SELECT psc.consecutivo, 
+            psc.fecha_solicitud, 
+            psc.fecha_vencimiento,
+            pc.codplan AS codigo_plan_compras,
+            pc.descripcion AS descripcion_plan_compras,
+            pms.nombre AS nombre_modalidad,
+            pa.nombrearea,
+            psc.tipo_presupuesto,
+            psc.sector AS cod_sector,
+            s.nombre AS nombre_sector,
+            psc.tipo_contrato_o_acto AS tipo_documento,
+            psc.tipo_contrato,
+            psc.numero_acto,
+            psc.fecha_acto,
+            psc.objeto
+            FROM plan_solicitud_cdp AS psc
+            INNER JOIN planacareas AS pa
+            ON psc.id_area_solicitante = pa.codarea
+            INNER JOIN contraplancompras AS pc
+            ON psc.id_paa = pc.id
+            INNER JOIN plan_modalidad_seleccion AS pms
+            ON pc.modalidad = pms.codigo
+            LEFT JOIN ccpetsectores AS s
+            ON psc.sector = s.codigo
+            WHERE psc.id = $id";
+            $data = $this->select($sql);
+            return $data;
+        }
+        
+        public function get_data_det($id) {
+            $sql = "SELECT scdp.tipo_presupuesto AS tipoPresupuesto,
+            dependencia.nombre AS nameDependencia,
+            scdp.medio_pago AS medioPago,
+            vig.nombre AS nameVigGasto,
+            scdp.cuenta,
+            scdp.fuente AS codFuente,
+            scdp.cpc,
+            scdp.indicador AS codIndicador,
+            bpin.codigo AS bpin,
+            scdp.id_detalle_sectorial AS codSectorial,
+            scdp.id_politica_publica AS codPoliticaPublica,
+            scdp.valor
+            FROM plan_solicitud_cdp_det AS scdp
+            INNER JOIN pptoseccion_presupuestal AS dependencia
+            ON scdp.dependencia = dependencia.id_seccion_presupuestal
+            INNER JOIN ccpet_vigenciadelgasto AS vig
+            ON scdp.id_vig_gasto = vig.codigo
+            LEFT JOIN ccpproyectospresupuesto AS bpin
+            ON scdp.id_bpin = bpin.id
+            WHERE scdp.id_solicitud_cdp = $id";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function sum_total_det($id) {
+            $sql = "SELECT SUM(valor) AS valor_total FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $id";
+            $data = $this->select($sql);
+            return $data["valor_total"];
+        }
+
+        public function get_consecutivos() {
+            $sql = "SELECT id FROM plan_solicitud_cdp";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -212,7 +280,12 @@
             }
         }
         /* Update data */
-       
+        public function anula_solicitud($id) {
+            $sql = "UPDATE plan_solicitud_cdp SET estado = ? WHERE id = $id";
+            $resp = $this->update($sql, ["N"]);
+            return $resp;
+        }
+
         /* Delate data */
        
     }
