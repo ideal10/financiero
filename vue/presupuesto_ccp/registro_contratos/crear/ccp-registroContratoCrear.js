@@ -9,7 +9,7 @@ var app = new Vue({
 			txtConsecutivo: '',
 			txtContrato: '',
 			txtPlazo: '',
-			txtGarantias: '',
+			txtGarantias: 'N',
 			txtAnexos: '',
 			txtConcepto: '',
 			txtBuscar: '',
@@ -18,9 +18,9 @@ var app = new Vue({
 			listaCdps:[],
 			listaCdpsCopy:[],
 			listaItems: [],
-			objDisponibilidad:{codigo:"", PAA:"", modalidad:"", tipoContrato:"", objeto:"", valor:""},
+			objDisponibilidad:{codigo:"", idpaa:"", codpaa:"", modalidad:"", tipoContrato:"", objeto:"", valor:""},
 			objTercero:{nombre:"", documento:"", direccion:"", email:"", telefono:"", celular:""},
-			objItem:{nombre:"", descripcion:"", unidad:"", cantidad:"", valorUnitario:"", valorTotal:""},
+			objItem:{nombre:"", descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"},
 			arrTerceros: [],
 			arrTercerosCopy: [],
 			arrDisponibilidad: [],
@@ -53,11 +53,10 @@ var app = new Vue({
 			const fechatAr = fechat.split('/');
 			const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
 			const vig = document.getElementById('vigencia').value;
-			//const vig = '2024';
 			const formData = new FormData();
 			formData.append("action","iniCDP");
 			formData.append("fechaf",fechaf);
-			formData.append("vigencia",vig);console.log(vig);
+			formData.append("vigencia",vig);
 			this.isLoading = true;
 			const response = await fetch(URL,{method:"POST",body:formData});
 			const objData = await response.json();
@@ -82,46 +81,6 @@ var app = new Vue({
 			}
 			this.isLoading = false;
 		},
-		buscarCdp: async function(){
-			if(this.cdp != ''){
-				const fechat = document.getElementById('fc_1198971545').value;
-				const fechatAr = fechat.split('/');
-				const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
-				var vig = this.txtVigencia;
-				this.loading = true;
-				await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarCdp&cdp=' + this.cdp + '&vigencia=' + vig + '&fecha=' + fechaf)
-				.then((response) => {
-					if(response.data.conSaldo){
-						app.buscaInformacionCdp();
-					}else{
-						Swal.fire(
-							'El cdp no tiene saldo.',
-							'Este cdp no exites o no tiene saldo.',
-							'warning'
-							).then((result) => {
-								this.cdp = '';
-								this.fechaCdp = '';
-								this.solicita = '';
-								this.objeto = '';
-								this.detallesCdp = [];  
-							});
-					}
-					
-				}).finally(() => {
-					this.loading =  false;
-				});
-				
-			}else{
-				
-				this.fechaCdp = '';
-				this.solicita = '';
-				this.objeto = '';
-				this.detallesCdp = [];
-			}
-			this.seleccioncarConsecutivo();
-			//this.parametrosCompletos();
-		},
-
 		search: function(type = "", objeto = "objTercero") { 
 			let obj = null; 
 			if (type === "documento") { 
@@ -172,6 +131,9 @@ var app = new Vue({
 				this.filterFuncionarios();
 			} 
 		},
+		calculaTotal: function(){
+			this.objItem.valorTotal = Number(this.objItem.cantidad) + Number(this.objItem.valorUnitario);
+		},
 		selectItem: function({ ...item }) { 
 			this.objTercero.nombre = item.nombre || "";
 			this.objTercero.documento = item.documento || "Sin Información";
@@ -182,10 +144,50 @@ var app = new Vue({
 			this.isModal = false;
 		},
 		selectItem2: function({...item}){
-			this.objDisponibilidad = item;
+			this.objDisponibilidad.codigo = item.consvigencia;
+			this.objDisponibilidad.objeto = item.objeto;
+			this.objDisponibilidad.valor = item.valor;
+			this.objDisponibilidad.idpaa = item.id_planc;
+			this.objDisponibilidad.codpaa = item.cod_planc;
+			this.objDisponibilidad.modalidad = item.id_planc;
+			this.objDisponibilidad.tipoContrato = item.tipo_contrato;
+			this.txtPlazo = item.duracion;
+			
 			this.isModal2 = false;
 		},
 		save: async function() {
+			if(this.txtContrato != '' && this.txtPlazo != '' && this.txtAnexos != '' && this.txtConcepto != '' && this.objDisponibilidad.codigo != ''){
+				Swal.fire({
+					title: "¿Estás segur@ de guardar?",
+					icon: 'warning',
+					showCancelButton: true,
+					confirmButtonColor: '#3085d6',
+					cancelButtonColor: '#d33',
+					confirmButtonText: "Sí, guardar",
+					cancelButtonText: "No, cancelar"
+				}).then(async function(result) {
+					const fecha = document.getElementById('fc_1198971545').value;
+					const formData = new FormData();
+					formData.append("action", "save");
+					formData.append("sContrato", app.txtContrato);
+					formData.append("sFecha", fecha);
+					formData.append("sDiscodigo", app.objDisponibilidad.codigo);
+					formData.append("sDisobjeto", app.objDisponibilidad.objeto);
+					formData.append("sTerdocumento", app.objTercero.documento);
+					formData.append("sDisidpaa", app.objDisponibilidad.idpaa);
+					formData.append("sDiscodpaa", app.objDisponibilidad.codpaa);
+					formData.append("sDismodalidad", app.objDisponibilidad.modalidad);
+					formData.append("sDistipoContrato", app.objDisponibilidad.tipoContrato);
+					formData.append("sDisvalor", app.objDisponibilidad.valor);
+					formData.append("sPlazo", app.txtPlazo);
+					formData.append("sAnexos", app.txtAnexos);
+					formData.append("sConcepto", app.txtConcepto);
+					formData.append("clistaItems", JSON.stringify(app.listaItems));
+					app.isLoading = true;
+					const response = await fetch(URL, { method: "POST", body: formData });
+					const objData = await response.json();
+				});
+			}
 		},
 		showTab:function(tab){
 			let tabs = this.$refs.rTabs.children;
@@ -209,12 +211,14 @@ var app = new Vue({
 				}
 				this.listaItems.push(datosItems);
 				datosItems = [];
-				this.objItem = {nombre:"", descripcion:"", unidad:"", cantidad:"", valorUnitario:"", valorTotal:""};
-				//this.filterFuncionarios();
+				this.objItem = {nombre:"", descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"};
 			}
 			else {
 				Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
 			}
 		},
+		deleteItem: function(index) {
+            this.listaItems.splice(index, 1);
+        },
 	}
 });

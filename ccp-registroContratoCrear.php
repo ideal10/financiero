@@ -107,37 +107,45 @@
 								<div class="d-flex w-100">
 									<div class="form-control w-25">
 										<label class="form-label" for="">Documento Tercero<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text"  class="colordobleclik" @dblclick="isModal=true" @change="search('documento', 'objTercero')" v-model="objTercero.documento">
+										<input type="text"  class="colordobleclik" @dblclick="isModal=true" @change="search('documento', 'objTercero')" v-model="objTercero.documento" disabled readonly>
 									</div>
 									<div class="form-control">
 										<label class="form-label" for="">Nombre Tercero<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objTercero.nombre" >
+										<input type="text" v-model="objTercero.nombre" disabled readonly>
 									</div>
 								</div>
 								<div class="d-flex w-100">
 									<div class="form-control w-15">
 										<label class="form-label" for="">PAA<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.PAA" readonly>
+										<input type="text" v-model="objDisponibilidad.codpaa" disabled readonly>
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Modalidad<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.modalidad" readonly>
+										<input type="text" v-model="objDisponibilidad.modalidad" disabled readonly>
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Tipo de Contrato<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.tipoContrato" readonly>
+										<select v-model="objDisponibilidad.tipoContrato" disabled>
+											<option value="">...</option>
+											<option value="1">Obra</option>
+											<option value="2">Consultora servicio</option>
+											<option value="3">Suministro y/o compraventa</option>
+										</select>
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Valor<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.valor" readonly>
+										<input type="text" v-model="objDisponibilidad.valor" disabled readonly>
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Plazo<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="txtPlazo" readonly>
+										<input type="text" v-model="txtPlazo" disabled readonly>
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">garantias<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="txtGarantias" readonly>
+										<select id="labelselectTipopqr" v-model="txtGarantias" >
+											<option value="S" selected>Si</option>
+											<option value="N" selected>NO</option>
+										</select>
 									</div>
 								</div>
 								<div class="d-flex w-100">
@@ -172,15 +180,15 @@
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.cantidad">
+										<input type="text" class="text-center" v-model="objItem.cantidad" @change="calculaTotal()">
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Valor Unitario<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.valorUnitario" >
+										<input type="text" class="text-center" v-model="objItem.valorUnitario" @change="calculaTotal()">
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Valor Total<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.valorTotal" >
+										<input type="text" class="text-center" v-model="objItem.valorTotal" disabled readonly>
 									</div>
 									<div class="form-control justify-between w-25">
 										<label for=""></label>
@@ -211,7 +219,7 @@
 												<td class="text-center">{{data.rvUnitario}}</td> 
 												<td class="text-center">{{data.rvTotal}}</td> 
 												<td class="text-center">
-													<button type="button" class="btn btn-danger btn-sm m-1" @click="deleteFuncionario(index)">
+													<button type="button" class="btn btn-danger btn-sm m-1" @click="deleteItem(index)">
 														Eliminar
 													</button>
 												</td>  
@@ -283,8 +291,8 @@
 										<thead>
 											<tr>
 												<th>Item</th>
-												<th>Nombre</th>
-												<th>Documento</th>
+												<th>No CDP</th>
+												<th>Objeto</th>
 												<th>Cargo</th>
 											</tr>
 										</thead>

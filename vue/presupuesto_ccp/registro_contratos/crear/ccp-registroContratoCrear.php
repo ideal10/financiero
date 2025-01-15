@@ -19,7 +19,7 @@
 				$obj->iniTerceros();
 			break;
 			case 'save':
-				$obj->guardaRadicacion();
+				$obj->guardar();
 			break;
 		}
 	}
@@ -45,11 +45,25 @@
 		public function selectCDP(){
 			$fecha = $_POST['fechaf'];
 			$vigencia = $_POST['vigencia'];
-			$sql = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201'";
+			$sql = "SELECT c.consvigencia, c.vigencia, c.objeto, c.valor, sc.id_solicitud_cdp
+			FROM ccpetcdp AS c
+			INNER JOIN ccpet_solicitud_cdp AS sc
+			ON c.consvigencia = sc.consecutivo AND c.vigencia = sc.vigencia
+			WHERE c.vigencia = '$vigencia' AND c.tipo_mov = '201'";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			$total = count($request);
 			for ($i = 0; $i < $total; $i++) {
-				$request[$i]['saldoCDP'] = generaSaldoCDPccpetBasico($request[$i]['consvigencia'], $request[$i]['consvigencia'],$fecha);
+				$sql1 = "SELECT pc.id, pc.codplan, pc.modalidad, pc.duracionest, ps.tipo_contrato
+				FROM plan_solicitud_cdp AS ps
+				INNER JOIN contraplancompras AS pc
+				ON ps.id_paa = pc.id
+				WHERE ps.id = $request[$i]['id_solicitud_cdp']";
+				$request1 = mysqli_fetch_all(mysqli_query($this->linkbd,$sql1),MYSQLI_ASSOC);
+				$request[$i]['id_planc'] = $request1[0]['id'];
+				$request[$i]['cod_planc'] = $request1[0]['codplan'];
+				$request[$i]['id_modalidad'] = $request1[0]['modalidad'];
+				$request[$i]['tipo_contrato'] = $request1[0]['tipo_contrato'];
+				$request[$i]['duracion'] = $request1[0]['duracionest'];
 			}
 			return $request;
 		}
@@ -89,6 +103,34 @@
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			return $request;
 		}
-		
+		public function idregistrocontratos(){
+			$sql = "SELECT MAX(codigo) as max_id FROM ccp_registro_contrato"; 
+			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC); 
+			$maxId = $request[0]['max_id']; 
+			return $maxId + 1; 
+		}
+		public function guardar(){
+			if(!empty($_SESSION)){
+				$vaCodigo = $this->idregistrocontratos();
+				$vaContrato = $_POST['sContrato'];
+				$vaFecha = $_POST['sFecha'];
+				$vaDiscodigo = $_POST['sDiscodigo'];
+				$vaDisobjeto = $_POST['sDisobjeto'];
+				$vaTerdocumento = $_POST['sTerdocumento'];
+				$vaDisidpaa = $_POST['sDisidpaa'];
+				$vaDiscodpaa = $_POST['sDiscodpaa'];
+				$vaDismodalidad = $_POST['sDismodalidad'];
+				$vaDistipoContrato = $_POST['sDistipoContrato'];
+				$vaDisvalor = $_POST['sDisvalor'];
+				$vaAnexos = $_POST['sAnexos'];
+				$vaConcepto = $_POST['sConcepto"'];
+				$vaPlazo = $_POST['sPlazo'];
+				$vaclistaItems = isset($_POST["clistaItems"]) ? json_decode($_POST["clistaItems"], true) : array();
+				/*$this->saveItems(array(
+					"listaitems" => json_encode($vaclistaItems),
+					"codigo"=>$vaCodigo  
+				));*/
+			}
+		}
 	}
 ?>
