@@ -101,7 +101,7 @@
         ),
     );
     $objPHPExcel->getSheet(0)
-    ->setCellValue('A3', "Fecha estimada de inicio (d/m/Y)")
+    ->setCellValue('A3', "Mes estimado inicio")
     ->setCellValue('B3', "Códigos UNSPSC (separados por espacio)")
     ->setCellValue('C3', "Descripcion")
     ->setCellValue('D3', "Duracion estimada de contrato (meses)")
