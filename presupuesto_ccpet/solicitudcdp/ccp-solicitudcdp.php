@@ -741,6 +741,12 @@
                     $productoservicio = $_POST["detallesCdp"][$x][4];
                 }
 
+                if($bpim == null){
+                    $bpim = '';
+                }
+
+                $chip = $chip == '' ? 1 : $chip;
+
 
 
 
