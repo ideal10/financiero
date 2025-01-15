@@ -263,6 +263,7 @@ var app = new Vue({
             this.fechaVencimiento = solicitud[4];
             this.areaSolicitante_cod = solicitud[5];
             this.area_Solicitante = this.areaSolicitante(solicitud[5]);
+            this.solicita = this.area_Solicitante;
             this.objeto = solicitud[14];
 
             await axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=seleccionarSolicitud&solicitudId='+solicitud[0])
