@@ -74,10 +74,10 @@ var app = new Vue({
             idBpin: '',
             modalDetalleSectorial: false,
             arraySectorial: [], arraySectorialCopy: [],
-            codSectorial: '',
+            codSectorial: '0',
             modalPoliticaPublica: false,
             politicasPublicas: [], politicasPublicasCopy: [],
-            codPoliticaPublica: '',
+            codPoliticaPublica: '1000',
             /* valores */
             saldo: '',
             valor: '',
@@ -92,6 +92,26 @@ var app = new Vue({
             //visualizar
             arrConsecutivos: [],
             consecutivo: '',
+
+            //Variables agregadas por Ricardo
+            isModalRubro:false,
+            selectSector:0,
+            selectPrograma:0,
+            selectProducto:0,
+            selectSectorData:0,
+            selectProgramaData:0,
+            selectProductoData:0,
+            arrBpim:[],
+            arrProgramas:[],
+            arrSectores:[],
+            arrProductos:[],
+            arrProgramasData:[],
+            arrSectoresData:[],
+            arrProductosData:[],
+            arrBpimCopy:[],
+
+            bpimSeleccionado: '',
+            nombreBpinSeleccionado: '',
         }
     },
     mounted() {
@@ -99,13 +119,59 @@ var app = new Vue({
 
         if (this.intPageVal == 1) {
             this.get();
+            //Funcion agregadas por Ricardo
+            this.getData();
         } else if (this.intPageVal == 2) {
             this.getSearch();
         } else if (this.intPageVal == 3) {
             this.getVisualizar();
         }
+
+        
     },
     methods: {
+
+        /* metodos para traer información del Proyecto */
+
+        getData: async function(){
+            const formData = new FormData();
+            formData.append("action","get");
+            this.isLoading = true;
+            const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrBpim = objData.bpim;
+            this.arrSectores = objData.sectores;
+            this.arrSectoresData = objData.sectores;
+            this.arrFuentesCopy = objData.fuentes;
+            this.arrBpimCopy = objData.bpim;
+            this.arrData = objData.proyectos;
+            this.arrDataCopy = objData.proyectos
+            this.txtResultadosBpim = this.arrBpim.length;
+        },
+
+        filter:function(type=""){
+            console.log(type, this.selectSector);
+            if(type=="sector" && this.selectSector != 0){
+                this.arrProductos = [];
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector})];
+                this.arrProgramas = Array.from(new Set(
+                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.programa,nombre:e.nombre_programa})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="programa" && this.selectPrograma != 0){
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector && e.programa==app.selectPrograma})];
+                this.arrProductos = Array.from(new Set(
+                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.producto,nombre:e.nombre_producto})})
+                )).map(item => JSON.parse(item));
+            }else if(type=="producto" && this.selectProducto != 0){
+                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{
+                    return e.sector==app.selectSector && e.programa==app.selectPrograma && e.producto==app.selectProducto}
+                )];
+            }else{
+                this.arrBpimCopy = [...this.arrBpim];
+            }
+        },
+
         /* metodos para traer información */
         async get() {
             const formData = new FormData();
@@ -118,7 +184,9 @@ var app = new Vue({
             this.tipoGastos = objData.tipoGastos;
             this.sectores = this.sectoresCopy = objData.sectores;
             this.secciones = objData.secciones;
+            this.codDependencia = this.secciones[0];
             this.vigenciasGastos = objData.vigGasto;
+            this.vigGasto = this.vigenciasGastos[0];
             this.fuentes = this.fuentesCopy = objData.fuentes;
             this.arraySectorial = this.arraySectorialCopy = objData.detalleSectorial;
             this.politicasPublicas = this.politicasPublicasCopy = objData.politicasPublicas;
@@ -192,7 +260,7 @@ var app = new Vue({
 
             switch (option) {
                 case "cuentaccpet":
-                    if (this.tipoPresupuesto == "" || (this.tipoPresupuesto == 3 && this.tipoPresuDet == "")) {
+                    if (this.tipoPresupuesto == "") {
                         Swal.fire("Atención!","Debe seleccionar primero el tipo de presupuesto","warning");
                         return false;
                     }
@@ -716,6 +784,33 @@ var app = new Vue({
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
+        },
+
+        selectProyecto: function(data) {
+            this.codSector = data.sector;
+            this.codPrograma = data.programa;
+            this.codProducto = data.producto;
+            this.codIndicador = data.indicador;
+            this.codBpin = data.codigo;
+            this.bpimSeleccionado = data.codigo;
+            this.nombreBpinSeleccionado = data.nombre;
+            this.codFuente = data.fuente;
+            this.nomSector = data.nombre_sector;
+            this.isModalRubro = false;
+            this.calcularSaldo();
+            console.log(data);
+        },
+
+        limpiarProyecto: function() {
+            this.codSector = '';
+            this.codPrograma = '';
+            this.codProducto = '';
+            this.codIndicador = '';
+            this.codBpin = '';
+            this.bpimSeleccionado = '';
+            this.nombreBpinSeleccionado = '';
+            this.codFuente = '';
+            this.isModalRubro = false;
         }
     },
     computed:{

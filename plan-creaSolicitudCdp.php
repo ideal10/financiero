@@ -106,17 +106,18 @@
                         </div>
 
                         <div class="d-flex">
+                            
                             <div class="form-control w-25">
-                                <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="codArea">
+                                <label class="form-label m-0" for="">Dependencia<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="codDependencia" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
-                                    <option v-for="area in areas" :value="area.codigo">{{area.nombre}}</option>
+                                    <option v-for="seccion in secciones" :value="seccion">{{seccion.nombre}}</option>
                                 </select>
                             </div>
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Tipo de presupuesto<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="tipoPresupuesto" @change="clearTipoPresupuesto(); clearCuentas();">
+                                <select v-model="tipoPresupuesto" @change="clearTipoPresupuesto(); clearCuentas(); limpiarProyecto();">
                                     <option value="">Seleccione</option>
                                     <option value="1">Funcionamiento</option>
                                     <option value="2">Inversión</option>
@@ -133,12 +134,18 @@
                             </div>
 
                             <div class="form-control w-25" v-show="tipoPresupuesto==2">
-                                <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="modalSectores=true;" readonly>
+                                <!-- <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label> -->
+                                
+                                <label class="form-label m-0" for="">Sector:</label>
+                                <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="isModalRubro=true;" readonly>
+                                <!-- <input type="text" class="bg-warning cursor-pointer" v-model="bpimSeleccionado" @dblclick="isModalRubro=true"> -->
+
+                                <!-- <input type="text" v-model="pr" @dblclick="isModalRubro=true" style="width:100%;height:30px;" v-bind:class="proyectoradicadodobleclick"  autocomplete="off" readonly/> -->
                             </div>
 
                             <div class="form-control justify-between w-25" v-show="tipoPresupuesto==2">
                                 <label class="form-label m-0" for=""></label>
+                                <!-- <input type="text" v-model="nombreBpinSeleccionado" readonly> -->
                                 <input type="text" v-model="nomSector" readonly>
                             </div>
 
@@ -195,15 +202,16 @@
                         </div>
 
                         <div class="d-flex">
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Dependencia<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="codDependencia" @change="calcularSaldo()">
+                            
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="codArea">
                                     <option value="">Seleccione</option>
-                                    <option v-for="seccion in secciones" :value="seccion">{{seccion.nombre}}</option>
+                                    <option v-for="area in areas" :value="area.codigo">{{area.nombre}}</option>
                                 </select>
                             </div>
 
-                            <div class="form-control">
+                            <!-- <div class="form-control">
                                 <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="medioPago" @change="calcularSaldo()">
                                     <option value="CSF">CSF</option>
@@ -217,9 +225,9 @@
                                     <option value="">Seleccione</option>
                                     <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
                                 </select>
-                            </div>
+                            </div> -->
 
-                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
                             </div>
@@ -241,10 +249,10 @@
                                 <input type="text" class="text-center colordobleclik" v-model="codPrograma"  @dblclick="deployModal('programa')" readonly>
                             </div>
 
-                            <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                            <!-- <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Subprograma</label>
                                 <input type="text" class="text-center" v-model="codSubPrograma" readonly>
-                            </div>
+                            </div> -->
 
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
@@ -381,6 +389,82 @@
                                         </tbody>
                                     </table>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-show="isModalRubro" class="modal">
+                    <div class="modal-dialog modal-xl" >
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Buscar proyectos</h5>
+                                <button type="button" @click="isModalRubro=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex">
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Sector:</label>
+                                        <select @change="filter('sector')" v-model="selectSector">
+                                            <option value="0"  selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrSectores" :key="index" :value="data.codigo">
+                                                {{data.codigo+"-"+data.nombre}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Programa:</label>
+                                        <select @change="filter('programa')"  v-model="selectPrograma">
+                                            <option value="0"  selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrProgramas" :key="index" :value="data.codigo">
+                                                {{data.codigo+"-"+data.nombre}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Producto:</label>
+                                        <select @change="filter('producto')"  v-model="selectProducto">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrProductos" :key="index" :value="data.codigo">
+                                                {{data.codigo+"-"+data.nombre}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                    <table class="table table-hover fw-normal p-2">
+                                        <thead>
+                                            <tr>
+                                                <th>Sector</th>
+                                                <th>Nombre sector</th>
+                                                <th>Programa</th>
+                                                <th>Nombre programa</th>
+                                                <th>Producto</th>
+                                                <th>Nombre producto</th>
+                                                <th>Indicador producto</th>
+                                                <th>Proyecto</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(data,index) in arrBpimCopy" :key="index" @dblclick="selectProyecto(data)">
+                                                <td>{{data.sector}}</td>
+                                                <td>{{data.nombre_sector}}</td>
+                                                <td>{{data.programa}}</td>
+                                                <td>{{data.nombre_programa}}</td>
+                                                <td>{{data.producto}}</td>
+                                                <td>{{data.nombre_producto}}</td>
+                                                <td>{{data.indicador}}</td>
+                                                <td>{{data.codigo}}</td>
+                                                <td>{{data.nombre}}</td>
+
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary"  @click="isModalRubro=false;">Cerrar</button>
                             </div>
                         </div>
                     </div>

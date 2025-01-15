@@ -167,7 +167,7 @@ if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
     $crit3 = " AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
 
-$pdf->SetFont('helvetica', 'B', 10);
+$pdf->SetFont('helvetica', 'B', 9);
 $pdf->MultiCell(277, 5, 'EL SUSCRITO ' . strtoupper($_POST['nomcargo'][0]), '0', 'C');
 $pdf->Cell(277, 4, 'CERTIFICA:', 0, 0, 'C');
 $pdf->SetFont('helvetica', '', 9);

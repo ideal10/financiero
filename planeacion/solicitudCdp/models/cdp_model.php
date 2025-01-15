@@ -58,9 +58,10 @@
         public function get_cuentas_ccpet_funcionamiento($tipoGasto) {
             $filtro = "codigo LIKE '2.1%' ";
             if ($tipoGasto != 0) {
-                $filtro = "codigo LIKE '$tipoGasto%' ";
+                $filtro = "t1.codigo LIKE '$tipoGasto%' ";
             }
-            $sql = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND $filtro AND version = $this->versionGastos ORDER BY codigo";
+            $sql = "SELECT t1.codigo, t1.nombre FROM cuentasccpet t1 INNER JOIN ccpetinicialgastosfun t2 ON t1.codigo = t2.cuenta WHERE t1.version = $this->versionGastos AND $filtro GROUP BY t1.codigo ORDER BY t1.codigo";
+            //$sql = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND $filtro AND version = $this->versionGastos ORDER BY codigo";
             $data = $this->select_all($sql);
             return $data;
         }
