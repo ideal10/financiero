@@ -167,7 +167,7 @@ if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
 $pdf->SetFont('helvetica', 'B', 10);
 $pdf->MultiCell(277, 5, 'EL SUSCRITO ' . strtoupper($_POST['nomcargo'][0]), '0', 'C');
 $pdf->Cell(277, 4, 'CERTIFICA:', 0, 0, 'C');
-$pdf->SetFont('helvetica', '', 10);
+$pdf->SetFont('helvetica', '', 9);
 $pdf->ln(5);
 $pdf->MultiCell(277, 4, 'Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de ' . $_POST['vigencia'] . ', existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:', 0, 'L', false, 1, '', '', true, 0, false, true, 0, 'T', false);
 $pdf->ln(2);
@@ -175,7 +175,7 @@ $pdf->SetFont('helvetica', 'B', 8);
 $y = $pdf->GetY();
 $pdf->SetFillColor(245, 245, 245);
 $pdf->Cell(25, 7, "SOLICITANTE:", 'RB', 0, 'L', true);
-$pdf->SetFont('helvetica', '', 7);
+$pdf->SetFont('helvetica', '', 9);
 $pdf->Cell(252, 7, $_POST['solicita'], 0, 1, 'L', false, 0, 0, false, '', 'C');
 $pdf->SetFont('helvetica', 'B', 8);
 
