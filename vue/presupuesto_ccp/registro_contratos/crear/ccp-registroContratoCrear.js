@@ -169,6 +169,7 @@ var app = new Vue({
 					const fecha = document.getElementById('fc_1198971545').value;
 					const formData = new FormData();
 					formData.append("action", "save");
+					formData.append("sConsecutivo", app.txtConsecutivo);
 					formData.append("sContrato", app.txtContrato);
 					formData.append("sFecha", fecha);
 					formData.append("sDiscodigo", app.objDisponibilidad.codigo);
@@ -179,6 +180,7 @@ var app = new Vue({
 					formData.append("sDismodalidad", app.objDisponibilidad.modalidad);
 					formData.append("sDistipoContrato", app.objDisponibilidad.tipoContrato);
 					formData.append("sDisvalor", app.objDisponibilidad.valor);
+					formData.append("sGarantias", app.txtGarantias);
 					formData.append("sPlazo", app.txtPlazo);
 					formData.append("sAnexos", app.txtAnexos);
 					formData.append("sConcepto", app.txtConcepto);
@@ -186,6 +188,25 @@ var app = new Vue({
 					app.isLoading = true;
 					const response = await fetch(URL, { method: "POST", body: formData });
 					const objData = await response.json();
+					if (objData.status) {
+						app.isLoading = false;
+						Swal.fire({
+							title: "Guardado",
+							text: objData.msg,
+							icon: "success",
+							confirmButtonText: "OK"
+						}).then((result) => {
+							if (result.isConfirmed) {
+								window.location.href = 'ccp-registroContratoCrear.php';
+							}
+						});
+						setTimeout(() => {
+							window.location.href = 'ccp-registroContratoCrear.php';
+						}, 2000);
+					} else {
+						Swal.fire("Error", objData.msg, "error");
+						console.error("Errores: ", objData.errors);
+					}
 				});
 			}
 		},

@@ -104,16 +104,20 @@
 			return $request;
 		}
 		public function idregistrocontratos(){
-			$sql = "SELECT MAX(codigo) as max_id FROM ccp_registro_contrato"; 
+			$sql = "SELECT MAX(id) as max_id FROM ccp_registro_contrato"; 
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC); 
 			$maxId = $request[0]['max_id']; 
 			return $maxId + 1; 
 		}
 		public function guardar(){
 			if(!empty($_SESSION)){
-				$vaCodigo = $this->idregistrocontratos();
+				
+				$vaid = $this->idregistrocontratos();
+				$vaConsecutivo = $_POST['sConsecutivo'];
 				$vaContrato = $_POST['sContrato'];
-				$vaFecha = $_POST['sFecha'];
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['sFecha'],$fecha);
+				$vaFecha = "$fecha[3]-$fecha[2]-$fecha[1]";
+				$vigencia = $fecha[3];
 				$vaDiscodigo = $_POST['sDiscodigo'];
 				$vaDisobjeto = $_POST['sDisobjeto'];
 				$vaTerdocumento = $_POST['sTerdocumento'];
@@ -124,13 +128,88 @@
 				$vaDisvalor = $_POST['sDisvalor'];
 				$vaAnexos = $_POST['sAnexos'];
 				$vaConcepto = $_POST['sConcepto"'];
+				$vaGarantias = $_POST['sGarantias'];
 				$vaPlazo = $_POST['sPlazo'];
 				$vaclistaItems = isset($_POST["clistaItems"]) ? json_decode($_POST["clistaItems"], true) : array();
-				/*$this->saveItems(array(
+				$this->saveItems(array(
 					"listaitems" => json_encode($vaclistaItems),
-					"codigo"=>$vaCodigo  
-				));*/
+					"id"=>$vaid  
+				));
+				$request = $this->insertData(array(
+					"id"=>$vaid, 
+					"consecutivo"=>$vaConsecutivo, 
+					"contrato"=>$vaContrato, 
+					"fecha"=>$vaFecha, 
+					"vigencia"=>$vigencia, 
+					"codigo"=>$vaDiscodigo,  
+					"objeto"=>$vaDisobjeto,
+					"tercero"=>$vaTerdocumento , 
+					"idpaa"=>$vaDisidpaa, 
+					"modalidad"=>$vaDismodalidad, 
+					"tcontrato"=>$vaDistipoContrato , 
+					"valorcdp"=>$vaDisvalor, 
+					"anexos"=>$vaAnexos,
+					"concepto"=>$vaConcepto, 
+					"garantias"=>$vaGarantias,
+					"plazo"=>$vaPlazo
+				));
+				if(is_numeric($request) && $request > 0 ){
+					$arrResponse = array("status" => true, "msg" => "Datos guardados.");
+				} else {
+					$arrResponse = array("status" => false, "msg" => "Ha ocurrido un error, intente de nuevo.");
+				}
+				echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
 			}
 		}
+		public function saveItems($arrData) {
+			$id_rad = $arrData['id'];
+			$listaitems = json_decode($arrData['listaitems'], true);
+			foreach ($listaitems as $index => $item) {
+				$id = selconsecutivo('ccp_registro_contrato_det', 'id');
+				$nombre = isset($item['rNombre']) ? $item['rNombre'] : '';
+				$descripcion = isset($item['rDescripcion']) ? $item['rDescripcion'] : '';
+				$unidad = isset($item['rUnidad']) ? $item['rUnidad'] : '';
+				$cantidad = isset($item['rCantidad']) ? $item['rCantidad'] : '';
+				$vunitario = isset($item['rvUnitario']) ? $item['rvUnitario'] : '';
+				$vtotal = isset($item['rvTotal']) ? $item['rvTotal'] : '';
+				$sql = sprintf(
+					"INSERT INTO ccp_registro_contrato_det (id, codigo, nombre, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s')",
+					mysqli_real_escape_string($this->linkbd, $id),
+					mysqli_real_escape_string($this->linkbd, $id_rad),
+					mysqli_real_escape_string($this->linkbd, $nombre),
+					mysqli_real_escape_string($this->linkbd, $descripcion),
+					mysqli_real_escape_string($this->linkbd, $unidad),
+					mysqli_real_escape_string($this->linkbd, $cantidad),
+					mysqli_real_escape_string($this->linkbd, $vunitario),
+					mysqli_real_escape_string($this->linkbd, $vtotal)
+				);
+				mysqli_query($this->linkbd, $sql);
+			}
+		}
+		public function insertData(array $data){
+			$this->arrData = $data;
+			
+			$sql = "INSERT INTO ccp_registro_contrato (id, codigo, contrato, fecha, vigencia, cdp, tercero, id_paa, modalidad, tipo_contrato, valor, plazo, garantias, anexo, objeto, estado) VALUES (
+				'{$this->arrData['id']}',
+				'{$this->arrData['consecutivo']}',
+				'{$this->arrData['contrato']}',
+				'{$this->arrData['fecha']}',
+				'{$this->arrData['vigencia']}',
+				'{$this->arrData['codigo']}',
+				'{$this->arrData['tercero']}',
+				'{$this->arrData['idpaa']}',
+				'{$this->arrData['modalidad']}',
+				'{$this->arrData['tcontrato']}',
+				'{$this->arrData['valorcdp']}',
+				'{$this->arrData['plazo']}',
+				'{$this->arrData['garantias']}',
+				'{$this->arrData['anexos']}',
+				'{$this->arrData['concepto']}',
+				'S'
+			)";
+			$request = intval(mysqli_query($this->linkbd,$sql));
+			return $request;
+		}
 	}
+	
 ?>
