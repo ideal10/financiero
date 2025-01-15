@@ -84,7 +84,7 @@
 								<div class="d-flex w-100">
 									<div class="form-control w-15">
 										<label class="form-label" for="">Consecutivo<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="txtConsecutivo" disabled readonly >
+										<input type="text" class="text-center" v-model="txtConsecutivo">
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">No Contrato<span class="text-danger fw-bolder">*</span>:</label>
