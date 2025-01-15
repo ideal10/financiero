@@ -229,15 +229,7 @@
                                 </select>
                             </div> -->
 
-                            <div class="form-control w-25">
-                                <label class="form-label m-0" for="">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
-                            </div>
-
-                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
-                                <label class="form-label m-0" for="">CPC</label>
-                                <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
-                            </div>
+                            
                         </div>
 
                         <div class="d-flex">
@@ -276,6 +268,16 @@
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Fuente<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="codFuente" @dblclick="modalFuentes=true;" readonly>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
+                            </div>
+
+                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                                <label class="form-label m-0" for="">CPC</label>
+                                <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
                             </div>
 
                             <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
