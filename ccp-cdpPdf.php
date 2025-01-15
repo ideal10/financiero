@@ -46,18 +46,21 @@ class MYPDF extends TCPDF
         $this->Cell(0.1);
         $this->Cell(26, 25, '', 'R', 0, 'L');
         $this->SetY(8);
-        $this->SetX(80);
+        $this->SetX(67);
         $this->SetFont('helvetica', 'B', 9);
         $this->Cell(160, 15, strtoupper("$rs"), 0, 0, 'C');
         $this->SetFont('helvetica', 'B', 7);
         $this->SetY(12);
-        $this->SetX(80);
+        $this->SetX(67);
         $this->Cell(160, 15, 'NIT: ' . $nit, 0, 0, 'C');
         //*****************************************************************************************************************************
         $this->SetFont('helvetica', 'B', 9);
         $this->SetY(23);
-        $this->SetX(36);
-        $this->Cell(251, 12, "CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL", 'T', 0, 'C');
+        $this->SetX(36.2);
+        $this->Cell(251, 12, '', 'T', 0, 'C');
+        $this->SetY(23);
+        $this->SetX(20);
+        $this->Cell(251, 12, "CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL", '', 0, 'C');
         $this->SetFont('helvetica', 'B', 6);
         $this->SetY(10);
         $this->SetX(257);
