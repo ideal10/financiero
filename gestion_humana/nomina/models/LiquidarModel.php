@@ -263,7 +263,6 @@
                     return $tercero == $e['tercero'];
                 }))[0];
                 $seguridad = $contrato['seguridad'];
-                $presupuesto = $contrato['presupuesto'];
                 $floatPension = floatval($seguridad['pension']);
                 $floatSalud = floatval($seguridad['salud']);
                 $floatArl = floatval($seguridad['arl']);
@@ -283,6 +282,7 @@
                     $arrExtra['nombre'] = "HORAS EXTRAS, DOMINICALES, FESTIVOS Y RECARGOS";
                     $arrExtra['tipo'] ="02";
                     $arrExtra['dias'] = $totalDias;
+                    $arrExtra['contrato_id'] = $idFuncionario;
                     array_push($arrNovedades,$arrExtra);
                 }
                 //Vacaciones
@@ -343,6 +343,8 @@
                         "pesap"=>$arrVacaciones['paga_para'],
                         "periodo"=>$contrato['dias'],
                         "novedad"=>2,
+                        "tipo"=>"01",
+                        "contrato_id"=>$idFuncionario
                     ]);
                 }
                 if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
@@ -365,7 +367,9 @@
                         "pitec"=>$arrIncapacidad['paga_para'],
                         "pesap"=>$arrIncapacidad['paga_para'],
                         "periodo"=>$contrato['dias'],
-                        "novedad"=>1
+                        "novedad"=>1,
+                        "tipo"=>"01",
+                        "contrato_id"=>$idFuncionario
                     ]);
                 }
                 $totalNovedades = count($arrNovedades);
@@ -384,9 +388,9 @@
                         foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
                         $novedad['descuento'] = $totalDescuentos;
                     }
-                    if($novedad['tipo'] == "01"){
+                    if($novedad['tipo'] == "01" && !isset($novedad['novedad'])){
                         $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
-                    }else if($novedad['tipo'] == "04" || $novedad['tipo'] == "05"){
+                    }else if(($novedad['tipo'] == "04" || $novedad['tipo'] == "05")){
                         $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
                     }
                     $arrNovedades[$j] = $novedad;

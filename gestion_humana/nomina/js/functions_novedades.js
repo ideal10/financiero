@@ -110,7 +110,8 @@ var app = new Vue({
             let search = "";
             if(type == "modal_contrato")search = this.txtSearchContrato.toLowerCase();
             if(type=="modal_contrato"){
-                this.arrContratosCopy = [...this.arrContratos.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                this.arrContratosCopy = [...this.arrContratos.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
+                    || e.tercero.toLowerCase().includes(search))];
                 this.txtResultadosContrato = this.arrContratosCopy.length;
             }
         },

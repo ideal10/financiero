@@ -64,9 +64,8 @@
             ]);
             return $request;
         }
-        public function insertDet(int $intConsecutivo,array $data,array $contrato,int $intVigencia,string $strTipo ){
+        public function insertDet(int $intConsecutivo,array $data,array $contrato,string $strTipo ){
             $this->intConsecutivo = $intConsecutivo;
-            $this->intVigencia = $intVigencia;
             $this->strTipo = $strTipo;
             $this->delete("DELETE FROM hum_incapacidades_det WHERE num_inca = $this->intConsecutivo");
             $sql = "INSERT INTO hum_incapacidades_det(doc_funcionario,num_inca,tipo_inca,porcentaje,mes,dias_inca,
@@ -83,7 +82,7 @@
                     $e['valor_total'],
                     "S",
                     $contrato['codigo'],
-                    $this->intVigencia
+                    $e['vigencia']
                 ]);
 
             }
@@ -152,10 +151,11 @@
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,
             DATE_FORMAT(cab.fecha_ini,'%d/%m/%Y') as fecha_inicial,
-            DATE_FORMAT(cab.fecha_fin,'%d/%m/%Y') as fecha_final
+            DATE_FORMAT(cab.fecha_fin,'%d/%m/%Y') as fecha_final,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM hum_incapacidades cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
-            WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_inca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_inca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
             ORDER BY cab.num_inca DESC";
             $request = $this->select_all($sql);
             $total = count($request);

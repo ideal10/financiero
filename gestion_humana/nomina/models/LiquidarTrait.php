@@ -252,19 +252,19 @@
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),
                 "base_arl"=>round($intBaseArl),
-                "valor_arl"=>round($intArl),
+                "valor_arl"=>round($intArl/100)*100,
                 "valor_salud_empleado"=>round($intSaludEmpleado/100)*100,
                 "valor_salud_empresa"=>round($intSaludEmpresa/100)*100,
                 "valor_total_salud"=>round($intTotalSalud/100)*100,
                 "valor_pension_empleado"=>round($intPensionEmpleado/100)*100,
                 "valor_pension_empresa"=>round($intPensionEmpresa/100)*100,
                 "valor_total_pension"=>round($intTotalPension/100)*100,
-                "valor_fondo"=>round($intFondoSolidario),
-                "valor_aporte_ccf"=>round($intAporteCcf),
-                "valor_aporte_sena"=>round($intAporteSena),
-                "valor_aporte_icbf"=>round($intAporteIcbf),
-                "valor_aporte_inst"=>round($intAporteInst),
-                "valor_aporte_esap"=>round($intAporteEsap)
+                "valor_fondo"=>round($intFondoSolidario/100)*100,
+                "valor_aporte_ccf"=>round($intAporteCcf/100)*100,
+                "valor_aporte_sena"=>round($intAporteSena/100)*100,
+                "valor_aporte_icbf"=>round($intAporteIcbf/100)*100,
+                "valor_aporte_inst"=>round($intAporteInst/100)*100,
+                "valor_aporte_esap"=>round($intAporteEsap/100)*100
             ];
         }
     }

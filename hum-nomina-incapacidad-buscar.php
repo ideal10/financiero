@@ -102,6 +102,7 @@
                                 <th>Código</th>
                                 <th>CC/NIT</th>
                                 <th>Empleado</th>
+                                <th>Fecha</th>
                                 <th>Fecha inicial</th>
                                 <th>Fecha final</th>
                                 <th>Meses</th>
@@ -116,6 +117,7 @@
                                 <td class="text-center">{{data.num_inca}}</td>
                                 <td>{{data.tercero}}</td>
                                 <td>{{data.nombre}}</td>
+                                <td class="text-center">{{data.fecha}}</td>
                                 <td class="text-center">{{data.fecha_inicial}}</td>
                                 <td class="text-center">{{data.fecha_final}}</td>
                                 <td>{{data.meses}}</td>

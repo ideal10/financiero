@@ -103,6 +103,8 @@
                                 <th>CC/NIT</th>
                                 <th>Empleado</th>
                                 <th>Fecha</th>
+                                <th>Fecha inicial</th>
+                                <th>Fecha final</th>
                                 <th>Meses</th>
                                 <th>Dias</th>
                                 <th>Total</th>
@@ -116,6 +118,8 @@
                                 <td>{{data.tercero}}</td>
                                 <td>{{data.nombre}}</td>
                                 <td class="text-center">{{data.fecha}}</td>
+                                <td class="text-center">{{data.fecha_inicial}}</td>
+                                <td class="text-center">{{data.fecha_final}}</td>
                                 <td>{{data.meses}}</td>
                                 <td class="text-center">{{data.dias}}</td>
                                 <td class="text-right">{{formatMoney(data.valor_total)}}</td>
