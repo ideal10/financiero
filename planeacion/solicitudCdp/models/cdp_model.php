@@ -183,7 +183,7 @@
             INNER JOIN contraplancompras AS pc
             ON psc.id_paa = pc.id
             INNER JOIN plan_modalidad_seleccion AS pms
-            ON pc.modalidad = pms.id
+            ON pc.modalidad = pms.codigo
             LEFT JOIN ccpetsectores AS s
             ON psc.sector = s.codigo
             WHERE psc.id = $id";
