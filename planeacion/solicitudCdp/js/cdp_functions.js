@@ -1,6 +1,6 @@
 const URL = "planeacion/solicitudCdp/controllers/cdp_controller.php";
 const URLEXCEL = "plan-solicitudCdpExcel.php";
-const URLPDF = "";
+const URLPDF = "solicitudCdpPdf.php";
 
 var app = new Vue({
     el:"#myapp",
@@ -781,6 +781,34 @@ var app = new Vue({
             }
 
             addField("data", JSON.stringify(this.dataSearch));
+        
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("consecutivo", this.consecutivo);
+            addField("fechaSolicitud", this.fechaSolicitud);
+            addField("fechaVencimiento", this.fechaVencimiento);
+            addField("codPaa", this.codPaa);
+            addField("modalidad", this.modalidad);
+            addField("valorTotal", this.valorTotalDet);
+            addField("objeto", this.objeto);
+            addField("data", JSON.stringify(this.arrayDetalles));
         
             document.body.appendChild(form);
             form.submit();
