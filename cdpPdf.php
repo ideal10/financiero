@@ -377,8 +377,8 @@
                 $pdf->MultiCell(20,18,"$d[codIndicador] - $nomIndicador","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(23,18,"$d[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,18,"$d[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->SetFont('helvetica','',6);
                 $pdf->MultiCell(20,18,$d["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->SetFont('helvetica','',7);
                 $pdf->MultiCell(24,18,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);            
                 
                 $pdf->ln();
