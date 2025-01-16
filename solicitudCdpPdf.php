@@ -356,21 +356,21 @@
         //Campo para recibido y sello
         $getY = $pdf->getY();
         $pdf->setX(30);
-        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(153,221,255);
         $pdf->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
-        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(245,245,245);
         $pdf->cell(70,4,"$nombre",'LRTB',0,'L',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'NOMBRE','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
-        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(245,245,245);
         $pdf->cell(70,4,"$cargo",'LRTB',0,'L',1);
         $pdf->setX(110);
