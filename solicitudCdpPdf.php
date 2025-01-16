@@ -313,15 +313,15 @@
                 $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
                 $nomFuente = $row_fuentes["nombre"];
                 $pdf->SetFont('helvetica','',8);
-                $pdf->MultiCell(21,18,"$codSector - $nomSector","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,"$codPrograma - $nomPrograma","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,"$codSubPrograma - $nomSubPrograma","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,"$codProducto - $nomProducto","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,"$d[codIndicador] - $nomIndicador","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(23,18,"$d[bpin] - $nomBpin","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(20,18,"$d[codFuente] - $nomFuente","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(20,18,$d["cuenta"],"",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(22,18,"$".number_format($d["valor"], 2),"",'L',true,0,'','',true,0,false,true,0,'M',true);            
+                $pdf->MultiCell(21,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,18,"$codPrograma - $nomPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,18,"$codSubPrograma - $nomSubPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,18,"$codProducto - $nomProducto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,18,"$d[codIndicador] - $nomIndicador","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(23,18,"$d[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(20,18,"$d[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(20,18,$d["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(22,18,"$".number_format($d["valor"], 2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);            
                 
                 $pdf->ln();
                 $fill = !$fill;
@@ -360,7 +360,7 @@
         $pdf->SetFillColor(153,221,255);
         $pdf->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
         $pdf->setX(110);
-        $pdf->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'L',1);
+        $pdf->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);
         $pdf->ln();
         $pdf->setX(30);
         $pdf->SetFont('helvetica','B',6);
@@ -372,9 +372,12 @@
         $pdf->setX(30);
         $pdf->SetFont('helvetica','B',6);
         $pdf->SetFillColor(245,245,245);
-        $pdf->cell(70,4,"CARGO: $cargo",'LRTB',0,'L',1);
+        $pdf->cell(70,8,"CARGO: $cargo",'LRTB',0,'L',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'CARGO: ','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(110);
+        $pdf->cell(70,4,'FECHA RECEPCIÓN: ','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
         $pdf->SetFont('helvetica','',6);
