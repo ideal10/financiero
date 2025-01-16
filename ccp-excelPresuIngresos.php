@@ -186,7 +186,7 @@
         }else{
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 		}
-
+    
 		if( substr($_POST['codigoCuenta'][$ii], 0, 9) == '1.1.02.05' && $_POST['cpc'][$ii] == ""){
 			$objPHPExcel-> getActiveSheet()
 				-> getStyle ("A$i:R$i")
@@ -195,6 +195,11 @@
 				-> getStartColor()
 				-> setRGB ('80DBF5');
 		}
+
+        $objPHPExcel->getActiveSheet()
+        ->getStyle("L$i:R$i")
+        ->getNumberFormat()
+        ->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER);
 
         $i++;
 	}
