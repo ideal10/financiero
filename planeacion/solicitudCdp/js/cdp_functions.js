@@ -829,6 +829,18 @@ var app = new Vue({
         },
 
         selectProyecto: function(data) {
+
+            this.codSector = '';
+            this.codPrograma = '';
+            this.codProducto = '';
+            this.codIndicador = '';
+            this.codBpin = '';
+            this.bpimSeleccionado = '';
+            this.nombreBpinSeleccionado = '';
+            this.codFuente = '';
+            this.idBpin = '';
+
+
             this.codSector = data.sector;
             this.codPrograma = data.programa;
             this.codProducto = data.producto;
@@ -845,7 +857,7 @@ var app = new Vue({
         },
 
         limpiarProyecto: function() {
-            this.codSector = '';
+            /* this.codSector = '';
             this.codPrograma = '';
             this.codProducto = '';
             this.codIndicador = '';
@@ -853,7 +865,7 @@ var app = new Vue({
             this.bpimSeleccionado = '';
             this.nombreBpinSeleccionado = '';
             this.codFuente = '';
-            this.idBpin = '';
+            this.idBpin = ''; */
             this.isModalRubro = false;
         }
     },
