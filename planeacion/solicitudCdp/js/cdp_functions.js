@@ -84,6 +84,9 @@ var app = new Vue({
             valor: '',
             valorFormat: '',
             valorTotalDet: 0,
+
+            valorDisponibilidad: '',
+            valorDisponibilidadFormat: '',
             /* agregar */
             arrayDetalles: [],
 
@@ -561,6 +564,11 @@ var app = new Vue({
                 return false;
             }
 
+            if(this.cuenta == ""){
+                Swal.fire("La cuenta CCPET no puede estar vacia","warning");
+                return false;
+            }
+
             if (this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) {
                 /* dependencia, medio de pago, vig de gasto, cuenta, fuente, cpc, saldo y valor */
                 if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.cuenta == "" || this.codFuente == "" || this.valor == "") {
@@ -618,6 +626,10 @@ var app = new Vue({
         /* Metodos para guardar o actualizar información */
         async save() {
             /* validacion cabecera */
+            if(this.valorDisponibilidad == 0 || this.valorDisponibilidad != this.valorTotalDet){
+                Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de la disponibilidad ","warning");
+                return false;
+            }
             if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.idPaa == "" || this.codArea == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                 return false;

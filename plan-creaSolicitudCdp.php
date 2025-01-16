@@ -187,6 +187,16 @@
                                 <label class="form-label m-0" for="">Objeto<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" v-model="objeto">
                             </div>
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Valor Toal: </label>
+                                
+                                <div class="form-number number-primary">
+                                    <span></span>
+                                    <!-- <input type="text" class="text-right" v-model="viewFormatNumber(valorTotalDet)" readonly> -->
+                                    <input type="text" class="text-right" v-model="valorDisponibilidadFormat" @input="formatInputNumber('valorDisponibilidadFormat', 'valorDisponibilidad')">
+                                </div>
+                                <!-- <h3>{{viewFormatNumber(valorTotalDet)}}</h3> -->
+                            </div>
                         </div>
                     </div>         
                     
@@ -347,7 +357,7 @@
                                     <td>{{det.codPoliticaPublica}}</td>
                                     <td>{{viewFormatNumber(det.valor)}}</td>
                                     <td>
-                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(data.id)">Eliminar</button>
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(det.id)">Eliminar</button>
                                     </td>
                                 </tr>
                             </tbody>
