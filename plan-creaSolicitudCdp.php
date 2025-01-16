@@ -304,12 +304,12 @@
                                 <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
                             </div>
 
-                            <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                            <div class="form-control w-15" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Detalle sectorial<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="codSectorial" @dblclick="modalDetalleSectorial=true;" readonly>
                             </div>
 
-                            <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                            <div class="form-control w-15" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Politica pública<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="codPoliticaPublica" @dblclick="modalPoliticaPublica=true;" readonly>
                             </div>
