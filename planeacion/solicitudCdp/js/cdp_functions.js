@@ -427,7 +427,11 @@ var app = new Vue({
                     search = this.txtSearch.toLowerCase();
                     this.dataSearch = [...this.dataSearchCopy.filter(e=>e.consecutivo.toLowerCase().includes(search) || e.nombre_area.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
                     break;
-                
+        
+                case "modalProyectos":
+                    search = this.txtSearch.toLowerCase();
+                    this.arrBpimCopy = [...this.arrBpim.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search) || e.fuente.toLowerCase().includes(search))];
+                    break;
                 default:
                     console.log("Error, opción no encontrada");
                     break;

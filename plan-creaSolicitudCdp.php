@@ -433,7 +433,14 @@
                                 <h5 class="modal-title">Buscar proyectos</h5>
                                 <button type="button" @click="isModalRubro=false;" class="btn btn-close"><div></div><div></div></button>
                             </div>
+                            
                             <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalProyectos')" placeholder="Busca por proyecto, nombre o fuente">
+                                    </div>
+                                </div>
+
                                 <div class="d-flex">
                                     <div class="form-control" >
                                         <label class="form-label m-0" for="">Sector:</label>
@@ -463,6 +470,7 @@
                                         </select>
                                     </div>
                                 </div>
+
                                 <div class="overflow-auto max-vh-50 overflow-x-hidden " >
                                     <table class="table table-hover fw-normal p-2">
                                         <thead>
@@ -476,6 +484,7 @@
                                                 <th>Indicador producto</th>
                                                 <th>Proyecto</th>
                                                 <th>Nombre</th>
+                                                <th>Fuente</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -489,7 +498,7 @@
                                                 <td>{{data.indicador}}</td>
                                                 <td>{{data.codigo}}</td>
                                                 <td>{{data.nombre}}</td>
-
+                                                <td>{{data.fuente}} - {{data.nombre_fuente}}</td>
                                             </tr>
                                         </tbody>
                                     </table>
