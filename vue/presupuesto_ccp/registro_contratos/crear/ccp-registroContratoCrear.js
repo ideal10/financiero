@@ -19,7 +19,7 @@ var app = new Vue({
 			listaItems: [],
 			objDisponibilidad:{codigo:"", idpaa:"", codpaa:"", modalidad:"", tipoContrato:"", objeto:"", valor:""},
 			objTercero:{nombre:"", documento:"", direccion:"", email:"", telefono:"", celular:""},
-			objItem:{nombre:"", descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"},
+			objItem:{ descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"},
 			arrTerceros: [],
 			arrTercerosCopy: [],
 			arrDisponibilidad: [],
@@ -137,7 +137,7 @@ var app = new Vue({
 			} 
 		},
 		calculaTotal: function(){
-			this.objItem.valorTotal = Number(this.objItem.cantidad) + Number(this.objItem.valorUnitario);
+			this.objItem.valorTotal = Number(this.objItem.cantidad) * Number(this.objItem.valorUnitario);
 		},
 		selectItem: function({ ...item }) { 
 			this.objTercero.nombre = item.nombre || "";
@@ -226,9 +226,8 @@ var app = new Vue({
 			tabsContent[tab-1].classList.add("active")
 		},
 		agregarItem: function() {
-			if (this.objItem.nombre != "" && this.objItem.descripcion != "" && this.objItem.unidad != "") {
+			if ( this.objItem.descripcion != "" && this.objItem.unidad != "") {
 				let datosItems = {
-					rNombre: this.objItem.nombre,
 					rDescripcion: this.objItem.descripcion,
 					rUnidad: this.objItem.unidad,
 					rCantidad: this.objItem.cantidad,
@@ -237,7 +236,7 @@ var app = new Vue({
 				}
 				this.listaItems.push(datosItems);
 				datosItems = [];
-				this.objItem = {nombre:"", descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"};
+				this.objItem = {descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"};
 			}
 			else {
 				Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
