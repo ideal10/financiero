@@ -166,10 +166,6 @@
 							<h2 class="titulos m-0">Ingresar Items</h2>
 							<div class="bg-white">
 								<div class="d-flex w-100">
-									<div class="form-control w-15">
-										<label class="form-label" for="">Item<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.nombre">
-									</div>
 									<div class="form-control ">
 										<label class="form-label" for="">Descripción<span class="text-danger fw-bolder">*</span>:</label>
 										<input type="text"  v-model="objItem.descripcion" >
@@ -200,7 +196,6 @@
 										<thead>
 											<tr class="text-center">
 												<th>No</th>
-												<th>nombre</th>
 												<th>Descripción</th>
 												<th>Unidad</th>
 												<th>Cantidad</th>
@@ -212,7 +207,6 @@
 										<tbody>
 											<tr v-for="(data,index) in listaItems" :key="index">
 												<td class="text-center">{{index + 1}}</td>
-												<td class="text-center">{{data.rNombre}}</td>
 												<td>{{data.rDescripcion}}</td>
 												<td class="text-center">{{data.rUnidad}}</td>
 												<td class="text-center">{{data.rCantidad}}</td>

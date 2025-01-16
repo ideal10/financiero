@@ -173,17 +173,15 @@
 			$listaitems = json_decode($arrData['listaitems'], true);
 			foreach ($listaitems as $index => $item) {
 				$id = selconsecutivo('ccp_registro_contrato_det', 'id');
-				$nombre = isset($item['rNombre']) ? $item['rNombre'] : '';
 				$descripcion = isset($item['rDescripcion']) ? $item['rDescripcion'] : '';
 				$unidad = isset($item['rUnidad']) ? $item['rUnidad'] : '';
 				$cantidad = isset($item['rCantidad']) ? $item['rCantidad'] : '';
 				$vunitario = isset($item['rvUnitario']) ? $item['rvUnitario'] : '';
 				$vtotal = isset($item['rvTotal']) ? $item['rvTotal'] : '';
 				$sql = sprintf(
-					"INSERT INTO ccp_registro_contrato_det (id, codigo, nombre, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s')",
+					"INSERT INTO ccp_registro_contrato_det (id, codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s')",
 					mysqli_real_escape_string($this->linkbd, $id),
 					mysqli_real_escape_string($this->linkbd, $id_rad),
-					mysqli_real_escape_string($this->linkbd, $nombre),
 					mysqli_real_escape_string($this->linkbd, $descripcion),
 					mysqli_real_escape_string($this->linkbd, $unidad),
 					mysqli_real_escape_string($this->linkbd, $cantidad),
