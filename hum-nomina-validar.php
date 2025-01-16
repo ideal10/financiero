@@ -116,7 +116,7 @@
                                 </tr>
                             </thead>
                             <tbody ref="tableData">
-                                <tr :class="[data.type=='total' ? 'bg-secondary' : '']" v-for="(data,index) in arrDet">
+                                <tr :class="[data.type=='total' && data.check == 1 ? 'bg-secondary' : data.check == 1 ? '' : 'bg-warning']" v-for="(data,index) in arrDet">
                                     <td v-if="data.type!='total'">{{data.nombre}}</td>
                                     <td v-if="data.type!='total'">{{data.nombre_tercero}}</td>
                                     <td v-if="data.type!='total'">{{data.documento}}</td>

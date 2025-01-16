@@ -50,7 +50,7 @@
 					</table>
 				</header>
 				<nav>
-				<?php menu_desplegable("meci");?>
+				<?php menu_desplegable("ccpet");?>
 					<div class="bg-white group-btn p-1">
 						<button type="button" @click="save" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span>Guardar</span>
@@ -157,7 +157,7 @@
 								<div class="d-flex w-100">
 									<div class="form-control">
 										<label class="form-label m-0" for="">Concepto<span class="text-danger fw-bolder">*</span>:</label>
-										<textarea class="resize-vertical" id="txtConcepto" name="txtConcepto"  style="max-height:100px" v-model="txtConcepto"></textarea>
+										<textarea class="resize-vertical" id="txtConcepto" name="txtConcepto"  style="max-height:100px;" v-model="txtConcepto"></textarea>
 									</div>
 								</div>
 							</div>

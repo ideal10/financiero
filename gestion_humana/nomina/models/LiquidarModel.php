@@ -34,8 +34,8 @@
                     $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
-                    totalpension, tipopago, idfuncionario)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    totalpension, tipopago, idfuncionario,detalle)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -66,6 +66,7 @@
                         $data['valor_total_pension'],
                         $data['tipo_pago'],
                         $data['id'],
+                        $data['nombre'],
                     ]);
                 }
             }
@@ -196,6 +197,7 @@
                 det.totalpension as valor_total_pension,
                 det.tipopago as tipo_pago,
                 det.idfuncionario as id,
+                det.detalle as descripcion,
                 vap.nombre as nombre_variable,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)

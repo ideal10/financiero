@@ -125,10 +125,20 @@
         $codigoCdp = $_POST["idcomp"];
         $vigencia = $_POST["vigencia"];
         $fechaCdp = $_POST["fecha"];
+        $date = DateTime::createFromFormat('d/m/Y', $fechaCdp);
+        $fecha_formateada = $date->format('Y-m-d');
         $nombreArea = $_POST["solicita"];
+        $fechaVencimiento = new DateTime($fecha_formateada);
+        $fecha_formateada = $date->format('Y-m-d');
+
+        $fecha = new DateTime($fecha_formateada);
+        $fecha->modify('+120 days');
+        $fechaVencimiento = $fecha->format('d/m/Y');
+
         $sql_relacion = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = $codigoCdp AND vigencia = '$vigencia'";
         $row_relacion = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_relacion));
         $solicitudCdpId = $row_relacion["id_solicitud_cdp"];
+        $sql_det_vig = "SELECT id_vig_gasto FROM plan_solicitud_cdp_det WHERE ";
         $sql_solicitud_cdp = "SELECT consecutivo, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto FROM plan_solicitud_cdp WHERE id = $solicitudCdpId";
         $row_solicitud_cdp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_solicitud_cdp));
         $codigoSolicitud = $row_solicitud_cdp["consecutivo"];
@@ -221,11 +231,11 @@
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',8);
         $pdf->MultiCell(26,5,"CONSECUTIVO CDP:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(15,5,$codigoCdp,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(13,5,$codigoCdp,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"FECHA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,5,$fechaCdp,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(34,5,"CONSECUTIVO SOLICITUD CDP:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(15,5,$codigoSolicitud,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(34,5,"FECHA VENCIMIENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(17,5,$fechaVencimiento  ,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"VALOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(35,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
