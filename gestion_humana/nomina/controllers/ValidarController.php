@@ -112,7 +112,7 @@
                                 "type"=>"det",
                                 "tipo_pago"=>$det['tipo_pago'],
                                 "id"=>$det['id'],
-                                "nombre"=>$det['nombre_variable'],
+                                "nombre"=>$det['descripcion'],
                                 "nombre_tercero"=>$det['nombre'],
                                 "documento"=>$det['documento'],
                                 "salario"=>$det['salario'],
@@ -160,7 +160,9 @@
                         $netoFsp += $totalFondoSolidario;
                         array_push($arrLiquidacion,array(
                             "type"=>"total",
+                            "documento"=>$det['documento'],
                             "total"=> array(
+                                "dias"=>$det['dias'],
                                 'total_valor' =>$totalValor,
                                 'total_base_ibc' => $totalBaseIBC,
                                 'total_base_para' => $totalBasePara,
@@ -185,6 +187,7 @@
                             )
                         ));
                     }
+                    $arrLiquidacion = $this->validData($request['vigencia'],$request['codigo_mes'],$arrLiquidacion);
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>array(
@@ -225,6 +228,75 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+        public function validData($intVigencia,$intMes, $arrLiquidacion){
+            $totalLiquidacion = count($arrLiquidacion);
+            $arrFormato = $this->selectFormato($intVigencia,$intMes);
+            $arrTerceros = array_values(array_unique(array_column($arrFormato,"documento")));
+            foreach ($arrTerceros as $tercero) {
+                $detLiquidacion = array_filter($arrLiquidacion,function($e) use($tercero){return $tercero == $e['documento'];});
+                if(!empty($detLiquidacion)){
+                    $detFormato = array_values(array_filter($arrFormato,function($e) use($tercero){return $tercero == $e['documento'];}));
+                    $vacacionesFormato = array_values(array_filter($detFormato,function($e){return $e['vacaciones']==1;}));
+                    $incapacidadFormato = array_values(array_filter($detFormato,function($e){return $e['incapacidad']==1;}));
+                    $sueldoFormato = array_values(array_filter($detFormato,function($e){return $e['incapacidad']==0 && $e['vacaciones']==0 ;}))[0];
+                    $liquidacion = array_values(array_filter($detLiquidacion,function($e){return $e['type']=="total";}))[0]['total'];
+                    $liquidacionVacaciones = array_values(array_filter($detLiquidacion,function($e){return $e['nombre']=="VACACIONES - SUELDO PERSONAL DE NOMINA";}));
+                    $liquidacionIncapacidad = array_values(array_filter($detLiquidacion,function($e){return $e['nombre']=="INCAPACIDADES - SUELDO PERSONAL DE NOMINA";}));
+
+                    $flagVacaciones = 0;
+                    $flagIncapacidad = 0;
+                    $flagTotal = 0;
+                    if($sueldoFormato['dias'] == $liquidacion['dias'] && $sueldoFormato['pension_empleado'] == $liquidacion['total_pension_empleado'] &&
+                    $sueldoFormato['pension_empresa'] == $liquidacion['total_pension_empresa'] && $sueldoFormato['fondo_solidaridad'] == $liquidacion['total_fondo']
+                    && $sueldoFormato['salud_empleado'] == $liquidacion['total_salud_empleado'] && $sueldoFormato['salud_empresa'] == $liquidacion['total_salud_empresa']
+                    && $sueldoFormato['cajacf'] == $liquidacion['total_aporte_ccf'] && $sueldoFormato['sena'] == $liquidacion['total_aporte_sena']
+                    && $sueldoFormato['icbf'] == $liquidacion['total_aporte_icbf'] && $sueldoFormato['instecnicos'] == $liquidacion['total_aporte_inst']
+                    && $sueldoFormato['esap'] == $liquidacion['total_aporte_esap'] ){
+
+                        $flagTotal = 1;
+                    }
+
+                    if(!empty($vacacionesFormato)){
+                        $data = $vacacionesFormato[0];
+                        $dataLiq = $liquidacionVacaciones[0];
+                        if($data['dias'] == $dataLiq['dias'] && $data['pension_empleado'] == $dataLiq['valor_pension_empleado'] &&
+                        $data['pension_empresa'] == $dataLiq['valor_pension_empresa'] && $data['fondo_solidaridad'] == $dataLiq['valor_fondo']
+                        && $data['salud_empleado'] == $dataLiq['valor_salud_empleado'] && $data['salud_empresa'] == $dataLiq['valor_salud_empresa']
+                        && $data['cajacf'] == $dataLiq['valor_aporte_ccf'] && $data['sena'] == $dataLiq['valor_aporte_sena']
+                        && $data['icbf'] == $dataLiq['valor_aporte_icbf'] && $data['instecnicos'] == $dataLiq['valor_aporte_inst']
+                        && $data['esap'] == $dataLiq['valor_aporte_esap'] ){
+                            $flagVacaciones = 1;
+                        }
+                    }
+                    if(!empty($incapacidadFormato)){
+                        $data = $incapacidadFormato[0];
+                        $dataLiq = $liquidacionIncapacidad[0];
+                        if($data['dias'] == $dataLiq['dias'] && $data['pension_empleado'] == $dataLiq['valor_pension_empleado'] &&
+                        $data['pension_empresa'] == $dataLiq['valor_pension_empresa'] && $data['fondo_solidaridad'] == $dataLiq['valor_fondo']
+                        && $data['salud_empleado'] == $dataLiq['valor_salud_empleado'] && $data['salud_empresa'] == $dataLiq['valor_salud_empresa']
+                        && $data['cajacf'] == $dataLiq['valor_aporte_ccf'] && $data['sena'] == $dataLiq['valor_aporte_sena']
+                        && $data['icbf'] == $dataLiq['valor_aporte_icbf'] && $data['instecnicos'] == $dataLiq['valor_aporte_inst']
+                        && $data['esap'] == $dataLiq['valor_aporte_esap'] ){
+                            $flagIncapacidad = 1;
+                        }
+                    }
+                }
+                for ($i=0; $i < $totalLiquidacion ; $i++) {
+                    $data = $arrLiquidacion[$i];
+                    if($data['documento'] == $tercero){
+                        if($data['nombre']=="VACACIONES - SUELDO PERSONAL DE NOMINA"){
+                            $data['check'] = $flagVacaciones;
+                        }else if($data['nombre']=="INCAPACIDADES - SUELDO PERSONAL DE NOMINA"){
+                            $data['check'] = $flagIncapacidad;
+                        }else if($data['nombre']!="INCAPACIDADES - SUELDO PERSONAL DE NOMINA" && $data['nombre']!="VACACIONES - SUELDO PERSONAL DE NOMINA"){
+                            $data['check'] = $flagTotal;
+                        }
+                        $arrLiquidacion[$i] = $data;
+                    }
+                }
+            }
+            return $arrLiquidacion;
         }
     }
     if($_POST){

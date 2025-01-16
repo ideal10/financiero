@@ -7,6 +7,8 @@
     error_reporting(E_ALL);*/
     class ValidarModel extends Mysql{
         private $intConsecutivo;
+        private $intVigencia;
+        private $intMes;
 
         function __construct(){
             parent::__construct();
@@ -30,10 +32,21 @@
             }
             return $request;
         }
+        public function selectFormato(int $intVigencia,int $intMes){
+            $this->intVigencia = $intVigencia;
+            $this->intMes = $intMes;
+            $sql = "SELECT id FROM raw_planillas WHERE vigencia = $intVigencia AND mes = $intMes";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT * FROM hum_operadores_planillas_det WHERE {$request['id']}";
+                $request = $this->select_all($sql);
+            }
+            return $request;
+        }
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,
-            cab.vigencia,cab.estado
+            cab.vigencia,cab.estado,cab.mes as codigo_mes
             FROM humnomina cab
             LEFT JOIN meses m ON cab.mes = m.id
             WHERE cab.id_nom = $this->intConsecutivo";
@@ -66,6 +79,7 @@
                 det.totalpension as valor_total_pension,
                 det.tipopago as tipo_pago,
                 det.idfuncionario as id,
+                det.detalle as descripcion,
                 vap.nombre as nombre_variable,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
