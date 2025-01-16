@@ -258,9 +258,9 @@
             $pdf->MultiCell(21,10,"Producto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(21,10,"Indicador","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(22,10,"BPIN","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,10,"CCPET","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,10,"CCPET","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->SetFillColor(245,245,245);
             $pdf->SetFont('helvetica','',8);
@@ -302,10 +302,10 @@
                 $pdf->MultiCell(21,18,"$codSubPrograma - $nomSubPrograma","",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,18,"$codProducto - $nomProducto","",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,18,"$d[codIndicador] - $nomIndicador","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,"$d[bpin] - $nomBpin","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,"$d[codFuente] - $nomFuente","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,$d["cuenta"],"",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,18,"$".number_format($d["valor"], 2),"",'R',true,0,'','',true,0,false,true,0,'M',true);            
+                $pdf->MultiCell(23,18,"$d[bpin] - $nomBpin","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(20,18,"$d[codFuente] - $nomFuente","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(20,18,$d["cuenta"],"",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(20,18,"$".number_format($d["valor"], 2),"",'R',true,0,'','',true,0,false,true,0,'M',true);            
                 
                 $pdf->ln();
                 $fill = !$fill;
