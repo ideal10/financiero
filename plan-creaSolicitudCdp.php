@@ -211,6 +211,15 @@
                                     <option value="2">Inversión</option>
                                 </select>
                             </div>
+                            <div class="form-control w-25" v-show="tipoPresuDet==2">
+                                <!-- <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label> -->
+                                
+                                <label class="form-label m-0" for="">Sector:</label>
+                                <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="isModalRubro=true;" readonly>
+                                <!-- <input type="text" class="bg-warning cursor-pointer" v-model="bpimSeleccionado" @dblclick="isModalRubro=true"> -->
+
+                                <!-- <input type="text" v-model="pr" @dblclick="isModalRubro=true" style="width:100%;height:30px;" v-bind:class="proyectoradicadodobleclick"  autocomplete="off" readonly/> -->
+                            </div>
                         </div>
 
                         <div class="d-flex">
