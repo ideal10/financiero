@@ -257,10 +257,10 @@
             $pdf->MultiCell(21,10,"SubPrograma","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(21,10,"Producto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(21,10,"Indicador","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(22,10,"BPIN","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(23,10,"BPIN","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,10,"CCPET","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(20,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(22,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->SetFillColor(245,245,245);
             $pdf->SetFont('helvetica','',8);
@@ -305,7 +305,7 @@
                 $pdf->MultiCell(23,18,"$d[bpin] - $nomBpin","",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,18,"$d[codFuente] - $nomFuente","",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,18,$d["cuenta"],"",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(20,18,"$".number_format($d["valor"], 2),"",'R',true,0,'','',true,0,false,true,0,'M',true);            
+                $pdf->MultiCell(22,18,"$".number_format($d["valor"], 2),"",'L',true,0,'','',true,0,false,true,0,'M',true);            
                 
                 $pdf->ln();
                 $fill = !$fill;
@@ -344,7 +344,21 @@
         $pdf->SetFillColor(153,221,255);
         $pdf->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
         $pdf->setX(110);
-        $pdf->cell(70,4,'DATOS DE QUIEN RECIBE','LRTB',0,'C',1);
+        $pdf->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(30);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(245,245,245);
+        $pdf->cell(70,4,'NOMBRE','LRTB',0,'L',1);
+        $pdf->setX(110);
+        $pdf->cell(70,4,'NOMBRE','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(30);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(245,245,245);
+        $pdf->cell(70,4,'CARGO','LRTB',0,'L',1);
+        $pdf->setX(110);
+        $pdf->cell(70,4,'CARGO','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
         $pdf->SetFont('helvetica','',7);
