@@ -565,7 +565,7 @@ var app = new Vue({
             }
 
             if(this.cuenta == ""){
-                Swal.fire("La cuenta CCPET no puede estar vacia","warning");
+                Swal.fire("Falta incluir valor CCPET. ","warning");
                 return false;
             }
 
@@ -627,7 +627,7 @@ var app = new Vue({
         async save() {
             /* validacion cabecera */
             if(this.valorDisponibilidad == 0 || this.valorDisponibilidad != this.valorTotalDet){
-                Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor del detalle ","warning");
+                Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de los detalles ","warning");
                 return false;
             }
             if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.idPaa == "" || this.codArea == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
