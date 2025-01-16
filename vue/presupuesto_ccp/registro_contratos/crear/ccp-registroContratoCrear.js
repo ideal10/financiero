@@ -19,7 +19,7 @@ var app = new Vue({
 			listaItems: [],
 			objDisponibilidad:{codigo:"", idpaa:"", codpaa:"", modalidad:"", tipoContrato:"", objeto:"", valor:""},
 			objTercero:{nombre:"", documento:"", direccion:"", email:"", telefono:"", celular:""},
-			objItem:{nombre:"", descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"},
+			objItem:{ descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"},
 			arrTerceros: [],
 			arrTercerosCopy: [],
 			arrDisponibilidad: [],
@@ -36,7 +36,7 @@ var app = new Vue({
 		
 	},
 	methods: {
-		iniFecha: async function() { 
+		iniFecha: function() { 
 			const obtenerFechaActual = () => { 
 				const hoy = new Date(); 
 				const dia = `${hoy.getDate()}`.padStart(2, '0'); 
@@ -46,14 +46,23 @@ var app = new Vue({
 				return `${dia}/${mes}/${ano}`; 
 			};
 			document.getElementById('fc_1198971545').value = obtenerFechaActual();
-			const vigen = document.getElementById('vigencia').value ;
+			this.iniConsecutivo();
+		},
+		iniConsecutivo: async function() { 
+			const vigen = document.getElementById('vigencia').value ; 
 			const formData = new FormData();
-			formData.append("action", "calid");
+			formData.append("action", "calConsecutivo");
 			formData.append("vigencia", vigen);
 			const response = await fetch(URL,{method:"POST",body:formData});
-			const objData = await response.json();console.log(response);
+			if (!response.ok) { 
+				console.error('Server error:', response.status, response.statusText); 
+				return; 
+			} 
+			const objData = await response.json(); 
+			this. txtConsecutivo = objData.codigo;
 		},
 		iniCDP: async function() { 
+			this.iniConsecutivo();
 			const fechat = document.getElementById('fc_1198971545').value;
 			const fechatAr = fechat.split('/');
 			const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
@@ -137,7 +146,7 @@ var app = new Vue({
 			} 
 		},
 		calculaTotal: function(){
-			this.objItem.valorTotal = Number(this.objItem.cantidad) + Number(this.objItem.valorUnitario);
+			this.objItem.valorTotal = Number(this.objItem.cantidad) * Number(this.objItem.valorUnitario);
 		},
 		selectItem: function({ ...item }) { 
 			this.objTercero.nombre = item.nombre || "";
@@ -226,9 +235,8 @@ var app = new Vue({
 			tabsContent[tab-1].classList.add("active")
 		},
 		agregarItem: function() {
-			if (this.objItem.nombre != "" && this.objItem.descripcion != "" && this.objItem.unidad != "") {
+			if ( this.objItem.descripcion != "" && this.objItem.unidad != "") {
 				let datosItems = {
-					rNombre: this.objItem.nombre,
 					rDescripcion: this.objItem.descripcion,
 					rUnidad: this.objItem.unidad,
 					rCantidad: this.objItem.cantidad,
@@ -237,7 +245,7 @@ var app = new Vue({
 				}
 				this.listaItems.push(datosItems);
 				datosItems = [];
-				this.objItem = {nombre:"", descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"};
+				this.objItem = {descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"};
 			}
 			else {
 				Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");

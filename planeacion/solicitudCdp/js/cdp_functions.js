@@ -78,12 +78,15 @@ var app = new Vue({
             codSectorial: '0',
             modalPoliticaPublica: false,
             politicasPublicas: [], politicasPublicasCopy: [],
-            codPoliticaPublica: '1000',
+            codPoliticaPublica: '1',
             /* valores */
             saldo: '',
             valor: '',
             valorFormat: '',
             valorTotalDet: 0,
+
+            valorDisponibilidad: '',
+            valorDisponibilidadFormat: '',
             /* agregar */
             arrayDetalles: [],
 
@@ -515,7 +518,8 @@ var app = new Vue({
                     break;
             }
             this.txtSearch = "";
-            this.calcularSaldo();
+            if(this.tipoPresupuesto != 2)
+                this.calcularSaldo();
         },
 
         async calcularSaldo() {
@@ -560,6 +564,11 @@ var app = new Vue({
                 return false;
             }
 
+            if(this.cuenta == ""){
+                Swal.fire("Atención!","Falta incluir valor CCPET. ","warning");
+                return false;
+            }
+
             if (this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) {
                 /* dependencia, medio de pago, vig de gasto, cuenta, fuente, cpc, saldo y valor */
                 if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.cuenta == "" || this.codFuente == "" || this.valor == "") {
@@ -568,7 +577,7 @@ var app = new Vue({
                 }
             } 
             else if (this.tipoPresupuesto == 2 || this.tipoPresuDet == 2) {
-                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador == "" || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "") {
+                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador == "" || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "" || this.cuenta == "") {
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
@@ -600,17 +609,27 @@ var app = new Vue({
             });
             this.valorTotalDet = parseFloat(this.valorTotalDet) + parseFloat(this.valor); 
             this.arrayDetalles.push(dataTemp);
-            this.tipoPresuDet = this.cuenta = this.codFuente = this.cpc = this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = this.codSectorial = this.codPoliticaPublica = this.saldo = this.valorFormat = this.valor = "";
+            this.cuenta = '';
+            this.saldo = this.saldo - this.valor;
+            this.valor = "";
+            this.valorFormat = "";
+            //this.calcularSaldo();
+            //this.saldo
+            /* this.tipoPresuDet = this.cuenta = this.codFuente = this.cpc = this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = this.codSectorial = this.codPoliticaPublica = this.saldo = this.valorFormat = this.valor = ""; */
         },
 
         delDet(index) {
-
+            this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
             this.arrayDetalles.splice(index, 1);
         },
         
         /* Metodos para guardar o actualizar información */
         async save() {
             /* validacion cabecera */
+            if(this.valorDisponibilidad == 0 || this.valorDisponibilidad != this.valorTotalDet){
+                Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de los detalles ","warning");
+                return false;
+            }
             if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.idPaa == "" || this.codArea == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                 return false;

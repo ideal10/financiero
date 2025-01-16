@@ -187,6 +187,16 @@
                                 <label class="form-label m-0" for="">Objeto<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" v-model="objeto">
                             </div>
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Valor Solicitud: <span class="text-danger fw-bolder">*</span></label>
+                                
+                                <div class="form-number number-primary">
+                                    <span></span>
+                                    <!-- <input type="text" class="text-right" v-model="viewFormatNumber(valorTotalDet)" readonly> -->
+                                    <input type="text" class="text-right" v-model="valorDisponibilidadFormat" @input="formatInputNumber('valorDisponibilidadFormat', 'valorDisponibilidad')">
+                                </div>
+                                <!-- <h3>{{viewFormatNumber(valorTotalDet)}}</h3> -->
+                            </div>
                         </div>
                     </div>         
                     
@@ -201,6 +211,15 @@
                                     <option value="2">Inversión</option>
                                 </select>
                             </div>
+                            <div class="form-control w-25" v-show="tipoPresuDet==2">
+                                <!-- <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label> -->
+                                
+                                <label class="form-label m-0" for="">Sector:</label>
+                                <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="isModalRubro=true;" readonly>
+                                <!-- <input type="text" class="bg-warning cursor-pointer" v-model="bpimSeleccionado" @dblclick="isModalRubro=true"> -->
+
+                                <!-- <input type="text" v-model="pr" @dblclick="isModalRubro=true" style="width:100%;height:30px;" v-bind:class="proyectoradicadodobleclick"  autocomplete="off" readonly/> -->
+                            </div>
                         </div>
 
                         <div class="d-flex">
@@ -213,7 +232,7 @@
                                 </select>
                             </div>
 
-                            <!-- <div class="form-control">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="medioPago" @change="calcularSaldo()">
                                     <option value="CSF">CSF</option>
@@ -221,13 +240,13 @@
                                 </select>
                             </div>
 
-                            <div class="form-control">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="vigGasto" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
                                     <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
                                 </select>
-                            </div> -->
+                            </div> 
 
                             
                         </div>
@@ -235,12 +254,14 @@
                         <div class="d-flex">
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="modalSectores=true;" readonly>
+                                <input type="text" class="text-center" v-model="codSector" readonly>
+                                <!-- <input type="text" class="text-center" v-model="codSector" @dblclick="modalSectores=true;" readonly> -->
                             </div>
                             
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codPrograma"  @dblclick="deployModal('programa')" readonly>
+                                <!-- <input type="text" class="text-center" v-model="codPrograma"  @dblclick="deployModal('programa')" readonly> -->
+                                <input type="text" class="text-center" v-model="codPrograma"   readonly>
                             </div>
 
                             <!-- <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
@@ -250,19 +271,22 @@
 
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codProducto" @dblclick="deployModal('producto')" readonly>
+                                <!-- <input type="text" class="text-center colordobleclik" v-model="codProducto" @dblclick="deployModal('producto')" readonly> -->
+                                <input type="text" class="text-center" v-model="codProducto" readonly>
                             </div>
 
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Indicador<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codIndicador" @dblclick="deployModal('indicador')" readonly>
+                                <input type="text" class="text-center" v-model="codIndicador"  readonly>
+                                <!-- <input type="text" class="text-center colordobleclik" v-model="codIndicador" @dblclick="deployModal('indicador')" readonly> -->
                             </div>
                         </div>
 
                         <div class="d-flex">
                             <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">BPIN<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codBpin" @dblclick="deployModal('bpin')" readonly>
+                                <input type="text" class="text-center" v-model="codBpin" readonly>
+                                <!-- <input type="text" class="text-center colordobleclik" v-model="codBpin" @dblclick="deployModal('bpin')" readonly> -->
                             </div>
 
                             <div class="form-control w-25">
@@ -275,7 +299,7 @@
                                 <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
                             </div>
 
-                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                            <div class="form-control w-25" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
                                 <label class="form-label m-0" for="">CPC</label>
                                 <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
                             </div>
@@ -347,7 +371,7 @@
                                     <td>{{det.codPoliticaPublica}}</td>
                                     <td>{{viewFormatNumber(det.valor)}}</td>
                                     <td>
-                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(data.id)">Eliminar</button>
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(index)">Eliminar</button>
                                     </td>
                                 </tr>
                             </tbody>
