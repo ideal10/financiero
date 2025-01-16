@@ -619,7 +619,7 @@ var app = new Vue({
         },
 
         delDet(index) {
-
+            this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
             this.arrayDetalles.splice(index, 1);
         },
         

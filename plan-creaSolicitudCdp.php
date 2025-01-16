@@ -362,7 +362,7 @@
                                     <td>{{det.codPoliticaPublica}}</td>
                                     <td>{{viewFormatNumber(det.valor)}}</td>
                                     <td>
-                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(det.id)">Eliminar</button>
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(index)">Eliminar</button>
                                     </td>
                                 </tr>
                             </tbody>

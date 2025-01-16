@@ -328,16 +328,21 @@
             }
             $pdf->ln();
             foreach ($data as $d) {
-                $codIndicador = $d["codIndicador"];
-                $sector = substr($codIndicador, 0, 2);
-                $codPrograma = substr($codIndicador, 0, 4);
-                $programa = substr($codIndicador, 2, 2);
-                $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
-                $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
-                $subPrograma = $row_programa["codigo_subprograma"];
-                $producto = substr($codIndicador, 4, 3);
-                $indicador = substr($codIndicador, 7, 2);
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
+                if ($d["tipoPresupuesto"] == 1) {
+                    $armadoNumero = "$d[cuenta]-$d[codFuente]";
+                } else  if ($d["tipoPresupuesto"] == 2){
+                    $codIndicador = $d["codIndicador"];
+                    $sector = substr($codIndicador, 0, 2);
+                    $codPrograma = substr($codIndicador, 0, 4);
+                    $programa = substr($codIndicador, 2, 2);
+                    $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
+                    $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
+                    $subPrograma = $row_programa["codigo_subprograma"];
+                    $producto = substr($codIndicador, 4, 3);
+                    $indicador = substr($codIndicador, 7, 2);
+                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
+                }
+                
                 $pdf->MultiCell(40,5,"CODIGO PRESUPUESTAL:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(70,5,$armadoNumero,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(30,5,"VALOR:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -382,9 +387,9 @@
         $pdf->setX(30);
         $pdf->SetFont('helvetica','',6);
         $pdf->SetFillColor(255,255,255);
-        $pdf->cell(70,20,'','LRTB',0,'C',1);
+        $pdf->cell(70,20,'Firma','LRTB',0,'C',1);
         $pdf->setX(110);
-        $pdf->cell(70,20,'','LRTB',0,'C',1);
+        $pdf->cell(70,20,'Firma','LRTB',0,'C',1);
         $pdf->ln();
         
         // $pdf->setY(239);
