@@ -406,6 +406,8 @@
                                                 <th class="text-center">Código</th>
                                                 <th>Descripción</th>
                                                 <th>Modalidad</th>
+                                                <th>Valor total estimado</th>
+                                                <th>Valor vigencia</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -413,6 +415,8 @@
                                                 <td class="text-center">{{paa.codigo}}</td>
                                                 <td>{{paa.descripcion}}</td>
                                                 <td>{{paa.nombre_modalidad}}</td>
+                                                <td>{{viewFormatNumber(paa.valor_total)}}</td>
+                                                <td>{{viewFormatNumber(paa.valor_vigencia)}}</td>
                                             </tr>
                                         </tbody>
                                     </table>
