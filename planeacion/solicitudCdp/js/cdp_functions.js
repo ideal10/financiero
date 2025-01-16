@@ -565,7 +565,7 @@ var app = new Vue({
             }
 
             if(this.cuenta == ""){
-                Swal.fire("Falta incluir valor CCPET. ","warning");
+                Swal.fire("Atención!","Falta incluir valor CCPET. ","warning");
                 return false;
             }
 
