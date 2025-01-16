@@ -627,7 +627,7 @@ var app = new Vue({
         async save() {
             /* validacion cabecera */
             if(this.valorDisponibilidad == 0 || this.valorDisponibilidad != this.valorTotalDet){
-                Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de la disponibilidad ","warning");
+                Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor del detalle ","warning");
                 return false;
             }
             if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.idPaa == "" || this.codArea == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
