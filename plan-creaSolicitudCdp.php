@@ -232,7 +232,7 @@
                                 </select>
                             </div>
 
-                            <!-- <div class="form-control">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="medioPago" @change="calcularSaldo()">
                                     <option value="CSF">CSF</option>
@@ -240,13 +240,13 @@
                                 </select>
                             </div>
 
-                            <div class="form-control">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="vigGasto" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
                                     <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
                                 </select>
-                            </div> -->
+                            </div> 
 
                             
                         </div>
@@ -299,7 +299,7 @@
                                 <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
                             </div>
 
-                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                            <div class="form-control w-25" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
                                 <label class="form-label m-0" for="">CPC</label>
                                 <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
                             </div>
