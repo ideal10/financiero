@@ -369,9 +369,9 @@
             }
             $pdf->ln();
             foreach ($data as $d) {
-                if ($tipoPresupuesto == 1) {
+                if ($d["codIndicador"] == "") {
                     $armadoNumero = "$d[cuenta]-$d[codFuente]";
-                } else  if ($tipoPresupuesto == 2){
+                } else  if ($d["codIndicador"] != ""){
                     $codIndicador = $d["codIndicador"];
                     $sector = substr($codIndicador, 0, 2);
                     $codPrograma = substr($codIndicador, 0, 4);
