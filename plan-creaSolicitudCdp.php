@@ -299,7 +299,7 @@
                                 <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
                             </div>
 
-                            <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                            <div class="form-control w-25" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
                                 <label class="form-label m-0" for="">CPC</label>
                                 <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
                             </div>
