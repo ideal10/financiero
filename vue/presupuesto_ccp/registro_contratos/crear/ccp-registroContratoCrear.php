@@ -15,8 +15,8 @@
 			case 'iniCDP':
 				$obj->iniCDP();
 			break;
-			case 'calid':
-				$obj->calid();
+			case 'calConsecutivo':
+				$obj->calConsecutivo();
 			break;
 			case 'iniTerceros':
 				$obj->iniTerceros();
@@ -36,15 +36,19 @@
 			}
 			$this->linkbd->set_charset("utf8");
 		}
-		public function calid(){
-			if(!empty($_SESSION)){
+		public function calConsecutivo(){
+			if(!empty($_POST)){
+				$codigo = $this->selectConsecutivo();
 				$arrData = array(
-					"codigo" =>$this->selectConsecutivo()
+					"codigo" => $codigo 
 				);
-				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+				echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
+			} else {
+				echo json_encode(["error" => "No data received"]);
 			}
 			die();
 		}
+		
 		public function iniCDP(){
 			if(!empty($_SESSION)){
 				$arrData = array(
@@ -55,7 +59,6 @@
 			die();
 		}
 		public function selectCDP(){
-			$fecha = $_POST['fechaf'];
 			$vigencia = $_POST['vigencia'];
 			$sql = "SELECT c.consvigencia, c.vigencia, c.objeto, c.valor, sc.id_solicitud_cdp
 			FROM ccpetcdp AS c
@@ -83,7 +86,6 @@
 			if(!empty($_SESSION)){
 				$arrData = array(
 					"consecutivo"=>$this->selectConsecutivo(),
-					
 				);
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
@@ -91,11 +93,11 @@
 		}
 		public function selectConsecutivo(){
 			$vigusu = $_POST['vigencia'];
-			$sql = "SELECT MAX(codigo) AS max FROM ccp_registro_contrato WHERE  vigencia  = '$vigusu'";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$mx = $request[0]['max'];
-			return $mx;
-		}
+			$sql = "SELECT MAX(codigo) AS max FROM ccp_registro_contrato WHERE vigencia = '$vigusu'";
+			$result = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC); 
+			$maxId = $result[0]['max']; 
+			return $maxId + 1; 
+		}		
 		public function iniTerceros(){
 			if(!empty($_SESSION)){
 				$arrData = array(
