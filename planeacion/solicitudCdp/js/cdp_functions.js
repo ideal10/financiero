@@ -210,7 +210,7 @@ var app = new Vue({
             formData.append("action","visualizar");
             formData.append("id",this.id);
             const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();console.log(objData);
+            const objData = await response.json();
             this.arrConsecutivos = objData.consecutivos;
             this.consecutivo = objData.cabecera.consecutivo;
             this.fechaSolicitud = objData.cabecera.fecha_solicitud;
