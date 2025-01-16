@@ -356,39 +356,39 @@
         //Campo para recibido y sello
         $getY = $pdf->getY();
         $pdf->setX(30);
-        $pdf->SetFont('helvetica','B',7);
+        $pdf->SetFont('helvetica','B',6);
         $pdf->SetFillColor(153,221,255);
         $pdf->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
-        $pdf->SetFont('helvetica','B',7);
+        $pdf->SetFont('helvetica','B',6);
         $pdf->SetFillColor(245,245,245);
         $pdf->cell(70,4,"NOMBRE: $nombre",'LRTB',0,'L',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
-        $pdf->SetFont('helvetica','B',7);
+        $pdf->SetFont('helvetica','B',6);
         $pdf->SetFillColor(245,245,245);
         $pdf->cell(70,4,"CARGO: $cargo",'LRTB',0,'L',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'CARGO: ','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
-        $pdf->SetFont('helvetica','',7);
+        $pdf->SetFont('helvetica','',6);
         $pdf->SetFillColor(255,255,255);
         $pdf->cell(70,20,'','LRTB',0,'C',1);
         $pdf->setX(110);
         $pdf->cell(70,20,'','LRTB',0,'C',1);
         $pdf->ln();
         
-        $pdf->setY(239);
-        $pdf->setX(30);
-        $pdf->cell(70,0,'Firma','T',0,'C',1);
-        $pdf->setX(110);
-        $pdf->cell(70,0,'Firma','T',0,'C',1);
+        // $pdf->setY(239);
+        // $pdf->setX(30);
+        // $pdf->cell(70,0,'Firma','T',0,'C',1);
+        // $pdf->setX(110);
+        // $pdf->cell(70,0,'Firma','T',0,'C',1);
         $pdf->Output('solicitud_cdp'.'.pdf', 'I');
     // }
 ?>
