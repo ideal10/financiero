@@ -15,6 +15,9 @@
 			case 'iniCDP':
 				$obj->iniCDP();
 			break;
+			case 'calid':
+				$obj->calid();
+			break;
 			case 'iniTerceros':
 				$obj->iniTerceros();
 			break;
@@ -32,6 +35,15 @@
 				$this->linkbd = conectar_v7();
 			}
 			$this->linkbd->set_charset("utf8");
+		}
+		public function calid(){
+			if(!empty($_SESSION)){
+				$arrData = array(
+					"codigo" =>$this->selectConsecutivo()
+				);
+				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+			}
+			die();
 		}
 		public function iniCDP(){
 			if(!empty($_SESSION)){
@@ -78,15 +90,10 @@
 			die();
 		}
 		public function selectConsecutivo(){
-			$vigusu = date('Y');
-			$sql = "SELECT MAX(numeror) AS max FROM planacradicacion WHERE tipot = 'RA' AND YEAR(FECHAR) = '$vigusu'";
+			$vigusu = $_POST['vigencia'];
+			$sql = "SELECT MAX(codigo) AS max FROM ccp_registro_contrato WHERE  vigencia  = '$vigusu'";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			$mx = $request[0]['max'];
-			if ($mx==Null || $mx ==0){
-				$mx = $vigusu."000001"; 
-			} else {
-				$mx++; 
-			}
 			return $mx;
 		}
 		public function iniTerceros(){

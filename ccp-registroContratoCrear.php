@@ -84,13 +84,9 @@
 								<div class="d-flex w-100">
 									<div class="form-control w-15">
 										<label class="form-label" for="">Consecutivo<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="txtConsecutivo">
+										<input type="text" class="text-center" v-model="txtConsecutivo" disabled readonly>
 									</div>
-									<div class="form-control w-15">
-										<label class="form-label" for="">No Contrato<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="txtContrato" >
-									</div>
-									<div class="form-control w-15">
+									<div class="form-control w-25">
 										<label class="form-label" for="">Fecha<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange="cambiaFecha()" readonly>
 										<input type="hidden" id="vigencia" name="vigencia" >
@@ -103,11 +99,15 @@
 										<label class="form-label" for="">Objeto<span class="text-danger fw-bolder">*</span>:</label>
 										<input type="text" class="colordobleclik" @dblclick="isModal2=true;" v-model="objDisponibilidad.objeto" >
 									</div>
+									<div class="form-control">
+										<label class="form-label" for="">Contrato<span class="text-danger fw-bolder">*</span>:</label>
+										<textarea class="resize-vertical" id="txtContrato" name="txtContrato"  style="max-height:25px" v-model="txtContrato"></textarea>
+									</div>
 								</div>
 								<div class="d-flex w-100">
 									<div class="form-control w-25">
 										<label class="form-label" for="">Documento Tercero<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text"  class="colordobleclik" @dblclick="isModal=true" @change="search('documento', 'objTercero')" v-model="objTercero.documento" disabled readonly>
+										<input type="text"  class="colordobleclik" @dblclick="isModal=true;" @change="search('documento', 'objTercero')" v-model="objTercero.documento" readonly>
 									</div>
 									<div class="form-control">
 										<label class="form-label" for="">Nombre Tercero<span class="text-danger fw-bolder">*</span>:</label>
@@ -151,13 +151,13 @@
 								<div class="d-flex w-100">
 									<div class="form-control">
 										<label class="form-label" for="">Anexos<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="txtAnexos" readonly>
+										<textarea class="resize-vertical" id="txtAnexos" name="txtAnexos"  style="max-height:100px" v-model="txtAnexos"></textarea>
 									</div>
 								</div>
 								<div class="d-flex w-100">
 									<div class="form-control">
 										<label class="form-label m-0" for="">Concepto<span class="text-danger fw-bolder">*</span>:</label>
-										<textarea class="resize-vertical" id="txtConcepto" name="txtConcepto" rows="6" v-model="txtConcepto"></textarea>
+										<textarea class="resize-vertical" id="txtConcepto" name="txtConcepto"  style="max-height:100px" v-model="txtConcepto"></textarea>
 									</div>
 								</div>
 							</div>

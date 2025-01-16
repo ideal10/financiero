@@ -214,7 +214,7 @@ var app = new Vue({
             this.arrConsecutivos = objData.consecutivos;
             this.consecutivo = objData.cabecera.consecutivo;
             this.fechaSolicitud = objData.cabecera.fecha_solicitud;
-            this.fechaVencimiento = objData.cabecera.fecha_solicitud;
+            this.fechaVencimiento = objData.cabecera.fecha_vencimiento;
             this.codPaa = objData.cabecera.codigo_plan_compras;
             this.modalidad = objData.cabecera.nombre_modalidad;
             this.nomPaa = objData.cabecera.descripcion_plan_compras;
@@ -671,8 +671,8 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.reload();
-                                // window.location.href="plan-planAnualComprasEditar"+'?id='+objData.id;
+                                // window.location.reload();
+                                window.location.href="plan-visualizarSolicitudCdp"+'?id='+objData.id;
                             },1500);
                         }
                     }
@@ -829,22 +829,7 @@ var app = new Vue({
         },
 
         selectProyecto: function(data) {
-            this.codSector = data.sector;
-            this.codPrograma = data.programa;
-            this.codProducto = data.producto;
-            this.codIndicador = data.indicador;
-            this.codBpin = data.codigo;
-            this.bpimSeleccionado = data.codigo;
-            this.nombreBpinSeleccionado = data.nombre;
-            this.codFuente = data.fuente;
-            this.nomSector = data.nombre_sector;
-            this.idBpin = item.id;
-            this.isModalRubro = false;
-            this.calcularSaldo();
-            console.log(data);
-        },
 
-        limpiarProyecto: function() {
             this.codSector = '';
             this.codPrograma = '';
             this.codProducto = '';
@@ -854,6 +839,33 @@ var app = new Vue({
             this.nombreBpinSeleccionado = '';
             this.codFuente = '';
             this.idBpin = '';
+
+
+            this.codSector = data.sector;
+            this.codPrograma = data.programa;
+            this.codProducto = data.producto;
+            this.codIndicador = data.indicador;
+            this.codBpin = data.codigo;
+            this.bpimSeleccionado = data.codigo;
+            this.nombreBpinSeleccionado = data.nombre;
+            this.codFuente = data.fuente;
+            this.nomSector = data.nombre_sector;
+            this.idBpin = data.id;
+            this.isModalRubro = false;
+            this.calcularSaldo();
+            console.log(data);
+        },
+
+        limpiarProyecto: function() {
+            /* this.codSector = '';
+            this.codPrograma = '';
+            this.codProducto = '';
+            this.codIndicador = '';
+            this.codBpin = '';
+            this.bpimSeleccionado = '';
+            this.nombreBpinSeleccionado = '';
+            this.codFuente = '';
+            this.idBpin = ''; */
             this.isModalRubro = false;
         }
     },
