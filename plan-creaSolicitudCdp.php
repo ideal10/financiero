@@ -188,7 +188,7 @@
                                 <input type="text" v-model="objeto">
                             </div>
                             <div class="form-control w-25">
-                                <label class="form-label m-0" for="">Valor Toal: </label>
+                                <label class="form-label m-0" for="">Valor Solicitud: <span class="text-danger fw-bolder">*</span></label>
                                 
                                 <div class="form-number number-primary">
                                     <span></span>
