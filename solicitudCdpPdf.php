@@ -161,7 +161,7 @@
 
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
-        $pdf->MultiCell(190,5,"EL SECRETARIO DEL AREA $nombreArea SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(190,10,"EL SECRETARIO DE LA $nombreArea \n SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
