@@ -240,7 +240,7 @@
                                 </select>
                             </div>-->
 
-                            <div class="form-control">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="vigGasto" @change="calcularSaldo()">
                                     <option value="">Seleccione</option>
