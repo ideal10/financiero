@@ -36,7 +36,7 @@ var app = new Vue({
 		
 	},
 	methods: {
-		iniFecha: async function() { 
+		iniFecha: function() { 
 			const obtenerFechaActual = () => { 
 				const hoy = new Date(); 
 				const dia = `${hoy.getDate()}`.padStart(2, '0'); 
@@ -46,14 +46,23 @@ var app = new Vue({
 				return `${dia}/${mes}/${ano}`; 
 			};
 			document.getElementById('fc_1198971545').value = obtenerFechaActual();
-			const vigen = document.getElementById('vigencia').value ;
+			this.iniConsecutivo();
+		},
+		iniConsecutivo: async function() { 
+			const vigen = document.getElementById('vigencia').value ; 
 			const formData = new FormData();
-			formData.append("action", "calid");
+			formData.append("action", "calConsecutivo");
 			formData.append("vigencia", vigen);
 			const response = await fetch(URL,{method:"POST",body:formData});
-			const objData = await response.json();console.log(response);
+			if (!response.ok) { 
+				console.error('Server error:', response.status, response.statusText); 
+				return; 
+			} 
+			const objData = await response.json(); 
+			this. txtConsecutivo = objData.codigo;
 		},
 		iniCDP: async function() { 
+			this.iniConsecutivo();
 			const fechat = document.getElementById('fc_1198971545').value;
 			const fechatAr = fechat.split('/');
 			const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
