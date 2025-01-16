@@ -245,12 +245,14 @@
                         <div class="d-flex">
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="modalSectores=true;" readonly>
+                                <input type="text" class="text-center" v-model="codSector" readonly>
+                                <!-- <input type="text" class="text-center" v-model="codSector" @dblclick="modalSectores=true;" readonly> -->
                             </div>
                             
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codPrograma"  @dblclick="deployModal('programa')" readonly>
+                                <!-- <input type="text" class="text-center" v-model="codPrograma"  @dblclick="deployModal('programa')" readonly> -->
+                                <input type="text" class="text-center" v-model="codPrograma"   readonly>
                             </div>
 
                             <!-- <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
@@ -260,19 +262,22 @@
 
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codProducto" @dblclick="deployModal('producto')" readonly>
+                                <!-- <input type="text" class="text-center colordobleclik" v-model="codProducto" @dblclick="deployModal('producto')" readonly> -->
+                                <input type="text" class="text-center" v-model="codProducto" readonly>
                             </div>
 
                             <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Indicador<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codIndicador" @dblclick="deployModal('indicador')" readonly>
+                                <input type="text" class="text-center" v-model="codIndicador"  readonly>
+                                <!-- <input type="text" class="text-center colordobleclik" v-model="codIndicador" @dblclick="deployModal('indicador')" readonly> -->
                             </div>
                         </div>
 
                         <div class="d-flex">
                             <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">BPIN<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codBpin" @dblclick="deployModal('bpin')" readonly>
+                                <input type="text" class="text-center" v-model="codBpin" readonly>
+                                <!-- <input type="text" class="text-center colordobleclik" v-model="codBpin" @dblclick="deployModal('bpin')" readonly> -->
                             </div>
 
                             <div class="form-control w-25">

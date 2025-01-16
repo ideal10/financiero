@@ -78,7 +78,7 @@ var app = new Vue({
             codSectorial: '0',
             modalPoliticaPublica: false,
             politicasPublicas: [], politicasPublicasCopy: [],
-            codPoliticaPublica: '1000',
+            codPoliticaPublica: '1',
             /* valores */
             saldo: '',
             valor: '',
