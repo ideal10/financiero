@@ -228,6 +228,7 @@ var app = new Vue({
             this.objeto = objData.cabecera.objeto;
             this.arrayDetalles = objData.detalle;
             this.valorTotalDet = objData.total;
+            this.tipoGasto = objData.cabecera.tipo_gasto;
         },
 
         /* metodos para procesar información */
@@ -802,14 +803,23 @@ var app = new Vue({
             }
 
             addField("consecutivo", this.consecutivo);
+            addField("tipoPresupuesto", this.tipoPresupuesto);
+            addField("tipoGasto", this.tipoGasto);
+            addField("areaSolicitante", this.codArea);
             addField("fechaSolicitud", this.fechaSolicitud);
             addField("fechaVencimiento", this.fechaVencimiento);
             addField("codPaa", this.codPaa);
             addField("modalidad", this.modalidad);
             addField("valorTotal", this.valorTotalDet);
             addField("objeto", this.objeto);
+            addField("codSector", this.codSector);
+            addField("nombreSector", this.nomSector);
+            addField("tipoDocumento", this.tipoDocumento);
+            addField("tipoContrato", this.tipoContrato);
+            addField("numeroActo", this.numeroActo);
+            addField("fechaActo", this.fechaActo);
             addField("data", JSON.stringify(this.arrayDetalles));
-        
+            
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
