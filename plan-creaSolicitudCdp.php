@@ -238,7 +238,7 @@
                                     <option value="CSF">CSF</option>
                                     <option value="SSF">SSF</option>
                                 </select>
-                            </div>
+                            </div>-->
 
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
@@ -246,7 +246,7 @@
                                     <option value="">Seleccione</option>
                                     <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
                                 </select>
-                            </div> -->
+                            </div> 
 
                             
                         </div>
