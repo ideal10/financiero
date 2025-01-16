@@ -311,7 +311,7 @@
                     }
                     $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as vacaciones
                     FROM hum_vacaciones_det det
-                    LEFT JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
+                    INNER JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
                     WHERE det.doc_funcionario = '{$contrato['tercero']}' AND det.mes = '$this->intMes'
                     AND det.vigencia = '$this->intAnio' AND cab.estado = 'S'";
 
