@@ -232,7 +232,7 @@
                                 </select>
                             </div>
 
-                            <div class="form-control">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="medioPago" @change="calcularSaldo()">
                                     <option value="CSF">CSF</option>
