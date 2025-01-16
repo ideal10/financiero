@@ -304,7 +304,7 @@
                 $pdf->MultiCell(21,12,"$d[codIndicador] - $nomIndicador","",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,12,"$d[bpin] - $nomBpin","",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,12,"$d[codFuente] - $nomFuente","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,12,$d["cuenta"],"",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,12,$d["cuenta"],"",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,12,"$".number_format($d["valor"], 2),"",'R',true,0,'','',true,0,false,true,0,'M',true);            
                 
                 $pdf->ln();
