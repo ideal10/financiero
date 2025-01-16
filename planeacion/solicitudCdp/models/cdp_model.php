@@ -178,7 +178,8 @@
             psc.numero_acto,
             psc.fecha_acto,
             psc.objeto,
-            psc.tipo_gasto
+            psc.tipo_gasto,
+            psc.id_area_solicitante
             FROM plan_solicitud_cdp AS psc
             INNER JOIN planacareas AS pa
             ON psc.id_area_solicitante = pa.codarea

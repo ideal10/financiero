@@ -17,6 +17,7 @@ var app = new Vue({
             /* area */
             areas: [],
             codArea: '',
+            nomArea: '',
             /* datos paa */
             modalPaa: false,
             paa: [], paaCopy: [],
@@ -217,7 +218,8 @@ var app = new Vue({
             this.codPaa = objData.cabecera.codigo_plan_compras;
             this.modalidad = objData.cabecera.nombre_modalidad;
             this.nomPaa = objData.cabecera.descripcion_plan_compras;
-            this.codArea = objData.cabecera.nombrearea;
+            this.codArea = objData.cabecera.id_area_solicitante;
+            this.nomArea = objData.cabecera.nombrearea;
             this.tipoPresupuesto = objData.cabecera.tipo_presupuesto;
             this.codSector = objData.cabecera.cod_sector;
             this.nomSector = objData.cabecera.nombre_sector;
@@ -805,7 +807,8 @@ var app = new Vue({
             addField("consecutivo", this.consecutivo);
             addField("tipoPresupuesto", this.tipoPresupuesto);
             addField("tipoGasto", this.tipoGasto);
-            addField("areaSolicitante", this.codArea);
+            addField("areaSolicitante", this.nomArea);
+            addField("codArea", this.codArea);
             addField("fechaSolicitud", this.fechaSolicitud);
             addField("fechaVencimiento", this.fechaVencimiento);
             addField("codPaa", this.codPaa);

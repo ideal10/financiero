@@ -120,7 +120,7 @@
                         <div class="d-flex">
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" v-model="codArea" readonly>
+                                <input type="text" v-model="nomArea" readonly>
                             </div>
 
                             <div class="form-control w-25">

@@ -127,6 +127,22 @@
 		$linkbd -> set_charset("utf8");
         //version cuentas
         $nombreArea = strtoupper($_POST["areaSolicitante"]);
+        $codArea = $_POST["codArea"];
+        $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea";
+        $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
+        $cargo = $row_cargo["nombrecargo"] != "" ? $row_cargo["nombrecargo"] : "";
+        $cargo = strtoupper($cargo);
+        $codCargo = $row_cargo["codcargo"] != "" ? $row_cargo["codcargo"] : "";
+
+        $sql_documento = "SELECT cedulanit FROM planestructura_terceros WHERE codcargo = '$codCargo' AND estado = 'S'";
+        $row_documento = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_documento));
+        $documento = $row_documento["cedulanit"] != "" ? $row_documento["cedulanit"] : "";
+
+        $sql_nombre = "SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = '$documento'";
+        $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+        $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
+        $nombre = strtoupper($nombre);
+
         $vigencia = DateTime::createFromFormat('Y-m-d', $_POST["fechaSolicitud"])->format('Y');
         $fechaSolicitud = DateTime::createFromFormat('Y-m-d', $_POST["fechaSolicitud"])->format('d-m-Y');
         $fechaVencimiento = DateTime::createFromFormat('Y-m-d', $_POST["fechaVencimiento"])->format('d-m-Y');
@@ -349,14 +365,14 @@
         $pdf->setX(30);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(245,245,245);
-        $pdf->cell(70,4,'NOMBRE','LRTB',0,'L',1);
+        $pdf->cell(70,4,"$nombre",'LRTB',0,'L',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'NOMBRE','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(30);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(245,245,245);
-        $pdf->cell(70,4,'CARGO','LRTB',0,'L',1);
+        $pdf->cell(70,4,"$cargo",'LRTB',0,'L',1);
         $pdf->setX(110);
         $pdf->cell(70,4,'CARGO','LRTB',0,'L',1);
         $pdf->ln();
@@ -367,6 +383,6 @@
         $pdf->setX(110);
         $pdf->cell(70,20,'','LRTB',0,'L',1);
         $pdf->ln();
-        $pdf->Output('solicitud_cdp_'.CONSECUTIVO.'.pdf', 'I');
+        $pdf->Output('solicitud_cdp'.'.pdf', 'I');
     // }
 ?>
