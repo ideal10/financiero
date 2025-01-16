@@ -515,7 +515,8 @@ var app = new Vue({
                     break;
             }
             this.txtSearch = "";
-            this.calcularSaldo();
+            if(this.tipoPresupuesto != 2)
+                this.calcularSaldo();
         },
 
         async calcularSaldo() {
@@ -568,7 +569,7 @@ var app = new Vue({
                 }
             } 
             else if (this.tipoPresupuesto == 2 || this.tipoPresuDet == 2) {
-                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador == "" || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "") {
+                if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.valor == "" || this.codIndicador == "" || this.codBpin == "" || this.codSectorial == "" || this.codPoliticaPublica == "" || this.cuenta == "") {
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
@@ -600,7 +601,13 @@ var app = new Vue({
             });
             this.valorTotalDet = parseFloat(this.valorTotalDet) + parseFloat(this.valor); 
             this.arrayDetalles.push(dataTemp);
-            this.tipoPresuDet = this.cuenta = this.codFuente = this.cpc = this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = this.codSectorial = this.codPoliticaPublica = this.saldo = this.valorFormat = this.valor = "";
+            this.cuenta = '';
+            this.saldo = this.saldo - this.valor;
+            this.valor = "";
+            this.valorFormat = "";
+            //this.calcularSaldo();
+            //this.saldo
+            /* this.tipoPresuDet = this.cuenta = this.codFuente = this.cpc = this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = this.codSectorial = this.codPoliticaPublica = this.saldo = this.valorFormat = this.valor = ""; */
         },
 
         delDet(index) {
