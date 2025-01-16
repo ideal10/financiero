@@ -342,9 +342,9 @@
         $pdf->setX(30);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
-        $pdf->cell(70,4,'FIRMA SOLICITANTE','LRTB',0,'C',1);
+        $pdf->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
         $pdf->setX(110);
-        $pdf->cell(70,4,'FIRMA DE QUIEN RECIBE','LRTB',0,'C',1);
+        $pdf->cell(70,4,'DATOS DE QUIEN RECIBE','LRTB',0,'C',1);
         $pdf->ln();
         $pdf->setX(30);
         $pdf->SetFont('helvetica','',7);
