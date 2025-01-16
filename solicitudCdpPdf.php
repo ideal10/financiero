@@ -263,7 +263,7 @@
             $pdf->MultiCell(21,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->SetFillColor(245,245,245);
-            $pdf->SetFont('helvetica','',7);
+            $pdf->SetFont('helvetica','',8);
             $fill = true;
 
             foreach ($data as $d) {
@@ -297,15 +297,15 @@
                 $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
                 $nomFuente = $row_fuentes["nombre"];
 
-                $pdf->MultiCell(21,14,"$codSector - $nomSector","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,"$codPrograma - $nomPrograma","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,"$codSubPrograma - $nomSubPrograma","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,"$codProducto - $nomProducto","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,"$d[codIndicador] - $nomIndicador","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,"$d[bpin] - $nomBpin","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,"$d[codFuente] - $nomFuente","",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,$d["cuenta"],"",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(21,14,"$".number_format($d["valor"], 2),"",'R',true,0,'','',true,0,false,true,0,'M',true);            
+                $pdf->MultiCell(21,16,"$codSector - $nomSector","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,"$codPrograma - $nomPrograma","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,"$codSubPrograma - $nomSubPrograma","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,"$codProducto - $nomProducto","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,"$d[codIndicador] - $nomIndicador","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,"$d[bpin] - $nomBpin","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,"$d[codFuente] - $nomFuente","",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,$d["cuenta"],"",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(21,16,"$".number_format($d["valor"], 2),"",'R',true,0,'','',true,0,false,true,0,'M',true);            
                 
                 $pdf->ln();
                 $fill = !$fill;
