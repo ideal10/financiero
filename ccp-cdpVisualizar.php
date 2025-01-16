@@ -69,7 +69,7 @@ date_default_timezone_set("America/Bogota");
             document.form2.submit();
         }
         function pdf() {
-            document.form2.action = "ccp-cdpPdf";
+            document.form2.action = "cdpPdf.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
