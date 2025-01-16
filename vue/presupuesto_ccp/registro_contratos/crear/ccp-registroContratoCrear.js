@@ -14,7 +14,6 @@ var app = new Vue({
 			txtConcepto: '',
 			txtBuscar: '',
 			txtBuscar2: '',
-			
 			listaCdps:[],
 			listaCdpsCopy:[],
 			listaItems: [],
@@ -37,7 +36,7 @@ var app = new Vue({
 		
 	},
 	methods: {
-		iniFecha: function() { 
+		iniFecha: async function() { 
 			const obtenerFechaActual = () => { 
 				const hoy = new Date(); 
 				const dia = `${hoy.getDate()}`.padStart(2, '0'); 
@@ -46,7 +45,13 @@ var app = new Vue({
 				document.getElementById('vigencia').value = ano;
 				return `${dia}/${mes}/${ano}`; 
 			};
-			document.getElementById('fc_1198971545').value = obtenerFechaActual(); 
+			document.getElementById('fc_1198971545').value = obtenerFechaActual();
+			const vigen = document.getElementById('vigencia').value ;
+			const formData = new FormData();
+			formData.append("action", "calid");
+			formData.append("vigencia", vigen);
+			const response = await fetch(URL,{method:"POST",body:formData});
+			const objData = await response.json();console.log(response);
 		},
 		iniCDP: async function() { 
 			const fechat = document.getElementById('fc_1198971545').value;
