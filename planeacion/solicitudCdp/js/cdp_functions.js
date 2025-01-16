@@ -13,7 +13,7 @@ var app = new Vue({
             /* fechas */
             fechaSolicitud: '',
             fechaVencimiento: '',
-            diasASumar: 60,
+            diasASumar: 120,
             /* area */
             areas: [],
             codArea: '',
