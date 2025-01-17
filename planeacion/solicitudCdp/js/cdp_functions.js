@@ -541,6 +541,8 @@ var app = new Vue({
                 formData.append("vigGasto",this.vigGasto.codigo);
                 formData.append("cuenta",this.cuenta);
                 formData.append("codFuente",this.codFuente);
+                formData.append("area",this.codArea);
+
             } 
             else if (this.tipoPresupuesto == 2 || this.tipoPresuDet == 2) {
                 if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.codFuente == "" || this.codIndicador == "" || this.codBpin == "") {
@@ -555,7 +557,8 @@ var app = new Vue({
                 formData.append("cuenta",this.cuenta);
                 formData.append("codFuente",this.codFuente);
                 formData.append("indicador",this.codIndicador);
-                formData.append("bpin",this.codBpin);   
+                formData.append("bpin",this.codBpin);
+                formData.append("area",this.codArea);
             }
 
             const response = await fetch(URL,{method:"POST",body:formData});

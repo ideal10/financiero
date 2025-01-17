@@ -50,7 +50,9 @@
 					</table>
 				</header>
 				<nav>
-				<?php menu_desplegable("ccpet");?>
+				<table>
+                    <tr><?php menu_desplegable("ccpet");?></tr>
+                </table>
 					<div class="bg-white group-btn p-1">
 						<button type="button" @click="save" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span>Guardar</span>
