@@ -664,6 +664,21 @@ var app = new Vue({
             return cpcMostrar;
         },
 
+        buscarCpcAgregadosGuardar: function(cuenta_ccpet_cpc_v){
+            let cpcMostrar = '';
+            let cpc = this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === cuenta_ccpet_cpc_v);
+            for(let i = 0; i <= cpc.length-1; i++){
+                if(i == cpc.length-1){
+                    cpcMostrar += cpc[i].codigo_cpc + '-' + cpc[i].valor_cpc;
+                }else{
+                    cpcMostrar += cpc[i].codigo_cpc + '-' + cpc[i].valor_cpc + ',';
+                }
+                //cpcMostrar += cpc[i].codigo_cpc +  '  ';
+                //console.log(cpc[i].codigo_cpc);
+            }
+            return cpcMostrar;
+        },
+
         fetchMembersServicios: function(ultimoDigito){
             axios.post('vue/ccp-servicios.php?action=searchGeneral&ultimoDigito='+ultimoDigito)
                 .then(function(response){
@@ -708,17 +723,39 @@ var app = new Vue({
                         }).then((result) => {
                         if (result.isConfirmed) {
                             var formData = new FormData();
+
+                            let contador = 0;
                             
                             for(let i=0; i <= this.detallesCdp.length-1; i++){
                                 const val = Object.values(this.detallesCdp[i]).length;
-                                formData.append("valorPorReg["+i+"]", this.valorReg[i]);
-                                for(let x = 0; x <= val; x++){
-                                    
-                                    formData.append("detallesRp["+i+"][]", Object.values(this.detallesCdp[i])[x]);
                                 
-                                    /* if()
-                                    formData.append("detallesRp["+i+"][]",  Object.values(this.cpc_con_valor[i])); */
+                                console.log(Object.values(this.detallesCdp[i])[3]);
+                                let buscarCpcAd = this.buscarCpcAgregadosGuardar(Object.values(this.detallesCdp[i])[3]);
+                                if(buscarCpcAd != ''){
+                                    formData.append("valorPorReg["+i+"]", this.valorReg[i]);
+                                    let partsCpcAd = buscarCpcAd.split(',');
+                                    for(let zz = 0; zz <= partsCpcAd.length-1; zz++){
+                                        for(let x = 0; x <= val; x++){
+
+                                            formData.append("detallesRp["+zz+"][]", Object.values(this.detallesCdp[i])[x]);
+                                        
+                                        }
+                                        let partsValor = partsCpcAd[zz].split('-');
+                                        formData.append("detallesRp["+zz+"][]", partsValor[0]);
+                                        formData.append("detallesRp["+zz+"][]", parseInt(partsValor[1]));
+                                        contador++;
+                                    }
+                                    contador--;
+                                }else{
+                                    let pos = i + contador;
+                                    for(let x = 0; x <= val; x++){
+
+                                        formData.append("detallesRp["+pos+"][]", Object.values(this.detallesCdp[i])[x]);
+                                    
+                                    }
+                                    formData.append("valorPorReg["+pos+"]", this.valorReg[i]);
                                 }
+                                
                                     /* console.log(this.cpc_con_valor);
                                     valDet = this.cpc_con_valor;
                                     console.log(valDet);
@@ -760,6 +797,7 @@ var app = new Vue({
                             formData.append("totalRp", this.totalRp());
                             formData.append("tipoDeMovimiento", this.tipoMovimiento);
                             formData.append("cdpNomina", this.checked);
+                            formData.append("reg_contrato", this.reg_contrato);
                             
                             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                             .then((response) => {

@@ -334,6 +334,8 @@
         $estado = '';
         if($_POST["tipoDeMovimiento"] == '201'){
             $estado = 'S';
+            $sqlrUpdateSolicitud = "UPDATE ccp_registro_contrato SET estado = 'A' WHERE codigo = '".$_POST["reg_contrato"]."'";
+            mysqli_query($linkbd, $sqlrUpdateSolicitud);
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetrp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
@@ -354,8 +356,9 @@
         $sqlr = "INSERT INTO ccpetrp (vigencia, consvigencia, idcdp, estado, fecha, tercero, valor, saldo, contrato, vigenciacdp, tipo_mov, detalle, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '".$_POST["cdp"]."', '$estado', '$fechaf', '".$_POST["tercero"]."', '".$_POST["totalRp"]."', '".$_POST["totalRp"]."', '".$_POST["contrato"]."', '".$_POST["vigencia"]."', '".$_POST["tipoDeMovimiento"]."', '".$_POST["objeto"]."', '$user')";
         
         if(mysqli_query($linkbd, $sqlr)){
-
-            for($x = 0; $x < count($_POST["detallesRp"]); $x++){
+            
+            $cantReg = count($_POST["detallesRp"]);
+            for($x = 0; $x < $cantReg; $x++){
                 
                     $vigencia = '';
                     $consecutivo = '';
@@ -373,14 +376,26 @@
                     $chip = '';
                     $productoservicio = '';
 
+                    
+
                     $vigencia = $_POST["vigencia"];
                     $consecutivo = $_POST["consecutivo"];
                     if($estado == 'S'){
 
+                        if(isset( $_POST["detallesRp"][$x][23])){
+                            $productoservicio = $_POST["detallesRp"][$x][23];
+                            $valor = $_POST["detallesRp"][$x][24];
+                            $saldo = $_POST["detallesRp"][$x][24];
+                        }else{
+                            $valor = $_POST["valorPorReg"][$x];
+                            $saldo = $_POST["valorPorReg"][$x];
+                            $productoservicio = $_POST["detallesRp"][$x][4];
+                        }
+
                         $rubro = $_POST["detallesRp"][$x][3];
                         $fuente = $_POST["detallesRp"][$x][5];
-                        $valor = $_POST["valorPorReg"][$x];
-                        $saldo = $_POST["valorPorReg"][$x];
+                        
+                        
                         $indicador_producto = $_POST["detallesRp"][$x][11];
                         $medio_pago = $_POST["detallesRp"][$x][12];
                         $codigo_vigenciag = $_POST["detallesRp"][$x][14];
@@ -389,11 +404,20 @@
                         $tipo_gasto = $_POST["detallesRp"][$x][18];
                         $divipola = $_POST["detallesRp"][$x][19];
                         $chip = $_POST["detallesRp"][$x][20];
-                        $productoservicio = $_POST["detallesRp"][$x][4];
+                       
                     }else{
+                        /* if(count($_POST["detallesRp"][$x]) > 23){
+                            $productoservicio = $_POST["detallesRp"][$x][23];
+                            $valor = $_POST["detallesRp"][$x][24];
+                        }else{
+                            $valor = $_POST["valorPorReg"][$x];
+                            $productoservicio = $_POST["detallesRp"][$x][4];
+                        } */
+                        $valor = $_POST["valorPorReg"][$x];
+                        $productoservicio = $_POST["detallesRp"][$x][4];
                         $rubro = $_POST["detallesRp"][$x][3];
                         $fuente = $_POST["detallesRp"][$x][5];
-                        $valor = $_POST["valorRev"][$x];
+                        //$valor = $_POST["valorRev"][$x];
                         $saldo = $_POST["valorRev"][$x];
                         $indicador_producto = $_POST["detallesRp"][$x][11];
                         $medio_pago = $_POST["detallesRp"][$x][12];
@@ -403,21 +427,10 @@
                         $tipo_gasto = $_POST["detallesRp"][$x][18];
                         $divipola = $_POST["detallesRp"][$x][19];
                         $chip = $_POST["detallesRp"][$x][20];
-                        $productoservicio = $_POST["detallesRp"][$x][4];
+                        //$productoservicio = $_POST["detallesRp"][$x][4];
                     }
                 
-                
-
-
-                /* $rubro = $_POST["detallesCdp"][$x][10];
-                $bpim = '';
-
-                if($_POST["detallesCdp"][$x][0] == 'Inversion'){
-                    $rubro = '2.99';
-                    $bpim = $_POST["detallesCdp"][$x][6];
-                }else{
-                    $rubro = $_POST["detallesCdp"][$x][6];
-                } */
+              
 
                 $sqlrD = "INSERT INTO ccpetrp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."')";
                 mysqli_query($linkbd, $sqlrD);
