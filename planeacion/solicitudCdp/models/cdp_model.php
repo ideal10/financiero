@@ -19,6 +19,13 @@
         }
 
         /* Read data */
+        public function get_fecha_max() {
+            $sql = "SELECT MAX(fecha_solicitud) AS fecha FROM plan_solicitud_cdp WHERE estado = 'S'";
+            $data = $this->select($sql);
+            return $data["fecha"];
+        }
+
+
         public function get_plan_compras() {
             $sql = "SELECT p.id, p.codplan AS codigo, p.descripcion, m.nombre AS nombre_modalidad, valortotalest AS valor_total, valorestvigactual AS valor_vigencia FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.estado = 'S' AND p.vigencia = '$this->vigencia' ORDER BY p.id";
             $data = $this->select_all($sql);
