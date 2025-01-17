@@ -30,7 +30,7 @@
             cpp.medio_pago as pago
             FROM ccpproyectospresupuesto cp
             LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
-            INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id and pro.indicador = cpp.indicador_producto
+            INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
             INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
             INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
             INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
