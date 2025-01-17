@@ -11,7 +11,7 @@
         }
 
         public function selectBpim(){
-            $sql = "SELECT DISTINCT
+            $sql = "SELECT 
             cp.id,
             cp.codigo,
             cp.vigencia as vigencia_proyecto,
@@ -23,11 +23,12 @@
             sec.nombre as nombre_sector,
             cpro.nombre as nombre_programa,
             p.producto as nombre_producto,
-            cpp.id_fuente as fuente,
+            MIN(cpp.id_fuente) as fuente, 
             secp.id_seccion_presupuestal as seccion,
             secp.nombre as nombre_seccion,
             cpp.vigencia_gasto as vigencia,
-            cpp.medio_pago as pago
+            cpp.medio_pago as pago,
+            cpp.area
             FROM ccpproyectospresupuesto cp
             LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
             INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
@@ -35,7 +36,14 @@
             INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
             INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            WHERE cp.estado = 'S' ORDER BY cpp.id DESC";
+            WHERE cp.estado = 'S'
+            GROUP BY 
+                cp.id, cp.codigo, cp.vigencia, cp.nombre, 
+                pro.indicador, pro.sector, pro.programa, pro.producto, 
+                sec.nombre, cpro.nombre, p.producto, 
+                secp.id_seccion_presupuestal, secp.nombre, 
+                cpp.vigencia_gasto, cpp.medio_pago, cpp.area
+            ORDER BY cpp.id DESC  ";
             $request = $this->select_all($sql);
             return $request;
         }
