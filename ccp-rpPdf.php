@@ -260,7 +260,7 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
     $pdf->setFont('helvetica', 'B', 6);
     if (($x % 2) == 0) {
         if (isset($_POST['ppto'][$x + 1])) {
-            
+
             $pdf->Cell(25, 4, '', 0, 0, 'C', false, 0, 0, false, 'T', 'C');
             $pdf->Cell(100, 4, '' . $_POST['ppto'][$x], 'T', 0, 'C', false, 0, 0, false, 'T', 'C');
             $pdf->Cell(25, 4, '', 0, 0, 'C', false, 0, 0, false, 'T', 'C');
