@@ -173,8 +173,6 @@
             $fun_inv = "X";
         }
 
-        $tipoDocumento = $_POST["tipoDocumento"];
-
         if ($tipoDocumento == 1) {
             $contrato = "X";
         } else {
