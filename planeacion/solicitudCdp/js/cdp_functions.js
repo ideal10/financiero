@@ -831,6 +831,7 @@ var app = new Vue({
             }
 
             addField("consecutivo", this.consecutivo);
+            addField("id", this.id);
             addField("tipoPresupuesto", this.tipoPresupuesto);
             addField("tipoGasto", this.tipoGasto);
             addField("areaSolicitante", this.nomArea);
