@@ -163,7 +163,7 @@ var app = new Vue({
 			this.objDisponibilidad.valor = item.valor;
 			this.objDisponibilidad.idpaa = item.id_planc;
 			this.objDisponibilidad.codpaa = item.cod_planc;
-			this.objDisponibilidad.modalidad = item.id_planc;
+			this.objDisponibilidad.modalidad = item.id_modalidad;
 			this.objDisponibilidad.tipoContrato = item.tipo_contrato;
 			this.txtPlazo = item.duracion;
 			
