@@ -130,6 +130,8 @@
 											<option value="1">Obra</option>
 											<option value="2">Consultora servicio</option>
 											<option value="3">Suministro y/o compraventa</option>
+											<option value="4">Prestación de servicios</option>
+											<option value="5">Otros</option>
 										</select>
 									</div>
 									<div class="form-control w-15">
@@ -171,7 +173,7 @@
 										<input type="text"  v-model="objItem.descripcion" >
 									</div>
 									<div class="form-control w-15">
-										<label class="form-label" for="">Unidad<span class="text-danger fw-bolder">*</span>:</label>
+										<label class="form-label" for="">Unidad de Medida<span class="text-danger fw-bolder">*</span>:</label>
 										<input type="text" class="text-center" v-model="objItem.unidad">
 									</div>
 									<div class="form-control w-15">
@@ -197,7 +199,7 @@
 											<tr class="text-center">
 												<th>No</th>
 												<th>Descripción</th>
-												<th>Unidad</th>
+												<th>Unidad de Medida</th>
 												<th>Cantidad</th>
 												<th>Valor Unitario</th>
 												<th>Valor Total</th>
