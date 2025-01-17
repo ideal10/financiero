@@ -94,6 +94,7 @@
                         'dependencia' => $_POST['codDependencia'],
                         'medio_pago' => $_POST['medioPago'],
                         'vig_gasto' => $_POST['vigGasto'],
+                        'area' => $_POST['area'],
                         'bpin' => "",
                         'indicador' => "",
                         'vigencia' => ""
@@ -108,6 +109,7 @@
                         'vig_gasto' => $_POST['vigGasto'],
                         'bpin' => $_POST['bpin'],
                         'indicador' => $_POST['indicador'],
+                        'area' => $_POST['area'],
                         'vigencia' => ""
                     ];
                 }
