@@ -72,7 +72,6 @@
 				WHERE rc.cdp = c.consvigencia
 				AND rc.vigencia = c.vigencia
 			)";
-	
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			$total = count($request);
 			for ($i = 0; $i < $total; $i++) {
