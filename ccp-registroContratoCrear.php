@@ -50,9 +50,7 @@
 					</table>
 				</header>
 				<nav>
-				<table>
-                    <tr><?php menu_desplegable("ccpet");?></tr>
-                </table>
+				<?php menu_desplegable("ccpet");?>
 					<div class="bg-white group-btn p-1">
 						<button type="button" @click="save" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span>Guardar</span>
@@ -123,7 +121,7 @@
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Modalidad<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.modalidad" disabled readonly>
+										<input type="text" v-model="objDisponibilidad.nmodalidad" disabled readonly>
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Tipo de Contrato<span class="text-danger fw-bolder">*</span>:</label>
