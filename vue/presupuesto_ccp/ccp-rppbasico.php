@@ -413,7 +413,7 @@
                             $valor = $_POST["valorPorReg"][$x];
                             $productoservicio = $_POST["detallesRp"][$x][4];
                         } */
-                        $valor = $_POST["valorPorReg"][$x];
+                        $valor = $_POST["valorRev"][$x];
                         $productoservicio = $_POST["detallesRp"][$x][4];
                         $rubro = $_POST["detallesRp"][$x][3];
                         $fuente = $_POST["detallesRp"][$x][5];
