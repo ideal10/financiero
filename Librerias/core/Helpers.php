@@ -529,7 +529,7 @@
 
         $critAreaInv = $parametros["area"] == "" ? "" : " AND TB2.area LIKE '%$parametros[area]%'";
 
-        $critAreaFun = $parametros["area"] == "" ? "" : " AND TB2.area LIKE '%$parametros[area]%'";
+        $critAreaFun = $parametros["area"] == "" ? "" : " AND area LIKE '%$parametros[area]%'";
 
         /* saldo inicial */
         if ($parametros["tipo_presupuesto"] == 3) {
