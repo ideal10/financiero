@@ -79,6 +79,9 @@
 				$request[$i]['id_modalidad'] = $request1[0]['modalidad'];
 				$request[$i]['tipo_contrato'] = $request1[0]['tipo_contrato'];
 				$request[$i]['duracion'] = $request1[0]['duracionest'];
+				$sql2 = "SELECT nombre FROM plan_modalidad_seleccion WHERE cpdogp = '{$request1[0]['modalidad']}'";
+				$request2 = mysqli_fetch_all(mysqli_query($this->linkbd,$sql2),MYSQLI_ASSOC);
+				$request[$i]['Nom_modalidad'] = $request2[0]['nombre'];
 			}
 			return $request;
 		}

@@ -17,7 +17,7 @@ var app = new Vue({
 			listaCdps:[],
 			listaCdpsCopy:[],
 			listaItems: [],
-			objDisponibilidad:{codigo:"", idpaa:"", codpaa:"", modalidad:"", tipoContrato:"", objeto:"", valor:""},
+			objDisponibilidad:{codigo:"", idpaa:"", codpaa:"", modalidad:"", tipoContrato:"", objeto:"", valor:"", nmodalidad},
 			objTercero:{nombre:"", documento:"", direccion:"", email:"", telefono:"", celular:""},
 			objItem:{ descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"},
 			arrTerceros: [],
@@ -165,6 +165,7 @@ var app = new Vue({
 			this.objDisponibilidad.codpaa = item.cod_planc;
 			this.objDisponibilidad.modalidad = item.id_modalidad;
 			this.objDisponibilidad.tipoContrato = item.tipo_contrato;
+			this.objDisponibilidad.nmodalidad = item.Nom_modalidad;
 			this.txtPlazo = item.duracion;
 			
 			this.isModal2 = false;
