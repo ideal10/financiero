@@ -43,6 +43,7 @@
 				</tr>
 				<tr>
 					<td class="titulos2">Gestión de nómina</td>
+                    <td class="titulos2">Validar liquidación</td>
 				</tr>
 				<tr>
 					<td class='saludo1' >
@@ -53,8 +54,13 @@
 							<li class='mgbt3' onClick="location.href='hum-nomina-novedades-buscar'">Preliquidación de nómina</li>
 							<li class='mgbt3' onClick="location.href='hum-nomina-retenciones-buscar.php'">Aplicar retenciones</li>
 							<li class='mgbt3' onClick="location.href='hum-nomina-liquidar-buscar'">Crear liquidación</li>
-                            <li class='mgbt3' onClick="location.href='hum-nomina-validar'">Validar liquidación</li>
 							<li class='mgbt3' onClick="location.href='hum-aprobarnomina.php'">Aprobar liquidación</li>
+						</ol>
+					</td>
+                    <td class='saludo1'>
+						<ol id="lista2">
+                            <li class='mgbt3' onClick="location.href='hum-ams-raw_planillas'">Carga de planilla</li>
+                            <li class='mgbt3' onClick="location.href='hum-nomina-validar'">Validar liquidación</li>
 						</ol>
 					</td>
 				</tr>
