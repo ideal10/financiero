@@ -72,7 +72,7 @@
 				FROM plan_solicitud_cdp AS ps
 				INNER JOIN contraplancompras AS pc
 				ON ps.id_paa = pc.id
-				WHERE ps.id = $request[$i]['id_solicitud_cdp']";
+				WHERE ps.id = '{$request[$i]['id_solicitud_cdp']}'";
 				$request1 = mysqli_fetch_all(mysqli_query($this->linkbd,$sql1),MYSQLI_ASSOC);
 				$request[$i]['id_planc'] = $request1[0]['id'];
 				$request[$i]['cod_planc'] = $request1[0]['codplan'];
@@ -181,7 +181,7 @@
 				$vunitario = isset($item['rvUnitario']) ? $item['rvUnitario'] : '';
 				$vtotal = isset($item['rvTotal']) ? $item['rvTotal'] : '';
 				$sql = sprintf(
-					"INSERT INTO ccp_registro_contrato_det (id, codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s')",
+					"INSERT INTO ccp_registro_contrato_det (id, codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s')",
 					mysqli_real_escape_string($this->linkbd, $id),
 					mysqli_real_escape_string($this->linkbd, $id_rad),
 					mysqli_real_escape_string($this->linkbd, $descripcion),
