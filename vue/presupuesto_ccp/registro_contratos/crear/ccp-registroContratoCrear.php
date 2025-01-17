@@ -64,7 +64,15 @@
 			FROM ccpetcdp AS c
 			INNER JOIN ccpet_solicitud_cdp AS sc
 			ON c.consvigencia = sc.consecutivo AND c.vigencia = sc.vigencia
-			WHERE c.vigencia = '$vigencia' AND c.tipo_mov = '201'";
+			WHERE c.vigencia = '$vigencia' 
+			AND c.tipo_mov = '201'
+			AND NOT EXISTS (
+				SELECT 1
+				FROM ccp_registro_contrato AS rc
+				WHERE rc.cdp = c.consvigencia
+				AND rc.vigencia = c.vigencia
+			)";
+	
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			$total = count($request);
 			for ($i = 0; $i < $total; $i++) {
