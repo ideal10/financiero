@@ -154,6 +154,7 @@
 					"objeto"=>$vaDisobjeto,
 					"tercero"=>$vaTerdocumento , 
 					"idpaa"=>$vaDisidpaa, 
+					"codpaa"=>$vaDiscodpaa, 
 					"modalidad"=>$vaDismodalidad, 
 					"tcontrato"=>$vaDistipoContrato , 
 					"valorcdp"=>$vaDisvalor, 
@@ -196,7 +197,7 @@
 		public function insertData(array $data){
 			$this->arrData = $data;
 			
-			$sql = "INSERT INTO ccp_registro_contrato (id, codigo, contrato, fecha, vigencia, cdp, tercero, id_paa, modalidad, tipo_contrato, valor, plazo, garantias, anexo, objeto, estado) VALUES (
+			$sql = "INSERT INTO ccp_registro_contrato (id, codigo, contrato, fecha, vigencia, cdp, tercero, id_paa, cod_paa, modalidad, tipo_contrato, valor, plazo, garantias, anexo, objeto, estado) VALUES (
 				'{$this->arrData['id']}',
 				'{$this->arrData['consecutivo']}',
 				'{$this->arrData['contrato']}',
@@ -205,6 +206,7 @@
 				'{$this->arrData['codigo']}',
 				'{$this->arrData['tercero']}',
 				'{$this->arrData['idpaa']}',
+				'{$this->arrData['codpaa']}',
 				'{$this->arrData['modalidad']}',
 				'{$this->arrData['tcontrato']}',
 				'{$this->arrData['valorcdp']}',
