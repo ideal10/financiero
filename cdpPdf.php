@@ -236,7 +236,7 @@
         $pdf->MultiCell(35,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('Helvetica','',9);
-        $pdf->MultiCell(190,10,"Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de 2025, existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:","",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(190,10,"Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de 2025, existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:","T",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
@@ -273,14 +273,14 @@
         $pdf->ln();
 
         $pdf->MultiCell(50,5,"TIPO DE DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(45,5,"TIPO DE CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(45,5,"TIPO DE CONTRATO","LBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,5,$contrato,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(45,5,"ACTO ADMINISTRATIVO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,5,$acta,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         if ($tipoDocumento == 1) {
-            $pdf->MultiCell(50,5,"TIPO DE CONTRATO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(50,5,"TIPO DE CONTRATO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $tipoContrato = $row_solicitud_cdp["tipo_contrato"];
             if ($tipoContrato == 1) {
                 $nombreTipoContrato = "OBRA";
@@ -312,11 +312,11 @@
         $pdf->SetFont('Helvetica','',8);
         $pdf->SetFillColor(255,255,255);
         $pdf->ln();
-        $pdf->MultiCell(30,5,"SECCION:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"SECCION:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(33,5,"ADMINISTRACIÓN CENTRAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,5,"COMPONENTE SECCIÓN:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"COMPONENTE SECCIÓN:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(33,5,$nomDependencia,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(31,5,"DEPENDENCIA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(31,5,"DEPENDENCIA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(33,5,$nombreArea,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         
@@ -445,10 +445,10 @@
             }
         }
 
-        $pdf->ln();
+        $pdf->ln(5);
         foreach ($data as $d) {
             if ($d["codIndicador"] == "") {
-                $armadoNumero = "$d[cuenta]-$d[codFuente]";
+                $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
             } else  if ($d["codIndicador"] != ""){
                 $codIndicador = $d["codIndicador"];
                 $sector = substr($codIndicador, 0, 2);
@@ -459,18 +459,18 @@
                 $subPrograma = $row_programa["codigo_subprograma"];
                 $producto = substr($codIndicador, 4, 3);
                 $indicador = substr($codIndicador, 7, 2);
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
+                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
             }
             
-            $pdf->MultiCell(40,5,"CODIGO PRESUPUESTAL:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(70,5,$armadoNumero,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,5,"CODIGO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(90,5,$armadoNumero,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,5,"VALOR:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(50,5,"$".number_format($d["valor"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,5,"$".number_format($d["valor"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
         }
         
-        $pdf->MultiCell(140,5,"VALOR TOTAL:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(50,5,"$".number_format($valorTotal, 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(150,5,"VALOR TOTAL:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,5,"$".number_format($valorTotal, 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         
         $pdf->ln();
         $pdf->ln();

@@ -15,6 +15,9 @@ var app = new Vue({
             fechaVencimiento: '',
             diasASumar: 120,
             fechaMax: '',
+            /* tipo cdp */
+            statusCdp: false,
+            tipoCdp: 0,
             /* area */
             areas: [],
             codArea: '',
@@ -48,6 +51,9 @@ var app = new Vue({
             medioPago: 'CSF',
             vigenciasGastos: [],
             vigGasto: '',
+            rubroPresupuestal: '',
+            modalRubro: false,
+            rubros: [], rubrosCopy: [],
             nomVigGasto: '',
             modalCuentasCcpet: false,
             cuentasccpet: [], cuentasccpetCopy: [],
@@ -233,20 +239,21 @@ var app = new Vue({
             this.numeroActo = objData.cabecera.numero_acto;
             this.fechaActo = objData.cabecera.fecha_acto;
             this.objeto = objData.cabecera.objeto;
+            this.tipoCdp = objData.cabecera.tipo_cdp == 1 ? true : false;
             this.arrayDetalles = objData.detalle;
             this.valorTotalDet = objData.total;
             this.tipoGasto = objData.cabecera.tipo_gasto;
         },
 
         /* metodos para procesar información */
+        cambioTipoCdp() {
+            this.tipoCdp = this.tipoCdp == 1 ? 0 : 1;
+        }, 
+        
         sumaDias() {
             const fecha = new Date(this.fechaSolicitud);
             fecha.setDate(fecha.getDate() + this.diasASumar);
             this.fechaVencimiento = fecha.toISOString().split("T")[0];
-        },
-
-        clearSector() {
-            this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = "";
         },
 
         clearTipoPresupuesto() {
@@ -262,8 +269,48 @@ var app = new Vue({
             this.cuenta = this.cpc = "";
         },
 
+        selectProyecto: function(data) {
+
+            this.codSector = '';
+            this.codPrograma = '';
+            this.codProducto = '';
+            this.codIndicador = '';
+            this.codBpin = '';
+            this.bpimSeleccionado = '';
+            this.nombreBpinSeleccionado = '';
+            this.codFuente = '';
+            this.idBpin = '';
+
+
+            this.codSector = data.sector;
+            this.codPrograma = data.programa;
+            this.codProducto = data.producto;
+            this.codIndicador = data.indicador;
+            this.codBpin = data.codigo;
+            this.bpimSeleccionado = data.codigo;
+            this.nombreBpinSeleccionado = data.nombre;
+            this.codFuente = data.fuente;
+            this.nomSector = data.nombre_sector;
+            this.idBpin = data.id;
+            this.isModalRubro = false;
+            this.calcularSaldo();
+            console.log(data);
+        },
+
+        limpiarProyecto: function() {
+            /* this.codSector = '';
+            this.codPrograma = '';
+            this.codProducto = '';
+            this.codIndicador = '';
+            this.codBpin = '';
+            this.bpimSeleccionado = '';
+            this.nombreBpinSeleccionado = '';
+            this.codFuente = '';
+            this.idBpin = ''; */
+            this.isModalRubro = false;
+        },
+
         async deployModal(option) {
-            let search = "";
             const formData = new FormData();
 
             switch (option) {
@@ -289,6 +336,24 @@ var app = new Vue({
                     }
 
                     break;
+
+                case "rubroPresupuestal":
+                    if (this.codDependencia == "" || (this.tipoGasto == "" && this.tipoPresupuesto == "1")) {
+                        Swal.fire("Atención!","Por favor, selecciona una dependencia y un tipo de gasto para continuar","warning");
+                        return false;
+                    }
+                    if (this.codArea == "" || this.medioPago == "" || this.vigGasto == "") {
+                        Swal.fire("Atención!","Por favor, selecciona un area, medio de pago y una vigencia de gasto para continuar","warning");
+                        return false;
+                    }
+
+                    formData.append("action","rubroPresupuestal");
+                    formData.append("dependencia",this.codDependencia.codigo);
+                    formData.append("tipoGasto", this.tipoGasto);
+                    formData.append("area", this.codArea);
+                    formData.append("medioPago", this.medioPago);
+                    formData.append("vigGasto", this.vigGasto.codigo);
+                    break;
  
                 case "cpc":
                     if (this.cuenta == "") {
@@ -299,43 +364,6 @@ var app = new Vue({
                     formData.append("action","cpc");
                     formData.append("cuenta",this.cuenta);
                     break; 
-                
-                case "programa":
-                    if (this.codSector == "") {
-                        Swal.fire("Atención!","Debe seleccionar primero un sector","warning");
-                        return false;
-                    }
-                    formData.append("action","programa");
-                    formData.append("codSector",this.codSector);
-                    break;
-
-                case "producto":
-                    if (this.codPrograma == "") {
-                        Swal.fire("Atención!","Debe seleccionar primero un programa","warning");
-                        return false;
-                    }
-                    formData.append("action","producto");
-                    formData.append("codPrograma",this.codPrograma);
-                    break;
-
-                case "indicador":
-                    if (this.codProducto == "") {
-                        Swal.fire("Atención!","Debe seleccionar primero un producto","warning");
-                        return false;
-                    }
-                    formData.append("action","indicador");
-                    formData.append("codProducto",this.codProducto);
-                    break;
-
-                case "bpin":
-                    if (this.codIndicador == "" || this.codDependencia.codigo == "") {
-                        Swal.fire("Atención!","Debe seleccionar primero un indicador y una dependencia","warning");
-                        return false;
-                    }
-                    formData.append("action","bpin");
-                    formData.append("codIndicador",this.codIndicador);
-                    formData.append("codDependencia",this.codDependencia.codigo);
-                    break;
 
                 default:
                     console.log("Error, opción no encontrada");
@@ -351,18 +379,9 @@ var app = new Vue({
             } else if (option == "cpc") {
                 this.arrayCpc = this.arrayCpcCopy = objData.cpc;
                 this.modalCpc = true;
-            } else if (option == "programa") {
-                this.programas = this.programasCopy = objData.programas;
-                this.modalPrograma = true;
-            } else if (option == "producto") {
-                this.productos = this.productosCopy = objData.productos;
-                this.modalProducto = true;
-            } else if (option == "indicador") {
-                this.indicadores = this.indicadoresCopy = objData.indicadores;
-                this.modalIndicador = true;
-            } else if (option == "bpin") {
-                this.arrayBpin = this.arrayBpinCopy = objData.bpin;
-                this.modalBpin = true;
+            } else if (option == "rubroPresupuestal") {
+                this.rubros = this.rubrosCopy = objData.data;
+                this.modalRubro = true;
             }
         },
 
@@ -373,11 +392,6 @@ var app = new Vue({
                 case "paa":
                     search = this.txtSearch.toLowerCase();
                     this.paa = [...this.paaCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.descripcion.toLowerCase().includes(search))];
-                    break;
-                
-                case "modalSector":
-                    search = this.txtSearch.toLowerCase();
-                    this.sectores = [...this.sectoresCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                     break;
 
                 case "modalccpet":
@@ -393,26 +407,6 @@ var app = new Vue({
                 case "modalCpc":
                     search = this.txtSearch.toLowerCase();
                     this.arrayCpc = [...this.arrayCpcCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                    break;
-
-                case "modalPrograma":
-                    search = this.txtSearch.toLowerCase();
-                    this.programas = [...this.programasCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                    break;
-
-                case "modalProducto":
-                    search = this.txtSearch.toLowerCase();
-                    this.productos = [...this.productosCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                    break;
-
-                case "modalIndicador":
-                    search = this.txtSearch.toLowerCase();
-                    this.indicadores = [...this.indicadoresCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                    break;
-                
-                case "modalBpin":
-                    search = this.txtSearch.toLowerCase();
-                    this.arrayBpin = [...this.arrayBpinCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                     break;
 
                 case "modalDetSectorial":
@@ -434,6 +428,11 @@ var app = new Vue({
                     search = this.txtSearch.toLowerCase();
                     this.arrBpimCopy = [...this.arrBpim.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search) || e.fuente.toLowerCase().includes(search))];
                     break;
+                
+                case "modalRubro":
+                    search = this.txtSearch.toLowerCase();
+                    this.rubros = [...this.rubrosCopy.filter(e=>e.cuenta.toLowerCase().includes(search) || e.cpc.toLowerCase().includes(search) || e.fuente.toLowerCase().includes(search) || e.nombre_cuenta.toLowerCase().includes(search) || e.nombre_cpc.toLowerCase().includes(search) || e.nombre_fuente.toLowerCase().includes(search))];
+                    break;
                 default:
                     console.log("Error, opción no encontrada");
                     break;
@@ -452,12 +451,16 @@ var app = new Vue({
                     this.objeto =item.descripcion
                     break;
 
-                case "modalSector":
-                    this.clearSector();
-                    this.codSector = item.codigo;
-                    this.nomSector = item.nombre;
-                    this.modalSectores = false;
-                    this.sectores = this.sectoresCopy;
+                case "modalRubro":
+                    // codFuente
+                    // cuenta
+                    // cpc
+                    this.codFuente = item.fuente;
+                    this.cuenta = item.cuenta;
+                    this.cpc = item.cpc;
+                    this.rubros = this.rubrosCopy;
+                    this.txtSearch = "";
+                    this.modalRubro = false;
                     break;
                 
                 case "modalccpet":
@@ -476,35 +479,6 @@ var app = new Vue({
                     this.cpc = item.codigo;
                     this.modalCpc = false;
                     this.arrayCpc = this.arrayCpcCopy;
-                    break;
-
-                case "modalPrograma":
-                    this.codProducto = this.codIndicador = this.codBpin = this.idBpin = "";
-                    this.codPrograma = item.codigo;
-                    this.codSubPrograma = item.codigo_subprograma;
-                    this.modalPrograma = false;
-                    this.programas = this.programasCopy;
-                    break;
-
-                case "modalProducto":
-                    this.codIndicador = this.codBpin = this.idBpin = "";
-                    this.codProducto = item.codigo;
-                    this.modalProducto = false;
-                    this.productos = this.productosCopy;
-                    break;
-
-                case "modalIndicador":
-                    this.codBpin = this.idBpin = "";
-                    this.codIndicador = item.codigo;
-                    this.modalIndicador = false;
-                    this.indicadores = this.indicadoresCopy;
-                    break;
-                
-                case "modalBpin":
-                    this.codBpin = item.codigo;
-                    this.idBpin = item.id;
-                    this.modalBpin = false;
-                    this.arrayBpin = this.arrayBpinCopy;
                     break;
 
                 case "modalDetSectorial":
@@ -644,7 +618,13 @@ var app = new Vue({
                 Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de los detalles ","warning");
                 return false;
             }
-            if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.idPaa == "" || this.codArea == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
+
+            if ( this.idPaa == "" && this.tipoCdp == 0) {
+                Swal.fire("Atención!","Por favor selecciona un código de plan anual de adquisiciones","warning");
+                return false;
+            }
+
+            if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.codArea == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                 return false;
             }
@@ -669,7 +649,6 @@ var app = new Vue({
                 Swal.fire("Atención!","Debes agregar minimo un detalle para guardar","warning");
                 return false;
             }
-
             const formData = new FormData();
             formData.append("action","save");
             formData.append("fechaSolicitud",this.fechaSolicitud);
@@ -684,6 +663,7 @@ var app = new Vue({
             formData.append("tipoContrato",this.tipoContrato);
             formData.append("numeroActo",this.numeroActo);
             formData.append("fechaActo",this.fechaActo);
+            formData.append("tipoCdp",this.tipoCdp);
             formData.append("detalles", JSON.stringify(this.arrayDetalles));
 
             Swal.fire({
@@ -861,47 +841,6 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
-
-        selectProyecto: function(data) {
-
-            this.codSector = '';
-            this.codPrograma = '';
-            this.codProducto = '';
-            this.codIndicador = '';
-            this.codBpin = '';
-            this.bpimSeleccionado = '';
-            this.nombreBpinSeleccionado = '';
-            this.codFuente = '';
-            this.idBpin = '';
-
-
-            this.codSector = data.sector;
-            this.codPrograma = data.programa;
-            this.codProducto = data.producto;
-            this.codIndicador = data.indicador;
-            this.codBpin = data.codigo;
-            this.bpimSeleccionado = data.codigo;
-            this.nombreBpinSeleccionado = data.nombre;
-            this.codFuente = data.fuente;
-            this.nomSector = data.nombre_sector;
-            this.idBpin = data.id;
-            this.isModalRubro = false;
-            this.calcularSaldo();
-            console.log(data);
-        },
-
-        limpiarProyecto: function() {
-            /* this.codSector = '';
-            this.codPrograma = '';
-            this.codProducto = '';
-            this.codIndicador = '';
-            this.codBpin = '';
-            this.bpimSeleccionado = '';
-            this.nombreBpinSeleccionado = '';
-            this.codFuente = '';
-            this.idBpin = ''; */
-            this.isModalRubro = false;
-        }
     },
     computed:{
 

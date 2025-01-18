@@ -102,7 +102,7 @@
                                     <td>{{formatFecha(data.fecha_solicitud)}}</td>
                                     <td>{{formatFecha(data.fecha_vencimiento)}}</td>
                                     <td>{{data.nombre_area}}</td>
-                                    <td>{{data.objeto}}</td>
+                                    <td class=text-left>{{data.objeto}}</td>
                                     <td class="text-center">
                                         <span :class="[data.estado == 'S' ? 'badge-warning' : ((data.estado == 'N') ? 'badge-danger' : 'badge-success')]" class="badge">
                                             {{ (data.estado == 'S') ? "Activo" : ((data.estado == 'N') ? "Anulado" : "Aprobado") }}

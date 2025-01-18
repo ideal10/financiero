@@ -741,7 +741,7 @@
                     $productoservicio = $_POST["detallesCdp"][$x][4];
                 }
 
-                if($bpim == null){
+                if($bpim == 'null'){
                     $bpim = '';
                 }
 
