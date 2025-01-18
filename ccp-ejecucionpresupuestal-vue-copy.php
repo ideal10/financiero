@@ -173,6 +173,7 @@
                         <div class="form-control w-50">
                             <label class="form-label" for="">Vig. del gasto:</label>
                             <select style = "width: 90%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
+                                <option value="-1">Todas</option>
                                 <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
                                     {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
                                 </option>
