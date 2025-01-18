@@ -1,4 +1,5 @@
 const URL ='gestion_humana/nomina/controllers/LiquidarController.php';
+const URLEXPORT ='gestion_humana/nomina/controllers/LiquidarExportController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -22,6 +23,7 @@ var app = new Vue({
             arrDescuentos:[],
             arrNeto:[],
             arrParafiscales:[],
+            arrInfo:[],
             objNovedad:{det:[]},
             txtEstado:"",
             selectNovedad:"",
@@ -56,6 +58,7 @@ var app = new Vue({
                 this.txtEstado = objData.data.estado;
                 this.arrNeto = detalle.neto;
                 this.arrLiquidacion = detalle.liquidacion;
+                this.arrInfo = objData.data;
             }else{
                 window.location.href='hum-nomina-liquidar-editar?id='+objData.consecutivo;
             }
@@ -90,6 +93,27 @@ var app = new Vue({
                 this.arrParafiscales = objData.parafiscales;
                 this.arrNeto = objData.neto;
             }
+        },
+        exportData:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URLEXPORT;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("action","excel");
+            addField("fecha_inicial",this.txtFechaInicial);
+            addField("fecha_final",this.txtFechaFinal);
+            addField("data",JSON.stringify(this.arrInfo));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
         save:async function(){
             if(this.selectNovedad==""){

@@ -173,8 +173,6 @@
             $fun_inv = "X";
         }
 
-        $tipoDocumento = $_POST["tipoDocumento"];
-
         if ($tipoDocumento == 1) {
             $contrato = "X";
         } else {
@@ -341,7 +339,7 @@
             $pdf->MultiCell(25,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            $pdf->SetFillColor(245,245,245);
+            $pdf->SetFillColor(255,255,255);
             $pdf->SetFont('helvetica','',8);
             $fill = true;
 
@@ -397,7 +395,7 @@
             $pdf->MultiCell(20,10,"CCPET","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(23,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            $pdf->SetFillColor(245,245,245);
+            $pdf->SetFillColor(255,255,255);
             $pdf->SetFont('helvetica','',8);
             $fill = true;
 
@@ -488,12 +486,12 @@
         $pdf->ln();
         $pdf->setX(70);
         $pdf->SetFont('helvetica','B',6);
-        $pdf->SetFillColor(245,245,245);
+        $pdf->SetFillColor(255,255,255);
         $pdf->cell(70,4,"NOMBRE: $nombre",'LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(70);
         $pdf->SetFont('helvetica','B',6);
-        $pdf->SetFillColor(245,245,245);
+        $pdf->SetFillColor(255,255,255);
         $pdf->cell(70,4,"CARGO: $cargo",'LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(70);
@@ -507,6 +505,6 @@
         // $pdf->cell(70,0,'Firma','T',0,'C',1);
         // $pdf->setX(110);
         // $pdf->cell(70,0,'Firma','T',0,'C',1);
-        $pdf->Output('solicitud_cdp'.'.pdf', 'I');
+        $pdf->Output('cdp'.'.pdf', 'I');
     // }
 ?>

@@ -21,8 +21,8 @@
             $this->intMes = $intMes;
             $this->intVigencia = $intVigencia;
             $this->intIdNovedad = $intIdNovedad;
-            $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado) VALUES(?,?,?,?)";
-            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S"]);
+            $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id) VALUES(?,?,?,?,?)";
+            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad]);
             $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
             $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
             return $request;
@@ -30,7 +30,7 @@
         public function insertLiquidacionDet(int $intConsecutivo,array $arrData){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
-                if($data['type']=="det"){
+                if($data['type']=="det" && $data['salario'] > 0){
                     $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
@@ -89,10 +89,11 @@
         }
         public function updateLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
+            $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
             $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
             $request = $this->update($sql,['N']);
-            $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina = $this->intConsecutivo",[0]);
-            $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo",[0]);
+            $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
+            $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
             return $request;
         }
         public function insertRetencionDet(int $intConsecutivo, array $arrData){
@@ -154,7 +155,7 @@
             nov.descripcion,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
-            LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina
+            LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id_nom LIKE '$strCodigo%'
             ORDER BY cab.id_nom DESC";
@@ -332,7 +333,7 @@
                         "nombre_tercero"=>$arrComun['nombre_tercero'],
                         "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
                         "dias"=>$arrVacaciones['dias'],
-                        "total"=>$arrVacaciones['total'],
+                        "total"=>round($arrVacaciones['total']),
                         "pse"=>$arrVacaciones['paga_ibc'],
                         "psr"=>$arrVacaciones['paga_ibc'],
                         "ppe"=>$arrVacaciones['paga_ibc'],
@@ -357,7 +358,7 @@
                         "nombre_tercero"=>$arrComun['nombre_tercero'],
                         "nombre"=>"INCAPACIDADES - SUELDO PERSONAL DE NOMINA",
                         "dias"=>$arrIncapacidad['dias'],
-                        "total"=>$arrIncapacidad['total'],
+                        "total"=>round($arrIncapacidad['total']),
                         "pse"=>$arrIncapacidad['paga_ibc'],
                         "psr"=>$arrIncapacidad['paga_ibc'],
                         "ppe"=>$arrIncapacidad['paga_ibc'],

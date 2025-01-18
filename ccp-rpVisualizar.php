@@ -61,8 +61,15 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "ccp-rpVisualizar.php";
             document.form2.submit();
         }
-        function pdf() {
+        function pdfMunicipal() {
             document.form2.action = "ccp-rpPdf";
+            document.form2.target = "_BLANK";
+            document.form2.submit();
+            document.form2.action = "";
+            document.form2.target = "";
+        }
+        function pdfDepartamental() {
+            document.form2.action = "rpPdf.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
@@ -183,13 +190,39 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        <button type="button" onclick="pdf()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            <span>Exportar PDF</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
-                <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
-                </path>
-            </svg>
-        </button>
+        
+        <?php 
+            $sqlr = "SELECT orden FROM configbasica";
+            $resr = mysqli_query($linkbd, $sqlr);
+            $rowr = mysqli_fetch_array($resr);
+            $orden = $rowr['orden'];
+            if ($orden == 'Dptal') {
+                ?>
+                    <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+            
+                        <span>Exportar PDF</span>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 512 512">
+                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                            </path>
+                        </svg>
+                    </button>
+                <?php
+            }else{
+                ?>
+                    <button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+            
+                        <span>Exportar PDF</span>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 512 512">
+                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                            </path>
+                        </svg>
+                    </button>
+                <?php
+            }
+        ?>
+
         <button type="button" onclick="location.href='ccp-buscarrp'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
             <span>Atras</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -364,11 +397,12 @@ date_default_timezone_set("America/Bogota");
             </tr>
             <tr>
                 <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td>
-                <td style="width:8%"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()"
-                        class="icobut">&nbsp;<input type="text" style="width:50%" name="idcomp"
-                        value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)"
-                        onBlur="validar2()" />&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()"
-                        class="icobut"></td>
+                <td style="width:8%">
+                    <img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">
+                    <input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()" />
+                    <img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut">
+                </td>
+
                 <td class="textonew01" style="width:2.8cm">Fecha:</td>
                 <td style="width:9%"><input type="text" name="fecha" id="fc_1198971545"
                         value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " style="width:100%"

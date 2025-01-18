@@ -17,7 +17,7 @@ var app = new Vue({
 			listaCdps:[],
 			listaCdpsCopy:[],
 			listaItems: [],
-			objDisponibilidad:{codigo:"", idpaa:"", codpaa:"", modalidad:"", tipoContrato:"", objeto:"", valor:"", nmodalidad},
+			objDisponibilidad:{codigo:"", idpaa:"", codpaa:"", modalidad:"", tipoContrato:"", objeto:"", valor:"", nmodalidad:''},
 			objTercero:{nombre:"", documento:"", direccion:"", email:"", telefono:"", celular:""},
 			objItem:{ descripcion:"", unidad:"", cantidad:"0", valorUnitario:"0", valorTotal:"0"},
 			arrTerceros: [],

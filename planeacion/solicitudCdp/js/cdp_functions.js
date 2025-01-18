@@ -14,6 +14,7 @@ var app = new Vue({
             fechaSolicitud: '',
             fechaVencimiento: '',
             diasASumar: 120,
+            fechaMax: '',
             /* area */
             areas: [],
             codArea: '',
@@ -183,6 +184,7 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.fechaMax = objData.fechaMax;
             this.paa = this.paaCopy = objData.paa;
             this.areas = objData.areas;
             this.tipoGastos = objData.tipoGastos;
@@ -633,6 +635,11 @@ var app = new Vue({
         /* Metodos para guardar o actualizar información */
         async save() {
             /* validacion cabecera */
+            if (this.fechaSolicitud < this.fechaMax) {
+                Swal.fire("Atención!","La fecha de solicitud debe ser igual o mayor a la ultima solicitud de CDP creada","warning");
+                return false;
+            }
+
             if(this.valorDisponibilidad == 0 || this.valorDisponibilidad != this.valorTotalDet){
                 Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de los detalles ","warning");
                 return false;

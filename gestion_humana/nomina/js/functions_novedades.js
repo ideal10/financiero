@@ -251,9 +251,10 @@ var app = new Vue({
                     formData.append("fecha",app.txtFecha);
                     formData.append("descripcion",app.txtDescripcion);
                     formData.append("data",JSON.stringify(data));
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
-
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
@@ -393,6 +394,7 @@ var app = new Vue({
         },
         generarEmpleados(){
             if(this.tipoPago != ""){
+                const arrPago = this.arrVariablesPago[app.indexOtros];
                 const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
                 if(arrDetPago.length > 0){
                     const arrFilter = this.arrContratos.filter(function(e){return e.is_checked});
@@ -454,16 +456,16 @@ var app = new Vue({
                                 total_extra_formateado:0,
                                 total_recargo_formateado:0,
                                 total_formateado:0,
-                                is_checked_salud_empleado:1,
-                                is_checked_salud_empresa:1,
-                                is_checked_pension_empleado:1,
-                                is_checked_pension_empresa:1,
-                                is_checked_arl:1,
-                                is_checked_ccf:1,
-                                is_checked_icbf:1,
-                                is_checked_sena:1,
-                                is_checked_inst_tecnico:1,
-                                is_checked_esap:1,
+                                is_checked_salud_empleado:arrPago.is_checked_salud_empleado,
+                                is_checked_salud_empresa:arrPago.is_checked_salud_empresa,
+                                is_checked_pension_empleado:arrPago.is_checked_pension_empleado,
+                                is_checked_pension_empresa:arrPago.is_checked_pension_empresa,
+                                is_checked_arl:arrPago.is_checked_arl,
+                                is_checked_ccf:arrPago.is_checked_ccf,
+                                is_checked_icbf:arrPago.is_checked_icbf,
+                                is_checked_sena:arrPago.is_checked_sena,
+                                is_checked_inst_tecnico:arrPago.is_checked_inst_tecnico,
+                                is_checked_esap:arrPago.is_checked_esap,
                             });
                         }
                     }
@@ -525,16 +527,16 @@ var app = new Vue({
                                 total_extra_formateado:0,
                                 total_recargo_formateado:0,
                                 total_formateado:0,
-                                is_checked_salud_empleado:1,
-                                is_checked_salud_empresa:1,
-                                is_checked_pension_empleado:1,
-                                is_checked_pension_empresa:1,
-                                is_checked_arl:1,
-                                is_checked_ccf:1,
-                                is_checked_icbf:1,
-                                is_checked_sena:1,
-                                is_checked_inst_tecnico:1,
-                                is_checked_esap:1,
+                                is_checked_salud_empleado:arrPago.is_checked_salud_empleado,
+                                is_checked_salud_empresa:arrPago.is_checked_salud_empresa,
+                                is_checked_pension_empleado:arrPago.is_checked_pension_empleado,
+                                is_checked_pension_empresa:arrPago.is_checked_pension_empresa,
+                                is_checked_arl:arrPago.is_checked_arl,
+                                is_checked_ccf:arrPago.is_checked_ccf,
+                                is_checked_icbf:arrPago.is_checked_icbf,
+                                is_checked_sena:arrPago.is_checked_sena,
+                                is_checked_inst_tecnico:arrPago.is_checked_inst_tecnico,
+                                is_checked_esap:arrPago.is_checked_esap,
                             });
                         }
                     });
