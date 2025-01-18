@@ -25,24 +25,16 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script>
-            function cambiaFecha(){
-                var fecha = document.getElementById('fc_1198971545').value;
-                fecArray = fecha.split('/');
-                document.getElementById('vigencia').value = fecArray[2];
-            }
-        </script>
 	</head>
 	<body>
 		<section id="myapp" v-cloak>
-			<div class="loading-container" v-show="isLoading" >
-				<p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
-			</div>
+			<input type="hidden" value = "1" ref="pageType">
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
 			<div class="main-container">
 				<header>
 					<table>
@@ -50,7 +42,9 @@
 					</table>
 				</header>
 				<nav>
-				<?php menu_desplegable("ccpet");?>
+					<table>
+						<tr><?php menu_desplegable("ccpet");?></tr>
+					</table>
 					<div class="bg-white group-btn p-1">
 						<button type="button" @click="save" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span>Guardar</span>
@@ -68,64 +62,63 @@
 							<span class="group-hover:text-white">Duplicar pantalla</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
 						</button>
+						<button type="button" @click="window.location.href='ccp-registroContratoBuscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                            <span>Atras</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
+                        </button>
 					</div>
 				</nav>
 				<article>
+					<h2 class="titulos m-0">Crear registro de contrato</h2>
 					<!--TABS-->
 					<div ref="rTabs" class="nav-tabs bg-white p-1">
-						<div class="nav-item active" @click="showTab(1)">&nbsp&nbspInformación General&nbsp&nbsp</div>
-						<div class="nav-item"  @click="showTab(2)">&nbsp&nbspAgregar Items&nbsp&nbsp</div>
+						<div class="nav-item active" @click="showTab(1)">Información general</div>
+						<div class="nav-item"  @click="showTab(2)">Items</div>
 					</div>
 					<div ref="rTabsContent" class="nav-tabs-content bg-white">
 						<div class="nav-content active"><!--Pestaña 1-->
-							<h2 class="titulos m-0">Registro de Contratos</h2>
+							
 							<div class="w-100">
 								<p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
 								<div class="d-flex w-100">
-									<div class="form-control w-15">
-										<label class="form-label" for="">Consecutivo<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="txtConsecutivo" disabled readonly>
+									<div class="form-control w-25">
+										<label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+										<input type="date" v-model="txtFecha">
 									</div>
 									<div class="form-control w-25">
-										<label class="form-label" for="">Fecha<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange="cambiaFecha()" readonly>
-										<input type="hidden" id="vigencia" name="vigencia" >
-									</div>
-									<div class="form-control w-15">
-										<label class="form-label" for="">Disponibilidad<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="colordobleclik" @dblclick="iniCDP" v-model="objDisponibilidad.codigo" >
-									</div>
-									<div class="form-control">
-										<label class="form-label" for="">Objeto<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="colordobleclik" @dblclick="isModal2=true;" v-model="objDisponibilidad.objeto" >
-									</div>
-									<div class="form-control">
 										<label class="form-label" for="">Contrato<span class="text-danger fw-bolder">*</span>:</label>
-										<textarea class="resize-vertical" id="txtContrato" name="txtContrato"  style="max-height:25px" v-model="txtContrato"></textarea>
+										<input type="text" v-model="txtContrato"></textarea>
+									</div>
+									<div class="form-control w-25">
+										<label class="form-label" for="">Disponibilidad<span class="text-danger fw-bolder">*</span>:</label>
+										<input type="text" class="colordobleclik" @dblclick="isModalCdp=true" @change="search('cod_cdp')" v-model="objCdp.codigo" >
+									</div>
+									<div class="form-control">
+										<label class="form-label" for="">Tercero<span class="text-danger fw-bolder">*</span>:</label>
+										<div class="d-flex">
+											<input type="number"  class="colordobleclik w-25" @dblclick="isModalTercero=true;" @change="search('cod_tercero')" v-model="objTercero.codigo">
+											<input type="text" v-model="objTercero.nombre" disabled readonly>
+										</div>
 									</div>
 								</div>
-								<div class="d-flex w-100">
-									<div class="form-control w-25">
-										<label class="form-label" for="">Documento Tercero<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text"  class="colordobleclik" @dblclick="isModal=true;" @change="search('documento', 'objTercero')" v-model="objTercero.documento" readonly>
-									</div>
+								<div class="d-flex">
 									<div class="form-control">
-										<label class="form-label" for="">Nombre Tercero<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objTercero.nombre" disabled readonly>
+										<label class="form-label" for="">Objeto:</label>
+										<textarea type="text" rows="5" disabled class="resize-vertical" style="max-height:100px;" v-model="objCdp.objeto" ></textarea>
 									</div>
 								</div>
 								<div class="d-flex w-100">
 									<div class="form-control w-15">
 										<label class="form-label" for="">PAA<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.codpaa" disabled readonly>
+										<input type="text" v-model="objCdp.cod_plan" disabled readonly>
 									</div>
-									<div class="form-control w-15">
+									<div class="form-control w-25">
 										<label class="form-label" for="">Modalidad<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.nmodalidad" disabled readonly>
+										<input type="text" v-model="objCdp.nombre_modalidad" disabled readonly>
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Tipo de Contrato<span class="text-danger fw-bolder">*</span>:</label>
-										<select v-model="objDisponibilidad.tipoContrato" disabled>
+										<select v-model="objCdp.tipo_contrato" disabled>
 											<option value="">...</option>
 											<option value="1">Obra</option>
 											<option value="2">Consultora servicio</option>
@@ -136,30 +129,24 @@
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">Valor<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="objDisponibilidad.valor" disabled readonly>
+										<input type="text" class="text-right" :value="formatMoney(objCdp.valor)" disabled readonly>
 									</div>
 									<div class="form-control w-15">
-										<label class="form-label" for="">Plazo<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" v-model="txtPlazo" disabled readonly>
+										<label class="form-label" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span>:</label>
+										<input type="text" v-model="objCdp.plazo">
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label" for="">garantias<span class="text-danger fw-bolder">*</span>:</label>
 										<select id="labelselectTipopqr" v-model="txtGarantias" >
-											<option value="S" selected>Si</option>
-											<option value="N" selected>NO</option>
+											<option value="S">Si</option>
+											<option value="N">NO</option>
 										</select>
 									</div>
 								</div>
 								<div class="d-flex w-100">
 									<div class="form-control">
-										<label class="form-label" for="">Anexos<span class="text-danger fw-bolder">*</span>:</label>
-										<textarea class="resize-vertical" id="txtAnexos" name="txtAnexos"  style="max-height:100px" v-model="txtAnexos"></textarea>
-									</div>
-								</div>
-								<div class="d-flex w-100">
-									<div class="form-control">
-										<label class="form-label m-0" for="">Concepto<span class="text-danger fw-bolder">*</span>:</label>
-										<textarea class="resize-vertical" id="txtConcepto" name="txtConcepto"  style="max-height:100px;" v-model="txtConcepto"></textarea>
+										<label class="form-label" for="">Observaciones y/o anexos:</label>
+										<textarea class="resize-vertical"  rows="10" style="max-height:100px" v-model="txtAnexos"></textarea>
 									</div>
 								</div>
 							</div>
@@ -170,27 +157,27 @@
 								<div class="d-flex w-100">
 									<div class="form-control ">
 										<label class="form-label" for="">Descripción<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text"  v-model="objItem.descripcion" >
+										<input type="text"  v-model="txtItemDescripcion" >
 									</div>
-									<div class="form-control w-15">
+									<div class="form-control w-50">
 										<label class="form-label" for="">Unidad de Medida<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.unidad">
+										<input type="text" class="text-center" v-model="txtItemUnidad">
 									</div>
-									<div class="form-control w-15">
+									<div class="form-control w-25">
 										<label class="form-label" for="">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.cantidad" @change="calculaTotal()">
+										<input type="text" class="text-center" v-model="txtItemCantidad">
 									</div>
-									<div class="form-control w-15">
-										<label class="form-label" for="">Valor Unitario<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.valorUnitario" @change="calculaTotal()">
+									<div class="form-control w-25">
+										<label class="form-label">Valor unitario <span class="text-danger fw-bolder">*</span>:</label>
+										<input type="text" class="text-right" :value="valorItem" @keyup="setValue(event);">
 									</div>
-									<div class="form-control w-15">
-										<label class="form-label" for="">Valor Total<span class="text-danger fw-bolder">*</span>:</label>
-										<input type="text" class="text-center" v-model="objItem.valorTotal" disabled readonly>
+									<div class="form-control w-25">
+										<label class="form-label">Subtotal <span class="text-danger fw-bolder">*</span>:</label>
+										<input type="text" class="text-right" :value="formatMoney(txtItemCantidad*txtItemValor)" disabled>
 									</div>
 									<div class="form-control justify-between w-25">
 										<label for=""></label>
-										<button type="button" class="btn btn-primary" @click="agregarItem()">Agregar Item</button>
+										<button type="button" class="btn btn-primary" @click="addItem()">Agregar Item</button>
 									</div>
 								</div>
 								<div class="table-responsive">
@@ -200,27 +187,37 @@
 												<th>No</th>
 												<th>Descripción</th>
 												<th>Unidad de Medida</th>
-												<th>Cantidad</th>
 												<th>Valor Unitario</th>
-												<th>Valor Total</th>
-												<th></th>
+												<th>Cantidad</th>
+												<th>Subtotal</th>
+												<th>
+													<div class="d-flex justify-center">
+														<button type="button" @click="delItem()" class="btn btn-danger">x</button>
+													</div>
+												</th>
 											</tr>
 										</thead>
 										<tbody>
-											<tr v-for="(data,index) in listaItems" :key="index">
-												<td class="text-center">{{index + 1}}</td>
-												<td>{{data.rDescripcion}}</td>
-												<td class="text-center">{{data.rUnidad}}</td>
-												<td class="text-center">{{data.rCantidad}}</td>
-												<td class="text-center">{{data.rvUnitario}}</td> 
-												<td class="text-center">{{data.rvTotal}}</td> 
-												<td class="text-center">
-													<button type="button" class="btn btn-danger btn-sm m-1" @click="deleteItem(index)">
-														Eliminar
-													</button>
-												</td>  
+											<tr v-for="(data,index) in arrItems" :key="index">
+												<td>{{index+1}}</td>
+												<td>{{data.descripcion}}</td>
+												<td class="text-center">{{data.unidad}}</td>
+												<td class="text-right">{{formatMoney(data.valor)}}</td>
+												<td class="text-center">{{data.cantidad}}</td>
+												<td class="text-right">{{formatMoney(data.subtotal)}}</td>
+												<td>
+													<div class="d-flex justify-center">
+														<button type="button" @click="delItem(index)" class="btn btn-danger">x</button>
+													</div>
+												</td>
 											</tr>
 										</tbody>
+										<tfoot>
+											<tr class="bg-secondary fw-bold text-right">
+												<td colspan="5">Total</td>
+												<td>{{formatMoney(txtItemTotal)}}</td>
+											</tr>
+										</tfoot>
 									</table>
 								</div>
 							</div>
@@ -228,36 +225,34 @@
 					</div>
 				</article>
 				<!-- MODALES -->
-				<div v-show="isModal" class="modal">
+				<div v-show="isModalTercero" class="modal">
 					<div class="modal-dialog modal-lg" >
 						<div class="modal-content">
 							<div class="modal-header">
 								<h5 class="modal-title">Buscar terceros</h5>
-								<button type="button" @click="isModal=false;" class="btn btn-close"><div></div><div></div></button>
+								<button type="button" @click="isModalTercero=false;" class="btn btn-close"><div></div><div></div></button>
 							</div>
 							<div class="modal-body">
 								<div class="d-flex flex-column">
 									<div class="form-control m-0 mb-3">
-										<input type="search" placeholder="Buscar" v-model="txtBuscar" @keyup="search()" id="labelInputName">
+										<input type="search" placeholder="Buscar" v-model="txtSearchTercero" @keyup="search('modal_tercero')" id="labelInputName">
 									</div>
 									<div class="form-control m-0 mb-3">
-										<label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultados}}</span></label>
+										<label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosTercero}}</span></label>
 									</div>
 								</div>
 								<div class="overflow-auto max-vh-50 overflow-x-hidden" >
 									<table class="table table-hover fw-normal">
 										<thead>
 											<tr>
-												<th>Item</th>
+												<th>CC/NIT</th>
 												<th>Nombre</th>
-												<th>Documento</th>
 											</tr>
 										</thead>
 										<tbody>
-											<tr v-for="(data,index) in arrTercerosCopy" @dblclick="selectItem(data)" :key="index">
-												<td>{{index+1}}</td>
+											<tr v-for="(data,index) in arrTercerosCopy" @dblclick="selectItem('tercero',data)" :key="index">
+												<td>{{data.codigo}}</td>
 												<td>{{data.nombre}}</td>
-												<td>{{data.documento}}</td>
 											</tr>
 										</tbody>
 									</table>
@@ -266,38 +261,36 @@
 						</div>
 					</div>
 				</div>
-				<div v-show="isModal2" class="modal">
+				<div v-show="isModalCdp" class="modal">
 					<div class="modal-dialog modal-lg" >
 						<div class="modal-content">
 							<div class="modal-header">
 								<h5 class="modal-title">Buscar Disponibilidad</h5>
-								<button type="button" @click="isModal2=false;" class="btn btn-close"><div></div><div></div></button>
+								<button type="button" @click="isModalCdp=false;" class="btn btn-close"><div></div><div></div></button>
 							</div>
 							<div class="modal-body">
 								<div class="d-flex flex-column">
 									<div class="form-control m-0 mb-3">
-										<input type="search" placeholder="Buscar" v-model="txtBuscar2" @keyup="search2()" id="labelInputName2">
+										<input type="search" placeholder="Buscar" v-model="txtSearchCdp" @keyup="search('modal_cdp')">
 									</div>
 									<div class="form-control m-0 mb-3">
-										<label class="form-label" for="labelInputName2">Resultados: <span class="fw-bold">{{txtResultados2}}</span></label>
+										<label class="form-label" for="labelInputName2">Resultados: <span class="fw-bold">{{txtResultadosCdp}}</span></label>
 									</div>
 								</div>
 								<div class="overflow-auto max-vh-50 overflow-x-hidden" >
 									<table class="table table-hover fw-normal">
 										<thead>
-											<tr>
-												<th>Item</th>
-												<th>No CDP</th>
+											<tr class="text-center">
+												<th>Código</th>
 												<th>Objeto</th>
-												<th>Cargo</th>
+												<th>Valor</th>
 											</tr>
 										</thead>
 										<tbody>
-											<tr v-for="(data,index) in arrDisponibilidadCopy" @dblclick="selectItem2(data)" :key="index">
-												<td>{{index+1}}</td>
-												<td>{{data.consvigencia}}</td>
+											<tr v-for="(data,index) in arrCdpsCopy" @dblclick="selectItem('cdp',data)" :key="index">
+												<td>{{data.codigo}}</td>
 												<td>{{data.objeto}}</td>
-												<td>{{data.saldoCDP}}</td>
+												<td class="text-right">{{formatMoney(data.valor)}}</td>
 											</tr>
 										</tbody>
 									</table>
@@ -308,10 +301,7 @@
 				</div>
 			</div>
 		</section>
-		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="vue/presupuesto_ccp/registro_contratos/crear/ccp-registroContratoCrear.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="vue/presupuesto_ccp/registro_contratos/js/functions_registro.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

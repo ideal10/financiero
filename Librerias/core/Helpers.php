@@ -267,6 +267,14 @@
         $consecutivo = $request["consecutivo"] + 1;
         return $consecutivo;
     }
+    function searchConsecVigencia(string $tabla, string $campo,string $campoVigencia) {
+        $con = new Mysql();
+        $vigencia = date_format(date_create("now"),"Y");
+        $sql_consecutivo = "SELECT MAX(CONVERT($campo, INT)) AS consecutivo FROM $tabla WHERE $campoVigencia = $vigencia";
+        $request = $con->select($sql_consecutivo);
+        $consecutivo = $request["consecutivo"] + 1;
+        return $consecutivo;
+    }
     function getConsecutivos(string $tabla, string $campo){
         $con = new Mysql();
         $sql = "SELECT $campo AS id FROM $tabla";
