@@ -175,19 +175,19 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex w-50">
+                        <div class="d-flex w-75">
                             <div class="form-control flex-row align-items-center">
-                                <label class="form-label m-0 w-25" for="">Fuente:</label>
+                                <label class="form-label m-0 w-15" for="">Fuente:</label>
                                 <div class="d-flex w-100">
-                                    <input type="text" id="fuente" name="fuente" class="bg-warning w-25 cursor-pointer" v-on:dblclick="ventanaFuente" v-on:change = "buscarFuente" v-model="fuente"  autocomplete="off">
+                                    <input type="text" id="fuente" name="fuente" class="bg-warning cursor-pointer w-50" v-on:dblclick="ventanaFuente" v-on:change = "buscarFuente" v-model="fuente"  autocomplete="off">
                                     <input type="text" id="nombreFuente" name="nombreFuente"  v-model='nombreFuente' readonly disabled>
                                 </div>
                             </div>
-                            <div class="form-control flex-row align-items-center w-25">
+                            <div class="form-control flex-row align-items-center w-50">
                                 <label class="form-label m-0" for="">Valor:</label>
                                 <input type="text" id="valor" name="valor" v-model="valor">
                             </div>
-                            <div class="form-control flex-row align-items-center w-25">
+                            <div class="form-control flex-row align-items-center w-50">
                                 <label class="form-label m-0" for="">Saldo:</label>
                                 <input type="hidden" id="saldo" name="saldo" v-model="saldo">
                                 <input type="text" :value="formatonumero(saldo)" disabled>

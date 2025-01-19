@@ -72,6 +72,7 @@
                         'medio_pago' => $_POST['medioPago'],
                         'vig_gasto' => $_POST['vigGasto'],
                         'area' => $_POST['area'],
+                        'cpc' => $_POST['cpc'],
                         'bpin' => "",
                         'indicador' => "",
                         'vigencia' => ""

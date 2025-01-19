@@ -518,6 +518,7 @@ var app = new Vue({
                 formData.append("cuenta",this.cuenta);
                 formData.append("codFuente",this.codFuente);
                 formData.append("area",this.codArea);
+                formData.append("cpc",this.cpc);
 
             } 
             else if (this.tipoPresupuesto == 2 || this.tipoPresuDet == 2) {

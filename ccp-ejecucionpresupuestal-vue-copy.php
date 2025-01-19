@@ -283,7 +283,6 @@
                                     <td>{{ row[5] }}</td>
                                     <td></td>
                                     <td>{{ row[6] }}</td>
-                                    <td style=" text-align: right">{{ formatonumero(row[8]) }}</td>
                                     <td style=" text-align: right">{{ formatonumero(row[9]) }}</td>
                                     <td style=" text-align: right">{{ formatonumero(row[10]) }}</td>
                                     <td style=" text-align: right">{{ formatonumero(row[11]) }}</td>
@@ -293,7 +292,8 @@
                                     <td style=" text-align: right">{{ formatonumero(row[15]) }}</td>
                                     <td style=" text-align: right">{{ formatonumero(row[16]) }}</td>
                                     <td style=" text-align: right">{{ formatonumero(row[17]) }}</td>
-                                    <td style="text-align: right">{{ formatonumero(row[18]) }}</td>
+                                    <td style=" text-align: right">{{ formatonumero(row[18]) }}</td>
+                                    <td style="text-align: right">{{ formatonumero(row[19]) }}</td>
 
                                     <input type='hidden' name='vigencia_gastoTot[]' v-model="row[0]">
                                     <input type='hidden' name='sec_presupuestalTot[]' v-model="row[1]">
@@ -303,17 +303,17 @@
                                     <input type='hidden' name='fuenteTot[]' v-model="row[5]">
                                     <!-- <input type='hidden' name='nombreFuente[]' v-model=""> -->
                                     <input type='hidden' name='csfTot[]' v-model="row[6]">
-                                    <input type='hidden' name='inicialTot[]' v-model="row[8]">
-                                    <input type='hidden' name='adicionTot[]' v-model="row[9]">
-                                    <input type='hidden' name='reduccionTot[]' v-model="row[10]">
-                                    <input type='hidden' name='creditoTot[]' v-model="row[11]">
-                                    <input type='hidden' name='contraCreditoTot[]' v-model="row[12]">
-                                    <input type='hidden' name='definitivoTot[]' v-model="row[13]">
-                                    <input type='hidden' name='disponibilidadTot[]' v-model="row[14]">
-                                    <input type='hidden' name='compromisoTot[]' v-model="row[15]">
-                                    <input type='hidden' name='obligacionTot[]' v-model="row[16]">
-                                    <input type='hidden' name='egresoTot[]' v-model="row[17]">
-                                    <input type='hidden' name='saldoTot[]' v-model="row[18]">
+                                    <input type='hidden' name='inicialTot[]' v-model="row[9]">
+                                    <input type='hidden' name='adicionTot[]' v-model="row[10]">
+                                    <input type='hidden' name='reduccionTot[]' v-model="row[11]">
+                                    <input type='hidden' name='creditoTot[]' v-model="row[12]">
+                                    <input type='hidden' name='contraCreditoTot[]' v-model="row[13]">
+                                    <input type='hidden' name='definitivoTot[]' v-model="row[14]">
+                                    <input type='hidden' name='disponibilidadTot[]' v-model="row[15]">
+                                    <input type='hidden' name='compromisoTot[]' v-model="row[16]">
+                                    <input type='hidden' name='obligacionTot[]' v-model="row[17]">
+                                    <input type='hidden' name='egresoTot[]' v-model="row[18]">
+                                    <input type='hidden' name='saldoTot[]' v-model="row[19]">
 
                                 </tr>
 
@@ -327,7 +327,6 @@
                                     <td>{{ row[5] }}</td>
                                     <td></td>
                                     <td>{{ row[6] }}</td>
-                                    <td style="text-align: right;">{{ formatonumero(row[8]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[9]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[10]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[11]) }}</td>
@@ -338,6 +337,7 @@
                                     <td style="text-align: right;">{{ formatonumero(row[16]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[17]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[18]) }}</td>
+                                    <td style="text-align: right;">{{ formatonumero(row[19]) }}</td>
 
                                     <input type='hidden' name='vigencia_gastoFun[]' v-model="row[0]">
                                     <input type='hidden' name='sec_presupuestalFun[]' v-model="row[1]">
@@ -347,17 +347,17 @@
                                     <input type='hidden' name='fuenteFun[]' v-model="row[5]">
                                     <!-- <input type='hidden' name='nombreFuente[]' v-model=""> -->
                                     <input type='hidden' name='csfFun[]' v-model="row[6]">
-                                    <input type='hidden' name='inicialFun[]' v-model="row[8]">
-                                    <input type='hidden' name='adicionFun[]' v-model="row[9]">
-                                    <input type='hidden' name='reduccionFun[]' v-model="row[10]">
-                                    <input type='hidden' name='creditoFun[]' v-model="row[11]">
-                                    <input type='hidden' name='contraCreditoFun[]' v-model="row[12]">
-                                    <input type='hidden' name='definitivoFun[]' v-model="row[13]">
-                                    <input type='hidden' name='disponibilidadFun[]' v-model="row[14]">
-                                    <input type='hidden' name='compromisoFun[]' v-model="row[15]">
-                                    <input type='hidden' name='obligacionFun[]' v-model="row[16]">
-                                    <input type='hidden' name='egresoFun[]' v-model="row[17]">
-                                    <input type='hidden' name='saldoFun[]' v-model="row[18]">
+                                    <input type='hidden' name='inicialFun[]' v-model="row[9]">
+                                    <input type='hidden' name='adicionFun[]' v-model="row[10]">
+                                    <input type='hidden' name='reduccionFun[]' v-model="row[11]">
+                                    <input type='hidden' name='creditoFun[]' v-model="row[12]">
+                                    <input type='hidden' name='contraCreditoFun[]' v-model="row[13]">
+                                    <input type='hidden' name='definitivoFun[]' v-model="row[14]">
+                                    <input type='hidden' name='disponibilidadFun[]' v-model="row[15]">
+                                    <input type='hidden' name='compromisoFun[]' v-model="row[16]">
+                                    <input type='hidden' name='obligacionFun[]' v-model="row[17]">
+                                    <input type='hidden' name='egresoFun[]' v-model="row[18]">
+                                    <input type='hidden' name='saldoFun[]' v-model="row[19]">
 
                                 </tr>
 
@@ -372,7 +372,6 @@
                                     <td>{{ row[5] }}</td>
                                     <td></td>
                                     <td>{{ row[6] }}</td>
-                                    <td style="text-align: right;">{{ formatonumero(row[8]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[9]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[10]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[11]) }}</td>
@@ -383,6 +382,7 @@
                                     <td style="text-align: right;">{{ formatonumero(row[16]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[17]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[18]) }}</td>
+                                    <td style="text-align: right;">{{ formatonumero(row[19]) }}</td>
 
                                     <input type='hidden' name='vigencia_gastoInv[]' v-model="row[0]">
                                     <input type='hidden' name='sec_presupuestalInv[]' v-model="row[1]">
@@ -392,41 +392,41 @@
                                     <input type='hidden' name='fuenteInv[]' v-model="row[5]">
                                     <!-- <input type='hidden' name='nombreFuente[]' v-model=""> -->
                                     <input type='hidden' name='csfInv[]' v-model="row[6]">
-                                    <input type='hidden' name='inicialInv[]' v-model="row[8]">
-                                    <input type='hidden' name='adicionInv[]' v-model="row[9]">
-                                    <input type='hidden' name='reduccionInv[]' v-model="row[10]">
-                                    <input type='hidden' name='creditoInv[]' v-model="row[11]">
-                                    <input type='hidden' name='contraCreditoInv[]' v-model="row[12]">
-                                    <input type='hidden' name='definitivoInv[]' v-model="row[13]">
-                                    <input type='hidden' name='disponibilidadInv[]' v-model="row[14]">
-                                    <input type='hidden' name='compromisoInv[]' v-model="row[15]">
-                                    <input type='hidden' name='obligacionInv[]' v-model="row[16]">
-                                    <input type='hidden' name='egresoInv[]' v-model="row[17]">
-                                    <input type='hidden' name='saldoInv[]' v-model="row[18]">
+                                    <input type='hidden' name='inicialInv[]' v-model="row[9]">
+                                    <input type='hidden' name='adicionInv[]' v-model="row[10]">
+                                    <input type='hidden' name='reduccionInv[]' v-model="row[11]">
+                                    <input type='hidden' name='creditoInv[]' v-model="row[12]">
+                                    <input type='hidden' name='contraCreditoInv[]' v-model="row[13]">
+                                    <input type='hidden' name='definitivoInv[]' v-model="row[14]">
+                                    <input type='hidden' name='disponibilidadInv[]' v-model="row[15]">
+                                    <input type='hidden' name='compromisoInv[]' v-model="row[16]">
+                                    <input type='hidden' name='obligacionInv[]' v-model="row[17]">
+                                    <input type='hidden' name='egresoInv[]' v-model="row[18]">
+                                    <input type='hidden' name='saldoInv[]' v-model="row[19]">
 
                                 </tr>
 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[20]) < 0 ? 'colorFila1' : (Math.trunc(row[16]) < Math.trunc(row[17]) ? 'colorFila1' : (Math.trunc(row[17]) < Math.trunc(row[18]) ? 'colorFila1' : (Math.trunc(row[18]) < Math.trunc(row[19]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[21]) < 0 ? 'colorFila1' : (Math.trunc(row[17]) < Math.trunc(row[18]) ? 'colorFila1' : (Math.trunc(row[18]) < Math.trunc(row[19]) ? 'colorFila1' : (Math.trunc(row[19]) < Math.trunc(row[20]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
 
                                     <td>{{ row[7] }} {{ row[8] }}</td>
                                     <td>{{ row[4] }} {{ nombreSeccion(row[4]) }}</td>
                                     <td>{{ nombreArea(row[9]) }}</td>
-                                    <td v-on:dblclick="auxiliarDetalle(row)" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[0] }}</td>
+                                    <td v-on:dblclick="auxiliarDetalle(row)" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ rubro(row[0], row[10]) }}</td>
                                     <td>{{ row[1] }}</td>
                                     <td>{{ row[3] }}</td>
                                     <td>{{ buscarFuente(row[3]) }}</td>
                                     <td>{{ row[6] }}</td>
-                                    <td style="text-align: right;">{{ formatonumero(row[10]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[11]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[12]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[13]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[14]) }}</td>
                                     <td style="text-align: right;">{{ formatonumero(row[15]) }}</td>
-                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('disponibilidad', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[16]) }}</td>
-                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('compromiso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[17]) }}</td>
-                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('obligacion', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[18]) }}</td>
-                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('egreso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[19]) }}</td>
-                                    <td style="text-align: right;">{{ formatonumero(row[20]) }}</td>
+                                    <td style="text-align: right;">{{ formatonumero(row[16]) }}</td>
+                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('disponibilidad', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[17]) }}</td>
+                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('compromiso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[18]) }}</td>
+                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('obligacion', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[19]) }}</td>
+                                    <td style="text-align: right;" v-on:dblclick="auxiliarPorComprobante('egreso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[20]) }}</td>
+                                    <td style="text-align: right;">{{ formatonumero(row[21]) }}</td>
 
                                     <input type='hidden' name='unida_ejecutora[]' v-model="row[7]">
                                     <input type='hidden' name='unida_ejecutora_nombre[]' v-model="row[8]">
@@ -438,17 +438,17 @@
                                     <input type='hidden' name='fuente[]' v-model="row[3]">
                                     <input type='hidden' name='nombreFuente[]' v-model="buscarFuente(row[3])">
                                     <input type='hidden' name='csf[]' v-model="row[6]">
-                                    <input type='hidden' name='inicial[]' v-model="row[10]">
-                                    <input type='hidden' name='adicion[]' v-model="row[11]">
-                                    <input type='hidden' name='reduccion[]' v-model="row[12]">
-                                    <input type='hidden' name='credito[]' v-model="row[13]">
-                                    <input type='hidden' name='contraCredito[]' v-model="row[14]">
-                                    <input type='hidden' name='definitivo[]' v-model="row[15]">
-                                    <input type='hidden' name='disponibilidad[]' v-model="row[16]">
-                                    <input type='hidden' name='compromiso[]' v-model="row[17]">
-                                    <input type='hidden' name='obligacion[]' v-model="row[18]">
-                                    <input type='hidden' name='egreso[]' v-model="row[19]">
-                                    <input type='hidden' name='saldo[]' v-model="row[20]">
+                                    <input type='hidden' name='inicial[]' v-model="row[11]">
+                                    <input type='hidden' name='adicion[]' v-model="row[12]">
+                                    <input type='hidden' name='reduccion[]' v-model="row[13]">
+                                    <input type='hidden' name='credito[]' v-model="row[14]">
+                                    <input type='hidden' name='contraCredito[]' v-model="row[15]">
+                                    <input type='hidden' name='definitivo[]' v-model="row[16]">
+                                    <input type='hidden' name='disponibilidad[]' v-model="row[17]">
+                                    <input type='hidden' name='compromiso[]' v-model="row[18]">
+                                    <input type='hidden' name='obligacion[]' v-model="row[19]">
+                                    <input type='hidden' name='egreso[]' v-model="row[20]">
+                                    <input type='hidden' name='saldo[]' v-model="row[21]">
                                 </tr>
                             </tbody>
                         </table>
