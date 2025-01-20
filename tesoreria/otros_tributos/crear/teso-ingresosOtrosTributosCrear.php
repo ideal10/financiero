@@ -51,6 +51,7 @@
                 $request['modal_bienes'] = $this->selectBienes($_POST['search']);
                 $request['modal_cuin'] = $this->selectCuin($_POST['search']);
                 $request['modal_fuente'] = $this->selectFuentes($_POST['search']);
+                $request['secciones']=$this->selectSeccionesPresupuestales();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -131,7 +132,8 @@
                     $nroCuenta = $cuentas[$i]['cuenta'];
                     $clasificador = $cuentas[$i]['cuenta_clasificadora'];
                     $fuente = $cuentas[$i]['fuente'];
-                    $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente)
+                    $seccion = $cuentas[$i]['seccion'];
+                    $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente,seccion)
                     VALUES (
                         '$cabecera[codigo]',
                         '$idConcepto',
@@ -141,7 +143,8 @@
                         '$nroCuenta',
                         '$clasificador',
                         'S',
-                        '$fuente')";
+                        '$fuente',
+                        '$seccion')";
                     $request = intval(mysqli_query($this->linkbd,$sql));
                 }
             }else{
@@ -166,6 +169,11 @@
                 )
             ";
             $request = intval(mysqli_query($this->linkbd,$sql));
+            return $request;
+        }
+        public function selectSeccionesPresupuestales(){
+            $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
         public function selectServicios($search){
