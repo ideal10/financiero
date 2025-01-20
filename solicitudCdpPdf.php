@@ -40,6 +40,12 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
+            if($_POST["estado"]=="N"){
+                $img_file = "assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
 		}
 		public function Footer()
 		{
@@ -117,12 +123,7 @@
         }
         $pdf->SetFillColor(255,255,255);
         $pdf->AddPage();
-        /*if($arrCabecera['tipomovimiento']=="401"){
-            $pdf->SetTextColor(255,0,0);
-            $pdf->SetFont('Helvetica','B',30);
-            $pdf->Cell(190, 10, 'REVERSADO', 00, false, 'C', 0, '', 0, false, 'T', 'M');
-            $pdf->ln();
-        }*/
+
         $linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
         //version cuentas
