@@ -2531,7 +2531,7 @@ var app = new Vue({
             let partrubro = rubro.substring(0, 3).trim();
 
             if(!partrubro.includes('.')){
-                if(rubro.length == 2){
+                if(rubro.length <= 2){
                     return rubro;
                 }else if(rubro.length == 4){
                     let formattedStr = rubro.slice(0, -2) + "." + rubro.slice(-2);
