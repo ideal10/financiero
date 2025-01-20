@@ -296,43 +296,54 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe asignar el código de ingreso","warning");
                 return false;
             }
-            if(app.arrFuentes.length > 0 && app.objFuente.codigo ==""){
-                Swal.fire("Atención!","Debe seleccionar la fuente","warning");
-                return false;
-            }
             if(app.arrData.length>0){
-                let flag = true;
-                for (let i = 0; i < app.arrData.length; i++) {
-                    const e = app.arrData[i];
-                    if(e.fuente.codigo != "" && e.fuente.codigo == app.objFuente.codigo &&
-                        e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro
-                    ){
-                        flag = false;
-                        break;
+                let arr = app.arrData.filter(function(e){
+                    return e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro
+                });
+                if(arr.length <= 0){
+                    if(this.objIngreso.tipo == "C"){
+                        let fuentes = this.objIngreso.fuentes
+                        fuentes.forEach(e => {
+                            let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
+                            this.arrData.push({
+                                ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                                fuente:JSON.parse(JSON.stringify(e)),
+                                centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                                valor:calculo
+                            })
+                        });
+                    }else{
+                        this.arrData.push({
+                            ingreso:JSON.parse(JSON.stringify(app.objIngreso)),
+                            fuente:JSON.parse(JSON.stringify(this.objFuente)),
+                            centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                            valor:app.txtValor
+                        })
                     }
-                    if(e.fuente.codigo == "" && e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro){
-                        flag = false;
-                        break;
-                    }
-                }
-                if(flag){
-                    this.arrData.push({
-                        ingreso:JSON.parse(JSON.stringify(app.objIngreso)),
-                        fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                        centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
-                        valor:app.txtValor
-                    })
                 }else{
                     Swal.fire("Atención!","Este detalle ya fue agregado, pruebe con otro.","warning");
                     return false;
                 }
             }else{
-                this.arrData.push({
-                    ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                    fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                    centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
-                    valor:app.txtValor
-                })
+                if(this.objIngreso.tipo == "C"){
+                    let fuentes = this.objIngreso.fuentes
+                    fuentes.forEach(e => {
+                        let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
+                        this.arrData.push({
+                            ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                            fuente:JSON.parse(JSON.stringify(e)),
+                            centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                            valor:calculo
+                        })
+                    });
+                }else{
+                    this.arrData.push({
+                        ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                        fuente:JSON.parse(JSON.stringify(this.objFuente)),
+                        centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                        valor:app.txtValor
+                    })
+                }
             }
             this.getTotal();
         },

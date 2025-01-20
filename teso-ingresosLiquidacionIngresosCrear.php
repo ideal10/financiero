@@ -124,13 +124,6 @@
                                     <input type="text" v-model="objIngreso.nombre" disabled>
                                 </div>
                             </div>
-                            <div class="form-control" v-show="isFuente">
-                                <label class="form-label">Fuente:</label>
-                                <div class="d-flex">
-                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objFuente.codigo" @dblclick="isModalFuente=true" @change="search('cod_fuente')" >
-                                    <input type="text" v-model="objFuente.nombre" disabled>
-                                </div>
-                            </div>
                             <div class="form-control w-50">
                                 <label class="form-label">Centro de costos:</label>
                                 <select v-model="selectCentro">
@@ -307,44 +300,6 @@
                                             <td>{{data.codigo}}</td>
                                             <td>{{data.nombre}}</td>
                                             <td class="text-center"><span class="badge" :class="data.is_status ? 'badge-success' : 'badge-danger'">{{data.is_status ? "Parametrizado" : "No parametrizado"}}</span></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-show="isModalFuente" class="modal">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Buscar fuentes</h5>
-                            <button type="button" @click="isModalFuente=false;" class="btn btn-close"><div></div><div></div></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="d-flex flex-column">
-                                <div class="form-control m-0 mb-3">
-                                    <input type="search" placeholder="Buscar" v-model="txtSearchFuente" @keyup="search('modal_fuente')" id="labelInputName">
-                                </div>
-                                <div class="form-control m-0 mb-3">
-                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosFuente}}</span></label>
-                                </div>
-                            </div>
-                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                <table class="table table-hover fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th>Item</th>
-                                            <th>Código</th>
-                                            <th>Nombre</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr  v-for="(data,index) in arrFuentesCopy" :key="index" @dblclick="selectItem(data,'fuente')">
-                                            <td>{{index+1}}</td>
-                                            <td>{{data.codigo}}</td>
-                                            <td>{{data.nombre}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
