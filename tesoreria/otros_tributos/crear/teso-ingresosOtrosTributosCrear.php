@@ -164,7 +164,7 @@
                     $arrCabecera[terceros],
                     '$arrCabecera[is_presupuesto]'
                 )
-            ";dep($sql);
+            ";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;
         }
