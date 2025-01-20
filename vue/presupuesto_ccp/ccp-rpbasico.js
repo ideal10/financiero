@@ -210,6 +210,7 @@ var app = new Vue({
                 this.mostrarCrearRp = true;
                 this.mostrarReversionrp = false;
                 this.seleccioncarConsecutivo();
+                this.seleccionarOrigenRp();
             }else if(this.tipoMovimiento == '401' || this.tipoMovimiento == '402'){
                 this.mostrarReversionrp = true;
                 this.mostrarCrearRp = false;
@@ -218,6 +219,23 @@ var app = new Vue({
             }
         },
 
+        seleccionarOrigenRp: function(){
+            this.loading = true;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarOrigenRp')
+            .then((response) => {
+                if(response.data.origen == 'Dptal'){
+                    
+                    this.show_cdp_basico = false;
+                    this.show_registro_contrato = true;
+                    
+                }else{
+                    this.show_cdp_basico = true;
+                    this.show_registro_contrato = false;
+                }
+            }).finally(() => {
+                this.loading =  false;
+            });
+        },
 
         seleccioncarConsecutivo: function(){
 
@@ -424,7 +442,7 @@ var app = new Vue({
             this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.cdp + '&fecha=' + fechaf)
             .then((response) => {
-                //console.log(response.data);
+                /* console.log(response.data); */
                 app.cdpCab = response.data.cdpCab;
                 app.detallesCdp = response.data.cdpDet;
                 app.valorReg = response.data.valorReg;
@@ -501,8 +519,6 @@ var app = new Vue({
 
         verificarCpc: function(index, cuenta_ccpet_v){
 
-            
-
             axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=tieneCpc&cuenta=' + cuenta_ccpet_v)
                     .then((response) => {
 
@@ -520,8 +536,28 @@ var app = new Vue({
                     this.loading =  false;
                     if(this.cuentaConCpc !== ''){
                         this.buscaCatalogoCpc();
+                    }else{
+                        Swal.fire("Atención!","Esta cuenta no requiere CPC","warning");
                     }
                 });
+        },
+
+        verificaCpcGuardar: async function(cuenta_buscar){
+            let result = false;
+            await axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=tieneCpc&cuenta=' + cuenta_buscar)
+                    .then((response) => {
+
+                    if(response.data.tieneCpc !== null){
+                        result = true
+                    }
+
+                }).finally(() => {
+                    /* this.loading =  false;
+                    if(this.cuentaConCpc !== ''){
+                        this.buscaCatalogoCpc();
+                    } */
+                });
+            return result;
         },
 
         searchGeneralCpc: function(){
@@ -706,12 +742,27 @@ var app = new Vue({
         },
 
 
-        guardarRp: function(){
+        guardarRp: async function(){
             
             if(this.tipoMovimiento == '201'){
 
                 if(document.getElementById('fecha').value != '' && this.contrato != '' && this.cdp != '' && document.getElementById('tercero').value != '' && this.objeto != '' && this.consecutivo != '' && this.detallesCdp.length > 0 && this.codigoCuenta != ""){
 
+                    if(this.reg_contrato != ''){
+
+                        for(let i=0; i <= this.detallesCdp.length-1; i++){
+                            let resultCpc = await this.verificaCpcGuardar(this.detallesCdp[i][3]);
+                            if(resultCpc){
+                                if(this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === this.detallesCdp[i][3]).length == 0 && this.valorReg[i] > 0){
+                                    
+                                    Swal.fire("Atención!","Falta agregar CPC","warning");
+                                    return false;
+                                    
+                                }
+                            }
+
+                        }
+                    }
                     Swal.fire({
                             title: 'Esta seguro de guardar?',
                             text: `Guardar rp en la base de datos, confirmar campos`,
@@ -725,25 +776,27 @@ var app = new Vue({
                             var formData = new FormData();
 
                             let contador = 0;
+                            let contador2 = 0;
                             
                             for(let i=0; i <= this.detallesCdp.length-1; i++){
                                 const val = Object.values(this.detallesCdp[i]).length;
                                 
-                                console.log(Object.values(this.detallesCdp[i])[3]);
+                                /* console.log(Object.values(this.detallesCdp[i])[3]); */
                                 let buscarCpcAd = this.buscarCpcAgregadosGuardar(Object.values(this.detallesCdp[i])[3]);
                                 if(buscarCpcAd != ''){
                                     formData.append("valorPorReg["+i+"]", this.valorReg[i]);
                                     let partsCpcAd = buscarCpcAd.split(',');
+                                    let cont = partsCpcAd.length-1;
                                     for(let zz = 0; zz <= partsCpcAd.length-1; zz++){
                                         for(let x = 0; x <= val; x++){
-
-                                            formData.append("detallesRp["+zz+"][]", Object.values(this.detallesCdp[i])[x]);
+                                            formData.append("detallesRp["+contador2+"][]", Object.values(this.detallesCdp[i])[x]);
                                         
                                         }
                                         let partsValor = partsCpcAd[zz].split('-');
-                                        formData.append("detallesRp["+zz+"][]", partsValor[0]);
-                                        formData.append("detallesRp["+zz+"][]", parseInt(partsValor[1]));
+                                        formData.append("detallesRp["+contador2+"][]", partsValor[0]);
+                                        formData.append("detallesRp["+contador2+"][]", parseInt(partsValor[1]));
                                         contador++;
+                                        contador2++;
                                     }
                                     contador--;
                                 }else{

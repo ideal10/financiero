@@ -308,7 +308,7 @@
                                 </select>
                             </div>
 
-                            <div class="col-md-2" style="display: grid; align-content:center;">
+                            <!-- <div class="col-md-2" style="display: grid; align-content:center;">
 								<label for="" style="margin-bottom: 0; ">Origen:</label>
 							</div>
 							<div class="col-md-2" style="padding: 4px">
@@ -318,12 +318,12 @@
                                         {{ origen.text }}
                                     </option>
                                 </select>
-                            </div>
+                            </div> -->
 						</div>
 					</div>
                 </div>
 
-                <div v-show = "origen != -1" v-show="mostrarCrearRp">
+                <div v-show="mostrarCrearRp">
 
                     <div class="row">
                         <div class="col-12">
@@ -686,7 +686,7 @@
                                         <td class='titulos' style="font: 110% sans-serif;">BPIM</td>
                                         <td class='titulos' style="font: 110% sans-serif;">Indicador Producto</td>
                                         <td class='titulos' style="font: 110% sans-serif;">Fuentes</td>
-                                        <td class='titulos' style="font: 110% sans-serif;">CPC</td>
+                                        <td class='titulos' style="font: 110% sans-serif;" align="center">CPC</td>
                                         <!-- <td class='titulos' style="font: 110% sans-serif;">Divipola</td>
                                         <td class='titulos' style="font: 110% sans-serif;">Terceros CHIP</td> -->
                                         <td class='titulos' style="font: 110% sans-serif; padding-right:5px;">Valor</td>
@@ -706,10 +706,10 @@
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[16] }} {{ buscarBpim(detalle[16]) }} </td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }} {{ buscarFuente(detalle[5]) }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px;  background-color:#b3aca4;" v-on:dblclick="verificarCpc(index, detalle[3])">{{ detalle[4] }} {{ buscarCpcAgregados(detalle[3])  }} </td>
+                                        <td style="font: 110% sans-serif; padding-left:10px;  background-color:#80C4E9; text-align: left; width: 15%;" v-on:dblclick="verificarCpc(index, detalle[3])">{{ detalle[4] }} {{ buscarCpcAgregados(detalle[3])  }} </td>
                                         <!-- <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[19] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[20] }}</td> -->
-                                        <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:#b3aca4;" align="center" v-on:dblclick="cambiarValor(index)" >
+                                        <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:#80C4E9; text-align: right;" v-on:dblclick="cambiarValor(index)" >
                                             {{ formatonumero(valorReg[index]) }}
                                         </td>
 
