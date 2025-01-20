@@ -276,6 +276,8 @@
             ];
 
             $resp = $this->insert($sql, $values);
+
+            $this->create_auditoria("Crear", $consecutivo);
             return $resp;
         }
 
@@ -302,10 +304,24 @@
                 $this->insert($sql, $values);
             }
         }
+
+        private function create_auditoria(string $accion, int $consecutivo) {
+            $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Solicitud Cdp'";
+            $funcion = $this->select($sql_funcion);
+
+            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$funcion["id"],$accion,$consecutivo);
+        }
+
         /* Update data */
         public function anula_solicitud($id) {
+            $sql_consecutivo = "SELECT consecutivo FROM plan_solicitud_cdp WHERE id = $id";
+            $data = $this->select($sql_consecutivo);
+            $consecutivo = $data["consecutivo"];
+
             $sql = "UPDATE plan_solicitud_cdp SET estado = ? WHERE id = $id";
             $resp = $this->update($sql, ["N"]);
+            $this->create_auditoria("Anular", $consecutivo);
+
             return $resp;
         }
 
