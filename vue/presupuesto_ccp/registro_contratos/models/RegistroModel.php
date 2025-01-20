@@ -218,7 +218,7 @@
             INNER JOIN ccp_registro_contrato rc ON c.consvigencia = rc.cdp AND c.vigencia = rc.vigencia
             INNER JOIN terceros t ON rc.tercero = t.cedulanit
 			WHERE rc.id LIKE '$strCodigo%' AND rc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND c.tipo_mov = '201'
-            AND rc.tercero LIKE '$strTercero%' AND c.consvigencia LIKE '$intCdp%' AND rc.codigo LIKE '$intConsecutivo%'";
+            AND rc.tercero LIKE '$strTercero%' AND c.consvigencia LIKE '$intCdp%' AND rc.codigo LIKE '$intConsecutivo%' ORDER BY rc.id DESC";
             $request = $this->select_all($sql);
             return $request;
         }
