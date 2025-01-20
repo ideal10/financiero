@@ -40,6 +40,12 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
+            if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402"){
+                $img_file = "assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
 		}
 		public function Footer()
 		{
@@ -130,11 +136,11 @@
         $numeroContrato = $_POST["ncontrato"];
         $nombreArea = $_POST["solicita"];
 
-        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia'";
+        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201'";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
         $valorTotal = $row_sum_det["valor_total"];
 
-        $sql_vig_gasto = "SELECT vig.nombre FROM ccpetrp_detalle AS rp INNER JOIN ccpet_vigenciadelgasto AS vig ON vig.id = rp.codigo_vigenciag WHERE rp.consvigencia = $codigoRp AND rp.vigencia = '$vigencia' LIMIT 1";
+        $sql_vig_gasto = "SELECT vig.nombre FROM ccpetrp_detalle AS rp INNER JOIN ccpet_vigenciadelgasto AS vig ON vig.id = rp.codigo_vigenciag WHERE rp.consvigencia = $codigoRp AND rp.vigencia = '$vigencia' AND tipo_mov = '201' LIMIT 1";
         $row_vig_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_vig_gasto));
         $tipoVigencia = $row_vig_gasto["nombre"];
 
@@ -209,15 +215,15 @@
         $nombre = strtoupper($nombre);
 
         
-        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = ''";
+        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '201'";
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
         $cuentasFun = $row_cuentas_fun;
 
-        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != ''";
+        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201'";
         $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
         $cuentasInv = $row_cuentas_inv;
 
-        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia'";
+        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201'";
         $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
         $data = $row_det;
 
@@ -505,12 +511,6 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->cell(70,20,'Firma','LRTB',0,'C',1);
         $pdf->ln();
-        
-        // $pdf->setY(239);
-        // $pdf->setX(30);
-        // $pdf->cell(70,0,'Firma','T',0,'C',1);
-        // $pdf->setX(110);
-        // $pdf->cell(70,0,'Firma','T',0,'C',1);
         $pdf->Output('certificado_rp'.'.pdf', 'I');
     // }
 ?>

@@ -103,6 +103,7 @@ var app = new Vue({
             //visualizar
             arrConsecutivos: [],
             consecutivo: '',
+            estado: '',
 
             //Variables agregadas por Ricardo
             isModalRubro:false,
@@ -240,6 +241,7 @@ var app = new Vue({
             this.fechaActo = objData.cabecera.fecha_acto;
             this.objeto = objData.cabecera.objeto;
             this.tipoCdp = objData.cabecera.tipo_cdp == 1 ? true : false;
+            this.estado = objData.cabecera.estado;
             this.arrayDetalles = objData.detalle;
             this.valorTotalDet = objData.total;
             this.tipoGasto = objData.cabecera.tipo_gasto;
@@ -836,6 +838,7 @@ var app = new Vue({
             addField("tipoContrato", this.tipoContrato);
             addField("numeroActo", this.numeroActo);
             addField("fechaActo", this.fechaActo);
+            addField("estado", this.estado);
             addField("data", JSON.stringify(this.arrayDetalles));
             
             document.body.appendChild(form);
