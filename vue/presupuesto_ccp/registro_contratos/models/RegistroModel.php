@@ -28,13 +28,20 @@
             INNER JOIN plan_modalidad_seleccion pm ON pm.codigo = pc.modalidad 
 			WHERE c.vigencia = '$this->intVigencia' AND c.tipo_mov = '201'";
 			$request = $this->select_all($sql);
+            $arrData = [];
             $total = count($request);
             if($total > 0){
-                for ($i=0; $i < $total ; $i++) { 
-                    $request[$i]['valor'] = round($request[$i]['valor']);
+                for ($i=0; $i < $total ; $i++) {
+                    $e = $request[$i]; 
+                    $e['valor'] = round($e['valor']);
+                    $sql = "SELECT * FROM ccpetrp WHERE idcdp = {$e['codigo']} AND vigencia = {$e['vigencia']} AND estado = 'S'";
+                    $requestRp = $this->select_all($sql);
+                    if(empty($requestRp)){
+                        array_push($arrData,$e);
+                    }
                 }
             }
-			return $request;
+			return $arrData;
 		}
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
@@ -49,7 +56,8 @@
             ps.tipo_contrato,
             pm.nombre as nombre_modalidad,
             rc.contrato, 
-            rc.fecha, 
+            rc.fecha,
+            date_format(rc.fecha,'%d-%m-%Y') as fecha_formato, 
             rc.cdp, 
             rc.tercero,
             rc.garantias, 
@@ -217,7 +225,7 @@
             INNER JOIN ccp_registro_contrato rc ON c.consvigencia = rc.cdp AND c.vigencia = rc.vigencia
             INNER JOIN terceros t ON rc.tercero = t.cedulanit
 			WHERE rc.id LIKE '$strCodigo%' AND rc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND c.tipo_mov = '201'
-            AND rc.tercero LIKE '$strTercero%' AND c.consvigencia LIKE '$intCdp%' AND rc.codigo LIKE '$intConsecutivo%'";
+            AND rc.tercero LIKE '$strTercero%' AND c.consvigencia LIKE '$intCdp%' AND rc.codigo LIKE '$intConsecutivo%' ORDER BY rc.id DESC";
             $request = $this->select_all($sql);
             return $request;
         }

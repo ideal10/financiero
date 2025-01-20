@@ -20,7 +20,7 @@
                 $arrCdp = json_decode($_POST['cdp'],true);
                 if(empty($arrData) || empty($arrCdp) || empty($_POST['contrato']) || empty($_POST['tercero'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                }else{
+                }else{  
                     $strContrato = strtoupper(replaceChar(strClean($_POST['contrato'])));
                     $strAnexos = replaceChar(strClean($_POST['anexos']));
                     $strFecha = strClean($_POST['fecha']);

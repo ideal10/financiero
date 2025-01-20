@@ -108,7 +108,7 @@
                                 <th>Vigencia</th>
                                 <th>Disponibilidad</th>
                                 <th>Objeto</th>
-                                <th>Duración</th>
+                                <th>Duración (meses)</th>
                                 <th>Garantías</th>
                                 <th>CC/NIT</th>
                                 <th>Tercero</th>

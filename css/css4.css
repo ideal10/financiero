@@ -1984,6 +1984,21 @@ table.table.table-base{
 .group-btn button{
     margin-right: 0.3rem;
 }
+.group-btn .btn{
+    --bs-btn-color: var(--color-black) !important;
+    --bs-btn-bg: var(--color-white);
+    --bs-btn-border-color:var(--color-gray);
+}
+.group-btn .btn:hover{
+     --bs-btn-bg: var(--color-gray);
+}
+.group-btn .btn svg{
+    height: 1.2rem;
+    width: 1.2rem;
+    margin-left: 0.3rem;
+    margin-right: 0.3rem;
+    fill:var(--color-black) !important;
+}
 .btn svg{
     height: 1.4rem;
     width: 1.2rem;

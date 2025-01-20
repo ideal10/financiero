@@ -11,13 +11,16 @@
             if(!empty($_SESSION)){
                 $con = new Mysql();
                 $data = json_decode($_POST['data'],true);
-                //dep($data);exit;
                 if(!empty($data)){
-                    
+                    define("ESTADO",$data['estado']);
                     $strContrato = $data['contrato'];
+                    $strDocumentoTercero = $data['tercero_info']['codigo'];
+                    $strNombreTercero = $data['tercero_info']['nombre'];
                     $strFechaSolicitud = $data['fecha_solicitud'];
                     $strFechaVencimiento = $data['fecha_vencimiento'];
+                    $strAnexos = $data['anexo'];
                     $strFechaActo = $data['fecha_acto'];
+                    $strFechaContrato = $data['fecha_formato'];
                     $strNombreArea = strtoupper($data['nombrearea']);
                     $strModalidad = $data['nombre_modalidad'];
                     $strSector = $data['nombre_sector'];
@@ -87,10 +90,10 @@
                     $pdf->SetFont('Helvetica','',8);
                     $pdf->MultiCell(20,5,"CONSECUTIVO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(15,5,$intId,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,"CONSECUTIVO CDP:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,$intIdSolicitud,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,"FECHA SOLICITUD:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,5,$strFechaSolicitud,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,5,"FECHA VENCIMIENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,5,$strFechaVencimiento,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,$strFechaContrato,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(20,5,"VALOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(35,5,$intValor,"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
@@ -127,11 +130,13 @@
                         $pdf->MultiCell(90,5,$intCodSector,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
-                    $pdf->MultiCell(50,5,"TIPO DE DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(45,5,"TIPO DE CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,5,$intTipoDocumento == 1 ? "X" : "","RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(45,5,"ACTO ADMINISTRATIVO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,5,$intTipoDocumento != 1 ? "X" : "","RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(35,5,"TIPO DE DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(35,5,"TIPO DE CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(15,5,$intTipoDocumento == 1 ? "X" : "","RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(35,5,"ACTO ADMINISTRATIVO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,5,$intTipoDocumento != 1 ? "X" : "","RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,"CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,$strContrato,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     if ($tipoDocumento == 1) {
                         $pdf->MultiCell(50,5,"TIPO DE CONTRATO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -143,8 +148,16 @@
                         $pdf->MultiCell(47.5,5,$strFechaActo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
+                    $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,5,$strDocumentoTercero,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(100,5,$strNombreTercero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
                     $pdf->MultiCell(30,10,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(160,10,$strObjeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->MultiCell(30,10,"OBSERVACIONES Y/O ANEXOS:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(160,10,$strAnexos,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',9);
                     $pdf->SetFillColor(153,221,255);
@@ -202,6 +215,7 @@
                         $pdf->MultiCell(38,$height,formatNum($det['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(18,$height,$det['cantidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(38,$height,formatNum($det['subtotal']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
                     }
                     //Campo para recibido y sello
 
@@ -221,7 +235,7 @@
             $strRazon = $request['razonsocial'];
 
 			//Parte Izquierda
-			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image('../../../../imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 25, 1,'');
@@ -246,9 +260,11 @@
 			$this->ln(12);
            
 			//**********************************************************
-            if(MOV=="401"){
-                $img_file = './assets/img/reversado.png';
-                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 0);
+            if(ESTADO=="N"){
+                $img_file = "../../../../assets/img/anulado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
             }
 		}
 		public function Footer(){
