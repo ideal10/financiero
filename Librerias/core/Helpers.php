@@ -545,6 +545,10 @@
 
         $critAreaFun = $parametros["area"] == "" ? "" : " AND area LIKE '%$parametros[area]%'";
 
+        $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio = '$parametros[cpc]'";
+        $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio = '$parametros[cpc]'";
+        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc = '$parametros[cpc]'";
+
         /* saldo inicial */
         if ($parametros["tipo_presupuesto"] == 3) {
             $sql_proyectos = "SELECT SUM(TB2.valorcsf) AS valorCSF, SUM(TB2.valorssf) AS valorSSF FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '$parametros[bpin]' AND TB2.id_fuente = '$parametros[fuente]' AND TB2.indicador_producto = '$parametros[indicador]' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '$parametros[vigencia]' AND TB2.vigencia_gasto = '$parametros[vig_gasto]' AND TB1.idunidadej = '$parametros[dependencia]' $critAreaInv";
@@ -569,16 +573,16 @@
             $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $data_solicitud_cdp["valor_total_solicitud"];
         } 
         else {
-            $sql_inicial = "SELECT SUM(valor) AS valor_total_inicial FROM ccpetinicialgastosfun WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND vigencia_gasto = '$parametros[vig_gasto]' AND producto_servicio = '$parametros[cpc]' $critAreaFun";
+            $sql_inicial = "SELECT SUM(valor) AS valor_total_inicial FROM ccpetinicialgastosfun WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND vigencia_gasto = '$parametros[vig_gasto]' $critCpc $critAreaFun";
             $data_inicial = $con->select($sql_inicial);
 
             $inicial += $data_inicial["valor_total_inicial"];
 
-            $sql_cdp = "SELECT SUM(valor) AS valor_total_cdp FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND tipo_mov = '201' AND productoservicio = '$parametros[cpc]' $critAreaFun";
+            $sql_cdp = "SELECT SUM(valor) AS valor_total_cdp FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND tipo_mov = '201' $critCpc_cdp $critAreaFun";
 
-            $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND productoservicio = '$parametros[cpc]' AND tipo_mov LIKE '4%' $critAreaFun";
+            $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' $critCpc_cdp AND tipo_mov LIKE '4%' $critAreaFun";
 
-            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.cuenta = '$parametros[cuenta]' AND det.fuente = '$parametros[fuente]' AND cab.vigencia = '$parametros[vigencia]' AND det.dependencia = '$parametros[dependencia]' AND det.medio_pago = '$parametros[medio_pago]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND cab.id_area_solicitante = '$parametros[area]' AND det.cpc = '$parametros[cpc]' AND cab.estado = 'S'";
+            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.cuenta = '$parametros[cuenta]' AND det.fuente = '$parametros[fuente]' AND cab.vigencia = '$parametros[vigencia]' AND det.dependencia = '$parametros[dependencia]' AND det.medio_pago = '$parametros[medio_pago]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND cab.id_area_solicitante = '$parametros[area]' $critCpc_sol_cdp AND cab.estado = 'S'";
             $data_cdp = $con->select($sql_cdp);
             $data_cdp_rev = $con->select($sql_cdp_rev);
             $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
@@ -591,17 +595,17 @@
         $adicion = $data_adicion["valot_total_adicion"];
 
         /* reduccion a presupuesto */
-        $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion FROM ccpet_reducciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND producto_servicio = '$parametros[cpc]' $critAreaFun";
+        $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion FROM ccpet_reducciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' $critCpc $critAreaFun";
         $data_reduccion = $con->select($sql_reduccion);
         $reduccion = $data_reduccion["valor_total_reduccion"];
 
         /* traslado credito */
-        $sql_credito = "SELECT SUM(valor) AS valor_total_credito FROM ccpet_traslados WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'C' AND producto_servicio = '$parametros[cpc]' $critAreaFun";
+        $sql_credito = "SELECT SUM(valor) AS valor_total_credito FROM ccpet_traslados WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'C' $critCpc $critAreaFun";
         $data_credito = $con->select($sql_credito);
         $credito = $data_credito["valor_total_credito"];
 
         /* traslado contracredito */
-        $sql_contracredito = "SELECT SUM(valor) AS valor_total_contracredito FROM ccpet_traslados WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'R' AND producto_servicio = '$parametros[cpc]' $critAreaFun";
+        $sql_contracredito = "SELECT SUM(valor) AS valor_total_contracredito FROM ccpet_traslados WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'R' $critCpc $critAreaFun";
         $data_contracredito = $con->select($sql_contracredito);
         $contracredito = $data_contracredito["valor_total_contracredito"];
 

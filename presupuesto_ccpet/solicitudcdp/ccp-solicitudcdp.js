@@ -168,6 +168,7 @@ var app = new Vue({
         solicitud: '',
         showModal_solicitud: false,
         solicitudes: [],
+        solicitudesCopy: [],
         searchSolicitud : {keywordSolicitud: ''},
         areas: [],
 
@@ -180,11 +181,15 @@ var app = new Vue({
         programas: [],
         productos: [],
 
+        txtSearch: '',
+        fechaMax: '',
+        fecha_cdp: '',
+
     },
 
     mounted: async function(){
 
-        await this.cargarFecha();
+        //await this.cargarFecha();
         this.cargarTiposDeMovientoUsuario();
         this.cargarTiposDeGasto();
         this.cargarSectores();
@@ -248,7 +253,9 @@ var app = new Vue({
             axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=solicitudesCdp')
             .then((response) => {
                 this.solicitudes = response.data.solicitudesCdp;
+                this.solicitudesCopy = response.data.solicitudesCdp;
                 this.areas = response.data.areas;
+                this.fechaMax = response.data.fechaMax;
             });
         },
 
@@ -2558,7 +2565,12 @@ var app = new Vue({
 
             if(this.tipoMovimiento == '201'){
 
-                if(document.getElementById('fecha').value != '' && this.objeto != '' && this.consecutivo != '' && this.detalles.length > 0){
+                if (this.fecha_cdp < this.fechaMax) {
+                    Swal.fire("Atención!","La fecha de CDP debe ser igual o mayor al ultimo CDP creada","warning");
+                    return false;
+                }
+
+                if(this.fecha_cdp != '' && this.objeto != '' && this.consecutivo != '' && this.detalles.length > 0){
 
                     Swal.fire({
                             title: 'Esta seguro de guardar?',
@@ -2583,7 +2595,7 @@ var app = new Vue({
                             var vig = document.getElementById('vigencia').value;
                             formData.append("consecutivo", this.consecutivo);
                             formData.append("vigencia", vig);
-                            formData.append("fecha", document.getElementById('fecha').value);
+                            formData.append("fecha", this.fecha_cdp);
                             formData.append("solicita", this.solicita);
                             formData.append("objeto", this.objeto);
                             formData.append("totalCdp", this.totalCdp);
@@ -2593,7 +2605,9 @@ var app = new Vue({
 
                             axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=guardarCdp', formData)
                             .then((response) => {
+                                console.log(response.data);
                                 if(response.data.insertaBien){
+                                    
                                     this.consecutivo = response.data.consecutivo;
                                     
                                     Swal.fire({
@@ -2784,6 +2798,12 @@ var app = new Vue({
         formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
+
+        searchData: function() {
+            let search = this.txtSearch.toLowerCase();
+            this.solicitudesCopy = [...this.solicitudes.filter(e=>e[0].toLowerCase().includes(search) || e[14].toLowerCase().includes(search) || e[3].toLowerCase().includes(search))];
+            
+        }
 
     }
 });
