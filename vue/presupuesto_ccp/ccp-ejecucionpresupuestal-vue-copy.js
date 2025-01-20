@@ -732,7 +732,6 @@ var app = new Vue({
                             ramas.push(totalEgreso);
                             ramas.push(Saldo);
                         }
-                        console.log(ramas);
                         this.arbolFuncionamiento.push(ramas);
                     }else{
 
@@ -2055,7 +2054,6 @@ var app = new Vue({
                     ramas.push(programatico_Bpim_Fuente_Sec_Vig_Med);
                     ramas.push('Proyecto: ' + element[10]);
                     ramas.push('C');
-                    ramas.push('');
                     ramas.push(element[11]);
                     ramas.push(element[12]);
                     ramas.push(element[13]);
@@ -2083,6 +2081,7 @@ var app = new Vue({
                     ramas.push(unidadInv);
                     ramas.push(unidadNomInv);
                     ramas.push(areaInv);
+                    ramas.push('');
                     ramas.push(totalIniInv);
 
                     //Adicion
@@ -2199,7 +2198,6 @@ var app = new Vue({
             this.arbolFuncionamiento.forEach(element => {
                 this.arbol.push(element);
             });
-
             this.arbolInversion.forEach(element => {
                 this.arbol.push(element);
             });
