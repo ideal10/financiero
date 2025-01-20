@@ -136,7 +136,7 @@
                                 </td>
                                 <td>  
                                     <div class="d-flex justify-center" v-if="data.estado == 'S'">
-                                        <button class="btn btn-danger" @click="changeStatus(data)">Anular</button>
+                                        <button class="btn btn-sm btn-danger" @click="changeStatus(data)">Anular</button>
                                     </div>
                                 </td>
                             </tr>

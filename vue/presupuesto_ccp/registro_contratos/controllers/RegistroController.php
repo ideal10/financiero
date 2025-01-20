@@ -46,6 +46,8 @@
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",2,"Editar",$intConsecutivo,"Registro de contrato","ccpet_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
+                    }else if($request =="existe"){
+                        $arrResponse = array("status"=>false,"msg"=>"La disponibilidad ya pertenece a un registro de contrato, intente con otro o anule el registro que lo usa.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }

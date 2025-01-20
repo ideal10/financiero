@@ -1,4 +1,5 @@
 const URL ='vue/presupuesto_ccp/registro_contratos/controllers/RegistroController.php';
+const URLEXPORT ='vue/presupuesto_ccp/registro_contratos/controllers/RegistroExportController.php';
 var app = new Vue({
 	el: '#myapp',
 	data() {
@@ -39,7 +40,8 @@ var app = new Vue({
 			searchDisponibilidad:"",
 			searchResultados:0,
 			arrSearchCopy:[],
-			arrSearch:[]
+			arrSearch:[],
+            arrInfo:[],
 			
 		};
 	},
@@ -66,7 +68,6 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
 			this.isLoading = false;
-            console.log(objData);
 			this.arrCdps = objData.cdps;
 			this.arrCdpsCopy = objData.cdps;
 			this.arrTerceros = objData.terceros;
@@ -81,9 +82,9 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-			console.log(objData);
             if(objData.status){
                 let data = objData.data;
+                this.arrInfo = data;
 				this.arrCdps = objData.cdps;
 				this.arrCdpsCopy = objData.cdps;
 				this.arrTerceros = objData.terceros;
@@ -156,7 +157,6 @@ var app = new Vue({
             const numericValue = input.replace(/[^0-9,]/g, "");
             const parts = numericValue.split(",");
             this.txtItemValor = numericValue;
-			console.log(numericValue)
             if (parts.length > 2) {
                 this.txtItemValor = parts[0] + "," + parts[1];
             } else {
@@ -297,8 +297,8 @@ var app = new Vue({
         },
 		changeStatus:function(item){
             Swal.fire({
-                title:"¿Estás segur@ de anular esta liquidación?",
-                text:"Tendrás que volverla a hacer...",
+                title:"¿Estás segur@ de anular?",
+                text:"Tendrás que volverlo a hacer...",
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -314,7 +314,7 @@ var app = new Vue({
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch();
-                        Swal.fire("Liquidación anulada","","success");
+                        Swal.fire("Registro de contrato anulada","","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -322,7 +322,25 @@ var app = new Vue({
                     app.getSearch();
                 }
             });
+        },
+        exportData:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URLEXPORT;
 
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("action","pdf");
+            addField("data",JSON.stringify(this.arrInfo));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 	}
 });

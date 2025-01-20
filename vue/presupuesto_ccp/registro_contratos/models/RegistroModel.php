@@ -28,27 +28,84 @@
             INNER JOIN plan_modalidad_seleccion pm ON pm.codigo = pc.modalidad 
 			WHERE c.vigencia = '$this->intVigencia' AND c.tipo_mov = '201'";
 			$request = $this->select_all($sql);
+            $total = count($request);
+            if($total > 0){
+                for ($i=0; $i < $total ; $i++) { 
+                    $request[$i]['valor'] = round($request[$i]['valor']);
+                }
+            }
 			return $request;
 		}
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-			$sql = "SELECT c.consvigencia as codigo, c.vigencia, c.objeto, c.valor, sc.id_solicitud_cdp,
-            pc.id as id_plan, pc.codplan as cod_plan, pc.modalidad as id_modalidad, ps.tipo_contrato,pm.nombre as nombre_modalidad,
-            rc.contrato, rc.fecha, cdp, rc.tercero,
-            rc.garantias, rc.anexo, rc.estado,
-            rc.id as consecutivo,rc.plazo,rc.contrato
+			$sql = "SELECT c.consvigencia as codigo, 
+            c.vigencia, 
+            c.objeto, 
+            c.valor, 
+            sc.id_solicitud_cdp,
+            pc.id as id_plan, 
+            pc.codplan as cod_plan, 
+            pc.modalidad as id_modalidad, 
+            ps.tipo_contrato,
+            pm.nombre as nombre_modalidad,
+            rc.contrato, 
+            rc.fecha, 
+            rc.cdp, 
+            rc.tercero,
+            rc.garantias, 
+            rc.anexo, 
+            rc.estado,
+            rc.id as consecutivo,
+            rc.plazo,
+            rc.contrato,
+            ps.tipo_contrato_o_acto AS tipo_documento,
+            ps.numero_acto,
+            date_format(ps.fecha_acto,'%d-%m-%Y') as fecha_acto, 
+            ps.tipo_gasto,
+            ps.id_area_solicitante,
+            ps.tipo_cdp,
+            ps.sector AS cod_sector,
+            s.nombre AS nombre_sector,
+            date_format(ps.fecha_solicitud,'%d-%m-%Y') as fecha_solicitud,
+            date_format(ps.fecha_vencimiento,'%d-%m-%Y') as fecha_vencimiento, 
+            pa.nombrearea
 			FROM ccpetcdp AS c
 			INNER JOIN ccpet_solicitud_cdp AS sc ON c.consvigencia = sc.consecutivo AND c.vigencia = sc.vigencia
-            INNER JOIN plan_solicitud_cdp ps ON ps.id = sc.id_solicitud_cdp
-            INNER JOIN contraplancompras pc ON ps.id_paa = pc.id
-            INNER JOIN plan_modalidad_seleccion pm ON pm.codigo = pc.modalidad
-            INNER JOIN ccp_registro_contrato rc ON c.consvigencia = rc.cdp AND c.vigencia = rc.vigencia
+            LEFT JOIN plan_solicitud_cdp ps ON ps.id = sc.id_solicitud_cdp
+            LEFT JOIN contraplancompras pc ON ps.id_paa = pc.id
+            LEFT JOIN plan_modalidad_seleccion pm ON pm.codigo = pc.modalidad
+            LEFT JOIN ccp_registro_contrato rc ON c.consvigencia = rc.cdp AND c.vigencia = rc.vigencia
+            LEFT JOIN ccpetsectores AS s ON ps.sector = s.codigo
+            LEFT JOIN planacareas AS pa ON ps.id_area_solicitante = pa.codarea
 			WHERE rc.id = '$this->intConsecutivo' AND c.tipo_mov = '201'";
 			$request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT descripcion,unidad, valor_unitario as valor, valor_total as subtotal, cantidad 
                 FROM ccp_registro_contrato_det WHERE codigo = '{$request['consecutivo']}'";
                 $request['detalle'] = $this->select_all($sql);
+
+                //Solicitud detalle
+                $sql = "SELECT scdp.tipo_presupuesto AS tipoPresupuesto,
+                dependencia.nombre AS nameDependencia,
+                scdp.medio_pago AS medioPago,
+                vig.nombre AS nameVigGasto,
+                scdp.cuenta,
+                scdp.fuente AS codFuente,
+                scdp.cpc,
+                scdp.indicador AS codIndicador,
+                bpin.codigo AS bpin,
+                scdp.id_detalle_sectorial AS codSectorial,
+                scdp.id_politica_publica AS codPoliticaPublica,
+                scdp.valor
+                FROM plan_solicitud_cdp_det AS scdp
+                INNER JOIN pptoseccion_presupuestal AS dependencia
+                ON scdp.dependencia = dependencia.id_seccion_presupuestal
+                INNER JOIN ccpet_vigenciadelgasto AS vig
+                ON scdp.id_vig_gasto = vig.codigo
+                LEFT JOIN ccpproyectospresupuesto AS bpin
+                ON scdp.id_bpin = bpin.id
+                WHERE scdp.id_solicitud_cdp = {$request['id_solicitud_cdp']}";
+                $request['detalle_solicitud'] = $this->select_all($sql);
             }
 			return $request;
 		}
@@ -59,26 +116,34 @@
             $this->strTercero = $strTercero;
             $this->strGarantia = $strGarantia;
 			$this->intConsecutivoVigencia = searchConsecVigencia("ccp_registro_contrato","codigo","vigencia");
-			$sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, id_paa, modalidad, 
-            tipo_contrato, valor, plazo, garantias, anexo, objeto, estado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-			$request = $this->insert($sql,[
-                $this->intConsecutivoVigencia,
-				$this->strContrato,
-				$this->strFecha,
-				$arrCdp['vigencia'],
-                $arrCdp['codigo'],
-				$this->strTercero,
-                $arrCdp['id_plan'],
-                $arrCdp['id_modalidad'],
-                $arrCdp['tipo_contrato'],
-                $arrCdp['valor'],
-                $arrCdp['plazo'],
-                $this->strGarantia,
-                $this->strAnexos,
-                $arrCdp['objeto'],
-                'S'
-            ]);
-			return $request;
+            $sql = "SELECT * FROM ccp_registro_contrato WHERE cdp = {$arrCdp['codigo']} AND estado = 'S'";
+            $request = $this->select_all($sql);
+            $return ="";
+            if(empty($request)){
+                $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, id_paa, modalidad, 
+                tipo_contrato, valor, plazo, garantias, anexo, objeto, estado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[
+                    $this->intConsecutivoVigencia,
+                    $this->strContrato,
+                    $this->strFecha,
+                    $arrCdp['vigencia'],
+                    $arrCdp['codigo'],
+                    $this->strTercero,
+                    $arrCdp['id_plan'],
+                    $arrCdp['id_modalidad'],
+                    $arrCdp['tipo_contrato'],
+                    $arrCdp['valor'],
+                    $arrCdp['plazo'],
+                    $this->strGarantia,
+                    $this->strAnexos,
+                    $arrCdp['objeto'],
+                    'S'
+                ]);
+                $return = $request;
+            }else{
+                $return = "existe";
+            }
+			return $return;
 		}
         public function updateData(int $intConsecutivo,string $strFecha, string $strContrato, string $strAnexos,string $strTercero,string $strGarantia, array $arrCdp){
             $this->strContrato = $strContrato;
