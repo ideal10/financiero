@@ -2528,6 +2528,31 @@ var app = new Vue({
         },
 
         rubro: function(rubro, cpc){
+            let partrubro = rubro.substring(0, 3).trim();
+
+            if(!partrubro.includes('.')){
+                if(rubro.length == 2){
+                    return rubro;
+                }else if(rubro.length == 4){
+                    let formattedStr = rubro.slice(0, -2) + "." + rubro.slice(-2);
+                    return formattedStr;
+                }else if(rubro.length == 8){
+                    let formattedStr = rubro.slice(0, 2) + "." + rubro.slice(2, 4) + "." + rubro.slice(4);
+                    return formattedStr;
+                }else if(rubro.length == 7){
+                    let formattedStr = rubro.slice(0, 2) + "." + rubro.slice(2, 4) + "." + rubro.slice(4).padStart(3, '0');
+                    return formattedStr;
+                }else if(rubro.length == 9){
+                    let formattedStr = rubro.slice(0, 2) + "." + rubro.slice(2, 4) + "." + rubro.slice(4, 7) + "." + rubro.slice(7);
+                    return formattedStr;
+                }else{
+                    let parts = rubro.split("-");
+                    parts[0] = parts[0].slice(0, 2) + "." + parts[0].slice(2, 4) + "." + parts[0].slice(4, 7) + "." + parts[0].slice(7);
+                    let formattedStr = parts.join("-");
+                    return formattedStr;
+                }
+            }
+
             return cpc != '' ? rubro + '-' + cpc : rubro;
         },
 

@@ -411,7 +411,11 @@
                                     <td>{{ row[7] }} {{ row[8] }}</td>
                                     <td>{{ row[4] }} {{ nombreSeccion(row[4]) }}</td>
                                     <td>{{ nombreArea(row[9]) }}</td>
-                                    <td v-on:dblclick="auxiliarDetalle(row)" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ rubro(row[0], row[10]) }}</td>
+                                    <td v-on:dblclick="auxiliarDetalle(row)" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">
+                                        
+                                        {{ rubro(row[0], row[10], row) }}
+
+                                    </td>
                                     <td>{{ row[1] }}</td>
                                     <td>{{ row[3] }}</td>
                                     <td>{{ buscarFuente(row[3]) }}</td>
