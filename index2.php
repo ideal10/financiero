@@ -332,16 +332,8 @@
 					Para agregar nuevos registros en la tabla funciones auditoria,
 					debe indicarle el nombre de la tabla y un array con los nuevos registros
 					*/
-					insertFuncionesAuditoria("teso_funciones",["Liquidación de ingresos internos","Ingresos internos","Liquidar predial autorizado"]);
-					insertFuncionesAuditoria("cont_funciones",["Conciliacion bancaria"]);
-					insertFuncionesAuditoria("ccpet_funciones",["Creacion de rubro"]);
-					insertFuncionesAuditoria("gen_funciones", ["Terceros"]);
-					insertFuncionesAuditoria("srv_funciones", ["Radicar Pqr"]);
-					insertFuncionesAuditoria("srv_funciones", ["Respuesta Pqr"]);
-                    insertFuncionesAuditoria("mipg_funciones", ["Caracterizacion de secciones","Caracterizacion tipo de requisitos","Caracterizacion requisitos",
-                    "Cargos administrativos"]);
-                    insertFuncionesAuditoria("hum_funciones", ["Descuentos nomina"]);
-					insertFuncionesAuditoria("srv_funciones", ["Reliquidacion"]);
+					
+					insertFuncionesAuditoria("ccpet_funciones",["Solicitud Cdp"]);
 				?>
 			</form>
 		</div>
