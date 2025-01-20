@@ -42,6 +42,7 @@
 	$xx=0;
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
+	$facturas = json_decode($_POST['facturas'],true);
 	$numcorte = $_POST['idCorte'];
 	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa,fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
 	$rescorte = mysqli_query($linkbd,$sqlcorte);
@@ -55,7 +56,11 @@
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
 	$corteAnterior = $numcorte - 1;
 
-	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
+	if (is_array($facturas) == false) {
+		$facturas = [$facturas];
+	}
+
+	foreach($facturas as $numfac) {
 		$pdf->AddPage();
 		$c+=1;
 		//CARGAR INFORMACIÓN

@@ -16,7 +16,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorería</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -61,7 +61,7 @@
 
                             <li onClick="location.href='teso-buscaingresosPredial.php'" style="cursor:pointer">Predial</li>
                             <li onClick="location.href='teso-buscaIngresosIca.php'" style="cursor:pointer">ICA</li>
-                            <li onClick="location.href='teso-ingresosOtrosTributosBuscar.php'" style="cursor:pointer">Otros tributos</li>
+                            <li onClick="location.href='teso-ingresosOtrosTributosBuscar.php'" style="cursor:pointer">Recaudo Impuestos</li>
                             <li onClick="location.href='teso-buscaingresosVentas.php'" style="cursor:pointer">Venta de bienes y servicios</li>
 						</ol>
 					</td>

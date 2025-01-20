@@ -25,6 +25,7 @@ var app = new Vue({
             selectPensionEmpleador:0,
             selectCesantias:0,
             selectInteresesCesantias:0,
+            selectHoras:0,
             txtResultados:0,
             txtBuscar:"",
             objTercero:{nombre:"",documento:""},
@@ -45,7 +46,7 @@ var app = new Vue({
             this.arrTerceros = objData.terceros;
             this.arrTercerosCopy = objData.terceros;
             this.txtResultados = this.arrTerceros.length;
-
+            this.arrHoras = objData.horas;
             if(objData.data.tercero != null){
                 this.objTercero = objData.data.tercero;
             }
@@ -53,6 +54,7 @@ var app = new Vue({
             this.selectSueldo=objData.data.sueldo == -1 ? 0 : objData.data.sueldo;
             this.selectAlimentacion=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
             this.selectTransporte=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
+            this.selectHoras=objData.data.horas_mensuales == -1 ? 0 : objData.data.horas_mensuales;
             //Parámetros para fiscales
             this.selectCaja= objData.data.cajacompensacion == -1 ? 0 : objData.data.cajacompensacion;
             this.selectIcbf= objData.data.icbf == -1 ? 0 : objData.data.icbf;
@@ -104,7 +106,8 @@ var app = new Vue({
                 sueldo:this.selectSueldo,
                 alimentacion:this.selectAlimentacion,
                 transporte:this.selectTransporte,
-                aprueba:this.objTercero.documento
+                aprueba:this.objTercero.documento,
+                horas_mensuales:this.selectHoras,
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",

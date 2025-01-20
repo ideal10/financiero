@@ -426,19 +426,17 @@ function puntitos2(donde,caracter,campo)
 	}
 	donde.focus()
 }
-//Creo una funci�n que imprimira en la hoja el valor del porcentanje asi como el relleno de la barra de progreso
+//Creo una función que imprimira en la hoja el valor del porcentanje asi como el relleno de la barra de progreso
 
 //INICIO CARGA BARRA DE IMAGENES
-function barra_imagenes(modulo)
-{
+function barra_imagenes(modulo){
 	var imgmodulo;
-	switch(modulo)
-	{
+	switch(modulo){
 		case "plan":	imgmodulo="Planeacion estrategica";break;
 		case "acti":	imgmodulo="Activos fijos";break;
-		case "adm":		imgmodulo="Administracion";break;
+		case "adm":		imgmodulo="Administración";break;
 		case "cont":	imgmodulo="Contabilidad";break;
-		case "contra":	imgmodulo="Contratacion";break;
+		case "contra":	imgmodulo="Contratación";break;
 		case "hum":		imgmodulo="Gestion humana";break;
 		case "presu":	imgmodulo="Presupuesto";break;
 		case "inve":	imgmodulo="Almacen";break;
@@ -447,6 +445,7 @@ function barra_imagenes(modulo)
 		case "teso":	imgmodulo="Tesoreria";break;
 		case "ccpet":	imgmodulo="Presupuesto";break;
 		case "info":	imgmodulo="Informes";break;
+		case "para":	imgmodulo="Parametrización";break;
 		case "ayuda":	imgmodulo="Ayuda";break;
 	}
     let html =`
@@ -930,6 +929,47 @@ function showDropdown(element){
         nextElement.classList.add("d-none")
     }
 }
+function showMultipleSelect(element){
+    const nextElement = element.nextElementSibling;
+    if(nextElement.classList.contains("d-none")){
+        nextElement.classList.remove("d-none");
+    }else{
+        nextElement.classList.add("d-none");
+    }
+}
+function getCheckMultipleSelect(element,flag){
+    const arrCheckBoxes = [];
+    const listParent = element.parentElement.parentElement.parentElement;
+    const selectHeader = listParent.previousElementSibling;
+    const listChildren = Array.from(listParent.children);
+    const checkAll = listChildren[0].children[0].children[0];
+    if(flag){
+        listChildren.forEach(li => {
+            const checkBox = li.children[0].children[0];
+            if(checkBox.value != "all" && checkAll.checked){
+                checkBox.checked = true;
+                arrCheckBoxes.push(checkBox.value);
+            }else if(checkBox.value != "all" && !checkAll.checked){
+                checkBox.checked = false;
+            }
+        });
+    }else{
+        listChildren.forEach(li => {
+            const checkBox = li.children[0].children[0];
+            if(checkBox.value != "all" && checkBox.checked){
+                arrCheckBoxes.push(checkBox.value);
+            }
+        });
+    }
+    if(arrCheckBoxes.length > 0 ){
+        const selectedItems = arrCheckBoxes.join();
+        selectHeader.setAttribute("data-values",selectedItems);
+        selectHeader.innerHTML = selectedItems;
+    }else{
+        selectHeader.setAttribute("data-values","");
+        selectHeader.innerHTML = "Seleccione";
+    }
+}
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
         const shortcut = document.querySelector("#strShortcut").value;
@@ -961,11 +1001,9 @@ async function validCurrentPage(){
 }
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
-    dropdowns.forEach(e => {
-        if(!e.contains(event.target)){
-            e.children[1].classList.add("d-none")
-        }
-    });
+    const multiSelects = document.querySelectorAll(".select-wrapper");
+    dropdowns.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
+    multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
 window.addEventListener("load", function(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
@@ -976,3 +1014,4 @@ window.addEventListener("load", function(){
     getNavInfo();
     validCurrentPage();
 });
+

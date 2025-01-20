@@ -26,6 +26,10 @@
      *
      * $sql = "DELETE FROM tabla WHERE nombre = 'Mengano';
      * $request = $obj->delete($sql); // devuelve 'ok'
+	 * 
+	 * Para truncar una tabla:
+	 * $sql "TRUNCATE TABLE nombre_tabla";
+	 * $request = $obj->truncate($sql); //devuelve true
      */
 	class Mysql extends Conexion
 	{
@@ -33,9 +37,9 @@
 		private $strquery;
 		private $arrValues;
 
-		function __construct()
+		function __construct($base="",$user="")
 		{
-			$this->conexion = new Conexion();
+			$this->conexion = new Conexion($base,$user);
 			$this->conexion = $this->conexion->conect();
 		}
 
@@ -88,6 +92,14 @@
         	$result = $this->conexion->prepare($this->strquery);
 			$del = $result->execute();
         	return $del;
+		}
+
+		//Truncar una tabla
+		public function truncate(string $query) {
+			$this->strquery = $query;
+			$truncate = $this->conexion->prepare($this->strquery);
+			$respTruncate = $truncate->execute();	
+			return $respTruncate;
 		}
 	}
  ?>

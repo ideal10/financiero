@@ -22,7 +22,30 @@ if($action == 'show'){
     $vigenciaDelGasto = $_GET['vigenciaDelGasto'];
     $medioPago = $_GET['medioPago'];
 
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
+    $sql = "WITH RECURSIVE jerarquia AS (
+                SELECT 
+                    IF(t1.codigo_auxiliar IS NULL, t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+                    IF(t1.codigo_auxiliar IS NULL, t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+                    t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento, t1.codigo_auxiliar, t1.nombre_auxiliar
+                FROM cuentasingresosccpet t1
+                INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
+                WHERE t1.version = $maxVersion
+
+                UNION ALL
+
+                SELECT 
+                    IF(t1.codigo_auxiliar IS NULL, t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+                    IF(t1.codigo_auxiliar IS NULL, t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP,
+                    t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento, t1.codigo_auxiliar, t1.nombre_auxiliar
+                FROM cuentasingresosccpet t1
+                INNER JOIN jerarquia j ON t1.codigo = j.padre
+                WHERE t1.version = $maxVersion
+            )
+            SELECT DISTINCT *
+            FROM jerarquia
+            ORDER BY codigoP";
+    //echo $sql;
+    //$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
     $res=mysqli_query($linkbd,$sql);
     $ingresos = array();
     $valorPorCuenta = array();
@@ -120,12 +143,43 @@ if($action=='clasificador'){
 
 if($action=='guardarValorSolo'){
 
-    $sql = "DELETE FROM ccpetinicialing WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND seccion_presupuestal = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medio_pago = '".$_POST['medioPago']."' AND vigencia_gasto = '".$_POST['vigenciaDelGasto']."' AND vigencia = '".$_POST['vigencia']."'";
+    $destEspecifica = $_POST['destEspecifica'];
+    $tiponorma = $_POST['tiponorma'];
+    $numeroNorma = $_POST['numeroNorma'];
+    $txtFecha = $_POST['txtFecha'];
+
+    
+
+    if($destEspecifica == 'SI'){
+        $fechaPartes = explode("/", $txtFecha);
+        $fechaDE = $fechaPartes[2]."-".$fechaPartes[1]."-".$fechaPartes[0];
+        $sqlrDE = "DELETE FROM ccpet_destinoespecifico WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND fuente = '".$_POST['fuente']."' AND seccion = '".$_POST['unidadEjecutora']."'";
+        mysqli_query($linkbd, $sqlrDE);
+        if($_POST['valorSolo'] >= 0){
+            $sqlrDeI = "INSERT INTO ccpet_destinoespecifico(cuenta, fuente, seccion, tiponorma, numeronorma,fechanorma) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '$tiponorma', '$numeroNorma', '$txtFecha')";
+            mysqli_query($linkbd, $sqlrDeI);
+        }
+
+    }
+
+
+    $detalSectorial = $_POST['detSectorial'];
+    $sqlrDS = "DELETE FROM ccpet_detallesectorial WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND fuente = '".$_POST['fuente']."' AND seccion = '".$_POST['unidadEjecutora']."'";
+    mysqli_query($linkbd, $sqlrDS);
+
+    $producto_serv =  $_POST['producto_servicio'] == 'undefined' ? '' : " AND producto_servicio = '".$_POST['producto_servicio']."'";
+
+    $producto_serv_in =  $_POST['producto_servicio'] == 'undefined' ? "''" : "'".$_POST['producto_servicio']."'";
+
+    $sql = "DELETE FROM ccpetinicialing WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND seccion_presupuestal = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medio_pago = '".$_POST['medioPago']."' AND vigencia_gasto = '".$_POST['vigenciaDelGasto']."' AND vigencia = '".$_POST['vigencia']."' $producto_serv ";
         mysqli_query($linkbd, $sql);
     
         if($_POST['valorSolo'] >= 0){
+
+            $sqlDsI = "INSERT INTO ccpet_detallesectorial(cuenta, fuente, seccion, detalle_sectorial) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '$detalSectorial')";
+            mysqli_query($linkbd, $sqlDsI);
             
-            $sql = "INSERT INTO ccpetinicialing (cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, vigencia, valor, finalizar) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '".$_POST['vigenciaDelGasto']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."', '".$_POST['valorSolo']."', 'N')";//echo $sql;
+            $sql = "INSERT INTO ccpetinicialing (cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, vigencia, valor, finalizar, producto_servicio, cuenta_cuin) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '".$_POST['vigenciaDelGasto']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."', '".$_POST['valorSolo']."', 'N', $producto_serv_in, '".$_POST['cuenta_cuin']."')";
     
             //$sql="INSERT INTO  ccpetinicialvalorgastos (cuenta, valor, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorSolo']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
             if(mysqli_query($linkbd, $sql))
@@ -336,7 +390,7 @@ if($action=='searchFuente'){
 	$out['codigos'] = $codigos;
 }
 
-if($action=='varlorFuente'){ 
+if($action=='varlorFuente'){
     $cuentaAgr = $_POST['cuentaPresupuestal'];
     $unidadEjecutora = $_POST['unidadEjecutora'];
     $vigenciaDelGasto = $_POST['vigenciaDelGasto'];
@@ -352,7 +406,51 @@ if($action=='varlorFuente'){
     }
 
     $out['valor'] = $valor;
+}
 
+if($action=='productoServicio'){
+    $cuentaAgr = $_POST['cuentaPresupuestal'];
+    $unidadEjecutora = $_POST['unidadEjecutora'];
+    $vigenciaDelGasto = $_POST['vigenciaDelGasto'];
+    $medioPago = $_POST['medioPago'];
+    $vigencia = $_POST['vigencia'];
+    $fuente = $_POST['fuente'];
+    $valor = array();
+    
+    $sql = "SELECT SUM(valor), producto_servicio, fuente FROM ccpetinicialing WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago' AND vigencia = '$vigencia' AND fuente = '$fuente' GROUP BY producto_servicio";
+    $res = mysqli_query($linkbd,$sql);
+    while($row = mysqli_fetch_row($res)){
+        $valor[$row[1]."".$row[2]] = $row[0];
+    }
+    $out['valor'] = $valor;
+
+}
+
+if($action == 'buscarDetalleSectorial'){
+    $rubro = $_GET['rubro'];
+    $fuente = $_GET['fuente'];
+    $seccion = $_GET['seccion'];
+
+    $sql1 = "SELECT detalle_sectorial FROM ccpet_detallesectorial WHERE cuenta = '$rubro' AND fuente = '$fuente' AND seccion = '$seccion'";
+    $res1 = mysqli_query($linkbd, $sql1);
+    $banNuevo1 = mysqli_num_rows($res1);
+    $row1 = mysqli_fetch_row($res1);
+    if($banNuevo1 > 0){
+        $detSectorial = $row1[0];
+    }else{
+        $detSectorial = 0;
+    }
+
+    $destinacionesEspecificas = [];
+    $sql2 = "SELECT tiponorma, numeronorma,fechanorma FROM ccpet_destinoespecifico WHERE cuenta = '$rubro' AND fuente = '$fuente' AND seccion = '$seccion'";
+    $res2 = mysqli_query($linkbd, $sql2);
+    $banNuevo2 = mysqli_num_rows($res2);
+    while($row2 = mysqli_fetch_row($res2)){
+        
+        array_push($destinacionesEspecificas, $row2);
+    }
+    $out['destinacionesEspecificas'] = $destinacionesEspecificas;
+    $out['detSectorial'] = $detSectorial;
 }
 
 if($action=='varlorFuenteSSF'){ 

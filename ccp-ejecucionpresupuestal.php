@@ -49,11 +49,35 @@
 						<ol id="lista2">
                             <li onClick="location.href='ccp-ejecuPresuIngresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de ingresos</li>
 							<!-- <li onClick="location.href='ccp-ejecucionpresupuestalcuipo.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos</li> -->
-							<li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - General</li>
+                            <?php
+                                $sqlr = "SELECT orden FROM configbasica";
+                                $resr = mysqli_query($linkbd, $sqlr);
+                                $rowr = mysqli_fetch_array($resr);
+                                $orden = $rowr['orden'];
+                                if ($orden == 'Dptal') {
+                                    ?>
+                                        <li onClick="location.href='ccp-ejecucionpresupuestal-vue-copy.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - General</li>
+                                    <?php
+                                }else{
+                                    ?>
+                                        <li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - General</li>
+                                    <?php
+                                }
+                            ?>
+							<!-- <li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - General</li> -->
 							<li onClick="location.href='ccp-ejecucionpresupuestal-inv.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - Por Sectores - Inversión</li>
 							<!-- <li onClick="location.href='ccp-auxiliarGastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Auxiliar por Cuentas Gastos</li> -->
 							<li onClick="location.href='ccp-ejecuPresuGastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - CPC - Funcionamiento, Servicio de la deuda</li>
+                            <li onClick="location.href='ccp-ejecucionpresupuestal-nuevo'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de gastos CCPET - General - Por dependencias</li>
                             <li onClick="location.href='ccp-reporteFuentesRecursos'" style="cursor:pointer;">Reporte por fuente de recursos</li>
+                            <li onClick="location.href='ccp-ejecuPresuIngresosGraf'" style="cursor:pointer;">
+                                Graficos de la ejecución de ingresos &emsp;
+                                <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 512 512" fill="#000"><path d="M64 64c0-17.7-14.3-32-32-32S0 46.3 0 64L0 400c0 44.2 35.8 80 80 80l400 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L80 416c-8.8 0-16-7.2-16-16L64 64zm406.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L320 210.7l-57.4-57.4c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L240 221.3l57.4 57.4c12.5 12.5 32.8 12.5 45.3 0l128-128z"/></svg>
+                            </li>
+                            <li onClick="location.href='ccp-ejecucionpresupuestal-inv-graf'" style="cursor:pointer;">
+                                Graficos de la ejecución de Gastos &emsp;
+                                <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 512 512" fill="#000"><path d="M64 64c0-17.7-14.3-32-32-32S0 46.3 0 64L0 400c0 44.2 35.8 80 80 80l400 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L80 416c-8.8 0-16-7.2-16-16L64 64zm406.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L320 210.7l-57.4-57.4c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L240 221.3l57.4 57.4c12.5 12.5 32.8 12.5 45.3 0l128-128z"/></svg>
+                            </li>
 							<!-- <li onClick="location.href='ccp-ejecucioningresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto ingresos</li> -->
 							<!-- <li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos a nivel cuentas</li>
 							<li onClick="location.href='ccp-estadoregistro.php'" style="cursor:pointer;">Estado de registros</li>

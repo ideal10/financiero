@@ -143,7 +143,7 @@
 
                             <tr>
 								<td style="width: 10%;">
-									<label class="labelR" for="">Secci&oacute;n:</label>
+									<label class="labelR" for="">Dependencia:</label>
 								</td>
                                 <td style="width: 10%;">
                                     <select style="width:80%;" v-model="secPresu" @change="cambiaCriteriosBusqueda">
@@ -155,7 +155,7 @@
                                 </td>
 
                                 <td style="width: 10%;">
-									<label class="labelR" for="">CSF/SSF:</label>
+									<label class="labelR" for="">Situción/Fondo:</label>
 								</td>
                                 <td style="width: 10%;">
                                     <select style="width:80%;" v-model="medioPago" @change="cambiaCriteriosBusqueda">
@@ -180,7 +180,7 @@
 								<td style = "width: 8%;">
 									<label class="labelR" for="">Fuente:</label>
 								</td>
-								<td>
+								<td colspan="2">
 									<div>
 										<multiselect
 											v-model="valueFuentes"
@@ -191,6 +191,7 @@
 											:multiple="true"
 											:taggable="false"
 											@input = "cambiaCriteriosBusqueda"
+                                            @open="cambiaCriteriosBusqueda"
 										></multiselect>
 									</div>
 								</td>
@@ -221,18 +222,30 @@
 										</option>
 									</select>
 								</td>
+                                <td>
+                                	<label class="labelR">Niveles:</label>
+								</td>
 								<td>
-                            		<button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
-                        		</td>
+									<select style="width:80%;" v-model="nivelRubro" @change="cuentasDelClasificador">
+										<option value="-1">Todos...</option>
+										<option v-for="nivel in nivelesRubro" v-bind:value="nivel">
+											{{ nivel }}
+										</option>
+									</select>
+                                    <td>
+                                        <button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
+                                    </td>
+								</td>
+								
                             </tr>
                         </table>
 
-						<div class='subpantalla estilos-scroll' style='height:54vh; margin-top:0px; resize: vertical;'>
+						<div class='subpantalla estilos-scroll' v-show="mostrarEjecucion" style='height:54vh; margin-top:0px; resize: vertical;'>
                             <table class = "tabla-ejecucion">
                                 <thead>
                                     <tr style="text-align:Center;">
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>
-										<th class="titulosnew00" style="width:3%;">Sec. Presupuestal</th>
+										<th class="titulosnew00" style="width:3%;">Dependencia</th>
                                         <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
                                         <th class="titulosnew00">Clasificador</th>
@@ -254,7 +267,7 @@
                                 <tbody>
                                     <tr v-for="(det,index) in arbolIngresos" :style="esBienesServicios(det[0]) == true ? myStyle : ''" v-bind:class="[det[8] != '' ? 'bienesServicios' : (det[2] === 'C' ? 'captura' : 'agregado'), (index % 2 ? 'contenidonew00' : 'contenidonew01')]" v-on:dblclick="auxiliarDetalle(det)">
 										<td style="width:3%; text-align:center; ">{{ det[3] }}</td>
-										<td style="width:3%; text-align:center;">{{ det[4] }}</td>
+										<td style="width:3%; text-align:center;">{{ det[4] }} {{ nombreSeccion(det[4]) }}</td>
 										<td style="width:5%; text-align:left;">{{ det[0] }}</td>
 										<td style="text-align:left;">{{ det[1] }}</td>
                                         <td>{{ det[19] }}</td>

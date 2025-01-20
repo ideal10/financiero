@@ -3,7 +3,7 @@ import { divideRubro } from "../../funciones.js";
 var app = new Vue({
     el: '#myapp',
 	data:{
-        
+
         tiposDeMovimiento: [],
         tipoMovimiento: '',
         consecutivo: '',
@@ -91,7 +91,7 @@ var app = new Vue({
         subClasesServicios: [],
 		subClases_captura: [],
 
-        
+
 
         division_p: '',
         division_p_nombre: '',
@@ -163,6 +163,7 @@ var app = new Vue({
         searchCdpRev : {keywordCdpRev: ''},
 
         rubroPresupuestal: '',
+        ultimoDigito: '',
 
     },
 
@@ -171,7 +172,7 @@ var app = new Vue({
         await this.cargarFecha();
         this.cargarTiposDeMovientoUsuario();
         this.cargarTiposDeGasto();
-        
+
     },
 
     methods: {
@@ -201,7 +202,7 @@ var app = new Vue({
         }, */
 
         cargarFecha: function(){
-            
+
             const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
             const fechaArr = fechaAct.split('/');
             const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
@@ -214,7 +215,7 @@ var app = new Vue({
 
             await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarTiposDeGasto')
             .then((response) => {
-                
+
                 app.tiposDeGasto = response.data.tiposDeGasto;
 
                 if(response.data.tiposDeGasto.length > 0){
@@ -225,7 +226,7 @@ var app = new Vue({
         },
 
         seleccionarFormulario: function(){
-            
+
             if(this.tipoMovimiento == '201'){
                 this.mostrarCrearCdp = true;
                 this.mostrarReversionCdp = false;
@@ -276,8 +277,8 @@ var app = new Vue({
                     }
                 );
 
-            
-            
+
+
         },
 
         buscarCta: async function(){
@@ -294,7 +295,7 @@ var app = new Vue({
                                 app.codigoCpc = '';
                                 app.nombreCodigoCpc = '';
                                 app.tieneCpc();
-                                
+
                             }else{
                                 Swal.fire(
                                 'Tipo de cuenta incorrecto.',
@@ -306,10 +307,10 @@ var app = new Vue({
                                     app.codigoCpc = '';
                                     app.nombreCodigoCpc = '';
                                     app.tieneCpc();
-                                    
+
                                 });
                             }
-                            
+
                         }else{
                             Swal.fire(
                                 'Cuenta incorrecta.',
@@ -323,7 +324,7 @@ var app = new Vue({
                                     app.tieneCpc();
                                 });
                         }
-                        
+
                     }).finally(() => {
                         this.loading =  false;
                     });
@@ -341,7 +342,7 @@ var app = new Vue({
                             app.tieneCpc();
                         });
                 }
-                
+
             }else{
                 this.nombreCuenta = '';
             }
@@ -364,11 +365,11 @@ var app = new Vue({
                                 app.nombreProyecto = '';
                             });
                     }
-                    
+
                 }).finally(() => {
                     this.loading =  false;
                 });
-                
+
             }else{
                 this.nombreProyecto = '';
             }
@@ -392,7 +393,7 @@ var app = new Vue({
                                     app.nombreProgramatico = '';
                                 });
                         }
-                        
+
                     }).finally(() => {
                         this.loading =  false;
                     });
@@ -403,8 +404,8 @@ var app = new Vue({
                         'info'
                         );
                 }
-                
-                
+
+
             }else{
                 this.nombreProgramatico = '';
             }
@@ -438,9 +439,9 @@ var app = new Vue({
                 .then((response) => {
                     //console.log(response.data.resultBusquedaFuente);
                     if(response.data.resultBusquedaFuente.length > 0){
-                        
+
                         app.nombreFuente = response.data.resultBusquedaFuente[0][0];
-                        
+
                     }else{
                         Swal.fire(
                             'Fuente incorrecta.',
@@ -451,7 +452,7 @@ var app = new Vue({
                                 app.fuente = '';
                             });
                     }
-                    
+
                 }).finally(() => {
                     this.loading =  false;
                 });
@@ -474,12 +475,12 @@ var app = new Vue({
                         this.loading = true;
                         await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCpc&codigoCpc=' + this.codigoCpc)
                         .then((response) => {
-                            
+
                             if(response.data.resultBusquedaCpc.length > 0){
-                                
+
                                 app.nombreCodigoCpc = response.data.resultBusquedaCpc[0][0];
-                                
-                                
+
+
                             }else{
                                 Swal.fire(
                                     'C&oacute;digo CPC incorrecto.',
@@ -490,7 +491,7 @@ var app = new Vue({
                                         app.codigoCpc = '';
                                     });
                             }
-                            
+
                         }).finally(() => {
                             this.loading =  false;
                         });
@@ -516,7 +517,7 @@ var app = new Vue({
                         }
                     );
                 }
-                
+
             }else{
                 this.nombreCodigoCpc = '';
             }
@@ -530,9 +531,9 @@ var app = new Vue({
                 .then((response) => {
                     //console.log(response.data.resultBusquedaFuente);
                     if(response.data.resultBusquedaChip.length > 0){
-                        
+
                         app.nombreChip = response.data.resultBusquedaChip[0][0];
-                        
+
                     }else{
                         Swal.fire(
                             'Chip incorrecto.',
@@ -543,7 +544,7 @@ var app = new Vue({
                                 app.chip = '';
                             });
                     }
-                    
+
                 }).finally(() => {
                     this.loading =  false;
                 });
@@ -552,7 +553,7 @@ var app = new Vue({
                 this.chip = '';
             }
         },
-        
+
         buscarDivipola: async function(){
 
             if(this.divipola != ''){
@@ -561,9 +562,9 @@ var app = new Vue({
                 .then((response) => {
                     //console.log(response.data.resultBusquedaFuente);
                     if(response.data.resultBusquedaDivipola.length > 0){
-                        
+
                         app.nombreDivipola = response.data.resultBusquedaDivipola[0][0];
-                        
+
                     }else{
                         Swal.fire(
                             'Divipola incorrecto.',
@@ -574,7 +575,7 @@ var app = new Vue({
                                 app.divipola = '';
                             });
                     }
-                    
+
                 }).finally(() => {
                     this.loading =  false;
                 });
@@ -594,7 +595,7 @@ var app = new Vue({
                         .then((response) => {
                             //console.log(response.data);
                             app.fuentesCuipo = response.data.fuentes;
-                            
+
                         }).finally(() => {
                             this.loading =  false;
                         });
@@ -605,17 +606,17 @@ var app = new Vue({
                         'warning'
                     )
                 }
-                
+
             }else{
                 if(this.codProyecto != '' && this.programatico != ''){
-                    
+
                     this.loading = true;
                     axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes&tipoGasto=' + this.tipoGasto + '&proyecto=' + this.codProyecto + '&programatico=' + this.programatico)
                         .then((response) => {
                             //console.log(response.data);
                             app.showModal_fuentes = true;
                             app.fuentesCuipo = response.data.fuentes;
-                            
+
                         }).finally(() => {
                             this.loading =  false;
                         });
@@ -627,12 +628,12 @@ var app = new Vue({
                     )
                 }
             }
-            
-            
+
+
         },
 
         ventanaProyecto: function(){
-            
+
             this.loading = true;
             var vig = document.getElementById('vigencia').value;
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarProyecto&vigencia='+vig)
@@ -646,7 +647,7 @@ var app = new Vue({
 
         ventanaCuenta: function(){
 
-            
+
             this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2])
                 .then((response) => {
@@ -656,13 +657,13 @@ var app = new Vue({
                 }).finally(() => {
                     this.loading =  false;
                 });
-        
+
         },
 
         ventanaCodigoCpc: function(){
 
             this.buscaVentanaModal(this.cuentaConCpc, this.cuenta);
-        
+
         },
 
         ventanaDivipola: function(){
@@ -675,7 +676,7 @@ var app = new Vue({
                 }).finally(() => {
                     this.loading =  false;
                 });
-        
+
         },
 
         ventanaChip: function(){
@@ -688,12 +689,12 @@ var app = new Vue({
                 }).finally(() => {
                     this.loading =  false;
                 });
-        
+
         },
 
         ventanaProgramatico: function(){
             if(this.codProyecto != ''){
-                
+
                 this.loading = true;
                 axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarProgramaticos&proyecto=' + this.codProyecto)
                 .then((response) => {
@@ -711,8 +712,8 @@ var app = new Vue({
                         app.nombreFuente = '';
                     });
             }
-            
-        
+
+
         },
 
         seleccionarCuenta: function(cuentaSelec){
@@ -722,38 +723,38 @@ var app = new Vue({
                 this.nombreCuenta = cuentaSelec [2];
                 this.showModal_cuentas = false;
                 this.tieneCpc();
-                
+
             }else{
-                
+
                 this.showModal_cuentas = false;
                 Swal.fire(
                 'Tipo de cuenta incorrecto.',
                 'Escoger una cuenta de captura (C)',
                 'warning'
                 ).then((result) => {
-                    
+
                     if(result.isConfirmed || result.isDismissed){
                         this.showModal_cuentas = true;
                     }
-               
+
                 });
-               
-                
+
+
             }
             this.parametrosCompletos();
         },
 
         seleccionarProyecto: function(proyectoSelec){
-            
+
             this.codProyecto = proyectoSelec [2];
             this.nombreProyecto = proyectoSelec [4];
             this.showModal_proyectos = false;
-            
+
             this.parametrosCompletos();
         },
 
         seleccionarCdpRev: function(cdpRev){
-            
+
             this.numCdpRev = cdpRev [0];
             this.showModal_cdps_rev = false;
             this.buscaInformacionCdpRev();
@@ -761,7 +762,7 @@ var app = new Vue({
 
         ventanaCdpRev: async function(){
 
-            
+
             const fechat = document.getElementById('fc_1198971545').value;
             if(fechat != ''){
                 const fechatAr = fechat.split('/');
@@ -786,7 +787,7 @@ var app = new Vue({
         },
 
         validarCdpRev: async function(){
-            
+
             const fechat = document.getElementById('fc_1198971545').value;
             if(fechat != ''){
                 if(this.numCdpRev != ''){
@@ -865,18 +866,18 @@ var app = new Vue({
             const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
             var vig = document.getElementById('vigencia').value;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=filtrarCdps&vigencia=' + vig + '&fecha=' + fechaf, keywordCdp)
-            .then((response) => {   
+            .then((response) => {
                app.cdps_rev = response.data.cdps;
-                
+
             });
         }, */
 
         seleccionarProgramatico: function(programaticoSelec){
-            
+
             this.programatico = programaticoSelec [0];
             this.nombreProgramatico = programaticoSelec [1];
             this.showModal_programatico = false;
-            
+
             this.parametrosCompletos();
         },
 
@@ -891,24 +892,24 @@ var app = new Vue({
                         if(this.selectVigenciaGasto){
 
                             if(this.cuenta != '' ){
-                                
+
                                 if(this.fuente != ''){
 
                                     if(this.valor > 0){
 
                                         if(this.valor <= this.saldo){
 
-                                            
+
                                             if(this.tipoGasto == '3'){
 
                                                 if(this.codProyecto != ''){
-                                                    
+
                                                     if(this.programatico != ''){
 
                                                         if(this.divipola != ''){
-                                                            
+
                                                             if(this.chip != ''){
-                                                                
+
                                                                 if(this.cuentaConCpc != ''){
 
                                                                     if(this.codigoCpc != ''){
@@ -935,7 +936,7 @@ var app = new Vue({
                                                                                 detallesAgr.push(element[2].toLowerCase());
                                                                             }
                                                                         });
-                                                                        
+
                                                                         detallesAgr.push(this.codProyecto);
                                                                         detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
                                                                         detallesAgr.push(this.programatico);
@@ -949,7 +950,7 @@ var app = new Vue({
                                                                             detallesAgr.push('');
                                                                             detallesAgr.push('');
                                                                         } */
-                                                                        
+
                                                                         detallesAgr.push(this.fuente);
                                                                         detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
 
@@ -961,17 +962,17 @@ var app = new Vue({
                                                                         //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
 
                                                                         detallesAgr.push(this.valor);
-                                                                        
+
                                                                         let existeDetalle = 0;
                                                                         this.detalles.forEach(function(elemento){
                                                                             let result = app.comparaArrays(elemento, detallesAgr);
-                                                                            
+
                                                                             if(result){
                                                                                 existeDetalle = 1;
                                                                                 return false;
                                                                             }
                                                                         });
-                                                                        
+
                                                                         if(existeDetalle == 0){
 
                                                                             this.detalles.push(detallesAgr);
@@ -1018,7 +1019,7 @@ var app = new Vue({
                                                                     }
 
                                                                 }else{
-                                                                    
+
                                                                     var detallesAgr = [];
                                                                     this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
                                                                         //console.log("a[" + index + "] = " + element);
@@ -1041,7 +1042,7 @@ var app = new Vue({
                                                                             detallesAgr.push(element[2].toLowerCase());
                                                                         }
                                                                     });
-                                                                    
+
                                                                     detallesAgr.push(this.codProyecto);
                                                                     detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
                                                                     detallesAgr.push(this.programatico);
@@ -1055,7 +1056,7 @@ var app = new Vue({
                                                                         detallesAgr.push('');
                                                                         detallesAgr.push('');
                                                                     } */
-                                                                    
+
                                                                     detallesAgr.push(this.fuente);
                                                                     detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
 
@@ -1067,17 +1068,17 @@ var app = new Vue({
                                                                     //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
 
                                                                     detallesAgr.push(this.valor);
-                                                                    
+
                                                                     let existeDetalle = 0;
                                                                     this.detalles.forEach(function(elemento){
                                                                         let result = app.comparaArrays(elemento, detallesAgr);
-                                                                        
+
                                                                         if(result){
                                                                             existeDetalle = 1;
                                                                             return false;
                                                                         }
                                                                     });
-                                                                    
+
                                                                     if(existeDetalle == 0){
 
                                                                         this.detalles.push(detallesAgr);
@@ -1124,7 +1125,7 @@ var app = new Vue({
                                                                 );
                                                             }
 
-                                                            
+
                                                         }else{
                                                             Swal.fire(
                                                                 'Falta informaci&oacute;n.',
@@ -1154,7 +1155,7 @@ var app = new Vue({
                                             }else{
 
                                                 if(this.divipola != ''){
-                                                    
+
                                                     if(this.chip != ''){
 
                                                         if(this.cuentaConCpc != ''){
@@ -1183,7 +1184,7 @@ var app = new Vue({
                                                                         detallesAgr.push(element[2].toLowerCase());
                                                                     }
                                                                 });
-                                                                
+
                                                                 detallesAgr.push('');
                                                                 detallesAgr.push('');
                                                                 detallesAgr.push('');
@@ -1197,7 +1198,7 @@ var app = new Vue({
                                                                     detallesAgr.push('');
                                                                     detallesAgr.push('');
                                                                 } */
-                                                                
+
                                                                 detallesAgr.push(this.fuente);
                                                                 detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
 
@@ -1209,17 +1210,17 @@ var app = new Vue({
                                                                 //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
 
                                                                 detallesAgr.push(this.valor);
-                                                                
+
                                                                 let existeDetalle = 0;
                                                                 this.detalles.forEach(function(elemento){
                                                                     let result = app.comparaArrays(elemento, detallesAgr);
-                                                                    
+
                                                                     if(result){
                                                                         existeDetalle = 1;
                                                                         return false;
                                                                     }
                                                                 });
-                                                                
+
                                                                 if(existeDetalle == 0){
 
                                                                     this.detalles.push(detallesAgr);
@@ -1244,7 +1245,7 @@ var app = new Vue({
                                                                     this.cargarTiposDeGasto();
                                                                     this.tieneCpc();
 
-                                                                    
+
                                                                 }else{
 
                                                                     Swal.fire(
@@ -1289,7 +1290,7 @@ var app = new Vue({
                                                                     detallesAgr.push(element[2].toLowerCase());
                                                                 }
                                                             });
-                                                            
+
                                                             detallesAgr.push('');
                                                             detallesAgr.push('');
                                                             detallesAgr.push('');
@@ -1303,7 +1304,7 @@ var app = new Vue({
                                                                 detallesAgr.push('');
                                                                 detallesAgr.push('');
                                                             } */
-                                                            
+
                                                             detallesAgr.push(this.fuente);
                                                             detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
 
@@ -1315,17 +1316,17 @@ var app = new Vue({
                                                             //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
 
                                                             detallesAgr.push(this.valor);
-                                                            
+
                                                             let existeDetalle = 0;
                                                             this.detalles.forEach(function(elemento){
                                                                 let result = app.comparaArrays(elemento, detallesAgr);
-                                                                
+
                                                                 if(result){
                                                                     existeDetalle = 1;
                                                                     return false;
                                                                 }
                                                             });
-                                                            
+
                                                             if(existeDetalle == 0){
 
                                                                 this.detalles.push(detallesAgr);
@@ -1350,7 +1351,7 @@ var app = new Vue({
                                                                 this.cargarTiposDeGasto();
                                                                 this.tieneCpc();
 
-                                                                
+
                                                             }else{
 
                                                                 Swal.fire(
@@ -1361,7 +1362,7 @@ var app = new Vue({
 
                                                             }
                                                         }
-                                                        
+
 
                                                     }else{
                                                         Swal.fire(
@@ -1371,7 +1372,7 @@ var app = new Vue({
                                                         );
                                                     }
 
-                                                    
+
                                                 }else{
                                                     Swal.fire(
                                                         'Falta informaci&oacute;n.',
@@ -1381,7 +1382,7 @@ var app = new Vue({
                                                 }
 
                                             }
-                                            
+
 
                                         }else{
 
@@ -1391,7 +1392,7 @@ var app = new Vue({
                                                 'warning'
                                             );
                                         }
-                                        
+
 
                                     }else{
                                         Swal.fire(
@@ -1456,19 +1457,19 @@ var app = new Vue({
             array2.push(a2); */
             array1 = array1.slice(0,-3);
             array2 = array2.slice(0,-3);
-            
+
             return Array.isArray(array1) &&
                     Array.isArray(array2) &&
                     array1.length === array2.length &&
                     array1.every((val, index) => val === array2[index]);
-              
+
         },
 
         eliminarDetalle: function(item){
             //console.log(item);
             this.totalCdp = parseFloat(this.totalCdp) - parseFloat(item[18]);
             var i = this.detalles.indexOf( item );
-            
+
             if ( i !== -1 ) {
                 this.detalles.splice( i, 1 );
             }
@@ -1479,30 +1480,30 @@ var app = new Vue({
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
-            .then((response) => {   
+            .then((response) => {
                 //console.log(response.data);
                 app.cuentasCcpet = response.data.cuentasCcpet;
-                
+
             });
         },
 
         searchMonitorCdp: function(){
             /* var keywordCuenta = app.toFormData(app.searchCuenta);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
-            .then((response) => {   
+            .then((response) => {
                 //console.log(response.data);
                 app.cuentasCcpet = response.data.cuentasCcpet;
-                
+
             }); */
         },
 
         searchMonitorChip: function(){
             var keywordChip = app.toFormData(app.searchChip);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarChips', keywordChip)
-            .then((response) => {   
+            .then((response) => {
                 //console.log(response.data);
                 app.chips = response.data.chips;
-                
+
             });
         },
 
@@ -1519,18 +1520,18 @@ var app = new Vue({
         searchMonitorFuente: function(){
             var keywordFuente = app.toFormData(app.searchFuente);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarFuentes', keywordFuente)
-            .then((response) => {   
+            .then((response) => {
                 app.fuentesCuipo = response.data.fuentes;
-                
+
             });
         },
 
         searchMonitorDivipola: function(){
             var keywordDivipola = app.toFormData(app.searchDivipola);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarDivipolas', keywordDivipola)
-            .then((response) => {  
+            .then((response) => {
                 app.divipolas = response.data.divipolas;
-                
+
             });
         },
 
@@ -1538,7 +1539,7 @@ var app = new Vue({
             var vig = document.getElementById('vigencia').value;
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=seleccionarConsecutivo&vigencia=' + vig)
             .then((response) => {
-                
+
                 app.consecutivo = response.data.consecutivo;
             });
         },
@@ -1576,8 +1577,8 @@ var app = new Vue({
 
         //Revisar si existen todos los parametros
         parametrosCompletos: function(){
-            
-            
+
+
             if(this.tipoGasto == 3){
                 var vig = document.getElementById('vigencia').value;
                 if(this.codProyecto != '' &&this.programatico != ''  && this.fuente != '' && vig != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
@@ -1595,7 +1596,7 @@ var app = new Vue({
                     this.saldo = 0;
                 }
             }
-            
+
         },
 
         tieneCpc(){
@@ -1603,23 +1604,23 @@ var app = new Vue({
 
                 axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=tieneCpc&cuenta=' + this.cuenta)
                     .then((response) => {
-                    
+
                     if(response.data.tieneCpc == null){
                         app.cuentaConCpc = '';
                     }else{
                         app.cuentaConCpc = response.data.tieneCpc;
                     }
-                    
+
                 });
             }else{
-                
+
                 this.cuentaConCpc = '';
             }
         },
 
         //Calcular el saldo de la cuenta
         calcularSaldo: async function(){
-            
+
             var formData = new FormData();
             //guardar cabecera
             //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
@@ -1643,18 +1644,18 @@ var app = new Vue({
         },
 
         calcularSaldoConDetalles: function(){
-            
+
             this.detalles.forEach(function(elemento){
 
                 if(app.cuenta == elemento[10] && app.fuente == elemento[12] && app.selectUnidadEjecutora == elemento[1] && app.selectMedioPago == elemento[3] && app.selectVigenciaGasto == elemento[4]){
-                    app.saldo -= elemento[18]; 
+                    app.saldo -= elemento[18];
                 }
             });
 
         },
 
         calcularSaldoInversion: async function(){
-            
+
             var formData = new FormData();
             //guardar cabecera
             //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
@@ -1676,25 +1677,27 @@ var app = new Vue({
         },
 
         calcularSaldoConDetallesInv: function(){
-            
+
             this.detalles.forEach(function(elemento){
-                
+
                 if(app.codProyecto == elemento[6] && app.programatico == elemento[8] && app.fuente == elemento[12] && app.selectUnidadEjecutora == elemento[1] && app.selectMedioPago == elemento[3] && app.selectVigenciaGasto == elemento[4]){
-                    app.saldo -= elemento[18]; 
+                    app.saldo -= elemento[18];
                 }
             });
 
         },
 
         buscaVentanaModal: async function(clasificador, cuentaCpc){
-            
+
             switch (clasificador){
-                
+
                 case "2":
                     this.showModal_bienes_transportables = true;
                     app.show_table_search = false;
-                    this.fetchMembersBienes();
+                    
                     var ultimoCaracter = cuentaCpc.substr(-1,1);
+                    this.ultimoDigito = ultimoCaracter;
+                    this.fetchMembersBienes(ultimoCaracter);
                     var cuentaArr = [];
                     cuentaArr[0] = ultimoCaracter;
                     cuentaArr[1] = "nombre";
@@ -1705,8 +1708,10 @@ var app = new Vue({
                 case "3":
                     this.showModal_servicios = true;
                     app.show_table_search = false;
-                    this.fetchMembersServicios();
+                    
                     var ultimoCaracter = cuentaCpc.substr(-1,1);
+                    this.ultimoDigito = ultimoCaracter;
+                    this.fetchMembersServicios(ultimoCaracter);
                     var cuentaArr = [];
                     cuentaArr[0] = ultimoCaracter;
                     cuentaArr[1] = "nombre";
@@ -1714,13 +1719,14 @@ var app = new Vue({
                     app.show_table_search = true;
                 break;
             }
-            
+
         },
 
-        fetchMembersBienes: function(){
-            axios.post('vue/ccp-bienestransportables.php')
+        fetchMembersBienes: function(ultimoDigito){
+            axios.post('vue/ccp-bienestransportables.php?action=searchGeneral&ultimoDigito='+ultimoDigito)
                 .then(function(response){
-                    app.secciones = response.data.secciones;
+                    app.bienes_transportables = response.data.bienes_transportables;
+                    //app.secciones = response.data.secciones;
                 });
         },
 
@@ -1784,7 +1790,7 @@ var app = new Vue({
             {
                 app.mostrarGrupo = !app.mostrarGrupo;
             }
-            
+
             if(app.mostrarGrupo)
             {
                 //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -1828,7 +1834,7 @@ var app = new Vue({
             {
                 app.mostrarClase = !app.mostrarClase;
             }
-            
+
             if(app.mostrarClase)
             {
                 //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -1855,14 +1861,14 @@ var app = new Vue({
         buscarSubclase: function(clase, scrollArriba = false)
         {
             this.searchSubClase = {keywordSubClase: ''};
-            
+
             app.subClases = [];
-            
+
             app.mostrarSubClase = false;
             app.mostrarSubClaseProducto = false;
             app.subClases_captura = [];
             app.searchProduct = {keywordProduct: ''};
-            
+
             this.subClaseServicios_p = '';
             //app.productos = [];
             //this.subClase_p = '';
@@ -1871,7 +1877,7 @@ var app = new Vue({
             {
                 app.mostrarSubClase = !app.mostrarSubClase;
             }
-            
+
             if(app.mostrarSubClase)
             {
                 //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -1929,7 +1935,7 @@ var app = new Vue({
             this.subClase_p_nombre = subClase[1];
         },
 
-        buscarGeneral: function() 
+        buscarGeneral: function()
 		{
 			if(this.cuentaActual.slice(-1)==app.searchGeneral.keywordGeneral.substr(0,1))
 			{
@@ -1967,7 +1973,7 @@ var app = new Vue({
 						});
 					// Enviar el scroll al final cuando ya esta definido
 					/*setTimeout(() => {
-						document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+						document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});
 					}, 50);*/
 					setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
 					app.searchGeneral.keywordGeneral = '';
@@ -1981,13 +1987,13 @@ var app = new Vue({
                 'Digite un c&oacute;digo que empiece con el mismo n&uacute;mero que termina la cuenta CCPET.',
                 'error'
                 ).then((result) => {
-                    
+
                     if(result.isConfirmed || result.isDismissed){
                         this.showModal_bienes_transportables = true;
                     }
-               
+
                 });
-				
+
 			}
 		},
 
@@ -2044,23 +2050,23 @@ var app = new Vue({
 		},
 
         show_levels: function(codigo){
-            
+
             app.mostrarSeccion = true;
 			codigo_final = codigo[0];
-            
+
             //this.subClase_p = codigo_final;
             //console.log(this.subClase_p);
-            codigo_subClase = codigo_final.slice(0,-2);  
-            codigo_Clase = codigo_subClase.slice(0,-1); 
+            codigo_subClase = codigo_final.slice(0,-2);
+            codigo_Clase = codigo_subClase.slice(0,-1);
             codigo_grupo = codigo_Clase.slice(0,-1);
             codigo_division = codigo_grupo.slice(0,-1);
             codigo_seccion = codigo_division.slice(0,-1);
-            this.searchHastaSubclase(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion, codigo[5]);            
+            this.searchHastaSubclase(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion, codigo[5]);
             // else{
             //     console.log(" Este item es de otro nivel! el nivel es " + codigo[4])
             // }
             /*setTimeout(() => {
-                const start_page = document.getElementById("start_page").scrollIntoView({behavior: 'smooth'});  
+                const start_page = document.getElementById("start_page").scrollIntoView({behavior: 'smooth'});
             }, 50);*/
 
         },
@@ -2084,7 +2090,7 @@ var app = new Vue({
 
             this.fetchMembersBienes();
 
-            // aqui empieza a buscar la seccion 
+            // aqui empieza a buscar la seccion
             //var seccion_nombre_buscar =  await this.buscarNombre(this.seccion_p);
 
             this.seccion_general.push(this.seccion_p);
@@ -2118,7 +2124,7 @@ var app = new Vue({
 
             this.buscarSubclase(this.clase_general, false);
             //console.log(codigo_final);
-            
+
 
             this.producto_general.push(codigo_subClase);
             //this.producto_general.push(seccion_nombre_buscar);
@@ -2131,7 +2137,7 @@ var app = new Vue({
             this.cuentasSelectSubClase.push(ud);
 
             this.seleccionarBienes(this.cuentasSelectSubClase);
-            
+
             //aqui termina
             //this.subClase_p = codigo_subClase;
 
@@ -2157,10 +2163,10 @@ var app = new Vue({
                         app.noMember = false;
                         //app.show_table_search = true
                     }
-                    
+
                 });
-                
-                
+
+
         },
 
         searchMonitorClases: function() {
@@ -2168,7 +2174,7 @@ var app = new Vue({
             app.subClases = [];
             app.mostrarSubClase = false;
             this.searchSubClase= {keywordSubClase: ''};
-            axios.post('vue/ccp-bienestransportables.php?action=searchClase&grupoSearch='+this.grupo_p, keywordClase)
+            axios.post('vue/ccp-bienestransportables.php?action=searchClase1&ultimoDigito='+this.ultimoDigito, keywordClase)
                 .then(function(response){
                     app.clases = response.data.clases;
                     if(response.data.clases == ''){
@@ -2179,16 +2185,17 @@ var app = new Vue({
                         app.noMember = false;
                         //app.show_table_search = true
                     }
-                    
+
                 });
-                
-                
+
+
         },
 
         searchMonitorSubClases: function() {
             var keywordSubClase = app.toFormData(app.searchSubClase);
-            axios.post('vue/ccp-bienestransportables.php?action=searchSubClase&subClaseSearch='+this.clase_p, keywordSubClase)
+            axios.post('vue/ccp-bienestransportables.php?action=searchSubClase1&ultimoDigito='+this.ultimoDigito, keywordSubClase)
                 .then(function(response){
+                    console.log(response.data);
                     app.subClases = response.data.subClases;
                     if(response.data.subClases == ''){
                         app.noMember = true;
@@ -2198,10 +2205,30 @@ var app = new Vue({
                         app.noMember = false;
                         //app.show_table_search = true
                     }
-                    
+
                 });
-                
-                
+
+
+        },
+
+        searchMonitorSubClasesServicios: function() {
+            var keywordSubClase = app.toFormData(app.searchSubClase);
+            axios.post('vue/ccp-servicios.php?action=searchSubClase1&ultimoDigito='+this.ultimoDigito, keywordSubClase)
+                .then(function(response){
+                    console.log(response.data);
+                    app.subClasesServicios = response.data.subClases;
+                    if(response.data.subClases == ''){
+                        app.noMember = true;
+                        // app.show_table_search = false
+                    }
+                    else{
+                        app.noMember = false;
+                        //app.show_table_search = true
+                    }
+
+                });
+
+
         },
 
         seleccionarCpc: function(){
@@ -2218,7 +2245,7 @@ var app = new Vue({
                     'warning'
                 );
             }
-            
+
         },
 
         seleccionarServicioCpc: function(){
@@ -2235,13 +2262,14 @@ var app = new Vue({
                     'warning'
                 );
             }
-            
+
         },
 
-        fetchMembersServicios: function(){
-            axios.post('vue/ccp-servicios.php')
+        fetchMembersServicios: function(ultimoDigito){
+            axios.post('vue/ccp-servicios.php?action=searchGeneral&ultimoDigito='+ultimoDigito)
                 .then(function(response){
-                    app.seccionesServicios = response.data.secciones;
+                    app.subClasesServicios = response.data.subClasesGeneral;
+                    //app.seccionesServicios = response.data.secciones;
                 });
         },
 
@@ -2298,7 +2326,7 @@ var app = new Vue({
             {
                 app.mostrarGrupoServicios = !app.mostrarGrupoServicios;
             }
-            
+
             if(app.mostrarGrupoServicios)
             {
                 //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -2335,7 +2363,7 @@ var app = new Vue({
             {
                 app.mostrarClaseServicios = !app.mostrarClaseServicios;
             }
-            
+
             if(app.mostrarClaseServicios)
             {
                 //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -2369,7 +2397,7 @@ var app = new Vue({
             {
                 app.mostrarSubClaseServicios = !app.mostrarSubClaseServicios;
             }
-            
+
             if(app.mostrarSubClaseServicios)
             {
                 //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -2412,7 +2440,7 @@ var app = new Vue({
 			this.clase_general = [];
 			this.subClase_general = [];
 			this.seccion_p = codigo_seccion;
-			// aqui empieza a buscar la seccion 
+			// aqui empieza a buscar la seccion
 			this.seccion_general.push(this.seccion_p);
 			this.divisionServicios(this.seccion_general, false);
 			// aqui termina
@@ -2436,7 +2464,7 @@ var app = new Vue({
 
         //guardar cdp
         guardarCdp: function(){
-            
+
             if(this.tipoMovimiento == '201'){
 
                 if(document.getElementById('fecha').value != '' && this.objeto != '' && this.consecutivo != '' && this.detalles.length > 0){
@@ -2455,11 +2483,11 @@ var app = new Vue({
 
                             for(let i=0; i <= this.detalles.length-1; i++){
                                 const val = Object.values(this.detalles[i]).length;
-                                
+
                                 for(let x = 0; x <= val; x++){
                                     formData.append("detallesCdp["+i+"][]", Object.values(this.detalles[i])[x]);
                                 }
-                                
+
                             }
                             var vig = document.getElementById('vigencia').value;
                             formData.append("consecutivo", this.consecutivo);
@@ -2469,11 +2497,12 @@ var app = new Vue({
                             formData.append("objeto", this.objeto);
                             formData.append("totalCdp", this.totalCdp);
                             formData.append("tipoDeMovimiento", this.tipoMovimiento);
-                            
+
                             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
                             .then((response) => {
-                                
                                 if(response.data.insertaBien){
+                                    this.consecutivo = response.data.consecutivo;
+                                    
                                     Swal.fire({
                                         position: 'top-end',
                                         icon: 'success',
@@ -2484,19 +2513,19 @@ var app = new Vue({
                                             app.redireccionar();
                                         });
                                 }else{
-                                    
+
                                     Swal.fire(
                                         'Error!',
                                         'No se pudo guardar.',
                                         'error'
                                     );
                                 }
-                                
+
                             });
-                            
+
                         }
                     });
-                    
+
                 }else{
                     Swal.fire(
                         'Falta informaci&oacute;n para guardar el cdp.',
@@ -2521,15 +2550,15 @@ var app = new Vue({
 
                             for(let i=0; i <= this.detallesRev.length-1; i++){
                                 const val = Object.values(this.detallesRev[i]).length;
-                                
+
                                 for(let x = 0; x <= val; x++){
                                     formData.append("detallesCdp["+i+"][]", Object.values(this.detallesRev[i])[x]);
-                                    
+
                                 }
                                 formData.append("valorRev["+i+"]", this.valorRev[i]);
-                                
+
                             }
-                            
+
                             /* var vig = document.getElementById('vigencia').value; */
                             const fechat = document.getElementById('fc_1198971545').value;
                             const fechatAr = fechat.split('/');
@@ -2542,10 +2571,10 @@ var app = new Vue({
                             formData.append("objeto", this.descripcionRev);
                             formData.append("totalCdp", 0);
                             formData.append("tipoDeMovimiento", this.tipoMovimiento);
-                            
+
                             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
                             .then((response) => {
-                                
+
                                 if(response.data.insertaBien){
                                     Swal.fire({
                                         position: 'top-end',
@@ -2557,19 +2586,19 @@ var app = new Vue({
                                             app.redireccionar();
                                         });
                                 }else{
-                                    
+
                                     Swal.fire(
                                         'Error!',
                                         'No se pudo guardar.',
                                         'error'
                                     );
                                 }
-                                
+
                             });
-                            
+
                         }
                     });
-                    
+
                 }else{
                     Swal.fire(
                         'Falta informaci&oacute;n para reversar el cdp.',
@@ -2578,7 +2607,7 @@ var app = new Vue({
                     );
                 }
             }
-            
+
         },
 
         async buscarRubroPresupuestal (){
@@ -2621,7 +2650,7 @@ var app = new Vue({
                     this.buscarProgramatico(true);
                 }
 
-                
+
 
                 if(clave == 'seccion_presupuestal'){
                     this.selectUnidadEjecutora = partesRubroPresupuestal[clave];
@@ -2634,16 +2663,16 @@ var app = new Vue({
                 if(clave == 'medio_pago'){
                     this.selectMedioPago = partesRubroPresupuestal[clave];
                 }
-                
+
             }
 
             this.rubroPresupuestal = '';
-            
+
         },
 
         redireccionar: function(){
             let cdp = 0;
-            let vig = 0; 
+            let vig = 0;
             if(this.tipoMovimiento == '201'){
                 cdp = this.consecutivo;
                 vig = document.getElementById('vigencia').value;
@@ -2653,8 +2682,8 @@ var app = new Vue({
                 vig = fechatAr[2];
                 cdp = this.numCdpRev;
             }
-            
-            
+
+
             //const  vig = this.vigencia;
             location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
         },

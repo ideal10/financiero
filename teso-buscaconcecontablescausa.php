@@ -23,7 +23,7 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro){
@@ -38,7 +38,7 @@
 				numpag++;
 				location.href="teso-editaconcecontablescausa.php?is="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
-		
+
 			//************* ver reporte ************
 			//***************************************
 			function verep(idfac)
@@ -107,7 +107,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
@@ -119,7 +119,7 @@
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a href="teso-concecontables.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
-			</tr>	
+			</tr>
         </table>
         <?php
 		if($_GET['numpag']!=""){
@@ -152,11 +152,11 @@
 					<td style="width:3.5cm" class="saludo1">:. Codigo o Nombre:</td>
 					<td style="width:80%">
 						<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST['nombre']; ?>">
-						<input name="oculto" id="oculto" type="hidden" value="1"> 
+						<input name="oculto" id="oculto" type="hidden" value="1">
 					</td>
         			<td style="width:7%"></td>
-       			</tr>                       
-    		</table>   
+       			</tr>
+    		</table>
     		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 				<?php
 				$oculto=$_POST['oculto'];
@@ -165,19 +165,19 @@
 				if ($_POST['nombre']!="")
 				$crit1="and concat_ws(' ', codigo, nombre) LIKE '%$_POST[nombre]%'";
 
-				if ($_POST['numres']!="-1"){ 
-					$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+				if ($_POST['numres']!="-1"){
+					$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 				}
-				//sacar el consecutivo 
+				//sacar el consecutivo
 				$sqlr="select *from conceptoscontables where conceptoscontables.tipo='C' and conceptoscontables.modulo='4' ".$crit1." order by conceptoscontables.codigo";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$ntr = mysqli_num_rows($resp);
 				$_POST['numtop']=$ntr;
 				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 				$sqlr="select *from conceptoscontables where conceptoscontables.tipo='C' and conceptoscontables.modulo='4' ".$crit1." order by conceptoscontables.codigo ".$cond2;
-				$resp = mysqli_query($linkbd, $sqlr);			
+				$resp = mysqli_query($linkbd, $sqlr);
 				$co='saludo1a';
-				$co2='saludo2';	
+				$co2='saludo2';
 				$numcontrol=$_POST['nummul']+1;
 				$i=($_POST['nummul']*$_POST['numres'])+1;
 				if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
@@ -219,7 +219,7 @@
 						<td width='5%' class='titulos2'>Codigo</td>
 						<td class='titulos2'>Nombre</td>
 						<td class='titulos2' width='5%'>Editar</td>
-					</tr>";	
+					</tr>";
 					$con=1;
 					$iter='saludo1a';
 					$iter2='saludo2';
@@ -238,7 +238,7 @@
 						}
 						else{
 							$estilo="";
-						}	
+						}
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro="'".$_POST['nombre']."'";

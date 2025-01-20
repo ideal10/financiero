@@ -84,7 +84,6 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST", body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 let data = objData.data;
                 let contribuyente = data.contribuyente;

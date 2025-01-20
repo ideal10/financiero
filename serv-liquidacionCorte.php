@@ -365,7 +365,7 @@
 
 					if($validacionCorteActivo == false)
 					{
-						$sql = "SELECT MAX(version) FROM srvcargo_fijo";
+						$sql = "SELECT MAX(version) FROM srvcargo_fijo WHERE estado = 'S'";
 						$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 						
 						$versionTarifas = $row[0];
@@ -737,7 +737,7 @@
 														$totalSubsidioConsumo = 0;
 														$totalContribucionConsumo = 0;
 
-														$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas";
+														$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
 														$resCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
 														$rowCostoEstandar = mysqli_fetch_row($resCostoEstandar);
 

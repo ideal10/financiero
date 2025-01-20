@@ -104,7 +104,7 @@ EOD;
 
 	//Información entrada servicio
 	$consecutivo = $_POST['consecutivo'];
-	$sql1 = "SELECT fecha, user FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
+	$sql1 = "SELECT fecha, user, certifica_alm FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
 	$res1 = mysqli_query($linkbd,$sql1);
 	$row1 = mysqli_fetch_row($res1);
 	$dia1 = date('d',strtotime($row1[0]));
@@ -127,7 +127,7 @@ EOD;
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
 	$fulanito2 = buscatercero($row1[0]);
-	$documento2 = number_format($row1[0],0,',','.');
+	$documento2 = number_format($row1[0],2,',','.');
 	$descripcion2 = $row1[1];
 
 	$sqlAlmacen="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
@@ -156,9 +156,9 @@ EOD;
 			<tr>
 				<td style="font-size:12px;font-weight:normal;text-align:justify;">
 					<p style="margin:0">
-						El suscrito <b>'.$fulanito3.'</b> en calidad del '.$cargof3.' del '.$pdf->rs.'
-						se permite realizar el '.$descripcion1.', de SUMINISTRO a la dirección o ubicación
-						<span>________________________________________________, denominado: </span>
+						La entidad de '.$pdf->rs.' se permite realizar el acta de salida con la descripción
+						'.$descripcion1.', con entrega a la dirección o ubicación
+						<span>________________________________________________, con el contrato denominado: </span>
 						<b>'.$descripcion2.'</b>, de la siguiente manera:
 					</p>
 				</td>
@@ -215,7 +215,7 @@ EOD;
 			$pdf->Cell(40,$altura,$row1[5],1,0,'C',1,'',0);//modelo
 			$pdf->Cell(33,$altura,$row1[6],1,0,'C',1,'',0);//serial
 			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);//cantidad
-			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);//valor
+			$pdf->Cell(41,$altura, "$".number_format($row1[3],2,',','.').' ',1,1,'R',1,'',0);//valor
 
 		}
 	}
@@ -247,20 +247,13 @@ EOD;
 	$pdf->ln(15);
 	$pdf->SetX(50);
 	$pdf->SetFont('helvetica','B',8);
-	$pdf->Cell(80,0,"Firma________________________________________",'',0,'C',0,'',0);
-	$pdf->ln(3);
+	$pdf->Cell(80,5,"Firma a quien reciba",'T',0,'C',0,'',0);
+	// $pdf->ln(3);
 	$pdf->SetX(160);
-	$pdf->Cell(80,5,$fulanito3,'T',2,'C',0,'',0);
+	$pdf->Cell(80,5,"Firma de supervisor",'T',2,'C',0,'',0);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->SetX(50);
-	$pdf->Cell(80,5,"Nombre_______________________________________",0,0,'C',0,'',0);
-	$pdf->SetX(160);
-	$pdf->Cell(80,5,$cargof3,0,1,'C',0,'',0);
-	$pdf->ln(2);
-	$pdf->SetFont('helvetica','B',8);
-	$pdf->SetX(50);
-	$pdf->Cell(80,5,"Cc___________________________________________",0,0,'C',0,'',0);
-	$pdf->SetX(160);
+	
 	
 	
 	$fulanito3 = $row[0];
@@ -271,24 +264,21 @@ EOD;
 	}
 	
 	$v = $pdf->gety();
-	if($v>=251){ 
+	if($v>=170){ 
 		$pdf->AddPage();
 		$pdf->ln(20);
 		$v=$pdf->gety();
 	}
-	
-	$pdf->SetFont('helvetica','',8);
-	$pdf->SetX(50);
-	$pdf->Cell(190,5,"QUIEN SUPERVISA",0,0,'C',0,'',0);
-	$pdf->ln(15);
-	$v = $pdf->gety();
-	$pdf->Line(80,$v,200,$v);
-	$pdf->SetFont('helvetica','B',8);
-	$pdf->SetX(50);
-	$pdf->Cell(190,4,$fulanito1,0,1,'C',false,0,0,false,'T','C');
-	$pdf->SetFont('helvetica','',8);
-	$pdf->SetX(50);
-	$pdf->Cell(190,4,$cargof1,0,0,'C',false,0,0,false,'T','C');
+	if ($row1[2] == 1) {
+		$pdf->SetFont('helvetica','',8);
+		$pdf->SetX(50);
+		$pdf->Cell(190,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
+		$pdf->ln(15);
+		$v = $pdf->gety();
+		$pdf->Line(80,$v,200,$v);
+		$pdf->SetFont('helvetica','B',8);
+		$pdf->SetX(50);
+	}
 
 	$pdf->Output('Acta de Recibo.pdf', 'I');
 ?>

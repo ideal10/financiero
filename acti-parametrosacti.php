@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>:: IDEAL 10 - Control de activos</title>
+    <title>:: IDEAL 10 - Parametrización</title>
 
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -42,17 +42,17 @@ date_default_timezone_set("America/Bogota");
         <table>
             <tr>
                 <script>
-                barra_imagenes("acti");
+                barra_imagenes("para");
                 </script><?php cuadro_titulos(); ?>
             </tr>
-            <tr><?php menu_desplegable("acti"); ?></tr>
+            <tr><?php menu_desplegable("para"); ?></tr>
             <tr>
                 <td colspan="3" class="cinta">
                     <a href="acti-parametrosacti.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
                     <a onClick="guardarParametrosControlActivos()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
                     <a class="mgbt"><img src="imagenes/buscad.png"/></a>
                     <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a class="mgbt" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a class="mgbt" onClick="mypop=window.open('para-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                 </td>
             </tr>
@@ -64,7 +64,7 @@ date_default_timezone_set("America/Bogota");
                         <span class="pl-1 text-white">.: Parametrización</span>
                     </div>
                     <div class="col-md-2 col-sm-2 col-2 text-right p-0">
-                        <a href="acti-principal.php">
+                        <a href="para-principal.php">
                             <button type="button" class="btn btn-sm btn-outline-light font-weight-bolder">
                                 <i class="fas fa-times-circle"></i>
                                 <span class="ml-1">Cerrar</span>

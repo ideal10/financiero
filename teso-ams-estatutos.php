@@ -25,7 +25,7 @@
         <meta charset="utf-8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
         <meta name="viewport" content="user-scalable=no">
-        <title>:: IDEAL 10 - Tesoreria</title>
+        <title>:: IDEAL 10 - Parametrización</title>
         <link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -53,8 +53,8 @@
     <body>
         <iframe src="alertas.php" name="alertas" id="alertas" style="display:none"></iframe>
         <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("teso");?></tr>
+            <tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+            <tr><?php menu_desplegable("para");?></tr>
         </table>
 
         <?php

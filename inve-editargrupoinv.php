@@ -18,7 +18,7 @@
   	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Almacen</title>
+		<title>:: IDEAL 10 - Parametrización</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -95,14 +95,14 @@
 		$scrtop=26*$totreg;
 		?>
 		<table>
-    		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("inve");?></tr>
+    		<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><?php menu_desplegable("para");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
 					<a href="inve-grupoinv.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 					<a href="inve-buscagrupoinv.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-					<a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
           	</tr>
@@ -166,7 +166,7 @@
     		<table class="inicio" align="center" >
       			<tr>
         			<td class="titulos" colspan="6">.: Editar Grupo Inventarios</td>
-                    <td class="cerrar" style="width:7%;"><a href="inve-principal.php">&nbsp;Cerrar</a></td
+                    <td class="cerrar" style="width:7%;"><a href="para-principal.php">&nbsp;Cerrar</a></td
       			</tr>
       			<tr>
                     <td class="tamano01" style="width:5%;">.: Codigo:</td>

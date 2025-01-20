@@ -5,11 +5,11 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	$val = 0;
-	class MYPDF extends TCPDF 
+	class MYPDF extends TCPDF
 	{
-		public function Header() 
+		public function Header()
 		{
-			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',75,41.5,50,15);}
+			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',200,10,50,15);}
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";
@@ -28,20 +28,20 @@
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 277, 25, 1,'1111');
 			$this->Cell(0.1);
-			$this->Cell(26,25,'','R',0,'L'); 
+			$this->Cell(26,25,'','R',0,'L');
 			$this->SetY(8);
 			$this->SetX(80);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(160,15,strtoupper("$rs"),0,0,'C'); 
+			$this->Cell(160,15,strtoupper("$rs"),0,0,'C');
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(12);
 			$this->SetX(80);
 			$this->Cell(160,15,'NIT: '.$nit,0,0,'C');
 			//*****************************************************************************************************************************
-			$this->SetFont('helvetica','B',9);			 
+			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-			$this->Cell(251,12,"LIQUIDACIÓN CUENTA POR PAGAR",'T',0,'C'); 
+			$this->Cell(251,12,"LIQUIDACIÓN CUENTA POR PAGAR",'T',0,'C');
 			$mov='';
 			if(isset($_POST['movimiento']))
 			{
@@ -61,8 +61,8 @@
 			$this->SetX(257);
 			$this->Cell(35,4," VIGENCIA: ".$_POST['vigencia'],"L",0,'L');
 
-			
-			
+
+
 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(25);
@@ -74,7 +74,7 @@
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(15);
 			$this->Cell(50.1);
-			$this->Cell(149,20,$mov,0,0,'C'); 
+			$this->Cell(149,20,$mov,0,0,'C');
 			//************************************
 			$this->SetFont('helvetica','I',7);
 			$this->SetY(27);
@@ -96,20 +96,20 @@
 			$this->Cell(35,5,'VIGENCIA: '.$_POST['vigencia'],0,0,'L');
 			$this->SetY(27);
 			$this->Cell(50.2);
-			$this->MultiCell(105.7,4,'',0,'L');		
+			$this->MultiCell(105.7,4,'',0,'L');
 			*/
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
 		}
-		public function Footer() 
+		public function Footer()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			$user = $_SESSION['nickusu'];	
+			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
@@ -143,11 +143,11 @@
 			$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 
-			
+
 		}
 	}
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetDocInfoUnicode (true);
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('IDEALSAS');
@@ -159,11 +159,11 @@
 	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
-	}	
+	}
 	$pdf->AddPage();
 
 
@@ -172,19 +172,19 @@
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(25,4,'Registro:','LT',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(15,4,''.$_POST['rp'],'T',0,'L',0);	
-	
-	
+	$pdf->cell(15,4,''.$_POST['rp'],'T',0,'L',0);
+
+
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(25,4,'Detalle RP: ','LT',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
 	$detallecdp = mb_substr($_POST['detallecdp'],0,191,'utf-8');
 	$pdf->cell(212,4,''.ucfirst(strtolower($detallecdp)),'RT',1,'L',0);
-	$pdf->cell(0.2); 
+	$pdf->cell(0.2);
 
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(25,4,'Beneficiario: ','LT',0,'L',0);
-	$pdf->SetFont('helvetica','',7);	
+	$pdf->SetFont('helvetica','',7);
 	$ntercero =  $_POST['ntercero'];
 	$pdf->cell(115,4,''.$ntercero,'T',0,'L',0);
 
@@ -205,8 +205,8 @@
 	$pdf->SetFont('helvetica','',7);
 	$pdf->MultiCell(252,$alturadt,"$detallegreso",'RB','L',false,1,'','',true,0,false,true,$alturadt,'T',false);
 
-	
-	
+
+
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -225,17 +225,17 @@
 	$pdf->cell(22,4,'Iva:','B',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(45,4,'$'.number_format($_POST['iva'],2),'BR',1,'L',0);
-	
-	$pdf->ln(2);	
-	$y=$pdf->GetY();	
+
+	$pdf->ln(2);
+	$y=$pdf->GetY();
 	$pdf->SetY($y);
 
-	$y=$pdf->GetY();	
+	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
 	//$pdf->SetY($y);
     $pdf->Cell(0.1);
-    $pdf->Cell(29,5,'Cuenta',0,0,'C',1); 
+    $pdf->Cell(29,5,'Cuenta',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(30);
 	$pdf->Cell(17,5,'Medio pago',0,0,'C',1);
@@ -267,12 +267,12 @@
 	$pdf->ln(6);
 	$tamArray = count($_POST['dcuentas']);
 	for($x=0;$x<$tamArray;$x++)
-	{	
+	{
 		if($_POST['dvalores'][$x]>0)
 		{
 			$vv=$pdf->gety();//echo $vv."<br>";
 			if($vv>=170)
-			{ 
+			{
 				$pdf->AddPage();
 				$vv=$pdf->gety();
 			}
@@ -302,7 +302,7 @@
 			/* if($tamArray === 1){
 				$altura = $valorMax * 5;
 			} */
-			
+
 			//echo $altura."<br>";
 			$pdf->MultiCell(30,$altura,strtolower($dseccionp),0,'C',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(17,$altura,$dmediopago,0,'C',true,0,'','',true,0,false,true,0,'L',false);
@@ -321,15 +321,15 @@
 	//echo $pdf->GetY();
 	if(count($_POST['ddescuentos'])!= 0)
 	{
-		$y=$pdf->GetY();	
+		$y=$pdf->GetY();
 		$pdf->SetY($y);
 
-		$y=$pdf->GetY();	
+		$y=$pdf->GetY();
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',7);
 		$pdf->SetY($y);
 		$pdf->Cell(0.1);
-		$pdf->Cell(40,4,'Codigo ',0,0,'C',1); 
+		$pdf->Cell(40,4,'Codigo ',0,0,'C',1);
 		$pdf->SetY($y);
 		$pdf->Cell(41);
 		$pdf->Cell(140,4,'Retencion',0,0,'C',1);
@@ -343,14 +343,14 @@
 		$cont=0;
 		$pdf->ln(1);
 		for($x=0;$x<count($_POST['ddescuentos']);$x++)
-		{	
-			$pdf->ln(3.5); 
+		{
+			$pdf->ln(3.5);
 			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 			else {$pdf->SetFillColor(245,245,245);}
 			$pdf->Cell(41,3,''.$_POST['ddescuentos'][$x],'',0,'C',1);
 			$pdf->Cell(141,3,''.$_POST['dndescuentos'][$x],'',0,'L',1);
-			$pdf->Cell(35,3,''.$_POST['dporcentajes'][$x].'%','',0,'C',1);		
-			$pdf->Cell(60,3,'$'.number_format($_POST['ddesvalores'][$x],2),'',0,'R',1);				
+			$pdf->Cell(35,3,''.$_POST['dporcentajes'][$x].'%','',0,'C',1);
+			$pdf->Cell(60,3,'$'.number_format($_POST['ddesvalores'][$x],2),'',0,'R',1);
 			$con=$con+1;
 		}
 	}
@@ -360,8 +360,8 @@
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',10);
 		$pdf->Cell(0.1);
-		$pdf->Cell(199,5, 'AFECTACIÓN PRESUPUESTAL',0,0,'C',1); 
-		$pdf->ln(6); 
+		$pdf->Cell(199,5, 'AFECTACIÓN PRESUPUESTAL',0,0,'C',1);
+		$pdf->ln(6);
 		$pdf->SetFont('helvetica','',10);
 		$pdf->Cell(44,6,'CUENTA ',1,0,'C',true,'',0,false,'T','C');
 		$pdf->Cell(115,6,'DESCRIPCIÓN ',1,0,'C',true,'',1,false,'T','C');
@@ -387,7 +387,7 @@
 			$pdf->Cell(115,3,''.$val[1],'L'.$ltrb,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(40,3,''.number_format($val[2],2,".",","),'LR'.$ltrb,1,'R',true,'',1,false,'T','C');
 			$ltrb = '';
-			$con=$con+1; 
+			$con=$con+1;
 		}
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else {$pdf->SetFillColor(255,255,255);}
@@ -420,14 +420,14 @@
 		$pdf->ln(6);
 		$v=$pdf->gety();
 		if($v>=180)
-		{ 
+		{
 			$pdf->AddPage();
 			$pdf->ln(15);
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('times','B',7);
-		
-		if (($x%2)==0) 
+
+		if (($x%2)==0)
 		{
 			if(isset($_POST['ppto'][$x+1]))
 			{
@@ -439,13 +439,13 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-				
+
 			}
 			else
 			{
 				$v = $v + 5;
 				$pdf->ln(5);
-				
+
 				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
@@ -460,6 +460,6 @@
 	$pdf->Cell(138.4,4,'Elaborado Por:____________________________________________________                     Revisado Por:____________________________________________________',0,0,'L',false,0,0,false,'T','C');
 	*/
 	$pdf->Output();
-?> 
+?>
 
 

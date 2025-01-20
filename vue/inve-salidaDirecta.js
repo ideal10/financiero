@@ -179,6 +179,9 @@ var app = new Vue({
         },
 
         searchCodigoArticulos: async function() {
+            let search = "";
+            search = this.searchArticulo.toLowerCase();
+            this.listadoArticulos = [...this.listadoArticuloscopy.filter(e=>e[0].toLowerCase().includes(search) || e[1].toLowerCase().includes(search) )];
 
             const data = this.listadoArticuloscopy;
             var text = this.searchArticulo;

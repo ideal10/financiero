@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Gestión humana</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -36,7 +36,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -47,13 +47,13 @@
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("hum");?></tr>
+						<tr><?php menu_desplegable("para");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="save" title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/nv.png" @click="mypop=window.open('para-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
 					</table>
@@ -167,29 +167,43 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <h2 class="titulos m-0">Parámetros pago</h2>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Sueldo Personal de Nomina:</label>
-                                    <select id="labelSelectName2" v-model="selectSueldo">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                        <div class="d-flex">
+                            <div class="w-50">
+                                <h2 class="titulos m-0">Parámetros pago</h2>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Sueldo Personal de Nomina:</label>
+                                        <select id="labelSelectName2" v-model="selectSueldo">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Subsidio Alimentacion:</label>
+                                        <select id="labelSelectName2" v-model="selectAlimentacion">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Auxilio Transporte:</label>
+                                        <select id="labelSelectName2" v-model="selectTransporte">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Subsidio Alimentacion:</label>
-                                    <select id="labelSelectName2" v-model="selectAlimentacion">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Auxilio Transporte:</label>
-                                    <select id="labelSelectName2" v-model="selectTransporte">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                            </div>
+                            <div class="w-50">
+                                <h2 class="titulos m-0">Otros parámetros</h2>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Horas mensuales:</label>
+                                        <select id="labelSelectName2" v-model="selectHoras">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrHoras" :key="index" :value="data.codigo">{{data.valor}}</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>

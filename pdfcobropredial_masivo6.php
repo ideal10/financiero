@@ -459,5 +459,6 @@
 
 }//**fin de for
 
+die(memory_get_peak_usage());
 $pdf->Output();
 ?>

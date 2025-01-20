@@ -2,7 +2,7 @@
 	require "comun.inc";
   	require "funciones.inc";
   	session_start();
-  	$linkbd=conectar_v7();  
+  	$linkbd=conectar_v7();
   	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
@@ -13,7 +13,7 @@
   	<head>
    	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Almacen</title>
+		<title>:: IDEAL 10 - Parametrización</title>
        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -29,7 +29,7 @@
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -55,27 +55,27 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("inve");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
 					<a href="inve-grupoinv.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 					<a href="inve-buscagrupoinv.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a>
-					<a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
-			</tr>		  
+			</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
  		<form name="form2" method="post" action="inve-grupoinv.php">
         	<?php
 				if 	($_POST['oculto']=="")
-				{ 
+				{
 					$sqlr="SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almgrupoinv";
 					$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					if ($row[0]==0){$codigob=1000;}
@@ -93,42 +93,42 @@
                     <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/></td>
                     <td class="tamano01" style="width:10%;">.: Nombre Grupo:</td>
                     <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:95%;"/></td>
-                </tr>  
+                </tr>
                 <tr>
                 	<td class="tamano01" style="width:5%;">.: Activo:</td>
                     <td style="width:10%;">
                         <select name="estado" id="estado" style="width:80%;">
                             <option value="S" selected>SI</option>
                             <option value="N">NO</option>
-                        </select>        
+                        </select>
                     </td>
                     <td class="tamano01" style="width:10%;">.: Concepto Entrada Almacen:</td>
-                    <td style="width: 25%"> 
+                    <td style="width: 25%">
                         <select name="concent" id="concent" style="width:95%;">
                             <option value="">Seleccione ....</option>
                             <?php
                                 $sqlr="SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
                                 $resp = mysqli_query($linkbd,$sqlr);
-                                while ($row =mysqli_fetch_row($resp)) 
+                                while ($row =mysqli_fetch_row($resp))
                                 {
                                     if($row[0]==$_POST['concent']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";}
                                     else {echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
-                                }   
+                                }
                             ?>
                         </select>
                     </td>
-                </tr>  
-                
+                </tr>
+
 			</table>
     		<input type="hidden" name="oculto" id="oculto" value="1"/>
   			<?php
 				if($_POST['oculto']=="2")
 				{
  					$sqlr="INSERT INTO almgrupoinv (codigo,nombre,estado,concepent) VALUES ('$_POST[codigo]','$_POST[nombre]','$_POST[estado]', '$_POST[concent]')";
-					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}
 					else {echo"<script>despliegamodalm('visible','1','Se ha almacenado el Grupo de Inventario con Exito');</script>";}
 				}
-			?> 
+			?>
   		</form>
 	</body>
 </html>

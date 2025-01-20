@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: Ideal 10 - Contabilidad</title>
+    <title>:: Ideal 10 - Informes</title>
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -74,9 +74,9 @@ date_default_timezone_set("America/Bogota");
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>barra_imagenes("info");</script><?php cuadro_titulos(); ?>
         </tr>
-        <tr><?php menu_desplegable("cont"); ?></tr>
+        <tr><?php menu_desplegable("info"); ?></tr>
         <tr>
             <td colspan="3" class="cinta">
                 <a href="cont-validarsaldos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
@@ -84,7 +84,7 @@ date_default_timezone_set("America/Bogota");
                 <a href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
                         src="imagenes/agenda1.png" title="Agenda" /></a>
-                <a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img
+                <a href="#" onClick="mypop=window.open('info-principal.php','','');mypop.focus();" class="mgbt"><img
                         src="imagenes/nv.png" title="Nueva Ventana"></a>
                 <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
                 <a href="#" onClick="excel()" class="mgbt"><img src="imagenes/csv.png" title="A Excel"></a>
@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
         <table class="inicio" align="center">
             <tr>
                 <td class="titulos" colspan="10">Consolidacion CHIP</td>
-                <td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
+                <td class="cerrar" style="width:7%;"><a href="info-principal.php">&nbsp;Cerrar</a></td>
             </tr>
             <tr>
                 <td class="saludo3" style="width:6%;">Vigencia:</td>

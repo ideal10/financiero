@@ -154,7 +154,7 @@
                         </tr>
                         <tr>
                             <td style = "width: 10%;">
-                                <label class="labelR">Unidad</label>
+                                <label class="labelR">Sección</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectUnidad" v-on:change="seccionPresupuestal">
@@ -165,7 +165,7 @@
                                 </select>
                             </td>
                             <td style = "width: 10%;">
-                                <label class="labelR">Secci&oacute;n:</label>
+                                <label class="labelR">Dependencia:</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
@@ -176,7 +176,7 @@
                                 </select>
                             </td>
                             <td style = "width: 10%;">
-                                <label class="labelR">CSF/SSF:</label>
+                                <label class="labelR">Situción/Fondo:</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda">
@@ -200,6 +200,7 @@
                                         :multiple="true"
                                         :taggable="false"
                                         @input = "cambiaCriteriosBusqueda"
+                                        @open="cambiaCriteriosBusqueda"
                                     ></multiselect>
                                 </div>
                                 <!-- <select style="width:90%" v-model="vigencia" v-on:Change="cambiaCriteriosBusqueda">
@@ -271,8 +272,8 @@
                         <table class='tabla-ejecucion' id="tableId">
                             <thead>
                                 <tr style="text-align:Center;">
-                                    <th class="titulosnew00" style="width:2%;">Unidad</th>
-                                    <th class="titulosnew00" style="width:2%;">Sec. Presu</th>
+                                    <th class="titulosnew00" style="width:2%;">Sección</th>
+                                    <th class="titulosnew00" style="width:2%;">Dependencia</th>
                                     <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
                                     <th class="titulosnew00" style="width:5%;">Rubro</th>
                                     <th class="titulosnew00">Nombre</th>
@@ -430,10 +431,10 @@
 
                                 </tr>
 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[19]) < 0 ? 'colorFila1' : (Math.ceil(row[15]) < Math.ceil(row[16]) ? 'colorFila1' : (Math.ceil(row[16]) < Math.ceil(row[17]) ? 'colorFila1' : (Math.ceil(row[17]) < Math.ceil(row[18]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[19]) < 0 ? 'colorFila1' : (Math.trunc(row[15]) < Math.trunc(row[16]) ? 'colorFila1' : (Math.trunc(row[16]) < Math.trunc(row[17]) ? 'colorFila1' : (Math.trunc(row[17]) < Math.trunc(row[18]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
 
                                     <td style="width:2%;">{{ row[7] }} {{ row[8] }}</td>
-                                    <td style="width:2%;">{{ row[4] }}</td>
+                                    <td style="width:2%;">{{ row[4] }} {{ nombreSeccion(row[4]) }}</td>
                                     <td style="width:2%;">{{ row[5] }}</td>
                                     <td style="width:5%;" v-on:dblclick="auxiliarDetalle(row)" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[0] }}</td>
                                     <td>{{ row[1] }}</td>

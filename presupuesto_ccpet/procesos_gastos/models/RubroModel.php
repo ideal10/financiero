@@ -14,6 +14,7 @@
             $sql = "SELECT DISTINCT
             cp.id,
             cp.codigo,
+            cp.vigencia as vigencia_proyecto,
             cp.nombre,
             pro.indicador,
             pro.sector,

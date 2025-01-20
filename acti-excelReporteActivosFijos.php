@@ -96,7 +96,7 @@
 		->setCellValueExplicit ("I$i", $_POST['dependencia'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("J$i", $_POST['ubicacion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("K$i", $_POST['responsable'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("L$i", $_POST['valorActivo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("L$i", $_POST['valorActivoModulo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("M$i", $_POST['valorDepreciado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("N$i", $_POST['valorCorrecion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("O$i", $_POST['ValorXDepreciar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);

@@ -1,13 +1,12 @@
 <?php
-
-    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
-    if(empty($_SESSION)){
-        header("location: index.php");
-    }
+	if(empty($_SESSION)){
+		header("location: index.php");
+	}
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -16,10 +15,10 @@
 <!DOCTYPE >
 <html lang=es>
 	<head>
-    <meta charset="utf-8"/>
+	<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Gestión humana</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -36,28 +35,34 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
 		<form name="form2" method="post" action="">
 			<section id="myapp" v-cloak >
-                <div id="cargando" v-show="isLoading" class="loading" style="z-index: 10000;">
-                    <span>Cargando...</span>
+                <input type="hidden" value = "3" ref="pageType">
+                <div class="loading-container" v-show="isLoading" >
+                    <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("hum");?></tr>
-                        <tr>
-							<td colspan="3" class="cinta">
-                                <img src="imagenes/add.png" @click="window.location.href='hum-nivelSalarialCrear.php'"class="mgbt" title="Nuevo">
-								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" @click="window.location.reload()"   class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="hum-nivelSalarialBuscar"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-							</td>
-						</tr>
+						<tr><?php menu_desplegable("para");?></tr>
 					</table>
+                    <div class="bg-white group-btn p-1" id="newNavStyle">
+                        <button type="button" @click="window.location.href='hum-nivelSalarialCrear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                            <span>Nuevo</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
+                        </button>
+                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('para-principal.php','',''); mypop.focus();">
+                            <span>Nueva ventana</span>
+                            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                        </button>
+                        <button type="button" @click="mypop=window.open('hum-nivelSalarialBuscar','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                            <span class="group-hover:text-white">Duplicar pantalla</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+                        </button>
+                    </div>
 				</nav>
 				<article>
                     <div class="bg-white">
@@ -68,9 +73,9 @@
                                     <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search">
                                 </div>
                             </div>
-                            <h2 class="titulos m-0">Resultados: {{ txtResults }} </h2>
+                            <h2 class="titulos m-0">Resultados: {{ txtResultados }} </h2>
                         </div>
-                        <div class="overflow-auto max-vh-50 overflow-x-hidden p-2" >
+                        <div class="overflow-auto max-vh-50 overflow-x-hidden">
                             <table class="table table-hover fw-normal">
                                 <thead>
                                     <tr>
@@ -82,10 +87,10 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="editItem(data.id_nivel)">
+                                    <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-nivelSalarialEditar?id='+data.id_nivel">
                                         <td class="text-center">{{data.id_nivel}}</td>
                                         <td>{{data.nombre}}</td>
-                                        <td class="text-right">{{data.valor}}</td>
+                                        <td class="text-right">{{formatNum(data.valor)}}</td>
                                         <td class="text-center">
                                             <span :class="[data.estado =='S' || data.estado =='A'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span>
                                         </td>
@@ -105,12 +110,11 @@
 				</article>
 			</section>
 		</form>
-
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="gestion_humana/nivel_salarial/buscar/hum-nivelSalarial.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="gestion_humana/contratos/js/functions_nivel_salarial.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>

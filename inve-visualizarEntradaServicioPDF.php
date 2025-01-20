@@ -79,7 +79,7 @@
                 $this->MultiCell($w[0],$alturas,$row['cod_articulo'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[1],$alturas,$row['nom_articulo'],0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[2],$alturas,$row['cantidad'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[3],$alturas,'$'.number_format($row['valor'],0,",","."),0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[3],$alturas,'$'.number_format($row['valor'],2,",","."),0,'L',$fill,0,'','',true,0,false,true,0,'M',true);
                 $total+=$row['valor'];
                 $this->Ln();
                 if($this->GetY()>170){
@@ -93,7 +93,7 @@
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-($w[2]+$w[3]), 6, '', '', 0, 'R');
             $this->Cell($w[count($w)-2], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'L');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format($total, 2), '', 0, 'L');
             $getY = $this->getY();
             if($getY >= 169){
                 $this->addPage();
@@ -206,7 +206,7 @@
 	$documento1 = $row1[2];
 
 	$fulanito2 = buscatercero($row1[0]);
-	$documento2 = number_format($row1[0],0,',','.');
+	$documento2 = number_format($row1[0],2,',','.');
 
 	$descripcion2 = $row1[1];
 

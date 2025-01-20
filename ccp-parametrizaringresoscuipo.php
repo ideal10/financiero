@@ -15,7 +15,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Ideal - Presupuesto</title>
+		<title>:: Ideal - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -88,14 +88,14 @@
 		<span id="todastablas2"></span>
 		<div id="myapp" v-cloak>
 			<table>
-				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
-				<tr><?php menu_desplegable("ccpet");?></tr>
+				<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+				<tr><?php menu_desplegable("info");?></tr>
 				<tr>
 					<td colspan="3" class="cinta">
 						<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-parametrizaringresoscuipo.php'" class="mgbt"/></a>
 						<a class="mgbt" ><img src="imagenes/guarda.png" v-on:click="guardarinfo()"/></a>
 						<a><img src="imagenes/buscad.png" class="mgbt"/></a>
-						<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+						<a href="#" onClick="mypop=window.open('info-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 						<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
 					</td>
 				</tr>
@@ -107,7 +107,7 @@
 						<table class="inicio">
 							<tr>
 								<td class="titulos" colspan="2">.: Parametrizar Ingresos CUIPO:</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='info-principal.php'">Cerrar</td>
 							</tr>
 						</table>
 					</div>

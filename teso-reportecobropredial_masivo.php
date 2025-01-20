@@ -175,7 +175,7 @@
 						<a href="teso-buscareportecobropredial.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" /></a>
 						<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 						<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a> 
-						<a href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+						<a href="teso-gestioncobropredial" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					</td>
 				</tr>		  
 			</table>

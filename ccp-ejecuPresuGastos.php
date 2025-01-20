@@ -219,7 +219,7 @@
 
                             <tr>
                                 <td style="width: 12%;">
-									<label class="labelR" for="">Secci&oacute;n:</label>
+									<label class="labelR" for="">Dependencia:</label>
 								</td>
                                 <td style="width: 6%;">
                                     <select v-model="secPresu">
@@ -231,7 +231,7 @@
                                 </td>
 
                                 <td style="width: 10%;">
-									<label class="labelR" for="">CSF/SSF:</label>
+									<label class="labelR" for="">Situción/Fondo:</label>
 								</td>
                                 <td style="width: 5%;">
                                     <select v-model="medioPago" style="width:98%;">
@@ -307,7 +307,7 @@
                                 <thead>
                                     <tr>
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>
-										<th class="titulosnew00" style="width:3%;">Sec. Presupuestal</th>
+										<th class="titulosnew00" style="width:3%;">Dependencia</th>
                                         <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
 										<th class="titulosnew00" style="width:5%;">Fuente</th>

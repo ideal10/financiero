@@ -15,7 +15,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Meci - Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -50,7 +50,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -68,21 +68,21 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onclick="location.href='adm-cargosadmguardar.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
 					<a onclick="location.href='adm-cargosadmbuscar.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
-					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
 				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
@@ -107,8 +107,8 @@
 									if($row[0]==$_POST['nombrepadre'])
 									{echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";}
 									else {echo "<option value='$row[0]'> &#8226; $row[2]</option>";}
-								}	
-							?> 
+								}
+							?>
 						</select>
 					</td>
 					<td class="saludo1" style="width:10%">:&middot; Dependencia:</td>
@@ -119,13 +119,13 @@
 							<?php
 								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res)) 
+								while ($row =mysqli_fetch_row($res))
 								{
 									if($row[0]==$_POST['nomdependencia'])
 									{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
-									else{echo "<option value='$row[0]'> &#8226; $row[1]</option>";}	 	 
-								}	
-							?> 
+									else{echo "<option value='$row[0]'> &#8226; $row[1]</option>";}
+								}
+							?>
 						</select>
 					</td>
 				</tr>
@@ -136,20 +136,20 @@
 							<?php
 								$sqlr="SELECT * FROM humnivelsalarial WHERE estado='S' ORDER BY nombre ASC";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res))  
+								while ($row =mysqli_fetch_row($res))
 								{
 									if($row[0]==$_POST['tipocargo'])
 									{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
 									else {echo "<option value='$row[0]'> &#8226; $row[1]</option>";}
-								}	
-							?> 
+								}
+							?>
 						</select>
 					</td>
 			</table>
 			<input type="hidden" id="oculto" name="oculto" value="1"/>
 				<?php
 					if ($_POST['oculto']=="2")
-					{	
+					{
 						$mxa=selconsecutivo('planaccargos','codcargo');
 						$sqlr = "INSERT INTO planaccargos (codcargo,codpadre,nombrecargo,dependencia,clasificacion,estado) VALUES ('$mxa','$_POST[nombrepadre]','$_POST[granombre]','$_POST[nomdependencia]','$_POST[tipocargo]','S')";
 						if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno el ');</script>";}

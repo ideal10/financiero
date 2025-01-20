@@ -15,7 +15,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Spid - Calidad</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -39,9 +39,9 @@
 							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	
+						case "4":
 							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
-						case "5":	
+						case "5":
 							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
@@ -220,27 +220,27 @@
 			{
 				switch(pregunta)
 				{
-					case "1":	
+					case "1":
 						document.getElementById('bana01').value=parseInt(document.getElementById('bana01').value)-1;
 						document.form2.submit();
 					break;
-					case "2":	
+					case "2":
 						document.getElementById('bana02').value=parseInt(document.getElementById('bana02').value)-1;
 						document.form2.submit();
 					break;
-					case "3":	
+					case "3":
 						document.getElementById('bana03').value=parseInt(document.getElementById('bana03').value)-1;
 						document.form2.submit();
 					break;
-					case "4":	
+					case "4":
 						document.getElementById('bana04').value=parseInt(document.getElementById('bana04').value)-1;
 						document.form2.submit();
 					break;
-					case "5":	
+					case "5":
 						document.getElementById('bana05').value=parseInt(document.getElementById('bana05').value)-1;
 						document.form2.submit();
 					break;
-					case "6":	
+					case "6":
 						document.getElementById('bana06').value=parseInt(document.getElementById('bana06').value)-1;
 						document.form2.submit();
 					break;
@@ -280,15 +280,15 @@
 					despliegamodalm('visible','5','Desea Desactivar esta Normativa','9');
 				}
 			}
-			
+
 		</script>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onClick="nuevo();" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
@@ -301,11 +301,11 @@
 		</table>
 			<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" enctype="multipart/form-data"> 
+		<form name="form2" method="post" enctype="multipart/form-data">
 			<?php
 				//*****************************************************************
 				if($_POST['oculto']=="")
@@ -313,7 +313,7 @@
 					if ($_POST['bana01']==''||$_POST['bana02']==''||$_POST['bana03']==''||$_POST['bana04']==''||$_POST['bana05']==''||$_POST['bana06']=='') {
 						$_POST['bana01']=0;$_POST['bana02']=0;$_POST['bana03']=0;$_POST['bana04']=0;$_POST['bana05']=0;$_POST['bana06']=0;
 					}
-					
+
 					$_POST['tabgroup1']=1;
 					$_POST['cambioestado']="";
 					$_POST['nocambioestado']="";
@@ -465,81 +465,81 @@
 				}
 				//*****************************************************************
 				if ($_POST['eliminal1']!='')
-				{ 
+				{
 					$posi=$_POST['eliminal1'];
 					unset($_POST['lnombre1'][$posi]);
 					unset($_POST['ldescripcion1'][$posi]);
 					unset($_POST['lestado1'][$posi]);
 					unset($_POST['lswitch1'][$posi]);
-					$_POST['lnombre1']= array_values($_POST['lnombre1']); 
-					$_POST['ldescripcion1']= array_values($_POST['ldescripcion1']); 
-					$_POST['lestado1']= array_values($_POST['lestado1']); 
-					$_POST['lswitch1']= array_values($_POST['lswitch1']); 
+					$_POST['lnombre1']= array_values($_POST['lnombre1']);
+					$_POST['ldescripcion1']= array_values($_POST['ldescripcion1']);
+					$_POST['lestado1']= array_values($_POST['lestado1']);
+					$_POST['lswitch1']= array_values($_POST['lswitch1']);
 				}
 				//*****************************************************************
 				if ($_POST['eliminal2']!='')
-				{ 
+				{
 					$posi=$_POST['eliminal2'];
 					unset($_POST['lnombre2'][$posi]);
 					unset($_POST['ldescripcion2'][$posi]);
 					unset($_POST['lestado2'][$posi]);
 					unset($_POST['lswitch2'][$posi]);
-					$_POST['lnombre2']= array_values($_POST['lnombre2']); 
-					$_POST['ldescripcion2']= array_values($_POST['ldescripcion2']); 
-					$_POST['lestado2']= array_values($_POST['lestado2']); 
-					$_POST['lswitch2']= array_values($_POST['lswitch2']); 
+					$_POST['lnombre2']= array_values($_POST['lnombre2']);
+					$_POST['ldescripcion2']= array_values($_POST['ldescripcion2']);
+					$_POST['lestado2']= array_values($_POST['lestado2']);
+					$_POST['lswitch2']= array_values($_POST['lswitch2']);
 				}
 				//*****************************************************************
 				if ($_POST['eliminal3']!='')
-				{ 
+				{
 					$posi=$_POST['eliminal3'];
 					unset($_POST['lnombre3'][$posi]);
 					unset($_POST['ldescripcion3'][$posi]);
 					unset($_POST['lestado3'][$posi]);
 					unset($_POST['lswitch3'][$posi]);
-					$_POST['lnombre3']= array_values($_POST['lnombre3']); 
-					$_POST['ldescripcion3']= array_values($_POST['ldescripcion3']); 
-					$_POST['lestado3']= array_values($_POST['lestado3']); 
-					$_POST['lswitch3']= array_values($_POST['lswitch3']); 
+					$_POST['lnombre3']= array_values($_POST['lnombre3']);
+					$_POST['ldescripcion3']= array_values($_POST['ldescripcion3']);
+					$_POST['lestado3']= array_values($_POST['lestado3']);
+					$_POST['lswitch3']= array_values($_POST['lswitch3']);
 				}
 				//*****************************************************************
 				if ($_POST['eliminal4']!='')
-				{ 
+				{
 					$posi=$_POST['eliminal4'];
 					unset($_POST['lnombre4'][$posi]);
 					unset($_POST['ldescripcion4'][$posi]);
 					unset($_POST['lestado4'][$posi]);
 					unset($_POST['lswitch4'][$posi]);
-					$_POST['lnombre4']= array_values($_POST['lnombre4']); 
-					$_POST['ldescripcion4']= array_values($_POST['ldescripcion4']); 
-					$_POST['lestado4']= array_values($_POST['lestado4']); 
-					$_POST['lswitch4']= array_values($_POST['lswitch4']); 
+					$_POST['lnombre4']= array_values($_POST['lnombre4']);
+					$_POST['ldescripcion4']= array_values($_POST['ldescripcion4']);
+					$_POST['lestado4']= array_values($_POST['lestado4']);
+					$_POST['lswitch4']= array_values($_POST['lswitch4']);
 				}
 				//*****************************************************************
 				if ($_POST['eliminal5']!='')
-				{ 
+				{
 					$posi=$_POST['eliminal5'];
 					unset($_POST['lnombre5'][$posi]);
 					unset($_POST['ldescripcion5'][$posi]);
 					unset($_POST['lestado5'][$posi]);
 					unset($_POST['lswitch5'][$posi]);
-					$_POST['lnombre5']= array_values($_POST['lnombre5']); 
-					$_POST['ldescripcion5']= array_values($_POST['ldescripcion5']); 
-					$_POST['lestado5']= array_values($_POST['lestado5']); 
-					$_POST['lswitch5']= array_values($_POST['lswitch5']); 
+					$_POST['lnombre5']= array_values($_POST['lnombre5']);
+					$_POST['ldescripcion5']= array_values($_POST['ldescripcion5']);
+					$_POST['lestado5']= array_values($_POST['lestado5']);
+					$_POST['lswitch5']= array_values($_POST['lswitch5']);
 				}
 				//*****************************************************************
 				if ($_POST['eliminal6']!='')
-				{ 
+				{
 					$posi=$_POST['eliminal6'];
 					unset($_POST['lnombre6'][$posi]);
 					unset($_POST['ldescripcion6'][$posi]);
 					unset($_POST['lestado6'][$posi]);
 					unset($_POST['lswitch6'][$posi]);
-					$_POST['lnombre6']= array_values($_POST['lnombre6']); 
-					$_POST['ldescripcion6']= array_values($_POST['ldescripcion6']); 
-					$_POST['lestado6']= array_values($_POST['lestado6']); 
-					$_POST['lswitch6']= array_values($_POST['lswitch6']); 
+					$_POST['lnombre6']= array_values($_POST['lnombre6']);
+					$_POST['ldescripcion6']= array_values($_POST['ldescripcion6']);
+					$_POST['lestado6']= array_values($_POST['lestado6']);
+					$_POST['lswitch6']= array_values($_POST['lswitch6']);
 				}
 				//*****************************************************************
 
@@ -631,9 +631,9 @@
 								unset($_POST['ldescripcion1'][0]);
 								unset($_POST['lestado1'][0]);
 								unset($_POST['lswitch1'][0]);
-								$_POST['lnombre1']= array_values($_POST['lnombre1']); 
-								$_POST['ldescripcion1']= array_values($_POST['ldescripcion1']); 
-								$_POST['lestado1']= array_values($_POST['lestado1']); 
+								$_POST['lnombre1']= array_values($_POST['lnombre1']);
+								$_POST['ldescripcion1']= array_values($_POST['ldescripcion1']);
+								$_POST['lestado1']= array_values($_POST['lestado1']);
 								$_POST['lswitch1']= array_values($_POST['lswitch1']);
 							}
 							break;
@@ -647,9 +647,9 @@
 								unset($_POST['ldescripcion2'][0]);
 								unset($_POST['lestado2'][0]);
 								unset($_POST['lswitch2'][0]);
-								$_POST['lnombre2']= array_values($_POST['lnombre2']); 
-								$_POST['ldescripcion2']= array_values($_POST['ldescripcion2']); 
-								$_POST['lestado2']= array_values($_POST['lestado2']); 
+								$_POST['lnombre2']= array_values($_POST['lnombre2']);
+								$_POST['ldescripcion2']= array_values($_POST['ldescripcion2']);
+								$_POST['lestado2']= array_values($_POST['lestado2']);
 								$_POST['lswitch2']= array_values($_POST['lswitch2']);
 							}
 							break;
@@ -663,9 +663,9 @@
 								unset($_POST['ldescripcion3'][0]);
 								unset($_POST['lestado3'][0]);
 								unset($_POST['lswitch3'][0]);
-								$_POST['lnombre3']= array_values($_POST['lnombre3']); 
-								$_POST['ldescripcion3']= array_values($_POST['ldescripcion3']); 
-								$_POST['lestado3']= array_values($_POST['lestado3']); 
+								$_POST['lnombre3']= array_values($_POST['lnombre3']);
+								$_POST['ldescripcion3']= array_values($_POST['ldescripcion3']);
+								$_POST['lestado3']= array_values($_POST['lestado3']);
 								$_POST['lswitch3']= array_values($_POST['lswitch3']);
 							}
 							break;
@@ -679,9 +679,9 @@
 								unset($_POST['ldescripcion4'][0]);
 								unset($_POST['lestado4'][0]);
 								unset($_POST['lswitch4'][0]);
-								$_POST['lnombre4']= array_values($_POST['lnombre4']); 
-								$_POST['ldescripcion4']= array_values($_POST['ldescripcion4']); 
-								$_POST['lestado4']= array_values($_POST['lestado4']); 
+								$_POST['lnombre4']= array_values($_POST['lnombre4']);
+								$_POST['ldescripcion4']= array_values($_POST['ldescripcion4']);
+								$_POST['lestado4']= array_values($_POST['lestado4']);
 								$_POST['lswitch4']= array_values($_POST['lswitch4']);
 							}
 							break;
@@ -695,9 +695,9 @@
 								unset($_POST['ldescripcion5'][0]);
 								unset($_POST['lestado5'][0]);
 								unset($_POST['lswitch5'][0]);
-								$_POST['lnombre5']= array_values($_POST['lnombre5']); 
-								$_POST['ldescripcion5']= array_values($_POST['ldescripcion5']); 
-								$_POST['lestado5']= array_values($_POST['lestado5']); 
+								$_POST['lnombre5']= array_values($_POST['lnombre5']);
+								$_POST['ldescripcion5']= array_values($_POST['ldescripcion5']);
+								$_POST['lestado5']= array_values($_POST['lestado5']);
 								$_POST['lswitch5']= array_values($_POST['lswitch5']);
 							}
 							break;
@@ -711,9 +711,9 @@
 								unset($_POST['ldescripcion6'][0]);
 								unset($_POST['lestado6'][0]);
 								unset($_POST['lswitch6'][0]);
-								$_POST['lnombre6']= array_values($_POST['lnombre6']); 
-								$_POST['ldescripcion6']= array_values($_POST['ldescripcion6']); 
-								$_POST['lestado6']= array_values($_POST['lestado6']); 
+								$_POST['lnombre6']= array_values($_POST['lnombre6']);
+								$_POST['ldescripcion6']= array_values($_POST['ldescripcion6']);
+								$_POST['lestado6']= array_values($_POST['lestado6']);
 								$_POST['lswitch6']= array_values($_POST['lswitch6']);
 							}
 							break;
@@ -762,12 +762,12 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre1']);   
+									$tam=count($_POST['lnombre1']);
 									for($x=0;$x<$tam;$x++)
 									{
-										if($_POST['lestado1'][$x]=='S') 
+										if($_POST['lestado1'][$x]=='S')
 										{$coloracti="#0F0";}
-										else 
+										else
 										{$coloracti="#C00";}
 										echo "
 											<tr class='$iter'>
@@ -779,16 +779,16 @@
 													<input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST['lswitch1'][$x]."\")' />
 												</td>
 												<td class='centrartext'><a  onclick='eliminarlista1($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
-											</tr>";  
+											</tr>";
 										$aux=$iter;
 										$iter=$iter2;
-										$iter2=$aux; 
+										$iter2=$aux;
 									}
 								?>
 							</table>
 						</div>
 					</div>
-				</div> 
+				</div>
 				<div class="tab">
 					<input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> <?php echo $_POST['bloqueo6'];?>>
 					<label for="tab-6">Categor&iacute;as Marco Legal</label>
@@ -824,12 +824,12 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre6']);   
+									$tam=count($_POST['lnombre6']);
 									for($x=0;$x<$tam;$x++)
 									{
-										if($_POST['lestado6'][$x]=='S') 
+										if($_POST['lestado6'][$x]=='S')
 										{$coloracti="#0F0";}
-										else 
+										else
 										{$coloracti="#C00";}
 										echo "
 											<tr class='$iter'>
@@ -841,16 +841,16 @@
 													<input type='range' name='lswitch6[]' value='".$_POST['lswitch6'][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST['lswitch6'][$x]."\")' />
 												</td>
 												<td class='centrartext'><a  onclick='eliminarlista6($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
-											</tr>";  
+											</tr>";
 										$aux=$iter;
 										$iter=$iter2;
-										$iter2=$aux; 
+										$iter2=$aux;
 									}
 								?>
 							</table>
 						</div>
 					</div>
-				</div> 
+				</div>
 				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?><?php echo $_POST['bloqueo2'];?>>
 					<label for="tab-2">Cargos Comit&eacute; Coordinador CI</label>
@@ -873,7 +873,7 @@
 									<em name="bagregar2" class="botonflecha" onclick="agregarlista2()">Agregar</em>
 								</td>
 							</tr>
-						</table>  
+						</table>
 						<div class="subpantallac5" style="overflow:hidden-x;">
 							<table class="inicio">
 								<tr class="centrartext">
@@ -886,12 +886,12 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre2']);   
+									$tam=count($_POST['lnombre2']);
 									for($x=0;$x<$tam;$x++)
 									{
-										if($_POST['lestado2'][$x]=='S') 
+										if($_POST['lestado2'][$x]=='S')
 										{$coloracti="#0F0";}
-										else 
+										else
 										{$coloracti="#C00";}
 										echo "
 											<tr class='$iter'>
@@ -903,17 +903,17 @@
 													<input type='range' name='lswitch2[]' value='".$_POST['lswitch2'][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST['lswitch2'][$x]."\")' />
 												</td>
 												<td class='centrartext'><a onclick='eliminarlista2($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
-											</tr>";  
+											</tr>";
 										$aux=$iter;
 										$iter=$iter2;
-										$iter2=$aux; 
+										$iter2=$aux;
 									}
 								?>
 							</table>
-						</div>	
+						</div>
 					</div>
 				</div>
-				<div class="tab"> 
+				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> <?php echo $_POST['bloqueo3'];?>>
 					<label for="tab-3">Cargos Alta Direcci&oacute;n</label>
 					<div class="content" style="overflow:hidden;">
@@ -935,7 +935,7 @@
 									<em name="bagregar3" class="botonflecha" onclick="agregarlista3()">Agregar</em>
 								</td>
 							</tr>
-						</table>  
+						</table>
 						<div class="subpantallac5" style="overflow:hidden-x;">
 							<table class="inicio">
 								<tr class="centrartext">
@@ -948,12 +948,12 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre3']);   
+									$tam=count($_POST['lnombre3']);
 									for($x=0;$x<$tam;$x++)
 									{
-										if($_POST['lestado3'][$x]=='S') 
+										if($_POST['lestado3'][$x]=='S')
 										{$coloracti="#0F0";}
-										else 
+										else
 										{$coloracti="#C00";}
 										echo "
 											<tr class='$iter'>
@@ -965,14 +965,14 @@
 													<input type='range' name='lswitch3[]' value='".$_POST['lswitch3'][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST['lswitch3'][$x]."\")' />
 												</td>
 												<td class='centrartext'><a onclick='eliminarlista3($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
-											</tr>";  
+											</tr>";
 										$aux=$iter;
 										$iter=$iter2;
-										$iter2=$aux; 
+										$iter2=$aux;
 									}
 								?>
 							</table>
-						</div>		
+						</div>
 					</div>
 				</div>
 				<div class="tab">
@@ -997,7 +997,7 @@
 									<em name="bagregar4" class="botonflecha" onclick="agregarlista4()">Agregar</em>
 								</td>
 							</tr>
-						</table>  
+						</table>
 						<div class="subpantallac5" style="overflow:hidden-x;">
 							<table class="inicio">
 								<tr class="centrartext">
@@ -1010,12 +1010,12 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre4']);   
+									$tam=count($_POST['lnombre4']);
 									for($x=0;$x<$tam;$x++)
 									{
-										if($_POST['lestado4'][$x]=='S') 
+										if($_POST['lestado4'][$x]=='S')
 										{$coloracti="#0F0";}
-										else 
+										else
 										{$coloracti="#C00";}
 										echo "
 											<tr class='$iter'>
@@ -1027,14 +1027,14 @@
 													<input type='range' name='lswitch4[]' value='".$_POST['lswitch4'][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST['lswitch4'][$x]."\")' />
 												</td>
 												<td class='centrartext'><a onclick='eliminarlista4($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
-											</tr>";  
+											</tr>";
 										$aux=$iter;
 										$iter=$iter2;
-										$iter2=$aux; 
+										$iter2=$aux;
 									}
 								?>
 							</table>
-						</div>		
+						</div>
 					</div>
 				</div>
 				<div class="tab">
@@ -1059,7 +1059,7 @@
 									<em name="bagregar5" class="botonflecha" onclick="agregarlista5()">Agregar</em>
 								</td>
 							</tr>
-						</table>  
+						</table>
 						<div class="subpantallac5" style="overflow:hidden-x;">
 							<table class="inicio">
 								<tr class="centrartext">
@@ -1072,12 +1072,12 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre5']);   
+									$tam=count($_POST['lnombre5']);
 									for($x=0;$x<$tam;$x++)
 									{
-										if($_POST['lestado5'][$x]=='S') 
+										if($_POST['lestado5'][$x]=='S')
 										{$coloracti="#0F0";}
-										else 
+										else
 										{$coloracti="#C00";}
 										echo "
 											<tr class='$iter'>
@@ -1089,18 +1089,18 @@
 													<input type='range' name='lswitch5[]' value='".$_POST['lswitch5'][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST['lswitch5'][$x]."\")' />
 												</td>
 												<td class='centrartext'><a onclick='eliminarlista5($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
-											</tr>";  
+											</tr>";
 										$aux=$iter;
 										$iter=$iter2;
-										$iter2=$aux; 
+										$iter2=$aux;
 									}
 								?>
 							</table>
-						</div>		
+						</div>
 					</div>
 				</div>
-			</div>  
-			<?php  
+			</div>
+			<?php
 				//********guardar
 				if($_POST['oculto']=="1")
 				{
@@ -1115,7 +1115,7 @@
 								$mxa=selconsecutivo('mecivariables','id');
 								$sqlnorma="INSERT INTO mecivariables (id,nombre,descripcion,estado,clase) VALUES ('$mxa','".$_POST['lnombre1'][$x]."','".$_POST['ldescripcion1'][$x]."','".$_POST['lestado1'][$x]."','NML')";
 								mysqli_query($linkbd,$sqlnorma);
-								
+
 							}
 							break;
 						case 2://************************************************
@@ -1166,14 +1166,14 @@
 								$mxa=selconsecutivo('mecivariables','id');
 								$sqlnorma="INSERT INTO mecivariables (id,nombre,descripcion,estado,clase) VALUES ('$mxa','".$_POST['lnombre6'][$x]."','".$_POST['ldescripcion6'][$x]."','".$_POST['lestado6'][$x]."','CML')";
 								mysqli_query($linkbd,$sqlnorma);
-								
+
 							}
 							break;
 					}
 					echo"<script>despliegamodalm('visible','1','$conmensaje');</script>";
 					$_POST['oculto']="0";
 				}
-			
+
 			?>
 			<input type="hidden" name="agregar01" value="0">
 			<input type="hidden" name="agregar02" value="0">
@@ -1193,7 +1193,7 @@
 			<input type="hidden" name="limpiar" id="limpiar" value="<?php echo $_POST['limpiar'];?>">
 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
 			<input type="hidden" name="ocutc1" id="ocutc1" value="<?php echo $_POST['ocutc1'];?>">
-		</form>     
-		
+		</form>
+
 	</body>
 </html>

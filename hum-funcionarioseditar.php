@@ -20,7 +20,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9">
-		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+		<title>:: IDEAL 10 - Parametrización</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -150,10 +150,10 @@
 			$scrtop = 26*$totreg;
 		?>
 		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("hum");?></tr>
+			<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("para");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt"  onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('para-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt"  onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -287,7 +287,7 @@
 						<table class="inicio ancho">
 							<tr>
 								<td class="titulos" colspan="7">.: Ingresar funcionario nuevo</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='para-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="saludo1" >.: Id funcionario:</td>
@@ -475,7 +475,7 @@
 						<table class="inicio ancho">
 							<tr>
 								<td class="titulos" colspan="6">.: Seguridad social</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='para-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="tamano01" style="width:3cm;">.: EPS:</td>
@@ -595,7 +595,7 @@
 								<table class='inicio ancho'>
 									<tr>
 										<td class='titulos' colspan='7'>.: Ingresar Información Proyecto</td>
-										<td class='cerrar' style='width:7%' onClick=\"location.href='hum-principal.php'\">Cerrar</td>
+										<td class='cerrar' style='width:7%' onClick=\"location.href='para-principal.php'\">Cerrar</td>
 									</tr>
 									<tr>
 										<td class='tamano01' style='width:3.5cm;'>.: Proyecto:</td>

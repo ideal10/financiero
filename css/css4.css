@@ -577,6 +577,19 @@
 .contenidonew00:hover{
 	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
+.contenidonew00-01{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size:10px;
+	background-color: #efF;
+	font-weight:normal;
+	border:#eeeeee 1px solid;
+	padding-left:3px;
+	padding-right:3px;
+	margin-bottom:1px;
+	margin-top:1px;
+	height:23.5px;
+	border-radius: 1px;
+}
 .contenidonew01{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:10px;
@@ -589,6 +602,33 @@
 	margin-top:1px;
 	height:23.5px;
 	border-radius: 2px;
+}
+.contenidonew01-01{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size:10px;
+	background-color:#eee;
+	font-weight:normal;
+	border:#CCCCCC 1px solid;
+	padding-left:3px;
+	padding-right:3px;
+	margin-bottom:1px;
+	margin-top:1px;
+	height:23.5px;
+	border-radius: 2px;
+}
+.contenidoAuxiliar{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size:8px;
+	background-color:#eee;
+	font-weight:normal;
+	border:#CCCCCC 1px solid;
+	padding-left:3px;
+	padding-right:3px;
+	margin-bottom:1px;
+	margin-top:1px;
+	height:23.5px;
+	border-radius: 2px;
+    font-style: italic;
 }
 .contenidonew01:hover{
 	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
@@ -1280,12 +1320,12 @@ tbody, td, tfoot, th, thead, tr {
     border-width: 0;
 }
 .colordobleclik{
-    background-color: var(--color-warning) !important;
-    border-color: var(--color-warning) !important;
+    background-color: var(--color-blue-light) !important;
+    border-color: var(--color-blue-light) !important;
     box-shadow: none !important;
 }
 .colordobleclik:hover{
-    border-color: var(--color-warning) !important;
+    border-color: var(--color-blue) !important;
     box-shadow: none !important;
 }
 /***********************TABS**********************/
@@ -1943,6 +1983,21 @@ table.table.table-base{
 }
 .group-btn button{
     margin-right: 0.3rem;
+}
+.group-btn .btn{
+    --bs-btn-color: var(--color-black) !important;
+    --bs-btn-bg: var(--color-white);
+    --bs-btn-border-color:var(--color-gray);
+}
+.group-btn .btn:hover{
+     --bs-btn-bg: var(--color-gray);
+}
+.group-btn .btn svg{
+    height: 1.2rem;
+    width: 1.2rem;
+    margin-left: 0.3rem;
+    margin-right: 0.3rem;
+    fill:var(--color-black) !important;
 }
 .btn svg{
     height: 1.4rem;

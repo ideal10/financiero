@@ -190,15 +190,20 @@
 
         $cuentas = array();
 
-        $sqlCuentasIngresos = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
+        $sqlCuentasIngresos = "SELECT 
+                                    IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                                    IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
+                                    tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
         $resCuentasIngresos = mysqli_query($linkbd, $sqlCuentasIngresos);
         while ($rowCuentasIngresos = mysqli_fetch_row($resCuentasIngresos)) {
 
             array_push($cuentas, $rowCuentasIngresos);
         }
 
-        $sqlrMaxLargo = "SELECT codigo FROM cuentasingresosccpet WHERE LENGTH(codigo) = (SELECT MAX(LENGTH(codigo)) FROM cuentasingresosccpet WHERE version = '".$maxVersion."') AND version = '".$maxVersion."' LIMIT 1";
-        $respMaxLargo = mysqli_query($linkbd, $sqlrMaxLargo);
+        $sqlrMaxLargo = "SELECT 
+                            IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo
+                            FROM cuentasingresosccpet WHERE LENGTH(codigo) = (SELECT MAX(LENGTH(codigo)) FROM cuentasingresosccpet WHERE version = '".$maxVersion."') AND version = '".$maxVersion."' LIMIT 1";
+        $respMaxLargo = mysqli_query($linkbd, $sqlrMaxLargo); //echo $sqlrMaxLargo;
         $rowMaxLargo = mysqli_fetch_row($respMaxLargo);
         $cuentaMaxLargo = $rowMaxLargo[0];
 
@@ -214,7 +219,10 @@
 
         $cuentas = array();
 
-        $sqlCuentasIngresos = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' AND concat_ws('', codigo, nombre) LIKE '$busqueda%' ORDER BY id ASC";
+        $sqlCuentasIngresos = "SELECT 
+                                    IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                                    IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
+                                    tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' AND concat_ws('', codigo, nombre) LIKE '$busqueda%' ORDER BY id ASC";
         $resCuentasIngresos = mysqli_query($linkbd, $sqlCuentasIngresos);
         while ($rowCuentasIngresos = mysqli_fetch_row($resCuentasIngresos)) {
 

@@ -2163,7 +2163,21 @@ var app = new Vue({
             let sumTot = [];
 
             await this.arbol.forEach(element => {
-                if(element[2] == 'C'){
+                if(element[0].length == 1 && element[2] == 'A'){
+                    sumInicial += Number.parseFloat(element[9]);
+                    sumAdicion += Number.parseFloat(element[10]);
+                    sumReduccion += Number.parseFloat(element[11]);
+                    sumCredito += Number.parseFloat(element[12]);
+                    sumContraCredito += Number.parseFloat(element[13]);
+                    sumDefinitivo += Number.parseFloat(element[14]);
+                    sumCdp += Number.parseFloat(element[15]);
+                    sumRp += Number.parseFloat(element[16]);
+                    sumCxp += Number.parseFloat(element[17]);
+                    sumEgreso += Number.parseFloat(element[18]);
+                    sumSaldo += Number.parseFloat(element[19]);
+                }
+
+                if(element[0].substring(0, 2) !== '2.' && element[2] == 'C'){
                     sumInicial += Number.parseFloat(element[9]);
                     sumAdicion += Number.parseFloat(element[10]);
                     sumReduccion += Number.parseFloat(element[11]);
@@ -2213,10 +2227,11 @@ var app = new Vue({
             let sumEgreso = 0;
             let sumSaldo = 0;
             let sumTot = [];
+            
 
             await this.arbolFuncionamiento.forEach(element => {
 
-                if(element[2] == 'C'){
+                if(element[0].length == 1){
 
                     sumInicial += Number.parseFloat(element[9]);
                     sumAdicion += Number.parseFloat(element[10]);
@@ -2230,6 +2245,21 @@ var app = new Vue({
                     sumEgreso += Number.parseFloat(element[18]);
                     sumSaldo += Number.parseFloat(element[19]);
                 }
+
+                /* if(element[2] == 'C'){
+
+                    sumInicial += Number.parseFloat(element[9]);
+                    sumAdicion += Number.parseFloat(element[10]);
+                    sumReduccion += Number.parseFloat(element[11]);
+                    sumCredito += Number.parseFloat(element[12]);
+                    sumContraCredito += Number.parseFloat(element[13]);
+                    sumDefinitivo += Number.parseFloat(element[14]);
+                    sumCdp += Number.parseFloat(element[15]);
+                    sumRp += Number.parseFloat(element[16]);
+                    sumCxp += Number.parseFloat(element[17]);
+                    sumEgreso += Number.parseFloat(element[18]);
+                    sumSaldo += Number.parseFloat(element[19]);
+                } */
             });
 
 
@@ -2404,6 +2434,11 @@ var app = new Vue({
         formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
+
+        nombreSeccion: function(sec){
+            let  nomSeccion = this.seccionesPresupuestales.find(x => x[0] == sec);
+            return nomSeccion == undefined ? '' : nomSeccion[1];
+        }
 
     }
 });

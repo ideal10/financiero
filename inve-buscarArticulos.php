@@ -15,7 +15,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Almacén</title>
+		<title>:: IDEAL 10 - Almacen</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -122,7 +122,7 @@
                             <tbody>
                                 <tr>
                                     <td class="titulos" colspan="4">:: Buscar artículos</td>
-                                    <td class="cerrar" style="width:7%;"><a onClick="location.href='contra-principal.php'">Cerrar</a></td>
+                                    <td class="cerrar" style="width:7%;"><a onClick="location.href='inve-principal.php'">Cerrar</a></td>
                                 </tr>
                                 <tr>
                                     <td>

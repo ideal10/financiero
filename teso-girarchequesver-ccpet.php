@@ -342,10 +342,13 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                 <a href="#" onClick="atrasc()"><img src="imagenes/back.png" alt="anterior"
                                         align="absmiddle"></a>
                                 <input name="cuentapagar" type="hidden" value="<?php echo $_POST['cuentapagar'] ?>">
+                                <input type="hidden" name="estado" value="<?php echo $_POST['estado'] ?>">
+
                                 <input id="egreso" name="egreso" type="text" value="<?php echo $_POST['egreso'] ?>"
                                     onKeyUp="return tabular(event,this)" onBlur="validar2()" style="width:50%">
                                 <input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp'] ?>">
                                 <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>"
+
                                     readonly />
                                 <a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente"
                                         align="absmiddle"></a>
@@ -400,6 +403,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                         </tr>
                         <tr>
                             <td class="saludo1">Estado:</td>
+
                             <td>
                                 <?php
                                 if ($_POST['estado'] == "S") {

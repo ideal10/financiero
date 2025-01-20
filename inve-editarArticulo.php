@@ -15,7 +15,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Almacén</title>
+		<title>:: IDEAL 10 - Almacen</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -148,7 +148,7 @@
                                             <tr v-show="arrModalBienes == 0 ">
                                                 <td colspan="7">
                                                     <div style="text-align: center; color:#222; font-size:large" class="h4 text-primary text-center">
-                                                        Utilice el filtro para buscar clasificadores.
+                                                        Utilice el filtro inve buscar clasificadores.
                                                     </div>
                                                 </td>
                                             </tr>

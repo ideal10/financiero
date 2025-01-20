@@ -170,17 +170,32 @@
             }
         }
     }
-    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo){
+    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = '',string $tablaFuncion=""){
         $con = new Mysql();
         $strAccion = strClean(ucwords(strtolower($strAccion)));
         $strUsuario = $_SESSION['usuario'];
         $strCedula = $_SESSION['cedulausu'];
+        $nombreFuncion = ucwords(strtolower($nombreFuncion));
+        if($nombreFuncion != "" && $tablaFuncion != ""){
+            verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion);
+        }
         $strIp = getRealIP();
         $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
         $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
         $con->insert($sql,$arrData);
     }
-    function formatNum(int $num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
+
+    function verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion){
+        $con = new Mysql();
+        $sql = "SELECT * FROM $tablaFuncion WHERE id = $intFuncion";
+        $request = $con->select($sql);
+        if(empty($request)){
+            $sqlrInsert = "INSERT INTO $tablaFuncion(id, nombre) VALUES(?,?)";
+            $con->insert($sqlrInsert,array($intFuncion,$nombreFuncion));
+        }
+    }
+
+    function formatNum($num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
         $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
@@ -248,6 +263,14 @@
     function searchConsec(string $tabla, string $campo) {
         $con = new Mysql();
         $sql_consecutivo = "SELECT MAX(CONVERT($campo, INT)) AS consecutivo FROM $tabla";
+        $request = $con->select($sql_consecutivo);
+        $consecutivo = $request["consecutivo"] + 1;
+        return $consecutivo;
+    }
+    function searchConsecVigencia(string $tabla, string $campo,string $campoVigencia) {
+        $con = new Mysql();
+        $vigencia = date_format(date_create("now"),"Y");
+        $sql_consecutivo = "SELECT MAX(CONVERT($campo, INT)) AS consecutivo FROM $tabla WHERE $campoVigencia = $vigencia";
         $request = $con->select($sql_consecutivo);
         $consecutivo = $request["consecutivo"] + 1;
         return $consecutivo;
@@ -348,24 +371,49 @@
         $request = $con->select_all($sql);
         return $request;
     }
-    function getConceptoDet($code,$module,$type,$center){
+
+    function getCentroCosto($code){
+        $con = new Mysql();
+        $sql= "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $code";
+        $request = $con->select($sql);
+        return $request;
+    }
+    function getConceptoDet($code,$module,$type,$center,$date=""){
+        $date = $date == "" ? date("Y-m-d") : $date;
         $type = strtoupper($type);
         $con = new Mysql();
-        $sql="SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        ORDER BY DATE(fechainicial) DESC";
+        $sql="(SELECT * FROM conceptoscontables_det
+        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center' 
+        AND fechainicial = fechainicial <= '$date'
+        AND debito = 'S' 
+        ORDER BY fechainicial DESC
+        LIMIT 1)
+        UNION ALL
+        (SELECT * FROM conceptoscontables_det
+        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center' 
+        AND fechainicial = fechainicial <= '$date'
+        AND credito = 'S' 
+        ORDER BY fechainicial DESC
+        LIMIT 1)
+        ";
         $request = $con->select_all($sql);
         return $request;
     }
     function getCuentasBancos(){
         $con = new Mysql();
-        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
         FROM tesobancosctas TB1
         INNER JOIN terceros TB2
         ON TB1.tercero = TB2.cedulanit
         INNER JOIN cuentasnicsp TB3
         ON TB1.cuenta=TB3.cuenta
         WHERE TB1.estado='S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getMediosDePago(){
+        $con = new Mysql();
+        $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco, id as medio_pago FROM tesomediodepago WHERE estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
@@ -423,5 +471,146 @@
             return array("y"=>$intervalo->y,"m"=>$intervalo->m,"d"=>$intervalo->d);
         }
         return $duracion;
+    }
+    function connectBase($base,$usuario){
+        $connect = new Mysql($base,$usuario);
+        return $connect;
+    }
+    function getBases(){
+        $con = new Mysql();
+        $sql = "SELECT codigo,base, usuario FROM redglobal";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getNombreCuentaNicsp($cuenta){
+        $con = new Mysql();
+        $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$cuenta'";
+        $request = $con->select($sql);
+        return $request;
+    }
+    function getNombresCuentaNicsp(){
+        $con = new Mysql();
+        $sql = "SELECT nombre,cuenta FROM cuentasnicsp";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getVigenciaUsuario($cedula) {
+        $con = new Mysql();
+        $sql = "SELECT dom.tipo AS vigencia FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_inicial = '$cedula' ORDER BY dom.valor_final DESC";
+        $request = $con->select($sql);
+        return $request["vigencia"];
+    }
+    function getVersionGastosCcpet() {
+        $con = new Mysql();
+        $sql = "SELECT MAX(version) AS version FROM cuentasccpet";
+        $request = $con->select($sql);
+        return $request["version"];
+    }
+    function getVersionFuentesCcpet() {
+        $con = new Mysql();
+        $sql = "SELECT MAX(version) AS version FROM ccpet_fuentes_cuipo";
+        $request = $con->select($sql);
+        return $request["version"];
+    }
+    function search_id_bpin($bpin, $vigencia) {
+        $con = new Mysql();
+        $sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
+        $request = $con->select($sql);
+        return $request["id"];
+    }
+    function saldoRubroGastoCcpet($parametros) {
+        /* Parametros para esta función sera los siguientes: 
+        cuenta => cuentas ccpet
+        fuente => fuente presupuestal
+        tipo_presupuesto => 1.Funcionamiento, 2.Servicio a la deuda, 3.Inversión
+        dependencia => antigua sección presupuestal,
+        medio_pago => medio de pago CSF o SSF
+        vig_gasto => vigencia del gasto
+        bpin => bpin o codigo de proyecto
+        indicador => indicador que se obtiene de sector, programa y producto 
+        vigencia => año de consulta 
+        area => area, nuevo parametro.
+        */
+
+        $con = new Mysql();
+        $inicial = 0;
+        $adicion = 0;
+        $reduccion = 0;
+        $credito = 0;
+        $contracredito = 0;
+        $saldoCdp = 0;
+        $saldoFinal = 0;
+        $bpinId = search_id_bpin($parametros["bpin"], $parametros["vigencia"]); /* se busca el id para realizar busqueda en tabla de solicitud de cdp */
+        $critAreaInv = $parametros["area"] == "" ? "" : " AND TB2.area LIKE '%$parametros[area]%'";
+
+        $critAreaFun = $parametros["area"] == "" ? "" : " AND area LIKE '%$parametros[area]%'";
+
+        $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio = '$parametros[cpc]'";
+        $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio = '$parametros[cpc]'";
+        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc = '$parametros[cpc]'";
+
+        /* saldo inicial */
+        if ($parametros["tipo_presupuesto"] == 3) {
+            $sql_proyectos = "SELECT SUM(TB2.valorcsf) AS valorCSF, SUM(TB2.valorssf) AS valorSSF FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '$parametros[bpin]' AND TB2.id_fuente = '$parametros[fuente]' AND TB2.indicador_producto = '$parametros[indicador]' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '$parametros[vigencia]' AND TB2.vigencia_gasto = '$parametros[vig_gasto]' AND TB1.idunidadej = '$parametros[dependencia]' $critAreaInv";
+            $data_proyectos = $con->select($sql_proyectos);
+
+            if ($parametros['medio_pago'] == 'CSF') {
+                $inicial += $data_proyectos["valorCSF"];
+            } else {
+                $inicial += $data_proyectos["valorSSF"];
+            }
+
+            /* saldo del cdp de inversion */
+            $sql_cdp = "SELECT SUM(valor) AS valor_total_cdp FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov = '201' $critAreaFun AND seccion_presupuestal = '$parametros[dependencia]'";
+            
+            $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov LIKE '4%' $critAreaFun AND seccion_presupuestal = '$parametros[dependencia]'";
+
+            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.id_bpin = $bpinId AND det.fuente = '$parametros[fuente]' AND det.indicador = '$parametros[indicador]' AND cab.vigencia = '$parametros[vigencia]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND det.medio_pago = '$parametros[medio_pago]' AND det.dependencia = '$parametros[dependencia]' AND cab.id_area_solicitante = '$parametros[area]' AND cab.estado = 'S'";
+
+            $data_cdp = $con->select($sql_cdp);
+            $data_cdp_rev = $con->select($sql_cdp_rev);
+            $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
+            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $data_solicitud_cdp["valor_total_solicitud"];
+        } 
+        else {
+            $sql_inicial = "SELECT SUM(valor) AS valor_total_inicial FROM ccpetinicialgastosfun WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND vigencia_gasto = '$parametros[vig_gasto]' $critCpc $critAreaFun";
+            $data_inicial = $con->select($sql_inicial);
+
+            $inicial += $data_inicial["valor_total_inicial"];
+
+            $sql_cdp = "SELECT SUM(valor) AS valor_total_cdp FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND tipo_mov = '201' $critCpc_cdp $critAreaFun";
+
+            $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' $critCpc_cdp AND tipo_mov LIKE '4%' $critAreaFun";
+
+            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.cuenta = '$parametros[cuenta]' AND det.fuente = '$parametros[fuente]' AND cab.vigencia = '$parametros[vigencia]' AND det.dependencia = '$parametros[dependencia]' AND det.medio_pago = '$parametros[medio_pago]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND cab.id_area_solicitante = '$parametros[area]' $critCpc_sol_cdp AND cab.estado = 'S'";
+            $data_cdp = $con->select($sql_cdp);
+            $data_cdp_rev = $con->select($sql_cdp_rev);
+            $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
+            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $data_solicitud_cdp["valor_total_solicitud"];
+        }
+
+        /* adición a presupuesto */
+        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND clasificador = '$parametros[cpc]' $critAreaFun";
+        $data_adicion = $con->select($sql_adicion);
+        $adicion = $data_adicion["valot_total_adicion"];
+
+        /* reduccion a presupuesto */
+        $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion FROM ccpet_reducciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' $critCpc $critAreaFun";
+        $data_reduccion = $con->select($sql_reduccion);
+        $reduccion = $data_reduccion["valor_total_reduccion"];
+
+        /* traslado credito */
+        $sql_credito = "SELECT SUM(valor) AS valor_total_credito FROM ccpet_traslados WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'C' $critCpc $critAreaFun";
+        $data_credito = $con->select($sql_credito);
+        $credito = $data_credito["valor_total_credito"];
+
+        /* traslado contracredito */
+        $sql_contracredito = "SELECT SUM(valor) AS valor_total_contracredito FROM ccpet_traslados WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'R' $critCpc $critAreaFun";
+        $data_contracredito = $con->select($sql_contracredito);
+        $contracredito = $data_contracredito["valor_total_contracredito"];
+
+        /* Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp. */
+        $saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
+        return $saldoFinal;
     }
 ?>

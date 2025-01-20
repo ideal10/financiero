@@ -20,7 +20,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
     <meta http-equiv="Content-type" content="text/html; charset=utf8" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>:: Ideal - Presupuesto</title>
+    <title>:: IDEAL 10 - Parametrización</title>
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -94,9 +94,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
     ?>
     <table>
         <tr>
-            <script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?>
+            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
         </tr>
-        <tr><?php menu_desplegable("ccpet"); ?></tr>
+        <tr><?php menu_desplegable("para"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='ccp-uniejecutora.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
@@ -121,7 +121,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                     d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
                 </path>
             </svg>
-        </button><button type="button" onclick="window.open('ccp-principal');"
+        </button><button type="button" onclick="window.open('para-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nueva ventana</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"

@@ -30,7 +30,7 @@
 		<script>
 			function agregardetalle()
 			{
-				if(document.form2.codingreso.value!="" &&  document.form2.valor.value!="")
+				if(document.form2.codingreso.value!="" &&  parseFloat(document.form2.valor.value) != 0 && document.form2.valor.value != "")
 				{
 					document.form2.agregadet.value=1;
 					document.form2.submit();

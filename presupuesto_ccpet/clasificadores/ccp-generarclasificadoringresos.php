@@ -31,7 +31,7 @@
         while($rowIni = mysqli_fetch_row($resIni)){
             $rubro = '';
             $rubroNom = [];
-            $rubro = $rowIni[0]."-".$rowIni[1];
+            $rubro = $rowIni[0]."*".$rowIni[1];
             /* $nombre = buscacuentaccpetgastos($rowIni[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowIni[1]); */
             array_push($rubroNom, $rubro);
             array_push($rubrosInicial, $rubroNom);
@@ -42,7 +42,7 @@
         while($rowAd = mysqli_fetch_row($respAd)){
             $rubro = '';
             $rubroNom = [];
-            $rubro = $rowAd[0]."-".$rowAd[1];
+            $rubro = $rowAd[0]."*".$rowAd[1];
             /* $nombre = buscacuentaccpetgastos($rowAd[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowAd[1]); */
             array_push($rubroNom, $rubro);
             array_push($rubrosInicial, $rubroNom);
@@ -54,13 +54,16 @@
         while($rowEjecucion = mysqli_fetch_row($respEjecucion)){
             $rubro = '';
             $rubroNom = [];
-            $rubro = $rowEjecucion[0]."-".$rowEjecucion[1];
+            $rubro = $rowEjecucion[0]."*".$rowEjecucion[1];
             array_push($rubroNom, $rubro);
             array_push($rubrosInicial, $rubroNom);
         }
 
 
-        $sqlrAccounts = "SELECT codigo, nombre, tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
+        $sqlrAccounts = "SELECT 
+                            IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                            IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
+                            tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
             array_push($accounts, $rowAccounts);

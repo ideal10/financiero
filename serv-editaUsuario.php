@@ -383,7 +383,7 @@
 							<td colspan="2">
 								<?php
 									if($_POST['nombreTercero'] == ""){$editer = " class='icobut1' src='imagenes/usereditd.png'";}
-									else{$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('serv-tercerosEditar.php?idter=".$_POST['id_tercero']."','','');mypop.focus();\"";}
+									else{$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('serv-tercerosEditar.php?id=".$_POST['id_tercero']."','','');mypop.focus();\"";}
 								?>
 
 								<input type="text" name="nombreTercero" id="nombreTercero" value="<?php echo @$_POST['nombreTercero']?>" style="width:76%;" readonly />

@@ -42,6 +42,7 @@
 	$xx=0;
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
+	$facturas = json_decode($_POST['facturas'],true);
 	$numcorte = $_POST['idCorte'];
 	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa,fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
 	$rescorte = mysqli_query($linkbd,$sqlcorte);
@@ -54,8 +55,11 @@
 	$periodofac = $fechainicial.' al '.$fechafinal;
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
 	$corteAnterior = $numcorte - 1;
+	if (is_array($facturas) == false) {
+		$facturas = [$facturas];
+	}
 
-	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
+	foreach($facturas as $numfac) {
 		$pdf->AddPage();
 		$c+=1;
 		//CARGAR INFORMACIÓN
@@ -886,7 +890,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 345120000525','RLB',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'Banco agrario cuenta corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,260,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);

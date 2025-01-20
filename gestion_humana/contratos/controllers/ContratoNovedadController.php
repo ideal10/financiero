@@ -7,9 +7,42 @@
     class ContratoNovedadController extends ContratoNovedadModel{
         public function getData(){
             if(!empty($_SESSION)){
+                $arrContratos = $this->selectContratos();
+                if(!empty($arrContratos)){
+                    $arrRequisitos = $this->selectRequisitos();
+                    $total = count($arrContratos);
+                    for ($p=0; $p < $total; $p++) {
+                        $arrCargoRequisitos = $arrContratos[$p]['requisitos'];
+                        if(!empty($arrCargoRequisitos)){
+                            for ($i=0; $i < count($arrRequisitos) ; $i++) {
+                                $areas = $arrRequisitos[$i];
+                                $tipos = $areas['tipos'];
+                                for ($j=0; $j < count($tipos) ; $j++) {
+                                    $tipo = $tipos[$j];
+                                    $requisitos = $tipo['requisitos'];
+                                    for ($k=0; $k < count($requisitos)  ; $k++) {
+                                        $requisito = $requisitos[$k];
+                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                            return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                            && $areas['id'] == $e['funciones_id'];
+                                        }));
+                                        $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                        $requisito['checked'] = intval($cargoReq[0]['estado']);
+                                        $requisitos[$k] = $requisito;
+                                    }
+                                    $tipos[$j]['requisitos'] = $requisitos;
+                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                }
+                                $arrRequisitos[$i]['tipos'] = $tipos;
+                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            }
+                            $arrContratos[$p]['requisitos'] = $arrRequisitos;
+                        }
+                    }
+                }
                 $arrData = array(
                     "motivos"=>$this->selectMotivos(),
-                    "contratos"=>$this->selectContratos(),
+                    "contratos"=>$arrContratos,
                     "cargos"=>$this->selectCargos(),
                     "terceros"=>getTerceros(),
                     "bancos"=>$this->selectBancos(),
@@ -46,8 +79,10 @@
                                 uploadFile($_FILES['pdf'],$ruta);
                                 $this->insertRuta($request,$ruta);
                             }
+                            insertAuditoria("hum_auditoria","hum_funciones_id",11,"Crear",$request,"Novedad de contrato","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
+                            insertAuditoria("hum_auditoria","hum_funciones_id",11,"Editar",$intConsecutivo,"Novedad de contrato","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Contrato firmado cargado correctamente.");
                         }
                     }else if($request =="existe"){
@@ -69,6 +104,33 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
+                    $arrCargoRequisitos = $request['detalle']['requisitos'];
+                    $arrRequisitos = $this->selectRequisitos();
+                    if(!empty($arrCargoRequisitos)){
+                        for ($i=0; $i < count($arrRequisitos) ; $i++) {
+                            $areas = $arrRequisitos[$i];
+                            $tipos = $areas['tipos'];
+                            for ($j=0; $j < count($tipos) ; $j++) {
+                                $tipo = $tipos[$j];
+                                $requisitos = $tipo['requisitos'];
+                                for ($k=0; $k < count($requisitos)  ; $k++) {
+                                    $requisito = $requisitos[$k];
+                                    $cargoReq = array_values(array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                        return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id'];
+                                    }));
+                                    $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                    $requisito['checked'] = intval($cargoReq[0]['estado']);
+                                    $requisitos[$k] = $requisito;
+                                }
+                                $tipos[$j]['requisitos'] = $requisitos;
+                                $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            }
+                            $arrRequisitos[$i]['tipos'] = $tipos;
+                            $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        }
+                        $request['detalle']['requisitos'] = $arrRequisitos;
+                    }
                     $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_contratos_novedades","id"));
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos_novedades ","id")-1);

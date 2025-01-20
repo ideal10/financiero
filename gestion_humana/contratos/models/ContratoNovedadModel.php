@@ -58,8 +58,19 @@
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total ; $i++) {
+                    $idCargo = $request[$i]['cargo_id'];
+                    $idContrato = $request[$i]['id'];
+                    $sqlRequisitos = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id,pr.estado
+                    FROM hum_contratos_requisitos pr
+                    INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                    INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                    INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                    WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND
+                    pr.documento_id = $idContrato AND pr.cargo_id = $idCargo AND pr.tipo ='CONTRATO'";
+
                     $request[$i]['jornada'] = json_decode($request[$i]['jornada'],JSON_UNESCAPED_UNICODE);
                     $request[$i]['contrato'] = json_decode($request[$i]['contrato'],JSON_UNESCAPED_UNICODE);
+                    $request[$i]['requisitos'] = $this->select_all($sqlRequisitos);
                 }
             }
             return $request;
@@ -76,7 +87,79 @@
             INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             WHERE c.estado = 'S' AND s.estado = 'S' ORDER BY c.codcargo DESC";
             $request = $this->select_all($sql);
+            $dataRequisitos = $this->selectRequisitos();
+            if(!empty($request)){
+                $totalCargos = count($request);
+                for ($i=0; $i < $totalCargos ; $i++) {
+                    $id = $request[$i]['codigo'];
+                    $sql = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
+                    FROM planaccargos_requisitos pr
+                    INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                    INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                    INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                    WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
+                    $arrCargoRequisitos = $this->select_all($sql);
+                    if(!empty($arrCargoRequisitos)){
+                        for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                            $areas = $dataRequisitos[$j];
+                            $tipos = $areas['tipos'];
+                            for ($k=0; $k < count($tipos) ; $k++) {
+                                $tipo = $tipos[$k];
+                                $requisitos = $tipo['requisitos'];
+                                for ($l=0; $l < count($requisitos)  ; $l++) {
+                                    $requisito = $requisitos[$l];
+                                    $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                        return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id'];
+                                    });
+                                    $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                    $requisito['checked'] = 1;
+                                    $requisitos[$l] = $requisito;
+                                }
+                                $tipos[$k]['requisitos'] = $requisitos;
+                                $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            }
+                            $dataRequisitos[$j]['tipos'] = $tipos;
+                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        }
+                    }
+                    $request[$i]['requisitos'] = $dataRequisitos;
+                }
+            }
             return $request;
+        }
+        public function selectRequisitos(){
+            $sql = "SELECT * FROM hum_caracterizacion_funciones ORDER BY orden";
+            $request = $this->select_all($sql);
+            $arrData = [];
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total ; $i++) {
+                    $e = $request[$i];
+                    $idFuncion = $e['id'];
+                    $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
+                    $arrTipos = $this->select_all($sqlTipos);
+                    if(!empty($arrTipos)){
+                        $totalTipos = count($arrTipos);
+                        for ($j=0; $j < $totalTipos ; $j++) {
+                            $idTipo = $arrTipos[$j]['id'];
+                            $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
+                            $arrRequisitos = $this->select_all($sqlRequisitos);
+                            $totalRequisitos = count($arrRequisitos);
+                            for ($k=0; $k < $totalRequisitos ; $k++) {
+                                $arrRequisitos[$k]['is_checked'] = 0;
+                            }
+                            $arrTipos[$j]['requisitos'] = $arrRequisitos;
+                            $arrTipos[$j]['is_checked'] = 0;
+                        }
+                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $request[$i]['tipos'] = $arrTipos;
+                        $request[$i]['is_checked'] = 0;
+                        array_push($arrData,$request[$i]);
+                    }
+                }
+            }
+            return $arrData;
         }
         public function selectBancos(){
             $sql = "SELECT codigo, nombre FROM hum_bancosfun WHERE estado='S' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
@@ -92,6 +175,7 @@
             $this->intIdNovedad = $intIdNovedad;
             $this->intIdContrato = $arrContrato['id'];
             $this->intIdMotivo = $intIdMotivo;
+            $requisitos = $arrData['cargo']['requisitos'];
             $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
             $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
             $strEstado = "";
@@ -124,6 +208,20 @@
                         $strContrato,
                         $request
                     ]);
+                    if(!empty($requisitos)){
+                        foreach ($requisitos as $e) {
+                            $tipos = $e['tipos'];
+                            foreach ($tipos as $f) {
+                                $req = $f['requisitos'];
+                                foreach ($req as $g) {
+                                    if($g['is_checked'] && $f['is_checked'] && $e['is_checked']){
+                                        $sqlReq = "INSERT INTO hum_contratos_requisitos(cargo_id,requisito_id,documento_id,tipo,estado) VALUES(?,?,?,?,?)";
+                                        $this->insert($sqlReq,[$arrData['cargo']['codigo'],$g['id'],$request,"RENOVADO",$g['checked']]);
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 $return = $request;
             }else{
@@ -182,20 +280,31 @@
                     t.direccion,
                     t.tipodoc
                     FROM hum_contratos_renovacion cab
-                    INNER JOIN terceros t ON cab.tercero = t.cedulanit
-                    INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo
-                    INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-                    INNER JOIN humperiodos p ON cab.periodo = p.id_periodo
-                    INNER JOIN hum_bancosfun b ON cab.banco = b.codigo
+                    LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+                    LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+                    LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+                    LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+                    LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
                     WHERE cab.novedad_id = $this->intConsecutivo";
                     $requestRev = $this->select($sqlRev);
                     if(!empty($requestRev)){
+                        $idCargo = $requestRev['cargo_id'];
                         $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'RENOVADO'";
+
+                        $sqlRequisitos = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id,pr.estado
+                        FROM hum_contratos_requisitos pr
+                        INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                        INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                        INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                        WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND
+                        pr.documento_id = $this->intConsecutivo AND pr.cargo_id = $idCargo AND pr.tipo ='RENOVADO'";
                         $requestRuta = $this->select($sqlRuta);
+
                         $requestRev['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
                         $requestRev['jornada'] = json_decode($requestRev['jornada'],JSON_UNESCAPED_UNICODE);
                         $requestRev['contrato'] = json_decode($requestRev['contrato'],JSON_UNESCAPED_UNICODE);
                         $requestRev['id'] = $request['contrato_id'];
+                        $requestRev['requisitos'] = $this->select_all($sqlRequisitos);
                     }
                     $request['detalle'] =$requestRev;
                 }

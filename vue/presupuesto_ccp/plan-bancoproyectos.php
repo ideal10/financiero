@@ -58,7 +58,8 @@
 		public function selectIdProyecto(){
 			$codigo = $_POST['codi'];
 			$vigencia = $_POST['vigen'];
-			$sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigencia'";
+			$seccionPresu = $_POST['seccionPresu'];
+			$sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigencia' AND idunidadej = '$seccionPresu'";
 			$request = mysqli_fetch_assoc(mysqli_query($this->linkbd, $sql));
 			return $request['id'];
 		}
@@ -149,8 +150,8 @@
 			echo json_encode($productos, JSON_UNESCAPED_UNICODE);
 			die();
 		}
-		
-		
+
+
 	}
 	if(isset($_GET['action'])){
         $action = $_GET['action'];
@@ -161,7 +162,8 @@
 		$existe = false;
 		if(isset($_POST['bpim']) && isset($_POST['programatico']))
 		{
-			$sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$_POST['bpim']."' AND TB1.vigencia = '".$_POST['vigencia']."' AND TB1.id = TB2.codproyecto AND TB2.indicador_producto = '".$_POST['programatico']."'";
+            $seccionPresu = $_POST['seccionPresu'];
+			$sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$_POST['bpim']."' AND TB1.idunidadej = '$seccionPresu' AND TB1.vigencia = '".$_POST['vigencia']."' AND TB1.id = TB2.codproyecto AND TB2.indicador_producto = '".$_POST['programatico']."'";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
 
@@ -180,7 +182,7 @@
 			$sqlrTraslado = "SELECT SUM(valor) FROM ccpet_traslados WHERE bpim = '".$_POST['bpim']."' AND programatico = '".$_POST['programatico']."' AND vigencia = '".$_POST['vigencia']."' ";
 			$respTraslado = mysqli_query($linkbd, $sqlrTraslado);
 			$rowTraslado = mysqli_fetch_row($respTraslado);
-			
+
 			if($rowTraslado[0] > 0){
 				$existe = true;
 			}
@@ -195,7 +197,7 @@
 		$resp = mysqli_query($conexion,$sqlr);
 		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 		$mx=$mx+1;
-		return $mx; 
+		return $mx;
 	}
 	if(isset($_GET['numid']))
 	{
@@ -338,7 +340,7 @@
 				$codigo2 = $_POST['infproyectos'];
 				$valorpro = $_POST['valproductos'];
 				for($x = 0; $x < count($codigo2); $x++)
-				{ 
+				{
 					$productos = explode(",", $codigo2[$x]);
 					$idproducto = selconsecutivo('ccpproyectospresupuesto_productos','id');
 					$sql = "INSERT INTO ccpproyectospresupuesto_productos (id, codproyecto, sector, programa, subprograma, producto, indicador, estado, valortotal) VALUES ('$idproducto', '$numid', '$productos[2]', '$productos[3]', '$productos[4]', '$productos[0]', '$productos[1]', 'S', '".$valorpro[$productos[5]]."')";
@@ -457,8 +459,8 @@
 					$out['codigos'] = $codigos;
 				}
 			}break;
-			
-			
+
+
 			case 'valsubclaseb':
 			{
 				if(isset($_POST['codigo']))
@@ -587,7 +589,7 @@
 
 		}
 	}
-	
+
 	if(isset($_GET['tablas']))
 	{
 		$ntablas=$_GET['tablas'];
@@ -606,7 +608,7 @@
 			}break;
 		}
 	}
-	
+
 	header("Content-type: application/json");
 	echo json_encode($out);
 	die();

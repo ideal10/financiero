@@ -109,121 +109,159 @@
                     </div>
                     <!--CONTENIDO TABS-->
                     <div ref="rTabsContent" class="nav-tabs-content">
-                        <div class="nav-content active">
-                            <div>
-                                <h2 class="titulos m-0">Crear contrato laboral</h2>
-                                <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-                                <div class="d-flex w-100">
-                                    <div class="w-50 d-flex">
-                                        <div class="form-control">
-                                            <label class="form-label">Tipo de contrato <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select v-model="selectContrato">
-                                                <option value="1">Indefinido</option>
-                                                <option value="2">Fijo</option>
-                                                <option value="3">Obra o labor</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label">Periodo de pago <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select v-model="selectPeriodo">
-                                                <option v-for="(data,index) in arrPeriodos" :value="data.codigo">{{data.nombre}}</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="w-50 d-flex">
-                                        <div class="form-control">
-                                            <label class="form-label">Fecha de ingreso <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="date" v-model="txtFechaIngreso">
-                                        </div>
-                                        <div class="form-control" v-if="selectContrato == 3">
-                                            <label class="form-label">Nombre de la obra o labor <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="text" v-model="txtNombreLabor">
-                                        </div>
-                                        <div class="form-control" v-if="selectContrato == 2">
-                                            <label class="form-label">Fecha de terminación <span class="text-danger fw-bolder">*</span>:</label>
-                                            <input type="date" v-model="txtFechaTerminacion">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex">
-                                    <div class="form-control">
-                                        <label class="form-label">Cuenta bancaria <span class="text-danger fw-bolder">*</span>:</label>
-                                        <div class="d-flex">
-                                            <select v-model="selectBancos">
-                                                <option v-for="(data,index) in arrBancos" :key="index" :value="data.codigo">
-                                                    {{ data.codigo+" - "+data.nombre }}
-                                                </option>
-                                            </select>
-                                            <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria">
-                                        </div>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
-                                        <div class="d-flex">
-                                            <input type="text" class="w-25" :value="objTercero.codigo" disabled >
-                                            <input type="text" :value="objTercero.nombre" disabled>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="w-100 d-flex">
-                                    <div class="w-50">
-                                        <div class="d-flex">
+                        <div class="nav-content active" >
+                            <div class="d-flex">
+                                <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
+                                    <h2 class="titulos m-0">Crear contrato laboral</h2>
+                                    <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+                                    <div class="d-flex w-100">
+                                        <div class="w-50 d-flex">
                                             <div class="form-control">
-                                                <label class="form-label">Cargo <span class="text-danger fw-bolder">*</span>:</label>
-                                                <input type="text" class="bg-warning cursor-pointer" :value="objCargo.nombre" @dblclick="isModalCargo=true" >
+                                                <label class="form-label">Tipo de contrato <span class="text-danger fw-bolder">*</span>:</label>
+                                                <select v-model="selectContrato">
+                                                    <option value="1">Indefinido</option>
+                                                    <option value="2">Fijo</option>
+                                                    <!--<option value="3">Obra o labor</option>-->
+                                                </select>
                                             </div>
-                                            <div class="form-control w-25">
-                                                <label class="form-label">Escala</label>
-                                                <input type="number" :value="objCargo.escala" class="text-center" disabled>
+                                            <div class="form-control">
+                                                <label class="form-label">Periodo de pago <span class="text-danger fw-bolder">*</span>:</label>
+                                                <select v-model="selectPeriodo">
+                                                    <option v-for="(data,index) in arrPeriodos" :value="data.codigo">{{data.nombre}}</option>
+                                                </select>
                                             </div>
+                                        </div>
+                                        <div class="w-50 d-flex">
+                                            <div class="form-control">
+                                                <label class="form-label">Fecha de ingreso <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="date" v-model="txtFechaIngreso">
+                                            </div>
+                                            <div class="form-control" v-if="selectContrato == 3">
+                                                <label class="form-label">Nombre de la obra o labor <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="text" v-model="txtNombreLabor">
+                                            </div>
+                                            <div class="form-control" v-if="selectContrato == 2">
+                                                <label class="form-label">Fecha de terminación <span class="text-danger fw-bolder">*</span>:</label>
+                                                <input type="date" v-model="txtFechaTerminacion">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label">Cuenta bancaria <span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="d-flex">
+                                                <select v-model="selectBancos">
+                                                    <option v-for="(data,index) in arrBancos" :key="index" :value="data.codigo">
+                                                        {{ data.codigo+" - "+data.nombre }}
+                                                    </option>
+                                                </select>
+                                                <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria">
+                                            </div>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="d-flex">
+                                                <input type="text" class="w-25" :value="objTercero.codigo" disabled >
+                                                <input type="text" :value="objTercero.nombre" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="w-100 d-flex">
+                                        <div class="w-50">
+                                            <div class="d-flex">
+                                                <div class="form-control">
+                                                    <label class="form-label">Cargo <span class="text-danger fw-bolder">*</span>:</label>
+                                                    <input type="text" class="bg-warning cursor-pointer" :value="objCargo.nombre" @dblclick="isModalCargo=true" >
+                                                </div>
+                                                <div class="form-control w-25">
+                                                    <label class="form-label">Escala</label>
+                                                    <input type="number" :value="objCargo.escala" class="text-center" disabled>
+                                                </div>
 
+                                                <div class="form-control">
+                                                    <label class="form-label">Salario</label>
+                                                    <input type="text" :value="formatNum(objCargo.valor)" class="text-right" disabled>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="w-50 d-flex">
                                             <div class="form-control">
-                                                <label class="form-label">Salario</label>
-                                                <input type="text" :value="formatNum(objCargo.valor)" class="text-right" disabled>
+                                                <label class="form-label">Nivel salarial</label>
+                                                <input type="text" :value="objCargo.nivel_salarial"  disabled>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="w-50 d-flex">
-                                        <div class="form-control">
-                                            <label class="form-label">Nivel salarial</label>
-                                            <input type="text" :value="objCargo.nivel_salarial"  disabled>
+                                    <div class="w-100 d-flex">
+                                        <div class="d-flex w-50">
+                                            <div class="form-control">
+                                                <label class="form-label">Jornada laboral <span class="text-danger fw-bolder">*</span>:</label>
+                                                <select v-model="selectJornada">
+                                                    <option value="1">Lunes a viernes</option>
+                                                    <option value="2">Lunes a sábado</option>
+                                                    <option value="3">Lunes a domingo</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="form-label">Horario <span class="text-danger fw-bolder">*</span>:</label>
+                                                <div class="d-flex align-items-center justify-between">
+                                                    <input type="time" v-model="txtJornadaLvInicio">
+                                                    <span class="me-1 ms-1">-</span>
+                                                    <input type="time" v-model="txtJornadaLvFinal">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="w-50 d-flex">
+                                            <div class="form-control" v-if="selectJornada == 2 || selectJornada == 3">
+                                                <label class="form-label">Horario sábado <span class="text-danger fw-bolder">*</span>:</label>
+                                                <div class="d-flex align-items-center justify-between">
+                                                    <input type="time" v-model="txtJornadaLsInicio">
+                                                    <span class="me-1 ms-1">-</span>
+                                                    <input type="time" v-model="txtJornadaLsFinal">
+                                                </div>
+                                            </div>
+                                            <div class="form-control" v-if="selectJornada == 3">
+                                                <label class="form-label">Horario domingo <span class="text-danger fw-bolder">*</span>:</label>
+                                                <div class="d-flex align-items-center justify-between">
+                                                    <input type="time" v-model="txtJornadaLdInicio">
+                                                    <span class="me-1 ms-1">-</span>
+                                                    <input type="time" v-model="txtJornadaLdFinal">
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="w-100 d-flex">
-                                    <div class="d-flex w-50">
-                                        <div class="form-control">
-                                            <label class="form-label">Jornada laboral <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select v-model="selectJornada">
-                                                <option value="1">Lunes a viernes</option>
-                                                <option value="2">Lunes a sábado</option>
-                                                <option value="3">Lunes a domingo</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-control">
-                                            <label class="form-label">Horario <span class="text-danger fw-bolder">*</span>:</label>
-                                            <div class="d-flex align-items-center justify-between">
-                                                <input type="time" v-model="txtJornadaLvInicio">
-                                                <span class="me-1 ms-1">-</span>
-                                                <input type="time" v-model="txtJornadaLvFinal">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="w-50 d-flex">
-                                        <div class="form-control" v-if="selectJornada == 2 || selectJornada == 3">
-                                            <label class="form-label">Horario sábado <span class="text-danger fw-bolder">*</span>:</label>
-                                            <div class="d-flex align-items-center justify-between">
-                                                <input type="time" v-model="txtJornadaLsInicio">
-                                                <span class="me-1 ms-1">-</span>
-                                                <input type="time" v-model="txtJornadaLsFinal">
-                                            </div>
-                                        </div>
-                                        <div class="form-control" v-if="selectJornada == 3">
-                                            <label class="form-label">Horario domingo <span class="text-danger fw-bolder">*</span>:</label>
-                                            <div class="d-flex align-items-center justify-between">
-                                                <input type="time" v-model="txtJornadaLdInicio">
-                                                <span class="me-1 ms-1">-</span>
-                                                <input type="time" v-model="txtJornadaLdFinal">
+                                <div class="w-50">
+                                    <h2 class="titulos m-0">Cumplimiento de requisitos del cargo</h2>
+                                    <div v-if="objCargo.requisitos.length > 0">
+                                        <div class="overflow-auto d-flex mt-2" style="height:50vh">
+                                            <div v-for="(area,i) in objCargo.requisitos" :key="i" class="me-4">
+                                                <div class="form-control" v-if="area.is_checked" >
+                                                    <div class="d-flex align-items-center justify-between" >
+                                                        <label class="me-2 fw-bold" :for="'labelCheckName' + i">{{area.nombre}}</label>
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                                <div v-if="area.is_checked" class="ms-4" >
+                                                    <div v-for="(tipos,j) in area.tipos" :key="j">
+                                                        <div class="form-control" v-if="tipos.is_checked" >
+                                                            <div class="d-flex align-items-center justify-between" >
+                                                                <label class="me-2 text-black-light fw-bold" :for="'labelCheckName' +i+j">{{tipos.nombre}}</label>
+                                                            </div>
+                                                        </div>
+                                                        <div v-if="tipos.is_checked" class="ms-4" >
+                                                            <hr>
+                                                            <div class="form-control" v-for="(requisitos,k) in tipos.requisitos" :key="k">
+                                                                <div class="d-flex align-items-center justify-between" v-if="requisitos.is_checked" >
+                                                                    <label class="me-2" :for="'labelCheckName' +i+j+k">{{requisitos.nombre}}</label>
+                                                                    <label :for="'labelCheckName' +i+j+k" class="form-switch">
+                                                                        <input type="checkbox" :id="'labelCheckName'+i+j+k" v-model="requisitos.checked">
+                                                                        <span></span>
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -36,7 +36,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -47,13 +47,13 @@
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("cont");?></tr>
+						<tr><?php menu_desplegable("info");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
 								<img src="imagenes/guardad.png"   title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png"   class="mgbt" title="Buscar">
-								<img src="imagenes/nv.png" @click="mypop=window.open('cont-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/nv.png" @click="mypop=window.open('info-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="cont-parametrosexogena.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
 						</tr>

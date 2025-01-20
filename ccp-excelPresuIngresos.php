@@ -130,7 +130,7 @@
 	$objPHPExcel->getActiveSheet()->getStyle('A4:R4')->applyFromArray($bordersTitle);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A4', 'Vig gasto')
-        ->setCellValue('B4', 'Sec presupuestal')
+        ->setCellValue('B4', 'Dependencia')
         ->setCellValue('C4', 'CCPET')
         ->setCellValue('D4', 'Nombre')
         ->setCellValue('E4', 'Clasificador')
@@ -186,7 +186,7 @@
         }else{
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 		}
-
+    
 		if( substr($_POST['codigoCuenta'][$ii], 0, 9) == '1.1.02.05' && $_POST['cpc'][$ii] == ""){
 			$objPHPExcel-> getActiveSheet()
 				-> getStyle ("A$i:R$i")
@@ -195,6 +195,11 @@
 				-> getStartColor()
 				-> setRGB ('80DBF5');
 		}
+
+        $objPHPExcel->getActiveSheet()
+        ->getStyle("L$i:R$i")
+        ->getNumberFormat()
+        ->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER);
 
         $i++;
 	}

@@ -301,7 +301,7 @@ titlepag();
 							<div class="modal-body">
 								<div class="d-flex flex-column">
 									<div class="form-control m-0 mb-3">
-										<input type="search" v-model="searchArticulo" @keyup="searchCodigoArticulos()" placeholder="Buscar por nombre o código de la cuenta">
+										<input type="search" v-model="searchArticulo" @keyup="searchCodigoArticulos()" placeholder="Buscar por nombre o código del articulo">
 									</div>
 								</div>
 								<div class="overflow-auto max-vh-50 overflow-x-hidden" >

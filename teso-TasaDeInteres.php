@@ -153,7 +153,7 @@
             $linkbd = conectar_v7();
             $linkbd -> set_charset("utf8");
             $sqlr = "SELECT * FROM tesotasainteres WHERE vigencia>='$vigencia'";
-            $res = mysqli_query($linkbd,$sqlr);echo $sqlr; 
+            $res = mysqli_query($linkbd,$sqlr);
             while ($row = mysqli_fetch_assoc($res))
             {
                 $mesesInteres[$row['vigencia']][] = $row['inmopri'];
@@ -193,7 +193,7 @@
 
     $interesMensual = new tesoTasaDeInteres();
     $interesMensual->setFechaVencida('2022-01-01');
-    $interesMensual->setFechaPago('2023-01-23');
+    $interesMensual->setFechaPago('2024-01-15');
     $interesMensual->setValorBase(88945);
     $calculoInteres = $interesMensual->interesAcumulado();
     echo $interesMensual->getInteresesAcumulados();

@@ -62,7 +62,14 @@ date_default_timezone_set("America/Bogota");
                         funcionamiento y Servicio de la deuda</li>
                     <!-- <li onClick="location.href='ccp-bancoproyctos.php'" style="cursor:pointer;">Gastos de inversi&oacute;n</li> -->
                     <li onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" style="cursor:pointer;">Asignar
-                        Presupuesto</li>
+                        Presupuesto de inversión
+                    </li>
+                    <li onClick="location.href='cpp-diferenciaFuentes'" style="cursor:pointer;">
+                        Diferencia entre fuentes de financiamiento
+                    </li>
+                    <li onClick="location.href='cpp-informeCapturaIngresos'" style="cursor:pointer;">
+                        Liquidación de presupuesto de ingresos
+                    </li>
                 </ol>
             </td>
             </tr>

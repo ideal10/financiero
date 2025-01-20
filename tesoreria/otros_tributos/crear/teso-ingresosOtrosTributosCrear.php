@@ -130,7 +130,8 @@
                     $porcentaje = $cuentas[$i]['porcentaje'];
                     $nroCuenta = $cuentas[$i]['cuenta'];
                     $clasificador = $cuentas[$i]['cuenta_clasificadora'];
-                    $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)
+                    $fuente = $cuentas[$i]['fuente'];
+                    $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente)
                     VALUES (
                         '$cabecera[codigo]',
                         '$idConcepto',
@@ -138,7 +139,9 @@
                         '$tipoConcepto',
                         '$porcentaje',
                         '$nroCuenta',
-                        '$clasificador','S')";
+                        '$clasificador',
+                        'S',
+                        '$fuente')";
                     $request = intval(mysqli_query($this->linkbd,$sql));
                 }
             }else{

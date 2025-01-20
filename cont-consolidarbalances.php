@@ -19,7 +19,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Spid - Contabilidad</title>
+		<title>:: Spid - Informes</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -74,15 +74,15 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
-    		<tr><?php menu_desplegable("cont");?></tr>
+    		<tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
+    		<tr><?php menu_desplegable("info");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
 					<a href="cont-consolidarbalances.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" onClick="mypop=window.open('info-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/".$_SESSION['usuario']."chip-$_POST[periodo].csv"; ?>" download="<?php echo "archivos/".$_SESSION['usuario']."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
 
@@ -115,7 +115,7 @@
     		<table class="inicio" align="center">
       		<tr>
         		<td class="titulos" colspan="10">Consolidacion CHIP</td>
-        		<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
+        		<td class="cerrar" style="width:7%;"><a href="info-principal.php">&nbsp;Cerrar</a></td>
      		</tr>
       		<tr>
             	<td class="saludo3" style="width:6%;">Vigencia:</td>
@@ -777,9 +777,11 @@
 						{
 							$noCorrienteDosDigitos = [16,17,18,27];
 							$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+                            $noCorrienteCuatroDigitos = [1970,1975];
 							$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($rowc[0],0,2));
 							$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($rowc[0],0,1));
-							if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
+							$estaEnArrayNocorrienteCuatroDigito = esta_en_array($noCorrienteCuatroDigitos,substr($rowc[0],0,4));
+							if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1 || $estaEnArrayNocorrienteCuatroDigito == 1)
 							{
 								$chk2="checked";
 							}
@@ -834,8 +836,10 @@
 						$salfinal=0;
 						$noCorrienteDosDigitos = [16,17,18,27];
 						$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+                        $noCorrienteCuatroDigitos = [1970,1975];
 						$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($_POST['cuentac'][$x],0,2));
 						$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($_POST['cuentac'][$x],0,1));
+                        $estaEnArrayNocorrienteCuatroDigito = esta_en_array($noCorrienteCuatroDigitos,substr($rowc[0],0,4));
 
 						$ch=esta_en_array($_POST['ctes'], $_POST['cuentac'][$x]);
 						$saldoinicial=$_POST['saldoinic'][$x];
@@ -869,7 +873,7 @@
 								$salfinal=$salfinal;
 							}*/
 						}
-						if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
+						if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1 || $estaEnArrayNocorrienteCuatroDigito == 1)
 						{
 							$ncuentas=substr($_POST['cuentac'][$x],0,1).".".substr($_POST['cuentac'][$x],1,1).".".substr($_POST['cuentac'][$x],2,2).".".substr($_POST['cuentac'][$x],4,2);
 							fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";".round($debitos,2).";".round($creditos,2).";".round($salfinal,2).";0;".round($salfinal,2)."\r\n");

@@ -155,7 +155,7 @@
                         </tr>
                         <tr>
                             <td style = "width: 10%;">
-                                <label class="labelR">Secci&oacute;n:</label>
+                                <label class="labelR">Dependencia</label>
                             </td>
                             <td style = "width: 12%;">
                                 <select style = "width: 98.5%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
@@ -322,7 +322,7 @@
                             <thead>
                                 <tr style="text-align:Center;">
                                     <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
-                                    <th class="titulosnew00" style="width:2%;">Sec. Presupuestal</th>
+                                    <th class="titulosnew00" style="width:2%;">Dependencia</th>
                                     <th class="titulosnew00" style="width:5%;">Rubro</th>
                                     <th class="titulosnew00">Nombre</th>
                                     <th class="titulosnew00" style="width:2%;">Tipo</th>
@@ -386,7 +386,7 @@
 
                                 </tr>
 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[17]) < 0 ? 'colorFila1' : (Math.ceil(row[13]) < Math.ceil(row[14]) ? 'colorFila1' : (Math.ceil(row[14]) < Math.ceil(row[15]) ? 'colorFila1' : (Math.ceil(row[15]) < Math.ceil(row[16]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[17]) < 0 ? 'colorFila1' : (Math.trunc(row[13]) < Math.trunc(row[14]) ? 'colorFila1' : (Math.trunc(row[14]) < Math.trunc(row[15]) ? 'colorFila1' : (Math.trunc(row[15]) < Math.trunc(row[16]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
                                     <td style="width:2%;">{{ row[5] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
                                     <td style="width:5%;">{{ row[0] }}</td>

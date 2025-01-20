@@ -3,7 +3,7 @@
 require"comun.inc";
 require"funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -68,31 +68,31 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	<span id="todastablas2"></span>
 	<span id="ContenidoMirar"></span>
 	<table>
-		<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-		<tr><?php menu_desplegable("plan");?></tr>
+		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
+		<tr><?php menu_desplegable("meci");?></tr>
         <tr>
   			<td colspan="3" class="cinta">
             	<a href="plan-agenda.php" class="mgbt"><img src="imagenes/add.png"  alt="Nuevo" border="0" /></a> 
             	<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" /></a> 
                 <a href="#" id="botbuscar" class="mgbt"><img src="imagenes/buscad.png"/></a> 
-                <a href="#" class="mgbt" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a>
+                <a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a>
    			</td>
 		</tr>
 	</table>	
 	<form name="form1" method="post" action="plan-actareasbusca.php" >
 	<table  class="inicio" align="center" >
 		<tr>
-        	<td class="titulos" colspan="2">:: Buscar Eventos Programados para: <?php $nresul=buscaresponsable($_SESSION[cedulausu]);echo $nresul;?> </td>
-        	<td width="14%" class="cerrar" ><a href="plan-principal.php">Cerrar</a></td>
+        	<td class="titulos" colspan="2">:: Buscar Eventos Programados para: <?php $nresul=buscaresponsable($_SESSION['cedulausu']);echo $nresul;?> </td>
+        	<td width="14%" class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
       	</tr>
         <tr>
         	<td width="11%" class="saludo1" >Seleccionar Estado :</td>
         	<td>
             	<select id="tinforme" name="tinforme" class="elementosmensaje" style="width:30%"  onKeyUp="return tabular(event,this)"  onChange="cargarinforme();" >
-					<option onChange="" value="0" <?php if($_POST[tinforme]=="0"){echo " SELECTED";}?>   >Seleccione....</option>
-                    <option onChange="" value="1" <?php if($_POST[tinforme]=="1"){echo " SELECTED";}?>  >Eventos Vigentes</option>
-                    <option onChange="" value="2"<?php if($_POST[tinforme]=="2"){echo " SELECTED";}?>   >Eventos Vencidos</option>
-                    <option onChange="" value="3"<?php if($_POST[tinforme]=="3"){echo " SELECTED";}?>   >Eventos Cumplidos</option>
+					<option onChange="" value="0" <?php if($_POST['tinforme']=="0"){echo " SELECTED";}?>   >Seleccione....</option>
+                    <option onChange="" value="1" <?php if($_POST['tinforme']=="1"){echo " SELECTED";}?>  >Eventos Vigentes</option>
+                    <option onChange="" value="2"<?php if($_POST['tinforme']=="2"){echo " SELECTED";}?>   >Eventos Vencidos</option>
+                    <option onChange="" value="3"<?php if($_POST['tinforme']=="3"){echo " SELECTED";}?>   >Eventos Cumplidos</option>
            		</select> 
             </td>
        </tr>  

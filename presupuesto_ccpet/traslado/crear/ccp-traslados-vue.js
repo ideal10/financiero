@@ -59,8 +59,8 @@ var app = new Vue({
 
         tipo_traslado: '-1',
         tipos_traslado: [
-			{ text: 'Credito', value: 'C' },
-			{ text: 'Contracredito', value: 'R' }
+            { text: 'Contracredito', value: 'R' },
+			{ text: 'Credito', value: 'C' }
 		],
 
         totalCredito: '$0.00',
