@@ -285,7 +285,7 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
               $v=$pdf->gety();
           } */
     $pdf->setFont('helvetica', 'B', 6);
-    $pdf->ln(15);
+    $pdf->ln(19);
     $v = $pdf->gety();
     if ($v >= 180) {
         $pdf->AddPage();
@@ -300,7 +300,7 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
             $pdf->Line(170, $v, 260, $v);
             $v2 = $pdf->gety();
             $pdf->Cell(150, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-            $pdf->Cell(150, 4, '' . strtoupper($_POST['nomcargo'][0][$x]), 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+            $pdf->Cell(150, 4, '' . strtoupper($_POST['nomcargo'][$x]), 0, 1, 'C', false, 0, 0, false, 'T', 'C');
             $pdf->SetY($v2);
             $pdf->Cell(410, 4, '' . $_POST['ppto'][$x + 1], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
             $pdf->Cell(410, 4, '' . strtoupper($_POST['nomcargo'][$x + 1]), 0, 1, 'C', false, 0, 0, false, 'T', 'C');
