@@ -122,7 +122,7 @@ var app = new Vue({
             this.isLoading = false;
             this.arrSearch = objData;
             this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.searchResultados = this.arrSearchCopy.length;
         },
 		search:function(type=""){
             let search = "";

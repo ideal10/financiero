@@ -28,13 +28,20 @@
             INNER JOIN plan_modalidad_seleccion pm ON pm.codigo = pc.modalidad 
 			WHERE c.vigencia = '$this->intVigencia' AND c.tipo_mov = '201'";
 			$request = $this->select_all($sql);
+            $arrData = [];
             $total = count($request);
             if($total > 0){
-                for ($i=0; $i < $total ; $i++) { 
-                    $request[$i]['valor'] = round($request[$i]['valor']);
+                for ($i=0; $i < $total ; $i++) {
+                    $e = $request[$i]; 
+                    $e['valor'] = round($e['valor']);
+                    $sql = "SELECT * FROM ccpetrp WHERE idcdp = {$e['codigo']} AND vigencia = {$e['vigencia']} AND estado = 'S'";
+                    $requestRp = $this->select_all($sql);
+                    if(empty($requestRp)){
+                        array_push($arrData,$e);
+                    }
                 }
             }
-			return $request;
+			return $arrData;
 		}
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
