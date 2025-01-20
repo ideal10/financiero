@@ -14,6 +14,8 @@
                 if(!empty($data)){
                     define("ESTADO",$data['estado']);
                     $strContrato = $data['contrato'];
+                    $strDocumentoTercero = $data['tercero_info']['codigo'];
+                    $strNombreTercero = $data['tercero_info']['nombre'];
                     $strFechaSolicitud = $data['fecha_solicitud'];
                     $strFechaVencimiento = $data['fecha_vencimiento'];
                     $strAnexos = $data['anexo'];
@@ -145,6 +147,11 @@
                         $pdf->MultiCell(47.5,5,"FECHA DE ACTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(47.5,5,$strFechaActo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     }
+                    $pdf->ln();
+                    $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,5,$strDocumentoTercero,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(100,5,$strNombreTercero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->MultiCell(30,10,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(160,10,$strObjeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);

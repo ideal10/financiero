@@ -100,6 +100,7 @@ var app = new Vue({
 				this.txtContrato = data.contrato;
 				this.objCdp = this.arrCdps.filter(function(e){return e.codigo == data.cdp})[0];
 				this.objTercero = this.arrTerceros.filter(function(e){return e.codigo == data.tercero})[0];
+                this.arrInfo.tercero_info = this.objTercero;
 				this.txtAnexos = data.anexo;
 				this.calcularTotal();
             }else{
