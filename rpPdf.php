@@ -72,6 +72,31 @@
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
+
+            //firmas
+            $this->setY(240);
+            $this->setX(70);
+            $this->SetFont('helvetica','B',6);
+            $this->SetFillColor(153,221,255);
+            $this->cell(70,4,'CERTIFICA','LRTB',0,'C',1);
+            $this->ln();
+            $this->setX(70);
+            $this->SetFont('helvetica','B',6);
+            $this->SetFillColor(255,255,255);
+            $this->cell(70,4,"NOMBRE: ".NOMBRE,'LRTB',0,'L',1);
+            $this->ln();
+            $this->setX(70);
+            $this->SetFont('helvetica','B',6);
+            $this->SetFillColor(255,255,255);
+            $this->cell(70,4,"CARGO: ".CARGO,'LRTB',0,'L',1);
+            $this->ln();
+            $this->setX(70);
+            $this->SetFont('helvetica','',6);
+            $this->SetFillColor(255,255,255);
+            $this->cell(70,20,'Firma','LRTB',0,'C',1);
+            $this->ln();
+
+            $this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
 			$vardirec $vartelef
@@ -117,12 +142,7 @@
         }
         $pdf->SetFillColor(255,255,255);
         $pdf->AddPage();
-        /*if($arrCabecera['tipomovimiento']=="401"){
-            $pdf->SetTextColor(255,0,0);
-            $pdf->SetFont('Helvetica','B',30);
-            $pdf->Cell(190, 10, 'REVERSADO', 00, false, 'C', 0, '', 0, false, 'T', 'M');
-            $pdf->ln();
-        }*/
+       
         $linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 
@@ -191,13 +211,6 @@
         $row_dependencia = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_dependencia));
         $nomDependencia = $row_dependencia["nombre_dependencia"];
 
-
-        // //informacion general
-
-        // //imputacion presupuestal
-        
-
-        // //version cuentas
         $sql_cargo = "SELECT id_cargo FROM pptofirmas WHERE id_comprobante='6' AND vigencia='$vigencia' ORDER BY id_cargo DESC";
         $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
         
@@ -214,6 +227,8 @@
         $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
         $nombre = strtoupper($nombre);
 
+        define("NOMBRE", $nombre);
+        define("CARGO", $cargo);
         
         $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '201'";
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
@@ -378,16 +393,21 @@
                 $nomFuente = $row_fuentes["nombre"];
 
                 $pdf->SetFont('helvetica','',8);
-                    $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,18,"$codTipoGasto - $nomTipoGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,18,"$codDivisionGasto - $nameDivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,18,"$codSubdivisionGasto - $nameSubdivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(15,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
-                    $pdf->ln();
-                    $fill = !$fill;
+                $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25,18,"$codTipoGasto - $nomTipoGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25,18,"$codDivisionGasto - $nameDivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25,18,"$codSubdivisionGasto - $nameSubdivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(15,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+                $pdf->ln();
+                $fill = !$fill;
+
+                $getY = $pdf->getY();
+                if ($getY > 190) {
+                    $pdf->AddPage();
+                }
             }
         }
 
@@ -454,6 +474,11 @@
                 
                 $pdf->ln();
                 $fill = !$fill;
+
+                $getY = $pdf->getY();
+                if ($getY > 190) {
+                    $pdf->AddPage();
+                }
             }
         }
 
@@ -479,6 +504,11 @@
             $pdf->MultiCell(30,5,"VALOR:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,5,"$".number_format($d["valor"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
+
+            $getY = $pdf->getY();
+            if ($getY > 190) {
+                $pdf->AddPage();
+            }
         }
         
         $pdf->MultiCell(150,5,"VALOR TOTAL:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -486,31 +516,6 @@
         
         $pdf->ln();
         $pdf->ln();
-        // $pdf->ln();
-        // }
 
-        //Campo para recibido y sello
-        $getY = $pdf->getY();
-        $pdf->setX(70);
-        $pdf->SetFont('helvetica','B',6);
-        $pdf->SetFillColor(153,221,255);
-        $pdf->cell(70,4,'CERTIFICA','LRTB',0,'C',1);
-        $pdf->ln();
-        $pdf->setX(70);
-        $pdf->SetFont('helvetica','B',6);
-        $pdf->SetFillColor(255,255,255);
-        $pdf->cell(70,4,"NOMBRE: $nombre",'LRTB',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(70);
-        $pdf->SetFont('helvetica','B',6);
-        $pdf->SetFillColor(255,255,255);
-        $pdf->cell(70,4,"CARGO: $cargo",'LRTB',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(70);
-        $pdf->SetFont('helvetica','',6);
-        $pdf->SetFillColor(255,255,255);
-        $pdf->cell(70,20,'Firma','LRTB',0,'C',1);
-        $pdf->ln();
         $pdf->Output('certificado_rp'.'.pdf', 'I');
-    // }
 ?>
