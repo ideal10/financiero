@@ -194,14 +194,14 @@
 
 		$pdf->SetFillColor(255,255,255);
 		$pdf->SetFont('helvetica','I',7);
-		$pdf->Cell(22,$altura,($i+1),1,0,'C',true,0,1,false,'T','C');
-		$pdf->Cell(30,$altura,$arreglocodigos[$i],1,0,'C',true,0,1,false,'T','C');
-		$pdf->MultiCell(67, $altura, $rowp[0], 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');
-		$pdf->MultiCell(30, $altura, $duracionEstimada, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->Cell(35,$altura,$row2[0],1,0,'C',true,0,1,false,'T','C');
-		$pdf->MultiCell(30, $altura, $fecha, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->MultiCell(58, $altura, $contacto, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->ln($altura);
+		$pdf->Cell(22,8,($i+1),1,0,'C',true,0,1,false,'T','C');
+		$pdf->Cell(30,8,$arreglocodigos[$i],1,0,'C',true,0,1,false,'T','C');
+		$pdf->MultiCell(67, 8, $rowp[0], 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');
+		$pdf->MultiCell(30, 8, $duracionEstimada, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+		$pdf->Cell(35,8,$row2[0],1,0,'C',true,0,1,false,'T','C');
+		$pdf->MultiCell(30, 8, $fecha, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+		$pdf->MultiCell(58, 8, $contacto, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+		$pdf->ln();
 	}
 	$pdf->ln(7);
 	$y=$pdf->GetY();
