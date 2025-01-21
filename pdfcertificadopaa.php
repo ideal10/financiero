@@ -173,7 +173,7 @@
 		
 		$modalidad=$row[1];
 		$duracion=explode("/",$row[0]);
-		$duracionEstimada = $duracion[0] . " Dias " . $duracion[1] . " Meses ";
+		$duracionEstimada = $duracion[0] . " Meses ";
 		$fecha=$row[2];
 		$contacto = $row[3];
 		
@@ -194,13 +194,15 @@
 
 		$pdf->SetFillColor(255,255,255);
 		$pdf->SetFont('helvetica','I',7);
-		$pdf->Cell(22,8,($i+1),1,0,'C',true,0,1,false,'T','C');
-		$pdf->Cell(30,8,$arreglocodigos[$i],1,0,'C',true,0,1,false,'T','C');
-		$pdf->MultiCell(67, 8, $rowp[0], 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');
-		$pdf->MultiCell(30, 8, $duracionEstimada, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->Cell(35,8,$row2[0],1,0,'C',true,0,1,false,'T','C');
-		$pdf->MultiCell(30, 8, $fecha, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->MultiCell(58, 8, $contacto, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
+
+		$pdf->MultiCell(22,10,($i+1),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,$arreglocodigos[$i],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(67,10,$rowp[0],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,$duracionEstimada,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(35,10,$row2[0],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(58,10,"ADRISSA MARÍA ARAGÓN PARDO Secretario General y de Gobierno secretariageneral@cumaribo-vichada.gov.co 3124357963","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+
 		$pdf->ln();
 	}
 	$pdf->ln(7);
