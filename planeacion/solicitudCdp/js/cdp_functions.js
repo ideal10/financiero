@@ -15,9 +15,6 @@ var app = new Vue({
             fechaVencimiento: '',
             diasASumar: 120,
             fechaMax: '',
-            /* tipo cdp */
-            statusCdp: false,
-            tipoCdp: 0,
             /* area */
             areas: [],
             codArea: '',
@@ -240,7 +237,6 @@ var app = new Vue({
             this.numeroActo = objData.cabecera.numero_acto;
             this.fechaActo = objData.cabecera.fecha_acto;
             this.objeto = objData.cabecera.objeto;
-            this.tipoCdp = objData.cabecera.tipo_cdp == 1 ? true : false;
             this.estado = objData.cabecera.estado;
             this.arrayDetalles = objData.detalle;
             this.valorTotalDet = objData.total;
@@ -248,9 +244,6 @@ var app = new Vue({
         },
 
         /* metodos para procesar información */
-        cambioTipoCdp() {
-            this.tipoCdp = this.tipoCdp == 1 ? 0 : 1;
-        }, 
         
         sumaDias() {
             const fecha = new Date(this.fechaSolicitud);
@@ -622,8 +615,13 @@ var app = new Vue({
                 return false;
             }
 
-            if ( this.idPaa == "" && this.tipoCdp == 0) {
+            if (this.idPaa === "") {
                 Swal.fire("Atención!","Por favor selecciona un código de plan anual de adquisiciones","warning");
+                return false;
+            }
+
+            if (this.idPaa == 0 && this.tipoDocumento != 2) {
+                Swal.fire("Atención!","Si el plan de compras no es aplicable para esta solicitud, selecciona el acto administrativo correspondiente.","warning");
                 return false;
             }
 
@@ -666,7 +664,6 @@ var app = new Vue({
             formData.append("tipoContrato",this.tipoContrato);
             formData.append("numeroActo",this.numeroActo);
             formData.append("fechaActo",this.fechaActo);
-            formData.append("tipoCdp",this.tipoCdp);
             formData.append("detalles", JSON.stringify(this.arrayDetalles));
 
             Swal.fire({

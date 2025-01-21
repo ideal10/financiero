@@ -29,6 +29,18 @@
         public function get_plan_compras() {
             $sql = "SELECT p.id, p.codplan AS codigo, p.descripcion, m.nombre AS nombre_modalidad, valortotalest AS valor_total, valorestvigactual AS valor_vigencia FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.estado = 'S' AND p.vigencia = '$this->vigencia' ORDER BY p.id";
             $data = $this->select_all($sql);
+
+            $manual_row = [
+                'id' => 0,
+                'codigo' => '0',
+                'descripcion' => 'NO APLICA',
+                'nombre_modalidad' => 'NO APLICA',
+                'valor_total' => 0,
+                'valor_vigencia' => 0
+            ];
+
+            array_unshift($data, $manual_row);
+
             return $data;
         }
 
@@ -180,13 +192,23 @@
             return $data;
         }
 
+        public function get_data_plan_compras($idPaa) {
+            $sql = "SELECT codplan, descripcion, modalidad FROM contraplancompras WHERE id = $idPaa";
+            $data = $this->select($sql);
+            return $data;
+        }
+
+        public function get_name_modalidad($codigo) {
+            $sql = "SELECT nombre FROM plan_modalidad_seleccion WHERE codigo = '$codigo'";
+            $data = $this->select($sql);
+            return $data["nombre"];
+        }
+
         public function get_data_cab($id) {
             $sql = "SELECT psc.consecutivo, 
             psc.fecha_solicitud, 
             psc.fecha_vencimiento,
-            pc.codplan AS codigo_plan_compras,
-            pc.descripcion AS descripcion_plan_compras,
-            pms.nombre AS nombre_modalidad,
+            psc.id_paa,
             pa.nombrearea,
             psc.tipo_presupuesto,
             psc.sector AS cod_sector,
@@ -203,14 +225,22 @@
             FROM plan_solicitud_cdp AS psc
             INNER JOIN planacareas AS pa
             ON psc.id_area_solicitante = pa.codarea
-            LEFT JOIN contraplancompras AS pc
-            ON psc.id_paa = pc.id
-            LEFT JOIN plan_modalidad_seleccion AS pms
-            ON pc.modalidad = pms.codigo
             LEFT JOIN ccpetsectores AS s
             ON psc.sector = s.codigo
             WHERE psc.id = $id";
             $data = $this->select($sql);
+
+            if ($data["id_paa"] != 0) {
+                $planCompras = $this->get_data_plan_compras($data["id_paa"]);
+                $data["codigo_plan_compras"] = $planCompras["codplan"];
+                $data["descripcion_plan_compras"] = $planCompras["descripcion"];
+                $data["nombre_modalidad"] = $this->get_name_modalidad($planCompras["modalidad"]);
+            } else {
+                $data["codigo_plan_compras"] = "NO APLICA";
+                $data["nombre_modalidad"] = "NO APLICA";
+                $data["descripcion_plan_compras"] = "NO APLICA";
+            }
+
             return $data;
         }
         
@@ -254,7 +284,7 @@
         /* Create data */
         public function create_cab($data) {
             $consecutivo = $this->search_consec($this->vigencia);
-            $sql = "INSERT INTO plan_solicitud_cdp (vigencia, consecutivo, fecha_solicitud, fecha_vencimiento, id_area_solicitante, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto, objeto, estado, tipo_cdp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO plan_solicitud_cdp (vigencia, consecutivo, fecha_solicitud, fecha_vencimiento, id_area_solicitante, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto, objeto, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
             $values = [
                 $this->vigencia,
@@ -271,8 +301,7 @@
                 $data["numeroActo"],
                 $data["fechaActo"],
                 $data["objeto"],
-                "S",
-                $data["tipoCdp"]
+                "S"
             ];
 
             $resp = $this->insert($sql, $values);

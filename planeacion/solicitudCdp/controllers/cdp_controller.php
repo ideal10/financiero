@@ -111,7 +111,6 @@
                     "tipoContrato" => $_POST["tipoContrato"],
                     "numeroActo" => $_POST["numeroActo"],
                     "fechaActo" => $_POST["fechaActo"],
-                    "tipoCdp" => $_POST["tipoCdp"],
                     "objeto" => strClean(replaceChar($_POST["objeto"]))
                 ];
                 $resp = $this->create_cab($dataCab);

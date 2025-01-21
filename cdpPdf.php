@@ -209,10 +209,16 @@
     }
 
     //informacion general
-    $sql_plan_compras = "SELECT p.codplan AS codigo, m.nombre AS nombre_modalidad FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.id = $paaId AND p.estado = 'S'";
-    $row_plan_compras = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_plan_compras));
-    $paaCod = $row_plan_compras["codigo"];
-    $modalidad = strtoupper(replaceChar($row_plan_compras["nombre_modalidad"]));
+    if ($paaId != 0) {
+        $sql_plan_compras = "SELECT p.codplan AS codigo, m.nombre AS nombre_modalidad FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.id = $paaId AND p.estado = 'S'";
+        $row_plan_compras = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_plan_compras));
+        $paaCod = $row_plan_compras["codigo"];
+        $modalidad = strtoupper(replaceChar($row_plan_compras["nombre_modalidad"]));
+    } else {
+        $paaCod = "NO APLICA";
+        $modalidad = "NO APLICA";
+    }
+    
 
     //imputacion presupuestal
     $sql_det = "SELECT s.cuenta, s.fuente AS codFuente, s.indicador AS codIndicador, b.codigo AS bpin, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId";
