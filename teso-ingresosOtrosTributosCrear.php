@@ -88,7 +88,7 @@
                     <h2 class="titulos m-0">Crear ingreso</h2>
                     <div ref="rTabs" class="nav-tabs p-1">
                         <div class="nav-item active" @click="showTab(1)">Ingresos</div>
-                        <div class="nav-item" v-if="selectSimple = 'S'" @click="showTab(2)">Fuentes</div>
+                        <div class="nav-item" v-if="selectSimple == 'S'" @click="showTab(2)">Fuentes</div>
                     </div>
                     <div ref="rTabsContent" class="nav-tabs-content">
                         <div class="nav-content active">
