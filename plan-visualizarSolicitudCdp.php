@@ -192,6 +192,7 @@
                                     <th>Indicador</th>
                                     <th>BPIN</th>
                                     <th>Detalle sectorial</th>
+                                    <th>Sectorial gasto</th>
                                     <th>Politica</th>
                                     <th>Valor</th>
                                 </tr>
@@ -208,13 +209,14 @@
                                     <td>{{det.codIndicador}}</td>
                                     <td>{{det.bpin}}</td>
                                     <td>{{det.codSectorial}}</td>
+                                    <td>{{det.codSectorialGasto}}</td>
                                     <td>{{det.codPoliticaPublica}}</td>
                                     <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
                                 </tr>
                             </tbody>
                             <tfoot>
                                 <tr class="fw-bold">
-                                    <td class="text-right" colspan="11">Total:</td>
+                                    <td class="text-right" colspan="12">Total:</td>
                                     <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
                                 </tr>
                             </tfoot>

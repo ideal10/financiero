@@ -17,7 +17,8 @@
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
                     "detalleSectorial" => $this->get_detalles_sectorial(),
-                    "politicasPublicas" => $this->get_politicas_publicas()
+                    "politicasPublicas" => $this->get_politicas_publicas(),
+                    "codigos_sectoriales"=>$this->selectCodigosSectoriales()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }

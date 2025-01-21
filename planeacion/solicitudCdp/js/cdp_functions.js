@@ -79,7 +79,10 @@ var app = new Vue({
             idBpin: '',
             modalDetalleSectorial: false,
             arraySectorial: [], arraySectorialCopy: [],
+            tipoCodigoSectorial:"0",
+            codigoSectorial:"0",
             codSectorial: '0',
+            codGastoSectorial: '0',
             modalPoliticaPublica: false,
             politicasPublicas: [], politicasPublicasCopy: [],
             codPoliticaPublica: '1',
@@ -477,7 +480,20 @@ var app = new Vue({
                     break;
 
                 case "modalDetSectorial":
-                    this.codSectorial = item.id;
+                    if(this.tipoCodigoSectorial == 1){
+                        if(item.codigo == 0){
+                            Swal.fire("Atención", "El sectorial gasto debe ser distinto a 0","warning");
+                            return false;
+                        }
+                        this.codGastoSectorial = item.codigo;
+                    }else{
+                        if((app.codSector == "19" || app.codSector == "22") && item.codigo == 0){
+                            Swal.fire("Atención", "El detalle sectorial debe ser distinto a 0","warning");
+                            return false;
+                        }
+                        this.codSectorial = item.id;
+                        this.codigoSectorial = item.codigo;
+                    }
                     this.modalDetalleSectorial = false;
                     this.arraySectorial = this.arraySectorialCopy;
                     break;
@@ -560,6 +576,24 @@ var app = new Vue({
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
+                if(app.codSector == "22" || app.codSector == "19"){
+                    if(app.codSectorial == ""){
+                        Swal.fire("Atención!","Debe seleccionar el detalle sectorial","warning");
+                        return false;
+                    }
+                    if(app.codSectorial == "0"){
+                        Swal.fire("Atención!","El detalle sectorial debe ser distinto a 0","warning");
+                        return false;
+                    }
+                    if(app.codSector == "19" && app.codGastoSectorial == ""){
+                        Swal.fire("Atención!","Debe seleccionar el sectorial gasto","warning");
+                        return false;
+                    }
+                    if(app.codSector == "19" && app.codGastoSectorial == "0"){
+                        Swal.fire("Atención!","El sectorial gasto debe ser distinto a 0","warning");
+                        return false;
+                    }
+                }
             } 
             
             if (parseFloat(this.saldo) < parseFloat(this.valor)) {
@@ -582,7 +616,9 @@ var app = new Vue({
                 codIndicador: this.codIndicador,
                 bpin: this.codBpin,
                 idBpin: this.idBpin,
-                codSectorial: this.codSectorial,
+                codSectorial: this.codigoSectorial,
+                idSectorial:this.codSectorial,
+                codGastoSectorial:this.codGastoSectorial,
                 codPoliticaPublica: this.codPoliticaPublica,
                 valor: this.valor
             });
@@ -592,6 +628,13 @@ var app = new Vue({
             this.saldo = this.saldo - this.valor;
             this.valor = "";
             this.valorFormat = "";
+            this.codGastoSectorial = "0";
+            if(app.codSector == "19" || app.codSector =="22"){
+                this.codigoSectorial ="";
+                if(app.codSector =="19"){
+                    codGastoSectorial="";
+                }
+            }
             //this.calcularSaldo();
             //this.saldo
             /* this.tipoPresuDet = this.cuenta = this.codFuente = this.cpc = this.codPrograma = this.codSubPrograma = this.codProducto = this.codIndicador = this.codBpin = this.idBpin = this.codSectorial = this.codPoliticaPublica = this.saldo = this.valorFormat = this.valor = ""; */

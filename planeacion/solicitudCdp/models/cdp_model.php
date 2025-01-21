@@ -1,4 +1,4 @@
-<?php
+ <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../funciones.inc';
@@ -19,6 +19,11 @@
         }
 
         /* Read data */
+        public function selectCodigosSectoriales(){
+            $sql = "SELECT * FROM ppto_codigos_sectoriales";
+            $request = $this->select_all($sql);
+            return $request;
+        }
         public function get_fecha_max() {
             $sql = "SELECT MAX(fecha_solicitud) AS fecha FROM plan_solicitud_cdp WHERE estado = 'S'";
             $data = $this->select($sql);
@@ -256,6 +261,7 @@
             bpin.codigo AS bpin,
             scdp.id_detalle_sectorial AS codSectorial,
             scdp.id_politica_publica AS codPoliticaPublica,
+            scdp.id_sectorial_gasto AS codSectorialGasto,
             scdp.valor
             FROM plan_solicitud_cdp_det AS scdp
             INNER JOIN pptoseccion_presupuestal AS dependencia
@@ -311,7 +317,8 @@
         }
 
         public function create_det($id, $data){
-            $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, 
+            cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor,id_sectorial_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
             
             foreach ($data as $d) {
                 $values = [
@@ -327,7 +334,8 @@
                     $d["idBpin"],
                     $d["codSectorial"],
                     $d["codPoliticaPublica"],
-                    $d["valor"]
+                    $d["valor"],
+                    $d["codGastoSectorial"]
                 ]; 
         
                 $this->insert($sql, $values);
