@@ -376,6 +376,9 @@
         $con = new Mysql();
         $sql= "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $code";
         $request = $con->select($sql);
+        if(empty($request)){
+            $request['id_cc'] = "01";
+        }
         return $request;
     }
     function getConceptoDet($code,$module,$type,$center,$date=""){

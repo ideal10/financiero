@@ -11,7 +11,8 @@
                     "terceros"=>$this->selectTerceros(),
                     "centros"=>$this->selectCentroCostos(),
                     "ingresos"=>$this->selectIngresos(),
-                    "liquidaciones"=>$this->selectLiquidaciones()
+                    "liquidaciones"=>$this->selectLiquidaciones(),
+                    "secciones"=>$this->selectSeccionesPresupuestales()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

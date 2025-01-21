@@ -92,13 +92,13 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            console.log(objData);
             if(objData.status){
                 const ingreso = objData.ingreso;
                 const detalles = objData.ingreso.detalles;
                 this.arrConsecutivos = objData.consecutivos;
                 this.intIdConsecutivo = objData.consecutivo;
                 this.arrConceptos = objData.conceptos;
+                this.arrSecciones = objData.secciones;
                 this.arrModalCuentas = objData.modal_cuentas.data;
                 this.arrModalServicios = objData.modal_servicios.data;
                 this.arrModalBienes = objData.modal_bienes.data;

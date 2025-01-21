@@ -131,7 +131,7 @@
                                     <input type="text" v-model="objFuente.nombre" disabled>
                                 </div>
                             </div>
-                            <div class="form-control w-50">
+                            <div class="form-control w-50" v-show="objIngreso.tipo == 'S'">
                                 <label class="form-label">Sección presupuestal:</label>
                                 <select v-model="selectCentro">
                                     <option v-for="(data,index) in arrCentros" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
@@ -151,7 +151,7 @@
                                 <thead class="text-center">
                                     <tr>
                                         <th>Ingreso</th>
-                                        <th>Centro de costo</th>
+                                        <th>Sección presupuestal</th>
                                         <th>Fuente</th>
                                         <th>Valor</th>
                                         <th>Opciones</th>
