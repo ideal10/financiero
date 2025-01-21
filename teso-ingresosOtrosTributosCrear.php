@@ -86,184 +86,195 @@
             <article class="bg-white">
                 <div>
                     <h2 class="titulos m-0">Crear ingreso</h2>
-                    <div>
-                        <p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-                        <div class="w-100 d-flex">
-                            <div class="w-50 d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">Nombre ingreso <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text" v-model="strNombre">
-                                </div>
-                            </div>
-                            <div class="w-50 d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">Precio venta <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text" v-model="intPrecio" class="text-right">
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">Terceros <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectTerceros">
-                                        <option value="1" >Si</option>
-                                        <option value="2" selected>No</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="w-100 d-flex">
-                            <div class="w-50 d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">Tipo <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectSimple">
-                                        <option value="S" selected>Simple</option>
-                                        <option value="C">Compuesto</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">Destino <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectDestino">
-                                        <option value="" selected>Otros</option>
-                                        <option value="D" selected>Departamental</option>
-                                        <option value="N">Nacional</option>
-                                        <option value="M">Municipal</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="w-50 d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">Tipo ingreso <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectTipoIngreso">
-                                        <option value="" selected>Otro</option>
-                                        <option value="normal" selected>Normal</option>
-                                        <option value="sgr">SGR</option>
-                                        <option value="sgp">SGP</option>
-                                        <option value="salud">Salud ssf</option>
-                                        <option value="educacion">Educacion ssf</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label">Contabilizar liquidacion <span class="text-danger fw-bolder">*</span>:</label>
-                                    <select v-model="selectContabilizar">
-                                        <option value="S" selected>Si</option>
-                                        <option value="N">No</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
+                    <div ref="rTabs" class="nav-tabs p-1">
+                        <div class="nav-item active" @click="showTab(1)">Retenciones e ingresos</div>
+                        <div class="nav-item" @click="showTab(2)">Detalle</div>
                     </div>
-                    <h2 class="titulos m-0">Detalle</h2>
-                    <div class="w-100 d-flex">
-                        <div class="w-50 d-flex">
-                            <div class="form-control">
-                                <label class="form-label">Concepto contable <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectConcepto">
-                                    <option disabled selected>Seleccione</option>
-                                    <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.nombre">
-                                        {{ data.codigo+"-"+data.nombre}}
-                                    </option>
-                                </select>
-                            </div>
-                            <div class="form-control" v-show="selectTerceros == 2">
-                                <label class="form-label">¿Afecta presupuesto? <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectIsPresupuesto" @change="afectaPresupuesto">
-                                    <option value="1">No</option>
-                                    <option value="2">Si</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="w-50 d-flex">
-                            <div class="form-control" v-show="selectIsPresupuesto == 2 && selectTerceros == 2">
-                                <label class="form-label" for="">Cuenta presupuestal<span class="text-danger fw-bolder">*</span>:</label>
-                                <div class="d-flex">
-                                    <input type="text"  class="colordobleclik w-25" v-model="objCuenta.codigo" @dblclick="isModal=true" readonly>
-                                    <input type="text" v-model="objCuenta.nombre" disabled readonly>
-                                </div>
-                            </div>
-                            <div class="form-control" v-show="intType == 1 && selectIsPresupuesto == 2 && selectTerceros == 2">
-                                <label class="form-label" for="">CUIN <span class="text-danger fw-bolder">*</span>:</label>
-                                <div class="d-flex">
-                                    <input type="text"  class="colordobleclik w-25" v-model="objCuin.codigo" @dblclick="isModalCuin=true" readonly>
-                                    <input type="text" v-model="objCuin.nombre" disabled readonly>
-                                </div>
-                            </div>
-                            <div class="form-control" v-show="intType == 2 && selectIsPresupuesto == 2 && selectTerceros == 2">
-                                <label class="form-label" for="">Bienes transportables <span class="text-danger fw-bolder">*</span>:</label>
-                                <div class="d-flex">
-                                    <input type="text"  class="colordobleclik w-25" v-model="objBienes.codigo" @dblclick="isModalBienes=true" readonly>
-                                    <input type="text" v-model="objBienes.nombre" disabled readonly>
-                                </div>
-                            </div>
-                            <div class="form-control" v-show="intType == 3 && selectIsPresupuesto == 2 && selectTerceros == 2">
-                                <label class="form-label" for="">Servicios <span class="text-danger fw-bolder">*</span>:</label>
-                                <div class="d-flex">
-                                    <input type="text"  class="colordobleclik w-25" v-model="objServicio.codigo" @dblclick="isModalServicios=true" readonly>
-                                    <input type="text" v-model="objServicio.nombre" disabled readonly>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="w-100 d-flex">
-                        <div class="w-50 d-flex">
-                            <div class="form-control">
-                                <label class="form-label">Porcentaje <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="number" v-model="intPorcentaje" class="text-right">
-                            </div>
-                            <div class="form-control" v-if="selectSimple =='C'">
-                                <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectSeccion">
-                                    <option disabled selected>Seleccione</option>
-                                    <option v-for="(data,index) in arrSecciones" :key="index" :value="data.codigo">
-                                        {{ data.codigo+"-"+data.nombre}}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="w-50 d-flex" v-if="selectSimple =='C'">
-                            <div class="form-control" >
-                                <label class="form-label" for="">Fuentes <span class="text-danger fw-bolder">*</span>:</label>
-                                <div class="d-flex">
-                                    <input type="text"  class="colordobleclik w-25" v-model="objFuenteComp.codigo" @dblclick="isModalFuenteComp=true" readonly>
-                                    <input type="text" v-model="objFuenteComp.nombre" disabled readonly>
-                                </div>
-                            </div>
-                            <div class="form-control justify-between w-25">
-                                <label for=""></label>
-                                <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="table-responsive" style="max-height:30vh;" v-if="selectSimple =='C'">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Cuenta CCPET</th>
-                                    <th>Seccion presupuestal</th>
-                                    <th>Fuente</th>
-                                    <th>Concepto</th>
-                                    <th>Cuenta clasificadora</th>
-                                    <th>Porcentaje</th>
-                                    <th>
-                                        <div class="d-flex justify-center">
-                                            <button type="button" @click="del()" class="btn btn-danger">x</button>
+                    <div ref="rTabsContent" class="nav-tabs-content">
+                        <div class="nav-content active">
+                            <div>
+                                <p class="m-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+                                <div class="w-100 d-flex">
+                                    <div class="w-50 d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label">Nombre ingreso <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" v-model="strNombre">
                                         </div>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(data,index) in arrDetalleIngreso" :key="index">
-                                    <td>{{ data.cuenta }} - {{ data.nombre_cuenta }}</td>
-                                    <td>{{ data.seccion }} - {{ data.nombre_seccion }}</td>
-                                    <td>{{ data.fuente }} - {{ data.nombre_fuente }}</td>
-                                    <td>{{ data.concepto }}</td>
-                                    <td>{{ data.cuenta_clasificadora }}</td>
-                                    <td>{{ data.porcentaje }}%</td>
-                                    <td>
-                                        <div class="d-flex justify-center">
-                                            <button type="button" @click="del(index)" class="btn btn-danger">x</button>
+                                    </div>
+                                    <div class="w-50 d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label">Precio venta <span class="text-danger fw-bolder">*</span>:</label>
+                                            <input type="text" v-model="intPrecio" class="text-right">
                                         </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        <div class="form-control">
+                                            <label class="form-label">Terceros <span class="text-danger fw-bolder">*</span>:</label>
+                                            <select v-model="selectTerceros">
+                                                <option value="1" >Si</option>
+                                                <option value="2" selected>No</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="w-100 d-flex">
+                                    <div class="w-50 d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label">Tipo <span class="text-danger fw-bolder">*</span>:</label>
+                                            <select v-model="selectSimple">
+                                                <option value="S" selected>Simple</option>
+                                                <option value="C">Compuesto</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label">Destino <span class="text-danger fw-bolder">*</span>:</label>
+                                            <select v-model="selectDestino">
+                                                <option value="" selected>Otros</option>
+                                                <option value="D" selected>Departamental</option>
+                                                <option value="N">Nacional</option>
+                                                <option value="M">Municipal</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="w-50 d-flex">
+                                        <div class="form-control">
+                                            <label class="form-label">Tipo ingreso <span class="text-danger fw-bolder">*</span>:</label>
+                                            <select v-model="selectTipoIngreso">
+                                                <option value="" selected>Otro</option>
+                                                <option value="normal" selected>Normal</option>
+                                                <option value="sgr">SGR</option>
+                                                <option value="sgp">SGP</option>
+                                                <option value="salud">Salud ssf</option>
+                                                <option value="educacion">Educacion ssf</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label">Contabilizar liquidacion <span class="text-danger fw-bolder">*</span>:</label>
+                                            <select v-model="selectContabilizar">
+                                                <option value="S" selected>Si</option>
+                                                <option value="N">No</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h2 class="titulos m-0">Detalle</h2>
+                            <div class="w-100 d-flex">
+                                <div class="w-50 d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Concepto contable <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select v-model="selectConcepto">
+                                            <option disabled selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.nombre">
+                                                {{ data.codigo+"-"+data.nombre}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control" v-show="selectTerceros == 2">
+                                        <label class="form-label">¿Afecta presupuesto? <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select v-model="selectIsPresupuesto" @change="afectaPresupuesto">
+                                            <option value="1">No</option>
+                                            <option value="2">Si</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="w-50 d-flex">
+                                    <div class="form-control" v-show="selectIsPresupuesto == 2 && selectTerceros == 2">
+                                        <label class="form-label" for="">Cuenta presupuestal<span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text"  class="colordobleclik w-25" v-model="objCuenta.codigo" @dblclick="isModal=true" readonly>
+                                            <input type="text" v-model="objCuenta.nombre" disabled readonly>
+                                        </div>
+                                    </div>
+                                    <div class="form-control" v-show="intType == 1 && selectIsPresupuesto == 2 && selectTerceros == 2">
+                                        <label class="form-label" for="">CUIN <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text"  class="colordobleclik w-25" v-model="objCuin.codigo" @dblclick="isModalCuin=true" readonly>
+                                            <input type="text" v-model="objCuin.nombre" disabled readonly>
+                                        </div>
+                                    </div>
+                                    <div class="form-control" v-show="intType == 2 && selectIsPresupuesto == 2 && selectTerceros == 2">
+                                        <label class="form-label" for="">Bienes transportables <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text"  class="colordobleclik w-25" v-model="objBienes.codigo" @dblclick="isModalBienes=true" readonly>
+                                            <input type="text" v-model="objBienes.nombre" disabled readonly>
+                                        </div>
+                                    </div>
+                                    <div class="form-control" v-show="intType == 3 && selectIsPresupuesto == 2 && selectTerceros == 2">
+                                        <label class="form-label" for="">Servicios <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text"  class="colordobleclik w-25" v-model="objServicio.codigo" @dblclick="isModalServicios=true" readonly>
+                                            <input type="text" v-model="objServicio.nombre" disabled readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="w-100 d-flex">
+                                <div class="w-50 d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Porcentaje <span class="text-danger fw-bolder">*</span>:</label>
+                                        <input type="number" v-model="intPorcentaje" class="text-right">
+                                    </div>
+                                    <div class="form-control" v-if="selectSimple =='C'">
+                                        <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+                                        <select v-model="selectSeccion">
+                                            <option disabled selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrSecciones" :key="index" :value="data.codigo">
+                                                {{ data.codigo+"-"+data.nombre}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="w-50 d-flex" v-if="selectSimple =='C'">
+                                    <div class="form-control" >
+                                        <label class="form-label" for="">Fuentes <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text"  class="colordobleclik w-25" v-model="objFuenteComp.codigo" @dblclick="isModalFuenteComp=true" readonly>
+                                            <input type="text" v-model="objFuenteComp.nombre" disabled readonly>
+                                        </div>
+                                    </div>
+                                    <div class="form-control justify-between w-25">
+                                        <label for=""></label>
+                                        <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive" style="max-height:30vh;" v-if="selectSimple =='C'">
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>Cuenta CCPET</th>
+                                            <th>Seccion presupuestal</th>
+                                            <th>Fuente</th>
+                                            <th>Concepto</th>
+                                            <th>Cuenta clasificadora</th>
+                                            <th>Porcentaje</th>
+                                            <th>
+                                                <div class="d-flex justify-center">
+                                                    <button type="button" @click="del()" class="btn btn-danger">x</button>
+                                                </div>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrDetalleIngreso" :key="index">
+                                            <td>{{ data.cuenta }} - {{ data.nombre_cuenta }}</td>
+                                            <td>{{ data.seccion }} - {{ data.nombre_seccion }}</td>
+                                            <td>{{ data.fuente }} - {{ data.nombre_fuente }}</td>
+                                            <td>{{ data.concepto }}</td>
+                                            <td>{{ data.cuenta_clasificadora }}</td>
+                                            <td>{{ data.porcentaje }}%</td>
+                                            <td>
+                                                <div class="d-flex justify-center">
+                                                    <button type="button" @click="del(index)" class="btn btn-danger">x</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="nav-content">
+                            
+                        </div>
                     </div>
                 </div>
             </article>

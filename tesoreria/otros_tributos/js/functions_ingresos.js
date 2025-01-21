@@ -205,6 +205,32 @@ var app = new Vue({
                 this.objFuenteComp.nombre = item.nombre;
             }
         },
+        addFuente: function(){
+            if(this.objFuente.codigo == ""){
+                Swal.fire("Error","Debe elegir una fuente.","error");
+                return false;
+            }
+            const fuente = this.objFuente;
+            const arrFuentes = this.arrDetalleFuentes;
+            const totalFuente = arrFuentes.length;
+            if(totalFuente > 0){
+                let flag = true;
+                arrFuentes.forEach(element => {
+                    if(element.codigo == this.objFuente.codigo){
+                        flag = false;
+                    }
+                });
+                if(!flag){
+                    Swal.fire("Error","Esta fuente ya ha sido agregada, intente con otra.","error");
+                    return false;
+                }
+            }
+            this.arrDetalleFuentes.push(fuente);
+            this.objFuente = {"codigo":"","nombre":""}
+        },
+        delFuente: function(index){
+            this.arrDetalleFuentes.splice(index,1);
+        },
         add: function(){
             let clasificador = "";
             let cuentaCodigo = this.objCuenta.codigo;
