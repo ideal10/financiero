@@ -175,10 +175,16 @@
         $tipoPresupuesto = $row_solicitud_cdp["tipo_presupuesto"];
         $tipoDocumento = $row_solicitud_cdp["tipo_contrato_o_acto"];
 
-        $sql_plan_compras = "SELECT p.codplan AS codigo, m.nombre AS nombre_modalidad FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.id = $paaId AND p.estado = 'S'";
-        $row_plan_compras = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_plan_compras));
-        $paaCod = $row_plan_compras["codigo"];
-        $modalidad = strtoupper(replaceChar($row_plan_compras["nombre_modalidad"]));
+        if ($paaId != 0) {
+            $sql_plan_compras = "SELECT p.codplan AS codigo, m.nombre AS nombre_modalidad FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.id = $paaId AND p.estado = 'S'";
+            $row_plan_compras = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_plan_compras));
+            $paaCod = $row_plan_compras["codigo"];
+            $modalidad = strtoupper(replaceChar($row_plan_compras["nombre_modalidad"]));
+        } else {
+            $paaCod = "NO APLICA";
+            $modalidad = "NO APLICA";
+        }
+        
 
         $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
         if ($tipoPresupuesto == 1) {
@@ -278,11 +284,12 @@
         $pdf->MultiCell(22,5,$inv,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,5,"FUN/INV","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(22,5,$fun_inv,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->ln();
         if ($tipoPresupuesto == 1) {
+            $pdf->ln();
             $pdf->MultiCell(50,5,"TIPO DE GASTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(140,5,$nombreGasto,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         } else if ($tipoPresupuesto == 2) {
+            $pdf->ln();
             $pdf->MultiCell(50,5,"CODIGO SECTOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,5,$codSector,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,5,"NOMBRE SECTOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);

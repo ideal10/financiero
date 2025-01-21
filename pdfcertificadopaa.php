@@ -10,6 +10,7 @@
 		public function Header()
 		{
 			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
@@ -48,6 +49,7 @@
 		public function Footer() 
 		{
 			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email,razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			$razon="";
@@ -86,6 +88,7 @@
 	
 	$pdf->AddPage();// add a page
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
     $res=mysqli_query($linkbd,$sqlr);
     $rowCargo=mysqli_fetch_row($res);
@@ -170,7 +173,7 @@
 		
 		$modalidad=$row[1];
 		$duracion=explode("/",$row[0]);
-		$duracionEstimada = $duracion[0] . " Dias " . $duracion[1] . " Meses ";
+		$duracionEstimada = $duracion[0] . " Meses ";
 		$fecha=$row[2];
 		$contacto = $row[3];
 		
@@ -191,14 +194,16 @@
 
 		$pdf->SetFillColor(255,255,255);
 		$pdf->SetFont('helvetica','I',7);
-		$pdf->Cell(22,$altura,($i+1),1,0,'C',true,0,1,false,'T','C');
-		$pdf->Cell(30,$altura,$arreglocodigos[$i],1,0,'C',true,0,1,false,'T','C');
-		$pdf->MultiCell(67, $altura, $rowp[0], 1, 'C', 1, 0, '', '', true, 0, false, true, 0, 'T');
-		$pdf->MultiCell(30, $altura, $duracionEstimada, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->Cell(35,$altura,utf8_encode($row2[0]),1,0,'C',true,0,1,false,'T','C');
-		$pdf->MultiCell(30, $altura, $fecha, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->MultiCell(58, $altura, utf8_encode($contacto), 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->ln($altura);
+
+		$pdf->MultiCell(22,10,($i+1),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,$arreglocodigos[$i],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(67,10,$rowp[0],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,$duracionEstimada,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(35,10,$row2[0],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(58,10,"ADRISSA MARÍA ARAGÓN PARDO Secretario General y de Gobierno secretariageneral@cumaribo-vichada.gov.co 3124357963","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+
+		$pdf->ln();
 	}
 	$pdf->ln(7);
 	$y=$pdf->GetY();
