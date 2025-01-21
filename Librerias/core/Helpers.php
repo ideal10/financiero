@@ -430,6 +430,9 @@
         $con = new Mysql();
         $sql = "SELECT id_sp FROM centrocostos_seccionpresupuestal WHERE id_cc = $id";
         $request = $con->select($sql);
+        if(empty($request)){
+            $request['id_sp'] = 16;
+        }
         return $request;
     }
     function getMeses(){

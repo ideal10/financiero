@@ -149,7 +149,7 @@
                                     <thead class="text-center">
                                         <tr>
                                             <th>Ingreso</th>
-                                            <th>Centro de costo</th>
+                                            <th>Sección presupuestal</th>
                                             <th>Fuente</th>
                                             <th>Valor</th>
                                         </tr>
