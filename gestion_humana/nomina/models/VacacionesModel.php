@@ -57,9 +57,8 @@
             ]);
             return $request;
         }
-        public function insertDet(int $intConsecutivo,array $data,array $contrato,int $intVigencia ){
+        public function insertDet(int $intConsecutivo,array $data,array $contrato ){
             $this->intConsecutivo = $intConsecutivo;
-            $this->intVigencia = $intVigencia;
             $this->delete("DELETE FROM hum_vacaciones_det WHERE num_vaca = $this->intConsecutivo");
             $sql = "INSERT INTO hum_vacaciones_det(doc_funcionario,num_vaca,mes,dias_vaca,valor_dia,
             valor_total,estado,cod_fun,vigencia) VALUES(?,?,?,?,?,?,?,?,?)";
@@ -73,7 +72,7 @@
                     $e['valor_total'],
                     "S",
                     $contrato['codigo'],
-                    $this->intVigencia
+                    $e['vigencia']
                 ]);
             }
         }
@@ -138,7 +137,9 @@
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,
-            DATE_FORMAT(cab.fecha_ini,'%d/%m/%Y') as fecha
+            DATE_FORMAT(cab.fecha_ini,'%d/%m/%Y') as fecha_inicial,
+            DATE_FORMAT(cab.fecha_fin,'%d/%m/%Y') as fecha_final,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM hum_vacaciones cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
             WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'

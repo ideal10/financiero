@@ -19,10 +19,12 @@ var app = new Vue({
         async get() {
             const formData = new FormData();
             formData.append("action","get");
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData;
             this.arrDataCopy = objData;
+            this.isLoading = false;
         },
         
         async searchData() {

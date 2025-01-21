@@ -365,7 +365,7 @@
 
 					if($validacionCorteActivo == false)
 					{
-						$sql = "SELECT MAX(version) FROM srvcargo_fijo";
+						$sql = "SELECT MAX(version) FROM srvcargo_fijo WHERE estado = 'S'";
 						$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 						
 						$versionTarifas = $row[0];

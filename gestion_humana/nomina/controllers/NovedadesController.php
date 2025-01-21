@@ -64,6 +64,7 @@
                 $intAnio = intval($_POST['anio']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
+
                     $arrGenerales = $this->selectGenerales();
                     $horaMensual = $this->selectHorasMensuales();
                     $arrDet = $request['novedad_pago'];
@@ -288,14 +289,15 @@
                         $arrVariables[$i]['detalle'] = $detalle;
                     }
                     $arrResponse = array(
-                    "status"=>true,
-                    "data"=>$request,
-                    "meses"=>$this->selectMeses(),
-                    "contratos"=>$arrContratos,
-                    "hora"=>$horaMensual,
-                    "variables"=>$arrVariables,
-                    "generales"=>$arrGenerales,
-                    "consecutivos"=>getConsecutivos("hum_novedadespagos_cab","id"));
+                        "status"=>true,
+                        "data"=>$request,
+                        "meses"=>$this->selectMeses(),
+                        "contratos"=>$arrContratos,
+                        "hora"=>$horaMensual,
+                        "variables"=>$arrVariables,
+                        "generales"=>$arrGenerales,
+                        "consecutivos"=>getConsecutivos("hum_novedadespagos_cab","id")
+                    );
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_novedadespagos_cab ","id")-1);
                 }

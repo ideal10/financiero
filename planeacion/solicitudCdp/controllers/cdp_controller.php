@@ -10,9 +10,9 @@
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "paa" => $this->get_plan_compras(),
+                    "fechaMax" => $this->get_fecha_max(),
                     "areas" => $this->get_areas(),
                     "tipoGastos" => $this->get_tipos_gastos(),
-                    "sectores" => $this->get_sectores(),
                     "secciones" => $this->get_secciones_ppto(),
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
@@ -38,47 +38,24 @@
             die();
         }
 
+        public function rubroPresupuestal() {
+            if (!empty($_SESSION)) {
+                $dependencia = $_POST["dependencia"];
+                $tipoGasto = $_POST["tipoGasto"];
+                $area = $_POST["area"];
+                $medioPago = $_POST["medioPago"];
+                $vigGasto = $_POST["vigGasto"];
+                $request = $this->get_rubros_presupuestales_funcionamiento($dependencia, $area, $medioPago, $vigGasto, $tipoGasto);
+                $arrResponse = array("data" => $request);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
         public function cpc() {
             if (!empty($_SESSION)) {
                 $cuenta = $_POST["cuenta"];
                 $arrResponse = array("cpc" => $this->get_cpc($cuenta));
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function programas() {
-            if (!empty($_SESSION)) {
-                $codSector = $_POST["codSector"];
-                $arrResponse = array("programas" => $this->get_programas($codSector));
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function productos() {
-            if (!empty($_SESSION)) {
-                $codPrograma = $_POST["codPrograma"];
-                $arrResponse = array("productos" => $this->get_productos($codPrograma));
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function indicador() {
-            if (!empty($_SESSION)) {
-                $codProducto = $_POST["codProducto"];
-                $arrResponse = array("indicadores" => $this->get_indicadores($codProducto));
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function bpin() {
-            if (!empty($_SESSION)) {
-                $codIndicador = $_POST["codIndicador"];
-                $codDependencia = $_POST["codDependencia"];
-                $arrResponse = array("bpin" => $this->get_bpin($codIndicador, $codDependencia));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -94,6 +71,8 @@
                         'dependencia' => $_POST['codDependencia'],
                         'medio_pago' => $_POST['medioPago'],
                         'vig_gasto' => $_POST['vigGasto'],
+                        'area' => $_POST['area'],
+                        'cpc' => $_POST['cpc'],
                         'bpin' => "",
                         'indicador' => "",
                         'vigencia' => ""
@@ -108,6 +87,7 @@
                         'vig_gasto' => $_POST['vigGasto'],
                         'bpin' => $_POST['bpin'],
                         'indicador' => $_POST['indicador'],
+                        'area' => $_POST['area'],
                         'vigencia' => ""
                     ];
                 }
@@ -131,6 +111,7 @@
                     "tipoContrato" => $_POST["tipoContrato"],
                     "numeroActo" => $_POST["numeroActo"],
                     "fechaActo" => $_POST["fechaActo"],
+                    "tipoCdp" => $_POST["tipoCdp"],
                     "objeto" => strClean(replaceChar($_POST["objeto"]))
                 ];
                 $resp = $this->create_cab($dataCab);
@@ -193,16 +174,10 @@
             $obj->get();
         } else if ($accion == "cuentasccpet") {
             $obj->cuentasccpet();
+        } else if ($accion == "rubroPresupuestal") {
+            $obj->rubroPresupuestal();
         } else if ($accion == "cpc") {
             $obj->cpc();
-        } else if ($accion == "programa") {
-            $obj->programas();
-        } else if ($accion == "producto") {
-            $obj->productos();
-        } else if ($accion == "indicador") {
-            $obj->indicador();
-        } else if ($accion == "bpin") {
-            $obj->bpin();
         } else if ($accion == "saldo") {
             $obj->saldo();
         } else if ($accion == "save") {

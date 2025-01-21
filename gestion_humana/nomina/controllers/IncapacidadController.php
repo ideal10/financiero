@@ -87,7 +87,7 @@
                         );
                     }
                     if($request > 0){
-                        $this->insertDet($id,$arrData,$arrContrato,$intVigencia,$strTipo);
+                        $this->insertDet($id,$arrData,$arrContrato,$strTipo);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",7,"Crear",$request,"Novedad de incapacidades","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);

@@ -112,7 +112,7 @@
                                 "type"=>"det",
                                 "tipo_pago"=>$det['tipo_pago'],
                                 "id"=>$det['id'],
-                                "nombre"=>$det['nombre_variable'],
+                                "nombre"=>$det['descripcion'],
                                 "nombre_tercero"=>$det['nombre'],
                                 "documento"=>$det['documento'],
                                 "salario"=>$det['salario'],

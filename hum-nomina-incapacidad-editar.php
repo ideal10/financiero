@@ -112,6 +112,34 @@
                         </div>
                     </div>
                     <div class="d-flex">
+                        <div class="w-50 d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Salario básico <span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="text" :value="valorDato" @keyup="setValue(event);" @change="calcularDias()">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Tipo de incapacidad<span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectLicencia" @change="calcularDias()">
+                                    <option v-for="(data,index) in arrLicencias" :value="data.id">{{data.nombre}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="w-50 d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Fecha Inicial <span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="date" v-model="txtFechaInicial" @change="calcularDias()">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Fecha final <span class="text-danger fw-bolder">*</span>:</label>
+                                <input type="date" v-model="txtFechaFinal" @change="calcularDias()">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Total dias:</label>
+                                <input type="text" v-model="txtDias" disabled>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex">
                         <div class="form-control">
                             <label for="labelCheckEps" class="form-label">Pagar EPS y AFP</label>
                             <div class="d-flex align-items-center" >
@@ -137,34 +165,6 @@
                                     <input type="checkbox" id="labelCheckPara" v-model="checkPara" >
                                     <span></span>
                                 </label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="d-flex">
-                        <div class="w-50 d-flex">
-                            <div class="form-control">
-                                <label class="form-label">Salario básico <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="text" :value="valorDato" @keyup="setValue(event);" @change="calcularDias()">
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Tipo de incapacidad<span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectLicencia" @change="calcularDias()">
-                                    <option v-for="(data,index) in arrLicencias" :value="data.id">{{data.nombre}}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="w-50 d-flex">
-                            <div class="form-control">
-                                <label class="form-label">Fecha Inicial <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="date" v-model="txtFechaInicial" @change="calcularDias()">
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Fecha final <span class="text-danger fw-bolder">*</span>:</label>
-                                <input type="date" v-model="txtFechaFinal" @change="calcularDias()">
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Total dias:</label>
-                                <input type="text" v-model="txtDias" disabled>
                             </div>
                         </div>
                     </div>

@@ -91,7 +91,8 @@ var app = new Vue({
             if(type == "modal_contrato")search = this.txtSearchContrato.toLowerCase();
             if(type=="cod_contrato")search = this.objContrato.codigo;
             if(type=="modal_contrato"){
-                this.arrContratosCopy = [...this.arrContratos.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                this.arrContratosCopy = [...this.arrContratos.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
+                    || e.tercero.toLowerCase().includes(search))];
                 this.txtResultadosContrato = this.arrContratosCopy.length;
             }else if(type=="cod_contrato"){
                 const data = [...this.arrContratos.filter(e=>e.codigo == search)];
@@ -270,8 +271,10 @@ var app = new Vue({
 
             let valorDia = Math.ceil(app.objContrato.salario/30);
             const arrData = [];
-            const fechaInicial = new Date(this.txtFechaInicial);
-            const fechaFinal = new Date(this.txtFechaFinal);
+            const [vigenciaInicial,mesInicial,diaInicial] = this.txtFechaInicial.split("-");
+            const [vigenciaFinal,mesFinal,diaFinal] = this.txtFechaFinal.split("-");
+            const fechaInicial = new Date(vigenciaInicial,mesInicial-1,diaInicial);
+            const fechaFinal = new Date(vigenciaFinal,mesFinal-1,diaFinal);
             let porcentaje = 0;
             while (fechaInicial <= fechaFinal) {
                 let mesActual = fechaInicial.getMonth()+1;

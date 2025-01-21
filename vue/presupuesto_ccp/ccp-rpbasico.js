@@ -58,12 +58,48 @@ var app = new Vue({
         rpCabRev: [],
         valorRev: [],
         searchRpRev : {keywordRpRev: ''},
+
+        origen: '-1',
+        origenes: [
+            {value: 'cdp_basico', text: 'CDP Basico'},
+            {value: 'registro_contrato', text: 'Registro de Contrato'},
+        ],
+
+        show_cdp_basico: false,
+        show_registro_contrato: false,
+
+        reg_contrato: '',
+        showModal_reg_contrato: false,
+        reg_contratos: [],
+        tercero: '',
+
+        vigencias_delgasto: [],
+        dependencias: [],
+        cuentas_ccpet: [],
+        proyectos: [],
+        fuentes: [],
+        cuentaConCpc: '',
+
+        showModal_cpc : false,
+        catalogo_cpc : [],
+        cuenta_ccpet_cpc : '',
+        searchGeneral: {keywordGeneral: ''},
+        codigo_cpc_seleccionados: [],
+        valorGastoCpc: [],
+
+        cpc_con_valor: [],
+
+        valorRubroSel: 0,
+        totalCpc: 0,
     },
 
     mounted: async function(){
 
         await this.cargarFecha();
         this.cargarTiposDeMovientoUsuario();
+        this.vigenciasDelgasto();
+        this.cargarDependencias();
+        this.cargarCuentasCcpet();
         
     },
 
@@ -84,6 +120,82 @@ var app = new Vue({
             this.seleccionarFormulario();
         },
 
+        cargarCuentasCcpet: async function(){
+            await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cuentasCcpet')
+            .then(
+                (response) => {
+                    this.cuentas_ccpet = response.data.cuentasCppet;
+                    this.fuentes = response.data.fuentes;
+                    this.proyectos = response.data.proyectos;
+                }
+            );
+        },
+
+        vigenciasDelgasto: async function(){
+            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=vigenciasDelGasto')
+            .then(
+                (response) => {
+                    this.vigencias_delgasto = response.data.vigenciasDelGasto;
+                }
+            );
+        },
+
+        cargarDependencias: async function(){
+            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=secciones')
+            .then(
+                (response) => {
+                    this.dependencias = response.data.secciones;
+                }
+            );
+        },
+
+        buscarDependencia: function(dependencia){
+            if(dependencia == 0 || dependencia == null || dependencia == undefined || dependencia == ''){
+                return '';
+            }
+            return this.dependencias.find(dep => dep[0] == dependencia)[1];
+        },
+
+        buscarVigencia: function(vigencia_gasto){
+            if(vigencia_gasto == 0 || vigencia_gasto == null || vigencia_gasto == undefined || vigencia_gasto == ''){
+                return '';
+            }
+            return this.vigencias_delgasto.find(vig => vig[1] == vigencia_gasto)[2];
+        },
+
+        buscarCuentaCcp: function(cuenta){
+            if(cuenta == 0 || cuenta == null || cuenta == undefined || cuenta == ''){
+                return '';
+            }
+            return this.cuentas_ccpet.find(c => c[0] == cuenta)[1];
+        },
+
+        buscarFuente: function(fuente){
+            if(fuente == 0 || fuente == null || fuente == undefined || fuente == ''){
+                return '';
+            }
+            return this.fuentes.find(f => f[0] == fuente)[1];
+        },
+
+        buscarBpim: function(bpim){
+            if(bpim == 0 || bpim == null || bpim == undefined || bpim == ''){
+                return '';
+            }
+            return this.proyectos.find(f => f[0] == bpim)[1];
+        },
+
+        selectOrigen: function(){
+            if(this.origen == 'cdp_basico'){
+                this.show_cdp_basico = true;
+                this.show_registro_contrato = false;
+            }else if(this.origen == 'registro_contrato'){
+                this.show_cdp_basico = false;
+                this.show_registro_contrato = true;
+            }
+        },
+
+        
+
         seleccionarFormulario: function(){
 
             this.fechaRp = '';
@@ -98,6 +210,7 @@ var app = new Vue({
                 this.mostrarCrearRp = true;
                 this.mostrarReversionrp = false;
                 this.seleccioncarConsecutivo();
+                this.seleccionarOrigenRp();
             }else if(this.tipoMovimiento == '401' || this.tipoMovimiento == '402'){
                 this.mostrarReversionrp = true;
                 this.mostrarCrearRp = false;
@@ -106,6 +219,23 @@ var app = new Vue({
             }
         },
 
+        seleccionarOrigenRp: function(){
+            this.loading = true;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarOrigenRp')
+            .then((response) => {
+                if(response.data.origen == 'Dptal'){
+                    
+                    this.show_cdp_basico = false;
+                    this.show_registro_contrato = true;
+                    
+                }else{
+                    this.show_cdp_basico = true;
+                    this.show_registro_contrato = false;
+                }
+            }).finally(() => {
+                this.loading =  false;
+            });
+        },
 
         seleccioncarConsecutivo: function(){
 
@@ -146,6 +276,38 @@ var app = new Vue({
                     this.loading =  false;
                 });
             this.seleccioncarConsecutivo();
+        },
+
+        ventanaRegistroContrato: async function(){
+
+            this.loading = true;
+            const fechat = document.getElementById('fecha').value;
+            const fechatAr = fechat.split('/');
+            const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+            var vig = document.getElementById('vigencia').value;
+            await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarRegContratos&vigencia=' + vig + '&fecha=' + fechaf)
+                .then((response) => {
+                    console.log(response.data);
+                    app.showModal_reg_contrato = true;
+                    app.reg_contratos = response.data.regContratos;
+                }).finally(() => {
+                    this.loading =  false;
+                });
+            this.seleccioncarConsecutivo();
+        },
+
+        seleccionarRegContrato: async function(reg_contrato_selecionado){
+            this.reg_contrato = reg_contrato_selecionado.codigo;
+            this.showModal_reg_contrato = false;
+            this.cdp = reg_contrato_selecionado.cdp;
+            this.contrato = reg_contrato_selecionado.contrato;
+            this.tercero = reg_contrato_selecionado.tercero;
+            this.consecutivo = reg_contrato_selecionado.cdp;
+            document.getElementById('tercero').value = reg_contrato_selecionado.tercero;
+
+            this.buscarCdp();
+            this.buscarTercero();
+            
         },
 
         buscarCdp: async function(){
@@ -280,7 +442,7 @@ var app = new Vue({
             this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.cdp + '&fecha=' + fechaf)
             .then((response) => {
-                //console.log(response.data);
+                /* console.log(response.data); */
                 app.cdpCab = response.data.cdpCab;
                 app.detallesCdp = response.data.cdpDet;
                 app.valorReg = response.data.valorReg;
@@ -355,6 +517,220 @@ var app = new Vue({
 
         },
 
+        verificarCpc: function(index, cuenta_ccpet_v){
+
+            axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=tieneCpc&cuenta=' + cuenta_ccpet_v)
+                    .then((response) => {
+
+                    if(response.data.tieneCpc == null){
+                        app.cuentaConCpc = '';
+                        this.cuenta_ccpet_cpc = '';
+                        this.valorRubroSel = 0;
+                    }else{
+                        this.cuenta_ccpet_cpc = cuenta_ccpet_v;
+                        this.valorRubroSel = this.valorReg[index];
+                        app.cuentaConCpc = response.data.tieneCpc;
+                    }
+
+                }).finally(() => {
+                    this.loading =  false;
+                    if(this.cuentaConCpc !== ''){
+                        this.buscaCatalogoCpc();
+                    }else{
+                        Swal.fire("Atención!","Esta cuenta no requiere CPC","warning");
+                    }
+                });
+        },
+
+        verificaCpcGuardar: async function(cuenta_buscar){
+            let result = false;
+            await axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=tieneCpc&cuenta=' + cuenta_buscar)
+                    .then((response) => {
+
+                    if(response.data.tieneCpc !== null){
+                        result = true
+                    }
+
+                }).finally(() => {
+                    /* this.loading =  false;
+                    if(this.cuentaConCpc !== ''){
+                        this.buscaCatalogoCpc();
+                    } */
+                });
+            return result;
+        },
+
+        searchGeneralCpc: function(){
+            var keywordGeneral = app.toFormData(app.searchGeneral);
+            let ultimoDigito = this.cuenta_ccpet_cpc.substr(-1,1);
+            if(this.cuentaConCpc == '3'){
+                axios.post('vue/ccp-servicios.php?action=searchGeneral1&ultimoDigito='+ultimoDigito, keywordGeneral)
+                    .then(function(response){
+                    console.log(response.data);
+                    app.catalogo_cpc = response.data.subClasesGeneral;
+                })
+            }else{
+                axios.post('vue/ccp-bienestransportables.php?action=searchGeneral&ultimoDigito='+ultimoDigito, keywordGeneral)
+                    .then(function(response){
+                        app.catalogo_cpc = response.data.subClasesGeneral;
+                })
+            }
+        },
+
+        seleccionarCpc: function(cpc_sel, cpc_sel_nombre){
+            //agregar al array de codigo_cpc_seleccionados y verificar que no se repita
+            //verificar que no se repita
+            const cpc_sel_ag = [cpc_sel, cpc_sel_nombre];
+
+            if(this.codigo_cpc_seleccionados.includes(cpc_sel_ag)){
+                this.codigo_cpc_seleccionados.splice(this.codigo_cpc_seleccionados.indexOf(cpc_sel),1);
+            }
+
+            
+            this.codigo_cpc_seleccionados.push(cpc_sel_ag);
+        },
+
+        
+
+        verificarSaldos: function(){
+            if(this.codigo_cpc_seleccionados.length > 0){
+                if(this.totalCpc == this.valorRubroSel){
+                    this.showModal_cpc = false;
+                    /* this.cpc_con_valor = []; */
+                    this.totalCpc = 0;
+                    this.cuenta_ccpet_cpc = '';
+                    this.cuentaConCpc = '';
+                    this.valorRubroSel = 0;
+                }
+                else{
+                    this.showModal_cpc = true;
+                    Swal.fire("Error", "El valor total de los codigos no coincide con el valor del rubro", "warning");
+                }
+            }else{
+                this.showModal_cpc = false;
+            }
+        },
+
+        buscaCatalogoCpc: function(){
+            if(this.cuentaConCpc !== ''){
+                let ultimoDigito = this.cuenta_ccpet_cpc.substr(-1,1);
+                if(this.cuentaConCpc == '3'){
+                    
+                    this.fetchMembersServicios(ultimoDigito);
+                    
+                }else{
+                    
+                    this.fetchMembersBienes(ultimoDigito);
+                }
+                this.verificaCpcsSeleccionados();
+                this.showModal_cpc = true;
+            }
+        },
+
+        calcularTotal: function(codigo_cpc, valor_cpc, nombre_cpc){
+
+            valor_cpc = valor_cpc === '' ? 0 : parseFloat(valor_cpc).toFixed(2);
+
+            objCpc = {
+                cuenta_ccpet_cpc: this.cuenta_ccpet_cpc,
+                codigo_cpc: codigo_cpc,
+                nombre_cpc: nombre_cpc,
+                valor_cpc: valor_cpc
+            };
+            //quitar objeto del array cpc_con_valor cuando el valor del cpc es 0
+            let index = this.cpc_con_valor.findIndex(cpc => cpc.codigo_cpc === codigo_cpc && cpc.cuenta_ccpet_cpc === this.cuenta_ccpet_cpc);
+            
+            if (index !== -1) {
+                this.cpc_con_valor.splice(index, 1);
+            }
+            if(valor_cpc > 0 ){
+                this.cpc_con_valor.push(objCpc);
+            }
+            //this.cpc_con_valor.push(objCpc);
+            this.calcularValorCpc();
+        },
+
+        verificaCpcsSeleccionados: function(){
+            //let objCpc = {};
+            this.codigo_cpc_seleccionados = [];
+            let cpc_sel_ag = [];
+            this.totalCpc = 0;
+            
+            this.cpc_con_valor.forEach((cpc) => {
+                if(cpc.cuenta_ccpet_cpc === this.cuenta_ccpet_cpc) {
+                    const cpc_sel_ag = [cpc.codigo_cpc, cpc.nombre_cpc];
+                    this.codigo_cpc_seleccionados.push(cpc_sel_ag);
+                    this.totalCpc += parseFloat(cpc.valor_cpc);
+                }
+            });
+        },
+
+        eliminarCpc: function(codigo_cpc_e){
+            
+            let index = this.cpc_con_valor.findIndex(cpc => cpc.codigo_cpc === codigo_cpc_e && cpc.cuenta_ccpet_cpc === this.cuenta_ccpet_cpc);
+            if (index !== -1) {
+                this.cpc_con_valor.splice(index, 1);
+            }
+
+            let ind = this.codigo_cpc_seleccionados.findIndex(cpc => cpc[0] === codigo_cpc_e);
+            if (ind !== -1) {
+                this.codigo_cpc_seleccionados.splice(ind, 1);
+            }
+            this.calcularValorCpc();
+        },
+
+        calcularValorCpc: function(){
+            let total = 0;
+            this.cpc_con_valor.forEach (function(cpc){
+                if(cpc.cuenta_ccpet_cpc == app.cuenta_ccpet_cpc){
+                    total += parseFloat(cpc.valor_cpc);
+                }
+                //total += parseFloat(cpc.valor_cpc);
+            });
+            this.totalCpc = total;
+        },
+
+        buscarCpcAgregados: function(cuenta_ccpet_cpc_v){
+            let cpcMostrar = '';
+            let cpc = this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === cuenta_ccpet_cpc_v);
+            for(let i = 0; i <= cpc.length-1; i++){
+                cpcMostrar += cpc[i].codigo_cpc + ' - ' + cpc[i].nombre_cpc + '  ';
+                //console.log(cpc[i].codigo_cpc);
+            }
+            return cpcMostrar;
+        },
+
+        buscarCpcAgregadosGuardar: function(cuenta_ccpet_cpc_v){
+            let cpcMostrar = '';
+            let cpc = this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === cuenta_ccpet_cpc_v);
+            for(let i = 0; i <= cpc.length-1; i++){
+                if(i == cpc.length-1){
+                    cpcMostrar += cpc[i].codigo_cpc + '-' + cpc[i].valor_cpc;
+                }else{
+                    cpcMostrar += cpc[i].codigo_cpc + '-' + cpc[i].valor_cpc + ',';
+                }
+                //cpcMostrar += cpc[i].codigo_cpc +  '  ';
+                //console.log(cpc[i].codigo_cpc);
+            }
+            return cpcMostrar;
+        },
+
+        fetchMembersServicios: function(ultimoDigito){
+            axios.post('vue/ccp-servicios.php?action=searchGeneral&ultimoDigito='+ultimoDigito)
+                .then(function(response){
+                    app.catalogo_cpc = response.data.subClasesGeneral;
+                    //app.seccionesServicios = response.data.secciones;
+                });
+        },
+
+        fetchMembersBienes: function(ultimoDigito){
+            axios.post('vue/ccp-bienestransportables.php?action=searchGeneral&ultimoDigito='+ultimoDigito)
+                .then(function(response){
+                    app.catalogo_cpc = response.data.bienes_transportables;
+                    //app.secciones = response.data.secciones;
+                });
+        },
+
         totalRp: function(){
             
             let total = 0;
@@ -366,12 +742,27 @@ var app = new Vue({
         },
 
 
-        guardarRp: function(){
+        guardarRp: async function(){
             
             if(this.tipoMovimiento == '201'){
 
                 if(document.getElementById('fecha').value != '' && this.contrato != '' && this.cdp != '' && document.getElementById('tercero').value != '' && this.objeto != '' && this.consecutivo != '' && this.detallesCdp.length > 0 && this.codigoCuenta != ""){
 
+                    if(this.reg_contrato != ''){
+
+                        for(let i=0; i <= this.detallesCdp.length-1; i++){
+                            let resultCpc = await this.verificaCpcGuardar(this.detallesCdp[i][3]);
+                            if(resultCpc){
+                                if(this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === this.detallesCdp[i][3]).length == 0 && this.valorReg[i] > 0){
+                                    
+                                    Swal.fire("Atención!","Falta agregar CPC","warning");
+                                    return false;
+                                    
+                                }
+                            }
+
+                        }
+                    }
                     Swal.fire({
                             title: 'Esta seguro de guardar?',
                             text: `Guardar rp en la base de datos, confirmar campos`,
@@ -384,13 +775,66 @@ var app = new Vue({
                         if (result.isConfirmed) {
                             var formData = new FormData();
 
+                            let contador = 0;
+                            let contador2 = 0;
+                            
                             for(let i=0; i <= this.detallesCdp.length-1; i++){
                                 const val = Object.values(this.detallesCdp[i]).length;
-                                formData.append("valorPorReg["+i+"]", this.valorReg[i]);
-                                for(let x = 0; x <= val; x++){
-                                    formData.append("detallesRp["+i+"][]", Object.values(this.detallesCdp[i])[x]);
+                                
+                                /* console.log(Object.values(this.detallesCdp[i])[3]); */
+                                let buscarCpcAd = this.buscarCpcAgregadosGuardar(Object.values(this.detallesCdp[i])[3]);
+                                if(buscarCpcAd != ''){
+                                    formData.append("valorPorReg["+i+"]", this.valorReg[i]);
+                                    let partsCpcAd = buscarCpcAd.split(',');
+                                    let cont = partsCpcAd.length-1;
+                                    for(let zz = 0; zz <= partsCpcAd.length-1; zz++){
+                                        for(let x = 0; x <= val; x++){
+                                            formData.append("detallesRp["+contador2+"][]", Object.values(this.detallesCdp[i])[x]);
+                                        
+                                        }
+                                        let partsValor = partsCpcAd[zz].split('-');
+                                        formData.append("detallesRp["+contador2+"][]", partsValor[0]);
+                                        formData.append("detallesRp["+contador2+"][]", parseInt(partsValor[1]));
+                                        contador++;
+                                        contador2++;
+                                    }
+                                    contador--;
+                                }else{
+                                    let pos = i + contador;
+                                    for(let x = 0; x <= val; x++){
+
+                                        formData.append("detallesRp["+pos+"][]", Object.values(this.detallesCdp[i])[x]);
                                     
+                                    }
+                                    formData.append("valorPorReg["+pos+"]", this.valorReg[i]);
                                 }
+                                
+                                    /* console.log(this.cpc_con_valor);
+                                    valDet = this.cpc_con_valor;
+                                    console.log(valDet);
+                                    if(valDet.length > 0){
+                                        for(let y = 0; y <= valDet.length-1; y++){
+                                            formData.append("detallesRp["+i+"][]", Object.values(this.cpc_con_valor)[y]);
+                                        }
+                                    } */
+                                
+                                
+
+                                /* if(this.cpc_con_valor.length > 0){
+                                    for(let y = 0; y <= this.cpc_con_valor.length-1; y++){
+
+                                        let valCpc = Object.values(this.cpc_con_valor[y]);
+
+                                        console.log(valCpc[0], Object.values(this.detallesCdp[i])[3]);
+                                        
+                                        if(valCpc[0] == Object.values(this.detallesCdp[i])[3]){
+                                            for(let zz = 0; zz < valCpc.length; zz++){
+                                                formData.append("cpcCpcet["+i+"][]", Object.values(this.cpc_con_valor[y])[zz]);
+                                            }
+                                            
+                                        }
+                                    }
+                                } */
                                 
                             }
                             var vig = document.getElementById('vigencia').value;
@@ -406,6 +850,7 @@ var app = new Vue({
                             formData.append("totalRp", this.totalRp());
                             formData.append("tipoDeMovimiento", this.tipoMovimiento);
                             formData.append("cdpNomina", this.checked);
+                            formData.append("reg_contrato", this.reg_contrato);
                             
                             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                             .then((response) => {

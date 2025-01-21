@@ -102,7 +102,7 @@
                         </div>
                         <div class="form-control w-50">
                             <label class="form-label">Salario básico <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="text" :value="valorDato" @keyup="setValue(event);">
+                            <input type="text" :value="valorDato" @change="calcularDias()" @keyup="setValue(event);">
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label">No. Resolución</label>

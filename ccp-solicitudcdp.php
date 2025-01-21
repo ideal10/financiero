@@ -28,9 +28,9 @@
 
         <script>
             function cambiaFecha(){
-                var fecha = document.getElementById('fecha').value;
-                fecArray = fecha.split('/');
-                document.getElementById('vigencia').value = fecArray[2];
+                var fecha = document.getElementById('fecha_cdp').value;
+                fecArray = fecha.split('-');
+                document.getElementById('vigencia').value = fecArray[0];
             }
         </script>
 
@@ -120,7 +120,8 @@
                     <div class="d-flex">
                         <div class="form-control w-15">
                             <label class="form-label m-0" for="">Fecha Cdp<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" id="fecha" name="fecha" class="bg-warning cursor-pointer" onClick="displayCalendarFor('fecha');" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="cambiaFecha();">
+                            <input type="date" class="text-center" id="fecha_cdp" v-model="fecha_cdp" onchange="cambiaFecha();">
+                            <!-- <input type="text" id="fecha" name="fecha" class="bg-warning cursor-pointer" onClick="displayCalendarFor('fecha');" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="cambiaFecha();"> -->
                         </div>
                         <div class="form-control">
                             <label class="form-label m-0" for="">Solicita</label>
@@ -442,6 +443,11 @@
                                     <button type="button" @click="showModal_solicitud = false" class="btn btn-close"><div></div><div></div></button>
                                 </div>
                                 <div class="modal-body">
+                                    <div class="d-flex flex-column">
+                                        <div class="form-control m-0 mb-3">
+                                            <input type="search" v-model="txtSearch" @keyup="searchData()" placeholder="Busca por Objeto o numero de solicitud">
+                                        </div>
+                                    </div>
                                     <div class="overflow-auto max-vh-50 overflow-x-hidden " >
                                         <table class="table table-hover fw-normal">
                                             <thead>
@@ -454,7 +460,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="solicitud in solicitudes" v-on:click="seleccionarSolicitud(solicitud)">
+                                                <tr v-for="solicitud in solicitudesCopy" v-on:click="seleccionarSolicitud(solicitud)">
                                                     <td>{{solicitud[0]}}</td>
                                                     <td>{{solicitud[3]}}</td>
                                                     <td>{{solicitud[4]}}</td>

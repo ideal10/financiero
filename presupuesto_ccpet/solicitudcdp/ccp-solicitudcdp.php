@@ -62,6 +62,12 @@
             array_push($solicitudesCdp, $row);
         }
 
+        $sql = "SELECT MAX(fecha) AS fecha FROM ccpetcdp WHERE estado = 'S'";
+        $res = mysqli_query($linkbd, $sql);
+        $row = mysqli_fetch_row($res);
+        $out['fechaMax'] = $row[0];
+        
+
         $out['solicitudesCdp'] = $solicitudesCdp;
 
         $areas = [];
@@ -683,7 +689,7 @@
         $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
         $res = mysqli_query($linkbd, $sqlrB);
         if(mysqli_num_rows($res) == 0){
-            $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
+            $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$_POST[fecha]', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
             mysqli_query($linkbd, $sqlr);
         }
 
@@ -741,7 +747,7 @@
                     $productoservicio = $_POST["detallesCdp"][$x][4];
                 }
 
-                if($bpim == null){
+                if($bpim == 'null'){
                     $bpim = '';
                 }
 

@@ -375,7 +375,7 @@
                                     </div>
 
                                     <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Valor acuerdo:</label>
+                                        <label for="" style="margin-bottom: 0;">Valor Acto Adm:</label>
                                     </div>
                                     <div class="col-md-1" style="padding: 1px">
                                         <input type="text" id="valor_acuerdo" name="valor_acuerdo" class="form-control" style = " text-align:center;" v-model="valor_acuerdo" readonly>

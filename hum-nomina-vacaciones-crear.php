@@ -183,12 +183,14 @@
                                     <thead>
                                         <tr>
                                             <th>Código</th>
+                                            <th>CC/NIT</th>
                                             <th>Nombre</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-for="(data,index) in arrContratosCopy" :key="index" @dblclick="selectItem(data)">
                                             <td>{{data.codigo}}</td>
+                                            <td>{{data.tercero}}</td>
                                             <td>{{data.nombre}}</td>
                                         </tr>
                                     </tbody>

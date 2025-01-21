@@ -61,8 +61,15 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "ccp-rpVisualizar.php";
             document.form2.submit();
         }
-        function pdf() {
+        function pdfMunicipal() {
             document.form2.action = "ccp-rpPdf";
+            document.form2.target = "_BLANK";
+            document.form2.submit();
+            document.form2.action = "";
+            document.form2.target = "";
+        }
+        function pdfDepartamental() {
+            document.form2.action = "rpPdf.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
@@ -168,7 +175,7 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        <button type="button" onclick="location.href='#'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="location.href='ccp-buscarrp'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
@@ -183,13 +190,39 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        <button type="button" onclick="pdf()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            <span>Exportar PDF</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
-                <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
-                </path>
-            </svg>
-        </button>
+        
+        <?php 
+            $sqlr = "SELECT orden FROM configbasica";
+            $resr = mysqli_query($linkbd, $sqlr);
+            $rowr = mysqli_fetch_array($resr);
+            $orden = $rowr['orden'];
+            if ($orden == 'Dptal') {
+                ?>
+                    <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+            
+                        <span>Exportar PDF</span>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 512 512">
+                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                            </path>
+                        </svg>
+                    </button>
+                <?php
+            }else{
+                ?>
+                    <button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+            
+                        <span>Exportar PDF</span>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 512 512">
+                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                            </path>
+                        </svg>
+                    </button>
+                <?php
+            }
+        ?>
+
         <button type="button" onclick="location.href='ccp-buscarrp'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
             <span>Atras</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -364,11 +397,12 @@ date_default_timezone_set("America/Bogota");
             </tr>
             <tr>
                 <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td>
-                <td style="width:8%"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()"
-                        class="icobut">&nbsp;<input type="text" style="width:50%" name="idcomp"
-                        value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)"
-                        onBlur="validar2()" />&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()"
-                        class="icobut"></td>
+                <td style="width:8%">
+                    <img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">
+                    <input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()" />
+                    <img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut">
+                </td>
+
                 <td class="textonew01" style="width:2.8cm">Fecha:</td>
                 <td style="width:9%"><input type="text" name="fecha" id="fc_1198971545"
                         value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " style="width:100%"
@@ -445,7 +479,7 @@ date_default_timezone_set("America/Bogota");
                         value="<?php echo htmlspecialchars($_POST['objeto']) ?>" style="width:100%" readonly></td>
             <tr>
             <tr>
-                <td class="textonew01">Versión TRD:</td>
+                <!-- <td class="textonew01">Versión TRD:</td>
                 <td>
                     <input type="text" name="versionTRD" id="versionTRD" value="<?php echo $_POST['versionTRD'] ?>"
                         style="width:100%;">
@@ -459,7 +493,7 @@ date_default_timezone_set("America/Bogota");
                 <td class="textonew01">Código TRD:</td>
                 <td>
                     <input type="text" name="codigoTRD" id="codigoTRD" value="<?php echo $_POST['codigoTRD'] ?>">
-                </td>
+                </td> -->
 
             </tr>
         </table>
@@ -490,7 +524,7 @@ date_default_timezone_set("America/Bogota");
                     <td class="titulos" colspan="12">Detalle RP</td>
                 </tr>
                 <tr style="text-align: center;">
-                    <td class="titulos2">Tipo de Gasto</td>
+                    <!-- <td class="titulos2">Tipo de Gasto</td> -->
                     <td class="titulos2">Dependencia</td>
                     <td class="titulos2">Medio de Pago</td>
                     <td class="titulos2">Vig. de Gasto</td>
@@ -499,8 +533,8 @@ date_default_timezone_set("America/Bogota");
                     <td class="titulos2">Cuenta</td>
                     <td class="titulos2">Fuente</td>
                     <td class="titulos2">CPC</td>
-                    <td class="titulos2">Divipola</td>
-                    <td class="titulos2">CHIP</td>
+                    <!-- <td class="titulos2">Divipola</td>
+                    <td class="titulos2">CHIP</td> -->
                     <td class="titulos2">Valor</td>
                 </tr>
                 <?php
@@ -525,18 +559,16 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='indpro[]' value='" . $_POST['indpro'][$x] . "'/>
 							<tr style='text-align:center;' class=$iter1>
 								<td style='width:10%;>1</td>
-								<td style='width:10%;> " . $_POST['dtipoGasto'][$x] . "</td>
 								<td style='width:15%;'>" . $_POST['dsecPresupuestal'][$x] . "</td>
 								<td style='width:5%;'>" . $_POST['dmedioPago'][$x] . "</td>
 								<td style='width:5%;'>" . $_POST['dvigGasto'][$x] . "</td>
-								<td style='width:5%;'>" . $_POST['dbpim'][$x] . "</td>
-								<td style='width:5%;'>" . $_POST['dprogramatico'][$x] . "</td>
-								<td style='width:20%;'>" . $_POST['dcuenta'][$x] . "</td>
-								<td style='width:10%;'>" . $_POST['dfuente'][$x] . "</td>
-								<td style='width:20%;'>" . $_POST['dproductoservicio'][$x] . ' - ' . $_POST['nomCpc'][$x] . "</td>
-								<td style='width:20%;'>" . $_POST['ddivipola'][$x] . "</td>
-								<td style='width:20%;'>" . $_POST['dchip'][$x] . "</td>
-								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+								<td style='width:5%; text-align:left;'>" . $_POST['dbpim'][$x] . "</td>
+								<td style='width:5%; text-align:left;'>" . $_POST['dprogramatico'][$x] . "</td>
+								<td style='width:20%; text-align:left;'>" . $_POST['dcuenta'][$x] . "</td>
+								<td style='width:10%; text-align:left;'>" . $_POST['dfuente'][$x] . "</td>
+								<td style='width:20%; text-align:left;'>" . $_POST['dproductoservicio'][$x] . ' - ' . $_POST['nomCpc'][$x] . "</td>
+								
+								<td style='width:10%;text-align:right;'>$" . number_format($_POST['dvalor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 							</tr>";
                     $gas = $_POST['dvalor'][$x];
                     $aux = $iter1;
@@ -555,8 +587,8 @@ date_default_timezone_set("America/Bogota");
 						<input type='hidden' name='cuentagas2' id='cuentagas2' value='" . $_POST['cuentagas2'] . "'/>
 						<input type='hidden' name='letras' id='letras' value='" . $_POST['letras'] . "'/>
 						<tr class=$iter1>
-							<td colspan='11' style='text-align:right;'>Total:</td>
-							<td style='text-align:right;'>" . $_POST['cuentagas'] . "</td>
+							<td colspan='8' style='text-align:right;'>Total:</td>
+							<td style='text-align:right;'>$" . $_POST['cuentagas'] . "</td>
 						</tr>
 						<tr>
 							<td class='saludo1'>Son:</td>

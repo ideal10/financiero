@@ -47,14 +47,13 @@
                     $arrFuentes = [];
                     if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2){
                         $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
-                        $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
+                        $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_det WHERE codigo = '$codigo' AND estado = 'S'";
                         $totalCuentas = $this->select($sqlTotalCuenta)['total'];
                         $totalFuentes = $this->select($sqlTotalFuente)['total'];
-                        $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre
-                        FROM tesoingresos_fuentes tf
+                        $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje
+                        FROM tesoingresos_det tf
                         INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                         WHERE codigo = '$codigo' AND estado = 'S' ";
-                        //dep($sqlFuentes);exit;
                         $arrFuentes = $this->select_all($sqlFuentes);
                         if($totalCuentas > 0 && $totalFuentes > 0){
                             $isStatus = true;
