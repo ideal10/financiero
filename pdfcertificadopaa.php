@@ -201,7 +201,7 @@
 		$pdf->MultiCell(30,10,$duracionEstimada,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(35,10,$row2[0],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(30,10,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(58,10,"ADRISSA MARÍA ARAGÓN PARDO Secretario General y de Gobierno secretariageneral@cumaribo-vichada.gov.co 3124357963","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(58,10,"$contacto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
 		$pdf->ln();
 	}
