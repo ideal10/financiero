@@ -21,6 +21,18 @@
             $request = $this->insert($sql,[$codigo,$precio,$fecha,'S']);
             return $request;
         }
+        public function insertTesoFuentes($id,$cabecera,$detalle){
+            $fuentes = $detalle['fuentes'];
+            $totalFuentes = count($fuentes);
+            $sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$id'";
+			$request = $this->update($sql,['N']);
+            for ($i=0; $i < $totalFuentes; $i++) {
+                $codigo_fuente = $fuentes[$i]['codigo'];
+                $sql = "INSERT INTO tesoingresos_fuentes (codigo, fuente, estado) VALUES (?,?,?)";
+                $request = $this->update($sql,[$id,$codigo_fuente,'S']);
+            }
+            return intval($request);
+        }
         public function insertTesoIngresoDet($id,$cabecera,$detalle){
             $clasificador ="";
             $cuenta = "";
@@ -59,7 +71,7 @@
             }else{
                 $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)
                 VALUES (?,?,?,?,?,?,?,?)";
-                $arrData = [$cabecera['codigo'],$detalle['concepto'],'4', $detalle['tipo_concepto'], $detalle['porcentaje'],$cuenta,$clasificador,'S'];
+                $arrData = [$id,$detalle['concepto'],'4', $detalle['tipo_concepto'], $detalle['porcentaje'],$cuenta,$clasificador,'S'];
                 $request = intval($this->insert($sql,$arrData));
             }
             return $request;
@@ -88,17 +100,17 @@
             tipoIngreso=?,gravado=?, is_cuenta=? 
             WHERE codigo = '$arrCabecera[codigo]'";
             $arrData = [
-                $id,
+                $arrCabecera['codigo'],
                 $arrCabecera['nombre'],
                 $arrCabecera['tipo'],
                 'S',
                 $arrCabecera['destino'],
+                $arrCabecera['terceros'],
                 $arrCabecera['tipo_ingreso'],
                 $arrCabecera['contabilizar'],
-                $arrCabecera['terceros'],
                 $arrCabecera['is_presupuesto']
             ];
-            $request = $this->update($sql,$arrData);
+            $request = intval($this->update($sql,$arrData));
             return $request;
         }
         public function selectConsecutivo(){
@@ -150,6 +162,15 @@
             }else{
                 $request = $this->select($sql);
             }
+            return $request;
+        }
+        public function selectIngresoFuentes($codigo){
+            $sql = "SELECT f.fuente as codigo, c.nombre
+            FROM tesoingresos_fuentes f
+            INNER JOIN ccpet_fuentes_cuipo c
+            ON c.codigo_fuente = f.fuente
+            WHERE f.codigo = '$codigo' AND estado ='S'";
+            $request = $this->select_all($sql);
             return $request;
         }
         public function selectIngreso($codigo){

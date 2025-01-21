@@ -19,6 +19,17 @@
             }
             die();
         }
+        public function search(){
+            if(!empty($_SESSION)){
+                $request['modal_cuentas'] = $this->selectCuentas($_POST['search']);
+                $request['modal_servicios'] = $this->selectServicios($_POST['search']);
+                $request['modal_bienes'] = $this->selectBienes($_POST['search']);
+                $request['modal_cuin'] = $this->selectCuin($_POST['search']);
+                $request['modal_fuente'] = $this->selectFuentes($_POST['search']);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
         public function save(){
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
@@ -48,6 +59,24 @@
                             }else{
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
                             }
+                            if($arrCabecera['terceros'] == 2 && $arrCabecera['is_presupuesto'] == 2){
+                                $request = $this->insertTesoFuentes($id,$arrCabecera,$arrDetalle);
+                                if(is_numeric($request) && $request > 0){
+                                    if($opcion == 1){
+                                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                    }else{
+                                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                    }
+                                }else{
+                                    if($opcion == 1){
+                                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                    }else{
+                                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                    }
+                                }
+                            }else{
+                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                            }
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
                         }
@@ -64,6 +93,7 @@
                 $codigo = strClean($_POST['codigo']);
                 $arrIngreso = $this->selectIngreso($codigo);
                 if(!empty($arrIngreso)){
+                    $arrIngreso['fuentes'] = $arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2 ? $this->selectIngresoFuentes($codigo) : [];
                     $arrSecciones = $this->selectSeccionesPresupuestales();
                     $arrFuentes = $this->selectFuentes("");
                     $fuenteData = $arrFuentes['data'];

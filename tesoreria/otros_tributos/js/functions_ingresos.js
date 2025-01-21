@@ -92,6 +92,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
+            console.log(objData);
             if(objData.status){
                 const ingreso = objData.ingreso;
                 const detalles = objData.ingreso.detalles;
@@ -117,6 +118,7 @@ var app = new Vue({
                 this.selectTerceros = ingreso.is_tercero;
                 this.selectDestino = ingreso.terceros;
                 this.intPrecio = ingreso.precio;
+                this.arrDetalleFuentes = ingreso.fuentes;
                 this.intPorcentaje = ingreso.tipo =="S" ? detalles.porcentaje : "";
                 this.selectConcepto = detalles.concepto;
                 this.selectIsPresupuesto = ingreso.is_cuenta == "" || ingreso.is_cuenta == null || ingreso.is_cuenta == 0 ? 2 : ingreso.is_cuenta;
@@ -228,8 +230,12 @@ var app = new Vue({
             this.arrDetalleFuentes.push(fuente);
             this.objFuente = {"codigo":"","nombre":""}
         },
-        delFuente: function(index){
-            this.arrDetalleFuentes.splice(index,1);
+        delFuente: function(index=-1){
+            if(index>=0){
+				this.arrDetalleFuentes.splice(index,1);
+			}else{
+				this.arrDetalleFuentes = [];
+			}
         },
         add: function(){
             let clasificador = "";
@@ -327,7 +333,6 @@ var app = new Vue({
                 Swal.fire("Error","Debe seleccionar si es con terceros o no","error");
                 return false;
             }
-            if()
             if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
                 Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
                 return false;
@@ -425,11 +430,15 @@ var app = new Vue({
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData =  await response.json();
                     if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        vueContext.isLoading = false;
-                        setTimeout(function(){
-                            window.location.href="teso-ingresosOtrosTributosEditar.php?id="+objData.consecutivo;
-                        },1500);
+                        if(objData.id && app.txtConsecutivo == 0){
+                            Swal.fire("Guardado",objData.msg,"success");
+                            vueContext.isLoading = false;
+                            setTimeout(function(){
+                                window.location.href="teso-ingresosOtrosTributosEditar.php?id="+objData.consecutivo;
+                            },1500);
+                        }else{
+                            app.getEdit();
+                        }
                     }else{
                         vueContext.isLoading = false;
                         Swal.fire("Error",objData.msg,"error");
