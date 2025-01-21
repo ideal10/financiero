@@ -150,7 +150,7 @@
         }
 
         public function get_detalles_sectorial() {
-            $sql = "SELECT codigo, concepto AS nombre FROM cuipo_sec_prog_gastos ORDER BY id";
+            $sql = "SELECT id, codigo, concepto AS nombre FROM cuipo_sec_prog_gastos ORDER BY id";
             $data = $this->select_all($sql);
             return $data;
         }
