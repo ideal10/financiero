@@ -484,7 +484,7 @@ var app = new Vue({
                     break;
 
                 case "modalDetSectorial":
-                    this.codSectorial = item.codigo;
+                    this.codSectorial = item.id;
                     this.modalDetalleSectorial = false;
                     this.arraySectorial = this.arraySectorialCopy;
                     break;
