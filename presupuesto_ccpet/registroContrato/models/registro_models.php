@@ -108,7 +108,7 @@
         /* Create data */
         public function insert_cab($data, $items) {
             $consecutivo = $this->get_search_consecutivo();
-            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, garantias, objeto, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, garantias, objeto, estado, forma_pago) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $cab = [
                 $consecutivo + 1,
                 $data["contrato"],
@@ -120,7 +120,8 @@
                 $data["plazo"],
                 $data["garantias"],
                 $data["objeto"],
-                "S"
+                "S",
+                $data["formaPago"]
             ];
 
             $id = $this->insert($sql, $cab);

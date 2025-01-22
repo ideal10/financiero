@@ -15,7 +15,9 @@ var app = new Vue({
             fecha: '',
             codCdp: '',
             objeto: '',
-            valor: 0,
+            valor: '',
+            valorFormat: '',
+            valorEstimado: '',
             tipoDocumento: '',
             codPaa: '',
             nombreModalidad: '',
@@ -27,6 +29,7 @@ var app = new Vue({
             garantias: '',
             terceroDoc: '',
             terceroName: '',
+            formaPago: '',
 
             /* modal cdps */
             modalCdp: false,
@@ -146,6 +149,8 @@ var app = new Vue({
                 this.codCdp = item.consvigencia;
                 this.objeto = item.objeto;
                 this.valor = item.valor;
+                this.valorFormat = this.formatNumber(item.valor);
+                this.valorEstimado = item.valor;
                 this.getDataSolicitud(item.consvigencia);
                 this.modalCdp = false;
                 this.cdps = this.cdpsCopy;
@@ -242,6 +247,7 @@ var app = new Vue({
             formData.append("plazo",this.duracion);
             formData.append("garantias",this.garantias);
             formData.append("valor",this.valor);
+            formData.append("formaPago",this.formaPago);
             formData.append("items", JSON.stringify(this.arrayItems));
             
             Swal.fire({
