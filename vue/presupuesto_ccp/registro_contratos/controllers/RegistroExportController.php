@@ -35,7 +35,11 @@
                     $intCodPaa = $data['cod_plan'];
                     $intCodSector = $data['cod_sector'];
                     $intValor = formatNum($data['valor']);
-                    $arrDetalle = $data['detalle'];
+                    $sql_cab = "SELECT codigo FROM ccp_registro_contrato WHERE id = $intId";
+                    $cab = $con->select($sql_cab);
+
+                    $sql_items = "SELECT descripcion, unidad, valor_unitario AS valor, cantidad, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $cab[codigo]";
+                    $arrDetalle = $con->select_all($sql_items);
                     $arrDetalleSolicitud = $data['detalle_solicitud'];
                     $arrContratos=[1=>"OBRA",2=>"CONSULTORA DE SERVICIO",3=>"SUMINISTRO Y/O COMPRAVENTA",4=>"PRESTACIÓN DE SERVICIOS",""=>"OTRO"];
 
@@ -89,7 +93,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',8);
                     $pdf->MultiCell(20,5,"CONSECUTIVO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(15,5,$intId,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(15,5,$cab["codigo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,"CONSECUTIVO CDP:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,$intIdSolicitud,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,"FECHA SOLICITUD:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);

@@ -1,0 +1,157 @@
+<?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
+    require_once '../../../funciones.inc';
+    session_start();
+    
+    class cdpModel extends Mysql {
+        private $cedula;
+        private $vigencia;
+        private $versionGastos;
+        private $versionFuentes;
+
+        function __construct(){
+            parent::__construct();
+            $this->cedula = $_SESSION["cedulausu"];
+            $this->vigencia = getVigenciaUsuario($this->cedula);
+            $this->versionGastos = getVersionGastosCcpet();
+            $this->versionFuentes = getVersionFuentesCcpet();
+        }
+
+        /* Read data */
+        public function get_cdps() {
+            $data = [];
+            $sql = "SELECT consvigencia, fecha, objeto, valor 
+            FROM ccpetcdp 
+            ORDER BY consvigencia DESC";
+            $cdps = $this->select_all($sql);
+    
+            foreach ($cdps as &$cdp) {
+                if ($this->valida_exist_cdp($cdp["consvigencia"]) == 0) {
+                    $dataArray = array(
+                        "consvigencia" => $cdp["consvigencia"],
+                        "fecha" => $cdp["fecha"],
+                        "objeto" => $cdp["objeto"],
+                        "valor" => $cdp["valor"],
+                        "bpim" => $this->get_bpim_and_area($cdp["consvigencia"])["bpim"],
+                        "area" => $this->get_bpim_and_area($cdp["consvigencia"])["area"],
+                        "nombre_area" => $this->get_nombre_area($this->get_bpim_and_area($cdp["consvigencia"])["area"])
+                    );
+
+                    array_push($data, $dataArray);
+                }
+            }
+
+            return $data;
+        }
+
+        public function get_areas() {
+            $sql = "SELECT codarea AS codigo, nombrearea AS nombre FROM planacareas WHERE estado = 'S' ORDER BY codarea";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        /* valida si el cdp ya existe en el registro de contrato */
+        private function valida_exist_cdp($cdp) {
+            $sql = "SELECT COUNT(*) AS total_row FROM ccp_registro_contrato WHERE cdp = '$cdp' AND vigencia = '$this->vigencia' AND estado <> 'N'";
+            $data = $this->select($sql);
+            return $data["total_row"];
+        }
+
+        private function get_bpim_and_area($cdp) {
+            $sql = "SELECT bpim, area FROM ccpetcdp_detalle WHERE consvigencia = '$cdp' AND vigencia = '$this->vigencia' LIMIT 1";
+            $data = $this->select($sql);
+            return $data;
+        }
+
+        private function get_nombre_area($codArea) {
+            $sql = "SELECT nombrearea FROM planacareas WHERE codarea = '$codArea'";
+            $data = $this->select($sql);
+            return $data["nombrearea"];
+        }
+
+        public function get_data_solicitud($codCdp) {
+            $idSolicitud = $this->get_id_solicitud($codCdp);
+            $sql = "SELECT id_paa, tipo_contrato_o_acto AS tipo_documento, tipo_contrato, numero_acto, fecha_acto FROM plan_solicitud_cdp WHERE id = '$idSolicitud'";
+            $data = $this->select($sql);
+            if ($data["id_paa"] != 0) {
+                $paa = $this->get_paa($data["id_paa"]);
+                $data["codigo_paa"] = $paa["codigo"];
+                $data["nombre_modalidad"] = $paa["nombre_modalidad"];
+                $data["duracion"] = $paa["duracionest"];
+            } else {
+                $data["codigo_paa"] = "0";
+                $data["nombre_modalidad"] = "NO APLICA";
+                $data["duracion"] = 0;
+            }
+            return $data;
+        }
+
+        private function get_id_solicitud($codCdp) {
+            $sql = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = '$codCdp' AND vigencia = '$this->vigencia'";
+            $data = $this->select($sql);
+            return $data["id_solicitud_cdp"];
+        }
+
+        private function get_paa($idPaa) {
+            $sql = "SELECT paa.codplan AS codigo, modalidad.nombre AS nombre_modalidad, paa.duracionest FROM contraplancompras AS paa INNER JOIN plan_modalidad_seleccion AS modalidad ON paa.modalidad = modalidad.codigo WHERE paa.id = $idPaa";
+            $data = $this->select($sql);
+            return $data;
+        }
+
+        private function get_search_consecutivo() {
+            $sql = "SELECT MAX(codigo) AS consecutivo FROM ccp_registro_contrato WHERE vigencia = '$this->vigencia'";
+            $data = $this->select($sql);
+            return $data["consecutivo"];
+        }
+
+        /* Create data */
+        public function insert_cab($data, $items) {
+            $consecutivo = $this->get_search_consecutivo();
+            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, garantias, objeto, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $cab = [
+                $consecutivo + 1,
+                $data["contrato"],
+                $data["fecha"],
+                $this->vigencia,
+                $data["cdp"],
+                $data["tercero"],
+                $data["valor"],
+                $data["plazo"],
+                $data["garantias"],
+                $data["objeto"],
+                "S"
+            ];
+
+            $id = $this->insert($sql, $cab);
+            if ($id > 0) {
+                $this->insert_items($items, $consecutivo + 1);
+            }
+
+            return $id;
+        }
+
+        private function insert_items($items, $consecutivo) {
+            $sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
+            
+            foreach ($items as $item) {
+                $data = [
+                    $consecutivo, 
+                    $item["descripcion"],
+                    $item["unidad"],
+                    $item["cantidad"],
+                    $item["valor"],
+                    $item["subtotal"]
+                ];    
+    
+                $this->insert($sql, $data);
+            }            
+        }
+
+        /* Update data */
+     
+
+        /* Delate data */
+       
+    }
+?>
