@@ -134,7 +134,7 @@
 								<div class="d-flex">
 									<div class="form-control">
 										<label class="form-label" for="">Objeto</label>
-										<textarea type="text" v-model="objeto" rows="2" disabled class="resize-vertical" style="max-height:100px;"></textarea>
+										<textarea type="text" v-model="objeto" rows="2" class="resize-vertical" style="max-height:100px;"></textarea>
 									</div>
 								</div>
 
@@ -157,10 +157,16 @@
 										<input type="text" v-model="nombreModalidad" disabled readonly>
 									</div>
 									
+									<!-- <div class="form-control w-15">
+										<label class="form-label" for="">Valor estimado</label>
+										<input type="text" v-model="viewFormatNumber(valorEstimado)" class="text-right" disabled readonly>
+									</div> -->
+
 									<div class="form-control w-15">
-										<label class="form-label" for="">Valor</label>
-										<input type="text" v-model="viewFormatNumber(valor)" class="text-right" disabled readonly>
+										<label class="form-label" for="">Valor contrato<span class="text-danger fw-bolder">*</span></label>
+										<input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
 									</div>
+
 									<div class="form-control w-15" v-show="codPaa!=0">
 										<label class="form-label" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="duracion" class="text-center">
@@ -172,6 +178,13 @@
 											<option value="S">Si</option>
 											<option value="N">No</option>
 										</select>
+									</div>
+								</div>
+
+								<div class="d-flex">
+									<div class="form-control">
+										<label class="form-label" for="">Forma de pago<span class="text-danger fw-bolder">*</span></label>
+										<input type="text" v-model="formaPago">
 									</div>
 								</div>
 

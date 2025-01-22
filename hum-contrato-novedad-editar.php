@@ -158,14 +158,15 @@
                                     </div>
                                     <div class="d-flex">
                                         <div class="form-control">
-                                            <label class="form-label">Cuenta bancaria:</label>
+                                            <label class="form-label">Cuenta bancaria <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
-                                                <select v-model="selectBancos" disabled>
-                                                    <option v-for="(data,index) in arrBancos" :key="index" :value="data.codigo">
-                                                        {{ data.codigo+" - "+data.nombre }}
+                                                <select v-model="selectBancos" @change="changeCuenta()" disabled>
+                                                    <option value="">Seleccione</option>
+                                                    <option v-for="(data,index) in objTercero.cuentas" :key="index" :value="data.codigo">
+                                                        {{ data.nombre }}
                                                     </option>
                                                 </select>
-                                                <input type="text" placeholder="Número de cuenta" disabled v-model="txtCuentaBancaria">
+                                                <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria" disabled>
                                             </div>
                                         </div>
                                         <div class="form-control">

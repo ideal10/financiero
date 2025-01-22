@@ -66,7 +66,6 @@ var app = new Vue({
         if(intPageVal == 1){
             this.getData();
         }else if(intPageVal == 2){
-            this.getData();
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
@@ -76,12 +75,13 @@ var app = new Vue({
         getData:async function(){
             let formData = new FormData();
             formData.append("action","get");
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             this.arrMotivos = objData.motivos;
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
-            this.arrBancos = objData.bancos;
             this.arrTerceros = objData.terceros;
             this.arrTercerosCopy = objData.terceros;
             this.arrCargos = objData.cargos;
@@ -98,9 +98,16 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
+                this.arrMotivos = objData.motivos;
+                this.arrTerceros = objData.terceros;
+                this.arrCargos = objData.cargos;
+                this.arrCargosCopy = objData.cargos;
+                this.arrPeriodos = objData.periodos;
                 this.txtConsecutivo = objData.data.id;
                 this.selectNovedad = objData.data.tipo;
                 this.selectRetiro = objData.data.motivo_id;
@@ -122,7 +129,7 @@ var app = new Vue({
                     this.selectBancos = data.banco;
                     this.selectJornada = data.jornada.jornada;
                     this.objCargo = {codigo:data.cargo_id,nombre:data.nombre_cargo,valor:data.salario,escala:data.escala,nivel_salarial:data.nivel_salarial,requisitos:data.requisitos};
-                    this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc};
+                    this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc,cuentas:data.cuentas};
                     this.txtJornadaLvInicio = data.jornada.horario.inicio;
                     this.txtJornadaLvFinal = data.jornada.horario.final;
                     this.txtJornadaLsInicio = data.jornada.horario.inicio_sabado;
@@ -208,7 +215,7 @@ var app = new Vue({
                         contrato:this.selectContrato,
                         periodo:app.selectPeriodo,
                         cuenta_bancaria:{
-                            banco: this.arrBancos.filter(e=>{return e.codigo == app.selectBancos})[0],
+                            banco: app.selectBancos,
                             numero:app.txtCuentaBancaria
                         },
                         cargo:this.objCargo,
@@ -253,8 +260,10 @@ var app = new Vue({
                     formData.append("pdf",app.pdfContrato);
                     formData.append("data",JSON.stringify(obj));
                     formData.append("contrato",JSON.stringify(app.objContrato));
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
@@ -291,7 +300,7 @@ var app = new Vue({
                 this.selectBancos = data.banco;
                 this.selectJornada = data.jornada.jornada;
                 this.objCargo = {codigo:data.cargo_id,nombre:data.nombre_cargo,valor:data.salario,escala:data.escala,nivel_salarial:data.nivel_salarial,requisitos:data.requisitos};
-                this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc};
+                this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc,cuentas:data.cuentas};
                 this.txtJornadaLvInicio = data.jornada.horario.inicio;
                 this.txtJornadaLvFinal = data.jornada.horario.final;
                 this.txtJornadaLsInicio = data.jornada.horario.inicio_sabado;
@@ -344,7 +353,7 @@ var app = new Vue({
                     this.selectBancos = data.banco;
                     this.selectJornada = data.jornada.jornada;
                     this.objCargo = {codigo:data.cargo_id,nombre:data.nombre_cargo,valor:data.salario,escala:data.escala,nivel_salarial:data.nivel_salarial};
-                    this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc};
+                    this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc,cuentas:data.cuentas};
                     this.txtJornadaLvInicio = data.jornada.horario.inicio;
                     this.txtJornadaLvFinal = data.jornada.horario.final;
                     this.txtJornadaLsInicio = data.jornada.horario.inicio_sabado;
@@ -427,7 +436,7 @@ var app = new Vue({
                 contrato:this.selectContrato,
                 periodo:this.arrPeriodos.filter(e=>{return e.codigo == app.selectPeriodo})[0],
                 cuenta_bancaria:{
-                    banco: this.arrBancos.filter(e=>{return e.codigo == app.selectBancos})[0],
+                    banco: app.objTercero.cuentas.filter(e=>{return e.codigo == app.selectBancos})[0],
                     numero:app.txtCuentaBancaria
                 },
                 cargo:this.objCargo,
@@ -461,6 +470,9 @@ var app = new Vue({
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
+        },
+        changeCuenta:function(){
+            this.txtCuentaBancaria = JSON.parse(JSON.stringify([...this.objTercero.cuentas.filter(e=>e.codigo == app.selectBancos)][0].cuenta));
         },
         uploadFile:function(element){
             this.pdfContrato = element.event.target.files[0];

@@ -12,7 +12,6 @@
                     "terceros"=>getTerceros(),
                     "unidades"=>$this->selectUnidades(),
                     "secciones"=>$this->selecSecciones(),
-                    "bancos"=>$this->selectBancos(),
                     "periodos"=>$this->selectPeriodos(),
                     "centros"=>$this->selectCentros(),
                     "riesgos"=>$this->selectRiesgos(),
@@ -44,7 +43,7 @@
                         $intPeriodoId = intval($arrPeriodo['codigo']);
                         $strFechaInicio = $arrData['fecha_ingreso'];
                         $strFechaFinal = $arrData['fecha_terminacion'];
-                        $strBancoId = $arrCuenta['banco']['codigo'];
+                        $strBancoId = $arrCuenta['banco'];
                         $strCuentaBanco = $arrCuenta['numero'];
                         $intCargoId = $arrCargo['codigo'];
                         $intAutomatico = intval($_POST['automatico']);
@@ -166,7 +165,6 @@
                         "terceros"=>getTerceros(),
                         "unidades"=>$this->selectUnidades(),
                         "secciones"=>$this->selecSecciones(),
-                        "bancos"=>$this->selectBancos(),
                         "periodos"=>$this->selectPeriodos(),
                         "centros"=>$this->selectCentros(),
                         "riesgos"=>$this->selectRiesgos(),

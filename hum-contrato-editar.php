@@ -151,21 +151,22 @@
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">Cuenta bancaria:</label>
+                                        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <select :value="selectBancos" disabled>
-                                                <option v-for="(data,index) in arrBancos" :key="index" :value="data.codigo">
-                                                    {{ data.codigo+" - "+data.nombre }}
-                                                </option>
-                                            </select>
-                                            <input type="text" placeholder="Número de cuenta" :value="txtCuentaBancaria" disabled>
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" disabled v-model="objTercero.codigo" @dblclick="isModalTercero=true;terceroType=1" @change="search('cod_tercero')" >
+                                            <input type="text" v-model="objTercero.nombre" disabled>
                                         </div>
                                     </div>
                                     <div class="form-control">
-                                        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Cuenta bancaria <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true;terceroType=1" @change="search('cod_tercero')" >
-                                            <input type="text" v-model="objTercero.nombre" disabled>
+                                            <select v-model="selectBancos" @change="changeCuenta()" disabled>
+                                                <option value="">Seleccione</option>
+                                                <option v-for="(data,index) in objTercero.cuentas" :key="index" :value="data.codigo">
+                                                    {{ data.nombre }}
+                                                </option>
+                                            </select>
+                                            <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria" disabled>
                                         </div>
                                     </div>
                                 </div>
