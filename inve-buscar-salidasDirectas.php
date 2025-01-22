@@ -37,7 +37,7 @@
 			{
 				document.form2.action="serv-excel-recaudo.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -59,21 +59,43 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("inve");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="inve-salidaDirecta.php" class="mgbt"><img src="imagenes/add.png"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-					<a href="inve-buscar-salidasDirectas.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onclick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onclick="excel()"><img src="imagenes/excel.png" title="Excel" class="mgbt"></a>
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-				</td>
-			</tr>
-		</table>
+        <nav>
+            <table>
+                <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
+                <tr><?php menu_desplegable("inve");?></tr>
+            </table>
+            <div class="bg-white group-btn p-1">
+                <button type="button" onclick="window.location.href='inve-salidaDirecta'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span>Nuevo</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
+                </button>
+                <button type="button" onclick="window.location.href='inve-buscar-salidasDirectas'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span>Buscar</span>
+                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
+                </button>
+                <button type="button" onclick="mypop=window.open('plan-agenda','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span class="group-hover:text-white">Agenda</span>
+                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z"></path></svg>
+                </button>
+                <button type="button" onclick="mypop=window.open('inve-principal','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span>Nueva ventana</span>
+                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path></svg>
+                </button>
+                <button type="button" onclick="excel()" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <span>Exportar Excel</span>
+                    <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"></path></svg>
+                </button>
+                <button type="button" onclick="mypop=window.open('inve-buscar-salidasDirectas','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span class="group-hover:text-white">Duplicar pantalla</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+                </button>
+                <button type="button" onclick="window.location.href='inve-menuSalidas'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <span>Atras</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
+                </button>
+            </div>
+        </nav>
+
 
 		<?php
 			if(@ $_POST['oculto'] == "")
@@ -139,12 +161,12 @@
 					<td class="tamano01" >Fecha Final: </td>
 					<td style="text-align: center;">
 						<input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="">
-					</td> 
+					</td>
 
                     <td style="padding-bottom:0px">
                         <em class="botonflechaverde" id="filtro" onClick="limbusquedas();">Buscar</em>
                     </td>
-				</tr> 
+				</tr>
 			</table>
 
 			<?php
@@ -182,7 +204,7 @@
 
 				if (@ $_POST['numres'] != "-1")
 				{
-					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
 				}
 
 				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' $crit1 $crit2 ORDER BY codigo DESC";
@@ -193,9 +215,9 @@
 
 				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' $crit1 $crit2 ORDER BY codigo DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
-				
+
 				$con = 1;
-				
+
 				$numcontrol = $_POST['nummul'] + 1;
 
 				if(($nuncilumnas == $numcontrol) || (@$_POST['numres'] == "-1"))
@@ -203,7 +225,7 @@
 					$imagenforward = "<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";
 					$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px;cursor:default;' >";
 				}
-				else 
+				else
 				{
 					$imagenforward = "<img src='imagenes/forward01.png' style='width:17px;cursor:pointer;' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px;cursor:pointer;' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -242,7 +264,7 @@
 						</tr>
 
 						<tr class="titulos2" style='text-align:center;'>
-							<td style="width: 10%;">Consecutivo </td>							
+							<td style="width: 10%;">Consecutivo </td>
 							<td style="width: 10%;">Fecha </td>
 							<td>Descripción </td>
 							<td>Bodega </td>
@@ -253,14 +275,14 @@
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$filas = 1;
-						
+
 						while ($row = mysqli_fetch_assoc($resp))
 						{
 							$con2 = $con + $_POST['numpos'];
 
 							$sqlUsuarios = "SELECT usu_usu FROM usuarios WHERE cc_usu = '$row[usuario]'";
 							$rowUsuarios = mysqli_fetch_row(mysqli_query($linkbd, $sqlUsuarios));
-							
+
 							$sqlBodegas = "SELECT nombre FROM almbodegas WHERE id_cc = '$row[bodega1]'";
 							$rowBodegas = mysqli_fetch_row(mysqli_query($linkbd, $sqlBodegas));
                     ?>
@@ -281,7 +303,7 @@
 							$iter2 = $aux;
 							$filas++;
 						}
-                        
+
 						if (@$_POST['numtop'] == 0)
 						{
                     ?>
@@ -324,7 +346,7 @@
 					{
 						echo"<a onClick='saltocol(\"$numx\")'; style='color:#24D915;cursor:pointer;'> $numx </a>";
 					}
-					else 
+					else
 					{
 						echo"<a onClick='saltocol(\"$numx\")'; style='color:#000000;cursor:pointer;'> $numx </a>";
 					}
@@ -333,7 +355,7 @@
 								&nbsp;<a>$imagensforward</a>
 							</td>
 						</tr>
-					</table>";	
+					</table>";
 			?>
 
 			<input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>"/>
