@@ -50,6 +50,12 @@ var app = new Vue({
             subTotal: '',
             totalItems: '',
             arrayItems: [],
+
+            /* bancos */
+            numCuentaBanco: '',
+            bancos: [], bancosCopy: [],
+            modalBanco: false,
+            txtSearchBanco: '',
         }
     },
     mounted() {
@@ -111,7 +117,27 @@ var app = new Vue({
             this.duracion = objData.dataSolicitud.duracion;
         },
 
+        async getBancos() {
+            if (this.terceroDoc == "") {
+                Swal.fire("Atención", "Por favor, selecciona un tercero para visualizar los bancos disponibles.","warning");
+                return false;
+            }
+            const formData = new FormData();
+            formData.append("action","bancos");
+            formData.append("documento",this.terceroDoc);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.bancos = this.bancosCopy = objData.bancos;
+        },
+
         /* metodos para procesar información */
+        deployModal(type="") {
+            if (type=="bancos") {
+                this.getBancos();
+                this.modalBanco = true;
+            }
+        },
+
         filter(type="") {
             if(type=="area"){
                 if (this.selectArea != 0) {
@@ -126,6 +152,9 @@ var app = new Vue({
             } else if (type=="modalTerceroTxt") {
                 let search = this.txtSearch.toLowerCase();
                 this.terceros = [...this.tercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+            } else if (type=="modalBancoTxt") {
+                let search = this.txtSearch.toLowerCase();
+                this.bancos = [...this.bancosCopy.filter(e=>e.numero_cuenta.toLowerCase().includes(search) || e.tipo_cuenta.toLowerCase().includes(search))];
             }
         },
 
@@ -159,6 +188,10 @@ var app = new Vue({
                 this.terceroName = item.nombre;
                 this.terceros = this.tercerosCopy;
                 this.modalTercero = false;
+            } else if (type=="banco") {
+                this.numCuentaBanco = item.numero_cuenta;
+                this.modalBanco = false;
+                this.bancos = this.bancosCopy;
             }
         },
 
@@ -248,6 +281,7 @@ var app = new Vue({
             formData.append("garantias",this.garantias);
             formData.append("valor",this.valor);
             formData.append("formaPago",this.formaPago);
+            formData.append("cuentaBanco",this.numCuentaBanco);
             formData.append("items", JSON.stringify(this.arrayItems));
             
             Swal.fire({
