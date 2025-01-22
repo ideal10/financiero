@@ -105,6 +105,12 @@
             return $data["consecutivo"];
         }
 
+        public function get_bancos($documento) {
+            $sql = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = $documento";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         /* Create data */
         public function insert_cab($data, $items) {
             $consecutivo = $this->get_search_consecutivo();

@@ -81,15 +81,15 @@
                             <input type="text" v-model="searchDocumento">
                         </div>
                         <div class="form-control w-25">
-                            <label class="form-label">Código:</label>
-                            <input type="number" v-model="searchCodigo">
+                            <label class="form-label">BPIM o Contrato:</label>
+                            <input type="text" v-model="txtBpim" @keyup="search('bpim')">
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label">Consecutivo:</label>
                             <input type="number" v-model="searchConsecutivo">
                         </div>
                         <div class="form-control w-25">
-                            <label class="form-label">Disponibilidad:</label>
+                            <label class="form-label">CDP:</label>
                             <input type="number" v-model="searchDisponibilidad">
                         </div>
                         <div class="form-control justify-between w-25">
@@ -103,11 +103,12 @@
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
-                                <th>Código</th>
                                 <th>Consecutivo</th>
                                 <th>Vigencia</th>
-                                <th>Disponibilidad</th>
+                                <th>CDP</th>
+                                <th>BPIM</th>
                                 <th>Objeto</th>
+                                <th>Num contrato</th>
                                 <th>Duración (meses)</th>
                                 <th>Garantías</th>
                                 <th>CC/NIT</th>
@@ -120,11 +121,12 @@
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='ccp-registroContratoEditar?id='+data.codigo">
-                                <td class="text-center">{{data.codigo}}</td>
                                 <td class="text-center">{{data.consecutivo}}</td>
                                 <td class="text-center">{{data.vigencia}}</td>
                                 <td class="text-center">{{data.cdp}}</td>
+                                <td class="text-center">{{data.bpim}}</td>
                                 <td>{{data.objeto}}</td>
+                                <td class="text-center">{{data.contrato}}</td>
                                 <td class="text-center">{{data.plazo}}</td>
                                 <td class="text-center">{{data.garantias =="S" ? "Si" : "No"}}</td>
                                 <td>{{data.tercero}}</td>

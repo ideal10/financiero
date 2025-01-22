@@ -134,16 +134,24 @@
 								<div class="d-flex">
 									<div class="form-control">
 										<label class="form-label" for="">Objeto</label>
-										<textarea type="text" v-model="objeto" rows="2" class="resize-vertical" style="max-height:100px;"></textarea>
+										<textarea type="text" v-model="objeto" rows="1" class="resize-vertical" style="max-height:100px;"></textarea>
 									</div>
 								</div>
 
-								<div>
+								<div class="d-flex">
 									<div class="form-control">
 										<label class="form-label" for="">Tercero<span class="text-danger fw-bolder">*</span></label>
 										<div class="d-flex">
 											<input type="number" v-model="terceroDoc" @dblclick="modalTercero=true" class="colordobleclik w-25">
 											<input type="text" v-model="terceroName" disabled readonly>
+										</div>
+									</div>
+
+									<div class="form-control">
+										<label class="form-label" for="">Banco<span class="text-danger fw-bolder">*</span></label>
+										<div class="d-flex">
+											<input type="number" class="colordobleclik w-25">
+											<input type="text"  disabled readonly>
 										</div>
 									</div>
 								</div>
@@ -280,6 +288,36 @@
 												<input type="file">
 											</td>
 										</tr>
+										<tr>
+											<td class="text-center">Certificado de disponibilidad</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Estudio del sector</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Estudio previo</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Matriz de riesgos</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Otro</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
 									</tbody>
 								</table>
 							</div>
@@ -308,6 +346,25 @@
 												<input type="file">
 											</td>
 										</tr>
+										<tr>
+											<td class="text-center">Contrato</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Designacion y/o contrato supervision e interventoria</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										
+										<tr>
+											<td class="text-center">Otro</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
 									</tbody>
 								</table>
 							</div>
@@ -325,6 +382,12 @@
 									</thead>
 									<tbody>
 										<tr>
+											<td class="text-center">Aprobación de polizas</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
 											<td class="text-center">Acta de inicio</td>
 											<td class="text-center">
 												<input type="file">
@@ -332,6 +395,24 @@
 										</tr>
 										<tr>
 											<td class="text-center">Informes</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Modificaciones</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Acta de terminación</td>
+											<td class="text-center">
+												<input type="file">
+											</td>
+										</tr>
+										<tr>
+											<td class="text-center">Acta de liquidación</td>
 											<td class="text-center">
 												<input type="file">
 											</td>
