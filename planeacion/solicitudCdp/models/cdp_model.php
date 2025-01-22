@@ -20,7 +20,7 @@
 
         /* Read data */
         public function selectCodigosSectoriales(){
-            $sql = "SELECT * FROM ppto_codigos_sectoriales";
+            $sql = "SELECT codigo, concepto as nombre, grupo, sector FROM ppto_codigos_sectoriales";
             $request = $this->select_all($sql);
             return $request;
         }

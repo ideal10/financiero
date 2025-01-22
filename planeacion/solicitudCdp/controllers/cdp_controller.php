@@ -16,9 +16,9 @@
                     "secciones" => $this->get_secciones_ppto(),
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
-                    "detalleSectorial" => $this->get_detalles_sectorial(),
+                    "detalleSectorial" => $this->selectCodigosSectoriales(),
                     "politicasPublicas" => $this->get_politicas_publicas(),
-                    "codigos_sectoriales"=>$this->selectCodigosSectoriales()
+                    "sectorial_gasto"=>$this->get_detalles_sectorial()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }

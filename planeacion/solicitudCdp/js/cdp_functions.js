@@ -120,8 +120,10 @@ var app = new Vue({
             arrProgramasData:[],
             arrSectoresData:[],
             arrProductosData:[],
+            arrSectorialGasto:[],
+            arrSectorialGastoCopy:[],
             arrBpimCopy:[],
-
+            modalDetalleSectorialGasto:false,
             bpimSeleccionado: '',
             nombreBpinSeleccionado: '',
         }
@@ -163,7 +165,6 @@ var app = new Vue({
         },
 
         filter:function(type=""){
-            console.log(type, this.selectSector);
             if(type=="sector" && this.selectSector != 0){
                 this.arrProductos = [];
                 this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector})];
@@ -202,6 +203,8 @@ var app = new Vue({
             this.vigGasto = this.vigenciasGastos[0];
             this.fuentes = this.fuentesCopy = objData.fuentes;
             this.arraySectorial = this.arraySectorialCopy = objData.detalleSectorial;
+            this.arrSectorialGasto = objData.sectorial_gasto;
+            this.arrSectorialGastoCopy = objData.sectorial_gasto;
             this.politicasPublicas = this.politicasPublicasCopy = objData.politicasPublicas;
             this.isLoading = false;
         },
@@ -292,7 +295,6 @@ var app = new Vue({
             this.idBpin = data.id;
             this.isModalRubro = false;
             this.calcularSaldo();
-            console.log(data);
         },
 
         limpiarProyecto: function() {
@@ -411,7 +413,10 @@ var app = new Vue({
                     search = this.txtSearch.toLowerCase();
                     this.arraySectorial = [...this.arraySectorialCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                     break;
-                    
+                case "modalDetSectorialGasto":
+                    search = this.txtSearch.toLowerCase();
+                    this.arrSectorialGasto = [...this.arrSectorialGastoCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                    break;
                 case "modalPolitica":
                     search = this.txtSearch.toLowerCase();
                     this.politicasPublicas = [...this.politicasPublicasCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
@@ -480,24 +485,24 @@ var app = new Vue({
                     break;
 
                 case "modalDetSectorial":
-                    if(this.tipoCodigoSectorial == 1){
-                        if(item.codigo == 0){
-                            Swal.fire("Atención", "El sectorial gasto debe ser distinto a 0","warning");
-                            return false;
-                        }
-                        this.codGastoSectorial = item.codigo;
-                    }else{
-                        if((app.codSector == "19" || app.codSector == "22") && item.codigo == 0){
-                            Swal.fire("Atención", "El detalle sectorial debe ser distinto a 0","warning");
-                            return false;
-                        }
-                        this.codSectorial = item.id;
-                        this.codigoSectorial = item.codigo;
+                    if((app.codSector == "19" || app.codSector == "22") && item.codigo == 0){
+                        Swal.fire("Atención", "El detalle sectorial debe ser distinto a 0","warning");
+                        return false;
                     }
+                    this.codSectorial = item.id;
+                    this.codigoSectorial = item.codigo;
                     this.modalDetalleSectorial = false;
                     this.arraySectorial = this.arraySectorialCopy;
                     break;
-
+                case "modalDetSectorialGasto":   
+                    if(item.codigo == 0){
+                        Swal.fire("Atención", "El sectorial gasto debe ser distinto a 0","warning");
+                        return false;
+                    }
+                    this.codGastoSectorial = item.codigo;
+                    this.modalDetalleSectorialGasto = false;
+                    this.arrSectorialGasto = this.arrSectorialGastoCopy;
+                    break;
                 case "modalPolitica":
                     this.codPoliticaPublica = item.codigo;
                     this.modalPoliticaPublica = false;

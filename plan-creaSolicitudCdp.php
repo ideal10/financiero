@@ -287,11 +287,11 @@
 
                             <div class="form-control w-15" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Detalle sectorial<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codigoSectorial" @dblclick="modalDetalleSectorial=true;tipoCodigoSectorial=0" readonly>
+                                <input type="text" class="text-center colordobleclik" v-model="codigoSectorial" @dblclick="modalDetalleSectorial=true;" readonly>
                             </div>
                             <div class="form-control w-15" v-show="(tipoPresupuesto==2 || tipoPresuDet==2) && codSector == '19' ">
                                 <label class="form-label m-0" for="">Sectorial gasto<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codGastoSectorial" @dblclick="modalDetalleSectorial=true;tipoCodigoSectorial=1" readonly>
+                                <input type="text" class="text-center colordobleclik" v-model="codGastoSectorial" @dblclick="modalDetalleSectorialGasto=true;" readonly>
                             </div>
                             <div class="form-control w-15" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
                                 <label class="form-label m-0" for="">Politica pública<span class="text-danger fw-bolder">*</span></label>
@@ -655,11 +655,49 @@
                                         <thead>
                                             <tr>
                                                 <th class="text-center">Código</th>
-                                                <th>Descripción</th>
+                                                <th>Nombre</th>
+                                                <th>Grupo</th>
+                                                <th>Sector</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(sectorial,index) in arraySectorial" :key="index" @click="selectItem('modalDetSectorial', sectorial)">
+                                                <td class="text-center">{{sectorial.codigo}}</td>
+                                                <td>{{sectorial.nombre}}</td>
+                                                <td>{{sectorial.grupo}}</td>
+                                                <td>{{sectorial.sector}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-show="modalDetalleSectorialGasto" class="modal">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Sectorial de gasto</h5>
+                                <button type="button" @click="modalDetalleSectorialGasto=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearch" @keyup="searchData('modalDetSectorialGasto')" placeholder="Busca código o descripción">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Código</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(sectorial,index) in arrSectorialGasto" :key="index" @click="selectItem('modalDetSectorialGasto', sectorial)">
                                                 <td class="text-center">{{sectorial.codigo}}</td>
                                                 <td>{{sectorial.nombre}}</td>
                                             </tr>
