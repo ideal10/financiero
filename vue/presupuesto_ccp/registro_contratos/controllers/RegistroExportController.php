@@ -87,7 +87,7 @@
                     $pdf->AddPage();
                     $pdf->SetFont('helvetica','B',9);
                     $pdf->SetFillColor(153,221,255);
-                    $pdf->MultiCell(190,10,"LA $strNombreArea \n SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(190,10,"LA SECRETARIA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(255,255,255);
                     $pdf->SetTextColor(0,0,0);
@@ -198,7 +198,7 @@
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
                     $pdf->SetFillColor(153,221,255);
-                    $pdf->MultiCell(190,5,"ITEMS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(190,5,"ALCANCE OBJETO CONTRACTUAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                 
                     $pdf->MultiCell(78,10,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
