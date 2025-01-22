@@ -50,6 +50,7 @@ var app = new Vue({
             selectPttoSalario:"F",
             selectPttoPagos:"F",
             selectPagoCesantias:"A",
+            selectPttoPara:"F",
             arrUnidades:[],
             arrSecciones:[],
             arrSeccionesCopy:[],
@@ -187,6 +188,7 @@ var app = new Vue({
                 this.selectVinculacion = data.ptto.vinculacion;
                 this.selectPttoSalario = data.ptto.ptto_salario;
                 this.selectPttoPagos = data.ptto.ptto_pago;
+                this.selectPttoPara = data.ptto.ptto_para;
                 this.selectUnidad = data.ptto.unidad_id;
 
                 this.changeUnidad();
@@ -314,6 +316,7 @@ var app = new Vue({
                     formData.append("vinculacion",app.selectVinculacion);
                     formData.append("ptto_salario",app.selectPttoSalario);
                     formData.append("ptto_pagos",app.selectPttoPagos);
+                    formData.append("ptto_para",app.selectPttoPara);
                     formData.append("unidad",app.selectUnidad);
                     formData.append("seccion",app.selectSeccion);
                     formData.append("centro",app.selectCentro);
@@ -349,6 +352,17 @@ var app = new Vue({
                     }
                 }
             });
+        },
+        selectTipoPtto:function(){
+            if(this.selectPttoSalario == "F"){
+                this.selectPttoPara = "F";
+                this.selectPttoPagos = "F";
+            }
+            if(this.selectPttoSalario == "G" || this.selectPttoPara == "G" || this.selectPttoPagos == "G"){
+                this.selectPttoPara = "G";
+                this.selectPttoPagos = "G";
+                this.selectPttoSalario = "G";
+            }
         },
         selectItem:function ({...data},type=""){
             if(type =="tercero"){

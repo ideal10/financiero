@@ -23,6 +23,7 @@
         private $strVinculacion;
         private $strPttoPagos;
         private $strPttoSalarios;
+        private $strPttoPara;
         private $intUnidad;
         private $intSeccion;
         private $strCentro;
@@ -200,15 +201,13 @@
             if(!empty($request)){
                 $idCargo = $request['cargo_id'];
                 $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
-                $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = $this->intConsecutivo
-                AND fecha = (SELECT MAX(fecha) FROM hum_contratos_ptto WHERE contrato_id =$this->intConsecutivo)";
+                $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = $this->intConsecutivo ORDER BY id DESC LIMIT 1";
 
                 $sqlSeguridad = "SELECT *,DATE_FORMAT(fecha_eps,'%Y-%m-%d') as fecha_eps,
                 DATE_FORMAT(fecha_afp,'%Y-%m-%d') as fecha_afp,
                 DATE_FORMAT(fecha_arl,'%Y-%m-%d') as fecha_arl,
                 DATE_FORMAT(fecha_fondo,'%Y-%m-%d') as fecha_fondo
-                FROM hum_contratos_seguridad WHERE contrato_id = $this->intConsecutivo
-                AND fecha = (SELECT MAX(fecha) FROM hum_contratos_seguridad WHERE contrato_id =$this->intConsecutivo)";
+                FROM hum_contratos_seguridad WHERE contrato_id = $this->intConsecutivo ORDER BY id DESC LIMIT 1";
 
                 $requestRuta = $this->select($sqlRuta);
                 $sqlRequisitos = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id,pr.estado
@@ -490,15 +489,16 @@
             }
             return $return;
         }
-        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,string $strCentro){
+        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,string $strCentro,string $strPttoPara){
             $this->intConsecutivo = $intConsecutivo;
             $this->strVinculacion = $strVinculacion;
             $this->strPttoSalarios = $strPttoSalarios;
             $this->strPttoPagos = $strPttoPagos;
+            $this->strPttoPara = $strPttoPara;
             $this->intUnidad = $intUnidad;
             $this->intSeccion = $intSeccion;
             $this->strCentro = $strCentro;
-            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id) VALUES(?,?,?,?,?,?,?)";
+            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para) VALUES(?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->intConsecutivo,
                 $this->strVinculacion,
@@ -506,7 +506,8 @@
                 $this->strPttoPagos,
                 $this->intUnidad,
                 $this->intSeccion,
-                $this->strCentro
+                $this->strCentro,
+                $this->strPttoPara
             ]);
             return $request;
         }

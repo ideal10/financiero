@@ -50,6 +50,7 @@
                         $strVinculacion = strClean($_POST['vinculacion']);
                         $strPttoSalarios = strClean($_POST['ptto_salario']);
                         $strPttoPagos = strClean($_POST['ptto_pagos']);
+                        $strPttoPara = strClean($_POST['ptto_para']);
                         $intUnidad = intval($_POST['unidad']);
                         $intSeccion = intval($_POST['seccion']);
                         $strCentro = strClean($_POST['centro']);
@@ -61,10 +62,11 @@
                         $strFechaArl = strClean($_POST['fecha_arl']);
                         $strFechaAfp = strClean($_POST['fecha_afp']);
                         $strFechaFondo = strClean($_POST['fecha_fondo']);
-                        $intCesantias = intval($_POST['cesantias']);
+                        $intCesantias = strClean($_POST['cesantias']);
                         $intRiesgo = intval($_POST['riesgo']);
                         $floatSalud = floatval($_POST['salud']);
                         $floatPension = floatval($_POST['pension']);
+                        $id = 0;
                         if($intConsecutivo == 0){
                             $request = $this->insertContrato(
                                 $strTercero,
@@ -80,6 +82,7 @@
                                 $intAutomatico,
                                 $arrCargo['requisitos'],
                             );
+                            $id = $request;
                         }else{
                             if($_FILES['pdf']){
                                 $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
@@ -87,12 +90,13 @@
                                 $request = $this->updateRuta($intConsecutivo,$ruta);
                             }
                             $request = $this->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico,$arrCargo['requisitos'],$intCargoId);
+                            $id = $intConsecutivo;
                         }
 
                         if($request > 0){
-                            $request_ptto = $this->insertPtto($request,$strVinculacion,$strPttoSalarios,$strPttoPagos,$intUnidad,$intSeccion,$strCentro);
+                            $request_ptto = $this->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,$intUnidad,$intSeccion,$strCentro,$strPttoPara);
                             if($request_ptto > 0){
-                                $request_seguridad = $this->insertSeguridad($request,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
+                                $request_seguridad = $this->insertSeguridad($id,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
                                     $strFechaEps,$strFechaArl,$strFechaAfp, $strFechaFondo,$intCesantias,$intRiesgo,$floatSalud,$floatPension);
                                 if($request_seguridad > 0){
 

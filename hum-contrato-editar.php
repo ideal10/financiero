@@ -282,7 +282,7 @@
                             </div>
                             <div class="form-control">
                                 <label class="form-label">Presupuesto salarios <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectPttoSalario">
+                                <select v-model="selectPttoSalario" @change="selectTipoPtto">
                                     <option value="F">Funcionamiento</option>
                                     <option value="I">Inversión</option>
                                     <option value="G">Gastos comercialización</option>
@@ -290,7 +290,15 @@
                             </div>
                             <div class="form-control">
                                 <label class="form-label">Presupuesto otros pagos <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectPttoPagos">
+                                <select v-model="selectPttoPagos" @change="selectTipoPtto">
+                                    <option value="F">Funcionamiento</option>
+                                    <option value="I">Inversión</option>
+                                    <option value="G">Gastos comercialización</option>
+                                </select>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Presupuesto parafiscales <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectPttoPara" @change="selectTipoPtto">
                                     <option value="F">Funcionamiento</option>
                                     <option value="I">Inversión</option>
                                     <option value="G">Gastos comercialización</option>
