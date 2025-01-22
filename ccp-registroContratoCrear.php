@@ -158,9 +158,15 @@
 									</div>
 									
 									<div class="form-control w-15">
-										<label class="form-label" for="">Valor</label>
-										<input type="text" v-model="viewFormatNumber(valor)" class="text-right" disabled readonly>
+										<label class="form-label" for="">Valor estimado</label>
+										<input type="text" v-model="viewFormatNumber(valorEstimado)" class="text-right" disabled readonly>
 									</div>
+
+									<div class="form-control w-15">
+										<label class="form-label" for="">Valor<span class="text-danger fw-bolder">*</span></label>
+										<input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
+									</div>
+
 									<div class="form-control w-15" v-show="codPaa!=0">
 										<label class="form-label" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="duracion" class="text-center">
