@@ -58,13 +58,13 @@
                         det.ingreso as codigo_ingreso,
                         det.valor,
                         det.estado,
-                        det.cc as codigo_cc,
+                        det.seccion as codigo_cc,
                         COALESCE(cc.nombre,'') as nombre_centro,
                         det.fuente as codigo_fuente,
                         COALESCE(f.nombre,'') as nombre_fuente,
                         COALESCE(i.nombre,'') as nombre_ingreso
                         FROM tesosinrecaudos_det det
-                        LEFT JOIN centrocosto cc ON det.cc = cc.id_cc
+                        LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         INNER JOIN tesoingresos i ON det.ingreso = i.codigo
                         WHERE id_recaudo = $id";
@@ -118,6 +118,7 @@
                 $flagComp = true;
                 $arrIngreso = getIngresosDet($data['codigo_ingreso']);
                 foreach ($arrIngreso as $ingreso) {
+                    $centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
                     $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$data['codigo_cc']);
                     $intPorcentaje = $ingreso['porcentaje'];
                     $valorPtto = $data['valor']*($intPorcentaje/100);
@@ -154,7 +155,7 @@
                                 '25 '.$this->intConsecutivo,
                                 $concepto['cuenta'],
                                 $this->strTercero,
-                                $data['codigo_cc'],
+                                $centroCosto,
                                 'Ingreso '.strtoupper($data['nombre_ingreso']),
                                 $debito,
                                 $credito,
@@ -176,7 +177,7 @@
                                 '25 '.$this->intConsecutivo,
                                 $strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja,
                                 $this->strTercero,
-                                $data['codigo_cc'],
+                                $centroCosto,
                                 'Ingreso '.strtoupper($data['nombre_ingreso']),
                                 $debito,
                                 $credito,
@@ -379,13 +380,13 @@
                         det.ingreso as codigo_ingreso,
                         det.valor,
                         det.estado,
-                        det.cc as codigo_cc,
+                        det.seccion as codigo_cc,
                         COALESCE(cc.nombre,'') as nombre_centro,
                         det.fuente as codigo_fuente,
                         COALESCE(f.nombre,'') as nombre_fuente,
                         COALESCE(i.nombre,'') as nombre_ingreso
                         FROM tesosinrecaudos_det det
-                        LEFT JOIN centrocosto cc ON det.cc = cc.id_cc
+                        LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         INNER JOIN tesoingresos i ON det.ingreso = i.codigo
                         WHERE id_recaudo = $id";

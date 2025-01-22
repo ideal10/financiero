@@ -1,0 +1,85 @@
+<?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../models/registro_models.php';
+    session_start();
+    header('Content-Type: application/json');
+    class registroController extends cdpModel {
+        /* crear */
+        public function get() {
+            if (!empty($_SESSION)) {
+                $arrResponse = array(
+                    "cdps" => $this->get_cdps(),
+                    "areas" => $this->get_areas(),
+                    "terceros" => getTerceros()
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
+        public function dataSolicitud() {
+            if (!empty($_SESSION)) {
+                $cdp = $_POST["codCdp"];
+                $arrResponse = array(
+                    "dataSolicitud" => $this->get_data_solicitud($cdp)
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
+        public function save() {
+            if (!empty($_SESSION)) {
+                $cab = [
+                    "fecha" => $_POST["fecha"],
+                    "cdp" => $_POST["codCdp"],
+                    "contrato" => $_POST["numContrato"],
+                    "tercero" => $_POST["tercero"],
+                    "objeto" => $_POST["objeto"],
+                    "plazo" => $_POST["plazo"],
+                    "garantias" => $_POST["garantias"],
+                    "valor" => $_POST["valor"]
+                ];
+
+                $items = json_decode($_POST["items"], true);
+
+                $id = $this->insert_cab($cab, $items);
+
+                if ($id > 0) {
+                    $arrResponse = array(
+                        "status" => true,
+                        "msg" => "Guardado exitoso!",
+                        "id" => $id
+                    );
+                } else {
+                    $arrResponse = array(
+                        "status" => false,
+                        "msg" => "Error en guardado!"
+                    );
+                }
+                
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
+        /* buscar */
+     
+
+        /* editar */
+       
+    }
+
+    if($_POST){
+        $obj = new registroController();
+        $accion = $_POST["action"];
+        
+        if ($accion == "get") {
+            $obj->get();
+        } else if ($accion=="dataSolicitud") {
+            $obj->dataSolicitud();
+        } else if ($accion=="save") {
+            $obj->save();
+        }
+    }
+?>

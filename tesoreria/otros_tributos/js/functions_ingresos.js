@@ -1,4 +1,4 @@
-const URL ='tesoreria/otros_tributos/editar/teso-ingresosOtrosTributosEditar.php';
+const URL ='tesoreria/otros_tributos/controllers/ingresosController.php';
 
 var app = new Vue({
     el:"#myapp",
@@ -10,12 +10,15 @@ var app = new Vue({
             isModalBienes:false,
             isModalCuin:false,
             isModalFuente:false,
+            isModalFuenteComp:false,
             selectTerceros:2,
             selectSimple:"S",
             selectConcepto:"",
             selectDestino:"",
             selectTipoIngreso:"normal",
             selectContabilizar:"S",
+            selectIsPresupuesto:2,
+            selectSeccion:"",
             intType:0,
             intIdConsecutivo:0,
             intResults:0,
@@ -24,9 +27,7 @@ var app = new Vue({
             intResultsCuin:0,
             intPorcentaje:100,
             intResultsFuente:0,
-            selectIsPresupuesto:2,
             intPrecio:0,
-            intIdCodigo:0,
             strSearch:"",
             strNombre:"",
             arrConceptos:[],
@@ -37,36 +38,67 @@ var app = new Vue({
             arrModalFuente:[],
             arrDetalleIngreso:[],
             arrDetalleFuentes:[],
-            arrConsecutivos:[],
+            arrSecciones:[],
             objCuenta:{"codigo":"","nombre":""},
             objServicio:{"codigo":"","nombre":""},
             objBienes:{"codigo":"","nombre":""},
             objCuin:{"codigo":"","nombre":""},
-            objFuente:{"codigo":"","nombre":""}
+            objFuente:{"codigo":"","nombre":""},
+            objFuenteComp:{"codigo":"","nombre":""},
+            fuenteComp:"",
         }
     },
     mounted() {
-        this.getData();
+        const intPageVal = this.$refs.pageType.value;
+        if(intPageVal == 2){
+            this.getEdit();
+        }else if(intPageVal == 3){
+            this.getSearch();
+        }else{
+            this.getData();
+        }
     },
     methods: {
         getData: async function(){
-            this.intIdCodigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
             formData.append("action","get");
             formData.append("search",this.strSearch);
-            formData.append("codigo",this.intIdCodigo);
-
             this.isLoading = true;
-
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
+            this.arrConceptos = objData.conceptos;
+            this.arrSecciones = objData.secciones;
+            this.arrModalCuentas = objData.modal_cuentas.data;
+            this.arrModalServicios = objData.modal_servicios.data;
+            this.arrModalBienes = objData.modal_bienes.data;
+            this.arrModalCuin = objData.modal_cuin.data;
+            this.arrModalFuente = objData.modal_fuente.data;
+            this.intResults = objData.modal_cuentas.results;
+            this.intResultsServicios = objData.modal_servicios.results;
+            this.intResultsBienes = objData.modal_bienes.results;
+            this.intResultsCuin = objData.modal_cuin.results;
+            this.intResultsFuente = objData.modal_fuente.results;
+            this.selectConcepto = this.arrConceptos[0].codigo;
+            this.selectSeccion = this.arrSecciones[0].codigo;
+            this.isLoading = false;
+
+        },
+        getEdit: async function(){
+            this.intIdCodigo = new URLSearchParams(window.location.search).get('id');
+            let formData = new FormData();
+            formData.append("action","edit");
+            formData.append("codigo",this.intIdCodigo);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 const ingreso = objData.ingreso;
                 const detalles = objData.ingreso.detalles;
                 this.arrConsecutivos = objData.consecutivos;
                 this.intIdConsecutivo = objData.consecutivo;
                 this.arrConceptos = objData.conceptos;
+                this.arrSecciones = objData.secciones;
                 this.arrModalCuentas = objData.modal_cuentas.data;
                 this.arrModalServicios = objData.modal_servicios.data;
                 this.arrModalBienes = objData.modal_bienes.data;
@@ -86,14 +118,13 @@ var app = new Vue({
                 this.selectTerceros = ingreso.is_tercero;
                 this.selectDestino = ingreso.terceros;
                 this.intPrecio = ingreso.precio;
+                this.arrDetalleFuentes = ingreso.fuentes;
                 this.intPorcentaje = ingreso.tipo =="S" ? detalles.porcentaje : "";
                 this.selectConcepto = detalles.concepto;
                 this.selectIsPresupuesto = ingreso.is_cuenta == "" || ingreso.is_cuenta == null || ingreso.is_cuenta == 0 ? 2 : ingreso.is_cuenta;
                 if(this.selectTerceros == 2 && this.selectIsPresupuesto == 2){
                     this.intType = ingreso.clasificador;
-                    this.arrDetalleFuentes = ingreso.fuentes;
                     this.objCuenta={"codigo":detalles.cuentapres,"nombre":detalles.nombre}
-
                     if(this.intType == 1){
                         this.objCuin = {"codigo":detalles.cuenta_clasificadora,"nombre":detalles.nombre_clasificadora};
                     }else if(this.intType == 2){
@@ -107,11 +138,10 @@ var app = new Vue({
                     this.selectConcepto = "";
                 }
             }else{
-
                 let consecutivo = objData.consecutivo;
                 window.location.href='teso-ingresosOtrosTributosEditar.php?id='+consecutivo;
             }
-            this.isLoading = false;
+            
         },
         search: async function(option=""){
             let search = "";
@@ -172,6 +202,9 @@ var app = new Vue({
             }else if(type =="fuente"){
                 this.objFuente.codigo = item.codigo;
                 this.objFuente.nombre = item.nombre;
+            }else if(type =="fuenteComp"){
+                this.objFuenteComp.codigo = item.codigo;
+                this.objFuenteComp.nombre = item.nombre;
             }
         },
         addFuente: function(){
@@ -197,8 +230,12 @@ var app = new Vue({
             this.arrDetalleFuentes.push(fuente);
             this.objFuente = {"codigo":"","nombre":""}
         },
-        delFuente: function(index){
-            this.arrDetalleFuentes.splice(index,1);
+        delFuente: function(index=-1){
+            if(index>=0){
+				this.arrDetalleFuentes.splice(index,1);
+			}else{
+				this.arrDetalleFuentes = [];
+			}
         },
         add: function(){
             let clasificador = "";
@@ -208,7 +245,6 @@ var app = new Vue({
             let tipoNombre = "";
             let arrDetalleCuentas = this.arrDetalleIngreso;
             let porcentaje = parseFloat(this.intPorcentaje);
-
             if(concepto == ""){
                 Swal.fire("Error","Debe elegir un concepto contable","error");
                 return false;
@@ -235,21 +271,16 @@ var app = new Vue({
                     return false;
                 }
             }
-            if(this.intPorcentaje <= 0 || this.intPorcentaje > 100 || this.intPorcentaje ==""){
-                Swal.fire("Error","El porcentaje no puede ser igual a 0 o mayor a 100","error");
-                return false;
-            }
             let totalPorcentaje = porcentaje;
             if(arrDetalleCuentas.length > 0){
-                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=parseFloat(el.porcentaje)});
+                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=el.porcentaje});
                 if(totalPorcentaje > 100){
                     Swal.fire("Error","La suma de porcentajes no debe ser mayor a 100","error");
                     return false;
                 }
             }
-            let arrConcepto = this.selectConcepto.split("-");
-            let idConcepto = arrConcepto[0];
-            let tipoConcepto = this.selectSimple;
+            let idConcepto = this.selectConcepto.substring(0,2);
+            let objSeccion = JSON.parse(JSON.stringify(app.arrSecciones.filter(function(e){return e.codigo == app.selectSeccion})[0]));
             arrDetalleCuentas.push({
                     "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
                     "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
@@ -257,13 +288,21 @@ var app = new Vue({
                     "cuenta_clasificadora":clasificador,
                     "porcentaje":porcentaje,
                     "id_concepto":idConcepto,
-                    "tipo_concepto":tipoConcepto
+                    "tipo_concepto":this.selectSimple,
+                    "fuente":this.objFuenteComp.codigo,
+                    "seccion":objSeccion.codigo,
+                    "nombre_seccion":objSeccion.nombre,
+                    "nombre_fuente":this.objFuenteComp.nombre
                 }
             );
             this.arrDetalleIngreso = arrDetalleCuentas;
         },
-        del: function(index){
-            this.arrDetalleIngreso.splice(index,1);
+        del: function(index=-1){
+            if(index>=0){
+				this.arrDetalleIngreso.splice(index,1);
+			}else{
+				this.arrDetalleIngreso = [];
+			}
         },
         afectaPresupuesto:function(){
             const vueContext = this;
@@ -294,21 +333,28 @@ var app = new Vue({
                 Swal.fire("Error","Debe seleccionar si es con terceros o no","error");
                 return false;
             }
-
+            if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
+                Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
+                return false;
+            }
+            if(this.selectConcepto ==""){
+                Swal.fire("Error","Debe elegir el concepto contable","error");
+                return false;
+            }
             let arrConcepto = this.selectConcepto.split("-");
             let idConcepto = arrConcepto[0];
-            let tipoConcepto = this.selectSimple;
             let cuenta ="";
             let fuentes = [];
             let clasificador = "";
             let cuentas = [];
-            if(this.selectTerceros == 2 && this.selectIsPresupuesto== 2){
+            if(this.selectIsPresupuesto == 2 && this.selectTerceros == 2){
                 if(this.objCuenta.nombre == ""){
                     Swal.fire("Error","Debe elegir la cuenta presupuestal","error");
                     return false;
                 }
+
+                let tipoNombre = "";
                 if(this.intType > 0){
-                    let tipoNombre = "";
                     if(this.intType == 1){
                         clasificador = this.objCuin.codigo;
                         tipoNombre = "CUIN";
@@ -319,17 +365,20 @@ var app = new Vue({
                         clasificador = this.objServicio.codigo;
                         tipoNombre = "Servicio";
                     }
-                    if(this.intType !=null && clasificador ==""){
+                    if(clasificador ==""){
                         Swal.fire("Error","Debe seleccionar un "+tipoNombre,"error");
                         return false;
                     }
                 }
                 fuentes = this.arrDetalleFuentes;
                 cuenta = this.objCuenta.codigo;
-                if(fuentes.length <= 0){
-                    Swal.fire("Error","Debe agregar al menos una fuente.","error");
-                    return false;
+                if(this.selectSimple != "C"){
+                    if(fuentes.length <= 0){
+                        Swal.fire("Error","Debe agregar al menos una fuente.","error");
+                        return false;
+                    }
                 }
+
             }
             if(this.selectSimple == "C"){
                 let totalCuentas = this.arrDetalleIngreso.length
@@ -338,15 +387,6 @@ var app = new Vue({
                     return false;
                 }
                 cuentas = this.arrDetalleIngreso;
-            }else if(this.selectSimple == "S"){
-                if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
-                    Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
-                    return false;
-                }
-                if(this.selectConcepto ==""){
-                    Swal.fire("Error","Debe elegir el concepto contable","error");
-                    return false;
-                }
             }
             let objHead = {
                 "cabecera":{
@@ -363,7 +403,7 @@ var app = new Vue({
                 },
                 "detalle":{
                     "concepto":idConcepto,
-                    "tipo_concepto":tipoConcepto,
+                    "tipo_concepto":this.selectSimple,
                     "porcentaje":this.intPorcentaje,
                     "cuenta":cuenta,
                     "clasificador":clasificador,
@@ -371,10 +411,10 @@ var app = new Vue({
                     "cuentas":cuentas
                 }
             };
+            const vueContext = this;
             let formData = new FormData();
             formData.append("action","save");
             formData.append("data",JSON.stringify(objHead));
-            const vueContext = this;
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -386,13 +426,19 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    vueContext.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData =  await response.json();
-                    vueContext.isLoading = true;
                     if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        vueContext.isLoading = false;
-                        vueContext.getData();
+                        if(objData.id && app.txtConsecutivo == 0){
+                            Swal.fire("Guardado",objData.msg,"success");
+                            vueContext.isLoading = false;
+                            setTimeout(function(){
+                                window.location.href="teso-ingresosOtrosTributosEditar.php?id="+objData.consecutivo;
+                            },1500);
+                        }else{
+                            app.getEdit();
+                        }
                     }else{
                         vueContext.isLoading = false;
                         Swal.fire("Error",objData.msg,"error");
@@ -419,16 +465,15 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
-        editItem:function(type){
-            let vueContext = this;
-            let id = this.intIdConsecutivo
+        nextItem:function(type){
+            let id = this.intIdConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && vueContext.arrConsecutivos[++index]){
+            if(type=="next" && app.arrConsecutivos[++index]){
                 id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
+            }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href='teso-ingresosOtrosTributosEditar.php?id='+id;
+           window.location.href='teso-ingresosOtrosTributosEditar?id='+id;
         },
     },
     computed:{

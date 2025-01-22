@@ -16,8 +16,9 @@
                     "secciones" => $this->get_secciones_ppto(),
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
-                    "detalleSectorial" => $this->get_detalles_sectorial(),
-                    "politicasPublicas" => $this->get_politicas_publicas()
+                    "detalleSectorial" => $this->selectCodigosSectoriales(),
+                    "politicasPublicas" => $this->get_politicas_publicas(),
+                    "sectorial_gasto"=>$this->get_detalles_sectorial()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
@@ -111,7 +112,6 @@
                     "tipoContrato" => $_POST["tipoContrato"],
                     "numeroActo" => $_POST["numeroActo"],
                     "fechaActo" => $_POST["fechaActo"],
-                    "tipoCdp" => $_POST["tipoCdp"],
                     "objeto" => strClean(replaceChar($_POST["objeto"]))
                 ];
                 $resp = $this->create_cab($dataCab);

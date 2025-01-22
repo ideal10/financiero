@@ -1,0 +1,310 @@
+const URL = "presupuesto_ccpet/registroContrato/controllers/registro_controller.php";
+const URLEXCEL = "plan-solicitudCdpExcel.php";
+const URLPDF = "solicitudCdpPdf.php";
+
+var app = new Vue({
+    el:"#myapp",
+    data() {
+        return {
+            /* general */
+            isLoading: false,
+            txtSearch: '',
+            id: 0,
+            tabs: '1',
+
+            fecha: '',
+            codCdp: '',
+            objeto: '',
+            valor: 0,
+            tipoDocumento: '',
+            codPaa: '',
+            nombreModalidad: '',
+            numero_acto: '',
+            fecha_acto: '',
+            tipoContrato: '',
+            numeroContrato: '',
+            duracion: 0,
+            garantias: '',
+            terceroDoc: '',
+            terceroName: '',
+
+            /* modal cdps */
+            modalCdp: false,
+            cdps: [], cdpsCopy: [], 
+            areas: [], selectArea: 0,
+            fechaIni: '', fechaFin: '',
+
+            /* modal terceros */
+            terceros: [], tercerosCopy: [],
+            modalTercero: false,
+
+            /* items */
+            descripcion: '',
+            unidadMedida: '',
+            cantidad: '',
+            valorUnitario: '',
+            valorUnitarioFormat: '',
+            subTotal: '',
+            totalItems: '',
+            arrayItems: [],
+        }
+    },
+    mounted() {
+        this.intPageVal = this.$refs.pageType.value;
+
+        if (this.intPageVal == 1) {
+            this.get();
+        } else if (this.intPageVal == 2) {
+            this.getSearch();
+        } else if (this.intPageVal == 3) {
+            this.getVisualizar();
+        }
+
+        
+    },
+    methods: {
+        /* metodos para traer información */
+        async get() {
+            const formData = new FormData();
+            formData.append("action","get");
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.cdps = this.cdpsCopy = objData.cdps;
+            this.areas = objData.areas;
+            this.terceros = this.tercerosCopy = objData.terceros;
+            this.isLoading = false;
+        },
+
+        async getSearch() {
+            const formData = new FormData();
+            formData.append("action","getSearch");
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+          
+        },
+
+        async getVisualizar() {
+            this.id = new URLSearchParams(window.location.search).get('id');
+            const formData = new FormData();
+            formData.append("action","visualizar");
+            formData.append("id",this.id);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+        },
+
+        async getDataSolicitud(codCdp) {
+            const formData = new FormData();
+            formData.append("action","dataSolicitud");
+            formData.append("codCdp",codCdp);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.tipoDocumento = objData.dataSolicitud.tipo_documento;
+            this.tipoContrato = objData.dataSolicitud.tipo_contrato;
+            this.codPaa = objData.dataSolicitud.codigo_paa;
+            this.nombreModalidad = objData.dataSolicitud.nombre_modalidad
+            this.numero_acto = objData.dataSolicitud.numero_acto;
+            this.fecha_acto = objData.dataSolicitud.fecha_acto;
+            this.duracion = objData.dataSolicitud.duracion;
+        },
+
+        /* metodos para procesar información */
+        filter(type="") {
+            if(type=="area"){
+                if (this.selectArea != 0) {
+                    this.cdps = [...this.cdpsCopy.filter((e)=>{return e.area==app.selectArea})];
+                } else {
+                    this.cdps = this.cdpsCopy;    
+                }
+                
+            } else if (type=="modalCdpTxt") {
+                let search = this.txtSearch.toLowerCase();
+                this.cdps = [...this.cdpsCopy.filter(e=>e.consvigencia.toLowerCase().includes(search) || e.bpim.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
+            } else if (type=="modalTerceroTxt") {
+                let search = this.txtSearch.toLowerCase();
+                this.terceros = [...this.tercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+            }
+        },
+
+        filterByDate() {
+            if (this.fechaIni == "" || this.fechaFin == "") {
+                this.cdps = this.cdpsCopy;
+                return false;
+            }
+        
+            const start = new Date(this.fechaIni);
+            const end = new Date(this.fechaFin);
+    
+            this.cdps = this.cdpsCopy.filter(cdp => {
+                const cdpDate = new Date(cdp.fecha);
+                return cdpDate >= start && cdpDate <= end;
+            });
+        },
+
+        selectItem(type="", item) {
+            if (type=="cdp") {
+                this.codCdp = item.consvigencia;
+                this.objeto = item.objeto;
+                this.valor = item.valor;
+                this.getDataSolicitud(item.consvigencia);
+                this.modalCdp = false;
+                this.cdps = this.cdpsCopy;
+            } else if (type=="tercero") {
+                this.terceroDoc = item.cedulanit;
+                this.terceroName = item.nombre;
+                this.terceros = this.tercerosCopy;
+                this.modalTercero = false;
+            }
+        },
+
+        calcularSubTotal() {
+            if (this.cantidad == "" || this.valorUnitario == "") {
+                return false;
+            }
+
+            let total = parseFloat(this.cantidad) * parseFloat(this.valorUnitario);
+            total = total.toFixed(2);
+            this.subTotal = total;
+
+        },
+
+        addItem() {
+            if(this.codPaa == 0) {
+                Swal.fire("Atención", "Este CDP no requiere de agregar ITEMS porque seleccionaste como PAA 'No Aplica'","warning");
+                return false;
+            }
+
+            if(this.descripcion == "" || this.unidadMedida =="" || this.cantidad =="" || this.valorUnitario=="" ){
+				Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
+				return false;
+			}
+
+            if (this.subTotal <= 0) {
+                Swal.fire("Atención", "El valor subtotal debe ser mayor a 0 para poder agregar el ITEM","warning");
+                return false;
+            }
+
+            this.arrayItems.push({
+                "descripcion":this.descripcion,
+                "unidad":this.unidadMedida.toUpperCase(),
+                "valor":parseInt(this.valorUnitario),
+                "cantidad":this.cantidad,
+                "subtotal":this.subTotal
+            });
+
+            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+        },
+
+        delItem(index) {
+            this.arrayItems.splice(index, 1);
+            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+        },
+
+        /* Metodos para guardar o actualizar información */
+        async save() {
+            if (this.tipoDocumento == 1) {
+                if (this.numeroContrato == "") {
+                    Swal.fire("Atención", "El número de contrato no puede quedar vació","warning");
+                    return false;
+                }
+            }
+
+            //generales
+            if (this.fecha == "" || this.codCdp == "" || this.objeto == "" || this.terceroDoc == "") {
+                Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
+                return false;
+            }
+
+            if (this.codPaa != 0) {
+                if (this.duracion == "" && this.garantias == "") {
+                    Swal.fire("Atención", "La duración y las garantias son obligatorias llenarlas","warning");
+                    return false;
+                }
+
+                if (this.arrayItems.length == 0) {
+                    Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
+                    return false;
+                }
+
+                if (parseFloat(this.totalItems) != parseFloat(this.valor)) {
+                    Swal.fire("Atención", "El valor total de los items debe ser igual al valor del CDP","warning");
+                    return false;
+                }
+            }
+
+            const formData = new FormData();
+            formData.append("action","save");
+            formData.append("fecha",this.fecha);
+            formData.append("codCdp",this.codCdp);
+            formData.append("numContrato",this.numeroContrato);
+            formData.append("tercero",this.terceroDoc);
+            formData.append("objeto",this.objeto);
+            formData.append("plazo",this.duracion);
+            formData.append("garantias",this.garantias);
+            formData.append("valor",this.valor);
+            formData.append("items", JSON.stringify(this.arrayItems));
+            
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.href="ccp-registroContratoEditar"+'?id='+objData.id;
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        /* Formatos para mostrar información */
+        formatInputNumber(conFormato, sinFormato) {
+            this[conFormato] = this.formatNumber(this[conFormato]);
+            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+        },
+
+        formatNumber(number) {
+            if (!number) return ""; // Si no hay entrada, retorna vacío
+    
+            // Elimina caracteres no válidos (excepto números y el punto decimal)
+            number = number.replace(/[^0-9.]/g, "");
+    
+            // Divide la parte entera y decimal
+            const [integerPart, decimalPart] = number.split(".");
+    
+            // Formatear la parte entera con separador de miles
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    
+            // Si hay parte decimal, la une; si no, devuelve solo la parte entera
+            return decimalPart !== undefined
+                ? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
+                : formattedInteger;
+        },
+
+        viewFormatNumber: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+        },
+
+        /* enviar informacion excel o pdf */
+       
+    },
+    computed:{
+
+    }
+})

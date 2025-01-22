@@ -74,7 +74,7 @@ var app = new Vue({
             this.arrTercerosCopy = objData.terceros;
             this.arrIngresos = objData.ingresos;
             this.arrIngresosCopy = objData.ingresos;
-            this.arrCentros = objData.centros;
+            this.arrCentros = objData.secciones;
             this.arrRev = objData.liquidaciones;
             this.arrRevCopy = objData.liquidaciones;
             this.txtResultadosRev = this.arrRevCopy.length;
@@ -175,7 +175,7 @@ var app = new Vue({
                     this.arrFuentesCopy = [];
                     this.txtResultadosFuente =0;
                     this.isFuente = false;
-                    if(app.objIngreso.fuentes.length > 0){
+                    if(app.objIngreso.fuentes.length > 0 && app.objIngreso.tipo == "S"){
                         this.arrFuentes = this.objIngreso.fuentes;
                         this.arrFuentesCopy = this.objIngreso.fuentes;
                         this.txtResultadosFuente = this.objIngreso.fuentes.length;
@@ -208,7 +208,7 @@ var app = new Vue({
                 this.arrFuentesCopy = [];
                 this.txtResultadosFuente =0;
                 this.isFuente = false;
-                if(data.fuentes.length > 0){
+                if(data.fuentes.length > 0 && data.tipo == "S"){
                     this.arrFuentes = data.fuentes;
                     this.arrFuentesCopy = data.fuentes;
                     this.txtResultadosFuente =data.fuentes.length;
@@ -292,14 +292,23 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe agregar un valor mayor a cero.","warning");
                 return false;
             }
+            if(app.objIngreso.tipo == "S" && app.objIngreso.fuentes.length > 0 && app.objFuente.codigo == ""){
+                Swal.fire("Atención!","Debe asignar la fuente","warning");
+                return false;
+            }
             if(this.objIngreso.codigo == ""){
                 Swal.fire("Atención!","Debe asignar el código de ingreso","warning");
                 return false;
             }
             if(app.arrData.length>0){
-                let arr = app.arrData.filter(function(e){
-                    return e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro
-                });
+                let arr = [];
+                if(this.objIngreso.tipo == "C" || (app.objIngreso.fuentes.length == 0 && app.objIngreso.tipo == "S")){
+                    arr = app.arrData.filter(function(e){return e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro});
+                }else if (app.objIngreso.tipo == "S" && app.objIngreso.fuentes.length > 0 && app.objFuente.codigo != "") {
+                    arr = app.arrData.filter(function(e){
+                        return e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro && e.fuente.codigo == app.objFuente.codigo
+                    });
+                }
                 if(arr.length <= 0){
                     if(this.objIngreso.tipo == "C"){
                         let fuentes = this.objIngreso.fuentes
@@ -308,7 +317,7 @@ var app = new Vue({
                             this.arrData.push({
                                 ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
                                 fuente:JSON.parse(JSON.stringify(e)),
-                                centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                                centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
                                 valor:calculo
                             })
                         });
@@ -316,7 +325,7 @@ var app = new Vue({
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(app.objIngreso)),
                             fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                            centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                            centro:app.arrCentros.filter(sec=>app.selectCentro == sec.codigo)[0],
                             valor:app.txtValor
                         })
                     }
@@ -332,7 +341,7 @@ var app = new Vue({
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
                             fuente:JSON.parse(JSON.stringify(e)),
-                            centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                            centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
                             valor:calculo
                         })
                     });
@@ -340,7 +349,7 @@ var app = new Vue({
                     this.arrData.push({
                         ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
                         fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                        centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                        centro:app.arrCentros.filter(sec=>app.selectCentro == sec.codigo)[0],
                         valor:app.txtValor
                     })
                 }

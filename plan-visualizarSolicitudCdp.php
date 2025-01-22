@@ -93,22 +93,17 @@
                                 <input type="date" class="text-center" v-model="fechaVencimiento" readonly>
                             </div>
 
-                            <div class="form-control align-items-center w-25">
-								<label class="form-label m-0" for="">Nomina:</label>
-								<input type="checkbox" v-model="tipoCdp" style="transform: scale(1.5);" disabled>
-							</div>
-
-                            <div class="form-control w-25" v-show="tipoCdp==0">
+                            <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Código PAA<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center" v-model="codPaa" readonly>
                             </div>
 
-                            <div class="form-control w-50" v-show="tipoCdp==0">
+                            <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Modalidad de contratación</label>
                                 <input type="text" v-model="modalidad" readonly>
                             </div>
 
-                            <div class="form-control justify-between" v-show="tipoCdp==0">
+                            <div class="form-control justify-between">
                                 <label class="form-label m-0" for=""></label>
                                 <input type="text" v-model="nomPaa" readonly>
                             </div>
@@ -197,6 +192,7 @@
                                     <th>Indicador</th>
                                     <th>BPIN</th>
                                     <th>Detalle sectorial</th>
+                                    <th>Sectorial gasto</th>
                                     <th>Politica</th>
                                     <th>Valor</th>
                                 </tr>
@@ -213,13 +209,14 @@
                                     <td>{{det.codIndicador}}</td>
                                     <td>{{det.bpin}}</td>
                                     <td>{{det.codSectorial}}</td>
+                                    <td>{{det.codSectorialGasto}}</td>
                                     <td>{{det.codPoliticaPublica}}</td>
                                     <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
                                 </tr>
                             </tbody>
                             <tfoot>
                                 <tr class="fw-bold">
-                                    <td class="text-right" colspan="11">Total:</td>
+                                    <td class="text-right" colspan="12">Total:</td>
                                     <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
                                 </tr>
                             </tfoot>
