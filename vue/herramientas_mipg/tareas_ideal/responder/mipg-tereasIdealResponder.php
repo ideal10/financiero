@@ -235,7 +235,19 @@
 				$vConcepto = $_POST["Concepto"];
 				$vdocFuncionario = $_POST["docFuncionario"];
 				$this->uploadFiles($vRadicado, $_FILES['archivos']);
-
+				$request = $this->insertData(array(
+					"Radicado"=>$vRadicado, 
+					"Estado"=>$vEstado, 
+					"Respuesta"=>$vRespuesta, 
+					"Concepto"=>$vConcepto, 
+					"Funcionario"=>$vdocFuncionario
+				));
+				if(is_numeric($request) && $request > 0 ){
+					$arrResponse = array("status" => true, "msg" => "Datos guardados.");
+				} else {
+					$arrResponse = array("status" => false, "msg" => "Ha ocurrido un error, intente de nuevo.");
+				}
+				echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
 			}
 			die();
 		}
@@ -271,6 +283,38 @@
 				$zip->close();
 			} else {
 				echo 'Error al crear el archivo ZIP';
+			}
+		}
+		public function insertData(array $data){
+			$this->arrData = $data;
+			$fecha_actual = date("Y-m-d");
+			$hora_actual = date("H:i:s");
+			if($this->arrData['Funcionario'] == ''){
+				$sql = "UPDATE planacresponsables SET
+				estado = 'AC',
+				fechares = '$fecha_actual',
+				respuesta = '{$this->arrData['Respuesta']}',
+				idhistory = '1',
+				horresp = '$hora_actual' 
+				WHERE codradicacion = '{$this->arrData['Radicado']}' AND tipot='RA' AND estadores = '1'
+				)";
+				mysqli_query($this->linkbd,$sql);
+				$sqlr = "UPDATE planacradicacion SET
+				estado = 'AC' 
+				WHERE numeror = '{$this->arrData['Radicado']}' AND tipot='RA'"; 
+				$request = intval(mysqli_query($this->linkbd,$sql));
+				return $request;
+			}else{
+				$sql = "UPDATE planacresponsables SET
+				estado = 'AR',
+				fechares = '$fecha_actual',
+				respuesta = '{$this->arrData['Concepto']}',
+				idhistory = '1',
+				horresp = '$hora_actual',
+				estadores = '0'
+				WHERE codradicacion = '{$this->arrData['Radicado']}' AND tipot='RA' AND estadores = '1'
+				)";
+				
 			}
 		}
 	}
