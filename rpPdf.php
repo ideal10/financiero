@@ -248,6 +248,21 @@
         $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
         $data = $row_det;
 
+        $sql = "SELECT co.codigo as codigo_sectorial, co.concepto as nombre_sectorial, 
+        ga.codigo as codigo_gasto, ga.concepto as nombre_gasto, 
+        det.id_detalle_sectorial as sectorial_detalle,det.id_sectorial_gasto as sectorial_gasto
+        FROM plan_solicitud_cdp_det det 
+        LEFT JOIN ppto_codigos_sectoriales co ON det.id_detalle_sectorial = co.codigo
+        LEFT JOIN cuipo_sec_prog_gastos ga ON det.id_sectorial_gasto = ga.codigo
+        WHERE det.id_solicitud_cdp = '$solicitudCdpId'";
+        if($codSector == 19){
+            $arrRequest = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
+            $arrCodigoSectorial = array_values(array_filter($arrRequest,function($e){return $e['sectorial_detalle'] != 0;}));
+            $arrCodigoSectorialGasto = array_values(array_filter($arrRequest,function($e){return $e['sectorial_gasto'] != 0;}));
+        }else if($codSector == 22){
+            $arrCodigoSectorial = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
+        }
+
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
         $pdf->MultiCell(190,10,"EL SUSCRITO JEFE DE PRESUPUESTO \n CERTIFICA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -520,6 +535,39 @@
         
         $pdf->MultiCell(150,5,"VALOR TOTAL:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(40,5,"$".number_format($valorTotal, 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        
+        $pdf->ln();
+        $pdf->ln();
+
+        foreach ($arrCodigoSectorial as $d) {
+            
+            $pdf->MultiCell(50,5,"CÓDIGO DETALLE SECTORIAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,5,$d['codigo_sectorial'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,5,"NOMBRE:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(90,5,$d['nombre_sectorial'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $getY = $pdf->getY();
+            if ($getY > 190) {
+                $pdf->AddPage();
+            }
+        }
+
+        $pdf->ln();
+
+        foreach ($arrCodigoSectorialGasto as $d) {
+            
+            $pdf->MultiCell(50,5,"CÓDIGO SECTORIAL DE GASTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,5,$d['codigo_gasto'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,5,"NOMBRE:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(90,5,$d['nombre_gasto'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $getY = $pdf->getY();
+            if ($getY > 190) {
+                $pdf->AddPage();
+            }
+        }
         
         $pdf->ln();
         $pdf->ln();
