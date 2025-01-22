@@ -29,6 +29,7 @@ var app = new Vue({
             garantias: '',
             terceroDoc: '',
             terceroName: '',
+            formaPago: '',
 
             /* modal cdps */
             modalCdp: false,
@@ -246,6 +247,7 @@ var app = new Vue({
             formData.append("plazo",this.duracion);
             formData.append("garantias",this.garantias);
             formData.append("valor",this.valor);
+            formData.append("formaPago",this.formaPago);
             formData.append("items", JSON.stringify(this.arrayItems));
             
             Swal.fire({

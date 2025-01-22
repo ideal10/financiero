@@ -157,13 +157,13 @@
 										<input type="text" v-model="nombreModalidad" disabled readonly>
 									</div>
 									
-									<div class="form-control w-15">
+									<!-- <div class="form-control w-15">
 										<label class="form-label" for="">Valor estimado</label>
 										<input type="text" v-model="viewFormatNumber(valorEstimado)" class="text-right" disabled readonly>
-									</div>
+									</div> -->
 
 									<div class="form-control w-15">
-										<label class="form-label" for="">Valor<span class="text-danger fw-bolder">*</span></label>
+										<label class="form-label" for="">Valor contrato<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
 									</div>
 
@@ -178,6 +178,13 @@
 											<option value="S">Si</option>
 											<option value="N">No</option>
 										</select>
+									</div>
+								</div>
+
+								<div class="d-flex">
+									<div class="form-control">
+										<label class="form-label" for="">Forma de pago<span class="text-danger fw-bolder">*</span></label>
+										<input type="text" v-model="formaPago">
 									</div>
 								</div>
 

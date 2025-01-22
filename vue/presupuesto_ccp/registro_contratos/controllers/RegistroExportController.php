@@ -34,9 +34,10 @@
                     $intTipoPtto = $data['tipo_gasto'];
                     $intCodPaa = $data['cod_plan'];
                     $intCodSector = $data['cod_sector'];
-                    $sql_cab = "SELECT codigo, valor FROM ccp_registro_contrato WHERE id = $intId";
+                    $sql_cab = "SELECT codigo, valor, forma_pago FROM ccp_registro_contrato WHERE id = $intId";
                     $cab = $con->select($sql_cab);
                     $intValor = formatNum($cab['valor']);
+                    $formaPago = $cab['forma_pago'];
 
                     $cedula = $_SESSION["cedulausu"];
                     $vigencia = getVigenciaUsuario($cedula);
@@ -172,10 +173,12 @@
                     $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(100,5,$strNombreTercero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->MultiCell(30,10,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(160,10,$strObjeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,12,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(160,12,$strObjeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-
+                    $pdf->MultiCell(30,16,"FORMA DE PAGO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(160,16,"$formaPago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
                     $pdf->SetFillColor(153,221,255);
                     $pdf->MultiCell(190,5,"ALCANCE OBJETO CONTRACTUAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -332,7 +335,13 @@
                             }
                         }
                     }
-                    // $pdf->MultiCell(190,5,"IMPUTACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->SetFont('helvetica','B',8);
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->MultiCell(190,6,"CUMPLIMIENTO DE LOS REQUISITOS ESTABLEDICOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->SetFillColor(245,245,245);
+                    $pdf->MultiCell(190,6,"SE CERTIFICA QUE CUMPLE CON LOS REQUISITOS PRECONTRACTUALES Y CONTRACTUALES EXIGIDOS PARA ESTE REGISTRO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     // $pdf->SetFont('Helvetica','',8);
                     // $pdf->SetFillColor(255,255,255);
                     // $pdf->ln();

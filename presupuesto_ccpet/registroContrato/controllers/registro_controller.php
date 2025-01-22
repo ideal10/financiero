@@ -38,7 +38,8 @@
                     "objeto" => $_POST["objeto"],
                     "plazo" => $_POST["plazo"],
                     "garantias" => $_POST["garantias"],
-                    "valor" => $_POST["valor"]
+                    "valor" => $_POST["valor"],
+                    "formaPago" => $_POST["formaPago"],
                 ];
 
                 $items = json_decode($_POST["items"], true);
