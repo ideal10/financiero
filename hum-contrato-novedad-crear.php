@@ -112,7 +112,7 @@
                         <div class="nav-content active" >
                             <div class="d-flex">
                                 <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
-                                    <h2 class="titulos m-0">Crear contrato laboral</h2>
+                                    <h2 class="titulos m-0">Contrato laboral</h2>
                                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                                     <div class="d-flex w-100">
                                         <div class="w-50 d-flex">
@@ -150,12 +150,13 @@
                                         <div class="form-control">
                                             <label class="form-label">Cuenta bancaria <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
-                                                <select v-model="selectBancos">
-                                                    <option v-for="(data,index) in arrBancos" :key="index" :value="data.codigo">
-                                                        {{ data.codigo+" - "+data.nombre }}
+                                                <select v-model="selectBancos" @change="changeCuenta()">
+                                                    <option value="">Seleccione</option>
+                                                    <option v-for="(data,index) in objTercero.cuentas" :key="index" :value="data.codigo">
+                                                        {{ data.nombre }}
                                                     </option>
                                                 </select>
-                                                <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria">
+                                                <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria" disabled>
                                             </div>
                                         </div>
                                         <div class="form-control">

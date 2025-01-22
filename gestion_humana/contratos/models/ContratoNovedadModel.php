@@ -43,7 +43,6 @@
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre_tercero,
-            b.nombre as nombre_banco,
             p.nombre as nombre_periodo,
             t.direccion,
             t.tipodoc
@@ -52,7 +51,6 @@
             LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
             LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
-            LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
@@ -68,6 +66,13 @@
                     WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND
                     pr.documento_id = $idContrato AND pr.cargo_id = $idCargo AND pr.tipo ='CONTRATO'";
 
+                    $sqlCuentas = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
+                    FROM teso_cuentas_terceros te
+                    LEFT JOIN hum_bancosfun ban ON ban.codigo =te.codigo_banco
+                    LEFT JOIN terceros t ON te.id_tercero = t.id_tercero
+                    WHERE t.cedulanit = {$request[$i]['tercero']}";
+
+                    $request[$i]['cuentas']= $this->select_all($sqlCuentas);
                     $request[$i]['jornada'] = json_decode($request[$i]['jornada'],JSON_UNESCAPED_UNICODE);
                     $request[$i]['contrato'] = json_decode($request[$i]['contrato'],JSON_UNESCAPED_UNICODE);
                     $request[$i]['requisitos'] = $this->select_all($sqlRequisitos);
@@ -201,7 +206,7 @@
                         $arrData['periodo'],
                         $arrData['fecha_ingreso'],
                         $arrData['fecha_terminacion'],
-                        $arrData['cuenta_bancaria']['banco']['codigo'],
+                        $arrData['cuenta_bancaria']['banco'],
                         $arrData['cuenta_bancaria']['numero'],
                         $arrData['cargo']['codigo'],
                         $strJornada,
@@ -275,7 +280,6 @@
                     CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                     THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                     ELSE t.razonsocial END AS nombre_tercero,
-                    b.nombre as nombre_banco,
                     p.nombre as nombre_periodo,
                     t.direccion,
                     t.tipodoc
@@ -284,7 +288,6 @@
                     LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
                     LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
                     LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
-                    LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
                     WHERE cab.novedad_id = $this->intConsecutivo";
                     $requestRev = $this->select($sqlRev);
                     if(!empty($requestRev)){
@@ -300,6 +303,13 @@
                         pr.documento_id = $this->intConsecutivo AND pr.cargo_id = $idCargo AND pr.tipo ='RENOVADO'";
                         $requestRuta = $this->select($sqlRuta);
 
+                        $sqlCuentas = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
+                        FROM teso_cuentas_terceros te
+                        LEFT JOIN hum_bancosfun ban ON ban.codigo =te.codigo_banco
+                        LEFT JOIN terceros t ON te.id_tercero = t.id_tercero
+                        WHERE t.cedulanit = {$requestRev['tercero']}";
+
+                        $requestRev['cuentas']= $this->select_all($sqlCuentas);
                         $requestRev['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
                         $requestRev['jornada'] = json_decode($requestRev['jornada'],JSON_UNESCAPED_UNICODE);
                         $requestRev['contrato'] = json_decode($requestRev['contrato'],JSON_UNESCAPED_UNICODE);

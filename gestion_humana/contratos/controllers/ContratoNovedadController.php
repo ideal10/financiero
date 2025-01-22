@@ -131,7 +131,16 @@
                         }
                         $request['detalle']['requisitos'] = $arrRequisitos;
                     }
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_contratos_novedades","id"));
+                    $arrResponse = array(
+                        "status"=>true,
+                        "data"=>$request,
+                        "motivos"=>$this->selectMotivos(),
+                        "cargos"=>$this->selectCargos(),
+                        "terceros"=>getTerceros(),
+                        "bancos"=>$this->selectBancos(),
+                        "periodos"=>$this->selectPeriodos(),
+                        "consecutivos"=>getConsecutivos("hum_contratos_novedades","id")
+                    );
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos_novedades ","id")-1);
                 }

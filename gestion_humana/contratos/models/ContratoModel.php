@@ -187,7 +187,6 @@
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre_tercero,
-            b.nombre as nombre_banco,
             p.nombre as nombre_periodo,
             t.direccion,
             t.tipodoc
@@ -196,13 +195,11 @@
             LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
             LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
-            LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $idCargo = $request['cargo_id'];
                 $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
-
                 $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = $this->intConsecutivo
                 AND fecha = (SELECT MAX(fecha) FROM hum_contratos_ptto WHERE contrato_id =$this->intConsecutivo)";
 
@@ -214,7 +211,6 @@
                 AND fecha = (SELECT MAX(fecha) FROM hum_contratos_seguridad WHERE contrato_id =$this->intConsecutivo)";
 
                 $requestRuta = $this->select($sqlRuta);
-
                 $sqlRequisitos = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id,pr.estado
                     FROM hum_contratos_requisitos pr
                     INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
@@ -223,6 +219,13 @@
                     WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND
                     pr.documento_id = $this->intConsecutivo AND pr.cargo_id = $idCargo AND pr.tipo ='CONTRATO'";
 
+                $sqlCuentas = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
+                FROM teso_cuentas_terceros te
+                LEFT JOIN hum_bancosfun ban ON ban.codigo =te.codigo_banco
+                LEFT JOIN terceros t ON te.id_tercero = t.id_tercero
+                WHERE t.cedulanit = {$request['tercero']}";
+
+                $request['cuentas']= $this->select_all($sqlCuentas);
                 $request['anexo'] = !empty($requestRuta) ? $requestRuta['ruta'] : "";
                 $request['jornada'] = json_decode($request['jornada'],JSON_UNESCAPED_UNICODE);
                 $request['contrato'] = json_decode($request['contrato'],JSON_UNESCAPED_UNICODE);
