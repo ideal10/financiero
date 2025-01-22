@@ -134,7 +134,7 @@
 								<div class="d-flex">
 									<div class="form-control">
 										<label class="form-label" for="">Objeto</label>
-										<textarea type="text" v-model="objeto" rows="2" disabled class="resize-vertical" style="max-height:100px;"></textarea>
+										<textarea type="text" v-model="objeto" rows="2" class="resize-vertical" style="max-height:100px;"></textarea>
 									</div>
 								</div>
 

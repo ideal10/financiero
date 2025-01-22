@@ -160,9 +160,6 @@
                     $pdf->MultiCell(30,10,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(160,10,$strObjeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->MultiCell(30,10,"OBSERVACIONES Y/O ANEXOS:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(160,10,$strAnexos,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->ln();
                     $pdf->SetFont('helvetica','B',9);
                     $pdf->SetFillColor(153,221,255);
                     $pdf->MultiCell(190,5,"IMPUTACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
