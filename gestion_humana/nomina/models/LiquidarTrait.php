@@ -67,7 +67,11 @@
                         "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
                         "valor_aporte_inst"=>$det['valor_aporte_inst'],
                         "valor_aporte_esap"=>$det['valor_aporte_esap'],
-                        "tipo_fondo"=>$det['tipo_fondo']
+                        "tipo_fondo"=>$det['tipo_fondo'],
+                        "vinculacion"=>$det['vinculacion'],
+                        "ptto_para"=>$det['ptto_para'],
+                        "ptto_pago"=>$det['ptto_pago'],
+                        "ptto_salario"=>$det['ptto_salario'],
                     ));
                 }
                 array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));

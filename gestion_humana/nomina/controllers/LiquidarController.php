@@ -243,8 +243,10 @@
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",4,"Anular",$id,"Liquidaciones de nomina","hum_funciones");
                     $arrResponse = array("status"=>true);
+                }else if($request == "existe"){
+                    $arrResponse = array("status"=>false,"msg"=>"La liquidación ya tiene solicitud de cdp, deberá anularlo.");
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

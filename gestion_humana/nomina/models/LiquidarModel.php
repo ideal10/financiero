@@ -22,7 +22,9 @@
             $this->intVigencia = $intVigencia;
             $this->intIdNovedad = $intIdNovedad;
             $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id) VALUES(?,?,?,?,?)";
+            $sqlNom = "INSERT INTO hum_nom_cdp_rp (nomina, cdp, rp, codaprobado, vigencia, estado,solicitud) VALUES ( ?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad]);
+            $this->insert($sqlNom,[$request,0,0,0,$this->intVigencia,"S",0]);
             $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
             $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
             return $request;
@@ -34,8 +36,8 @@
                     $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
-                    totalpension, tipopago, idfuncionario,detalle)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -67,6 +69,10 @@
                         $data['tipo_pago'],
                         $data['id'],
                         $data['nombre'],
+                        $data['vinculacion'],
+                        $data['ptto_salario'],
+                        $data['ptto_pago'],
+                        $data['ptto_para']
                     ]);
                 }
             }
@@ -90,11 +96,19 @@
         public function updateLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
-            $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
-            $request = $this->update($sql,['N']);
-            $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
-            $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
-            return $request;
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
+            $request = $this->select($sql);
+            if(empty($request)){
+                $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
+                $request = $this->update($sql,['N']);
+                $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
+                $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
+                $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
+                $return = $request;
+            }else{
+                $return ="existe";
+            }
+            return $return;
         }
         public function insertRetencionDet(int $intConsecutivo, array $arrData){
             $this->intConsecutivo = $intConsecutivo;
@@ -266,6 +280,7 @@
                     return $tercero == $e['tercero'];
                 }))[0];
                 $seguridad = $contrato['seguridad'];
+                $presupuesto = $contrato['presupuesto'];
                 $floatPension = floatval($seguridad['pension']);
                 $floatSalud = floatval($seguridad['salud']);
                 $floatArl = floatval($seguridad['arl']);
@@ -408,6 +423,10 @@
                     $arrNovedades[$j]['aporte_inst'] = $arrParafiscales['aporte_inst']['porcentaje']/100;
                     $arrNovedades[$j]['aporte_esap'] = $arrParafiscales['aporte_esap']['porcentaje']/100;
                     $arrNovedades[$j]['tipo_fondo'] = $seguridad['tipo_fondo'];
+                    $arrNovedades[$j]['ptto_para'] = $presupuesto['ptto_para'];
+                    $arrNovedades[$j]['ptto_salario'] = $presupuesto['ptto_salario'];
+                    $arrNovedades[$j]['ptto_pago'] = $presupuesto['ptto_pago'];
+                    $arrNovedades[$j]['vinculacion'] = $presupuesto['vinculacion'];
                 }
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales));
             }
@@ -546,9 +565,7 @@
                         LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
                         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
                         LEFT JOIN hum_contratos_novedades nov ON nov.id = cab.novedad_id
-                        WHERE nov.contrato_id = $idContrato
-                        AND cab.fecha_inicial = (SELECT max(re.fecha_inicial) FROM hum_contratos_renovacion re WHERE re.novedad_id = cab.novedad_id)
-                        ORDER BY nov.id DESC";
+                        WHERE nov.contrato_id = $idContrato ORDER BY nov.id DESC LIMIT 1";
                         $arrRev = $this->select($sqlRev);
                         $request[$i]['fecha_inicial'] = $arrRev['fecha_inicial'];
                         $request[$i]['fecha_final'] = $arrRev['fecha_final'];
@@ -562,8 +579,8 @@
                     FROM hum_contratos_seguridad seg
                     INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
                     LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento
-                    WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC";
-                    $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = {$contrato['codigo']} ORDER BY id DESC";
+                    WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC LIMIT 1";
+                    $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = {$contrato['codigo']} ORDER BY id DESC LIMIT 1";
                     $request[$i]['presupuesto'] =  $this->select($sqlPtto);
                     $request[$i]['seguridad'] = $this->select($sqlSeg);
                     $request[$i]['is_checked'] = 0;
