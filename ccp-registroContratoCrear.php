@@ -147,11 +147,10 @@
 										</div>
 									</div>
 
-									<div class="form-control">
+									<div class="form-control w-25">
 										<label class="form-label" for="">Banco<span class="text-danger fw-bolder">*</span></label>
 										<div class="d-flex">
-											<input type="number" class="colordobleclik w-25">
-											<input type="text"  disabled readonly>
+											<input type="number" v-model="numCuentaBanco" @dblclick="deployModal('bancos')" class="colordobleclik" readonly>
 										</div>
 									</div>
 								</div>
@@ -514,6 +513,40 @@
                                             <tr v-for="(tercero,index) in terceros" :key="index" @click="selectItem('tercero', tercero)">
                                                 <td class="text-center">{{tercero.cedulanit}}</td>
                                                 <td>{{tercero.nombre}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+				<div v-show="modalBanco" class="modal">
+                    <div class="modal-dialog modal-sm" >
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Bancos</h5>
+                                <button type="button" @click="modalBanco=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearchBanco" @keyup="filter('txtModalBanco')" placeholder="Busca por documento o nombre">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Número cuenta</th>
+                                                <th>Tipo cuenta</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(banco,index) in bancos" :key="index" @click="selectItem('banco', banco)">
+                                                <td class="text-center">{{banco.numero_cuenta}}</td>
+                                                <td>{{banco.tipo_cuenta}}</td>
                                             </tr>
                                         </tbody>
                                     </table>

@@ -105,8 +105,15 @@
             return $data["consecutivo"];
         }
 
+        private function get_terceroId($documento){
+            $sql = "SELECT id_tercero FROM terceros WHERE cedulanit = '$documento'";
+            $data = $this->select($sql);
+            return $data["id_tercero"];
+        }
+
         public function get_bancos($documento) {
-            $sql = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = $documento";
+            $terceroId = $this->get_terceroId($documento);
+            $sql = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = $terceroId";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -114,7 +121,7 @@
         /* Create data */
         public function insert_cab($data, $items) {
             $consecutivo = $this->get_search_consecutivo();
-            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, garantias, objeto, estado, forma_pago) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, garantias, objeto, estado, forma_pago, cuenta_banco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $cab = [
                 $consecutivo + 1,
                 $data["contrato"],
@@ -127,7 +134,8 @@
                 $data["garantias"],
                 $data["objeto"],
                 "S",
-                $data["formaPago"]
+                $data["formaPago"],
+                $data["cuentaBanco"]
             ];
 
             $id = $this->insert($sql, $cab);

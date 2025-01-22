@@ -28,6 +28,17 @@
             die();
         }
 
+        public function bancosTercero() {
+            if (!empty($_SESSION)) {
+                $documento = $_POST["documento"];
+                $arrResponse = array(
+                    "bancos" => $this->get_bancos($documento)
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
         public function save() {
             if (!empty($_SESSION)) {
                 $cab = [
@@ -40,6 +51,7 @@
                     "garantias" => $_POST["garantias"],
                     "valor" => $_POST["valor"],
                     "formaPago" => $_POST["formaPago"],
+                    "cuentaBanco" => $_POST["cuentaBanco"]
                 ];
 
                 $items = json_decode($_POST["items"], true);
@@ -81,6 +93,8 @@
             $obj->dataSolicitud();
         } else if ($accion=="save") {
             $obj->save();
+        } else if ($accion == "bancos") {
+            $obj->bancosTercero();
         }
     }
 ?>
