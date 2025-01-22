@@ -96,7 +96,7 @@
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<!-- <img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-retencionesagregar.php'" class="mgbt"> -->
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-retencionesagregar.php'" class="mgbt">
 					<img src="imagenes/guardad.png" class="mgbt1">
 					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-retencionesbuscar.php'" class="mgbt">
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
