@@ -202,7 +202,7 @@
     $fechaVencimiento = DateTime::createFromFormat('Y-m-d', $_POST["fechaVencimiento"])->format('d-m-Y');
     $tipoPresupuesto = $_POST["tipoPresupuesto"];
 
-    $areaSolicita = $tipoPresupuesto == 1 ? 'SECRETARIA DE DESPACHO' : $nombreArea;
+    $areaSolicita = $tipoPresupuesto == 1 ? 'EL SECRETARIO DE DESPACHO' : $nombreArea;
 
     $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
     if ($tipoPresupuesto == 1) {
@@ -254,7 +254,7 @@
 
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
-    $pdf->MultiCell(190,10,"LA $areaSolicita \n SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,10,"$areaSolicita \n SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
     $pdf->SetTextColor(0,0,0);
