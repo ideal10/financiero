@@ -129,7 +129,7 @@
                                 <label class="form-label m-0" for="">Tipo de gasto<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="tipoGasto" @change="clearCuentas();">
                                     <option value="">Seleccione</option>
-                                    <option v-for="tipo in tipoGastos" :value="tipo.codigo">{{tipo.nombre}}</option>
+                                    <option v-for="tipo in tipoGastos" :value="tipo.codigo">{{tipo.codigo}}-{{tipo.nombre}}</option>
                                 </select>
                             </div>
 

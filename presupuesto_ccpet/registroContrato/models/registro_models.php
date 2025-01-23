@@ -118,6 +118,25 @@
             return $data;
         }
 
+        private function get_acto_adm($cdp) {
+            $idSolicitud = $this->get_id_solicitud($cdp);
+            $sql_solicitud = "SELECT numero_acto FROM plan_solicitud_cdp WHERE id = $idSolicitud";
+            $acto_adm = $this->select($sql_solicitud)["numero_acto"];
+            return $acto_adm;
+        }
+
+        public function get_data_search() {
+            $sql = "SELECT vigencia, codigo, fecha, cdp, contrato, tercero, objeto, valor, estado, id FROM ccp_registro_contrato WHERE vigencia = '$this->vigencia' ORDER BY codigo DESC";
+            $data = $this->select_all($sql);
+
+            foreach ($data as &$d) {
+                $d["acto_adm"] = $this->get_acto_adm($d["cdp"]);
+                $d["beneficiario"] = getNombreTercero($d["tercero"]);
+            }
+
+            return $data;
+        }
+
         /* Create data */
         public function insert_cab($data, $items) {
             $consecutivo = $this->get_search_consecutivo();
@@ -164,7 +183,11 @@
         }
 
         /* Update data */
-     
+        public function anula_registro($id) {
+            $sql = "UPDATE ccp_registro_contrato SET estado = ? WHERE id = $id";
+            $result = $this->update($sql, ["N"]);
+            return $result;
+        }
 
         /* Delate data */
        

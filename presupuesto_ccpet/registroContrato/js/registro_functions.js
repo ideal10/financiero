@@ -56,6 +56,14 @@ var app = new Vue({
             bancos: [], bancosCopy: [],
             modalBanco: false,
             txtSearchBanco: '',
+
+            /* pagina buscar */
+            arrSearch: [], arrSearchCopy: [],
+            txtConsecutivo: '',
+            txtCdp: '',
+            txtContrato: '',
+            txtTercero: '',
+            txtObjeto: '',
         }
     },
     mounted() {
@@ -88,9 +96,11 @@ var app = new Vue({
         async getSearch() {
             const formData = new FormData();
             formData.append("action","getSearch");
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-          
+            this.arrSearch = this.arrSearchCopy = objData.arrSearch;
+            this.isLoading = false;
         },
 
         async getVisualizar() {
@@ -171,6 +181,25 @@ var app = new Vue({
                 const cdpDate = new Date(cdp.fecha);
                 return cdpDate >= start && cdpDate <= end;
             });
+        },
+
+        filtersSearch(type) {
+            if (type=="consecutivo") {
+                let search = this.txtConsecutivo.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.codigo.toLowerCase().includes(search))];
+            } else if (type=="cdp") {
+                let search = this.txtCdp.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.cdp.toLowerCase().includes(search))];
+            } else if (type=="contrato") {
+                let search = this.txtContrato.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.contrato.toLowerCase().includes(search) || e.acto_adm.toLowerCase().includes(search))];
+            } else if (type=="tercero") {
+                let search = this.txtTercero.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.tercero.toLowerCase().includes(search) || e.beneficiario.toLowerCase().includes(search))];
+            } else if (type=="objeto") {
+                let search = this.txtObjeto.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.objeto.toLowerCase().includes(search))];
+            }
         },
 
         selectItem(type="", item) {
@@ -313,6 +342,36 @@ var app = new Vue({
             });
         },
 
+        async anular(id, index) {
+            const formData = new FormData();
+            formData.append("action","anula");
+            formData.append("id",id);
+            Swal.fire({
+                title:"¿Estás segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        app.arrSearch[index].estado = 'N';
+                        app.arrSearchCopy[index].estado = 'N';
+                        Swal.fire("Anulado",objData.msg,"success");
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
         /* Formatos para mostrar información */
         formatInputNumber(conFormato, sinFormato) {
             this[conFormato] = this.formatNumber(this[conFormato]);
@@ -339,6 +398,20 @@ var app = new Vue({
 
         viewFormatNumber: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+        },
+
+        formatFecha: function(fecha) {
+            // Separar la fecha en componentes
+            const parts = fecha.split('-');
+            if (parts.length !== 3) {
+                throw new Error('Formato de fecha inválido. Use Y-m-d.');
+            }
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+        
+            // Retornar la fecha en el formato deseado
+            return `${day}/${month}/${year}`;
         },
 
         /* enviar informacion excel o pdf */

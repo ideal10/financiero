@@ -256,57 +256,106 @@
                         </div>
                         <h2 class="titulos m-0">Afectación presupuestal</h2>
                         <div class="d-flex">
-                            <div class="form-control">
-                                <label class="form-label">Vinculación <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectVinculacion">
-                                    <option value="T">Temporal</option>
-                                    <option value="P">Permanente</option>
-                                </select>
+                            <div class="w-50 d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Vinculación <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectVinculacion">
+                                        <option value="T">Temporal</option>
+                                        <option value="P">Permanente</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Presupuesto salarios <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectPttoSalario" @change="selectTipoPtto">
+                                        <option value="F">Funcionamiento</option>
+                                        <option value="I">Inversión</option>
+                                        <option value="G">Gastos comercialización</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Presupuesto otros pagos <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectPttoPagos" @change="selectTipoPtto">
+                                        <option value="F">Funcionamiento</option>
+                                        <option value="I">Inversión</option>
+                                        <option value="G">Gastos comercialización</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="form-control">
-                                <label class="form-label">Presupuesto salarios <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectPttoSalario" @change="selectTipoPtto">
-                                    <option value="F">Funcionamiento</option>
-                                    <option value="I">Inversión</option>
-                                    <option value="G">Gastos comercialización</option>
-                                </select>
+                            <div class="w-50 d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Presupuesto parafiscales <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectPttoPara" @change="selectTipoPtto">
+                                        <option value="F">Funcionamiento</option>
+                                        <option value="I">Inversión</option>
+                                        <option value="G">Gastos comercialización</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Unidad ejecutora <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectUnidad" @change="changeUnidad()">
+                                        <option value="-1" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrUnidades" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectSeccion" @change="changeUnidad('seccion')">
+                                        <option value="-1" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrSeccionesCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Centro de costo <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectCentro">
+                                        <option value="-1" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrCentrosCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="form-control">
-                                <label class="form-label">Presupuesto otros pagos <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectPttoPagos" @change="selectTipoPtto">
-                                    <option value="F">Funcionamiento</option>
-                                    <option value="I">Inversión</option>
-                                    <option value="G">Gastos comercialización</option>
-                                </select>
+                        </div>
+                        <div v-if="selectPttoSalario == 'I'">
+                            <div class="d-flex">
+                                <div class="d-flex w-50">
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center colordobleclik" v-model="objProyecto.sector" @dblclick="isModalRubro = true" readonly>
+                                    </div>
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="objProyecto.programa"   readonly>
+                                    </div>
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="objProyecto.producto" readonly>
+                                    </div>
+                                </div>
+                                <div class="d-flex w-50">
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Indicador<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="objProyecto.indicador"  readonly>
+                                    </div>
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">BPIN<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="objProyecto.bpin" readonly>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-control">
-                                <label class="form-label">Presupuesto parafiscales <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectPttoPara" @change="selectTipoPtto">
-                                    <option value="F">Funcionamiento</option>
-                                    <option value="I">Inversión</option>
-                                    <option value="G">Gastos comercialización</option>
-                                </select>
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Unidad ejecutora <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectUnidad" @change="changeUnidad()">
-                                    <option value="-1" selected>Seleccione</option>
-                                    <option v-for="(data,index) in arrUnidades" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                                </select>
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectSeccion" @change="changeUnidad('seccion')">
-                                    <option value="-1" selected>Seleccione</option>
-                                    <option v-for="(data,index) in arrSeccionesCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                                </select>
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label">Centro de costo <span class="text-danger fw-bolder">*</span>:</label>
-                                <select v-model="selectCentro">
-                                    <option value="-1" selected>Seleccione</option>
-                                    <option v-for="(data,index) in arrCentrosCopy" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                                </select>
+                            <div class="d-flex">
+                                <div class="w-50 d-flex">
+                                    <div class="form-control" >
+                                        <label class="form-label m-0" for="">Nombre<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" v-model="objProyecto.nombre" readonly>
+                                    </div>
+                                </div>
+                                <div class="w-50 d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Fuente<span class="text-danger fw-bolder">*</span></label>
+                                        <div class="d-flex">
+                                            <input type="text" class="text-center w-25 colordobleclik" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true;">
+                                            <input type="text" v-model="objFuente.nombre" disabled>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -485,6 +534,123 @@
             </section>
 
             <!-- MODALES-->
+            <div v-show="isModalFuente" class="modal">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar fuentes</h5>
+                            <button type="button" @click="isModalFuente=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" v-model="txtSearchFuente" @keyup="search('modal_fuentes')" placeholder="Busca código o nombre">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosFuentes}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Código</th>
+                                            <th>Nombre</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrFuentesCopy" :key="index" @dblclick="selectItem(data,'fuente')">
+                                            <td class="text-center">{{data.codigo}}</td>
+                                            <td>{{data.nombre}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-show="isModalRubro" class="modal">
+                <div class="modal-dialog modal-xl" >
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar proyectos</h5>
+                            <button type="button" @click="isModalRubro=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" v-model="txtSearchProyecto" @keyup="search('modal_proyectos')" placeholder="Busca por proyecto, nombre o fuente">
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control" >
+                                    <label class="form-label m-0" for="">Sector:</label>
+                                    <select @change="filter('sector')" v-model="selectSector">
+                                        <option value="0"  selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrSectores" :key="index" :value="data.codigo">
+                                            {{data.codigo+"-"+data.nombre}}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control" >
+                                    <label class="form-label m-0" for="">Programa:</label>
+                                    <select @change="filter('programa')"  v-model="selectPrograma">
+                                        <option value="0"  selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrProgramas" :key="index" :value="data.codigo">
+                                            {{data.codigo+"-"+data.nombre}}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control" >
+                                    <label class="form-label m-0" for="">Producto:</label>
+                                    <select @change="filter('producto')"  v-model="selectProducto">
+                                        <option value="0" selected>Seleccione</option>
+                                        <option v-for="(data,index) in arrProductos" :key="index" :value="data.codigo">
+                                            {{data.codigo+"-"+data.nombre}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal p-2">
+                                    <thead>
+                                        <tr>
+                                            <th>Sector</th>
+                                            <th>Nombre sector</th>
+                                            <th>Programa</th>
+                                            <th>Nombre programa</th>
+                                            <th>Producto</th>
+                                            <th>Nombre producto</th>
+                                            <th>Indicador producto</th>
+                                            <th>Proyecto</th>
+                                            <th>Nombre</th>
+                                            <th>Fuente</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrBpimCopy" :key="index" @dblclick="selectItem(data,'proyecto')">
+                                            <td>{{data.sector}}</td>
+                                            <td>{{data.nombre_sector}}</td>
+                                            <td>{{data.programa}}</td>
+                                            <td>{{data.nombre_programa}}</td>
+                                            <td>{{data.producto}}</td>
+                                            <td>{{data.nombre_producto}}</td>
+                                            <td>{{data.indicador}}</td>
+                                            <td>{{data.codigo}}</td>
+                                            <td>{{data.nombre}}</td>
+                                            <td>{{data.fuente}} - {{data.nombre_fuente}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"  @click="isModalRubro=false;">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div v-show="isModalTercero" class="modal">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">

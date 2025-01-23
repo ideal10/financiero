@@ -53,6 +53,9 @@
                         $strPttoPara = strClean($_POST['ptto_para']);
                         $intUnidad = intval($_POST['unidad']);
                         $intSeccion = intval($_POST['seccion']);
+                        $intIdbpin = intval($_POST['id_bpin']);
+                        $strIndicador = strClean($_POST['indicador']);
+                        $strFuente = strClean($_POST['fuente']);
                         $strCentro = strClean($_POST['centro']);
                         $strTerceroEps = strClean($_POST['tercero_eps']);
                         $strTerceroArl = strClean($_POST['tercero_arl']);
@@ -94,7 +97,7 @@
                         }
 
                         if($request > 0){
-                            $request_ptto = $this->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,$intUnidad,$intSeccion,$strCentro,$strPttoPara);
+                            $request_ptto = $this->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,$intUnidad,$intSeccion,$strCentro,$strPttoPara,$strFuente,$intIdbpin,$strIndicador);
                             if($request_ptto > 0){
                                 $request_seguridad = $this->insertSeguridad($id,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
                                     $strFechaEps,$strFechaArl,$strFechaAfp, $strFechaFondo,$intCesantias,$intRiesgo,$floatSalud,$floatPension);
