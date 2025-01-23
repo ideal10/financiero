@@ -1,5 +1,5 @@
 const URL ='tesoreria/recaudo_transferencia/controllers/teso-liquidacionRecaudoTransferencia.php';
-const URLEXPORT ='tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php';
+const URLEXPORT ='tesoreria/recaudo_transferencia/controllers/RecaudoTransferenciaExportController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
