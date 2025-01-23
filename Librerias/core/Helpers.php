@@ -220,7 +220,7 @@
         $request = $con->select($sql);
         $strNombre ="";
         if(!empty($request)){
-            $strNombre = $request['nombre'];
+            $strNombre = preg_replace("/\s+/", " ", trim($request['nombre']));
         }
         return $strNombre;
     }

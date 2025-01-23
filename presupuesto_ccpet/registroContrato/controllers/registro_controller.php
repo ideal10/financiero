@@ -77,7 +77,36 @@
         }
 
         /* buscar */
-     
+        public function search() {
+            if (!empty($_SESSION)) {
+                $arrResponse = array(
+                    "arrSearch" => $this->get_data_search()
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
+        public function anula() {
+            if (!empty($_SESSION)) {
+                $id = $_POST["id"];
+                $result = $this->anula_registro($id);
+                if ($result) {
+                    $arrResponse = array(
+                        "status" => true,
+                        "msg" => "Anulado exitoso!"
+                    );
+                } else {
+                    $arrResponse = array(
+                        "status" => false,
+                        "msg" => "Error en anulado!"
+                    );
+                }
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
 
         /* editar */
        
@@ -95,6 +124,10 @@
             $obj->save();
         } else if ($accion == "bancos") {
             $obj->bancosTercero();
+        } else if ($accion == "getSearch") {
+            $obj->search();
+        } else if ($accion == "anula") {
+            $obj->anula();
         }
     }
 ?>
