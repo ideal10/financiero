@@ -39,6 +39,9 @@
         private $intRiesgo;
         private $floatSalud;
         private $floatPension;
+        private $strFuente;
+        private $strIndicador;
+        private $intIdbpin;
 
         function __construct(){
             parent::__construct();
@@ -489,7 +492,8 @@
             }
             return $return;
         }
-        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,string $strCentro,string $strPttoPara){
+        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,
+        string $strCentro,string $strPttoPara,string $strFuente,int $intIdbpin,string $strIndicador){
             $this->intConsecutivo = $intConsecutivo;
             $this->strVinculacion = $strVinculacion;
             $this->strPttoSalarios = $strPttoSalarios;
@@ -498,7 +502,10 @@
             $this->intUnidad = $intUnidad;
             $this->intSeccion = $intSeccion;
             $this->strCentro = $strCentro;
-            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para) VALUES(?,?,?,?,?,?,?,?)";
+            $this->strFuente = $strFuente;
+            $this->intIdbpin = $intIdbpin;
+            $this->strIndicador = $strIndicador;
+            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para,fuente,id_bpin,indicador) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->intConsecutivo,
                 $this->strVinculacion,
@@ -507,7 +514,10 @@
                 $this->intUnidad,
                 $this->intSeccion,
                 $this->strCentro,
-                $this->strPttoPara
+                $this->strPttoPara,
+                $this->strFuente,
+                $this->intIdbpin,
+                $this->strIndicador
             ]);
             return $request;
         }
