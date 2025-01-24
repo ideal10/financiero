@@ -36,8 +36,8 @@
                     $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
-                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -72,7 +72,10 @@
                         $data['vinculacion'],
                         $data['ptto_salario'],
                         $data['ptto_pago'],
-                        $data['ptto_para']
+                        $data['ptto_para'],
+                        $data['bpin'],
+                        $data['indicador'],
+                        $data['fuente']
                     ]);
                 }
             }
@@ -427,6 +430,9 @@
                     $arrNovedades[$j]['ptto_salario'] = $presupuesto['ptto_salario'];
                     $arrNovedades[$j]['ptto_pago'] = $presupuesto['ptto_pago'];
                     $arrNovedades[$j]['vinculacion'] = $presupuesto['vinculacion'];
+                    $arrNovedades[$j]['bpin'] = $presupuesto['bpin'];
+                    $arrNovedades[$j]['indicador'] = $presupuesto['indicador'];
+                    $arrNovedades[$j]['fuente'] = $presupuesto['fuente'];
                 }
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales));
             }
@@ -580,7 +586,21 @@
                     INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
                     LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento
                     WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC LIMIT 1";
-                    $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = {$contrato['codigo']} ORDER BY id DESC LIMIT 1";
+
+                    $sqlPtto = "SELECT ptto.id,
+                    ptto.contrato_id,
+                    ptto.vinculacion,
+                    ptto.ptto_salario,
+                    ptto.ptto_pago,
+                    ptto.ptto_para,
+                    ptto.fuente,
+                    ptto.indicador,
+                    bpin.codigo AS bpin
+                    FROM hum_contratos_ptto ptto
+                    LEFT JOIN ccpproyectospresupuesto AS bpin ON ptto.id_bpin = bpin.id
+                    WHERE contrato_id = {$contrato['codigo']}
+                    ORDER BY id DESC LIMIT 1";
+
                     $request[$i]['presupuesto'] =  $this->select($sqlPtto);
                     $request[$i]['seguridad'] = $this->select($sqlSeg);
                     $request[$i]['is_checked'] = 0;
