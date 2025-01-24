@@ -173,7 +173,7 @@
 
     $nombreArea = strtoupper($_POST["areaSolicitante"]);
     $codArea = $_POST["codArea"];
-    $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea";
+    $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea AND estado = 'S'";
     $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
     $cargo = $row_cargo["nombrecargo"] != "" ? $row_cargo["nombrecargo"] : "";
     $cargo = strtoupper($cargo);
