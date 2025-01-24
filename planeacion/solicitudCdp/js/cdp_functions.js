@@ -495,10 +495,13 @@ var app = new Vue({
                     this.arraySectorial = this.arraySectorialCopy;
                     break;
                 case "modalDetSectorialGasto":   
-                    if(item.codigo == 0){
-                        Swal.fire("Atención", "El sectorial gasto debe ser distinto a 0","warning");
-                        return false;
+                    if (app.codSector == "19") {
+                        if(item.codigo == 0){
+                            Swal.fire("Atención", "El sectorial gasto debe ser distinto a 0","warning");
+                            return false;
+                        }
                     }
+                    
                     this.codGastoSectorial = item.codigo;
                     this.modalDetalleSectorialGasto = false;
                     this.arrSectorialGasto = this.arrSectorialGastoCopy;
