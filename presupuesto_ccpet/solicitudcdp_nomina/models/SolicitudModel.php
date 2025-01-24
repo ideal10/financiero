@@ -8,10 +8,42 @@
     class SolicitudModel extends Mysql{
         private $intConsecutivo;
         private $intVigencia;
+        private $strFecha;
+        private $intLiquidacion;
+        private $intTotal;
+        private $strDescripcion;
+        private $intVersion;
 
         function __construct(){
             parent::__construct();
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
+            $this->intVersion = getVersionGastosCcpet();
+        }
+        public function insertData(string $strFecha,string $strDescripcion,int $intLiquidacion,int $intTotal){
+            $this->strFecha = $strFecha;
+            $this->intLiquidacion = $intLiquidacion;
+            $this->intTotal = $intTotal;
+            $this->strDescripcion = $strDescripcion;
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intLiquidacion AND solicitud!=0";
+            $request = $this->select_all($sql);
+            $return = $request;
+            if(empty($request)){
+                $sql = "INSERT INTO ccpet_solicitudnomina_cdp_cab(descripcion,total,id_nom,fecha) VALUES(?,?,?,?)";
+                $request = $this->insert($sql,[$this->strDescripcion,$this->intTotal,$this->intLiquidacion,$this->strFecha]);
+                $return = $request;
+                $sqlNom = "UPDATE hum_nom_cdp_rp SET solicitud=? WHERE nomina = $this->intLiquidacion";
+                $this->update($sqlNom,[$request]);
+            }else{
+                $return = "existe";
+            }
+            return $return;
+        }
+        public function insertDet(int $intConsecutivo,array $data){
+            $this->intConsecutivo = $intConsecutivo;
+            foreach ($data as $det) {
+                $sql = "INSERT INTO ccpet_solicitudnomina_cdp_det(solicitud_id,codigo,valor) VALUES(?,?,?)";
+                $this->insert($sql,[$this->intConsecutivo,$det['codigo'],$det['valor']]);
+            }
         }
         public function selectLiquidaciones(){
             $sql = "SELECT cab.id_nom as id,
@@ -70,6 +102,27 @@
                     WHERE det.id_nom = {$request[$i]['id']}";
                     $request[$i]['detalle'] = $this->select_all($sql);
                 }
+            }
+            return $request;
+        }
+        public function selectCcpetNomina(){
+            $sql = "SELECT co.cuenta_p as cuenta,co.concepto_nom as tipo_pago, co.tipo, cc.nombre
+            FROM ccpetcuentas_concepto_contable co
+            LEFT JOIN cuentasccpet cc ON cc.codigo = co.cuenta_p AND cc.version = '$this->intVersion'
+            WHERE co.estado = 'S' AND co.concepto_nom != '' AND co.concepto_nom != 'null'";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectEdit(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM ccpet_solicitudnomina_cdp_cab WHERE id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT  det.codigo,det.valor,cc.nombre
+                FROM ccpet_solicitudnomina_cdp_det det
+                LEFT JOIN cuentasccpet cc ON cc.codigo = det.codigo AND cc.version = '$this->intVersion'
+                WHERE det.solicitud_id = $this->intConsecutivo";
+                $request['detalle'] = $this->select_all($sql);
             }
             return $request;
         }
