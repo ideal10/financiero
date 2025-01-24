@@ -14,7 +14,9 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:0,
             arrConsecutivos:[],
+            arrExport:[],
             txtEstado:"",
+            txtTotal:0,
         }
     },
     mounted() {
@@ -34,12 +36,27 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrLiquidaciones = objData.liquidaciones;
-            console.log(objData);
         },
         changeLiquidacion:async function(){
+            this.txtTotal = 0;
             this.objLiquidacion = this.arrLiquidaciones.find(e=>e.id == this.selectLiquidacion);
-        }
-        /*
+            this.objLiquidacion.detalle.forEach(e=>{
+                this.txtTotal += parseInt(e.valor);
+            });
+
+        },
+        formatMoney:function(valor){
+            valor = new String(valor);
+            // Separar la parte entera y decimal
+            const [integerPart, decimalPart] = valor.split(",");
+
+            // Formatear la parte entera
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            return decimalPart !== undefined
+            ? `$${formattedInteger},${decimalPart}`
+            : `$${formattedInteger}`;
+        },
+
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
@@ -47,14 +64,42 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            await this.getData();
             if(objData.status){
                 this.txtConsecutivo = objData.data.id;
-                this.txtValor = objData.data.valor;
+                this.txtTotal = objData.data.total;
+                this.txtFecha = objData.data.fecha;
+                this.objLiquidacion={
+                    "id":objData.data.id_nom,
+                    "descripcion":objData.data.descripcion,
+                    "detalle":objData.data.detalle
+                };
+                this.selectLiquidacion = objData.data.id_nom;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='hum-horas-mensuales-editar?id='+objData.consecutivo;
+                window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+objData.consecutivo;
             }
+        },
+        exportData:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URLEXPORT;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("action","pdf");
+            addField("fecha_inicial",this.txtFechaInicial);
+            addField("fecha_final",this.txtFechaFinal);
+            addField("data",JSON.stringify(this.arrInfo));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
         getSearch:async function(){
             const formData = new FormData();
@@ -66,11 +111,10 @@ var app = new Vue({
             this.txtResultados = this.arrSearchCopy.length;
         },
         save:async function(){
-            if(this.txtValor=="" || this.txtValor <=0){
-                Swal.fire("Atención!","El campo no puede estar vacio.","warning");
+            if(this.selectLiquidacion=="" || this.objLiquidacion.descripcion == ""){
+                Swal.fire("Atención!","Todos los campos con (*).","warning");
                 return false;
             }
-
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -84,7 +128,10 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("valor",app.txtValor);
+                    formData.append("fecha",app.txtFecha);
+                    formData.append("liquidacion",app.selectLiquidacion);
+                    formData.append("total",app.txtTotal);
+                    formData.append("data",JSON.stringify(app.objLiquidacion));
                     formData.append("consecutivo",app.txtConsecutivo);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
@@ -92,7 +139,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-horas-mensuales-editar?id='+objData.id;
+                                window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -149,7 +196,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-horas-mensuales-editar?id='+id;
-        },*/
+           window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+id;
+        },
     },
 })

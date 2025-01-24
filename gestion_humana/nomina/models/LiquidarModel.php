@@ -73,9 +73,9 @@
                         $data['ptto_salario'],
                         $data['ptto_pago'],
                         $data['ptto_para'],
-                        $data['bpin'],
-                        $data['indicador'],
-                        $data['fuente']
+                        $data['bpin'] !="" ? $data['bpin'] : "",
+                        $data['indicador'] != "" ? $data['indicador'] : "",
+                        $data['fuente'] != "" ? $data['fuente'] : ""
                     ]);
                 }
             }

@@ -91,12 +91,12 @@
                 <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label">Objeto <span class="text-danger fw-bolder">*</span>:</label>
-                        <textarea v-model="objLiquidacion.descripcion" class="resize-vertical" rows="4" style="max-height:30%"></textarea>
+                        <textarea v-model="objLiquidacion.descripcion" class="resize-vertical" rows="4"></textarea>
                     </div>
                 </div>
                 <h2 class="titulos m-0">Detalles</h2>
                 <div class="table-responsive overflow-auto" style="height:40vh">
-                    <table class="table table-hover fw-normal">
+                    <table class="table fw-normal">
                         <thead>
                             <tr class="text-center">
                                 <th>Código</th>
@@ -106,9 +106,17 @@
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in objLiquidacion.detalle" :key="index">
-
+                                <td>{{data.codigo}}</td>
+                                <td>{{data.nombre}}</td>
+                                <td class="text-right">{{formatMoney(data.valor)}}</td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr class="bg-secondary">
+                                <td colspan="2" class="text-right fw-bold">Total</td>
+                                <td class="text-right fw-bold">{{formatMoney(txtTotal)}}</td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </section>

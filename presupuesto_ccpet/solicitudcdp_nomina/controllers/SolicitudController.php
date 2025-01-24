@@ -7,48 +7,133 @@
     class SolicitudController extends SolicitudModel{
         public function getData(){
             if(!empty($_SESSION)){
-                dep($this->getLiquidaciones());exit;
                 $arrData = array(
-                    "liquidaciones"=>$this->selectLiquidaciones()
+                    "liquidaciones"=>$this->getLiquidaciones()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
         }
         public function getLiquidaciones(){
             $arrLiquidaciones = $this->selectLiquidaciones();
+            $arrCuentasCcpet = $this->selectCcpetNomina();
             $arrData = [];
             foreach ($arrLiquidaciones as $cab) {
-                foreach ($cab['detalle'] as $det) {
-                    # code...
+                $detalle = $cab['detalle'];
+                $arrCuentas = [];
+                foreach ($arrCuentasCcpet as $cuenta) {
+                    $total = 0;
+                    foreach ($detalle as $det) {
+                        $pttoSalario = $det['ptto_salario'];
+                        $pttoPara = $det['ptto_para'];
+                        $pttoPago = $det['ptto_pago'];
+
+                        if($det['ptto_salario'] == "I"){
+                            $pttoSalario = "IN";
+                        }else if($det['ptto_salario'] == "G"){
+                            $pttoSalario = "GP";
+                        }
+                        if($det['ptto_para'] == "I"){
+                            $pttoPara = "IN";
+                        }else if($det['ptto_para'] == "G"){
+                            $pttoPara = "GP";
+                        }
+                        if($det['ptto_pago'] == "I"){
+                            $pttoPago = "IN";
+                        }else if($det['ptto_pago'] == "G"){
+                            $pttoPago = "GP";
+                        }
+
+                        $det['ptto_salario'] = $pttoSalario;
+                        $det['ptto_para'] = $pttoPara;
+                        $det['ptto_pago'] = $pttoPago;
+
+                        //Salario
+                        if($det['tipo_pago'] == "01" && $cuenta['tipo_pago'] == "01" && $det['ptto_salario'] == $cuenta['tipo']){
+                            $total += $det['valor_neto'];
+                        }
+                        //Otros pagos
+                        if($det['tipo_pago'] == $cuenta['tipo_pago'] && $det['tipo_pago'] != "01" && $det['ptto_pago'] == $cuenta['tipo']){
+                            $total += $det['valor_neto'];
+                        }
+                        //Pension
+                        if(25 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_total_pension'];
+                        }
+                        //Salud
+                        if(26 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_total_salud'];
+                        }
+                        //CCF
+                        if(28 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_aporte_ccf'];
+                        }
+                        //ARL
+                        if(29 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_arl'];
+                        }
+                        //ICBF
+                        if(30 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_aporte_icbf'];
+                        }
+                        //SENA
+                        if(31 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_aporte_sena'];
+                        }
+                        //ESAP
+                        if(32 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_aporte_esap'];
+                        }
+                        //Institutos
+                        if(33 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_aporte_inst'];
+                        }
+
+                    }
+                    array_push($arrCuentas,array(
+                        "codigo"=>$cuenta['cuenta'],
+                        "nombre"=>$cuenta['nombre'],
+                        "tipo_pago"=>$cuenta['tipo_pago'],
+                        "valor"=>$total,
+                    ));
                 }
+                $arrCuentas = array_values(array_filter($arrCuentas,function($e){return $e['valor'] > 0;}));
+                usort($arrCuentas, 'tipo_pago');
+                $cab['detalle'] = $arrCuentas;
+                array_push($arrData,$cab);
             }
-            dep($arrLiquidaciones);exit;
+            return $arrData;
         }
         public function save(){
             if(!empty($_SESSION)){
-                if(empty($_POST['valor'])){
+                $arrData = json_decode($_POST['data'],true);
+                if(empty($_POST['fecha'] || empty($_POST['liquidacion']))){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    $intValor = intval($_POST['valor']);
+                    $intTotal = intval($_POST['total']);
+                    $intLiquidacion = intval($_POST['liquidacion']);
                     $intConsecutivo = intval($_POST['consecutivo']);
+                    $strDescripcion = ucfirst(strClean(replaceChar($arrData['descripcion'])));
+                    $strFecha = $_POST['fecha'];
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-                        $request = $this->insertData($intValor);
+                        $request = $this->insertData($strFecha,$strDescripcion,$intLiquidacion,$intTotal);
+                        $intConsecutivo = $request;
                     }else{
                         $opcion = 2;
-                        $request = $this->updateData($intConsecutivo,$intValor);
+                        $request = $this->updateData($intConsecutivo,$strFecha);
                     }
                     if($request > 0){
                         if($opcion == 1){
-                            insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Horas mensuales","hum_funciones");
+                            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Crear",$request,"Solicitud cdp nomina","ccpet_funciones");
+                            $this->insertDet($request,$arrData['detalle']);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Horas mensuales","hum_funciones");
+                            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Editar",$intConsecutivo,"Solicitud cdp nomina","ccpet_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"Este valor ya existe, pruebe con otro.");
+                        $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$intLiquidacion." ya tiene solicitud de cdp.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }
@@ -62,9 +147,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_horas_mesuales","id"));
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("ccpet_solicitudnomina_cdp_cab","id"));
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_horas_mesuales ","id")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("ccpet_solicitudnomina_cdp_cab ","id")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
