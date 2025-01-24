@@ -7,7 +7,7 @@
     class ReporteController extends ReporteModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array("fuentes"=>$this->selectFuentes());
+                $arrResponse = array("fuentes"=>$this->selectFuentes_1());
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
