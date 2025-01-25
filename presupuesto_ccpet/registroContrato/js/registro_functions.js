@@ -1,6 +1,6 @@
 const URL = "presupuesto_ccpet/registroContrato/controllers/registro_controller.php";
-const URLEXCEL = "plan-solicitudCdpExcel.php";
-const URLPDF = "solicitudCdpPdf.php";
+// const URLEXCEL = "";
+const URLPDF = "presupuesto_ccpet/registroContrato/controllers/registroExport_controller.php";
 
 var app = new Vue({
     el:"#myapp",
@@ -26,6 +26,7 @@ var app = new Vue({
             tipoContrato: '',
             numeroContrato: '',
             duracion: 0,
+            duracion_dias: 0,
             garantias: '',
             terceroDoc: '',
             terceroName: '',
@@ -64,6 +65,10 @@ var app = new Vue({
             txtContrato: '',
             txtTercero: '',
             txtObjeto: '',
+
+            /* pagina visualizar */
+            consecutivo: '',
+            arrConsecutivos: [],
         }
     },
     mounted() {
@@ -76,8 +81,6 @@ var app = new Vue({
         } else if (this.intPageVal == 3) {
             this.getVisualizar();
         }
-
-        
     },
     methods: {
         /* metodos para traer información */
@@ -110,6 +113,28 @@ var app = new Vue({
             formData.append("id",this.id);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.consecutivo = objData.arrCab.consecutivo;
+            this.fecha = objData.arrCab.fecha;
+            this.codCdp = objData.arrCab.cdp;
+            this.tipoDocumento = objData.arrCab.tipo_documento;
+            this.tipoContrato = objData.arrCab.tipo_contrato;
+            this.numeroContrato = objData.arrCab.contrato;
+            this.numero_acto = objData.arrCab.numero_acto;
+            this.fecha_acto = objData.arrCab.fecha_acto;
+            this.objeto = objData.arrCab.objeto;
+            this.terceroDoc = objData.arrCab.tercero;
+            this.terceroName = objData.arrCab.nombre_tercero;
+            this.numCuentaBanco = objData.arrCab.cuenta_banco;
+            this.codPaa = objData.arrCab.codigo_paa;
+            this.nombreModalidad = objData.arrCab.nombre_modalidad;
+            this.valorFormat = objData.arrCab.valor;
+            this.duracion = objData.arrCab.plazo;
+            this.duracion_dias = objData.arrCab.plazo_dias;
+            this.garantias = objData.arrCab.garantias;
+            this.formaPago = objData.arrCab.forma_pago;
+            this.arrayItems = objData.arrDet;
+            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            this.arrConsecutivos = objData.arrIds;
         },
 
         async getDataSolicitud(codCdp) {
@@ -267,6 +292,17 @@ var app = new Vue({
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
         },
 
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="ccp-registroContratoEditar"+'?id='+id;
+        },
+
         /* Metodos para guardar o actualizar información */
         async save() {
             if (this.tipoDocumento == 1) {
@@ -307,6 +343,7 @@ var app = new Vue({
             formData.append("tercero",this.terceroDoc);
             formData.append("objeto",this.objeto);
             formData.append("plazo",this.duracion);
+            formData.append("plazo_dias",this.duracion_dias);
             formData.append("garantias",this.garantias);
             formData.append("valor",this.valor);
             formData.append("formaPago",this.formaPago);
@@ -415,7 +452,49 @@ var app = new Vue({
         },
 
         /* enviar informacion excel o pdf */
-       
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action","pdf");
+            addField("consecutivo",this.consecutivo);
+            addField("fecha",this.fecha);
+            addField("codCdp",this.codCdp);
+            addField("tipoDocumento",this.tipoDocumento);
+            addField("valor",this.valorFormat);
+            addField("codPaa",this.codPaa);
+            addField("nombreModalidad",this.nombreModalidad);
+            addField("tipoContrato",this.tipoContrato);
+            addField("numeroContrato",this.numeroContrato);
+            addField("numero_acto",this.numero_acto);
+            addField("fecha_acto",this.fecha_acto);
+            addField("duracion_meses",this.duracion);
+            addField("duracion_dias",this.duracion_dias);
+            addField("garantias",this.garantias);
+            addField("terceroDoc",this.terceroDoc);
+            addField("terceroName",this.terceroName);
+            addField("numCuentaBanco",this.numCuentaBanco);
+            addField("objeto",this.objeto);
+            addField("formaPago",this.formaPago);
+            // addField("",this.);
+            // addField("",this.);
+            // addField("",this.);
+            addField("items", JSON.stringify(this.arrayItems));
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
     computed:{
 

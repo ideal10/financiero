@@ -49,6 +49,10 @@
 						<tr><?php menu_desplegable("ccpet");?></tr>
 					</table>
 					<div class="bg-white group-btn p-1">
+						<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
+							<span>Nuevo</span>
+							<svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+						</button>
 						<button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span>Guardar</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path></svg>
@@ -126,7 +130,7 @@
 									</div>
 
 									<div class="form-control w-15" v-show="tipoDocumento==2">
-										<label class="form-label" for="">Número contrato<span class="text-danger fw-bolder">*</span></label>
+										<label class="form-label" for="">Fecha acto adm.<span class="text-danger fw-bolder">*</span></label>
 										<input type="date" v-model="fecha_acto" class="text-center" readonly disabled>
 									</div>
 								</div>
@@ -163,11 +167,6 @@
 										<label class="form-label" for="">Modalidad</label>
 										<input type="text" v-model="nombreModalidad" disabled readonly>
 									</div>
-									
-									<!-- <div class="form-control w-15">
-										<label class="form-label" for="">Valor estimado</label>
-										<input type="text" v-model="viewFormatNumber(valorEstimado)" class="text-right" disabled readonly>
-									</div> -->
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Valor contrato<span class="text-danger fw-bolder">*</span></label>
@@ -178,6 +177,12 @@
 										<label class="form-label" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="duracion" class="text-center">
 									</div>
+
+									<div class="form-control w-15" v-show="codPaa!=0">
+										<label class="form-label" for="">Duración (Días)<span class="text-danger fw-bolder">*</span></label>
+										<input type="text" v-model="duracion_dias" class="text-center">
+									</div>
+
 									<div class="form-control w-15" v-show="codPaa!=0">
 										<label class="form-label" for="">Garantias<span class="text-danger fw-bolder">*</span></label>
 										<select v-model="garantias">

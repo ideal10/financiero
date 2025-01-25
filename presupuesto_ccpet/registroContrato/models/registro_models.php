@@ -137,10 +137,43 @@
             return $data;
         }
 
+        public function get_data_edit($id) {
+            $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo, plazo_dias, garantias, objeto, forma_pago, cuenta_banco FROM ccp_registro_contrato WHERE id = $id";
+            $data = $this->select($sql);
+
+            $idSolicitud = $this->get_id_solicitud($data["cdp"]);
+
+            $sql_solicitud = "SELECT tipo_contrato_o_acto AS tipo_documento, tipo_contrato, numero_acto, fecha_acto, id_paa FROM plan_solicitud_cdp WHERE id = '$idSolicitud'";
+            $data_solicitud = $this->select($sql_solicitud);
+
+            $data["tipo_documento"] = $data_solicitud["tipo_documento"];
+            $data["tipo_contrato"] = $data_solicitud["tipo_contrato"];
+            $data["numero_acto"] = $data_solicitud["numero_acto"];
+            $data["fecha_acto"] = $data_solicitud["fecha_acto"];
+            $paa = $this->get_paa($data_solicitud["id_paa"]);
+            $data["codigo_paa"] = $paa["codigo"] == 0 ? "NO APLICA" : $paa["codigo"];
+            $data["nombre_modalidad"] = $paa["codigo"] == 0 ? "NO APLICA" : $paa["nombre_modalidad"];
+            $data["nombre_tercero"] = getNombreTercero($data["tercero"]);
+
+            return $data;
+        }
+        
+        public function get_data_edit_det($codigo) {
+            $sql = "SELECT descripcion, unidad, cantidad, valor_unitario AS valor, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function get_consecutivos() {
+            $sql = "SELECT id FROM ccp_registro_contrato";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         /* Create data */
         public function insert_cab($data, $items) {
             $consecutivo = $this->get_search_consecutivo();
-            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, garantias, objeto, estado, forma_pago, cuenta_banco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias, objeto, estado, forma_pago, cuenta_banco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $cab = [
                 $consecutivo + 1,
                 $data["contrato"],
@@ -150,6 +183,7 @@
                 $data["tercero"],
                 $data["valor"],
                 $data["plazo"],
+                $data["plazo_dias"],
                 $data["garantias"],
                 $data["objeto"],
                 "S",
