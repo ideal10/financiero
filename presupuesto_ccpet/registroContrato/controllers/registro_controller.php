@@ -48,6 +48,7 @@
                     "tercero" => $_POST["tercero"],
                     "objeto" => $_POST["objeto"],
                     "plazo" => $_POST["plazo"],
+                    "plazo_dias" => $_POST["plazo_dias"],
                     "garantias" => $_POST["garantias"],
                     "valor" => $_POST["valor"],
                     "formaPago" => $_POST["formaPago"],
@@ -109,7 +110,21 @@
         }
 
         /* editar */
-       
+        public function visualizar() {
+            if (!empty($_SESSION)) {
+                $id = $_POST["id"];
+                $dataCab = $this->get_data_edit($id);
+                $dataDet = $this->get_data_edit_det($dataCab["consecutivo"]);
+
+                $arrResponse = array(
+                    "arrCab" => $dataCab,
+                    "arrDet" => $dataDet,
+                    "arrIds" => $this->get_consecutivos()
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -128,6 +143,8 @@
             $obj->search();
         } else if ($accion == "anula") {
             $obj->anula();
+        } else if ($accion == "visualizar") {
+            $obj->visualizar();
         }
     }
 ?>
