@@ -64,7 +64,7 @@
 			$this->SetY(25);
 			$this->cell(248,8,'TOTAL:   ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['totalcf'],2,",","."),0,0,'R');
+			$this->cell(26,8,'$'.number_format($_POST['valorcheque'],2,",","."),0,0,'R');
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
