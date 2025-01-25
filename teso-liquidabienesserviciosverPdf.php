@@ -217,6 +217,8 @@
 			$pdf->MultiCell(38,$altura,"$".number_format($intValor,2,",","."),0,'R',true,0,250,'',true,0,false,true,0,'L',false);
 	}
 
+    $pdf->ln(6);
+
     if(count($_POST['ddescuentos'])!= 0)
 	{
 		$y=$pdf->GetY();
