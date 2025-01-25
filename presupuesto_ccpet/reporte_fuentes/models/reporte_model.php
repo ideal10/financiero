@@ -614,5 +614,19 @@
             }
             return $request;
         }
+
+        public function selectFuentes_1(){
+            $sql="SELECT codigo_fuente as codigo, nombre
+            FROM ccpet_fuentes_cuipo
+            WHERE version = '1' ORDER BY codigo_fuente ASC";
+            $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $request[$i]['is_checked'] = 1;
+                }
+            }
+            return $request;
+        }
     }
 ?>
