@@ -217,6 +217,18 @@
 			$pdf->MultiCell(38,$altura,"$".number_format($intValor,2,",","."),0,'R',true,0,250,'',true,0,false,true,0,'L',false);
 	}
 
+    
+    $pdf->ln(6);
+    $y = $pdf->GetY();
+    
+    $pdf->setY($y);
+    $pdf->SetFont('helvetica','B',7);
+	$pdf->cell(25,4,'Son: ','LTB',0,'L',0);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(215,4,''.$totalLetras,'RTB',1,'L',0);
+    $pdf->setY($y);
+    $pdf->setX(250);
+    $pdf->cell(38,4,'Total: '.$total,'LTBR',0,'R',0);
     $pdf->ln(6);
 
     if(count($_POST['ddescuentos'])!= 0)
@@ -254,17 +266,6 @@
 			$con=$con+1;
 		}
 	}
-    $pdf->ln(6);
-    $y = $pdf->GetY();
-    
-    $pdf->setY($y);
-    $pdf->SetFont('helvetica','B',7);
-	$pdf->cell(25,4,'Son: ','LTB',0,'L',0);
-	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(215,4,''.$totalLetras,'RTB',1,'L',0);
-    $pdf->setY($y);
-    $pdf->setX(250);
-    $pdf->cell(38,4,'Total: '.$total,'LTBR',0,'R',0);
 	$pdf->Output();
 ?> 
 
