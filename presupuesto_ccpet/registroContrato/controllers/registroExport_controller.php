@@ -126,10 +126,10 @@
                         $numeroActo = $_POST["numero_acto"];
                         $fechaActo = $fecha = DateTime::createFromFormat('Y-m-d', $_POST["fecha_acto"])->format('d/m/Y');;
                         $pdf->ln();
-                        $pdf->MultiCell(47.5,5,"NÚMERO DE ACTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,5,"","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,5,"FECHA DE ACTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(47.5,5,"","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(50,5,"NÚMERO DE ACTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,5,"$numeroActo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(50,5,"FECHA DE ACTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,5,"$fechaActo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
                     $pdf->MultiCell(40,5,"DURACIÓN (MESES):","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
