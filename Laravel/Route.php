@@ -26,7 +26,7 @@ class Route
             $protocol = 'http://';
             $ams_host = '.localhost:8000/';
         } else {
-            $ams_host = '.vps.ideal-10.com/';
+            $ams_host = '.ams.ideal-10.com/';
             $protocol = 'https://';
         }
 
@@ -49,7 +49,7 @@ class Route
         if (strstr($_SERVER['HTTP_HOST'], 'localhost') !== false) {
             header('Access-Control-Allow-Origin: *');
         } else {
-            header('Access-Control-Allow-Origin: https://*.vps.ideal-10.com/');
+            header('Access-Control-Allow-Origin: https://*.ams.ideal-10.com/');
         }
     }
 
