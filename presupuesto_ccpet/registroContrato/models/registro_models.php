@@ -138,7 +138,7 @@
         }
 
         public function get_data_edit($id) {
-            $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo, plazo_dias, garantias, objeto, forma_pago, cuenta_banco FROM ccp_registro_contrato WHERE id = $id";
+            $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo, plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql);
 
             $idSolicitud = $this->get_id_solicitud($data["cdp"]);

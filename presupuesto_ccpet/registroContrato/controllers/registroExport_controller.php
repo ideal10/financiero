@@ -26,6 +26,8 @@
                 $cuenta_banco = $_POST["numCuentaBanco"];
                 $objeto = $_POST["objeto"];
                 $forma_pago = $_POST["formaPago"];
+                $estado = $_POST["estado"];
+                define("ESTADO", $estado);
                 $items = json_decode($_POST["items"], true);
 
                 $sql_solicitud_id = "SELECT id_solicitud_cdp AS id FROM ccpet_solicitud_cdp WHERE consecutivo = '$cdp' AND vigencia = '$vigencia'";
@@ -373,7 +375,7 @@
            
 			//**********************************************************
             if(ESTADO=="N"){
-                $img_file = "../../../../assets/img/anulado.png";
+                $img_file = "../../../assets/img/anulado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);
