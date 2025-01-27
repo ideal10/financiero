@@ -716,16 +716,21 @@
                                     $sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
                                     mysqli_query($linkbd,$sqlr);
 
-                                    $res = mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = '" . $_POST['codcatastral'] . "'");
-                                    $predio_id = mysqli_fetch_row($res)[0];
-
                                     $sqlr="Select * from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo'];
                                     $resq=mysqli_query($linkbd,$sqlr);
 
                                     $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
-                                    $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ?) WHERE `id` = ?');
-                                    $stmt->bind_param('ss', $_POST['idrecaudo'], $_POST['idrecaudo']);
+                                    $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
+                                    $stmt->bind_param('s', $_POST['codcatastral']);
+                                    if (! $stmt->execute()) {
+                                        echo($tenant_db->error);
+                                    }
+                                    $result = $stmt->get_result();
+                                    $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
+
+                                    $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
+                                    $stmt->bind_param('ii', $_POST['idrecaudo'], $_POST['idrecaudo']);
                                     if (! $stmt->execute()) {
                                         echo($tenant_db->error);
                                     }
@@ -737,7 +742,7 @@
 
                                         if ($predio_id != null) {
                                             $stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 1 WHERE `predio_id` = ? AND `vigencia` = ?');
-                                            $stmt->bind_param('is', $predio_id, $rq[1]);
+                                            $stmt->bind_param('ii', $predio_id, $rq[1]);
                                             if (! $stmt->execute()) {
                                                 echo($tenant_db->error);
                                             }
