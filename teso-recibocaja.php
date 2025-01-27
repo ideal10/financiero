@@ -724,14 +724,23 @@
 
                                     $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
+                                    $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ?) WHERE `id` = ?');
+                                    $stmt->bind_param('ss', $_POST['idrecaudo'], $_POST['idrecaudo']);
+                                    if (! $stmt->execute()) {
+                                        echo($tenant_db->error);
+                                    }
+
                                     while($rq=mysqli_fetch_row($resq))
                                     {
                                         $sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=".$_POST['idrecaudo'].") AND vigencia=$rq[1]";
                                         mysqli_query($linkbd,$sqlr2);
 
                                         if ($predio_id != null) {
-                                            $tenant_db->execute_query("UPDATE `predio_avaluos` SET `pagado` = 1 WHERE `predio_id` = ? AND `vigencia` = ?", [$predio_id, $rq[1]]);
-                                            $tenant_db->execute_query("UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, '$.factura_pagada', true) FROM `factura_predials` WHERE `id` = ?) WHERE `id` = ?", [$_POST['idrecaudo'], $_POST['idrecaudo']]);
+                                            $stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 1 WHERE `predio_id` = ? AND `vigencia` = ?');
+                                            $stmt->bind_param('is', $predio_id, $rq[1]);
+                                            if (! $stmt->execute()) {
+                                                echo($tenant_db->error);
+                                            }
                                         }
                                     }
 

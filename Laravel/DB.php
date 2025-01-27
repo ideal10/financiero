@@ -26,67 +26,75 @@ class DB
         }
     }
 
-    public static function connect(string $tenant_id): mysqli
+    public static function connectCentral(): mysqli
     {
         $credentials = static::getCredentials();
 
-        $central = new mysqli();
-
-        if (! $central->connect(
+        $central = new mysqli(
             $credentials['hostname'],
             $credentials['username'],
-            $credentials['password'],
-            $credentials['database']
-        )) {
-            throw new \Exception('No se pudo conectar a la base de datos central');
+            $credentials['password']
+        );
+
+        if ($central->connect_errno) {
+            throw new \Exception('No se pudo conectar a la base de datos central, error: ' . $central->connect_error .'. usando credenciales: ' . print_r($credentials, true));
         }
 
-        $result = $central->execute_query("SELECT JSON_VALUE(`data`, '$.tenancy_db_name') FROM `tenants` WHERE `id` = '{$tenant_id}' LIMIT 1");
+        $central->select_db($credentials['database']);
+
+        return $central;
+    }
+
+    public static function connect(string $tenant_id): mysqli
+    {
+        $central = static::connectCentral();
+
+        $stmt = $central->prepare('SELECT JSON_VALUE(`data`, \'$.tenancy_db_name\'), JSON_VALUE(`data`, \'$.tenancy_db_username\'), JSON_VALUE(`data`, \'$.tenancy_db_password\') FROM `tenants` WHERE `id` = ? LIMIT 1');
+        $stmt->bind_param('s', $tenant_id);
+        $stmt->execute();
+        $result = $stmt->get_result();
 
         if ((! $result instanceof mysqli_result) || $result->num_rows === 0) {
-            throw new \Exception('No se pudo obtener el nombre de la base de datos del tenant');
+            throw new \Exception('No se pudo obtener el nombre de la base de datos del tenant, error: ' . $central->error);
         }
 
-        $tenancy_db_name = $result->fetch_column();
+        $tenancy_db_name = $result->fetch_array(MYSQLI_NUM)[0];
+        $tenancy_db_username = $result->fetch_array(MYSQLI_NUM)[1];
+        $tenancy_db_password = $result->fetch_array(MYSQLI_NUM)[2];
 
         $central->close();
 
-        $tenant = new mysqli();
+        $credentials = static::getCredentials();
 
-        if (! $tenant->connect(
+        $tenant = new mysqli(
             $credentials['hostname'],
-            $credentials['username'],
-            $credentials['password'],
-            $tenancy_db_name
-        )) {
-            throw new \Exception('No se pudo conectar a la base de datos del tenant');
+            $tenancy_db_username ?? $credentials['username'],
+            $tenancy_db_password ?? $credentials['password']
+        );
+
+        if ($tenant->connect_errno) {
+            throw new \Exception('No se pudo conectar a la base de datos del tenant, error: ' . $tenant->connect_error . '. usando credenciales: ' . print_r($credentials, true));
         }
+
+        $tenant->select_db($tenancy_db_name);
 
         return $tenant;
     }
 
     public static function connectWithDomain(string $dominio): mysqli
     {
-        $credentials = static::getCredentials();
+        $central = static::connectCentral();
 
-        $central = new mysqli();
+        $stmt = $central->prepare('SELECT `tenant_id` FROM `domains` WHERE `domain` = ? LIMIT 1');
+        $stmt->bind_param('s', $dominio);
+        $stmt->execute();
+        $result = $stmt->get_result();
 
-        if (! $central->connect(
-            $credentials['hostname'],
-            $credentials['username'],
-            $credentials['password'],
-            $credentials['database']
-        )) {
-            throw new \Exception('No se pudo conectar a la base de datos central');
+        if ((! $result instanceof mysqli_result) || $result->num_rows == 0) {
+            throw new \Exception('No se pudo obtener el ID del tenant, error: ' . $central->error . '. usando dominio: ' . $dominio);
         }
 
-        $result = $central->execute_query("SELECT `tenant_id` FROM `domains` WHERE `domain` = '{$dominio}' LIMIT 1");
-
-        if ((! $result instanceof mysqli_result) || $result->num_rows === 0) {
-            throw new \Exception('No se pudo obtener el ID del tenant');
-        }
-
-        $tenant_id = $result->fetch_column();
+        $tenant_id = $result->fetch_array(MYSQLI_NUM)[0];
 
         $central->close();
 
