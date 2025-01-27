@@ -46,11 +46,17 @@ class Route
 
     public static function header(): void
     {
+        $domain = static::currentDomain();
+
         if (strstr($_SERVER['HTTP_HOST'], 'localhost') !== false) {
-            header('Access-Control-Allow-Origin: *');
+            header('Access-Control-Allow-Origin: http://' . $domain . '.localhost:8000');
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' http://*.localhost:8000');
         } else {
-            header('Access-Control-Allow-Origin: https://*.ams.ideal-10.com/');
+            header('Access-Control-Allow-Origin: https://' . $domain . '.ams.ideal-10.com');
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://*.ideal-10.com https://*.ams.ideal-10.com');
         }
+
+        header('Vary: Origin');
     }
 
     public static function create(string $path, string $modulo, string $titulo): void
