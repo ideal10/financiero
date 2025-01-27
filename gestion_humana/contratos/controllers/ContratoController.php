@@ -31,12 +31,17 @@
                     $arrTercero = $arrData['tercero'];
                     $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
                     $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
-                    if($arrTercero['codigo'] == "" || $arrCargo['codigo']=="" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
-                    || empty($_POST['ptto_salario']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
+                    if($intConsecutivo == 0 && ($arrTercero['codigo'] == "" || $arrCargo['codigo']=="" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
+                    || empty($_POST['ptto_salario']) || empty($_POST['ptto_para']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
                     || empty($_POST['centro']) || empty($_POST['tercero_eps']) || empty($_POST['tercero_arl']) || empty($_POST['tercero_afp'])
                     || empty($_POST['tercero_fondo']) || empty($_POST['fecha_eps']) || empty($_POST['fecha_arl']) || empty($_POST['fecha_afp'])
-                    || empty($_POST['fecha_fondo']) || empty($_POST['cesantias']) || empty($_POST['riesgo']) || empty($_POST['salud']) || empty($_POST['pension'])){
+                    || empty($_POST['fecha_fondo']) || empty($_POST['cesantias']) || empty($_POST['riesgo']) || empty($_POST['salud']) || empty($_POST['pension']))){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    }else if($intConsecutivo != 0 && (empty($_POST['vinculacion']) || empty($_POST['unidad']) || empty($_POST['seccion'])
+                    || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['riesgo']) || empty($_POST['salud']) || empty($_POST['pension'])
+                    || empty($_POST['ptto_para']))){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+
                     }else{
                         $strTercero = strClean($arrTercero['codigo']);
                         $intTipoContrato = intval($arrData['contrato']);

@@ -74,7 +74,7 @@
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.consecutivo LIKE '$strCodigo%'
-            AND cab.vigencia = $this->intVigencia ORDER BY cab.consecutivo DESC";
+            ORDER BY cab.consecutivo DESC";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -136,6 +136,9 @@
                     det.ptto_salario,
                     det.ptto_pago,
                     det.ptto_para,
+                    vap.funcionamiento,
+                    vap.inversion,
+                    vap.gastoscomerc as comercial,
                     CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                     THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                     ELSE t.razonsocial END AS nombre
@@ -146,6 +149,12 @@
                     $request[$i]['detalle'] = $this->select_all($sql);
                 }
             }
+            return $request;
+        }
+        public function selectVariablesPara(){
+            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial
+            FROM humparafiscalesccpet_det WHERE estado = 'S'";
+            $request = $this->select_all($sql);
             return $request;
         }
         public function selectCcpetNomina(){
