@@ -98,7 +98,7 @@
                                     <label class="form-label m-0" for="">Modalidad<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="codModalidad">
                                         <option value="">Seleccione</option>
-                                        <option v-for="modalidad in modalidades" :value="modalidad.codigo">{{modalidad.nombre}}</option>
+                                        <option v-for="modalidad in modalidades" :value="modalidad.codigo">{{modalidad.codigo}}-{{modalidad.nombre}}</option>
                                     </select>
                                 </div>
 
@@ -106,7 +106,7 @@
                                     <label class="form-label m-0" for="">Fuente<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="codFuente">
                                         <option value="">Seleccione</option>
-                                        <option v-for="fuente in fuentes" :value="fuente.codigo">{{fuente.nombre}}</option>
+                                        <option v-for="fuente in fuentes" :value="fuente.codigo">{{fuente.codigo}}-{{fuente.nombre}}</option>
                                     </select>
                                 </div>
                             </div>

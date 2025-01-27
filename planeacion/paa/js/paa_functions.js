@@ -47,6 +47,11 @@ var app = new Vue({
             codProducto: '',
             nameProducto: '',
             productosSelect: [],
+
+            /* editar */
+            consecutivo: '',
+            arrConsecutivos: [],
+
         }
     },
     mounted() {
@@ -106,6 +111,8 @@ var app = new Vue({
             this.responsableName = objData.data.responsableName;
             this.responsableCargo = objData.data.responsableCargo;
             this.productosSelect = objData.data.codigos;
+            this.consecutivo = objData.data.consecutivo;
+            this.arrConsecutivos = objData.ids;
             this.isLoading = false;
         },
 
@@ -188,6 +195,17 @@ var app = new Vue({
 
         delProducto(index) {
             this.productosSelect.splice(index, 1);
+        },
+
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="plan-planAnualComprasEditar"+'?id='+id;
         },
         
         /* Metodos para guardar o actualizar información */

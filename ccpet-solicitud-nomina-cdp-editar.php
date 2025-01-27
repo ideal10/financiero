@@ -51,7 +51,7 @@
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                     </button>
-                    <button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button v-if="txtEstado == 'S' && txtCdp == 0" type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Guardar</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                             <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -84,13 +84,17 @@
                 <h2 class="titulos m-0">Editar solicitud CDP nómina</h2>
                 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                 <div class="d-flex w-50">
-                    <div class="form-control w-50">
+                    <div class="form-control">
                         <label class="form-label" for="">Código:</label>
                         <div class="d-flex">
                             <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
                             <input type="text"  style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
                             <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                         </div>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Estado:</label>
+                        <span :class="[txtEstado == 'S' && txtCdp == 0  ? 'badge-success' : txtCdp != 0 ? 'badge-primary' : 'badge-danger']"class="badge">{{ txtEstado == 'S' && txtCdp == 0 ? 'Activo'  : txtCdp != 0 ? 'Aprobado' : 'Anulado'}}</span>
                     </div>
                     <div class="form-control">
                         <label class="form-label">Fecha de solicitud<span class="text-danger fw-bolder">*</span>:</label>
@@ -137,10 +141,7 @@
                 </div>
             </section>
         </main>
-		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="presupuesto_ccpet/solicitudcdp_nomina/js/functions_solicitud.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

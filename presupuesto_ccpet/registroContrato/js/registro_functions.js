@@ -69,6 +69,7 @@ var app = new Vue({
             /* pagina visualizar */
             consecutivo: '',
             arrConsecutivos: [],
+            estado: '',
         }
     },
     mounted() {
@@ -132,6 +133,7 @@ var app = new Vue({
             this.duracion_dias = objData.arrCab.plazo_dias;
             this.garantias = objData.arrCab.garantias;
             this.formaPago = objData.arrCab.forma_pago;
+            this.estado = objData.arrCab.estado;
             this.arrayItems = objData.arrDet;
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
@@ -486,9 +488,7 @@ var app = new Vue({
             addField("numCuentaBanco",this.numCuentaBanco);
             addField("objeto",this.objeto);
             addField("formaPago",this.formaPago);
-            // addField("",this.);
-            // addField("",this.);
-            // addField("",this.);
+            addField("estado",this.estado);
             addField("items", JSON.stringify(this.arrayItems));
             
             document.body.appendChild(form);

@@ -76,7 +76,7 @@ const app = Vue.createApp({
             let formData = new FormData();
             formData.append("vigencia", this.vigencia);
             
-            await axios.post(URL, formData)
+            await axios.post(URL+'?action=show1', formData)
             .then((response) => {
                 /* if(response.data.rubrosInicial != null) */
                 this.rubrosInicial = response.data.rubrosInicial;

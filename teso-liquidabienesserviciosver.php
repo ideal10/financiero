@@ -452,9 +452,10 @@
 											$aux = $iter;
 											$iter = $iter2;
 											$iter2 = $aux;	 
+                                            $_POST['totalc'] = $_POST['totalc'] + $totalgr;
 										}
 									}
-									$resultado = convertir($total);
+									$resultado = convertir($_POST['totalc']);
 									$totalf = number_format($total,2,".",",");
 									$letras = $resultado." Pesos";
 									echo "
@@ -557,7 +558,7 @@
 										
 									}
 								}
-								$_POST['valoregreso'] = $_POST['valor'];
+								$_POST['valoregreso'] = $total;
 								$_POST['valorretencion'] = $_POST['totaldes'];
 								$_POST['valorcheque'] = doubleVal($_POST['valoregreso'])-doubleVal($_POST['valorretencion']);
 								if ($_POST['eliminad'] != ''){ 
@@ -637,6 +638,7 @@
 								}
 								$_POST['valorcheque'] = doubleVal($_POST['valoregreso'])-doubleVal($_POST['valorretencion']);
 							?>
+                            <input type="hidden" name="valorcheque" value="<?php echo $_POST['valorcheque'] ?>">
 						</table>
 					</div>
 				</div>

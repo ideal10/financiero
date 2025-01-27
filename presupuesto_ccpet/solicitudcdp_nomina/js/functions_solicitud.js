@@ -5,6 +5,10 @@ var app = new Vue({
         return {
             isLoading:false,
             txtFecha:new Date().toISOString().split("T")[0],
+            searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            searchFechaFinal:new Date().toISOString().split("T")[0],
+            searchCodigo:"",
+            searchLiquidacion:"",
             txtConsecutivo:0,
             selectLiquidacion:"",
             arrLiquidaciones:[],
@@ -16,6 +20,7 @@ var app = new Vue({
             arrConsecutivos:[],
             arrExport:[],
             txtEstado:"",
+            txtCdp:0,
             txtTotal:0,
         }
     },
@@ -56,25 +61,25 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
-
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
+            await this.getData();
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            await this.getData();
             if(objData.status){
                 this.txtConsecutivo = objData.data.id;
                 this.txtTotal = objData.data.total;
                 this.txtFecha = objData.data.fecha;
+                this.txtCdp = objData.data.cdp;
                 this.objLiquidacion={
-                    "id":objData.data.id_nom,
+                    "id":objData.data.nomina,
                     "descripcion":objData.data.descripcion,
                     "detalle":objData.data.detalle
                 };
-                this.selectLiquidacion = objData.data.id_nom;
+                this.selectLiquidacion = objData.data.nomina;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
@@ -104,6 +109,9 @@ var app = new Vue({
         getSearch:async function(){
             const formData = new FormData();
             formData.append("action","search");
+            formData.append("fecha_inicial",this.searchFechaInicial);
+            formData.append("fecha_final",this.searchFechaFinal);
+            formData.append("codigo",this.searchCodigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrSearch = objData;
@@ -157,8 +165,8 @@ var app = new Vue({
         },
         changeStatus:function(item){
             Swal.fire({
-                title:"¿Estás segur@ de cambiar el estado?",
-                text:"",
+                title:"¿Estás segur@ de anular esta liquidación?",
+                text:"Tendrás que volverla a hacer...",
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -170,20 +178,16 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.id);
-                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        let index = app.arrSearch.findIndex(e => e.id == item.id);
-                        app.arrSearch[index].estado = item.estado =='S' ? 'N' : 'S';
-                        app.arrSearch[index].is_status = app.arrSearch[index].estado =='S' ? 1 : 0;
-                        app.search();
-                        Swal.fire("Estado actualizado","","success");
+                        app.getSearch();
+                        Swal.fire("Solicitud anulada","","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.search();
+                    app.getSearch();
                 }
             });
 

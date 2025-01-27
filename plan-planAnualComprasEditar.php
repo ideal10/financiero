@@ -80,6 +80,14 @@
                         <div>
                             <div class="d-flex">
                                 <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Consecutivo:</label>
+                                    <div class="d-flex">
+                                        <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                        <input type="text"  style="text-align:center;" v-model="consecutivo" readonly>
+                                        <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                    </div>
+                                </div>
+                                <div class="form-control w-50">
                                     <label class="form-label m-0" for="">Fecha creación<span class="text-danger fw-bolder">*</span></label>
                                     <input type="date" v-model="fechaCreacion" class="text-center">
                                 </div>
@@ -98,7 +106,7 @@
                                     <label class="form-label m-0" for="">Modalidad<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="codModalidad">
                                         <option value="">Seleccione</option>
-                                        <option v-for="modalidad in modalidades" :value="modalidad.codigo">{{modalidad.nombre}}</option>
+                                        <option v-for="modalidad in modalidades" :value="modalidad.codigo">{{modalidad.codigo}}-{{modalidad.nombre}}</option>
                                     </select>
                                 </div>
 
@@ -106,7 +114,7 @@
                                     <label class="form-label m-0" for="">Fuente<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="codFuente">
                                         <option value="">Seleccione</option>
-                                        <option v-for="fuente in fuentes" :value="fuente.codigo">{{fuente.nombre}}</option>
+                                        <option v-for="fuente in fuentes" :value="fuente.codigo">{{fuente.codigo}}-{{fuente.nombre}}</option>
                                     </select>
                                 </div>
                             </div>

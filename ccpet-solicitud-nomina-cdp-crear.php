@@ -121,10 +121,7 @@
                 </div>
             </section>
         </main>
-		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-        <script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
 		<script type="module" src="presupuesto_ccpet/solicitudcdp_nomina/js/functions_solicitud.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

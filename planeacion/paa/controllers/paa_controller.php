@@ -1,6 +1,6 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../models//paa_model.php';
+    require_once '../models/paa_model.php';
     session_start();
     header('Content-Type: application/json');
 
@@ -85,7 +85,7 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = $_POST["id"];
-                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "nivel_uno" => $this->get_productos_nivel_uno(), "nivel_dos" => $this->get_pruductos_nivel_dos(), "nivel_tres" => $this->get_pruductos_nivel_tres(), "nivel_cuatro" => $this->get_pruductos_nivel_cuatro(), "data" => $this->get_data_edit($id));
+                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "nivel_uno" => $this->get_productos_nivel_uno(), "nivel_dos" => $this->get_pruductos_nivel_dos(), "nivel_tres" => $this->get_pruductos_nivel_tres(), "nivel_cuatro" => $this->get_pruductos_nivel_cuatro(), "data" => $this->get_data_edit($id), "ids" => $this->get_ids());
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();

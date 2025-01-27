@@ -147,9 +147,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("ccpet_solicitudnomina_cdp_cab","id"));
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->selectConsecutivos());
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("ccpet_solicitudnomina_cdp_cab ","id")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo()-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -157,7 +157,10 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
-                $request = $this->selectSearch();
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $strCodigo = strClean($_POST['codigo']);
+                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -165,13 +168,14 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $request = $this->updateStatus($id,$estado);
+                $request = $this->updateStatus($id);
                 if($request == 1){
-                    insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar estado",$id,"Horas mensuales","hum_funciones");
+                    insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Anular",$request,"Solicitud cdp nomina","ccpet_funciones");
                     $arrResponse = array("status"=>true);
+                }else if($request == "existe"){
+                    $arrResponse = array("status"=>false,"msg"=>"La solicitud ya tiene cdp, deberá anularlo.");
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
