@@ -338,7 +338,7 @@ var app = new Vue({
         saveEdit: async function() {
             let id = new URLSearchParams(window.location.search).get('id');
             
-            if (this.persona == "" || this.regimen == "" || this.tipoDocumento == "" || this.documento == "") {
+            if (this.persona == "" || this.regimen == "" || this.tipoDocumento == "") {
                 Swal.fire("Atención!","Por favor, completa los campos de Tipo persona, Regimen, Tipo documento y Documento","warning");
                 return false;
             }
