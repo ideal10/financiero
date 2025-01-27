@@ -1,6 +1,9 @@
 <?php
     require_once '../Librerias/core/Helpers.php';
     require_once '../Librerias/core/Mysql.php';
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
 
     class ScriptNomina extends Mysql{
         private $intConsecutivo;
@@ -33,6 +36,10 @@
         private $intRiesgo;
         private $floatSalud;
         private $floatPension;
+        private $strPttoPara;
+        private $strFuente;
+        private $strIndicador;
+        private $intBpin;
         function __construct(){
             parent::__construct();
         }
@@ -89,7 +96,8 @@
             }
             return $return;
         }
-        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,string $strCentro){
+        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,string $strCentro,
+        string $strPttoPara, string $intBpin,string $strIndicador,string $strFuente){
             $this->intConsecutivo = $intConsecutivo;
             $this->strVinculacion = $strVinculacion;
             $this->strPttoSalarios = $strPttoSalarios;
@@ -97,7 +105,12 @@
             $this->intUnidad = $intUnidad;
             $this->intSeccion = $intSeccion;
             $this->strCentro = $strCentro;
-            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id) VALUES(?,?,?,?,?,?,?)";
+            $this->strPttoPara = $strPttoPara;
+            $this->strIndicador = $strIndicador;
+            $this->strFuente = $strFuente;
+            $this->intBpin = $intBpin;
+            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para,fuente,id_bpin,indicador)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->intConsecutivo,
                 $this->strVinculacion,
@@ -105,7 +118,11 @@
                 $this->strPttoPagos,
                 $this->intUnidad,
                 $this->intSeccion,
-                $this->strCentro
+                $this->strCentro,
+                $this->strPttoPara,
+                $this->strFuente,
+                $this->intBpin,
+                $this->strIndicador
             ]);
             return $request;
         }
@@ -332,11 +349,15 @@
                     $tipoCesantias = $this->selectTempCampoFuncionario("TPCESANTIAS",$idFuncionario);
                     $nivelArl = $this->selectTempCampoFuncionario("NIVELARL",$idFuncionario);
                     $unidadEjecutora = intval($this->selectTempCampoFuncionario("UNIEJECUTORA",$idFuncionario));
-                    $pttoSalario = strval($this->selectTempCampoFuncionario("TPRESUPUESTO",$idFuncionario));
                     $saludFuncionario = floatval($this->selectTempCampoFuncionario("PORSF",$idFuncionario));
                     $pensionFuncionario = floatval($this->selectTempCampoFuncionario("PORPF",$idFuncionario));
                     $seccionPresupuestal = intval($this->selectTempCampoFuncionario("SECCIONPRESUP",$idFuncionario));
                     $pttoOtros = strval($this->selectTempCampoFuncionario("TPRESUPUESTOOTROS",$idFuncionario));
+                    $pttoSalario = strval($this->selectTempCampoFuncionario("TPRESUPUESTO",$idFuncionario));
+                    $pttoPara = strval($this->selectTempCampoFuncionario("TPRESUPUESTOPARA",$idFuncionario));
+                    $bpin = strval($this->selectTempCampoFuncionario("PROYECTOINV",$idFuncionario));
+                    $programatico = strval($this->selectTempCampoFuncionario("PROGRAMATICO",$idFuncionario));
+                    $fuente = strval($this->selectTempCampoFuncionario("FUENTEINV",$idFuncionario));
                     $vinculacion = strval($this->selectTempCampoFuncionario("TVINCULACION",$idFuncionario));
                     $jornada = '{"jornada":"1","horario":{"inicio":"08:00","final":"17:30","inicio_sabado":"08:00","final_sabado":"13:00","inicio_domingo":"","final_domingo":""}}';
                     $contrato = '{"obligaciones":[{"type":1,"value":"Pagar en la forma pactada el monto equivalente a la remuneración."},{"type":1,"value":"Realizar la afiliación y correspondiente aporte a parafiscales."},{"type":1,"value":"Dotar al TRABAJADOR de los elementos de trabajo necesarios para el correcto desempeño de la gestión contratada."},{"type":1,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 57 del Código Sustantivo del Trabajo."},{"type":2,"value":"Cumplir a cabalidad con el objeto del contrato, en la forma convenida."},{"type":2,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 58 del Código Sustantivo del Trabajo."}],"clausulas":[{"clausula":"Terminación unilateral del contrato. El presente contrato se podrá terminar unilateralmente y sin indemnización alguna, por cualquiera de las partes, siempre y cuando se configure algunas de las situaciones previstas en el artículo 62 del Código Sustantivo del Trabajo o haya incumplimiento grave de alguna cláusula prevista en el contrato de trabajo. Se considera incumplimiento grave el desconocimiento de las obligaciones o prohibiciones previstas en el contrato","paragrafo":""},{"clausula":"Este contrato ha sido redactado estrictamente de acuerdo con la ley y la jurisprudencia y será interpretado de buena fe y en consonancia con el Código Sustantivo del Trabajo  cuyo objeto, definido en su artículo 1º, es lograr la justicia en las relaciones entre empleadores y trabajadores dentro de un espíritu de coordinación económica y equilibrio social.","paragrafo":""},{"clausula":"El presente contrato reemplaza en su integridad y deja sin efecto alguno cualquiera otro contrato verbal o escrito celebrado por las partes con anterioridad. Las modificaciones que se acuerden al presente contrato se anotarán a continuación de su texto.","paragrafo":""}]}';
@@ -378,7 +399,7 @@
                             }
                         }
                     }else{
-                        $this->insertPtto($requestContrato,$vinculacion,$pttoSalario,$pttoOtros,$unidadEjecutora,$seccionPresupuestal,$centro);
+                        $this->insertPtto($requestContrato,$vinculacion,$pttoSalario,$pttoOtros,$unidadEjecutora,$seccionPresupuestal,$centro,$pttoPara,$bpin,$programatico,$fuente);
                         $this->insertSeguridad($requestContrato,$eps,$arl,$afp,$cesantias,$fecha,$fecha,$fecha,$fecha,$tipoCesantias,$nivelArl,$saludFuncionario,$pensionFuncionario);
                     }
                 }
