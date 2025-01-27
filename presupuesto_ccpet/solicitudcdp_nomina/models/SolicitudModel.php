@@ -74,7 +74,7 @@
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.consecutivo LIKE '$strCodigo%'
-            AND cab.vigencia = $this->intVigencia ORDER BY cab.consecutivo DESC";
+            ORDER BY cab.consecutivo DESC";
             $request = $this->select_all($sql);
             return $request;
         }
