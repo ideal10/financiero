@@ -66,9 +66,15 @@
             return $consecutivo;
         }
 
+        public function get_ids() {
+            $sql = "SELECT id FROM contraplancompras ORDER BY id ASC";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         public function get_data_edit($id) {
             $productos = [];
-            $sql = "SELECT fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, contacto_respon FROM contraplancompras WHERE id = $id";
+            $sql = "SELECT fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, contacto_respon, codplan FROM contraplancompras WHERE id = $id";
             $data = $this->select($sql);
             $arrProductos = explode("-", $data["codigosunspsc"]);
             foreach ($arrProductos as $product) {
@@ -89,7 +95,8 @@
                 "statusVigFuturas" => $data["estadovigfut"],
                 "responsableName" => $arrResponsable[0],
                 "responsableCargo" => $arrResponsable[1],
-                "codigos" => $productos
+                "codigos" => $productos,
+                "consecutivo" => $data["codplan"]
             ];
             return $dataEdit;
         }
