@@ -189,7 +189,6 @@ var app = new Vue({
             if(objData.status){
                 await this.getProyectos();
                 const data = objData.data;
-
                 this.arrTerceros = objData.terceros;
                 this.arrTercerosCopy = objData.terceros;
                 this.arrCargos = objData.cargos;
@@ -230,14 +229,19 @@ var app = new Vue({
                 this.selectPttoPara = data.ptto.ptto_para;
                 this.selectUnidad = data.ptto.unidad_id;
                 let proyecto = [...this.arrBpim.filter(e=>e.id == data.ptto.id_bpin && data.ptto.indicador)][0];
-                this.objFuente = [...this.arrFuentes.filter(e=>e.codigo == data.ptto.fuente)][0];
-                this.objProyecto.sector = proyecto.sector;
-                this.objProyecto.programa = proyecto.programa;
-                this.objProyecto.producto = proyecto.producto;
-                this.objProyecto.indicador = proyecto.indicador;
-                this.objProyecto.bpin = proyecto.codigo;
-                this.objProyecto.id = proyecto.id;
-                this.objProyecto.nombre = proyecto.nombre;
+                let fuente = [...this.arrFuentes.filter(e=>e.codigo == data.ptto.fuente)][0];
+                if(fuente != undefined){
+                    this.objFuente = fuente;
+                }
+                if(proyecto != undefined){
+                    this.objProyecto.sector = proyecto.sector;
+                    this.objProyecto.programa = proyecto.programa;
+                    this.objProyecto.producto = proyecto.producto;
+                    this.objProyecto.indicador = proyecto.indicador;
+                    this.objProyecto.bpin = proyecto.codigo;
+                    this.objProyecto.id = proyecto.id;
+                    this.objProyecto.nombre = proyecto.nombre;
+                }
 
                 this.changeUnidad();
                 this.selectSeccion = data.ptto.seccion_id;
@@ -276,7 +280,7 @@ var app = new Vue({
                 return false;
             }
             if(this.selectVinculacion =="" || this.selectPttoSalario =="" || this.selectPttoPagos == "" || this.selectUnidad == "-1"
-                || this.selectSeccion == "-1" || this.selectCentro == "-1"){
+                || this.selectSeccion == "-1" || this.selectCentro == "-1" || this.selectPttoPara == ""){
                 Swal.fire("Atención","Todos los campos de afectación presupuestal son obligatorios.","warning");
                 return false;
             }
