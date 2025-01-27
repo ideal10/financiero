@@ -1,6 +1,5 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/SolicitudModel.php';
     session_start();
 
@@ -14,6 +13,15 @@
             }
         }
         public function getLiquidaciones(){
+            $arrVariablesPara = $this->selectVariablesPara();
+            $arrPension = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 25;}))[0];
+            $arrSalud = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 26;}))[0];
+            $arrCcf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 28;}))[0];
+            $arrArl = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 29;}))[0];
+            $arrIcbf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 30;}))[0];
+            $arrSena = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 31;}))[0];
+            $arrEsap = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 32;}))[0];
+            $arrInst = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 33;}))[0];
             $arrLiquidaciones = $this->selectLiquidaciones();
             $arrCuentasCcpet = $this->selectCcpetNomina();
             $arrData = [];
@@ -23,71 +31,81 @@
                 foreach ($arrCuentasCcpet as $cuenta) {
                     $total = 0;
                     foreach ($detalle as $det) {
-                        $pttoSalario = $det['ptto_salario'];
-                        $pttoPara = $det['ptto_para'];
-                        $pttoPago = $det['ptto_pago'];
-
                         if($det['ptto_salario'] == "I"){
-                            $pttoSalario = "IN";
+                            $det['ptto_salario'] = "IN";
+                            $det['cod_pago'] = $det['inversion'];
                         }else if($det['ptto_salario'] == "G"){
-                            $pttoSalario = "GP";
+                            $det['ptto_salario'] = "GP";
+                            $det['cod_pago'] = $det['comercial'];
+                        }else{
+                            $det['cod_pago'] = $det['funcionamiento'];
                         }
                         if($det['ptto_para'] == "I"){
-                            $pttoPara = "IN";
+                            $det['ptto_para'] = "IN";
+                            $det['cod_pago'] = $det['inversion'];
                         }else if($det['ptto_para'] == "G"){
-                            $pttoPara = "GP";
+                            $det['ptto_para'] = "GP";
+                            $det['cod_pago'] = $det['comercial'];
+                        }else{
+                            $det['cod_pago'] = $det['funcionamiento'];
                         }
                         if($det['ptto_pago'] == "I"){
-                            $pttoPago = "IN";
+                            $det['ptto_pago'] = "IN";
+                            $det['cod_pago'] = $det['inversion'];
                         }else if($det['ptto_pago'] == "G"){
-                            $pttoPago = "GP";
+                            $det['ptto_pago'] = "GP";
+                            $det['cod_pago'] = $det['comercial'];
+                        }else{
+                            $det['cod_pago'] = $det['funcionamiento'];
                         }
-
-                        $det['ptto_salario'] = $pttoSalario;
-                        $det['ptto_para'] = $pttoPara;
-                        $det['ptto_pago'] = $pttoPago;
-
+                        $pensionTipo = $det['ptto_para'] =="IN" ? $arrPension['inversion'] : $det['ptto_para'] =="F" ? $arrPension['funcionamiento'] : $arrPension['comercial'];
+                        $saludTipo = $det['ptto_para'] =="IN" ? $arrSalud['inversion'] : $det['ptto_para'] =="F" ? $arrSalud['funcionamiento'] : $arrSalud['comercial'];
+                        $ccfTipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['comercial'];
+                        $arlTipo = $det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['comercial'];
+                        $icbfTipo = $det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['comercial'];
+                        $senaTipo = $det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['comercial'];
+                        $esapTipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial'];
+                        $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial'];
                         //Salario
-                        if($det['tipo_pago'] == "01" && $cuenta['tipo_pago'] == "01" && $det['ptto_salario'] == $cuenta['tipo']){
-                            $total += $det['valor_neto'];
+                        if($det['tipo_pago'] == "01" && $det['cod_pago'] ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
+                            $total += $det['total'];
                         }
                         //Otros pagos
-                        if($det['tipo_pago'] == $cuenta['tipo_pago'] && $det['tipo_pago'] != "01" && $det['ptto_pago'] == $cuenta['tipo']){
-                            $total += $det['valor_neto'];
+                        if($det['tipo_pago'] != "01" && $det['cod_pago'] == $cuenta['tipo_pago']  && $det['ptto_pago'] == $cuenta['tipo']){
+                            $total += $det['total'];
                         }
                         //Pension
-                        if(25 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
-                            $total += $det['valor_total_pension'];
+                        if($pensionTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_pension_empresa'];
                         }
                         //Salud
-                        if(26 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
-                            $total += $det['valor_total_salud'];
+                        if($saludTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                            $total += $det['valor_salud_empresa'];
                         }
                         //CCF
-                        if(28 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                        if($ccfTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
                             $total += $det['valor_aporte_ccf'];
                         }
                         //ARL
-                        if(29 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                        if($arlTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
                             $total += $det['valor_arl'];
                         }
                         //ICBF
-                        if(30 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                        if($icbfTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
                             $total += $det['valor_aporte_icbf'];
                         }
                         //SENA
-                        if(31 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                        if($senaTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
                             $total += $det['valor_aporte_sena'];
                         }
                         //ESAP
-                        if(32 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                        if($esapTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
                             $total += $det['valor_aporte_esap'];
                         }
                         //Institutos
-                        if(33 == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
+                        if($insTipo == $cuenta['tipo_pago']  && $det['ptto_para'] == $cuenta['tipo']){
                             $total += $det['valor_aporte_inst'];
                         }
-
                     }
                     array_push($arrCuentas,array(
                         "codigo"=>$cuenta['cuenta'],

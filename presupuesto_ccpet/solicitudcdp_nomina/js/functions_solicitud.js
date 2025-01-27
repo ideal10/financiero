@@ -1,4 +1,5 @@
 const URL ='presupuesto_ccpet/solicitudcdp_nomina/controllers/SolicitudController.php';
+const URLEXPORT ='presupuesto_ccpet/solicitudcdp_nomina/controllers/SolicitudExportController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -75,10 +76,16 @@ var app = new Vue({
                 this.txtFecha = objData.data.fecha;
                 this.txtCdp = objData.data.cdp;
                 this.objLiquidacion={
+                    "consecutivo":objData.data.consecutivo,
                     "id":objData.data.nomina,
+                    "total":objData.data.total,
+                    "fecha":objData.data.fecha,
+                    "estado":objData.data.estado,
+                    "vigencia":objData.data.vigencia,
                     "descripcion":objData.data.descripcion,
                     "detalle":objData.data.detalle
                 };
+                this.arrExport = this.objLiquidacion;
                 this.selectLiquidacion = objData.data.nomina;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
@@ -99,9 +106,7 @@ var app = new Vue({
                 form.appendChild(input);
             }
             addField("action","pdf");
-            addField("fecha_inicial",this.txtFechaInicial);
-            addField("fecha_final",this.txtFechaFinal);
-            addField("data",JSON.stringify(this.arrInfo));
+            addField("data",JSON.stringify(this.arrExport));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
