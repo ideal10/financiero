@@ -303,7 +303,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
             document.form2.target = "";
         }
         function excell() {
-            document.form2.action = "cont-balancepruebaexcel.php";
+            document.form2.action = "cont-balancepruebanicspexcel.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
