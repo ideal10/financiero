@@ -114,9 +114,9 @@
                                 <td class="text-center">
                                     <span :class="[data.estado == 'S'  ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' ? 'Activo'  : data.estado=='P' ? 'Pagado' : 'Anulado'}}</span>
                                 </td>
-                                <td>  
+                                <td>
                                     <div class="d-flex justify-center" v-if="data.estado == 'S'">
-                                        <button class="btn btn-danger" @click="changeStatus(data)">Anular</button>
+                                        <button class="btn btn-danger btn-sm" @click="changeStatus(data)">Anular</button>
                                     </div>
                                 </td>
                             </tr>
