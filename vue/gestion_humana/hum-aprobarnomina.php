@@ -19,7 +19,7 @@
 			}break;
 			case 'nominas':{
 				$datosnomina = array();
-				$sql = "SELECT T1.id_nom, T2.cdp, T2.rp, T1.vigencia FROM humnomina AS T1 INNER JOIN hum_nom_cdp_rp AS T2 ON T2.nomina = T1.id_nom WHERE T1.estado = 'S' AND T2.estado = 'S' ORDER BY T1.id_nom DESC";
+				$sql = "SELECT T1.id_nom, T2.cdp, T2.rp, T2.vigencia FROM humnomina AS T1 INNER JOIN hum_nom_cdp_rp AS T2 ON T2.nomina = T1.id_nom WHERE T1.estado = 'S' AND T2.estado = 'S' ORDER BY T1.id_nom DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					$sqldes = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T2.codigo = T1.prenomina WHERE T2.num_liq = '$row[0]'";

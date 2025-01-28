@@ -1,5 +1,6 @@
 <?php
-    require __DIR__ . '/vendor/autoload.php';
+
+require __DIR__ . '/vendor/autoload.php';
 
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
@@ -727,10 +728,6 @@
                                         echo($tenant_db->error);
                                     }
                                     $result = $stmt->get_result();
-                                    if (!$result) die ($tenant_db->error);
-                                    echo('rows predios: ' . $result->num_rows);
-                                    echo('<br>');
-
                                     $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
 
                                     $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
@@ -738,8 +735,6 @@
                                     if (! $stmt->execute()) {
                                         echo($tenant_db->error);
                                     }
-                                    echo('rows factura_predials: ' . $stmt->affected_rows);
-                                    echo('<br>');
 
                                     while($rq=mysqli_fetch_row($resq))
                                     {
@@ -752,8 +747,6 @@
                                             if (! $stmt->execute()) {
                                                 echo($tenant_db->error);
                                             }
-                                            echo('rows predio_avaluos: ' . $stmt->affected_rows);
-                                            echo('<br>');
                                         }
                                     }
 
