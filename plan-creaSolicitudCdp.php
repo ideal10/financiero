@@ -280,7 +280,7 @@
                                 <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
                             </div>
 
-                            <div class="form-control w-25" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                            <div class="form-control w-15">
                                 <label class="form-label m-0" for="">CPC</label>
                                 <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
                             </div>
@@ -748,7 +748,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="planeacion/solicitudCdp/js/cdp_functions.js"></script>
+		<script type="module" src="planeacion/solicitudCdp/js/cdp_functions.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>
