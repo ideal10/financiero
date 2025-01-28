@@ -334,22 +334,21 @@ date_default_timezone_set("America/Bogota");
                 <label for="tab-2">CDP Reversados</label>
                 <div class="content" style="overflow-x:hidden;">
                     <?php
-                    $sqlr = "SELECT TB1.*, (SELECT TB2.valor FROM ccpet_cdp TB2 WHERE TB2.consvigencia = TB1.consvigencia AND TB2.estado <> 'R' AND TB2.tipo_mov = '201' AND TB2.vigencia = TB1.vigencia) FROM ccpet_cdp TB1 WHERE TB1.estado = 'R' AND TB1.tipo_mov = '401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
+                    $sqlr = "SELECT * FROM ccpetcdp WHERE tipo_mov='201' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY consvigencia DESC";
                     $resp = mysqli_query($linkbd, $sqlr);
                     $ntr = mysqli_num_rows($resp);
                     $con = 1;
                     echo "
 							<table class='tablamv'>
 								<thead>
-									<tr style='text-align:left;'><th colspan='8' class='titulos'>.: Resultados Busqueda: $ntr</th></tr>
+									<tr style='text-align:left;'><th class='titulos' colspan='7'>.: Resultados Busqueda: $ntr</th></tr>
 									<tr>
 										<th class='titulosnew00' style='width:5%'>Vigencia</th>
 										<th class='titulosnew00' style='width:4%'>Numero</th>
-										<th class='titulosnew00' style='width:10%'>Valor CDP</th>
-										<th class='titulosnew00' style='width:10%'>Valor Reintegrado</th>
-										<th class='titulosnew00' style='width:15%'>Reintegrado Por:</th>
-										<th class='titulosnew00'>Detalle</th>
-										<th class='titulosnew00' style='width:14%'>Fecha Reintegro</th>
+										<th class='titulosnew00' style='width:10%'>Valor Reversión</th>
+										<th class='titulosnew00' style='width:25%'>Solicita</th>
+										<th class='titulosnew00'>Objeto</th>
+										<th class='titulosnew00' style='width:7%'>Fecha</th>
 										<th class='titulosnew00' style='width:4%'>Estado</th>
 									</tr>
 								</thead>
@@ -357,20 +356,27 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'saludo1a';
                     $iter2 = 'saludo2';
                     while ($row = mysqli_fetch_row($resp)) {
-                        $sqlr1 = "SELECT sum(saldo) from ccpetcdp_detalle where consvigencia = $row[2] and vigencia = $row[1] AND (tipo_mov = '401' OR tipo_mov = '402')";
+                        $sqlr1 = "SELECT sum(valor) from ccpetcdp_detalle where consvigencia = $row[2] and vigencia = $row[1] AND (tipo_mov = '401' OR tipo_mov = '402')";
                         $resp1 = mysqli_query($linkbd, $sqlr1);
                         $row1 = mysqli_fetch_row($resp1);
                         echo "
-									<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo'>
+								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
 										<td style='width:5%'>$row[1]</td>
 										<td style='width:4%'>$row[2]</td>
-										<td style='text-align:right; width:10%;'>$" . number_format($row[10], 2) . "</td>
-										<td style='text-align:right; width:10%;'>$" . number_format($row1[0], 2) . "</td>
-										<td style='width:15%'>&nbsp;$row[6]</td>
+										<td style='text-align:right; width:10%'>$" . number_format($row1[0], 2) . "</td>
+										<td style='width:25%'>$row[6]</td>
 										<td>$row[7]</td>
-										<td style='text-align:center; width:14%;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
+										<td style='text-align:center; width:7%;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
 										<td style='text-align:center; width:4%;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>
-									</tr>";
+									</tr>
+                                    <input type='hidden' name='vigencia[]' value='$row[1]' />
+                                    <input type='hidden' name='num[]' value='$row[2]' />
+                                    <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
+                                    <input type='hidden' name='solicita[]' value='$row[6]' />
+                                    <input type='hidden' name='objeto[]' value='$row[7]' />
+                                    <input type='hidden' name='fecha[]' value='" . date('d-m-Y', strtotime($row[3])) . "' />
+                                    <input type='hidden' name='estado[]' value='Reversado' />
+                                    ";
                         $con += 1;
                         $aux = $iter;
                         $iter = $iter2;
