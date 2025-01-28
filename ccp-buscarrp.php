@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
                     while ($row = mysqli_fetch_row($resp)) {
-                        $sqlr1 = "SELECT sum(saldo) from ccpetrp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
+                        $sqlr1 = "SELECT sum(valor) from ccpetrp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
 
                         $resp1 = mysqli_query($linkbd, $sqlr1);
                         $row1 = mysqli_fetch_row($resp1);
