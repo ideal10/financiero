@@ -5,8 +5,6 @@ namespace Laravel;
 use \mysqli;
 use \mysqli_result;
 
-die('FUNCIONO');
-
 class DB
 {
     public static function getCredentials(): array
