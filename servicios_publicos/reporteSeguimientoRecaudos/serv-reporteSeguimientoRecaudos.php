@@ -334,6 +334,13 @@
                         
                         $valorTotal = $valorTotal + $valorServicio;
                     }
+
+                    if ($valorSubTotal < $recaudo["valor_pago"]) {
+                        $valorServicio = $recaudo["valor_pago"] - $valorTotal;
+                        $sqlInsertPresu = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                        $datosInsert = [$consecutivo, 1, $valorServicio, $vigencia, $servicio['cuenta'], $servicio['fuente'], $servicio['productoservicio'], $servicio['seccion_presupuestal'], 'CSF', '1'];
+                        $this->insert($sqlInsertPresu, $datosInsert);
+                    }
                 }
 
                 $status = true;
