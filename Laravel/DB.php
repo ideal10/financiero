@@ -5,6 +5,8 @@ namespace Laravel;
 use \mysqli;
 use \mysqli_result;
 
+die('FUNCIONO');
+
 class DB
 {
     public static function getCredentials(): array
@@ -83,7 +85,7 @@ class DB
 
     public static function connectWithDomain(string $dominio): mysqli
     {
-        die('FUNCIONO');
+
         $central = static::connectCentral();
 
         $stmt = $central->prepare('SELECT `tenant_id` FROM `domains` WHERE `domain` = ? LIMIT 1');
