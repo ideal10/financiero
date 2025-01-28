@@ -1,5 +1,8 @@
 <?php
-    require __DIR__ . '/vendor/autoload.php';
+ini_set('display_errors', 1);
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
+
+require __DIR__ . '/vendor/autoload.php';
 
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
