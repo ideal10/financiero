@@ -73,7 +73,6 @@ date_default_timezone_set("America/Bogota");
             switch (tipocdp) {
                 case "1": document.form2.action = "ccp-buscarpexcel.php"; break;
                 case "2": document.form2.action = "ccp-buscarpexcelr.php"; break;
-                case "3": document.form2.action = "ccp-buscarpexcelpr.php"; break;
             }
             document.form2.target = "_BLANK";
             document.form2.submit();
@@ -86,7 +85,6 @@ date_default_timezone_set("America/Bogota");
             switch (tipocdp) {
                 case "1": document.form2.action = "ccp-buscarppdf.php"; break;
                 case "2": document.form2.action = "ccp-buscarppdfr.php"; break;
-                case "3": document.form2.action = "ccp-buscarppdfpr.php"; break;
             }
             document.form2.target = "_BLANK";
             document.form2.submit();
@@ -412,7 +410,7 @@ date_default_timezone_set("America/Bogota");
                 <label for="tab-2">RP Reversados</label>
                 <div class="content" style="overflow-x:hidden;">
                     <?php
-                    $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov='201' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
+                    $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov LIKE '4%' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
 
                     $resp = mysqli_query($linkbd, $sqlr);
                     $ntr = mysqli_num_rows($resp);
@@ -445,7 +443,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
                     while ($row = mysqli_fetch_row($resp)) {
-                        $sqlr1 = "SELECT sum(saldo) from ccpetrp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
+                        $sqlr1 = "SELECT sum(valor) from ccpetrp_detalle where consvigencia=$row[1] and vigencia=$row[0] AND (tipo_mov='401' OR tipo_mov='402')";
 
                         $resp1 = mysqli_query($linkbd, $sqlr1);
                         $row1 = mysqli_fetch_row($resp1);
@@ -455,10 +453,9 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>
-
                                     <td>$row[11]</td>
                                     <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
 
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
@@ -467,7 +464,16 @@ date_default_timezone_set("America/Bogota");
                                     }
                                     echo "
                                         <td style='text-align:center;'><img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\"/></td>
-                                </tr>";
+                                </tr>
+                                <input type='hidden' name='vigencia[]' value='$row[0]' />
+                                <input type='hidden' name='numRp[]' value='$row[1]' />
+                                <input type='hidden' name='cdp[]' value='$row[2]' />
+                                <input type='hidden' name='objeto[]' value='$row[11]' />
+                                <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
+                                <input type='hidden' name='fecha[]' value=' ". date('d-m-Y', strtotime($row[4])) . "' />
+                                <input type='hidden' name='estado[]' value='R' />
+                                ";
                         $con += 1;
                         $aux = $iter;
                         $iter = $iter2;
@@ -477,86 +483,6 @@ date_default_timezone_set("America/Bogota");
                     ?>
                 </div>
             </div>
-
-            <div class="tab">
-                <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3; ?>>
-                <label for="tab-3">RP Reversados Parciales</label>
-                <div class="content" style="overflow-x:hidden;">
-                    <?php
-                    $sqlr = "SELECT TB1.*,(SELECT TB2.valor FROM ccpet_rp TB2 WHERE TB2.consvigencia=TB1.consvigencia AND TB2.estado<>'R' AND TB2.tipo_mov='201' AND TB2.vigencia=TB1.vigencia) FROM ccpet_rp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
-
-                    $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
-                    $con = 1;
-                    if ($_POST['iddeshff'] == 1) {
-                        $tff01 = 10;
-                        $tff02 = 11;
-                    } else {
-                        $tff01 = 9;
-                        $tff02 = 10;
-                    }
-
-                    echo "
-                            <table class='inicio' align='center'>
-                                <tr><td colspan='$tff01' class='titulos'>.: Resultados Busqueda:</td></tr>
-                                <tr><td colspan='$tff02'>Certificado Disponibilidad Presupuestal Encontrados: $ntr</td></tr>
-                                <tr>
-                                    <td class='titulos2' style='width:5%'>Vigencia</td>
-                                    <td class='titulos2' style='width:4%'>Numero</td>
-                                    <td class='titulos2' style='width:10%'>Valor RP</td>
-									<td class='titulos2' style='width:10%'>Valor Reintegrado</td>
-                                    <td class='titulos2'>Reintegrado Por:</td>
-                                    <td class='titulos2'>Detalle</td>
-                                    <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
-                                    <td class='titulos2' style='width:4%'>Estado</td>";
-
-                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
-                        echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
-                    }
-
-                    echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
-
-                    $iter = 'zebra1';
-                    $iter2 = 'zebra2';
-
-                    while ($row = mysqli_fetch_row($resp)) {
-                        $sqlr1 = "SELECT sum(saldo) from ccpetrp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
-                        $resp1 = mysqli_query($linkbd, $sqlr1);
-                        $row1 = mysqli_fetch_row($resp1);
-
-                        echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
-                                    <td>$row[1]</td>
-                                    <td>$row[2]</td>
-                                    <td style='text-align:right;'>$" . number_format($row[10], 2) . "</td>
-									<td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
-                                    <td>&nbsp;$row[6]</td>
-                                    <td>$row[7]</td>
-                                    <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
-                                    <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
-                            echo "
-                                    <td style='text-align:center;'>
-                                        <img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" />
-                                    </td>";
-                        }
-
-                        echo "
-                                    <td style='text-align:center;'>
-                                        <img src='imagenes/lupa02.png' class='icoop' title='Ver' onClick=\"location.href='ccp-rpVisualizar.php?is=$row[2]&vig=$row[1]'\"/>
-                                    </td>
-                                </tr>";
-                        $con += 1;
-                        $aux = $iter;
-                        $iter = $iter2;
-                        $iter2 = $aux;
-                    }
-                    echo "</table>";
-                    ?>
-                </div>
-            </div>
-
         </div>
     </form>
 

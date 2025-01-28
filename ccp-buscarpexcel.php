@@ -95,7 +95,6 @@ while ($row =mysqli_fetch_row($resp))
 		case "R":	$estado="Reversado";break;
 		case "PR":	$estado="Reversado Parcial";break;
     }
-    
     $saldo = generaSaldoRPccpet($row[1],$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
