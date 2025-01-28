@@ -2,13 +2,9 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require "comun.inc";
 require "funciones.inc";
+ini_set('max_execution_time',99999999);
 session_start();
 $objPHPExcel = new PHPExcel();
-preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
-$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
-$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-
 $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
@@ -138,14 +134,21 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i = 6;
 
+
 for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+
+    $saldoant = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldoant'][$x])));
+    $debitos = floatval(str_replace(',', '.', str_replace('.', '', $_POST['ddebitos'][$x])));
+    $creditos = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dcreditos'][$x])));
+    $saldo = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldo'][$x])));
+
     $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit("A$i", $_POST['dcuentas'][$x], PHPExcel_Cell_DataType::TYPE_NUMERIC)
         ->setCellValueExplicit("B$i", $_POST['dncuentas'][$x], PHPExcel_Cell_DataType::TYPE_STRING)
-        ->setCellValueExplicit("C$i", $_POST['dsaldoant'][$x], PHPExcel_Cell_DataType::TYPE_STRING)
-        ->setCellValueExplicit("D$i", $_POST['ddebitos'][$x], PHPExcel_Cell_DataType::TYPE_STRING)
-        ->setCellValueExplicit("E$i", $_POST['dcreditos'][$x], PHPExcel_Cell_DataType::TYPE_STRING)
-        ->setCellValueExplicit("F$i", $_POST['dsaldo'][$x], PHPExcel_Cell_DataType::TYPE_STRING);
+        ->setCellValueExplicit("C$i", $saldoant, PHPExcel_Cell_DataType::TYPE_NUMERIC)
+        ->setCellValueExplicit("D$i", $debitos, PHPExcel_Cell_DataType::TYPE_NUMERIC)
+        ->setCellValueExplicit("E$i", $creditos, PHPExcel_Cell_DataType::TYPE_NUMERIC)
+        ->setCellValueExplicit("F$i", $saldo, PHPExcel_Cell_DataType::TYPE_NUMERIC);
 
     // Aplica bordes a las celdas
     $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
@@ -179,6 +182,10 @@ for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
             'size' => 9,
         ],
     ]);
+
+    $objPHPExcel->getActiveSheet()->getStyle("C$i:F$i")->getNumberFormat()
+    ->setFormatCode('#,##0.00');
+
 
     $i++;
 }
