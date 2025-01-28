@@ -412,7 +412,7 @@ date_default_timezone_set("America/Bogota");
                 <label for="tab-2">RP Reversados</label>
                 <div class="content" style="overflow-x:hidden;">
                     <?php
-                    $sqlr = "SELECT TB1.*,(SELECT TB2.valor FROM ccpet_rp TB2 WHERE TB2.consvigencia=TB1.consvigencia AND TB2.estado<>'R' AND TB2.tipo_mov='201' AND TB2.vigencia=TB1.vigencia) FROM ccpet_rp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
+                    $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov='201' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
 
                     $resp = mysqli_query($linkbd, $sqlr);
                     $ntr = mysqli_num_rows($resp);
@@ -425,21 +425,22 @@ date_default_timezone_set("America/Bogota");
                         $tff02 = 11;
                     }
                     echo "
-                            <table class='inicio' align='center'>
-                                <tr><td colspan='$tff01' class='titulos'>.: Resultados Busqueda:</td></tr>
-                                <tr><td colspan='$tff02'>Certificado Disponibilidad Presupuestal Encontrados: $ntr</td></tr>
-                                <tr>
-                                    <td class='titulos2' style='width:5%'>Vigencia</td>
-                                    <td class='titulos2' style='width:4%'>Numero</td>
-                                    <td class='titulos2' style='width:10%'>Valor RP</td>
-									<td class='titulos2' style='width:10%'>Valor Reintegrado</td>
-                                    <td class='titulos2'>Reintegrado Por:</td>
-                                    <td class='titulos2'>Detalle</td>
-                                    <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
-                                    <td class='titulos2' style='width:4%'>Estado</td>";
+                    <table class='inicio' align='center'>
+                        <tr><td colspan='$tff01' class='titulos'>.: Resultados Busqueda:</td></tr>
+                        <tr><td colspan='$tff02'>Certificado Registro Presupuestal Encontrados: $ntr</td></tr>
+                        <tr>
+                            <td class='titulos2' style='width:5%'>Vigencia</td>
+                            <td class='titulos2' style='width:4%'>Numero RP</td>
+                            <td class='titulos2' style='width:4%'>CDP</td>
+                            <td class='titulos2' >Objeto</td>
+                            <td class='titulos2' >Tercero</td>
+                            <td class='titulos2'>Valor</td>
+                            <td class='titulos2' style='width:7%'>Fecha</td>
+                            <td class='titulos2' style='width:4%'>Estado</td>";
                     if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                         echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
                     }
+
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
@@ -449,20 +450,23 @@ date_default_timezone_set("America/Bogota");
                         $resp1 = mysqli_query($linkbd, $sqlr1);
                         $row1 = mysqli_fetch_row($resp1);
                         echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
+
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
+                                    <td>$row[0]</td>
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>
-                                    <td style='text-align:right;'>$" . number_format($row[10], 2) . "</td>
-									<td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
-                                    <td>&nbsp;$row[6]</td>
-                                    <td>$row[7]</td>
-                                    <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
+
+                                    <td>$row[11]</td>
+                                    <td>$row[5] - " . buscatercero($row[5]) . "</td>
+                                    <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
+
+                                    <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
-                            echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
-                        }
-                        echo "
-                                    <td style='text-align:center;'><img src='imagenes/lupa02.png' class='icoop' title='Ver' onClick=\"location.href='ccp-rpVisualizar.php?is=$row[2]&vig=$row[1]'\"/></td>
+                                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                                        echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
+                                    }
+                                    echo "
+                                        <td style='text-align:center;'><img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\"/></td>
                                 </tr>";
                         $con += 1;
                         $aux = $iter;

@@ -27,23 +27,23 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A1', 'Registros Presupuestales');
 
 $objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-$objFont->setName('Courier New'); 
-$objFont->setSize(15); 
-$objFont->setBold(true); 
+$objFont->setName('Courier New');
+$objFont->setSize(15);
+$objFont->setBold(true);
 $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
 
-$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment();
+$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 $objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:H2")	
+		-> getStyle ("A2:H2")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 $objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A1")	
+		-> getStyle ("A1")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -75,7 +75,7 @@ if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 else {$crit1=" AND TB1.vigencia ='$vig' ";}
 if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
 if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
-{	
+{
   preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
   preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
@@ -87,7 +87,7 @@ $resp = mysqli_query($linkbd,$sqlr);
 $i=3;
 while ($row =mysqli_fetch_row($resp))
 {
-	switch ($row[3]) 
+	switch ($row[3])
 	{
 		case "S":	$estado="Activo";break;
 		case "N":	$estado="Activo";break;
@@ -95,6 +95,7 @@ while ($row =mysqli_fetch_row($resp))
 		case "R":	$estado="Reversado";break;
 		case "PR":	$estado="Reversado Parcial";break;
     }
+    
     $saldo = generaSaldoRPccpet($row[1],$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
@@ -111,15 +112,15 @@ while ($row =mysqli_fetch_row($resp))
 
 
 //----Propiedades de la hoja
-$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(35); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true); 
+$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(35);
+$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->setTitle('RP');
 $objPHPExcel->setActiveSheetIndex(0);
 
@@ -127,7 +128,7 @@ $objPHPExcel->setActiveSheetIndex(0);
 header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="presu-rp.xls"');
 header('Cache-Control: max-age=0');
- 
+
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
 $objWriter->save('php://output');
 exit;
