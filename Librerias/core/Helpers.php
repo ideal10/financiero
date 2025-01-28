@@ -561,9 +561,13 @@
 
         $critAreaFun = $parametros["area"] == "" ? "" : " AND area LIKE '%$parametros[area]%'";
 
-        $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio = '$parametros[cpc]'";
+        $critCpc = '';
+        $critCpc_cdp = '';
+        $critCpc_sol_cdp = '';
+
+        /* $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio = '$parametros[cpc]'";
         $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio = '$parametros[cpc]'";
-        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc = '$parametros[cpc]'";
+        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc = '$parametros[cpc]'"; */
 
         /* saldo inicial */
         if ($parametros["tipo_presupuesto"] == 3) {
