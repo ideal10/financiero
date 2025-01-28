@@ -472,7 +472,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='cdp[]' value='$row[2]' />
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
                                 <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
-                                <input type='hidden' name='valor[]' value='$" . number_format($row[6], 2) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
                                 <input type='hidden' name='fecha[]' value=' ". date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='R' />
                                 ";
