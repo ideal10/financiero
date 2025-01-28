@@ -1,49 +1,42 @@
 <?php
+require_once 'comun.inc';
+require 'funciones.inc';
+require 'funcionesSP.inc.php';
+session_start();
+ini_set('max_execution_time',99999999);
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 
-require __DIR__ . '/vendor/autoload.php';
+$tipoComp = '39';
+$cuentaACuerdo = "131802004";
+$cuentaServicio = "131802001";
+$cuentaCaja = "110501001";
 
-$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+$sqlAcuerdo = "SELECT id, id_cliente, valor_inicial, valor_abono, YEAR(fecha) FROM srvacuerdos_pago WHERE estado != 'N' ORDER BY id ASC";
+$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
+while ($rowAcuerdo = mysqli_fetch_assoc($resAcuerdo)) {
 
-$_POST['codcatastral'] = '0000000000000000000000000';
-$_POST['idrecaudo'] = '1';
-$rq[1] = '2025';
+    $consecutivo = $rowAcuerdo['id'];
+    $documento = encuentraDocumentoTerceroConIdCliente($rowAcuerdo['id_cliente']);
+    $valorAcuerdo = $rowAcuerdo['valor_inicial'];
+    $valorAbono = $rowAcuerdo['valor_abono'];
+    $vigencia = $rowAcuerdo['YEAR(fecha)'];
 
-$stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
-$stmt->bind_param('s', $_POST['codcatastral']);
-if (! $stmt->execute()) {
-    echo($tenant_db->error);
-}
-echo($stmt->num_rows);
-echo('<br>');
+    $sqlDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaACuerdo', '$documento', '02', 'Acuerdo de pago', $valorAcuerdo, 0, '1', '$vigencia')";
+     mysqli_query($linkbd, $sqlDeb);
 
-if ($stmt->num_rows <= 0) {
-    echo('No se encontró el predio');
-    echo('<br>');
-} else {
-    echo('Predio encontrado');
-    echo('<br>');
-}
+    $sqlCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaServicio', '$documento', '02', 'Acuerdo de pago', 0, $valorAcuerdo, '1', '$vigencia')";
+    mysqli_query($linkbd, $sqlCred);
 
-$result = $stmt->get_result();
-$predio_id = $result->fetch_array(MYSQLI_NUM)[0];
+    if ($valorAbono > 0) {
 
-echo($predio_id);
+        $sqlDeb2 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaCaja', '$documento', '02', 'Acuerdo de pago abono inicial', $valorAbono, 0, '1', '$vigencia')";
+        mysqli_query($linkbd, $sqlDeb2);
 
-$stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ?) WHERE `id` = ?');
-$stmt->bind_param('ii', $_POST['idrecaudo'], $_POST['idrecaudo']);
-if (! $stmt->execute()) {
-    echo($tenant_db->error);
-    die;
-}
-
-echo($stmt->affected_rows);
-echo('<br>');
-
-$stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 1 WHERE `predio_id` = ? AND `vigencia` = ?');
-$stmt->bind_param('ii', $predio_id, $rq[1]);
-if (! $stmt->execute()) {
-    echo($tenant_db->error);
-    die;
+        $sqlCred2 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaACuerdo', '$documento', '02', 'Acuerdo de pago abono inicial', 0, $valorAbono, '1', '$vigencia')";
+        mysqli_query($linkbd, $sqlCred2);
+    }
 }
 
-echo($stmt->affected_rows);
+echo "Actualizado2";
+?>

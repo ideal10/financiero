@@ -19,8 +19,8 @@ class DB
         } else {
             return [
                 'hostname' => '147.93.44.25',
-                'username' => 'ams',
-                'password' => base64_decode('UEhWOFhoYnJCR0Q1Yl4='),
+                'username' => 'financiero',
+                'password' => base64_decode('U29wb3J0ZUlkZWFsMTAq'),
                 'database' => 'ams'
             ];
         }
