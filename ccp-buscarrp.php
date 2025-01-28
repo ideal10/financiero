@@ -455,7 +455,6 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>
-
                                     <td>$row[11]</td>
                                     <td>$row[5] - " . buscatercero($row[5]) . "</td>
                                     <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
@@ -467,7 +466,16 @@ date_default_timezone_set("America/Bogota");
                                     }
                                     echo "
                                         <td style='text-align:center;'><img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\"/></td>
-                                </tr>";
+                                </tr>
+                                <input type='hidden' name='vigencia[]' value='$row[0]' />
+                                <input type='hidden' name='numRp[]' value='$row[1]' />
+                                <input type='hidden' name='cdp[]' value='$row[2]' />
+                                <input type='hidden' name='objeto[]' value='$row[11]' />
+                                <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format($row[6], 2) . "' />
+                                <input type='hidden' name='fecha[]' value=' ". date('d-m-Y', strtotime($row[4])) . "' />
+                                <input type='hidden' name='estado[]' value='R' />
+                                ";
                         $con += 1;
                         $aux = $iter;
                         $iter = $iter2;
