@@ -83,6 +83,7 @@ class DB
 
     public static function connectWithDomain(string $dominio): mysqli
     {
+        die('FUNCIONO');
         $central = static::connectCentral();
 
         $stmt = $central->prepare('SELECT `tenant_id` FROM `domains` WHERE `domain` = ? LIMIT 1');
