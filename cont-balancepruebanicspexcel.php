@@ -32,47 +32,59 @@ $objPHPExcel->getProperties()
 //----Cuerpo de Documento----
 $objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
 $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A1', 'BALANCE DE PRUEBA Periodo:'.$_POST['fecha'].' - '.$_POST['fecha2']);
+            ->setCellValue('A1', $rs);
 $objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-$objFont->setName('Courier New');
-$objFont->setSize(15);
+$objFont->setName('Arial');
+$objFont->setSize(16);
 $objFont->setBold(true);
-$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment();
 $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
 $objPHPExcel->getActiveSheet()->mergeCells('A2:F2');
-$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', $nit.' - '.$rs);
+$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', $nit);
 $objFont=$objPHPExcel->getActiveSheet()->getStyle('A2')->getFont();
-$objFont->setName('Courier New');
-$objFont->setSize(15);
+$objFont->setName('Arial');
+$objFont->setSize(12);
 $objFont->setBold(true);
-$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A2')->getAlignment();
 $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
+$objPHPExcel->getActiveSheet()->mergeCells('A3:F3');
+$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A3', 'Balance de prueba');
+$objFont=$objPHPExcel->getActiveSheet()->getStyle('A3')->getFont();
+$objFont->setName('Arial');
+$objFont->setSize(12);
+$objFont->setBold(true);
+$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
+$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A3')->getAlignment();
+$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+
+$objPHPExcel->getActiveSheet()->mergeCells('A4:F4');
+$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A4', $_POST['fecha'].' - '.$_POST['fecha2']);
+$objFont=$objPHPExcel->getActiveSheet()->getStyle('A4')->getFont();
+$objFont->setName('Arial');
+$objFont->setSize(12);
+$objFont->setBold(true);
+$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
+$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment();
+$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+
 
 $objPHPExcel-> getActiveSheet ()
--> getStyle ("A1")
+-> getStyle ("A1:F4")
 -> getFill ()
 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 -> getStartColor ()
 -> setRGB ('61CBF3');
 
 $objPHPExcel-> getActiveSheet ()
--> getStyle ("A2")
--> getFill ()
--> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
--> getStartColor ()
--> setRGB ('61CBF3');
-
-
-$objPHPExcel-> getActiveSheet ()
--> getStyle ("A3:F3")
+-> getStyle ("A5:F5")
 -> getFill ()
 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 -> getStartColor ()
@@ -87,12 +99,24 @@ $borders = array(
     ),
 );
 $bordersTitle = array(
-    'borders' => array(
-        'allborders' => array(
+    'borders' => [
+        'top' => [
+            'style' => PHPExcel_Style_Border::BORDER_THICK,
+            'color' => ['argb' => 'FF000000'],
+        ],
+        'bottom' => [
+            'style' => PHPExcel_Style_Border::BORDER_THICK,
+            'color' => ['argb' => 'FF000000'],
+        ],
+        'left' => [
             'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'ffffffff'),
-        )
-    ),
+            'color' => ['argb' => 'FF000000'],
+        ],
+        'right' => [
+            'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'color' => ['argb' => 'FF000000'],
+        ],
+    ],
     'font' => array(
         'bold' => true,
         'size' => 12,
@@ -100,18 +124,19 @@ $bordersTitle = array(
     ),
 );
 
-$objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($bordersTitle);
+
+$objPHPExcel->getActiveSheet()->getStyle('A5:F5')->applyFromArray($bordersTitle);
 
 $objPHPExcel->setActiveSheetIndex(0)
-->setCellValue('A3', 'CUENTA')
-->setCellValue('B3', 'NOMBRE CUENTA')
-->setCellValue('C3', 'SALDO INICIAL')
-->setCellValue('D3', 'DEBITOS')
-->setCellValue('E3', 'CREDITOS')
-->setCellValue('F3', 'SALDO FINAL')
+->setCellValue('A5', 'CUENTA')
+->setCellValue('B5', 'NOMBRE CUENTA')
+->setCellValue('C5', 'SALDO INICIAL')
+->setCellValue('D5', 'DEBITOS')
+->setCellValue('E5', 'CREDITOS')
+->setCellValue('F5', 'SALDO FINAL')
 ;
 
-$i = 4;
+$i = 6;
 
 for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
     $objPHPExcel->setActiveSheetIndex(0)
@@ -134,9 +159,26 @@ for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
             ]
         ]);
     }
-    $objPHPExcel->getActiveSheet()->getStyle('A3:F' . $i)->getFont()->setSize(10);
-    $objPHPExcel->getActiveSheet()->getStyle('C3:F' . $i)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
-
+    $objPHPExcel->getActiveSheet()->getStyle('A5:F' . $i)->getFont()->setSize(10);
+    $objPHPExcel->getActiveSheet()->getStyle('C5:F' . $i)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+    $objPHPExcel->getActiveSheet()->getStyle('A1:F' . $i )->applyFromArray([
+        'borders' => [
+            'left' => [
+                'style' => PHPExcel_Style_Border::BORDER_THICK,
+                'color' => ['argb' => 'FF000000'],
+            ],
+            'right' => [
+                'style' => PHPExcel_Style_Border::BORDER_THICK,
+                'color' => ['argb' => 'FF000000'],
+            ],
+        ],
+    ]);
+    $objPHPExcel->getActiveSheet()->getStyle('A5:F' . $i)->applyFromArray([
+        'font' => [
+            'name' => 'Arial',
+            'size' => 9,
+        ],
+    ]);
 
     $i++;
 }
