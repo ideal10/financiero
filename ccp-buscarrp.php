@@ -412,7 +412,7 @@ date_default_timezone_set("America/Bogota");
                 <label for="tab-2">RP Reversados</label>
                 <div class="content" style="overflow-x:hidden;">
                     <?php
-                    $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov='201' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
+                    $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov LIKE '4%' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
 
                     $resp = mysqli_query($linkbd, $sqlr);
                     $ntr = mysqli_num_rows($resp);
@@ -458,7 +458,7 @@ date_default_timezone_set("America/Bogota");
 
                                     <td>$row[11]</td>
                                     <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
 
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
