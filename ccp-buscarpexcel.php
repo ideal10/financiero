@@ -82,7 +82,7 @@ if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
-$sqlr="SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
+$sqlr="SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.estado<>'' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia";
 $resp = mysqli_query($linkbd,$sqlr);
 $i=3;
 while ($row =mysqli_fetch_row($resp))
