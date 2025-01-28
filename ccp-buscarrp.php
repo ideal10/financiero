@@ -412,7 +412,7 @@ date_default_timezone_set("America/Bogota");
                 <label for="tab-2">RP Reversados</label>
                 <div class="content" style="overflow-x:hidden;">
                     <?php
-                    $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov='201' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
+                    $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov LIKE '4%' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
 
                     $resp = mysqli_query($linkbd, $sqlr);
                     $ntr = mysqli_num_rows($resp);
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
                     while ($row = mysqli_fetch_row($resp)) {
-                        $sqlr1 = "SELECT sum(saldo) from ccpetrp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
+                        $sqlr1 = "SELECT sum(valor) from ccpetrp_detalle where consvigencia=$row[1] and vigencia=$row[0] AND (tipo_mov='401' OR tipo_mov='402')";
 
                         $resp1 = mysqli_query($linkbd, $sqlr1);
                         $row1 = mysqli_fetch_row($resp1);
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[2]</td>
                                     <td>$row[11]</td>
                                     <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
 
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
