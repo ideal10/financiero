@@ -2,6 +2,7 @@
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
+ini_set('max_execution_time',99999999);
 require "funciones.inc";
 require "conversor.php";
 session_start();
@@ -353,15 +354,19 @@ date_default_timezone_set("America/Bogota");
                     while ($row = mysqli_fetch_row($resp)) {
                         switch ($row[3]) {
                             case "S":
+                                $estado = 'Activo';
                                 $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
                                 break;
                             case "N":
+                                $estado = 'Anulado';
                                 $imgsem = "src='imagenes/sema_verdeR.jpg' title='Anulado'";
                                 break;
                             case "C":
+                                $estado = 'Completo';
                                 $imgsem = "src='imagenes/sema_amarilloON.jpg' title='Completo'";
                                 break;
                             case "R":
+                                $estado = 'Reversado';
                                 $imgsem = "src='imagenes/sema_rojoON.jpg' title='Reversado'";
                                 break;
                         }
@@ -378,18 +383,27 @@ date_default_timezone_set("America/Bogota");
                         $is = "'$row[2]'";
                         $numfil = "'$filas'";
                         echo "
+                                <input type='hidden' name='vigencia[]' value='$row[0]' />
+                                <input type='hidden' name='numRp[]' value='$row[1]' />
+                                <input type='hidden' name='cdp[]' value='$row[2]' />
+                                <input type='hidden' name='objeto[]' value='$row[11]' />
+                                <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format($row[6], 2) . "' />
+                                <input type='hidden' name='fecha[]' value=' ". date('d-m-Y', strtotime($row[4])) . "' />
+                                <input type='hidden' name='estado[]' value='$estado' />
+
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
-                                    <td>$row[0]</td>
-                                    <td>$row[1]</td>
-                                    <td>$row[2]</td>
+			                    onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
+                                <td>$row[0]</td>
+                                <td>$row[1]</td>
+                                <td>$row[2]</td>
 
-                                    <td>$row[11]</td>
-                                    <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
+                                <td>$row[11]</td>
+                                <td>$row[5] - " . buscatercero($row[5]) . "</td>
+                                <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
 
-                                    <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
-                                    <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
+                                <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
+                                <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
                         if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                             echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
                         }
