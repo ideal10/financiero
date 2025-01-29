@@ -71,7 +71,7 @@ for ($x = 0; $x < count($_POST['vigencia']); $x++) {
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['fecha'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['estado'][$x]);
 
-	$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
+$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
     $i+=1;
 }
 //----Propiedades de la hoja
