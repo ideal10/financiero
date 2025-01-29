@@ -82,7 +82,7 @@
                     </div>
                     <div class="form-control w-50">
                         <label class="form-label">Liquidaciones <span class="text-danger fw-bolder">*</span>:</label>
-                        <select v-model="selectLiquidacion">
+                        <select v-model="selectLiquidacion" @change="setLiquidacion">
                             <option value="">Seleccione</option>
                             <option v-for="(data,index) in arrLiquidaciones" :key="index" :value="data.nomina">{{data.nomina}}</option>
                         </select>
@@ -90,22 +90,22 @@
                     <div class="form-control">
                         <label class="form-label">Solicitud CDP</label>
                         <div class="d-flex">
-                            <input disabled type="number" class="w-25">
-                            <input disabled type="text">
+                            <input disabled type="number" class="w-25 text-center" v-model="objLiquidacion.solicitud">
+                            <input disabled type="text" class="text-right" v-model="objLiquidacion.format_solicitud">
                         </div>
                     </div>
                     <div class="form-control">
                         <label class="form-label">CDP</label>
                         <div class="d-flex">
-                            <input disabled type="number" class="w-25">
-                            <input disabled type="text">
+                            <input disabled type="number" class="w-25 text-center" v-model="objLiquidacion.cdp">
+                            <input disabled type="text" class="text-right" v-model="objLiquidacion.format_cdp">
                         </div>
                     </div>
                     <div class="form-control">
                         <label class="form-label">RP</label>
                         <div class="d-flex">
-                            <input disabled type="number" class="w-25">
-                            <input disabled type="text">
+                            <input disabled type="number" class="w-25 text-center" v-model="objLiquidacion.rp">
+                            <input disabled type="text" class="text-right" v-model="objLiquidacion.format_rp">
                         </div>
                     </div>
                 </div>

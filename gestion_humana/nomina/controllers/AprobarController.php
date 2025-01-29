@@ -7,29 +7,26 @@
     class AprobarController extends AprobarModel{
         public function save(){
             if(!empty($_SESSION)){
-                if(empty($_POST['valor'])){
+                $arrTercero = json_decode($_POST['tercero'],true);
+                $arrLiquidacion = json_decode($_POST['liquidacion'],true);
+                if(empty($arrTercero) || empty($arrLiquidacion)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }else if($arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_cdp'] || $arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_rp'] ){
+                    $arrResponse = array("status"=>false,"msg"=>"El valor de la solicitud, CDP y RP deben ser iguales.");
                 }else{
-                    $intValor = intval($_POST['valor']);
-                    $intConsecutivo = intval($_POST['consecutivo']);
+                    $strFecha = strClean($_POST['fecha']);
                     $opcion="";
-                    if($intConsecutivo == 0){
-                        $opcion = 1;
-                        $request = $this->insertData($intValor);
-                    }else{
-                        $opcion = 2;
-                        $request = $this->updateData($intConsecutivo,$intValor);
-                    }
+                    $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha);
                     if($request > 0){
                         if($opcion == 1){
-                            insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Horas mensuales","hum_funciones");
+                            //insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Horas mensuales","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Horas mensuales","hum_funciones");
+                            //insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Horas mensuales","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"Este valor ya existe, pruebe con otro.");
+                        $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }

@@ -16,6 +16,7 @@ var app = new Vue({
             arrConsecutivos:[],
             txtEstado:"",
             objTercero:{codigo:"",nombre:""},
+            objLiquidacion:{cdp:"",rp:"",solicitud:"",nomina:"",descripcion:"",format_solicitud:"0",format_cdp:"0",format_rp:"0",vigencia:""},
             arrTerceros:[],
             arrTercerosCopy:[],
             txtSearchTercero:"",
@@ -43,6 +44,13 @@ var app = new Vue({
             this.arrTerceros = objData.terceros;
             this.arrTercerosCopy = objData.terceros;
             this.txtResultadosTerceros = objData.terceros.length;
+        },
+        setLiquidacion:async function(){
+            if(app.selectLiquidacion != ""){
+                this.objLiquidacion = this.arrLiquidaciones.filter(function(e){return e.nomina = app.selectLiquidacion})[0];
+            }else{
+                this.objLiquidacion ={cdp:"",rp:"",solicitud:"",nomina:"",descripcion:"",format_solicitud:"0",format_cdp:"0",format_rp:"0",vigencia:""};
+            }
         },
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
@@ -75,8 +83,12 @@ var app = new Vue({
             this.isModalTercero = false;
         },
         save:async function(){
-            if(this.txtValor=="" || this.txtValor <=0){
-                Swal.fire("Atención!","El campo no puede estar vacio.","warning");
+            if(this.selectLiquidacion=="" || this.objTercero.codigo==""){
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
+                return false;
+            }
+            if(this.objLiquidacion.total_cdp != this.objLiquidacion.total_solicitud || this.objLiquidacion.total_rp != this.objLiquidacion.total_solicitud){
+                Swal.fire("Atención!","El valor de la solicitud, CDP y RP deben ser iguales.","warning");
                 return false;
             }
 
@@ -93,19 +105,21 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("valor",app.txtValor);
+                    formData.append("fecha",app.txtFecha);
+                    formData.append("tercero",JSON.stringify(app.objTercero));
+                    formData.append("liquidacion",JSON.stringify(app.objLiquidacion));
                     formData.append("consecutivo",app.txtConsecutivo);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && app.txtConsecutivo == 0){
+                        /*if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
                                 window.location.href='hum-horas-mensuales-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
-                        }
+                        }*/
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -166,6 +180,17 @@ var app = new Vue({
                 id = this.arrConsecutivos[index--].id;
             }
            window.location.href='hum-horas-mensuales-editar?id='+id;
+        },
+        formatMoney:function(valor){
+            valor = new String(valor);
+            // Separar la parte entera y decimal
+            const [integerPart, decimalPart] = valor.split(",");
+
+            // Formatear la parte entera
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            return decimalPart !== undefined
+            ? `$${formattedInteger},${decimalPart}`
+            : `$${formattedInteger}`;
         },
     },
 })
