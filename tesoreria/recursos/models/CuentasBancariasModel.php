@@ -91,7 +91,7 @@
             FROM cuentasnicsp nic
             INNER JOIN tesobancosctas AS ban ON ban.cuenta = nic.cuenta
             LEFT JOIN terceros AS t ON ban.tercero = t.cedulanit
-            WHERE nic.tipo = 'Auxiliar' AND LENGTH(nic.cuenta) = 9 AND nic.estado = 'S' ORDER BY nic.cuenta";
+            WHERE nic.tipo = 'Auxiliar' AND nic.estado = 'S' ORDER BY nic.cuenta";
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
