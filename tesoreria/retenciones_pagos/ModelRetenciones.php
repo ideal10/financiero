@@ -113,7 +113,7 @@
             return $request;
         }
         public function selectConsecutivo(){
-            $sql = "SELECT MAX(codigo) as consecutivo FROM tesoretenciones";
+            $sql = "SELECT MAX(CAST(codigo AS INT)) as consecutivo FROM tesoretenciones";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['consecutivo'];
             return $request;
         }
