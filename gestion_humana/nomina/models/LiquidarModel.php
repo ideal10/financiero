@@ -12,18 +12,20 @@
         private $intMes;
         private $intVigencia;
         private $intTotal;
+        private $strDescripcion;
 
         function __construct(){
             parent::__construct();
         }
-        public function insertLiquidacion(string $strFecha,$intMes,$intVigencia,$intIdNovedad){
+        public function insertLiquidacion(string $strFecha,int $intMes,int $intVigencia,int $intIdNovedad,string $strDescripcion){
             $this->strFecha = $strFecha;
             $this->intMes = $intMes;
             $this->intVigencia = $intVigencia;
             $this->intIdNovedad = $intIdNovedad;
-            $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id) VALUES(?,?,?,?,?)";
+            $this->strDescripcion = $strDescripcion;
+            $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion) VALUES(?,?,?,?,?,?)";
             $sqlNom = "INSERT INTO hum_nom_cdp_rp (nomina, cdp, rp, codaprobado, vigencia, estado,solicitud) VALUES ( ?,?,?,?,?,?,?)";
-            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad]);
+            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion]);
             $this->insert($sqlNom,[$request,0,0,0,$this->intVigencia,"S",0]);
             $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
             $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
@@ -169,10 +171,9 @@
             cab.vigencia,
             cab.estado,
             me.nombre as mes,
-            nov.descripcion,
+            cab.descripcion,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
-            LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id_nom LIKE '$strCodigo%'
             ORDER BY cab.id_nom DESC";
