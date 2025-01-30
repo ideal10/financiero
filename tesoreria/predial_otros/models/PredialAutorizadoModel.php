@@ -1,4 +1,10 @@
 <?php
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Laravel\Route;
+use Laravel\DB;
+
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
@@ -11,32 +17,61 @@
         function __construct(){
             parent::__construct();
         }
-        public function selectEstado(int $intId){
+
+        public function selectEstado(int $intId) {
             $this->intId = $intId;
-            $sql = "SELECT * FROM estado_cuentas WHERE id = $this->intId";
-            $request = $this->select($sql);
-            return $request;
+
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+            $stmt = $tenant_db->prepare('SELECT * FROM estado_cuentas WHERE id = ? LIMIT 1');
+            $stmt->bind_param('i', $intId);
+
+            if ((! $stmt->execute()) || $stmt->num_rows == 0) {
+                $tenant_db->close();
+                return [];
+            }
+
+            $result = $stmt->get_result();
+            $data = $result->fetch_assoc();
+
+            $tenant_db->close();
+
+            return $data;
         }
-        public function insertFacturaPredial(int $intId,array $data){
+
+        public function insertFacturaPredial(int $intId, array $data) {
             $this->intId = $intId;
             $this->intIdUser = $_SESSION['idusuario'];
-            $sql = "SELECT * FROM factura_predials WHERE id = $this->intId";
-            $request = $this->select($sql);
-            $return ="";
-            if(empty($request)){
-                $sql = "INSERT INTO factura_predials(ip,data,user_id,created_at,updated_at) VALUES(?,?,?,?,?)";
-                $return = $this->insert($sql,[
-                    getRealIP(),
-                    json_encode($data,JSON_UNESCAPED_UNICODE),
-                    $this->intIdUser,
-                    date("Y-m-d H:i:s"),
-                    date("Y-m-d H:i:s"),
-                ]);
-            }else{
-                $return = "existe";
+
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+            $stmt = $tenant_db->prepare('SELECT * FROM factura_predials WHERE id = ? LIMIT 1');
+            $stmt->bind_param('i', $this->intId);
+
+            if (! $stmt->execute()) {
+                $tenant_db->close();
+                return false;
             }
-            return $return;
+
+            if ($stmt->num_rows <= 0) {
+                $stmt = $tenant_db->prepare('INSERT INTO factura_predials (ip, data, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)');
+                $stmt->bind_param('ssiss', getRealIP(), json_encode($data, JSON_UNESCAPED_UNICODE), $this->intIdUser, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+
+                if (! $stmt->execute()) {
+                    $tenant_db->close();
+                    return false;
+                }
+
+                $tenant_db->close();
+                return '';
+            } else {
+                $tenant_db->close();
+                return 'existe';
+            }
+
+            return false;
         }
+
         public function insertLiquidaPredial(array $data,int $idLiquidacion){
             $arrInfoAvaluo = $this->selectInfoPredio($data['codigo_catastro'],$data['documento']);
             $this->intId = $idLiquidacion;
@@ -115,37 +150,54 @@
                 ]);
             }
         }
-        public function selectInfoPredio($codcatastral,$tercero){
-            $sql="SELECT
-            p.id,
-            p.codigo_catastro,
-            p.total,
-            pp.documento,
-            pp.nombre_propietario as nombre_propietario,
-            pp.orden,
-            pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
-            pa.vigencia,
-            tp.direccion,tp.hectareas,
-            tp.metros_cuadrados,
-            tp.area_construida,
-            tp.created_at,
-            de.nombre as destino_economico,
-            cd.codigo as codigo_destino_economico,
-            pt.nombre as predio_tipo,
-            pt.codigo as predio_tipo_codigo
-            FROM predios p
-            LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND (pp.documento = '$tercero' OR pp.predio_id = p.id)
-            INNER JOIN predio_avaluos pa ON p.id = pa.predio_id
-            INNER JOIN predio_informacions tp ON p.id = tp.predio_id
-            INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
-            INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
-            INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE p.codigo_catastro = '$codcatastral'
-            AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = p.id)
-            AND pa.vigencia = (SELECT MAX(vigencia) FROM predio_avaluos WHERE predio_id = p.id)
-            GROUP BY p.id";
-            $request = $this->select($sql);
-            return $request;
+
+        public function selectInfoPredio($codcatastral, $tercero) {
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+            $stmt = $tenant_db->prepare(<<<EOF
+SELECT
+p.id,
+p.codigo_catastro,
+p.total,
+pp.documento,
+pp.nombre_propietario as nombre_propietario,
+pp.orden,
+pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
+pa.vigencia,
+tp.direccion,tp.hectareas,
+tp.metros_cuadrados,
+tp.area_construida,
+tp.created_at,
+de.nombre as destino_economico,
+cd.codigo as codigo_destino_economico,
+pt.nombre as predio_tipo,
+pt.codigo as predio_tipo_codigo
+FROM predios p
+LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND (pp.documento = ? OR pp.predio_id = p.id)
+INNER JOIN predio_avaluos pa ON p.id = pa.predio_id
+INNER JOIN predio_informacions tp ON p.id = tp.predio_id
+INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
+INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
+INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
+WHERE p.codigo_catastro = ?
+AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = p.id)
+AND pa.vigencia = (SELECT MAX(vigencia) FROM predio_avaluos WHERE predio_id = p.id)
+GROUP BY p.id
+EOF);
+
+            $stmt->bind_param('ss', $tercero, $codcatastral);
+
+            if (! $stmt->execute()) {
+                $tenant_db->close();
+                return [];
+            }
+
+            $result = $stmt->get_result();
+            $data = $result->fetch_assoc();
+
+            $tenant_db->close();
+
+            return $data;
         }
     }
 ?>

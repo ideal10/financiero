@@ -162,7 +162,7 @@ if($action == 'buscarClasificadoresNom'){
         $tipo=''; 
     }
     elseif($cuenta_tipo2=='2.1.3'){
-        $tipo=''; 
+        $tipo='F'; 
     }
     elseif($cuenta_tipo2=='2.1.4'){
         $tipo=''; 

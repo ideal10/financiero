@@ -75,7 +75,7 @@
 
             //Firmas
             $firmas = [];
-            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '8' AND vigencia = '$_POST[vigencia]' LIMIT 1";
+            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '8' AND vigencia = '$_POST[vigencia]'";
             $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
 
             foreach ($row_firmas as $firma) {
@@ -161,39 +161,6 @@
                 $this->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
             }
 
-            //firmas
-            // $this->setY(240);
-            // $this->setX(30);
-            // $this->SetFont('helvetica','B',6);
-            // $this->SetFillColor(153,221,255);
-            // $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
-            // $this->setX(110);
-            // $this->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);
-            // $this->ln();
-            // $this->setX(30);
-            // $this->SetFont('helvetica','B',6);
-            // $this->SetFillColor(255,255,255);
-            // $this->MultiCell(70,4,"NOMBRE: ".NOMBRE,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            // $this->setX(110);
-            // $this->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
-            // $this->ln();
-            // $this->setX(30);
-            // $this->SetFont('helvetica','B',6);
-            // $this->SetFillColor(255,255,255);
-            // $this->MultiCell(70,8,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            // $this->setX(110);
-            // $this->cell(70,4,'CARGO: ','LRTB',0,'L',1);
-            // $this->ln();
-            // $this->setX(110);
-            // $this->cell(70,4,'FECHA RECEPCIÓN: ','LRTB',0,'L',1);
-            // $this->ln();
-            // $this->setX(30);
-            // $this->SetFont('helvetica','',6);
-            // $this->SetFillColor(255,255,255);
-            // $this->cell(70,15,'Firma','LRTB',0,'C',1);
-            // $this->setX(110);
-            // $this->cell(70,15,'Firma','LRTB',0,'C',1);
-
             $this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
@@ -251,7 +218,7 @@
     $linkbd -> set_charset("utf8");
     
     $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
-
+    $tipoComprobante = 11;
     $consecutivo = $_POST["idcomp"];
     $vigencia = $_POST["vigencia"];
     $fecha = $_POST["fecha"];
@@ -317,9 +284,18 @@
         $acta = "X";
     }
 
+    $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' GROUP BY cuenta ORDER BY id_det ASC";
+    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+
+    foreach ($row_comprobantes as $key => $comprobante) {
+        $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
+        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
+    }
+
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
-    $pdf->MultiCell(190,10,"CUENTA POR PAGAR","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,10,"ORDEN DE PAGO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
     $pdf->SetTextColor(0,0,0);
@@ -397,10 +373,17 @@
     }
     
     $pdf->ln();
+    $pdf->SetFont('helvetica','B',9);
+    $pdf->SetFillColor(153,221,255);
+    $pdf->MultiCell(190,5,"INFORMACIÓN BENEFICIARIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->ln();
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetTextColor(0,0,0);
+    $pdf->SetFont('Helvetica','',8);
     $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(90,5,"POLICIA METROPOLITANA DE VILLAVICENCIO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(90,5,$nomBeneficiario,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(40,5,"900486513","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(40,5,$docBeneficiario,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->MultiCell(30,16,"DETALLE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(160,16,$detalle,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -414,7 +397,6 @@
     $pdf->MultiCell(18,5,"IVA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(28,5,"$".number_format($valorIva, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
-    $pdf->ln();
     $pdf->SetFont('helvetica','B',8);
     $pdf->SetFillColor(153,221,255);
     $pdf->MultiCell(190,5,"RETENCIONES APLICADAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -424,26 +406,51 @@
     $pdf->MultiCell(40,10,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(40,10,"Valor retención","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
-    // $arrNombreDescuentos = $_POST["dndescuentos"];
-    // $arrCantidadDescuentos = $_POST["ddescuentos"];
-    // $arrPorcentajesDescuentos = $_POST["dporcentajes"];
-    // $arrValoresDescuentos = $_POST["ddesvalores"];
-
+    $pdf->SetFont('helvetica','',8);
+    $pdf->SetFillColor(255,255,255);
     for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
-        $pdf->SetFont('helvetica','',8);
-        $pdf->SetFillColor(255,255,255);
         $pdf->MultiCell(80,10,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,10,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(40,10,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,10,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+        $pdf->MultiCell(40,10,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);      
 
         $pdf->ln();
 
         $getY = $pdf->getY();
-        if ($getY > 190) {
+        if ($getY > 220) {
             $pdf->AddPage();
         }
     }
+
+    if (!empty($row_comprobantes)) {
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->MultiCell(30,10,"Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(60,10,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Debito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Credito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','',8);
+        $pdf->SetFillColor(255,255,255);
+    
+        foreach ($row_comprobantes as $comprobante) {
+            $height = $pdf->getNumLines($comprobante['detalle'])*7;
+            $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format($comprobante["valdebito"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $pdf->MultiCell(30,$height,"$".number_format($comprobante["valcredito"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $pdf->ln();
+            $getY = $pdf->getY();
+            if ($getY > 220) {
+                $pdf->AddPage();
+            }
+        }
+    }
+    
     
     $pdf->Output('obligacion'.'.pdf', 'I');
 ?>
