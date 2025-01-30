@@ -117,7 +117,7 @@
         public function selectSearch($strTipo,int $intModulo){
             $this->strTipo = $strTipo;
             $this->intModulo = $intModulo;
-            $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
+            $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo' ORDER BY codigo ASC";
             $request = $this->select_all($sql);
             return $request;
         }

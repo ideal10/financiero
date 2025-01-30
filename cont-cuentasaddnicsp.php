@@ -315,7 +315,7 @@ date_default_timezone_set("America/Bogota");
             }
         }
         ?>
-        <script type="text/javascript">$('#descripcion').alphanum({ allow: '' });</script>
+        <script type="text/javascript">$('#descripcion').alphanum({ allow: '.' });</script>
         <script type="text/javascript">$('#cuenta').numeric({ allowThouSep: false, allowDecSep: false });</script>
 
     </form>
