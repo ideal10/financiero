@@ -288,7 +288,7 @@
     $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
 
     foreach ($row_comprobantes as $key => $comprobante) {
-        $sql_cuenta = "SELECT nombre FROM cuentas WHERE cuenta = '$comprobante[cuenta]' AND tipo = 'Auxiliar'";
+        $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
         $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
         $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
