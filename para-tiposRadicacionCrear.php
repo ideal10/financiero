@@ -96,7 +96,7 @@
 									</select>
 								</div>
 								<div class="form-control w-25">
-									<label class="form-label" for="">Tiempo de Respuesta<span class="text-danger fw-bolder">*</span>:</label>
+									<label class="form-label" for="">Tiempo de Respuesta (días)<span class="text-danger fw-bolder">*</span>:</label>
 									<input type="text" class="text-center" v-model="txtTiempo">
 								</div>
 							</div>

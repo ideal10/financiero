@@ -25,7 +25,7 @@
             );
         }
         public function selectCuentas(){
-            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
+            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -117,7 +117,7 @@
         public function selectSearch($strTipo,int $intModulo){
             $this->strTipo = $strTipo;
             $this->intModulo = $intModulo;
-            $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo'";
+            $sql = "SELECT codigo,nombre FROM conceptoscontables WHERE tipo = '$this->strTipo' AND modulo = '$this->intModulo' ORDER BY CAST(codigo AS INT) ASC";
             $request = $this->select_all($sql);
             return $request;
         }

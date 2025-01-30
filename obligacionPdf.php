@@ -73,38 +73,93 @@
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
 
-            //firmas
+            //Firmas
+            $firmas = [];
+            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '8' AND vigencia = '$_POST[vigencia]'";
+            $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
+
+            foreach ($row_firmas as $firma) {
+                if ($firma["id_cargo"] == 0) {
+                    $data = [
+                        "nombre" => buscatercero($_POST['tercero']),
+                        "cargo" => "Beneficiario"
+                    ];
+
+                    array_push($firmas, $data);
+                } else {
+                    $sql_funcionario ="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo = '$firma[id_cargo]') AS cargo FROM planestructura_terceros where codcargo = '$firma[id_cargo]' AND estado = 'S'";
+                    $row_funcionario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcionario));
+                    $data = [
+                        "nombre" => buscar_empleado($row_funcionario["cedulanit"]),
+                        "cargo" => $row_funcionario["cargo"]
+                    ];
+                    array_push($firmas, $data);
+                }
+            }
+
+            $cantidadFirmas = count($firmas);
+            $anchoMaximo = 190;
+
             $this->setY(240);
-            $this->setX(30);
+
+            if ($cantidadFirmas == 1) {
+                $anchoFirma = min($anchoMaximo, 80); // Ancho máximo de 95 si hay una firma
+            } elseif ($cantidadFirmas == 2) {
+                $anchoFirma = min($anchoMaximo / 2, 80); // Ancho máximo de 95 para cada firma si hay dos firmas
+            } else {
+                $anchoFirma = $anchoMaximo / $cantidadFirmas; // Distribuir el ancho equitativamente si hay más de dos firmas
+            }
+
             $this->SetFont('helvetica','B',6);
             $this->SetFillColor(153,221,255);
-            $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
-            $this->setX(110);
-            $this->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);
-            $this->ln();
-            $this->setX(30);
+
+            if ($cantidadFirmas == 1) {
+                $this->setX(60);
+            } else if ($cantidadFirmas == 2) {
+                $this->setX(20);
+            }
+
+            foreach ($firmas as $firma) {
+                $this->Cell($anchoFirma, 5, "Datos personales", 1, 0, 'C', true);
+            }
+
+            $this->Ln();
             $this->SetFont('helvetica','B',6);
             $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,4,"NOMBRE: ".NOMBRE,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $this->setX(110);
-            $this->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(30);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,8,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $this->setX(110);
-            $this->cell(70,4,'CARGO: ','LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(110);
-            $this->cell(70,4,'FECHA RECEPCIÓN: ','LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(30);
-            $this->SetFont('helvetica','',6);
-            $this->SetFillColor(255,255,255);
-            $this->cell(70,15,'Firma','LRTB',0,'C',1);
-            $this->setX(110);
-            $this->cell(70,15,'Firma','LRTB',0,'C',1);
+
+            if ($cantidadFirmas == 1) {
+                $this->setX(60);
+            } else if ($cantidadFirmas == 2) {
+                $this->setX(20);
+            }
+
+            foreach ($firmas as $firma) {
+                $this->Cell($anchoFirma, 5, " Nombre: $firma[nombre]", 1, 0, 'L', true);
+            }
+
+            $this->Ln();
+
+            if ($cantidadFirmas == 1) {
+                $this->setX(60);
+            } else if ($cantidadFirmas == 2) {
+                $this->setX(20);
+            }
+
+            foreach ($firmas as $firma) {
+                $this->Cell($anchoFirma, 5, " Cargo: $firma[cargo]", 1, 0, 'L', true);
+            }
+
+            $this->Ln();
+
+            if ($cantidadFirmas == 1) {
+                $this->setX(60);
+            } else if ($cantidadFirmas == 2) {
+                $this->setX(20);
+            }
+
+            foreach ($firmas as $firma) {
+                $this->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
+            }
 
             $this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
@@ -177,6 +232,11 @@
     $docBeneficiario = $_POST["tercero"];
     $nomBeneficiario = $_POST["ntercero"];
     $estado = $_POST["estado1"];
+
+    $arrNombreDescuentos = $_POST["dndescuentos"];
+    $arrCantidadDescuentos = $_POST["ddescuentos"];
+    $arrPorcentajesDescuentos = $_POST["dporcentajes"];
+    $arrValoresDescuentos = $_POST["ddesvalores"];
 
     $sql_rp_cab = "SELECT idcdp AS cdp FROM ccpetrp WHERE consvigencia = '$consecutivo' AND vigencia = '$vigencia'";
     $row_rp_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp_cab));
@@ -305,12 +365,12 @@
     
     $pdf->ln();
     $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(90,5,"POLICIA METROPOLITANA DE VILLAVICENCIO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(90,5,$nomBeneficiario,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(40,5,"900486513","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(40,5,$docBeneficiario,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
-    $pdf->MultiCell(30,8,"DETALLE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(160,8,$detalle,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(30,16,"DETALLE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(160,16,$detalle,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->MultiCell(20,5,"VALOR PAGO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(28,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
@@ -320,6 +380,33 @@
     $pdf->MultiCell(28,5,"$".number_format($valorBase, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(18,5,"IVA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(28,5,"$".number_format($valorIva, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->ln();
+    $pdf->ln();
+    $pdf->SetFont('helvetica','B',8);
+    $pdf->SetFillColor(153,221,255);
+    $pdf->MultiCell(190,5,"RETENCIONES APLICADAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->ln();
+    $pdf->MultiCell(80,10,"Nombre retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(30,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(40,10,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(40,10,"Valor retención","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->ln();
+
+    for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
+        $pdf->SetFont('helvetica','',8);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->MultiCell(80,10,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,10,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,10,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+
+        $pdf->ln();
+
+        $getY = $pdf->getY();
+        if ($getY > 190) {
+            $pdf->AddPage();
+        }
+    }
     
     $pdf->Output('obligacion'.'.pdf', 'I');
 ?>

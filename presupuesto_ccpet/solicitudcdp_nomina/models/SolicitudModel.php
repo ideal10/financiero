@@ -25,15 +25,15 @@
             $this->intTotal = $intTotal;
             $this->strDescripcion = $strDescripcion;
             $this->intConsecutivo = $this->selectConsecutivo();
-            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intLiquidacion AND solicitud!=0";
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intLiquidacion AND solicitud!=0 AND vigencia = $this->intVigencia AND estado = 'S'";
             $request = $this->select_all($sql);
             $return = $request;
             if(empty($request)){
                 $sql = "INSERT INTO ccpet_solicitudnomina_cdp_cab(vigencia,consecutivo,descripcion,total,id_nom,fecha) VALUES(?,?,?,?,?,?)";
                 $request = $this->insert($sql,[$this->intVigencia,$this->intConsecutivo,$this->strDescripcion,$this->intTotal,$this->intLiquidacion,$this->strFecha]);
                 $return = $request;
-                $sqlNom = "UPDATE hum_nom_cdp_rp SET solicitud=? WHERE nomina = $this->intLiquidacion";
-                $this->update($sqlNom,[$request]);
+                $sqlNom = "UPDATE hum_nom_cdp_rp SET solicitud=? WHERE nomina = $this->intLiquidacion AND vigencia = $this->intVigencia AND estado = 'S'";
+                $this->update($sqlNom,[$this->selectConsecutivo()-1]);
             }else{
                 $return = "existe";
             }
@@ -48,12 +48,12 @@
         }
         public function updateStatus(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE solicitud = $this->intConsecutivo AND cdp != 0";
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE solicitud = $this->intConsecutivo AND cdp != 0 AND vigencia = $this->intVigencia AND estado = 'S'";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE id = $this->intConsecutivo";
+                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE id = $this->intConsecutivo AND vigencia = $this->intVigencia";
                 $request = $this->update($sql,['N']);
-                $this->update("UPDATE hum_nom_cdp_rp SET solicitud = ? WHERE solicitud = $this->intConsecutivo",[0]);
+                $this->update("UPDATE hum_nom_cdp_rp SET solicitud = ? WHERE solicitud = $this->intConsecutivo AND vigencia = $this->intVigencia",[0]);
                 $return = $request;
             }else{
                 $return ="existe";

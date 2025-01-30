@@ -343,7 +343,7 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.digitoVerificacion == "") {
+            if (this.datos.codVerificacion == "") {
                 if (this.datos.primerNombre == "" || this.datos.primerApellido == "") {
                     Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
                     return false;

@@ -77,14 +77,21 @@
             return $idRet;
         }
         public function selectConceptos(){
-            $sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='4' AND (tipo = 'RE' OR tipo='SR' OR tipo ='RI' ) ORDER BY codigo";
+            $sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='4' AND (tipo = 'RE' OR tipo='SR' OR tipo ='RI' ) ORDER BY CAST(codigo AS UNSIGNED)";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 
             return $request;
         }
         public function selectCuentas(){
             $maxVersion = ultimaVersionIngresosCCPET();
-            $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion'";
+            //$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion'";
+            $sql = "SELECT 
+                    IF(t1.codigo_auxiliar IS NULL, t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigo, 
+                    IF(t1.codigo_auxiliar IS NULL, t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombre, 
+                    t1.tipo
+                FROM cuentasingresosccpet t1
+                INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
+                WHERE t1.version = $maxVersion";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
@@ -113,7 +120,7 @@
             return $request;
         }
         public function selectConsecutivo(){
-            $sql = "SELECT MAX(codigo) as consecutivo FROM tesoretenciones";
+            $sql = "SELECT MAX(CAST(codigo AS INT)) as consecutivo FROM tesoretenciones";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['consecutivo'];
             return $request;
         }
@@ -129,7 +136,7 @@
         }
         public function selectData(){
             $arrDestino = ['M'=>"Municipal","D"=>"Departamental","N"=>"Nacional",""=>"Otros"];
-            $sql = "SELECT id,codigo,nombre,tipo,estado,destino FROM tesoretenciones ORDER BY codigo ASC";
+            $sql = "SELECT id,codigo,nombre,tipo,estado,destino FROM tesoretenciones ORDER BY CAST(codigo AS UNSIGNED) ASC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {

@@ -236,7 +236,7 @@
                     else {echo "<script>despliegamodalm('visible','3','Se modifico con Exito la cuenta');</script>";}
                 }
             ?>
-            <script type="text/javascript">$('#descripcion').alphanum({allow: ''});</script>
+            <script type="text/javascript">$('#descripcion').alphanum({allow: '.'});</script>
         </form>
 	</body>
 </html>
