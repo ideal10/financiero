@@ -1,5 +1,5 @@
 const URL ='presupuesto_ccpet/reporte_pac/ccp-reportepac.php';
-const URLEXPORT = 'presupuesto_ccpet/reporte_fuentes/controllers/reporte_controller_export.php';
+const URLEXPORT = 'presupuesto_ccpet/reporte_pac/reportepac_controller_export.php';
 
 var app = new Vue({
     el:"#myapp",
@@ -29,6 +29,7 @@ var app = new Vue({
         getData: async function(){
             const formData = new FormData();
             formData.append("action","get");
+            formData.append("sumatorias",this.sumatorias);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrFuentes = objData.fuentes;
@@ -66,7 +67,7 @@ var app = new Vue({
                 const sumaRecaudos = Object.values(fuente.recaudos).reduce((acc, val) => acc + val, 0);
                 const sumaPagos = Object.values(fuente.pagos).reduce((acc, val) => acc + val, 0);
                 const sumaDiferencias = Object.values(fuente.diferencias).reduce((acc, val) => acc + val, 0);
-            
+
                 return {
                   ...fuente,
                   sumaRecaudos,
@@ -94,21 +95,21 @@ var app = new Vue({
             return Object.values(resultado);
             /* return datos.reduce((resultado, item) => {
                 const { mes, codigo, recaudo, pago } = item;
-        
+
                 // Si el mes no existe en el resultado, se crea
                 if (!resultado[mes]) {
                     resultado[mes] = {};
                 }
-        
+
                 // Si la fuente no existe dentro del mes, se crea
                 if (!resultado[mes][codigo]) {
                     resultado[mes][codigo] = { recaudo: 0, pago: 0 };
                 }
-        
+
                 // Se suman los valores de recaudo y pago
                 resultado[mes][codigo].recaudo += recaudo;
                 resultado[mes][codigo].pago += pago;
-        
+
                 return resultado;
             }, {}); */
         },
@@ -145,7 +146,8 @@ var app = new Vue({
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
             addField("action",type == 1 ? "pdf" : "excel");
-            addField("data",JSON.stringify(this.arrData));
+            addField("sumatorias",JSON.stringify(this.sumatorias));
+            addField("mesesUnicos",JSON.stringify(this.mesesUnicos));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
