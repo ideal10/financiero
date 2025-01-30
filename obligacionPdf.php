@@ -218,7 +218,7 @@
     $linkbd -> set_charset("utf8");
     
     $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
-
+    // dep($_POST);
     $consecutivo = $_POST["idcomp"];
     $vigencia = $_POST["vigencia"];
     $fecha = $_POST["fecha"];
@@ -286,7 +286,7 @@
 
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
-    $pdf->MultiCell(190,10,"CUENTA POR PAGAR","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,10,"ORDEN DE PAGO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
     $pdf->SetTextColor(0,0,0);
@@ -364,6 +364,13 @@
     }
     
     $pdf->ln();
+    $pdf->SetFont('helvetica','B',9);
+    $pdf->SetFillColor(153,221,255);
+    $pdf->MultiCell(190,5,"INFORMACIÓN BENEFICIARIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->ln();
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetTextColor(0,0,0);
+    $pdf->SetFont('Helvetica','',8);
     $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(90,5,$nomBeneficiario,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
