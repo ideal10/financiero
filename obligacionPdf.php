@@ -365,9 +365,9 @@
     
     $pdf->ln();
     $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(90,5,"POLICIA METROPOLITANA DE VILLAVICENCIO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(90,5,$nomBeneficiario,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(40,5,"900486513","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(40,5,$docBeneficiario,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->MultiCell(30,16,"DETALLE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(160,16,$detalle,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -391,10 +391,6 @@
     $pdf->MultiCell(40,10,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(40,10,"Valor retención","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
-    // $arrNombreDescuentos = $_POST["dndescuentos"];
-    // $arrCantidadDescuentos = $_POST["ddescuentos"];
-    // $arrPorcentajesDescuentos = $_POST["dporcentajes"];
-    // $arrValoresDescuentos = $_POST["ddesvalores"];
 
     for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
         $pdf->SetFont('helvetica','',8);
