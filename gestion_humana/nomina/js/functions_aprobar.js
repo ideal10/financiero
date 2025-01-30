@@ -22,6 +22,10 @@ var app = new Vue({
             txtSearchTercero:"",
             txtResultadosTerceros:0,
             txtFecha:new Date().toISOString().split("T")[0],
+            searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            searchFechaFinal:new Date().toISOString().split("T")[0],
+            searchCodigo:"",
+            searchLiquidacion:"",
         }
     },
     mounted() {
@@ -59,19 +63,34 @@ var app = new Vue({
             formData.append("codigo",codigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
                 this.txtConsecutivo = objData.data.id;
-                this.txtValor = objData.data.valor;
+                this.objLiquidacion ={
+                    cdp:objData.data.cdp,
+                    rp:objData.data.rp,
+                    solicitud:objData.data.solicitud,
+                    nomina:objData.data.nomina,
+                    descripcion:objData.data.descripcion,
+                    format_solicitud:objData.data.format_solicitud,
+                    format_cdp:objData.data.format_cdp,
+                    format_rp:objData.data.format_rp,
+                    vigencia:objData.data.vigencia,
+                };
+                this.txtFecha = objData.data.fecha;
+                this.objTercero = {codigo:objData.data.codigo,nombre:objData.data.nombre};
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='hum-horas-mensuales-editar?id='+objData.consecutivo;
+                window.location.href='hum-nomina-aprobar-visualizar?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
             const formData = new FormData();
             formData.append("action","search");
+            formData.append("fecha_inicial",this.searchFechaInicial);
+            formData.append("fecha_final",this.searchFechaFinal);
+            formData.append("codigo",this.searchCodigo);
+            formData.append("liquidacion",this.searchLiquidacion);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrSearch = objData;
@@ -113,13 +132,11 @@ var app = new Vue({
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        /*if(objData.id && app.txtConsecutivo == 0){
+                        if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-horas-mensuales-editar?id='+objData.id;
+                                window.location.href='hum-nomina-aprobar-visualizar?id='+objData.id;
                             },1500);
-                        }else{
-                            app.getEdit();
-                        }*/
+                        }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -179,7 +196,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-horas-mensuales-editar?id='+id;
+           window.location.href='hum-nomina-aprobar-visualizar?id='+id;
         },
         formatMoney:function(valor){
             valor = new String(valor);

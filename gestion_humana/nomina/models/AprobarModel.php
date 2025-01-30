@@ -2,13 +2,17 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    ini_set('display_errors', '1');
+    /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
+    error_reporting(E_ALL);*/
     class AprobarModel extends Mysql{
         private $intConsecutivo;
         private $intVigencia;
         private $strFecha;
+        private $strFechaInicial;
+        private $strFechaFinal;
+        private $strCodigo;
+        private $strLiquidacion;
 
         function __construct(){
             parent::__construct();
@@ -53,8 +57,8 @@
             $request = $this->select_all($sql);
             $return = "";
             if(empty($request)){
-                $sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,id_rp,estado,tipo_mov,id_cdp,tercero,vigencia)
-                VALUES (?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,id_rp,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud)
+                VALUES (?,?,?,?,?,?,?,?,?)";
                 $arrData = [
                     $arrLiquidacion['nomina'],
                     $this->strFecha,
@@ -64,6 +68,7 @@
                     $arrLiquidacion['cdp'],
                     $arrTercero['codigo'],
                     $arrLiquidacion['vigencia'],
+                    $arrLiquidacion['solicitud']
                 ];
                 $request = $this->insert($sql,$arrData);
                 $return = $request;
@@ -71,6 +76,81 @@
                 $return = "existe";
             }
             return $return;
+        }
+        public function selectEdit(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT
+            cab.id_aprob as id,
+            cab.id_nom as nomina,
+            cab.id_cdp as cdp,
+            cab.id_rp as rp,
+            cab.id_solicitud as solicitud,
+            coalesce(sol.total,0) as total_solicitud,
+            coalesce(cdp.valor,0) as total_cdp,
+            coalesce(rp.valor,0) as total_rp,
+            hum.descripcion,
+            cab.fecha,
+            cab.vigencia,
+            t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre
+            FROM humnomina_aprobado cab
+            LEFT JOIN humnomina hum ON cab.id_nom  = hum.id_nom
+            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            WHERE cab.id_aprob = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $request['format_solicitud'] = formatNum($request['total_solicitud']);
+                $request['format_cdp'] = formatNum($request['total_cdp']);
+                $request['format_rp'] = formatNum($request['total_rp']);
+            }
+            return $request;
+        }
+        public function selectSearch(string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strLiquidacion){
+            $this->strCodigo = $strCodigo;
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->strLiquidacion = $strLiquidacion;
+            $sql = "SELECT
+            cab.id_aprob as id,
+            cab.id_nom as nomina,
+            cab.id_cdp as cdp,
+            cab.id_rp as rp,
+            cab.id_solicitud as solicitud,
+            coalesce(sol.total,0) as total_solicitud,
+            coalesce(cdp.valor,0) as total_cdp,
+            coalesce(rp.valor,0) as total_rp,
+            hum.descripcion,
+            cab.vigencia,
+            cab.estado,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+            t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre
+            FROM humnomina_aprobado cab
+            LEFT JOIN humnomina hum ON cab.id_nom  = hum.id_nom
+            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            WHERE cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.id_nom LIKE '$this->strLiquidacion%'
+            AND cab.id_aprob LIKE '$this->strCodigo%' ORDER BY cab.id_aprob DESC ";
+            $request = $this->select_all($sql);
+            $total = count($request);
+            if($total > 0){
+                for ($i=0; $i < $total ; $i++) {
+                    $sqlComp = "SELECT * FROM comprobante_cab WHERE tipo_comp = '4' AND numerotipo = {$request[$i]['nomina']}";
+                    $comp = $this->select($sqlComp);
+                    $request[$i]['comprobante'] = empty($comp) ? 0 : 1;
+                    $request[$i]['format_solicitud'] = formatNum($request[$i]['total_solicitud']);
+                    $request[$i]['format_cdp'] = formatNum($request[$i]['total_cdp']);
+                    $request[$i]['format_rp'] = formatNum($request[$i]['total_rp']);
+                }
+            }
+            return $request;
         }
     }
 ?>
