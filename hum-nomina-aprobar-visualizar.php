@@ -81,6 +81,10 @@
                         </div>
                     </div>
                     <div class="form-control w-50">
+                        <label class="form-label">Estado:</label>
+                        <span :class="[objLiquidacion.estado == 'S' && objLiquidacion.comprobante == 0  ? 'badge-success' :  objLiquidacion.comprobante != 0 ? 'badge-primary' : 'badge-danger']"class="badge">{{ objLiquidacion.estado == 'S' && objLiquidacion.comprobante == 0 ? 'Activo' :  objLiquidacion.comprobante!= 0 ? 'Con egreso' : 'Anulado'}}</span>
+                    </div>
+                    <div class="form-control w-50">
                         <label class="form-label">Fecha:</label>
                         <input type="date" v-model="txtFecha" disabled>
                     </div>

@@ -313,7 +313,7 @@ var app = new Vue({
                     if(this.objIngreso.tipo == "C"){
                         let fuentes = this.objIngreso.fuentes
                         fuentes.forEach(e => {
-                            let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
                             this.arrData.push({
                                 ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
                                 fuente:JSON.parse(JSON.stringify(e)),
@@ -337,7 +337,8 @@ var app = new Vue({
                 if(this.objIngreso.tipo == "C"){
                     let fuentes = this.objIngreso.fuentes
                     fuentes.forEach(e => {
-                        let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
+                        //let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
+                        let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
                             fuente:JSON.parse(JSON.stringify(e)),
