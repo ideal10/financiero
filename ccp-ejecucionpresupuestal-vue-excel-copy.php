@@ -128,7 +128,7 @@
 	);
  
 
-	$objPHPExcel->getActiveSheet()->getStyle('A4:W4')->applyFromArray($bordersTitle);
+	$objPHPExcel->getActiveSheet()->getStyle('A4:X4')->applyFromArray($bordersTitle);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A4', 'Sección')
         ->setCellValue('B4', 'Dependencia')
