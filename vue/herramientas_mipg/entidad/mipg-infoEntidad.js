@@ -80,7 +80,10 @@ var app = new Vue({
         getOperadorPlanillas: async function() {
             this.isLoading = true;
 
-            let { data } = await axios.post(infoEntidadURL, { action: 'getOperadorPlanillas' });
+            let body = new FormData();
+            body.append('action', 'getOperadorPlanillas');
+
+            let { data } = await axios.post(infoEntidadURL, body);
 
             this.operadorPlanillas = data.operadorPlanillas;
 
