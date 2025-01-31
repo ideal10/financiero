@@ -200,19 +200,20 @@ var app = new Vue({
         },
 
         saveCreate: async function() {
+            console.log("informacion:", this.digitoVerificacion, "tipo:", typeof this.digitoVerificacion);
             if (this.persona == "" || this.regimen == "" || this.tipoDocumento == "" || this.documento == "") {
                 Swal.fire("Atención!","Por favor, completa los campos de Tipo persona, Regimen, Tipo documento y Documento","warning");
                 return false;
             }
 
-            if (this.digitoVerificacion == "") {
-                if (this.datos.primerNombre == "" || this.datos.primerApellido == "") {
-                    Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
+            if (this.digitoVerificacion !== "") {
+                if (this.datos.razonsocial == "") {
+                    Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
                     return false;
                 }
             } else {
-                if (this.datos.razonsocial == "") {
-                    Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
+                if (this.datos.primerNombre == "" || this.datos.primerApellido == "") {
+                    Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
                     return false;
                 }
             }
