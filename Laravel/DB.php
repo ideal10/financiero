@@ -81,18 +81,18 @@ class DB
         return $tenant;
     }
 
-    public static function connectWithDomain(string $dominio): mysqli
+    public static function connectWithDomain(string $domain): mysqli
     {
 
         $central = static::connectCentral();
 
         $stmt = $central->prepare('SELECT `tenant_id` FROM `domains` WHERE `domain` = ? LIMIT 1');
-        $stmt->bind_param('s', $dominio);
+        $stmt->bind_param('s', $domain);
         $stmt->execute();
         $result = $stmt->get_result();
 
         if ((! $result instanceof mysqli_result) || $result->num_rows == 0) {
-            throw new \Exception('No se pudo obtener el ID del tenant, error: ' . $central->error . '. usando dominio: ' . $dominio);
+            throw new \Exception('No se pudo obtener el ID del tenant, error: ' . $central->error . '. usando dominio: ' . $domain);
         }
 
         $tenant_id = $result->fetch_array(MYSQLI_NUM)[0];

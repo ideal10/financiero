@@ -611,6 +611,10 @@ var app = new Vue({
             
             let dataTemp = [];
 
+            if (this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) {
+                this.codBpin = this.codIndicador = "";
+            }
+
             dataTemp = ({
                 tipoPresupuesto: this.tipoPresupuesto,
                 codDependencia: this.codDependencia.codigo,
