@@ -145,7 +145,7 @@
                         goto salir;
                     }
 
-                    $responsable = strClean(replaceChar($hojaDatos->getCell("K$i")->getValue()));
+                    $responsable = $hojaDatos->getCell("K$i")->getValue();
                     $arrResponsable = explode("/", $responsable);
                     $responsable_cargo = strtoupper($arrResponsable[0]."-".$arrResponsable[1]);
 
@@ -164,7 +164,6 @@
                     ];
                     array_push($data, $dataTemp);
                 }
-
                 salir:
 
                 if ($error == false) {
