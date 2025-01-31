@@ -192,6 +192,7 @@
             ];
 
             $id = $this->insert($sql, $cab);
+            $this->create_auditoria("Crear", $consecutivo + 1);
             if ($id > 0) {
                 $this->insert_items($items, $consecutivo + 1);
             }
@@ -216,10 +217,22 @@
             }            
         }
 
+        private function create_auditoria(string $accion, int $consecutivo) {
+            $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Registro Contrato'";
+            $funcion = $this->select($sql_funcion);
+
+            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$funcion["id"],$accion,$consecutivo);
+        }
+
         /* Update data */
         public function anula_registro($id) {
+            $sql_consecutivo = "SELECT codigo FROM ccp_registro_contrato WHERE id = $id";
+            $data = $this->select($sql_consecutivo);
+            $consecutivo = $data["codigo"];
+            
             $sql = "UPDATE ccp_registro_contrato SET estado = ? WHERE id = $id";
             $result = $this->update($sql, ["N"]);
+            $this->create_auditoria("Anular", $consecutivo);
             return $result;
         }
 

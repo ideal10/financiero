@@ -438,7 +438,7 @@
         $pdf->ln();
         $pdf->SetFont('helvetica','',8);
         $pdf->SetFillColor(255,255,255);
-    
+        $totalDebito = $totalCredito = 0;
         foreach ($row_comprobantes as $comprobante) {
             $height = $pdf->getNumLines($comprobante['detalle'])*7;
             $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -446,12 +446,20 @@
             $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$height,"$".number_format($comprobante["valdebito"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
             $pdf->MultiCell(30,$height,"$".number_format($comprobante["valcredito"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+
+            $totalDebito += $comprobante["valdebito"];
+            $totalCredito += $comprobante["valcredito"];
             $pdf->ln();
             $getY = $pdf->getY();
             if ($getY > 220) {
                 $pdf->AddPage();
             }
         }
+
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     }
     
     

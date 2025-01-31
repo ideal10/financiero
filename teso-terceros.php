@@ -322,7 +322,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="vue/terceros/js/terceros.js"></script>
+		<script type="module" src="vue/terceros/js/terceros.js?<?=date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>
