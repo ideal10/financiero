@@ -183,7 +183,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
             $fill = !$fill;
         }
         $pdf->MultiCell(160,5,"TOTAL:","LRBT",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,5,"$".number_format($_POST['totalValores'], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,$_POST['totalValores'],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->ln();
         $pdf->ln();
