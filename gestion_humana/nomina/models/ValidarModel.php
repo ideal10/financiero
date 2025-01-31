@@ -1,4 +1,10 @@
 <?php
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Laravel\Route;
+use Laravel\DB;
+
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
@@ -32,17 +38,47 @@
             }
             return $request;
         }
-        public function selectFormato(int $intVigencia,int $intMes){
+
+        public function selectFormato(int $intVigencia, int $intMes) {
             $this->intVigencia = $intVigencia;
             $this->intMes = $intMes;
-            $sql = "SELECT id FROM raw_planillas WHERE vigencia = $intVigencia AND mes = $intMes";
-            $request = $this->select($sql);
-            if(!empty($request)){
-                $sql = "SELECT * FROM hum_operadores_planillas_det WHERE {$request['id']}";
-                $request = $this->select_all($sql);
+
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+            $stmt = $tenant_db->prepare('SELECT `id` FROM `raw_planillas` WHERE `vigencia` = ? AND `mes` = ? LIMIT 1');
+            $stmt->bind_param('ii', $intVigencia, $intMes);
+            if (! $stmt->execute()) {
+                $tenant_db->close();
+                return [];
             }
-            return $request;
+
+            $result = $stmt->get_result();
+
+            if ($result->num_rows == 0) {
+                $tenant_db->close();
+                return [];
+            }
+
+            $request = $result->fetch_assoc();
+
+            $stmt = $tenant_db->prepare('SELECT * FROM `hum_operadores_planillas_det` WHERE `raw_planilla_id` = ?');
+            $stmt->bind_param('i', $request['id']);
+            if (! $stmt->execute()) {
+                $tenant_db->close();
+                return [];
+            }
+
+            $result = $stmt->get_result();
+
+            if ($result->num_rows == 0) {
+                $tenant_db->close();
+                return [];
+            }
+
+            $tenant_db->close();
+            return $result->fetch_all(MYSQLI_ASSOC);
         }
+
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,

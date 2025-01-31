@@ -23,7 +23,7 @@ use Laravel\DB;
 
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
 
-            $stmt = $tenant_db->prepare('SELECT * FROM estado_cuentas WHERE id = ? LIMIT 1');
+            $stmt = $tenant_db->prepare('SELECT * FROM `estado_cuentas` WHERE `id` = ? LIMIT 1');
             $stmt->bind_param('i', $intId);
 
             if ((! $stmt->execute()) || $stmt->num_rows == 0) {
@@ -45,7 +45,7 @@ use Laravel\DB;
 
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
 
-            $stmt = $tenant_db->prepare('SELECT * FROM factura_predials WHERE id = ? LIMIT 1');
+            $stmt = $tenant_db->prepare('SELECT * FROM `factura_predials` WHERE `id` = ? LIMIT 1');
             $stmt->bind_param('i', $this->intId);
 
             if (! $stmt->execute()) {
@@ -54,7 +54,7 @@ use Laravel\DB;
             }
 
             if ($stmt->num_rows <= 0) {
-                $stmt = $tenant_db->prepare('INSERT INTO factura_predials (ip, data, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)');
+                $stmt = $tenant_db->prepare('INSERT INTO `factura_predials` (`ip`, `data`, `user_id`, `created_at`, `updated_at`) VALUES (?, ?, ?, ?, ?)');
                 $stmt->bind_param('ssiss', getRealIP(), json_encode($data, JSON_UNESCAPED_UNICODE), $this->intIdUser, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
 
                 if (! $stmt->execute()) {
