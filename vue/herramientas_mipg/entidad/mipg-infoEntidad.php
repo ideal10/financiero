@@ -163,6 +163,7 @@ use Laravel\DB;
             }
 
             $central = DB::connectCentral();
+            $domain = Route::currentDomain();
 
             $stmt = $central->prepare('SELECT `tenant_id` FROM `domains` WHERE `domain` = ? LIMIT 1');
             $stmt->bind_param('s', $domain);
