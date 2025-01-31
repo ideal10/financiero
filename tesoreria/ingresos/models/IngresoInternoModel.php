@@ -105,7 +105,7 @@
             $request = $this->insert($sql,$arrValues);
             return $request;
         }
-        public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo){
+        public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo, float $floatTotal = 0){
             $arrFecha = explode("-",$strFecha);
             $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
             $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
@@ -113,85 +113,90 @@
             $this->strFecha = $strFecha;
             $this->intConsecutivo = $intConsecutivo;
             $return ="";
+            $codigoBuscar = 0;
             foreach ($arrData as $data) {
                 $flagPtto = true;
                 $flagComp = true;
                 $arrIngreso = getIngresosDet($data['codigo_ingreso']);
                 foreach ($arrIngreso as $ingreso) {
-                    $centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
-                    $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$data['codigo_cc']);
-                    $intPorcentaje = $ingreso['porcentaje'];
-                    $valorPtto = $data['valor']*($intPorcentaje/100);
-                    if($ingreso['cuentapres'] !="" && $valorPtto > 0){
-                        $intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
-                        $sqlPtto = "INSERT INTO pptosinrecibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
-                        VALUES(?,?,?,?,?,?,?,?,?)";
-                        $arrValuesPtto = [
-                            $ingreso['cuentapres'],
-                            $this->intConsecutivo,
-                            $valorPtto,
-                            $arrFecha[0],
-                            $data['codigo_fuente'],
-                            $ingreso['cuenta_clasificadora'],
-                            $intIdSeccion,
-                            "CSF",
-                            1
-                        ];
-                        $resp = $this->insert($sqlPtto,$arrValuesPtto);
-                        if($resp> 0){
-                            $flagPtto = true;
-                        }else{
-                            $flagPtto = false;
-                            break;
-                        }
-                    }
-                    foreach($arrConcepto as $concepto){
-                        if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
-                            $debito = 0;
-                            $credito=$data['valor']*($intPorcentaje/100);
-                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-                            VALUES (?,?,?,?,?,?,?,?,?)";
-                            $arrValuesDet = [
-                                '25 '.$this->intConsecutivo,
-                                $concepto['cuenta'],
-                                $this->strTercero,
-                                $centroCosto,
-                                'Ingreso '.strtoupper($data['nombre_ingreso']),
-                                $debito,
-                                $credito,
-                                1,
-                                $arrFecha[0]
+                    if($codigoBuscar != $data['codigo_ingreso']){
+                        $centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
+                        $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$data['codigo_cc']);
+                        $intPorcentaje = $ingreso['porcentaje'];
+                        $valorPtto = $floatTotal*($intPorcentaje/100);
+                        if($ingreso['cuentapres'] !="" && $valorPtto > 0){
+                            //$intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
+                            $intIdSeccion = $data['codigo_cc'];
+                            $sqlPtto = "INSERT INTO pptosinrecibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+                            VALUES(?,?,?,?,?,?,?,?,?)";
+                            $arrValuesPtto = [
+                                $ingreso['cuentapres'],
+                                $this->intConsecutivo,
+                                $valorPtto,
+                                $arrFecha[0],
+                                $data['codigo_fuente'],
+                                $ingreso['cuenta_clasificadora'],
+                                $intIdSeccion,
+                                "CSF",
+                                1
                             ];
-                            $respComp = $this->insert($sql,$arrValuesDet);
-                            if($respComp > 0 ){
-                                $flagComp = true;
+                            $resp = $this->insert($sqlPtto,$arrValuesPtto);
+                            if($resp> 0){
+                                $flagPtto = true;
                             }else{
-                                $flagComp = false;
-                                break;
-                            }
-                            $debito = $credito;
-                            $credito = 0;
-                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-                            VALUES (?,?,?,?,?,?,?,?,?)";
-                            $arrValuesDet = [
-                                '25 '.$this->intConsecutivo,
-                                $strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja,
-                                $this->strTercero,
-                                $centroCosto,
-                                'Ingreso '.strtoupper($data['nombre_ingreso']),
-                                $debito,
-                                $credito,
-                                1,
-                                $arrFecha[0]
-                            ];
-                            $respComp = $this->insert($sql,$arrValuesDet);
-                            if($respComp > 0 ){
-                                $flagComp = true;
-                            }else{
-                                $flagComp = false;
+                                $flagPtto = false;
                                 break;
                             }
                         }
+                        foreach($arrConcepto as $concepto){
+                            if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
+                                $debito = 0;
+                                $credito=$floatTotal*($intPorcentaje/100);
+                                $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                                VALUES (?,?,?,?,?,?,?,?,?)";
+                                $arrValuesDet = [
+                                    '25 '.$this->intConsecutivo,
+                                    $concepto['cuenta'],
+                                    $this->strTercero,
+                                    $centroCosto,
+                                    'Ingreso '.strtoupper($data['nombre_ingreso']),
+                                    $debito,
+                                    $credito,
+                                    1,
+                                    $arrFecha[0]
+                                ];
+                                $respComp = $this->insert($sql,$arrValuesDet);
+                                if($respComp > 0 ){
+                                    $flagComp = true;
+                                }else{
+                                    $flagComp = false;
+                                    break;
+                                }
+                                $debito = $credito;
+                                $credito = 0;
+                                $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                                VALUES (?,?,?,?,?,?,?,?,?)";
+                                $arrValuesDet = [
+                                    '25 '.$this->intConsecutivo,
+                                    $strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja,
+                                    $this->strTercero,
+                                    $centroCosto,
+                                    'Ingreso '.strtoupper($data['nombre_ingreso']),
+                                    $debito,
+                                    $credito,
+                                    1,
+                                    $arrFecha[0]
+                                ];
+                                $respComp = $this->insert($sql,$arrValuesDet);
+                                if($respComp > 0 ){
+                                    $flagComp = true;
+                                }else{
+                                    $flagComp = false;
+                                    break;
+                                }
+                            }
+                        }
+                        $codigoBuscar = $data['codigo_ingreso'];
                     }
                 }
                 if(!$flagComp){
