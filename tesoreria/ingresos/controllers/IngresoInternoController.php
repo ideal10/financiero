@@ -42,7 +42,7 @@
                                         if($request > 0){
                                             $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId);
                                             if($requestRecibo > 0){
-                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $arrData['valortotal']);
+                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo);
                                                 if($requestDet > 0){
                                                     $this->updateRecaudo($arrData['codigo']);
                                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId);
