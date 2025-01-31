@@ -1,4 +1,10 @@
 <?php
+
+require __DIR__ . '/../../../vendor/autoload.php';
+
+use Laravel\Route;
+use Laravel\DB;
+
 	require_once '../../../comun.inc';
 	require '../../../funciones.inc';
 	session_start();
@@ -19,10 +25,15 @@
 			case 'iniTerceros':
 				$obj->iniTerceros();
 			break;
+
+            case 'getOperadorPlanillas':
+                $obj->getOperadorPlanillas();
+                break;
+
 			case 'infoSave':
 				$obj->infoSave();
 			break;
-			
+
 		}
 	}
 	class Plantilla{
@@ -85,6 +96,8 @@
 			return $request;
 		}
 		public function infoSave(){
+            $this->updateOperadorPlanilla();
+
 			$inf_Nit = $_POST['varNit'];
 			$inf_Razon = $_POST['varRazonsocial'];
 			$inf_Direc = $_POST['varDireccion'];
@@ -114,17 +127,77 @@
 			$inf_Esapdoc = $_POST['varEsapdoc'];
 			$inf_Esapnom = $_POST['varEsapnombre'];
 			$sql = "DELETE FROM configbasica";
-			if (mysqli_query($this->linkbd, $sql)) { 
-				$sql = "INSERT INTO configbasica (nit, razonsocial, direccion, telefono, web, email, representante, estado, codcontaduria, igac, sigla, liquidacion, orden, cedulareplegal, depto, mnpio, tipo_entidad, arl_doc, arl_nombre, icbf_doc, icbf_nombre, sena_doc, sena_nombre, istec_doc, istec_nombre, cajac_doc, cajac_nombre, esap_cod, esap_nombre) VALUES ('$inf_Nit', '$inf_Razon', '$inf_Direc', '$inf_Telef', '$inf_Web', '$inf_Email', '$inf_Reprenom', 'S', '$inf_Codcontra', '$inf_Igac', '$inf_Sigla', '$inf_Liquida', '$inf_Orden', '$inf_Repredoc', '$inf_Depto', '$inf_Mpio', '$inf_Tipo', '$inf_Arldoc', '$inf_Arlnom', '$inf_Icbfdoc', '$inf_Icbfnom', '$inf_Senadoc', '$inf_Senanom', '$inf_Instecdoc', '$inf_Instecnom', '$inf_Ccfdoc', '$inf_Ccfnom', '$inf_Esapdoc', '$inf_Esapnom')"; 
+			if (mysqli_query($this->linkbd, $sql)) {
+				$sql = "INSERT INTO configbasica (nit, razonsocial, direccion, telefono, web, email, representante, estado, codcontaduria, igac, sigla, liquidacion, orden, cedulareplegal, depto, mnpio, tipo_entidad, arl_doc, arl_nombre, icbf_doc, icbf_nombre, sena_doc, sena_nombre, istec_doc, istec_nombre, cajac_doc, cajac_nombre, esap_cod, esap_nombre) VALUES ('$inf_Nit', '$inf_Razon', '$inf_Direc', '$inf_Telef', '$inf_Web', '$inf_Email', '$inf_Reprenom', 'S', '$inf_Codcontra', '$inf_Igac', '$inf_Sigla', '$inf_Liquida', '$inf_Orden', '$inf_Repredoc', '$inf_Depto', '$inf_Mpio', '$inf_Tipo', '$inf_Arldoc', '$inf_Arlnom', '$inf_Icbfdoc', '$inf_Icbfnom', '$inf_Senadoc', '$inf_Senanom', '$inf_Instecdoc', '$inf_Instecnom', '$inf_Ccfdoc', '$inf_Ccfnom', '$inf_Esapdoc', '$inf_Esapnom')";
 				if (mysqli_query($this->linkbd, $sql)) {
-					echo json_encode(['status' => 'success']); 
+					echo json_encode(['status' => 'success']);
 				} else {
-					echo json_encode(['status' => 'error', 'message' => 'Error al insertar los datos.']); 
-				} 
+					echo json_encode(['status' => 'error', 'message' => 'Error al insertar los datos.']);
+				}
 			} else {
-				echo json_encode(['status' => 'error', 'message' => 'Error al eliminar los datos anteriores.']); 
-			} 
+				echo json_encode(['status' => 'error', 'message' => 'Error al eliminar los datos anteriores.']);
+			}
 			die();
 		}
+
+        /**
+         * TODO: Implementar endpoint para leer los operadores disponibles en el sistema
+         */
+        public function getOperadorPlanillas()
+        {
+            if (empty($_SESSION)) {
+                die;
+            }
+
+            echo json_encode(['operadorPlanillas' => [
+                'SOI', 'Asopagos', 'Aportes En Linea'
+            ]], JSON_UNESCAPED_UNICODE);
+
+            die;
+		}
+
+        public function updateOperadorPlanilla()
+        {
+            if (empty($operadorPlanilla = $_POST['operadorPlanilla'])) {
+                return;
+            }
+
+            $central = DB::connectCentral();
+            $domain = Route::currentDomain();
+
+            $stmt = $central->prepare('SELECT `tenant_id` FROM `domains` WHERE `domain` = ? LIMIT 1');
+            $stmt->bind_param('s', $domain);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            if ((! $result instanceof mysqli_result) || $result->num_rows == 0) {
+                echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el operador de planillas']);
+                die;
+            }
+
+            $tenant_id = $result->fetch_array(MYSQLI_NUM)[0];
+
+            $stmt = $central->prepare('SELECT JSON_SET(`data`, \'$.operador_planilla\', ?) FROM `tenants` WHERE `id` = ?');
+            $stmt->bind_param('ss', $operadorPlanilla, $tenant_id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            if ((! $result instanceof mysqli_result) || $result->num_rows == 0) {
+                echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el operador de planillas']);
+                die;
+            }
+
+            $data = $result->fetch_array(MYSQLI_NUM)[0];
+
+            if (empty($data)) {
+                echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el operador de planillas']);
+                die;
+            }
+
+            $stmt = $central->prepare('UPDATE `tenants` SET `data` = ? WHERE `id` = ?');
+            $stmt->bind_param('ss', $data, $tenant_id);
+            $stmt->execute();
+
+            $central->close();
+        }
 	}
-?>
