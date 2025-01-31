@@ -60,7 +60,7 @@
                         }else{
                             $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
                             $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_det WHERE codigo = '$codigo' AND estado = 'S'";
-                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,tf.seccion
+                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,tf.seccion,tf.concepto
                             FROM tesoingresos_det tf
                             INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                             WHERE codigo = '$codigo' AND estado = 'S' ";
@@ -68,7 +68,7 @@
 
                         $totalCuentas = $this->select($sqlTotalCuenta)['total'];
                         $totalFuentes = $this->select($sqlTotalFuente)['total'];
-                        
+
                         $arrFuentes = $this->select_all($sqlFuentes);
                         if($totalCuentas > 0 && $totalFuentes > 0){
                             $isStatus = true;
@@ -118,33 +118,26 @@
             foreach ($arrData as $data) {
                 $centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
                 if($intCausacion == 1){
-                    $arrIngreso = getIngresosDet($data['ingreso']['codigo']);
-                    foreach ($arrIngreso as $ingreso) {
-                        $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$centroCosto);
-                        foreach($arrConcepto as $concepto){
-                            $intPorcentaje = $ingreso['porcentaje'];
-                            $debito = 0;
-                            $credito = 0;
-                            if($concepto['debito'] == "S"){
-                                $debito=$data['valor']*($intPorcentaje/100);
-                            }else{
-                                $credito=$data['valor']*($intPorcentaje/100);
-                            }
-                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-                            VALUES (?,?,?,?,?,?,?,?,?)";
-                            $arrValuesDet = [
-                                '26 '.$intConsecLiquid,
-                                $concepto['cuenta'],
-                                $this->strTercero,
-                                $data['centro']['codigo'],
-                                'Causacion '.strtoupper($data['ingreso']['codigo'])." ".$data['ingreso']['nombre'],
-                                $debito,
-                                $credito,
-                                1,
-                                $vigencia
-                            ];
-                            $this->insert($sql,$arrValuesDet);
-                        }
+                    $ingreso = $data['ingreso'];
+                    $fuente = $data['fuente'];
+                    $arrConcepto = getConceptoDet($fuente['concepto'],4,"C",$centroCosto);
+                    foreach($arrConcepto as $concepto){
+                        $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
+                        $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
+                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                        VALUES (?,?,?,?,?,?,?,?,?)";
+                        $arrValuesDet = [
+                            '26 '.$intConsecLiquid,
+                            $concepto['cuenta'],
+                            $this->strTercero,
+                            $centroCosto,
+                            'Causacion '.strtoupper($ingreso['codigo'])." ".$ingreso['nombre'],
+                            $debito,
+                            $credito,
+                            1,
+                            $vigencia
+                        ];
+                        $this->insert($sql,$arrValuesDet);
                     }
                 }
                 $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion)

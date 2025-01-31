@@ -272,8 +272,10 @@ var app = new Vue({
                     formData.append("concepto_rev",app.txtConceptoRev);
                     formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("action","save");
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
