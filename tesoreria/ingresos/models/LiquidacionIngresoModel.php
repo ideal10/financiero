@@ -118,8 +118,9 @@
             $codigoBuscar = 0;
             
             foreach ($arrData as $data) {
-                $centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
                 if($codigoBuscar != $data['centro']['codigo']){
+                    $centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
+                
                     if($intCausacion == 1){
                         
                         $arrIngreso = getIngresosDet($data['ingreso']['codigo']);

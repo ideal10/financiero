@@ -117,9 +117,10 @@
             foreach ($arrData as $data) {
                 $flagPtto = true;
                 $flagComp = true;
-                $arrIngreso = getIngresosDet($data['codigo_ingreso']);
-                foreach ($arrIngreso as $ingreso) {
-                    if($codigoBuscar != $data['codigo_ingreso']){
+                if($codigoBuscar != $data['codigo_ingreso']){
+                    $arrIngreso = getIngresosDet($data['codigo_ingreso']);
+                    foreach ($arrIngreso as $ingreso) {
+                    
                         $centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
                         $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$data['codigo_cc']);
                         $intPorcentaje = $ingreso['porcentaje'];
@@ -197,6 +198,7 @@
                             }
                         }
                         $codigoBuscar = $data['codigo_ingreso'];
+                    
                     }
                 }
                 if(!$flagComp){
