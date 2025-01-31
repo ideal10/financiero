@@ -2435,7 +2435,7 @@ var app = new Vue({
 
             if (this.arbol != '') {
 
-                document.form2.action="ccp-ejecucionpresupuestal-vue-excel.php";
+                document.form2.action="ccp-ejecucionpresupuestal-vue-excel-copy.php";
 				document.form2.target="_BLANK";
 				document.form2.submit();
             }

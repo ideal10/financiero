@@ -436,6 +436,8 @@
                                     <input type='hidden' name='unida_ejecutora_nombre[]' v-model="row[8]">
                                     <input type='hidden' name='vigencia_gasto[]' v-model="row[5]">
                                     <input type='hidden' name='sec_presupuestal[]' v-model="row[4]">
+                                    <input type='hidden' name='area[]' v-model="row[9]">
+                                    <input type='hidden' name='nombre_area[]' v-model="nombreArea(row[9])">
                                     <input type='hidden' name='rubro[]' v-model="rubro(row[0], row[10])">
                                     <input type='hidden' name='nombreRubro[]' v-model="row[1]">
                                     <input type='hidden' name='tipo[]' v-model="row[2]">
