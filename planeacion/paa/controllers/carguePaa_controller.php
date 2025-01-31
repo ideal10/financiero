@@ -89,11 +89,11 @@
                             goto salir;
                         }
                         
-                        if ($this->existe_producto($codigo) == 0) {
-                            $error = true;
-                            $arrResponse = array("status" => false, "msg" => "Error en el código $codigo en la fila $i, no se encuentra en el catalogo como un producto");
-                            goto salir;
-                        }
+                        // if ($this->existe_producto($codigo) == 0) {
+                        //     $error = true;
+                        //     $arrResponse = array("status" => false, "msg" => "Error en el código $codigo en la fila $i, no se encuentra en el catalogo como un producto");
+                        //     goto salir;
+                        // }
                     }
 
                     $codigosString = implode("-",$arrCodigos);
