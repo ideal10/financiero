@@ -410,10 +410,11 @@
         $pdf->SetFont('helvetica','',8);
         $pdf->SetFillColor(255,255,255);
         for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
-            $pdf->MultiCell(80,10,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,10,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(40,10,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(40,10,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
+            $pdf->MultiCell(80,$height,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$height,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$height,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
     
             $pdf->ln();
     
