@@ -334,6 +334,7 @@
 					*/
 					
 					insertFuncionesAuditoria("ccpet_funciones",["Solicitud Cdp"]);
+					insertFuncionesAuditoria("ccpet_funciones",["Registro Contrato"]);
 				?>
 			</form>
 		</div>
