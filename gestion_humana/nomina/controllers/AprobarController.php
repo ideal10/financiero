@@ -15,16 +15,10 @@
                     $arrResponse = array("status"=>false,"msg"=>"El valor de la solicitud, CDP y RP deben ser iguales.");
                 }else{
                     $strFecha = strClean($_POST['fecha']);
-                    $opcion="";
                     $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha);
                     if($request > 0){
-                        if($opcion == 1){
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Horas mensuales","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                        }else{
-                            //insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Horas mensuales","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
-                        }
+                        insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
+                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                     }else if($request =="existe"){
                         $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
                     }else{
@@ -50,9 +44,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_horas_mesuales","id"));
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("humnomina_aprobado","id_aprob"));
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_horas_mesuales ","id")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("humnomina_aprobado ","id_aprob")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -60,7 +54,11 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
-                $request = $this->selectSearch();
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $strCodigo = strClean($_POST['codigo']);
+                $strLiquidacion = strClean($_POST['liquidacion']);
+                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

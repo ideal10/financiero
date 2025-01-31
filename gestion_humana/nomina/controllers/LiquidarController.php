@@ -23,8 +23,9 @@
                     $strFecha = strClean($_POST['fecha']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
+                    $strDescripcion = strClean($arrNovedad['descripcion']);
                     $intIdNovedad = intval($arrNovedad['id']);
-                    $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad);
+                    $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion);
                     if($request > 0){
                         $this->insertLiquidacionDet($request,$arrData);
                         insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
