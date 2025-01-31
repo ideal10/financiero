@@ -33,12 +33,15 @@ var app = new Vue({
 			objCcf:{nombre:"",documento:""},
 			objEsap:{nombre:"",documento:""},
 			auxTercero: '',
+            operadorPlanilla: '',
+            operadorPlanillas: [],
 		};
 	},
 	mounted(){
 		this.iniDepartamento();
 		this.iniTercero();
 		this.infoInicial();
+        this.getOperadorPlanillas();
 	},
 	methods: {
 		iniDepartamento: async function(){
@@ -73,25 +76,36 @@ var app = new Vue({
 				this.objTercero = objData.data.tercero;
 			}
 		},
+
+        getOperadorPlanillas: async function() {
+            this.isLoading = true;
+
+            let { data } = await axios.post(URL, { action: 'getOperadorPlanillas' });
+
+            this.operadorPlanillas = data.operadorPlanillas;
+
+            this.isLoading = false;
+        },
+
 		search: function(type = "", objeto = "objArl") {
-			let obj = null; 
+			let obj = null;
 			if (type === "documento") {
-				obj = this.arrTerceros.find(e => e.documento == this[objeto].documento); 
+				obj = this.arrTerceros.find(e => e.documento == this[objeto].documento);
 				if (obj) {
-					this[objeto].nombre = obj.nombre; 
-				} else { 
-					this[objeto].documento = ""; // Borra el valor del documento 
-					Swal.fire( 
-						'No encontrado', 
-						'No se encuentra almacenado ese tercero.', 
-						'warning' 
-					); 
-				} 
-			} else { 
-				let search = this.txtBuscar.toLowerCase(); 
-				this.arrTercerosCopy = this.arrTerceros.filter(e => e.nombre.toLowerCase().includes(search) || e.documento.toLowerCase().includes(search) ); 
-				this.txtResultados = this.arrTercerosCopy.length; 
-			} 
+					this[objeto].nombre = obj.nombre;
+				} else {
+					this[objeto].documento = ""; // Borra el valor del documento
+					Swal.fire(
+						'No encontrado',
+						'No se encuentra almacenado ese tercero.',
+						'warning'
+					);
+				}
+			} else {
+				let search = this.txtBuscar.toLowerCase();
+				this.arrTercerosCopy = this.arrTerceros.filter(e => e.nombre.toLowerCase().includes(search) || e.documento.toLowerCase().includes(search) );
+				this.txtResultados = this.arrTercerosCopy.length;
+			}
 		},
 		selectItem: function({...item}){
 			switch (this.auxTercero){
@@ -172,6 +186,15 @@ var app = new Vue({
 			tabsContent[tab-1].classList.add("active")
 		},
 		confirmSave: function(){
+            if (this.operadorPlanilla == '') {
+                Swal.fire(
+                    'Cancelado',
+                    'Debes seleccionar un operador de planilla.',
+                    'error'
+                );
+                return;
+            }
+
 			if(this.txtRazon != ''){
 				if(this.txtNit != ''){
 					if(this.txtSigla != ''){
@@ -279,29 +302,31 @@ var app = new Vue({
 			formData.append("varCcfnombre", this.objCcf.nombre);
 			formData.append("varEsapdoc", this.objEsap.documento);
 			formData.append("varEsapnombre", this.objEsap.nombre);
+            formData.append('operadorPlanilla', this.operadorPlanilla);
+
 			this.isLoading = true;
-			try { 
-				const response = await fetch(URL, { method: "POST", body: formData }); 
-				const result = await response.json(); 
+			try {
+				const response = await fetch(URL, { method: "POST", body: formData });
+				const result = await response.json();
 				if (result.status === 'success') {
-					Swal.fire( 
-						'¡Guardado!', 
-						'Tus cambios han sido guardados.', 
-						'success' 
-					); 
+					Swal.fire(
+						'¡Guardado!',
+						'Tus cambios han sido guardados.',
+						'success'
+					);
 				} else {
-					Swal.fire( 
-						'Error', 
-						result.message || 'No se pudo guardar la información.', 
-						'error' 
-					); 
-				} 
+					Swal.fire(
+						'Error',
+						result.message || 'No se pudo guardar la información.',
+						'error'
+					);
+				}
 			} catch (error) {
-				Swal.fire( 
-					'Error', 
-					'Ocurrió un error al guardar la información.', 
-					'error' 
-				); 
+				Swal.fire(
+					'Error',
+					'Ocurrió un error al guardar la información.',
+					'error'
+				);
 			} finally {
 				this.isLoading = false;
 			}
