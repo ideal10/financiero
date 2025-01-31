@@ -66,11 +66,13 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $request = $this->updateStatus($id,$estado);
+                $nomina = intval($_POST['nomina']);
+                $request = $this->updateStatus($id,$nomina);
                 if($request == 1){
-                    insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar estado",$id,"Horas mensuales","hum_funciones");
+                    insertAuditoria("hum_auditoria","hum_funciones_id",9,"Anular",$id,"Aprobar nomina","hum_funciones");
                     $arrResponse = array("status"=>true);
+                }else if($request == "existe"){
+                    $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$nomina." ya tiene egreso, no puede anular.");
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");
                 }

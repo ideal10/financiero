@@ -42,8 +42,10 @@ var app = new Vue({
         getData:async function(){
             let formData = new FormData();
             formData.append("action","get");
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             this.arrLiquidaciones = objData.liquidaciones;
             this.arrTerceros = objData.terceros;
             this.arrTercerosCopy = objData.terceros;
@@ -61,8 +63,10 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 this.txtConsecutivo = objData.data.id;
                 this.objLiquidacion ={
@@ -75,6 +79,8 @@ var app = new Vue({
                     format_cdp:objData.data.format_cdp,
                     format_rp:objData.data.format_rp,
                     vigencia:objData.data.vigencia,
+                    estado:objData.data.estado,
+                    comprobante:objData.data.comprobante,
                 };
                 this.txtFecha = objData.data.fecha;
                 this.objTercero = {codigo:objData.data.codigo,nombre:objData.data.nombre};
@@ -91,8 +97,10 @@ var app = new Vue({
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
             formData.append("liquidacion",this.searchLiquidacion);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             this.arrSearch = objData;
             this.arrSearchCopy = objData;
             this.txtResultados = this.arrSearchCopy.length;
@@ -128,8 +136,10 @@ var app = new Vue({
                     formData.append("tercero",JSON.stringify(app.objTercero));
                     formData.append("liquidacion",JSON.stringify(app.objLiquidacion));
                     formData.append("consecutivo",app.txtConsecutivo);
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
@@ -157,7 +167,7 @@ var app = new Vue({
         },
         changeStatus:function(item){
             Swal.fire({
-                title:"¿Estás segur@ de cambiar el estado?",
+                title:"¿Estás segur@ de anular?",
                 text:"",
                 icon: 'warning',
                 showCancelButton:true,
@@ -170,20 +180,17 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.id);
-                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
+                    formData.append("nomina",item.nomina);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        let index = app.arrSearch.findIndex(e => e.id == item.id);
-                        app.arrSearch[index].estado = item.estado =='S' ? 'N' : 'S';
-                        app.arrSearch[index].is_status = app.arrSearch[index].estado =='S' ? 1 : 0;
-                        app.search();
-                        Swal.fire("Estado actualizado","","success");
+                        Swal.fire("Anulado correctamente","","success");
+                        app.getSearch();
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.search();
+                    app.getSearch();
                 }
             });
 
