@@ -17,26 +17,26 @@
             return $resp["total_row"];
         }
 
-        public function existe_modalidad($nombre) {
-            $sql = "SELECT COUNT(*) AS total_row FROM plan_modalidad_seleccion WHERE nombre = '$nombre'";
+        public function existe_modalidad($dato) {
+            $sql = "SELECT COUNT(*) AS total_row FROM plan_modalidad_seleccion WHERE nombre = '$dato' OR codigo = '$dato'";
             $resp = $this->select($sql);
             return $resp["total_row"];
         }
 
-        public function existe_fuente($nombre) {
-            $sql = "SELECT COUNT(*) AS total_row FROM plan_fuentes_paa WHERE nombre = '$nombre'";
+        public function existe_fuente($dato) {
+            $sql = "SELECT COUNT(*) AS total_row FROM plan_fuentes_paa WHERE nombre = '$dato' OR codigo = '$dato'";
             $resp = $this->select($sql);
             return $resp["total_row"];
         }
 
-        public function search_cod_modalidad($nombre) {
-            $sql = "SELECT codigo FROM plan_modalidad_seleccion WHERE nombre = '$nombre'";
+        public function search_cod_modalidad($dato) {
+            $sql = "SELECT codigo FROM plan_modalidad_seleccion WHERE nombre = '$dato' OR codigo = '$dato'";
             $resp = $this->select($sql);
             return $resp["codigo"];
         }
 
-        public function search_cod_fuente($nombre) {
-            $sql = "SELECT codigo FROM plan_fuentes_paa WHERE nombre = '$nombre'";
+        public function search_cod_fuente($dato) {
+            $sql = "SELECT codigo FROM plan_fuentes_paa WHERE nombre = '$dato' OR codigo = '$dato'";
             $resp = $this->select($sql);
             return $resp["codigo"];
         }

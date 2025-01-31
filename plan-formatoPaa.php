@@ -101,7 +101,7 @@
         ),
     );
     $objPHPExcel->getSheet(0)
-    ->setCellValue('A3', "Mes estimado inicio")
+    ->setCellValue('A3', "Mes estimado inicio (En letra)")
     ->setCellValue('B3', "Códigos UNSPSC (separados por espacio)")
     ->setCellValue('C3', "Descripcion")
     ->setCellValue('D3', "Duracion estimada de contrato (meses)")
@@ -111,7 +111,7 @@
     ->setCellValue('H3', "Valor estimado en la vigencia actual")
     ->setCellValue('I3', "¿Se requieren vigencias futuras? (Si/No)")
     ->setCellValue('J3', "Estado de solicitud de vigencias futuras")
-    ->setCellValue('K3', "Datos de contacto del responsable");
+    ->setCellValue('K3', "Datos de contacto del responsable (Nombre/Cargo)");
     $objPHPExcel->getSheet(0)
         -> getStyle ("A3:K3")
         -> getFill ()
