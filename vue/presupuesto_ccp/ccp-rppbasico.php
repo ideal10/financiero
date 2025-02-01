@@ -86,10 +86,17 @@
         $regContratos = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT * FROM ccp_registro_contrato WHERE estado = 'S' AND vigencia = '$vigencia'";
+        $sqlr = "SELECT * FROM ccp_registro_contrato WHERE estado != 'N' AND vigencia = '$vigencia'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
-            array_push($regContratos, $row);
+            $valorCDP = generaSaldoCDPccpetBasico($row['cdp'], $vigencia, $fecha);
+            
+            if($valorCDP>0){
+                $nombre = buscatercero($row['tercero']);
+                $row['nombreTercero'] = $nombre;
+                array_push($regContratos, $row);
+            }
+            
         }
 
         $out['regContratos'] = $regContratos;

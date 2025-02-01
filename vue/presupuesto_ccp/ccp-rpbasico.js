@@ -71,6 +71,7 @@ var app = new Vue({
         reg_contrato: '',
         showModal_reg_contrato: false,
         reg_contratos: [],
+        reg_contratosCopy: [],
         tercero: '',
 
         vigencias_delgasto: [],
@@ -91,6 +92,10 @@ var app = new Vue({
 
         valorRubroSel: 0,
         totalCpc: 0,
+
+        fechaIni: '',
+        fechaFin: '',
+        txtSearch: '',
     },
 
     mounted: async function(){
@@ -288,8 +293,8 @@ var app = new Vue({
             await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarRegContratos&vigencia=' + vig + '&fecha=' + fechaf)
                 .then((response) => {
                     console.log(response.data);
-                    app.showModal_reg_contrato = true;
-                    app.reg_contratos = response.data.regContratos;
+                    this.showModal_reg_contrato = true;
+                    this.reg_contratos = this.reg_contratosCopy = response.data.regContratos;
                 }).finally(() => {
                     this.loading =  false;
                 });
@@ -752,13 +757,14 @@ var app = new Vue({
 
                         for(let i=0; i <= this.detallesCdp.length-1; i++){
                             let resultCpc = await this.verificaCpcGuardar(this.detallesCdp[i][3]);
-                            if(resultCpc){
-                                /* if(this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === this.detallesCdp[i][3]).length == 0 && this.valorReg[i] > 0){
+                            let cpcDetallesCdp = this.detallesCdp[i][4];
+                            if(resultCpc && cpcDetallesCdp == ''){
+                                if(this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === this.detallesCdp[i][3]).length == 0 && this.valorReg[i] > 0){
                                     
                                     Swal.fire("Atención!","Falta agregar CPC","warning");
                                     return false;
                                     
-                                } */
+                                }
                             }
 
                         }
@@ -1150,6 +1156,28 @@ var app = new Vue({
             this.objetoRp = '';
             this.detallesRev = [];
             this.valorRev = [];
+        },
+
+        filterByDate() {
+            if (this.fechaIni == "" || this.fechaFin == "") {
+                this.reg_contratos = this.reg_contratosCopy;
+                return false;
+            }
+        
+            const start = new Date(this.fechaIni);
+            const end = new Date(this.fechaFin);
+    
+            this.reg_contratos = this.reg_contratosCopy.filter(registro => {
+                const cdpDate = new Date(registro.fecha);
+                return cdpDate >= start && cdpDate <= end;
+            });
+        },
+
+        filter(type="") {
+            if (type=="modalCdpTxt") {
+                let search = this.txtSearch.toLowerCase();
+                this.reg_contratos = [...this.reg_contratosCopy.filter(e=>e.contrato.toLowerCase().includes(search) || e.cdp.toLowerCase().includes(search) || e.tercero.toLowerCase().includes(search) || e.nombreTercero.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
+            }
         },
 
     }

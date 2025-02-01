@@ -518,18 +518,38 @@
 					</div>
 
                     <div v-show="showModal_reg_contrato" class="modal">
-                        <div class="modal-dialog modal-lg" >
+                        <div class="modal-dialog modal-xl" >
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h5 class="modal-title">Contratos Registrados</h5>
                                     <button type="button" @click="showModal_reg_contrato = false" class="btn btn-close"><div></div><div></div></button>
                                 </div>
                                 <div class="modal-body">
+                                    <!-- <p class="m-0 ms-2 fw-bold">Señor usuario, use un filtro a la vez<span class="text-danger fw-bolder">*</span></p> -->
+                                    <div class="d-flex flex-row mt-2">
+                                        <div class="mr-4">
+                                            <label class="form-label" for="">Fecha inicial:</label>
+                                            <input class="form-control pb-4" type="date" v-model="fechaIni" @change="filterByDate()">
+                                        </div>
+
+                                        <div class="mr-4">
+                                            <label class="form-label" for="">Fecha final:</label>
+                                            <input class="form-control pb-4" type="date" v-model="fechaFin" @change="filterByDate()">
+                                        </div>
+
+                                        <div class="w-100">
+                                            <label class="form-label" for="">Buscar:</label>
+                                            <input class="form-control w-100" type="search" v-model="txtSearch" @keyup="filter('modalCdpTxt')" placeholder="Busca contrato, cdp, tercero o descripción">
+                                        </div>
+                                    </div>
+
                                     <div class="overflow-auto max-vh-50 overflow-x-hidden " >
                                         <table class="table table-hover fw-normal">
                                             <thead>
                                                 <tr>
                                                     <th>Contrato</th>
+                                                    <th>Cdp</th>
+                                                    <th>Tercero</th>
                                                     <th>Fecha Registro</th>
                                                     <th>Objeto</th>
                                                     <th>Valor</th>
@@ -538,9 +558,11 @@
                                             <tbody>
                                                 <tr v-for="reg_contrato in reg_contratos" v-on:click="seleccionarRegContrato(reg_contrato)">
                                                     <td>{{ reg_contrato.contrato }}</td>
+                                                    <td>{{ reg_contrato.cdp }}</td>
+                                                    <td>{{ reg_contrato.tercero }} - {{ reg_contrato.nombreTercero }}</td>
                                                     <td>{{ reg_contrato.fecha }}</td>
                                                     <td>{{ reg_contrato.objeto }}</td>
-                                                    <td>{{ reg_contrato.valor }}</td>
+                                                    <td>{{ formatonumero(reg_contrato.valor) }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
