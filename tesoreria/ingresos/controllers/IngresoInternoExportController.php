@@ -152,6 +152,9 @@
                         $pdf->MultiCell(40,4,formatNum($arrData['valor']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
+                    $pdf->SetFillColor(51, 153, 204);
+                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFont('Helvetica','b',11);
                     $pdf->MultiCell(190,4,"Discriminación presupuestal","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     if (!empty($arrPres)) {
