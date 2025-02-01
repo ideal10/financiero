@@ -80,10 +80,21 @@
                 <div class="bg-white">
                     <h2 class="titulos m-0">Busca plan anual de adquisiciones</h2>
 
-                    <div class="form-control">
-                        <label class="form-label">Buscar:</label>
-                        <input type="search" v-model="txtSearch" @keyup="searchData()" placeholder="buscar por codigo o descripcion">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Buscar:</label>
+                            <input type="search" v-model="txtSearch" @keyup="searchData()" placeholder="buscar por codigo o descripcion">
+                        </div>
+
+                        <div class="form-control w-50">
+                            <label class="form-label">Responsable:</label>
+                            <select v-model="responsable" @change="filtroResponsable()">
+                                <option value="">Todos</option>
+                                <option v-for="responsable in responsables" :value="responsable.contacto_respon">{{responsable.contacto_respon}}</option>
+                            </select>
+                        </div>
                     </div>
+                    
 
                     <div class="table-responsive">
                         <table class="table table-hover fw-normal">
@@ -97,6 +108,7 @@
                                     <th>Fuente</th>
                                     <th>Valor estimado</th>
                                     <th>Valor estimado vigencia</th>
+                                    <th>Responsable</th>
                                     <th>Opción</th>
                                 </tr>
                             </thead>
@@ -110,6 +122,7 @@
                                     <td>{{data.nombre_fuente}}</td>
                                     <td>{{formatoNumero(data.valor_estimado)}}</td>
                                     <td>{{formatoNumero(data.valor_vigencia)}}</td>
+                                    <td>{{data.contacto_respon}}</td>
                                     <td>
                                         <button type="button" class="btn btn-danger btn-sm m-1" @click="elimina(data.id, index)">
                                             Eliminar
