@@ -251,12 +251,16 @@
     </head>
 
     <body>
-        <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
+        <!-- <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;"> -->
+        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+        <span id="todastablas2"></span>
+
+        <div>
             <div id="myapp" style="height:inherit;" v-cloak>
                 <div id="cargando" v-if="loading" class="loading">
 					<span>Cargando...</span>
 				</div>
-                <div class="row">
+                <div>
                     <table>
                         <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
                         <tr><?php menu_desplegable("ccpet");?></tr>
@@ -685,7 +689,7 @@
                     </div>
 
 
-                    <div class="row" style="margin: 10px -5px 0px; height:300px; width:99.6%; overflow-x:hidden;" >
+                    <div class="row" style="margin: 10px -5px 0px; height:350px; width:99.6%; overflow-x:hidden;" >
                         <div class="col-12">
                             <table class="table table-bordered table-hover">
                                 <thead>
@@ -917,7 +921,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        <!-- </div> -->
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
