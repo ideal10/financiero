@@ -178,7 +178,7 @@
                                             <label class="form-label">Concepto contable <span class="text-danger fw-bolder">*</span>:</label>
                                             <select v-model="selectConcepto">
                                                 <option disabled selected>Seleccione</option>
-                                                <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo+'-'+data.nombre">
+                                                <option v-for="(data,index) in arrConceptos" :key="index" :value="data.codigo">
                                                     {{ data.codigo+"-"+data.nombre}}
                                                 </option>
                                             </select>
@@ -274,9 +274,9 @@
                                                 <td>{{ data.cuenta }} - {{ data.nombre_cuenta }}</td>
                                                 <td>{{ data.seccion }} - {{ data.nombre_seccion }}</td>
                                                 <td>{{ data.fuente }} - {{ data.nombre_fuente }}</td>
-                                                <td>{{ data.concepto }}</td>
+                                                <td>{{ data.concepto.codigo+" - "+data.concepto.nombre }}</td>
                                                 <td>{{ data.cuenta_clasificadora }}</td>
-                                                <td>{{ data.porcentaje }}%</td>
+                                                <td class="text-center">{{ data.porcentaje }}%</td>
                                                 <td>
                                                     <div class="d-flex justify-center">
                                                         <button type="button" @click="del(index)" class="btn btn-danger">x</button>
@@ -284,6 +284,12 @@
                                                 </td>
                                             </tr>
                                         </tbody>
+                                        <tfoot>
+                                            <tr class="bg-secondary fw-bold">
+                                                <td colspan="5" class="text-right">Total:</td>
+                                                <td class="text-center">{{intTotalPorcentaje}}%</td>
+                                            </tr>
+                                        </tfoot>
                                     </table>
                                 </div>
                             </div>

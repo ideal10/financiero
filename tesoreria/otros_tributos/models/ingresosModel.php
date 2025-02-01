@@ -56,7 +56,7 @@
                     VALUES (?,?,?,?,?,?,?,?,?,?)";
                     $arrData = [
                         $id,
-                        $idConcepto,
+                        $idConcepto."-",
                         '4',
                         $tipoConcepto,
                         $porcentaje,
@@ -97,7 +97,7 @@
         public function updateTesoIngreso($arrCabecera){
             insertAuditoria("teso_auditoria","teso_funciones_id",1,"Editar",$arrCabecera['codigo']);
             $sql = "UPDATE tesoingresos SET codigo=?,nombre=?,tipo=?,estado=?,terceros=?,is_tercero=?,
-            tipoIngreso=?,gravado=?, is_cuenta=? 
+            tipoIngreso=?,gravado=?, is_cuenta=?
             WHERE codigo = '$arrCabecera[codigo]'";
             $arrData = [
                 $arrCabecera['codigo'],
@@ -274,6 +274,6 @@
                 WHERE nombre like '$search%' OR codigo like '$search%'")['total'];
             return $request;
         }
-        
+
     }
 ?>

@@ -33,7 +33,6 @@
         public function save(){
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
-                //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
@@ -109,11 +108,12 @@
                             }
                             $arrIngreso['clasificador'] = $clasificador;
                         }
+                        $arrDetalles['id_concepto']=$arrDetalles['concepto'];
                         $arrDetalles['concepto'] = $this->selectConcepto($arrDetalles['concepto']);
                     }
-                    
+
                     if($arrIngreso['tipo']=="C"){
-                        
+
                         $arrDetalles = $this->selectIngresoDet($codigo,true);
                         $rows = count($arrDetalles);
                         for ($i=0; $i < $rows ; $i++) {
@@ -129,18 +129,19 @@
                             }
                             $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
                             $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
+                            $concepto = explode("-",$arrDetalles[$i]['concepto']);
                             $arrDetalles[$i]['seccion'] = $seccion['codigo'];
                             $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
                             $arrDetalles[$i]['fuente'] = $fuente['codigo'];
                             $arrDetalles[$i]['nombre_fuente'] = $fuente['nombre'];
                             $arrDetalles[$i]['cuenta'] = $arrDetalles[$i]['cuentapres'];
                             $arrDetalles[$i]['nombre_cuenta'] = $arrDetalles[$i]['nombre'];
-                            $arrDetalles[$i]['id_concepto'] = $arrDetalles[$i]['concepto'];
+                            $arrDetalles[$i]['id_concepto'] = $concepto[0];
                             $arrDetalles[$i]['tipo_concepto'] = $arrDetalles[$i]['tipoconce'];
-                            $arrDetalles[$i]['concepto'] = $this->selectConcepto($arrDetalles[$i]['concepto']);
+                            $arrDetalles[$i]['concepto'] = $this->selectConcepto($concepto[0]);
                         }
                     }
-                    
+
                     $arrIngreso['precio'] = $this->selectPrecio($codigo);
                     $arrIngreso['detalles'] = $arrDetalles;
 
@@ -155,7 +156,7 @@
                     $request['consecutivos'] = getConsecutivos("tesoingresos","codigo");
                     $request['secciones']=$arrSecciones;
                     $request['status']=true;
-                    
+
                 }else{
                     $data = getConsecutivos("tesoingresos","codigo");
                     $request['status']=false;

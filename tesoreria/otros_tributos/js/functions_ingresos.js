@@ -28,6 +28,7 @@ var app = new Vue({
             intPorcentaje:100,
             intResultsFuente:0,
             intPrecio:0,
+            intTotalPorcentaje:0,
             strSearch:"",
             strNombre:"",
             arrConceptos:[],
@@ -120,7 +121,7 @@ var app = new Vue({
                 this.intPrecio = ingreso.precio;
                 this.arrDetalleFuentes = ingreso.fuentes;
                 this.intPorcentaje = ingreso.tipo =="S" ? detalles.porcentaje : "";
-                this.selectConcepto = detalles.concepto;
+                this.selectConcepto = detalles.id_concepto;
                 this.selectIsPresupuesto = ingreso.is_cuenta == "" || ingreso.is_cuenta == null || ingreso.is_cuenta == 0 ? 2 : ingreso.is_cuenta;
                 if(this.selectTerceros == 2 && this.selectIsPresupuesto == 2){
                     this.intType = ingreso.clasificador;
@@ -135,13 +136,18 @@ var app = new Vue({
                 }
                 if(this.selectSimple == "C"){
                     this.arrDetalleIngreso = detalles
+                    this.arrDetalleIngreso.forEach(e => {
+                        let objConcepto = app.arrConceptos.filter(function(f){return f.codigo == e.id_concepto})[0];
+                        e.concepto = objConcepto;
+                    });
                     this.selectConcepto = "";
                 }
+                this.getTotalPorcentaje();
             }else{
                 let consecutivo = objData.consecutivo;
                 window.location.href='teso-ingresosOtrosTributosEditar.php?id='+consecutivo;
             }
-            
+
         },
         search: async function(option=""){
             let search = "";
@@ -237,6 +243,10 @@ var app = new Vue({
 				this.arrDetalleFuentes = [];
 			}
         },
+        getTotalPorcentaje:function(){
+            this.intTotalPorcentaje = 0;
+            this.arrDetalleIngreso.forEach(el=>{app.intTotalPorcentaje+=parseFloat(el.porcentaje)});
+        },
         add: function(){
             let clasificador = "";
             let cuentaCodigo = this.objCuenta.codigo;
@@ -273,21 +283,21 @@ var app = new Vue({
             }
             let totalPorcentaje = porcentaje;
             if(arrDetalleCuentas.length > 0){
-                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=el.porcentaje});
+                arrDetalleCuentas.forEach(el=>{totalPorcentaje+=parseFloat(el.porcentaje)});
                 if(totalPorcentaje > 100){
                     Swal.fire("Error","La suma de porcentajes no debe ser mayor a 100","error");
                     return false;
                 }
             }
-            let idConcepto = this.selectConcepto.substring(0,2);
+            let objConcepto = this.arrConceptos.filter(function(e){return e.codigo == app.selectConcepto})[0];
             let objSeccion = JSON.parse(JSON.stringify(app.arrSecciones.filter(function(e){return e.codigo == app.selectSeccion})[0]));
             arrDetalleCuentas.push({
                     "cuenta":this.selectTerceros == 2 ? cuentaCodigo : "",
                     "nombre_cuenta":this.selectTerceros == 2 ? cuentaNombre : "",
-                    "concepto":this.selectConcepto,
+                    "concepto":objConcepto,
                     "cuenta_clasificadora":clasificador,
                     "porcentaje":porcentaje,
-                    "id_concepto":idConcepto,
+                    "id_concepto":objConcepto.codigo,
                     "tipo_concepto":this.selectSimple,
                     "fuente":this.objFuenteComp.codigo,
                     "seccion":objSeccion.codigo,
@@ -296,6 +306,7 @@ var app = new Vue({
                 }
             );
             this.arrDetalleIngreso = arrDetalleCuentas;
+            this.getTotalPorcentaje();
         },
         del: function(index=-1){
             if(index>=0){
@@ -303,6 +314,7 @@ var app = new Vue({
 			}else{
 				this.arrDetalleIngreso = [];
 			}
+            this.getTotalPorcentaje();
         },
         afectaPresupuesto:function(){
             const vueContext = this;
@@ -333,16 +345,9 @@ var app = new Vue({
                 Swal.fire("Error","Debe seleccionar si es con terceros o no","error");
                 return false;
             }
-            if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
-                Swal.fire("Error","El porcentaje no puede ser igual a 0 y mayor a 100","error");
-                return false;
-            }
-            if(this.selectConcepto ==""){
-                Swal.fire("Error","Debe elegir el concepto contable","error");
-                return false;
-            }
-            let arrConcepto = this.selectConcepto.split("-");
-            let idConcepto = arrConcepto[0];
+
+            let objConcepto = this.arrConceptos.filter(function(e){return e.codigo == app.selectConcepto})[0];
+            let idConcepto = objConcepto.codigo;
             let cuenta ="";
             let fuentes = [];
             let clasificador = "";
@@ -379,6 +384,16 @@ var app = new Vue({
                     }
                 }
 
+            }
+            if(this.selectSimple == "S"){
+                if(this.intPorcentaje <= 0 || this.intPorcentaje > 100){
+                    Swal.fire("Error","El porcentaje no puede ser igual a 0 o mayor a 100","error");
+                    return false;
+                }
+                if(this.selectConcepto ==""){
+                    Swal.fire("Error","Debe elegir el concepto contable","error");
+                    return false;
+                }
             }
             if(this.selectSimple == "C"){
                 let totalCuentas = this.arrDetalleIngreso.length
