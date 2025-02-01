@@ -109,6 +109,7 @@
                                     <tr class="text-center">
                                         <th>Código</th>
                                         <th>Nombre</th>
+                                        <th>Tipo</th>
                                         <th>Presupuesto</th>
                                         <th>Destino/Tercero</th>
                                         <th>Afecta presupuesto</th>
@@ -120,13 +121,14 @@
                                     <tr @dblclick="editItem(data.codigo)" style="height:50px;" v-for="(data,index) in arrData"  :key="index"
                                     :class="[(data.cuentapres == '' && data.is_tercero==2 && data.is_cuenta==2 ? 'bg-warning text-black' : ''),
                                     (data.estado_cuenta == 2  && data.is_tercero== 2 && data.is_cuenta== 2 ? 'bg-danger text-white' : '')]">
-                                        <td >{{ data.codigo}}</td>
+                                        <td class="text-center">{{ data.codigo}}</td>
                                         <td >{{ data.nombre}}</td>
-                                        <td >{{ data.cuentapres}}</td>
+                                        <td class="text-center">{{ data.tipo == "S" ? "Simple" : "Compuesto"}}</td>
+                                        <td >{{ data.tipo == "S" ? data.cuentapres : ""}}</td>
                                         <td >{{data.terceros}}</td>
-                                        <td align="center">{{data.is_cuenta == "1" ? "No" : data.is_cuenta !=null && data.is_cuenta == 2 ? "Si" : ""}}</td>
-                                        <td >{{ data.concepto}}</td>
-                                        <td >{{ data.tipoingreso}}</td>
+                                        <td class="text-center">{{data.is_cuenta == "1" && data.tipo == "S" ? "No" : data.is_cuenta !=null && data.is_cuenta == 2 && data.tipo == "S"? "Si" : ""}}</td>
+                                        <td class="text-center">{{ data.concepto}}</td>
+                                        <td class="text-center">{{ data.tipoingreso}}</td>
                                     </tr>
                                 </tbody>
                             </table>
