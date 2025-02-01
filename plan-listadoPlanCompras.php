@@ -97,7 +97,6 @@
                                     <th>Valor estimado</th>
                                     <th>Valor estimado vigencia</th>
                                     <th>Responsable</th>
-                                    <th>Opción</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -111,11 +110,6 @@
                                     <td>{{formatoNumero(data.valor_estimado)}}</td>
                                     <td>{{formatoNumero(data.valor_vigencia)}}</td>
                                     <td>{{data.contacto_respon}}</td>
-                                    <td>
-                                        <button type="button" class="btn btn-danger btn-sm m-1" @click="elimina(data.id, index)">
-                                            Eliminar
-                                        </button>
-                                    </td>
                                 </tr>
                             </tbody>
                         </table>
