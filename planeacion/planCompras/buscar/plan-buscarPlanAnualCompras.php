@@ -3,6 +3,7 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
     session_start();
+    header('Content-Type: application/json');
 
     class buscaPaa {
         private $linkbd;
@@ -22,7 +23,8 @@
                 F.nombre AS nombre_fuente,
                 PAA.valortotalest AS valor_estimado,
                 PAA.valorestvigactual AS valor_vigencia,
-                PAA.id
+                PAA.id,
+                PAA.contacto_respon
                 FROM contraplancompras AS PAA
                 INNER JOIN plan_modalidad_seleccion AS M
                 ON PAA.modalidad = M.codigo
@@ -31,9 +33,21 @@
                 WHERE PAA.vigencia = '$vigActual' AND PAA.estado = 'S'
                 ORDER BY PAA.id ASC";
                 $data = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
-                echo json_encode($data,JSON_UNESCAPED_UNICODE);
+
+                $arrResponse = array(
+                    "data" => $data,
+                    "responsables" => $this->filtraCargos($vigActual)
+                );
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+
+        private function filtraCargos($vigencia) {
+            $sql = "SELECT DISTINCT contacto_respon FROM contraplancompras WHERE vigencia = '$vigencia'";
+            $data = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+            return $data;
         }
 
         public function elimina() {

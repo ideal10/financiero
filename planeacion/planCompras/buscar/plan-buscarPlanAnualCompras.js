@@ -10,6 +10,8 @@ var app = new Vue({
         tableData: '',
         isLoading: false,
         txtSearch: '',
+        responsables: '',
+        responsable: '',
     }, 
     async mounted() {
         this.get();
@@ -22,8 +24,9 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrData = objData;
-            this.arrDataCopy = objData;
+            this.arrData = objData.data;
+            this.arrDataCopy = objData.data;
+            this.responsables = objData.responsables;
             this.isLoading = false;
         },
         
@@ -31,6 +34,19 @@ var app = new Vue({
             let search = "";
             search = this.txtSearch.toLowerCase();
             this.arrData = [...this.arrDataCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.descripcion.toLowerCase().includes(search))];
+        },
+
+        filtroResponsable() {
+            this.isLoading = true;
+            if (this.responsable == "") {
+                this.arrData = this.arrDataCopy;
+                this.isLoading = false;
+                return false;
+            }
+            let search = "";
+            search = this.responsable.toLowerCase();
+            this.arrData = [...this.arrDataCopy.filter(e=>e.contacto_respon.toLowerCase().includes(search))];
+            this.isLoading = false;
         },
 
         async elimina(id, index) {
@@ -64,7 +80,23 @@ var app = new Vue({
         },
 
         printPDF: function(){
-            window.open('plan-plancompraspdf.php','_blank')
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = "plan-plancompraspdf.php";       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("consecutivo",this.consecutivo);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
         printExcel: function(){
             window.open('plan-plancomprasexcel.php','_blank')
