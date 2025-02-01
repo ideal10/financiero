@@ -60,7 +60,7 @@
                         }else{
                             $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
                             $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_det WHERE codigo = '$codigo' AND estado = 'S'";
-                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,tf.seccion,tf.concepto
+                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,tf.seccion,tf.concepto,tf.cuentapres
                             FROM tesoingresos_det tf
                             INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                             WHERE codigo = '$codigo' AND estado = 'S' ";
@@ -120,7 +120,8 @@
                 if($intCausacion == 1){
                     $ingreso = $data['ingreso'];
                     $fuente = $data['fuente'];
-                    $arrConcepto = getConceptoDet($fuente['concepto'],4,"C",$centroCosto);
+                    $idConcepto = explode("-",$fuente['concepto'])[0];
+                    $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
@@ -140,9 +141,9 @@
                         $this->insert($sql,$arrValuesDet);
                     }
                 }
-                $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion)
-                VALUES(?,?,?,?,?,?,?)";
-                $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$centroCosto,$data['fuente']['codigo'],$data['centro']['codigo']];
+                $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres)
+                VALUES(?,?,?,?,?,?,?,?)";
+                $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$centroCosto,$data['fuente']['codigo'],$data['centro']['codigo'],$data['fuente']['cuentapres']];
                 $request = $this->insert($sql,$arrValues);
             }
             return $request;

@@ -31,7 +31,6 @@
                                 if(!is_array($arrData) || empty($arrData)){
                                     $arrResponse = array("status"=>false,"msg"=>"No hay ingresos para guardar.");
                                 }else{
-                                    //dep($arrData);exit;
                                     $intCausacion = intval($_POST['causacion']);
                                     $strFecha = strClean($_POST['fecha']);
                                     $strConcepto = strClean(replaceChar($_POST['concepto']));

@@ -71,22 +71,9 @@
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
                         LEFT JOIN tesoingresos_det idet ON idet.codigo = i.codigo AND idet.fuente = det.fuente AND idet.seccion = det.seccion
+                        AND idet.cuentapres = det.cuentapres
                         WHERE id_recaudo = $id";
                     $requestDet = $this->select_all($sqlDet);
-                    /* $totalDet = count($requestDet);
-                    if($totalDet > 0){
-                        for ($j=0; $j < $totalDet ; $j++) {
-                            $det = $requestDet[$j];
-                            $sql = "SELECT concepto,cuentapres,cuenta_clasificadora FROM tesoingresos_det
-                             WHERE codigo = '{$det['codigo_ingreso']}' AND fuente = '{$det['codigo_fuente']}'
-                             AND seccion = '{$det['codigo_cc']}' AND modulo = 4";
-                            $tesoDet = $this->select($sql);
-                            $det['cuentapres'] = $tesoDet['cuentapres'] != "" ? $tesoDet['cuentapres'] : "";
-                            $det['cuenta_clasificadora'] = $tesoDet['cuenta_clasificadora'] != "" ? $tesoDet['cuenta_clasificadora'] : "";
-                            $det['concepto'] = $tesoDet['concepto'] != "" ? $tesoDet['concepto'] : "";
-                            $requestDet[$j] = $det;
-                        }
-                    } */
                     $request[$i]['det'] = $requestDet;
                 }
             }
@@ -136,7 +123,8 @@
                 $flagPtto = true;
                 $flagComp = true;
                 $centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
-                $arrConcepto = getConceptoDet($data['concepto'],4,"C",$centroCosto);
+                $idConcepto = explode("-",$data['concepto'])[0];
+                $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
                 $valorPtto = $data['valor'];
                 if($data['cuentapres'] !="" && $valorPtto > 0){
                     //$intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
