@@ -126,12 +126,12 @@
 
 									<div class="form-control w-15" v-show="tipoDocumento==2">
 										<label class="form-label" for="">Acto administrativo<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="numero_acto" class="text-center" readonly disabled>
+										<input type="text" v-model="numero_acto" class="text-center" disabled>
 									</div>
 
 									<div class="form-control w-15" v-show="tipoDocumento==2">
 										<label class="form-label" for="">Fecha acto adm.<span class="text-danger fw-bolder">*</span></label>
-										<input type="date" v-model="fecha_acto" class="text-center" readonly disabled>
+										<input type="date" v-model="fecha_acto" class="text-center" disabled>
 									</div>
 								</div>
 
