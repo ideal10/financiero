@@ -54,7 +54,7 @@
                     $id = $request[$i]['codigo'];
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
-                    $sqlDet = "SELECT
+                    $sqlDet = "SELECT DISTINCT
                         det.ingreso as codigo_ingreso,
                         det.valor,
                         det.estado,
@@ -62,14 +62,18 @@
                         COALESCE(cc.nombre,'') as nombre_centro,
                         det.fuente as codigo_fuente,
                         COALESCE(f.nombre,'') as nombre_fuente,
-                        COALESCE(i.nombre,'') as nombre_ingreso
+                        COALESCE(i.nombre,'') as nombre_ingreso,
+                        idet.cuentapres,
+                        idet.cuenta_clasificadora,
+                        idet.concepto
                         FROM tesosinrecaudos_det det
                         LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
+                        LEFT JOIN tesoingresos_det idet ON idet.codigo = i.codigo AND idet.fuente = det.fuente AND idet.seccion = det.seccion
                         WHERE id_recaudo = $id";
                     $requestDet = $this->select_all($sqlDet);
-                    $totalDet = count($requestDet);
+                    /* $totalDet = count($requestDet);
                     if($totalDet > 0){
                         for ($j=0; $j < $totalDet ; $j++) {
                             $det = $requestDet[$j];
@@ -82,7 +86,7 @@
                             $det['concepto'] = $tesoDet['concepto'] != "" ? $tesoDet['concepto'] : "";
                             $requestDet[$j] = $det;
                         }
-                    }
+                    } */
                     $request[$i]['det'] = $requestDet;
                 }
             }
