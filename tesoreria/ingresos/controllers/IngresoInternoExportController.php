@@ -12,6 +12,8 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 $arrBanco = json_decode($_POST['banco'],true);
+                $arrPres = json_decode($_POST["pres"], true);
+                $totalPres = $_POST["totalPres"];
                 if(!empty($arrData)){
                     $arrFecha = explode("-",$arrData['fecha']);
                     $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
@@ -103,7 +105,24 @@
                     $pdf->MultiCell(190,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    if(!empty($arrDet)){
+                    $agrupadoPorCodigo = [];
+
+                    foreach ($arrDet as $item) {
+                        $codigo = $item['codigo_ingreso'];
+                        if (!isset($agrupadoPorCodigo[$codigo])) {
+                            $agrupadoPorCodigo[$codigo] = [
+                                'codigo_ingreso' => $codigo,
+                                'nombre_ingreso' => $item['nombre_ingreso'],
+                                'valor' => 0
+                            ];
+                        }
+                        $agrupadoPorCodigo[$codigo]['valor'] += $item['valor'];
+                    }
+                    
+                    // Convertir el array agrupado a un array indexado
+                    $arrDetAgrupado = array_values($agrupadoPorCodigo);
+
+                    if(!empty($arrDetAgrupado)){
                         $pdf->SetFillColor(153,221,255);
                         $pdf->SetFont('helvetica','B',10);
                         $pdf->SetTextColor(0,0,0);
@@ -111,7 +130,7 @@
                         $pdf->MultiCell(40,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         $fill = true;
-                        foreach ($arrDet as $data) {
+                        foreach ($arrDetAgrupado as $data) {
                             $pdf->SetFillColor(245,245,245);
                             $pdf->SetFont('helvetica','',9);
                             $height = 5;
@@ -132,6 +151,43 @@
                         $pdf->SetTextColor(0,0,0);
                         $pdf->MultiCell(40,4,formatNum($arrData['valor']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
+                    $pdf->ln();
+                    $pdf->SetFillColor(51, 153, 204);
+                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFont('Helvetica','b',11);
+                    $pdf->MultiCell(190,4,"Discriminación presupuestal","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    if (!empty($arrPres)) {
+                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetFont('helvetica','B',10);
+                        $pdf->SetTextColor(0,0,0);
+                        $pdf->MultiCell(150,4,"Descripcion","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(40,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $fill = true;
+
+                        foreach ($arrPres as $data) {
+                            $pdf->SetFillColor(245,245,245);
+                            $pdf->SetFont('helvetica','',9);
+                            $height = 5;
+                            $pdf->MultiCell(150,$height,$data['cuenta']." ".$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(40,$height,formatNum($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->ln();
+                            $fill = !$fill;
+                            if($pdf->GetY()>230){
+                                $pdf->AddPage();
+                            }
+                        }
+                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetFont('helvetica','B',9);
+                        $pdf->SetTextColor(0,0,0);
+                        $pdf->MultiCell(150,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+                        $pdf->SetFillColor(255,255,255);
+                        $pdf->SetTextColor(0,0,0);
+                        $pdf->MultiCell(40,4,formatNum($totalPres),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                    }
+
                     $pdf->ln();
                     $pdf->ln();
                     $pdf->ln();

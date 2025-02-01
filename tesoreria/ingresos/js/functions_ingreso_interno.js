@@ -250,6 +250,8 @@ var app = new Vue({
             addField("action","pdf");
             addField("data",JSON.stringify(this.recibo));
             addField("banco",JSON.stringify(this.objCuenta));
+            addField("pres",JSON.stringify(this.arrPres));
+            addField("totalPres",JSON.stringify(this.txtTotalPres));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
