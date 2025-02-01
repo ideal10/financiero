@@ -103,7 +103,24 @@
                     $pdf->MultiCell(190,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    if(!empty($arrDet)){
+                    $agrupadoPorCodigo = [];
+
+                    foreach ($arrDet as $item) {
+                        $codigo = $item['codigo_ingreso'];
+                        if (!isset($agrupadoPorCodigo[$codigo])) {
+                            $agrupadoPorCodigo[$codigo] = [
+                                'codigo_ingreso' => $codigo,
+                                'nombre_ingreso' => $item['nombre_ingreso'],
+                                'valor' => 0
+                            ];
+                        }
+                        $agrupadoPorCodigo[$codigo]['valor'] += $item['valor'];
+                    }
+                    
+                    // Convertir el array agrupado a un array indexado
+                    $arrDetAgrupado = array_values($agrupadoPorCodigo);
+
+                    if(!empty($arrDetAgrupado)){
                         $pdf->SetFillColor(153,221,255);
                         $pdf->SetFont('helvetica','B',10);
                         $pdf->SetTextColor(0,0,0);
@@ -111,7 +128,7 @@
                         $pdf->MultiCell(40,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         $fill = true;
-                        foreach ($arrDet as $data) {
+                        foreach ($arrDetAgrupado as $data) {
                             $pdf->SetFillColor(245,245,245);
                             $pdf->SetFont('helvetica','',9);
                             $height = 5;
