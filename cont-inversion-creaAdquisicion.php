@@ -2,7 +2,7 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
-	cargarcodigopag($_GET[codpag],$_SESSION['nivel']);
+	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
 	header('Cache-control: private'); // Arregla IE 6
 	date_default_timezone_set('America/Bogota');
 ?>
@@ -342,7 +342,7 @@
                                 <div class="col-md-2" style="padding: 4px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 4px">
-                                            <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                            <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="">
                                         </div>
                                         <div class="col-md-4" style="padding: 4px; padding-top: 15px">
                                             <a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
@@ -421,7 +421,7 @@
                             <div class="modal-mask">
                                 <div class="modal-wrapper">
                                     <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                        <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                             <div class="modal-header">
                                                 <h5 class="modal-title">Cuentas</h5>
                                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -495,7 +495,7 @@
                                 <div class="col-md-2" style="padding: 4px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 4px">
-                                            <input type="text" id="fecha2" name="fecha2" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                            <input type="text" id="fecha2" name="fecha2" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="">
                                         </div>
                                         <div class="col-md-4" style="padding: 4px; padding-top: 15px">
                                             <a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
@@ -621,7 +621,7 @@
                             <div class="modal-mask">
                                 <div class="modal-wrapper">
                                     <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                        <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                             <div class="modal-header">
                                                 <h5 class="modal-title">Cuentas</h5>
                                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
