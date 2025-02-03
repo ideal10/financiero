@@ -524,7 +524,10 @@ var app = new Vue({
 
         verificarCpc: function(index, cuenta_ccpet_v){
 
-            axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=tieneCpc&cuenta=' + cuenta_ccpet_v)
+            if(cuenta_ccpet_v == '2.1.1.01.01.001.10'){
+                Swal.fire("Atención!","Esta cuenta no requiere CPC","warning");
+            }else{
+                axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=tieneCpc&cuenta=' + cuenta_ccpet_v)
                     .then((response) => {
 
                     if(response.data.tieneCpc == null){
@@ -545,10 +548,14 @@ var app = new Vue({
                         Swal.fire("Atención!","Esta cuenta no requiere CPC","warning");
                     }
                 });
+            }
+            
         },
 
         verificaCpcGuardar: async function(cuenta_buscar){
             let result = false;
+            if(cuenta_buscar == '2.1.1.01.01.001.10')
+                return result;
             await axios.post('presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php?action=tieneCpc&cuenta=' + cuenta_buscar)
                     .then((response) => {
 
