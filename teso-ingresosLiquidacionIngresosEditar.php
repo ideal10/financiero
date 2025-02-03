@@ -80,7 +80,7 @@
                 <div>
                     <div>
                         <div class="d-flex w-50">
-                            <div class="form-control w-50">
+                            <div class="form-control">
                                 <label class="form-label" for="">Número reconocimiento:</label>
                                 <div class="d-flex">
                                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
@@ -95,7 +95,7 @@
                                     <option value="301">Documento reversado</option>
                                 </select>
                             </div>
-                            <div class="form-control w-25" v-if="txtStatus == 'P'">
+                            <div class="form-control" v-if="txtStatus == 'P'">
                                 <label class="form-label">Nro. Comprobante de Ingreso:</label>
                                 <div class="d-flex">
                                     <input type="number" class="text-center" :value="txtIngresoInterno" disabled>
