@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/vendor/autoload.php';
+require '../../../vendor/autoload.php';
 
 use Laravel\Route;
 use Laravel\DB;
@@ -18,10 +18,11 @@ use Laravel\DB;
             parent::__construct();
         }
 
-        public function selectEstado(int $intId) {
+        /* public function selectEstado(int $intId) {
             $this->intId = $intId;
 
-            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+            //$tenant_db = DB::connectWithDomain(Route::currentDomain());
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
             $stmt = $tenant_db->prepare('SELECT * FROM `estado_cuentas` WHERE `id` = ? LIMIT 1');
             $stmt->bind_param('i', $intId);
@@ -37,9 +38,50 @@ use Laravel\DB;
             $tenant_db->close();
 
             return $data;
+        } */
+
+        public function selectEstado(int $intId) {
+            $this->intId = $intId;
+        
+            // Asegurarse de que el método de conexión existe y devuelve un MySQLi válido
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+        
+            if (!$tenant_db) {
+                throw new \Exception("Error de conexión con la base de datos.");
+            }
+        
+            $stmt = $tenant_db->prepare('SELECT * FROM `estado_cuentas` WHERE `id` = ? LIMIT 1');
+        
+            if (!$stmt) {
+                $tenant_db->close();
+                throw new \Exception("Error en la preparación de la consulta.");
+            }
+        
+            $stmt->bind_param('i', $intId);
+        
+            if (!$stmt->execute()) {
+                $stmt->close();
+                $tenant_db->close();
+                throw new \Exception("Error en la ejecución de la consulta.");
+            }
+        
+            $result = $stmt->get_result();
+        
+            if (!$result || $result->num_rows === 0) {
+                $stmt->close();
+                $tenant_db->close();
+                return []; // Retorna un array vacío si no encuentra resultados
+            }
+        
+            $data = $result->fetch_assoc();
+        
+            $stmt->close();
+            $tenant_db->close();
+        
+            return $data;
         }
 
-        public function insertFacturaPredial(int $intId, array $data) {
+        /* public function insertFacturaPredial(int $intId, array $data) {
             $this->intId = $intId;
             $this->intIdUser = $_SESSION['idusuario'];
 
@@ -70,6 +112,70 @@ use Laravel\DB;
             }
 
             return false;
+        } */
+
+        public function insertFacturaPredial(int $intId, array $data) {
+            $this->intId = $intId;
+            $this->intIdUser = $_SESSION['idusuario'] ?? null; // Verificamos que la sesión esté definida
+        
+            if (!$this->intIdUser) {
+                throw new \Exception("Usuario no autenticado.");
+            }
+        
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+        
+            if (!$tenant_db) {
+                throw new \Exception("Error de conexión con la base de datos.");
+            }
+        
+            // Verificar si la factura ya existe
+            $stmt = $tenant_db->prepare('SELECT * FROM `factura_predials` WHERE `id` = ? LIMIT 1');
+        
+            if (!$stmt) {
+                throw new \Exception("Error en la preparación de la consulta SELECT.");
+            }
+        
+            $stmt->bind_param('i', $this->intId);
+            
+            if (!$stmt->execute()) {
+                $stmt->close();
+                $tenant_db->close();
+                return false;
+            }
+        
+            $result = $stmt->get_result(); // Obtener el resultado correctamente
+            $exists = $result->num_rows > 0; // Contar filas
+        
+            $stmt->close(); // Cerrar el statement antes de una nueva consulta
+        
+            if ($exists) {
+                $tenant_db->close();
+                return 'existe';
+            }
+        
+            // Insertar nueva factura
+            $stmt = $tenant_db->prepare('INSERT INTO `factura_predials` (`ip`, `data`, `user_id`, `created_at`, `updated_at`) VALUES (?, ?, ?, ?, ?)');
+        
+            if (!$stmt) {
+                throw new \Exception("Error en la preparación de la consulta INSERT.");
+            }
+        
+            $ip = getRealIP();
+            $jsonData = json_encode($data, JSON_UNESCAPED_UNICODE);
+            $timestamp = date('Y-m-d H:i:s');
+        
+            $stmt->bind_param('ssiss', $ip, $jsonData, $this->intIdUser, $timestamp, $timestamp);
+        
+            if (!$stmt->execute()) {
+                $stmt->close();
+                $tenant_db->close();
+                return false;
+            }
+        
+            $stmt->close();
+            $tenant_db->close();
+        
+            return true; // Ahora retornamos `true` en lugar de `''`
         }
 
         public function insertLiquidaPredial(array $data,int $idLiquidacion){
