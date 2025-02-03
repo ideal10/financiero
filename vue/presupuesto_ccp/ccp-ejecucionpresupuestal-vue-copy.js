@@ -81,7 +81,8 @@ var app = new Vue({
         selectUnidad: '-1',
 
         basesApp: [],
-        fechaIni: new Date(new Date().setDate(1)).toISOString().split("T")[0],
+        //fechaIni: new Date(new Date().setDate(1)).toISOString().split("T")[0],
+        fechaIni: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
         fechaFin: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
     },
 
