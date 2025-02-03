@@ -2,6 +2,7 @@
 
 require __DIR__ . '../../../vendor/autoload.php';
 
+
 use Laravel\Route;
 use Laravel\DB;
 
