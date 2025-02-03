@@ -88,7 +88,7 @@
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 101">
-                            <h2 class="titulos m-0">Ingresos internos</h2>
+                            <h2 class="titulos m-0">Comprobante de Ingresos</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                             <div class="w-100">
                                 <div class="d-flex">
@@ -200,7 +200,7 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Buscar ingresos internos</h5>
+                            <h5 class="modal-title">Buscar ingresos</h5>
                             <button type="button" @click="isModalReversar=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
@@ -236,7 +236,7 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Buscar liquidacion de ingresos internos</h5>
+                            <h5 class="modal-title">Buscar Reconocimiento de ingresos</h5>
                             <button type="button" @click="isModal=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">

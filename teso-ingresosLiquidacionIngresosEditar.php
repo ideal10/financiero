@@ -81,7 +81,7 @@
                     <div>
                         <div class="d-flex w-50">
                             <div class="form-control w-50">
-                                <label class="form-label" for="">Código:</label>
+                                <label class="form-label" for="">Número reconocimiento:</label>
                                 <div class="d-flex">
                                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
                                     <input type="text"  style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
@@ -96,7 +96,7 @@
                                 </select>
                             </div>
                             <div class="form-control w-25" v-if="txtStatus == 'P'">
-                                <label class="form-label">Ingreso interno:</label>
+                                <label class="form-label">Nro. Comprobante de Ingreso:</label>
                                 <div class="d-flex">
                                     <input type="number" class="text-center" :value="txtIngresoInterno" disabled>
                                     <button type="button" class="btn btn-primary" @click="mypop=window.open('teso-ingresoInternoEditar?id='+txtIngresoInterno,'',''); mypop.focus();">Ver</button>
@@ -112,7 +112,7 @@
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 101">
-                            <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
+                            <h2 class="titulos m-0">Reconocimiento de ingresos nro. {{ txtConsecutivo }}</h2>
                             <div class="d-flex w-100">
                                 <div class="form-control w-25">
                                     <label class="form-label">Fecha:</label>
@@ -161,7 +161,7 @@
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 301">
-                            <h2 class="titulos m-0">Liquidación de ingreso interno reversado</h2>
+                            <h2 class="titulos m-0">Reconocimiento de ingreso reversado</h2>
                             <div class="w-100">
                                 <div class="d-flex">
                                     <div class="form-control">

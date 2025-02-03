@@ -24,8 +24,8 @@
                     // set document information
                     $pdf->SetCreator(PDF_CREATOR);
                     $pdf->SetAuthor('IDEALSAS');
-                    $pdf->SetTitle('LIQUIDACION DE INGRESOS INTERNOS');
-                    $pdf->SetSubject('LIQUIDACION DE INGRESOS INTERNOS');
+                    $pdf->SetTitle('RECONOCIMIENTO DE INGRESOS');
+                    $pdf->SetSubject('RECONOCIMIENTO DE INGRESOS');
                     $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
                     $pdf->SetMargins(10, 38, 10);// set margins
                     $pdf->SetHeaderMargin(38);// set margins
@@ -155,7 +155,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"RECIBO LIQUIDACION RECAUDOS",'T',0,'C');
+            $this->Cell(164,12,"RECIBO RECONOCIMIENTO DE INGRESOS",'T',0,'C');
 
 
             $this->SetFont('helvetica','B',7);

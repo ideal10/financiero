@@ -87,7 +87,7 @@
                         </div>
                     </div>
                     <div v-if="selectMovimiento == 101">
-                        <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
+                        <h2 class="titulos m-0">Reconocimiento de ingresos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                         <div class="d-flex w-100">
                             <div class="form-control w-25">
@@ -176,7 +176,7 @@
                         </div>
                     </div>
                     <div v-if="selectMovimiento == 301">
-                        <h2 class="titulos m-0">Reversar liquidación de ingresos internos</h2>
+                        <h2 class="titulos m-0">Reversar Reconocimiento de ingresos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                         <div class="w-100">
                             <div class="d-flex">
@@ -185,7 +185,7 @@
                                     <input type="date" v-model="txtFechaRev">
                                 </div>
                                 <div class="form-control pb-3">
-                                    <label class="form-label">No. de liquidación <span class="text-danger fw-bolder">*</span>:</label>
+                                    <label class="form-label">No. de Reconocimiento <span class="text-danger fw-bolder">*</span>:</label>
                                     <input type="text" class="bg-warning cursor-pointer"  @change="search('cod_rev')" @dblclick="isModalRev=true" v-model="objRev.codigo" >
                                 </div>
                             </div>
@@ -203,7 +203,7 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Buscar liquidaciones</h5>
+                            <h5 class="modal-title">Buscar Reconocimientos</h5>
                             <button type="button" @click="isModalRev=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">

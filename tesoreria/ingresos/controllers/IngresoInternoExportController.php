@@ -30,8 +30,8 @@
                     // set document information
                     $pdf->SetCreator(PDF_CREATOR);
                     $pdf->SetAuthor('IDEALSAS');
-                    $pdf->SetTitle('INGRESO INTERNO');
-                    $pdf->SetSubject('INGRESO INTERNO');
+                    $pdf->SetTitle('INGRESO');
+                    $pdf->SetSubject('INGRESO');
                     $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
                     $pdf->SetMargins(10, 38, 10);// set margins
                     $pdf->SetHeaderMargin(38);// set margins
@@ -242,7 +242,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"RECIBO INGRESO INTERNO",'T',0,'C');
+            $this->Cell(164,12,"RECIBO INGRESO",'T',0,'C');
 
 
             $this->SetFont('helvetica','B',7);

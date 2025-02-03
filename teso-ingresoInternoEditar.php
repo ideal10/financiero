@@ -103,7 +103,7 @@
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 101">
-                            <h2 class="titulos m-0">Ingresos internos</h2>
+                            <h2 class="titulos m-0">Comprobante de Ingresos</h2>
                             <div class="w-100">
                                 <div class="d-flex">
                                     <div class="d-flex w-50">

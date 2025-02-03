@@ -75,7 +75,7 @@
 				<article>
                     <div class="bg-white">
                         <div>
-                            <h2 class="titulos m-0">Buscar ingresos internos</h2>
+                            <h2 class="titulos m-0">Buscar Comprobantes de ingresos</h2>
                             <div class="d-flex w-75">
                                 <div class="form-control">
                                     <label class="form-label">Buscar:</label>

@@ -75,11 +75,11 @@
 				<article>
                     <div class="bg-white">
                         <div>
-                            <h2 class="titulos m-0">Buscar liquidacion de ingresos</h2>
+                            <h2 class="titulos m-0">Buscar Reconocimiento de ingresos</h2>
                             <div class="d-flex w-75">
                                 <div class="form-control">
                                     <label class="form-label">Buscar:</label>
-                                    <input type="search" placeholder="Buscar por liquidacion, concepto o cedula" v-model="txtSearch">
+                                    <input type="search" placeholder="Buscar por numero de reconocimiento, concepto o cedula" v-model="txtSearch">
                                 </div>
                                 <div class="form-control w-25">
                                     <label class="form-label " for="">Fecha inicial:</label>
