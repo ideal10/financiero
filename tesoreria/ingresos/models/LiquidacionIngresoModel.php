@@ -60,7 +60,7 @@
                         }else{
                             $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
                             $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_det WHERE codigo = '$codigo' AND estado = 'S'";
-                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,tf.seccion,tf.concepto,tf.cuentapres
+                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,tf.seccion,tf.concepto,tf.cuentapres,cuenta_clasificadora
                             FROM tesoingresos_det tf
                             INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                             WHERE codigo = '$codigo' AND estado = 'S' ";
@@ -70,6 +70,15 @@
                         $totalFuentes = $this->select($sqlTotalFuente)['total'];
 
                         $arrFuentes = $this->select_all($sqlFuentes);
+                        if($request[$i]['tipo']=="S" && $totalCuentas > 0){
+                            $sqlCuenta = "SELECT cuentapres,cuenta_clasificadora,porcentaje,seccion,concepto FROM tesoingresos_det WHERE codigo = '$codigo'";
+                            $cuenta = $this->select($sqlCuenta);
+                            $arrFuentes[0]['cuentapres'] = $cuenta['cuentapres'];
+                            $arrFuentes[0]['porcentaje'] = $cuenta['porcentaje'];
+                            $arrFuentes[0]['seccion'] = $cuenta['seccion'];
+                            $arrFuentes[0]['concepto'] = $cuenta['concepto'];
+                            $arrFuentes[0]['cuenta_clasificadora'] = $cuenta['cuenta_clasificadora'];
+                        }
                         if($totalCuentas > 0 && $totalFuentes > 0){
                             $isStatus = true;
 
@@ -141,9 +150,10 @@
                         $this->insert($sql,$arrValuesDet);
                     }
                 }
-                $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres)
-                VALUES(?,?,?,?,?,?,?,?)";
-                $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$centroCosto,$data['fuente']['codigo'],$data['centro']['codigo'],$data['fuente']['cuentapres']];
+                $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
+                VALUES(?,?,?,?,?,?,?,?,?)";
+                $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$centroCosto,$data['fuente']['codigo'],
+                $data['centro']['codigo'],$data['fuente']['cuentapres'],$data['fuente']['cuenta_clasificadora']];
                 $request = $this->insert($sql,$arrValues);
             }
             return $request;
@@ -269,7 +279,7 @@
                     FROM tesosinrecaudos_det det
                     LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
                     LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                    INNER JOIN tesoingresos i ON det.ingreso = i.codigo
+                    LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
                     WHERE id_recaudo = $this->intConsecutivo";
 
                     if($request[$i]['estado'] == "P"){
