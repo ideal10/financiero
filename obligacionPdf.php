@@ -440,15 +440,23 @@
         $pdf->SetFillColor(255,255,255);
         $totalDebito = $totalCredito = 0;
         foreach ($row_comprobantes as $comprobante) {
+            $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
+            if($saldoCuenta < 0){
+                $ValDebito = $saldoCuenta*(-1);
+                $ValCredito = 0;
+            }else{
+                $ValDebito = 0;
+                $ValCredito = $saldoCuenta;
+            }
             $height = $pdf->getNumLines($comprobante['detalle'])*7;
             $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,$height,"$".number_format($comprobante["valdebito"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
             $pdf->MultiCell(30,$height,"$".number_format($comprobante["valcredito"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
 
-            $totalDebito += $comprobante["valdebito"];
-            $totalCredito += $comprobante["valcredito"];
+            $totalDebito += $ValDebito;
+            $totalCredito += $ValCredito;
             $pdf->ln();
             $getY = $pdf->getY();
             if ($getY > 220) {
