@@ -2554,7 +2554,7 @@ var app = new Vue({
                 }
             }
 
-            return cpc != '' ? rubro + '-' + cpc : rubro;
+            return (cpc != '' && cpc != null) ? rubro + '-' + cpc : rubro;
         },
 
     }
