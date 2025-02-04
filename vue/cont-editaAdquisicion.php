@@ -372,7 +372,9 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = "DELETE FROM conceptoscontables_det WHERE id_det = $detalleEliminar2[10]";
+                    $id_det = $detalleEliminar2[10] != "" ? $detalleEliminar2[10] : ($detalleEliminar2[9] != "" ? $detalleEliminar2[9] : $detalleEliminar2[8]);
+
+                    $sql = "DELETE FROM conceptoscontables_det WHERE id_det = $id_det";
                     
                     $out['insertaBien'] = mysqli_query($linkbd, $sql);
                 }
