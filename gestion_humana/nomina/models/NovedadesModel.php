@@ -22,7 +22,7 @@
             $this->intMes = $intMes;
             $this->intAnio = $intAnio;
 
-            $sql="INSERT INTO hum_novedadespagos_cab(fecha, mes, descripcion, vigencia, estado) VALUES(?,?,?,?,?)";
+            $sql="INSERT INTO hum_novedadespagos_cab(fecha_nueva, mes, descripcion, vigencia, estado) VALUES(?,?,?,?,?)";
             $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio,"S"]);
             return $request;
         }
@@ -142,7 +142,7 @@
             $this->strFecha = $strFecha;
             $this->intMes = $intMes;
             $this->intAnio = $intAnio;
-            $sql="UPDATE hum_novedadespagos_cab SET fecha=?, mes=?, descripcion=?, vigencia=? WHERE id = $this->intConsecutivo";
+            $sql="UPDATE hum_novedadespagos_cab SET fecha_nueva=?, mes=?, descripcion=?, vigencia=? WHERE id = $this->intConsecutivo";
             $request = $this->update($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio]);
             return $request;
         }
@@ -154,7 +154,7 @@
         }
         public function selectEdit($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT id,fecha, mes, descripcion, vigencia, estado, prenomina
+            $sql = "SELECT id,fecha_nueva as fecha, mes, descripcion, vigencia, estado, prenomina
             FROM hum_novedadespagos_cab WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
@@ -174,10 +174,10 @@
             cab.estado,
             cab.prenomina,
             m.nombre as mes,
-            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+            DATE_FORMAT(cab.fecha_nueva,'%d/%m/%Y') as fecha
             FROM hum_novedadespagos_cab cab
             LEFT JOIN meses m ON m.id = cab.mes
-            WHERE cab.estado != '' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id LIKE '$strCodigo%' ORDER BY cab.id DESC";
+            WHERE cab.estado != '' AND cab.fecha_nueva BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id LIKE '$strCodigo%' ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {

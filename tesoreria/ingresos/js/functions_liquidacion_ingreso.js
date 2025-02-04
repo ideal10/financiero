@@ -45,8 +45,8 @@ var app = new Vue({
             arrSearchData:[],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
-            txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
-            txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
+            txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            txtFechaFinal:new Date().toISOString().split("T")[0],
             txtConsecutivo: 0,
             txtStatus:"S",
             arrExportData:[]

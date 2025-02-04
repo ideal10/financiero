@@ -346,8 +346,8 @@ var app = new Vue({
                 return false;
             }
 
-            let objConcepto = this.arrConceptos.filter(function(e){return e.codigo == app.selectConcepto})[0];
-            let idConcepto = objConcepto.codigo;
+            let objConcepto = this.arrConceptos.filter(function(e){return e.codigo == app.selectConcepto});
+            let idConcepto = objConcepto.length > 0 ? objConcepto[0].codigo : "";
             let cuenta ="";
             let fuentes = [];
             let clasificador = "";

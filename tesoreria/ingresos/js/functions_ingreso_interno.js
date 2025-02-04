@@ -35,8 +35,8 @@ var app = new Vue({
             arrPres:[],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
-            txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
-            txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
+            txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            txtFechaFinal:new Date().toISOString().split("T")[0],
             txtConceptoRev:"",
             txtConsecutivo: 0,
             txtStatus:"S",
@@ -182,7 +182,7 @@ var app = new Vue({
                     Swal.fire("Atención!","Debe seleccionar la liquidacion","warning");
                     return false;
                 }
-                if(this.selectRecaudo == "banco" && this.objCuenta.nombre ==""){
+                if(this.selectRecaudo == "banco" && this.objCuenta.cuenta_banco ==""){
                     Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
                     return false;
                 }
