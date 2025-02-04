@@ -93,7 +93,9 @@ var app = new Vue({
                 form.appendChild(input);
             }
 
+            addField("action","pdf");
             addField("consecutivo",this.consecutivo);
+            addField("data", JSON.stringify(this.arrData));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
