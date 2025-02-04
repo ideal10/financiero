@@ -7,6 +7,7 @@
     class RubroController extends RubroModel{
         public function initialData(){
             if(!empty($_SESSION)){
+                $arrResponse = array();
                 $arrProyectos = $this->selectBpim();
                 $arrFuentes = $this->selectFuentes();
                 $arrVigencias = $this->selectVigencias();
@@ -33,8 +34,9 @@
                         "sectores"=>$this->selectSectores(),
                         "vigencias"=>$arrVigencias
                     );
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    
                 }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
