@@ -182,7 +182,7 @@ var app = new Vue({
                     Swal.fire("Atención!","Debe seleccionar la liquidacion","warning");
                     return false;
                 }
-                if(this.selectRecaudo == "banco" && this.objCuenta.nombre ==""){
+                if(this.selectRecaudo == "banco" && this.objCuenta.cuenta_banco ==""){
                     Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
                     return false;
                 }
