@@ -72,7 +72,7 @@
                         LEFT JOIN tesoingresos_det idet ON idet.codigo = det.ingreso
                         LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
                         WHERE id_recaudo = $id
-                        GROUP BY idet.cuentapres,idet.cuenta_clasificadora,idet.fuente,idet.seccion";
+                        GROUP BY det.cuentapres,det.cuenta_clasificadora,det.fuente,det.seccion,det.valor";
                     $requestDet = $this->select_all($sqlDet);
                     $request[$i]['det'] = $requestDet;
                 }
