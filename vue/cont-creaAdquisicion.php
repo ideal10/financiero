@@ -191,7 +191,7 @@
 
         $cuenta = $_GET["cuenta"];
 
-        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE estado = 'S' AND naturaleza = 'DEBITO' AND (cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]') OR cuenta LIKE '$rowAlmacen[cuenta_final]%'";
+        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE estado = 'S' AND naturaleza = 'DEBITO' AND cuenta = '$cuenta'";
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
 
