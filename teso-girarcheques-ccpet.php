@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
                                 <td class="saludo1">Concepto:</td>
                                 <td colspan="5"><textarea id="concepto" name="concepto"
                                         style="width:100%; height:40px;resize:none;background-color:#E6F7FF;color:#333;border-color:#ccc;"
-                                        readonly><?php echo $_POST['concepto']; ?></textarea></td>
+                                        ><?php echo $_POST['concepto']; ?></textarea></td>
                             </tr>
                             <?php
                             if ($_POST['tipop'] == 'cheque') //**** if del cheques
