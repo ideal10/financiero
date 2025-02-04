@@ -449,7 +449,7 @@
 														
 														<div class="col-md-6 col-md-offset-6" style="padding: 4px">
 															
-															<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta"  v-on:keyup="searchMonitorCuenta" v-model="searchCuenta.keywordCuenta">
+															<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta"  v-on:keyup="searchMonitorCuenta" v-model="txtSearchCredito">
 															
 														</div>
 													</div>
@@ -651,7 +651,7 @@
 														</div>
 														
 														<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-															<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" v-on:keyup="searchMonitorCuentaDebito" v-model="searchCuenta.keywordCuenta2">
+															<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" v-on:keyup="searchMonitorCuentaDebito" v-model="txtSearchDebito">
 														</div>
 													</div>
 													<table>
