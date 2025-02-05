@@ -202,28 +202,20 @@ var app = new Vue({
                 if(this.txtNit != ''){
                     if(this.txtSigla != ''){
                         if(this.txtDireccion != ''){
-                            if(this.selectTEntidad != ''){
-                                if(this.selectDpto != '0'){
-                                    if(this.selectMpio != '0'){
-                                        this.save();
-                                    }else{
-                                        Swal.fire(
-                                            'Cancelado',
-                                            'debes ingresar el Municipio de la entidad.',
-                                            'error'
-                                            )
-                                    }
+                            if(this.selectDpto != '0'){
+                                if(this.selectMpio != '0'){
+                                    this.save();
                                 }else{
                                     Swal.fire(
                                         'Cancelado',
-                                        'debes ingresar el Departamento de la entidad.',
+                                        'debes ingresar el Municipio de la entidad.',
                                         'error'
                                         )
                                 }
                             }else{
                                 Swal.fire(
                                     'Cancelado',
-                                    'debes ingresar el tipo de Entidad de la entidad.',
+                                    'debes ingresar el Departamento de la entidad.',
                                     'error'
                                     )
                             }
