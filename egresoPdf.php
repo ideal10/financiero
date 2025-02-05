@@ -75,7 +75,7 @@
 
             //Firmas
             $firmas = [];
-            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '11' AND vigencia = '$_POST[vigencia]'";
+            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '6' AND vigencia = '$_POST[vigencia]'";
             $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
 
             foreach ($row_firmas as $firma) {
