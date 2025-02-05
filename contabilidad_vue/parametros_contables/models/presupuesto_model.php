@@ -1,0 +1,139 @@
+<?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
+    require_once '../../../funciones.inc';
+    session_start();
+    
+    class presupuestoModel extends Mysql {
+        private $cedula;
+        private $vigencia;
+        public $digitosAuxiliar;
+
+        function __construct(){
+            parent::__construct();
+            $this->cedula = $_SESSION["cedulausu"];
+            $this->vigencia = getVigenciaUsuario($this->cedula);
+            $this->digitosAuxiliar = $this->nivelCuentas();
+        }
+
+        /* Read data */
+        public function get_consec($tipo) {
+            $sql = "SELECT MAX(codigo) AS consecutivo FROM conceptoscontables WHERE modulo = 3 AND tipo = '$tipo'";
+            $data = $this->select($sql);
+            return $data["consecutivo"] + 1;
+        }
+
+        private function nivelCuentas() {
+            $sql = "SELECT posiciones FROM nivelesctas WHERE id_nivel = 5";
+            $request = $this->select($sql);
+            return $request["posiciones"];
+        }
+
+        public function get_cuentas_credito() {
+            $sql = "SELECT cuenta, nombre, tipo FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.naturaleza='CREDITO' AND cn2.cuenta LIKE CONCAT(cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' AND cn1.naturaleza='CREDITO' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND naturaleza='CREDITO') AS tabla ORDER BY 1";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function get_destinos_compra() {
+            $sql = "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo"; 
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function get_centros_costos() {
+            $sql = "SELECT id_cc AS codigo, nombre FROM centrocosto WHERE estado='S' ORDER BY id_cc";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function get_cuentas_debito($destinoCompra) {
+            $cuentas = array();
+            $sql = "SELECT cuenta_inicial, cuenta_final FROM almdestinocompra_det WHERE codigo = '$destinoCompra'";
+            $destinos = $this->select_all($sql);
+
+            foreach ($destinos as $destino) {
+                $sql = "SELECT * 
+                FROM 
+                (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado 
+                FROM cuentasnicsp AS cn1 
+                INNER JOIN cuentasnicsp AS cn2 
+                ON cn2.tipo='Auxiliar' 
+                AND cn2.naturaleza='DEBITO' 
+                AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' )
+                WHERE cn1.tipo='Mayor' 
+                AND cn1.naturaleza='DEBITO' 
+                AND (cn1.cuenta BETWEEN '$destino[cuenta_inicial]' AND '$destino[cuenta_final]')
+                OR cn1.cuenta LIKE '$destino[cuenta_final]%'
+                GROUP BY cn1.cuenta 
+                UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado 
+                FROM cuentasnicsp
+                WHERE tipo='Auxiliar' 
+                AND naturaleza='DEBITO' 
+                AND (cuenta BETWEEN '$destino[cuenta_inicial]' AND '$destino[cuenta_final]')
+                OR cuenta LIKE '$destino[cuenta_final]%') AS tabla ORDER BY 1";
+
+                $data = $this->select_all($sql);
+
+                $cuentas = array_merge($cuentas, $data);
+            }
+
+            return $cuentas;
+        }
+
+        /* Create data */
+        public function create_programacion($nombre, $tipo, $arrCredito, $arrDebito) {
+            $consecutivo = $this->get_consec($tipo);
+            $modulo = 3;
+            $sql_principal = "INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES (?, ?, ?, ?, ?)";
+            $values_principal = [$consecutivo, strClean(replaceChar($nombre)), $modulo, $tipo, "N"];
+            $this->insert($sql_principal, $values_principal);
+
+            $sql_det = "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            foreach ($arrCredito as $credito) {
+                $values_credito = [
+                    $consecutivo,
+                    $tipo, 
+                    "N",
+                    $credito["cuenta"],
+                    "01", /* centro costo */
+                    "N", /* debito */
+                    "S", /* credito */
+                    "S", /* estado */
+                    $modulo,
+                    $credito["fecha"],
+                    "", /* asociado */
+                    "", /* destino compra */
+                ];
+
+                $this->insert($sql_det, $values_credito);
+            } 
+
+            foreach ($arrDebito as $debito) {
+                $values_debito = [
+                    $consecutivo, 
+                    $tipo,
+                    "N",
+                    $debito["cuenta"],
+                    $debito["centroCosto"],
+                    "S", /* debito */
+                    "N", /* credito */
+                    "S", /* estado */
+                    $modulo,
+                    $debito["fecha"],
+                    $debito["cuentaAsociada"],
+                    $debito["destinoCompra"]
+                ];
+                $this->insert($sql_det, $values_debito);
+            }
+
+            return true;
+        }
+
+        /* Update data */
+
+        /* Delate data */
+       
+    }
+?>
