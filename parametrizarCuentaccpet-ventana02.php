@@ -219,7 +219,7 @@
                                 }
                                 
                             }else{
-                                if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
+                                if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($rowCuentaContable[0], 0, 2) != '55' || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
                                 {
                                     $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
