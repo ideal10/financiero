@@ -587,7 +587,7 @@
 						</div>
 					</div>
 
-					<div class="row" style="margin: 10px -5px 0px; height:200px; width:99.6%; overflow-x:hidden;" >
+					<div class="row" style="margin: 10px -5px 0px; height:400px; width:99.6%; overflow-x:hidden;" >
 						<div class="col-12">
 							<table>
 								<thead>
