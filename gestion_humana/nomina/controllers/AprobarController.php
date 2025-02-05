@@ -323,16 +323,21 @@
         }
         public function changeData(){
             if(!empty($_SESSION)){
-                $id = intval($_POST['id']);
-                $nomina = intval($_POST['nomina']);
-                $request = $this->updateStatus($id,$nomina);
-                if($request == 1){
-                    insertAuditoria("hum_auditoria","hum_funciones_id",9,"Anular",$id,"Aprobar nomina","hum_funciones");
-                    $arrResponse = array("status"=>true);
-                }else if($request == "existe"){
-                    $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$nomina." ya tiene egreso, no puede anular.");
+                $strFechaFinal = strClean($_POST['fecha']);
+                if(checkBlock($_SESSION['cedulausu'],$strFechaFinal )){
+                    $id = intval($_POST['id']);
+                    $nomina = intval($_POST['nomina']);
+                    $request = $this->updateStatus($id,$nomina);
+                    if($request == 1){
+                        insertAuditoria("hum_auditoria","hum_funciones_id",9,"Anular",$id,"Aprobar nomina","hum_funciones");
+                        $arrResponse = array("status"=>true);
+                    }else if($request == "existe"){
+                        $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$nomina." ya tiene egreso, no puede anular.");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                    }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

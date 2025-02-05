@@ -117,7 +117,7 @@
                                 <td class="text-center">{{data.rp}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 'S' && data.comprobante == 0  ? 'badge-success' : data.comprobante != 0 ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.comprobante == 0 ? 'Activo' :data.comprobante!= 0 ? 'Con egreso' : 'Anulado'}}</span>
+                                    <span :class="[data.estado == 'S' && data.comprobante == 0  ? 'badge-success' : data.comprobante != 0 ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.comprobante == 0 ? 'Activo' :data.comprobante!= 0 ? 'Pagado' : 'Anulado'}}</span>
                                 </td>
                                 <td>
                                     <div class="d-flex justify-center" v-if="data.estado == 'S' && data.comprobante == 0">

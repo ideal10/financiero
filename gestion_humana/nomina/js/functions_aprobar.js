@@ -181,6 +181,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id);
                     formData.append("nomina",item.nomina);
+                    formData.append("fecha",item.fecha_n);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){

@@ -179,13 +179,17 @@
                 }
             }
         }
-        public function updateStatus(int $intConsecutivo, int $intCodigo){
+        public function updateStatus(int $intConsecutivo, int $strLiquidacion){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM comprobante_cab WHERE tipo_comp = '4' AND numerotipo = $intCodigo";
+            $this->strLiquidacion = $strLiquidacion;
+            //$sql = "SELECT * FROM comprobante_cab WHERE tipo_comp = '4' AND numerotipo = $intCodigo";
+            $sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion";
             $request = $this->select($sql);
             $return = "";
             if(empty($request)){
                 $sql = "UPDATE humnomina_aprobado SET estado = ? WHERE id_aprob = $this->intConsecutivo";
+                $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
+                $this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
                 $request = $this->update($sql,['N']);
                 $return = $request;
             }else{
@@ -247,6 +251,7 @@
             cab.vigencia,
             cab.estado,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+            cab.fecha as fecha_n,
             t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre
