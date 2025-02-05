@@ -38,8 +38,8 @@
                     $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
-                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -77,7 +77,8 @@
                         $data['ptto_para'],
                         $data['bpin'] !="" ? $data['bpin'] : "",
                         $data['indicador'] != "" ? $data['indicador'] : "",
-                        $data['fuente'] != "" ? $data['fuente'] : ""
+                        $data['fuente'] != "" ? $data['fuente'] : "",
+                        $data['centro'] != "" ? $data['centro'] : ""
                     ]);
                 }
             }
@@ -434,6 +435,7 @@
                     $arrNovedades[$j]['bpin'] = $presupuesto['bpin'];
                     $arrNovedades[$j]['indicador'] = $presupuesto['indicador'];
                     $arrNovedades[$j]['fuente'] = $presupuesto['fuente'];
+                    $arrNovedades[$j]['centro'] = $presupuesto['centro'];
                 }
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales));
             }
@@ -596,7 +598,8 @@
                     ptto.ptto_para,
                     ptto.fuente,
                     ptto.indicador,
-                    bpin.codigo AS bpin
+                    bpin.codigo AS bpin,
+                    ptto.cc_id as centro
                     FROM hum_contratos_ptto ptto
                     LEFT JOIN ccpproyectospresupuesto AS bpin ON ptto.id_bpin = bpin.id
                     WHERE contrato_id = {$contrato['codigo']}
