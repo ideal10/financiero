@@ -278,8 +278,8 @@
 		<?php titlepag();?>
 	</head>
 	<body>
-		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
-			<div id="myapp" style="height:inherit;">
+		<!-- <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;"> -->
+			<div id="myapp">
 			
 				<div class="row">
 					<table>
@@ -587,48 +587,48 @@
 						</div>
 					</div>
 
-					<div class="row" style="margin: 10px -5px 0px; height:400px; width:99.6%; overflow-x:hidden;" >
-						<div class="col-12">
-							<table>
-								<thead>
-									<tr>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fecha</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Cuenta</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Centro Costo</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Destino Compra</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Cuenta Credito</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Nombre Cuenta Credito</td>
-										<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Quitar</td>
-									</tr>
-								</thead>
-									<tbody>
+					<div style="margin: 10px -5px 0px; max-height: 30%; width:99.6%; overflow-x:hidden; resize: vertical;">
+						
+						<table>
+							<thead>
+								<tr>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fecha</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Cuenta</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Centro Costo</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Destino Compra</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Cuenta Credito</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Nombre Cuenta Credito</td>
+									<td width="12.5%" class='titulos' style="font: 120% sans-serif; ">Quitar</td>
+								</tr>
+							</thead>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="detalle2 in detallesFuncionamiento2"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[0] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[1] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[2] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[3] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[6] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[4] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[5] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[7] }}</td>
+										<td>
+											<button type="button" class="btn btn-danger" v-on:click="eliminarDetalle2(detalle2)">Eliminar</button>
+										</td>
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="detalle2 in detallesFuncionamiento2"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[0] }}</td>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[1] }}</td>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[2] }}</td>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[3] }}</td>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[6] }}</td>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[4] }}</td>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[5] }}</td>
-											<td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[7] }}</td>
-											<td>
-												<button type="button" class="btn btn-danger" v-on:click="eliminarDetalle2(detalle2)">Eliminar</button>
-											</td>
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-							</table>
-						</div>
+									</tr>
+								</tbody>
+						</table>
+						
 					</div>
 
 					<div v-show="showModal_cuentas_debito">
@@ -701,7 +701,7 @@
 				<input type="hidden" v-model="idcodigo" :value="idcodigo=<?php echo $_GET['is']; ?>"/>
 				
 			</div>      
-		</div>
+		<!-- </div> -->
 
 		<script src="https://unpkg.com/vue"></script>
 		<script src="https://unpkg.com/vue-resource"></script>      
