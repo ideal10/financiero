@@ -13,10 +13,12 @@
         private $strFechaFinal;
         private $strCodigo;
         private $strLiquidacion;
+        private $intVersion;
 
         function __construct(){
             parent::__construct();
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
+            $this->intVersion = getVersionGastosCcpet();
         }
 
         public function selectLiquidaciones(){
@@ -29,6 +31,7 @@
             cdp.valor as total_cdp,
             rp.valor as total_rp,
             hum.descripcion,
+            hum.mes,
             cdprp.vigencia
             FROM hum_nom_cdp_rp cdprp
             INNER JOIN humnomina hum ON cdprp.nomina = hum.id_nom
@@ -54,6 +57,67 @@
             }
             return $arrData;
         }
+        public function selectNominaDetalle(int $strLiquidacion){
+            $this->strLiquidacion = $strLiquidacion;
+            $sql = "SELECT det.id_nom,
+                    det.cedulanit as documento,
+                    det.salbas as salario,
+                    det.diaslab dias,
+                    det.devendias as total,
+                    det.ibc as valor_ibc,
+                    det.salud as valor_salud_empleado,
+                    det.saludemp as valor_salud_empresa,
+                    det.pension as valor_pension_empleado,
+                    det.pensionemp as valor_pension_empresa,
+                    det.fondosolid as valor_fondo,
+                    det.retefte as valor_retencion,
+                    det.otrasdeduc as valor_descuento,
+                    det.totaldeduc as valor_total_descuentos,
+                    det.netopagar as valor_neto,
+                    det.cajacf as valor_aporte_ccf,
+                    det.sena as valor_aporte_sena,
+                    det.icbf as valor_aporte_icbf,
+                    det.instecnicos as valor_aporte_inst,
+                    det.esap as valor_aporte_esap,
+                    det.basepara as valor_ibc_para,
+                    det.basearp as valor_ibc_arl,
+                    det.arp as valor_arl,
+                    det.totalsalud as valor_total_salud,
+                    det.totalpension as valor_total_pension,
+                    det.tipopago as tipo_pago,
+                    det.idfuncionario as id,
+                    det.detalle as descripcion,
+                    vap.nombre as nombre_variable,
+                    det.vinculacion,
+                    det.ptto_salario,
+                    det.ptto_pago,
+                    det.ptto_para,
+                    vap.funcionamiento,
+                    vap.inversion,
+                    vap.gastoscomerc as comercial,
+                    det.cc as centro_costo,
+                    det.indicador_producto,
+                    CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                    ELSE t.razonsocial END AS nombre
+                    FROM humnomina_det det
+                    LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
+                    LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
+                    WHERE det.id_nom = $this->strLiquidacion";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectCuentasSectores(){
+            $sql = "SELECT * FROM ccpet_cuentasectores";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectVariablesPara(){
+            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial
+            FROM humparafiscalesccpet_det WHERE estado = 'S'";
+            $request = $this->select_all($sql);
+            return $request;
+        }
         public function insertData(array $arrTercero,array $arrLiquidacion,string $strFecha){
             $this->strFecha = $strFecha;
             $sql = "SELECT * FROM humnomina_aprobado
@@ -74,12 +138,46 @@
                     $arrLiquidacion['vigencia'],
                     $arrLiquidacion['solicitud']
                 ];
+                $this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
                 $request = $this->insert($sql,$arrData);
                 $return = $request;
             }else{
                 $return = "existe";
             }
             return $return;
+        }
+        public function insertComprobanteCab(int $strLiquidacion,string $strMes,string $strFecha){
+            $this->strLiquidacion = $strLiquidacion;
+            $descripcion = "CAUSACION $this->strLiquidacion MES $strMes";
+			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $data = array($strLiquidacion, 4, $strFecha, $descripcion, 0, 0, 0, 0, 1);
+            $request = $this->insert($sql,$data);
+            return $request;
+        }
+        public function insertComprobanteDet(int $strLiquidacion,array $arrData){
+            $this->strLiquidacion = $strLiquidacion;
+            foreach ($arrData as $det) {
+                $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector']);
+                foreach($arrConcepto as $concepto){
+                    $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                    $data = [
+                        "4 ".$this->strLiquidacion,
+                        $concepto['cuenta'],
+                        $det['documento'],
+                        $det['centro_costo'],
+                        $det['detalle'],
+                        $concepto['debito'] == "S" ? $det['total'] : 0,
+                        $concepto['credito'] == "S" ? $det['total'] : 0,
+                        1,
+                        $this->intVigencia,
+                        4,
+                        $this->strLiquidacion,
+                    ];
+                    $this->insert($sql,$data);
+                }
+            }
         }
         public function updateStatus(int $intConsecutivo, int $intCodigo){
             $this->intConsecutivo = $intConsecutivo;
@@ -122,7 +220,7 @@
             WHERE cab.id_aprob = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sqlComp = "SELECT * FROM comprobante_cab WHERE tipo_comp = '4' AND numerotipo = {$request['nomina']}";
+                $sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request['nomina']}";
                 $comp = $this->select($sqlComp);
                 $request['comprobante'] = empty($comp) ? 0 : 1;
                 $request['format_solicitud'] = formatNum($request['total_solicitud']);
@@ -164,7 +262,7 @@
             $total = count($request);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
-                    $sqlComp = "SELECT * FROM comprobante_cab WHERE tipo_comp = '4' AND numerotipo = {$request[$i]['nomina']}";
+                    $sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']}";
                     $comp = $this->select($sqlComp);
                     $request[$i]['comprobante'] = empty($comp) ? 0 : 1;
                     $request[$i]['format_solicitud'] = formatNum($request[$i]['total_solicitud']);
