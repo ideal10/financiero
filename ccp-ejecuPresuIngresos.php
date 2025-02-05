@@ -287,7 +287,7 @@
 
 										<input type='hidden' name='tipo[]' v-model="det[2]">
 										<input type='hidden' name='vigGasto[]' v-model="det[3]">
-										<input type='hidden' name='secPresupuestal[]' v-model="det[4]">
+										<input type='hidden' name='secPresupuestal[]' v-model="det[4] nombreSeccion(det[4])">
 										<input type='hidden' name='codigoCuenta[]' v-model="det[0]">
 										<input type='hidden' name='nombreCuenta[]' v-model="det[1]">
 										<input type='hidden' name='fuente[]' v-model="det[5]">
