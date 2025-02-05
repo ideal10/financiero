@@ -189,14 +189,6 @@ var app = new Vue({
             tabsContent[tab-1].classList.add("active")
         },
         confirmSave: function(){
-            if (this.operadorPlanilla == '') {
-                Swal.fire(
-                    'Cancelado',
-                    'Debes seleccionar un operador de planilla.',
-                    'error'
-                );
-                return;
-            }
 
             if(this.txtRazon != ''){
                 if(this.txtNit != ''){
