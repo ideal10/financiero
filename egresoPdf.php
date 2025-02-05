@@ -75,7 +75,7 @@
 
             //Firmas
             $firmas = [];
-            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '11' AND vigencia = '$_POST[vigencia]'";
+            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '6' AND vigencia = '$_POST[vigencia]'";
             $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
 
             foreach ($row_firmas as $firma) {
@@ -232,6 +232,7 @@
     $cuentaBancariaEntidad = "$_POST[nbanco] - $_POST[tcta] - $_POST[cb]";
     $formaPago = strtoupper($_POST["tipop"]);
     $estado = $_POST["estado"];
+    $tipoComprobante = 6;
 
     $arrNombreDescuentos = $_POST["dndescuentos"];
     $arrCantidadDescuentos = $_POST["ddescuentos"];
@@ -282,6 +283,15 @@
         $contrato = "X";
     } else {
         $acta = "X";
+    }
+
+    $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' GROUP BY cuenta ORDER BY id_det ASC";
+    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+
+    foreach ($row_comprobantes as $key => $comprobante) {
+        $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
+        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
 
     $pdf->SetFont('helvetica','B',9);
@@ -405,19 +415,65 @@
     $pdf->ln();
 
     for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
+        $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
         $pdf->SetFont('helvetica','',8);
         $pdf->SetFillColor(255,255,255);
-        $pdf->MultiCell(80,10,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,10,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,10,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,10,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+        $pdf->MultiCell(80,$height,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,$height,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,$height,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,$height,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
 
         $pdf->ln();
 
         $getY = $pdf->getY();
-        if ($getY > 190) {
+        if ($getY > 220) {
             $pdf->AddPage();
         }
+    }
+
+    if (!empty($row_comprobantes)) {
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->MultiCell(30,10,"Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(60,10,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Debito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Credito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','',8);
+        $pdf->SetFillColor(255,255,255);
+        $totalDebito = $totalCredito = 0;
+        foreach ($row_comprobantes as $comprobante) {
+            $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
+            if($saldoCuenta < 0){
+                $ValDebito = $saldoCuenta*(-1);
+                $ValCredito = 0;
+            }else{
+                $ValDebito = 0;
+                $ValCredito = $saldoCuenta;
+            }
+            $height = $pdf->getNumLines($comprobante['detalle'])*7;
+            $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+
+            $totalDebito += $ValDebito;
+            $totalCredito += $ValCredito;
+            $pdf->ln();
+            $getY = $pdf->getY();
+            if ($getY > 220) {
+                $pdf->AddPage();
+            }
+        }
+
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     }
     
     $pdf->Output('egreso'.'.pdf', 'I');
