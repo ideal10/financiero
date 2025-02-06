@@ -472,10 +472,10 @@
                 }
             }
             $this->selectCuotasUpdate();
-            $this->selectCuotasUpdate();
         }
     }
     $obj = new ScriptNomina();
     $obj->selectTempFuncionarios();
+    $obj->selectTempCuotas();
     $obj->selectTempCuotas();
 ?>
