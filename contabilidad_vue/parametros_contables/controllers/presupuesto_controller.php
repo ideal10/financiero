@@ -51,7 +51,54 @@
 
         /* buscar */
 
+        public function getDataSearch() {
+            if (!empty($_SESSION)) {
+                $tipo = $_POST["tipo"];
+                $arrResponse = array(
+                    "data" => $this->get_search($tipo)
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
         /* editar */
+        public function getEdit() {
+            if (!empty($_SESSION)) {
+                $tipo = $_POST["tipo"];
+                $cod = $_POST["cod"];
+                $arrResponse = array(
+                    "nombre" => $this->get_data_cab($tipo, $cod),
+                    "arrCredito" => $this->get_arr_credito($tipo, $cod),
+                    "arrDebito" => $this->get_arr_debito($tipo, $cod),
+                    "consecutivos" => $this->get_consecutivos($tipo),
+                    "cuentasCredito" => $this->get_cuentas_credito(),
+                    "destinosCompras" => $this->get_destinos_compra(),
+                    "centrosCostos" => $this->get_centros_costos(),
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
+        public function saveEdit() {
+            if (!empty($_SESSION)) {
+                $codigo = $_POST["codigo"];
+                $tipo = $_POST["tipo"];
+                $nombre = $_POST["nombre"];
+                $arrCredito = json_decode($_POST["arrCredito"], true);
+                $arrDebito = json_decode($_POST["arrDebito"], true);
+
+                $this->update_programacion($codigo, $nombre, $tipo, $arrCredito, $arrDebito);
+
+                $arrResponse = array(
+                    "status" => true,
+                    "msg" => "Guardado realizado con exito" 
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -64,6 +111,12 @@
             $obj->get_debito();   
         } else if ($accion == "save") {
             $obj->save();
+        } else if ($accion == "getSearch") {
+            $obj->getDataSearch();
+        } else if ($accion == "getEdit") {
+            $obj->getEdit();
+        } else if ($accion == "update") {
+            $obj->saveEdit();
         }
     }
 ?>

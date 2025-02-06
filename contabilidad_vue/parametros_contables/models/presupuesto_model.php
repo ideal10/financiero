@@ -8,6 +8,7 @@
         private $cedula;
         private $vigencia;
         public $digitosAuxiliar;
+        public $modulo = 3;
 
         function __construct(){
             parent::__construct();
@@ -81,12 +82,67 @@
             return $cuentas;
         }
 
+        public function get_search($tipo) {
+            $sql = "SELECT codigo, nombre FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$tipo' ORDER BY codigo DESC";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        public function get_data_cab($tipo, $codigo) {
+            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$tipo' AND codigo = '$codigo' ORDER BY codigo DESC";
+            $data = $this->select($sql);
+            return $data["nombre"];
+        }
+
+        public function get_arr_credito($tipo, $codigo) {
+            $sql = "SELECT concepto.fechainicial AS fecha, concepto.cuenta, cuenta.nombre
+            FROM conceptoscontables_det AS concepto 
+            INNER JOIN cuentasnicsp AS cuenta
+            ON concepto.cuenta = cuenta.cuenta
+            WHERE concepto.modulo = $this->modulo 
+            AND concepto.tipo = '$tipo' 
+            AND concepto.codigo = '$codigo'
+            AND concepto.credito = 'S'
+            ORDER BY concepto.id_det ASC";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
+        private function get_name_cuenta($cuenta) {
+            $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$cuenta'";
+            $data = $this->select($sql);
+            return $data["nombre"];
+        }
+
+        public function get_arr_debito($tipo, $codigo) {
+            $sql = "SELECT concepto.fechainicial AS fecha, concepto.cuenta, cuenta.nombre, concepto.cc AS centroCosto, concepto.destino_compra AS destinoCompra, concepto.asociado_a AS cuentaAsociada
+            FROM conceptoscontables_det AS concepto 
+            INNER JOIN cuentasnicsp AS cuenta
+            ON concepto.cuenta = cuenta.cuenta
+            WHERE concepto.modulo = $this->modulo 
+            AND concepto.tipo = '$tipo' 
+            AND concepto.codigo = '$codigo'
+            AND concepto.debito = 'S'
+            ORDER BY concepto.id_det ASC";
+            $data = $this->select_all($sql);
+
+            foreach ($data as &$d) {
+                $d["nombreAsociada"] = $this->get_name_cuenta($d["cuentaAsociada"]);
+            }
+            return $data;
+        }
+
+        public function get_consecutivos($tipo) {
+            $sql = "SELECT codigo FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$tipo'";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         /* Create data */
         public function create_programacion($nombre, $tipo, $arrCredito, $arrDebito) {
             $consecutivo = $this->get_consec($tipo);
-            $modulo = 3;
             $sql_principal = "INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES (?, ?, ?, ?, ?)";
-            $values_principal = [$consecutivo, strClean(replaceChar($nombre)), $modulo, $tipo, "N"];
+            $values_principal = [$consecutivo, strClean(replaceChar($nombre)), $this->modulo, $tipo, "N"];
             $this->insert($sql_principal, $values_principal);
 
             $sql_det = "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -101,7 +157,7 @@
                     "N", /* debito */
                     "S", /* credito */
                     "S", /* estado */
-                    $modulo,
+                    $this->modulo,
                     $credito["fecha"],
                     "", /* asociado */
                     "", /* destino compra */
@@ -120,7 +176,7 @@
                     "S", /* debito */
                     "N", /* credito */
                     "S", /* estado */
-                    $modulo,
+                    $this->modulo,
                     $debito["fecha"],
                     $debito["cuentaAsociada"],
                     $debito["destinoCompra"]
@@ -132,7 +188,55 @@
         }
 
         /* Update data */
+        public function update_programacion($codigo, $nombre, $tipo, $arrCredito, $arrDebito) {
+            $sql_principal = "UPDATE conceptoscontables SET nombre = ? WHERE codigo = '$codigo' AND modulo = $this->modulo AND tipo = '$tipo'";
+            $values_principal = [strClean(replaceChar($nombre))];
+            $this->update($sql_principal, $values_principal);
 
+            $sql_delete = "DELETE FROM conceptoscontables_det WHERE codigo = '$codigo' AND tipo = '$tipo' AND modulo = $this->modulo";
+            $this->delete($sql_delete);
+
+            $sql_det = "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            foreach ($arrCredito as $credito) {
+                $values_credito = [
+                    $codigo,
+                    $tipo, 
+                    "N",
+                    $credito["cuenta"],
+                    "01", /* centro costo */
+                    "N", /* debito */
+                    "S", /* credito */
+                    "S", /* estado */
+                    $this->modulo,
+                    $credito["fecha"],
+                    "", /* asociado */
+                    "", /* destino compra */
+                ];
+
+                $this->insert($sql_det, $values_credito);
+            } 
+
+            foreach ($arrDebito as $debito) {
+                $values_debito = [
+                    $codigo, 
+                    $tipo,
+                    "N",
+                    $debito["cuenta"],
+                    $debito["centroCosto"],
+                    "S", /* debito */
+                    "N", /* credito */
+                    "S", /* estado */
+                    $this->modulo,
+                    $debito["fecha"],
+                    $debito["cuentaAsociada"],
+                    $debito["destinoCompra"]
+                ];
+                $this->insert($sql_det, $values_debito);
+            }
+
+            return true;
+        }
         /* Delate data */
        
     }
