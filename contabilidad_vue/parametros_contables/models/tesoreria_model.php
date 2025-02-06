@@ -25,7 +25,8 @@
             );
         }
         public function selectCuentas(){
-            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND estado = 'S'";
+            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND estado = 'S'
+            ORDER BY cuenta";
             $request = $this->select_all($sql);
             return $request;
         }

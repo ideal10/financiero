@@ -30,7 +30,8 @@
 
         public function selectCuentas(){
             $digitos = $this->nivelCuentas();
-            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = $digitos AND estado = 'S'";
+            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp
+            WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = $digitos AND estado = 'S' ORDER BY cuenta";
             $request = $this->select_all($sql);
             return $request;
         }
