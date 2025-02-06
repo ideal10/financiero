@@ -21,7 +21,13 @@
         public function get_consec($tipo) {
             $sql = "SELECT MAX(codigo) AS consecutivo FROM conceptoscontables WHERE modulo = 3 AND tipo = '$tipo'";
             $data = $this->select($sql);
-            return $data["consecutivo"] + 1;
+            $consecutivo = $data["consecutivo"] + 1;
+
+            if ($consecutivo <= 9) {
+                $consecutivo = "0".$consecutivo;
+            }
+
+            return $consecutivo;
         }
 
         private function nivelCuentas() {
