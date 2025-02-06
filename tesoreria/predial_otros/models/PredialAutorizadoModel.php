@@ -184,10 +184,10 @@ use Laravel\DB;
          *
          * @param int $intId ID de la factura
          * @param array $data Datos de la factura
-         * @return array Arreglo con 'status' y 'id' de la factura
+         * @return int 'id' de la factura
          * @throws \Exception Si hay errores de autenticación o base de datos
          */
-        public function insertFacturaPredial(int $intId, array $data): array 
+        public function insertFacturaPredial(int $intId, array $data): int 
         {
             // Validación de datos de entrada
             if ($intId <= 0) {
@@ -240,10 +240,7 @@ use Laravel\DB;
                 
                 if ($result->num_rows > 0) {
                     $tenant_db->rollback();
-                    return [
-                        'status' => 'existe',
-                        'id' => null
-                    ];
+                    return  'existe';
                 }
 
                 $stmt->close();
