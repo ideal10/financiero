@@ -1,6 +1,11 @@
 <?php
     define("BASE_URL",dirname(__DIR__,2));
 
+    require_once BASE_URL."/vendor/autoload.php";
+
+    use Laravel\Route;
+    use Laravel\DB;
+
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
@@ -275,6 +280,39 @@
         $sql_consecutivo = "SELECT MAX(CONVERT($campo, INT)) AS consecutivo FROM $tabla";
         $request = $con->select($sql_consecutivo);
         $consecutivo = $request["consecutivo"] + 1;
+        return $consecutivo;
+    }
+    function searchConsecVps(string $tabla, string $campo) {
+        $intIdUser = $_SESSION['idusuario'] ?? null; // Verificamos que la sesión esté definida
+        
+        if (!$intIdUser) {
+            throw new \Exception("Usuario no autenticado.");
+        }
+    
+        $tenant_db = DB::connectWithDomain(Route::currentDomain());
+    
+        if (!$tenant_db) {
+            throw new \Exception("Error de conexión con la base de datos.");
+        }
+        
+        $sql_consecutivo = $tenant_db->prepare('SELECT MAX(CONVERT(?, INT)) AS consecutivo FROM ?');
+
+        if (!$sql_consecutivo) {
+            throw new \Exception("Error en la preparación de la consulta SELECT.");
+        }
+
+        $sql_consecutivo->bind_param('ss', $campo, $tabla);
+
+        if (!$sql_consecutivo->execute()) {
+            $sql_consecutivo->close();
+            $tenant_db->close();
+            return false;
+        }
+
+        $request = $sql_consecutivo->get_result();
+        $consecutivo = $request["consecutivo"] + 1;
+        $sql_consecutivo->close();
+        $tenant_db->close();
         return $consecutivo;
     }
     function searchConsecVigencia(string $tabla, string $campo,string $campoVigencia) {
