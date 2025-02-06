@@ -111,7 +111,7 @@
             $this->intBpin = $intBpin;
             $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para,fuente,id_bpin,indicador)
             VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-            $request = $this->insert($sql,[
+            $arrData = [
                 $this->intConsecutivo,
                 $this->strVinculacion,
                 $this->strPttoSalarios,
@@ -123,7 +123,8 @@
                 $this->strFuente,
                 $this->intBpin,
                 $this->strIndicador
-            ]);
+            ];
+            $request = $this->insert($sql,$arrData);
             return $request;
         }
         public function insertSeguridad(int $intConsecutivo,string $strTerceroEps,string $strTerceroArl,string $strTerceroAfp,string $strTerceroFondo,string $strFechaEps,string $strFechaArl,string $strFechaAfp,
@@ -440,32 +441,35 @@
             $request = $this->select_all($sql);
             $arrContratos = $this->select_all("SELECT id,tercero FROM hum_contratos");
             foreach ($request as $data) {
-                $idContrato = array_values(array_filter($arrContratos,function($e) use($data){return $e['tercero'] == $data['empleado'];}))[0]['id'];
-                $estadoCuota =$data['estado'];
-                $estadoDescuento =$data['estado'];
-                $totalCuotas = $data['ncuotas'];
-                $totalDeuda = $data['deuda'];
-                $valorCuota = $totalDeuda/$totalCuotas;
-                $arrCuotas = [];
-                $arrFecha = explode("-",$data['fecha']);
-                $mes = $arrFecha[0]."-".$arrFecha[1];
-                if($estadoDescuento !="P" && $data['habilitado'] == "D"){
-                    $estadoDescuento = "N";
-                }else if($estadoDescuento =="P"){
-                    $estadoCuota ="P";
+                $idContrato = array_values(array_filter($arrContratos,function($e) use($data){return $e['tercero'] == $data['empleado'];}));
+                if(!empty($idContrato)){
+                    $idContrato = $idContrato[0]['id'];
+                    $estadoCuota =$data['estado'];
+                    $estadoDescuento =$data['estado'];
+                    $totalCuotas = $data['ncuotas'];
+                    $totalDeuda = $data['deuda'];
+                    $valorCuota = $totalDeuda/$totalCuotas;
+                    $arrCuotas = [];
+                    $arrFecha = explode("-",$data['fecha']);
+                    $mes = $arrFecha[0]."-".$arrFecha[1];
+                    if($estadoDescuento !="P" && $data['habilitado'] == "D"){
+                        $estadoDescuento = "N";
+                    }else if($estadoDescuento =="P"){
+                        $estadoCuota ="P";
+                    }
+                    for ($i=0; $i < $totalCuotas; $i++) {
+                        array_push($arrCuotas,[
+                            "tipo_pago"=>$data['tipopago'],
+                            "cuota"=>$i+1,
+                            "valor"=>$valorCuota,
+                            "mes"=>$mes,
+                            "estado"=>$estadoCuota,
+                        ]);
+                    }
+                    $sqlUpdate = "UPDATE humretenempleados SET estado=?,idfuncionario=? WHERE id = {$data['id']}";
+                    $this->update($sqlUpdate,[$estadoDescuento,$idContrato]);
+                    $this->insertDet($data['id'],$arrCuotas);
                 }
-                for ($i=0; $i < $totalCuotas; $i++) {
-                    array_push($arrCuotas,[
-                        "tipo_pago"=>$data['tipopago'],
-                        "cuota"=>$i+1,
-                        "valor"=>$valorCuota,
-                        "mes"=>$mes,
-                        "estado"=>$estadoCuota,
-                    ]);
-                }
-                $sqlUpdate = "UPDATE humretenempleados SET estado=?,idfuncionario=? WHERE id = {$data['id']}";
-                $this->update($sqlUpdate,[$estadoDescuento,$idContrato]);
-                $this->insertDet($data['id'],$arrCuotas);
             }
             $this->selectCuotasUpdate();
             $this->selectCuotasUpdate();
