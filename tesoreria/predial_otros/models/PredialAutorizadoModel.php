@@ -114,7 +114,7 @@ use Laravel\DB;
             return false;
         } */
 
-        public function insertFacturaPredial(int $intId, array $data) {
+        /* public function insertFacturaPredial(int $intId, array $data) {
             $this->intId = $intId;
             $this->intIdUser = $_SESSION['idusuario'] ?? null; // Verificamos que la sesión esté definida
         
@@ -171,11 +171,150 @@ use Laravel\DB;
                 $tenant_db->close();
                 return false;
             }
+            $insertedId = $stmt->insert_id;
         
             $stmt->close();
             $tenant_db->close();
         
             return true; // Ahora retornamos `true` en lugar de `''`
+        } */
+
+        /**
+         * Inserta una nueva factura predial en la base de datos
+         *
+         * @param int $intId ID de la factura
+         * @param array $data Datos de la factura
+         * @return array Arreglo con 'status' y 'id' de la factura
+         * @throws \Exception Si hay errores de autenticación o base de datos
+         */
+        public function insertFacturaPredial(int $intId, array $data): array 
+        {
+            // Validación de datos de entrada
+            if ($intId <= 0) {
+                throw new \InvalidArgumentException("ID de factura no válido");
+            }
+
+            if (empty($data)) {
+                throw new \InvalidArgumentException("Datos de factura vacíos");
+            }
+
+            $this->intId = $intId;
+            $this->intIdUser = $_SESSION['idusuario'] ?? null;
+
+            if (!$this->intIdUser) {
+                throw new \Exception("Usuario no autenticado.");
+            }
+
+            $tenant_db = null;
+            $stmt = null;
+
+            try {
+                $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+                if (!$tenant_db) {
+                    throw new \Exception("Error de conexión con la base de datos.");
+                }
+
+                // Iniciar transacción
+                $tenant_db->begin_transaction();
+
+                // Verificar existencia de factura
+                $stmt = $tenant_db->prepare('
+                    SELECT 1 
+                    FROM `factura_predials` 
+                    WHERE `id` = ? 
+                    LIMIT 1
+                ');
+
+                if (!$stmt) {
+                    throw new \Exception("Error en la preparación de la consulta SELECT.");
+                }
+
+                $stmt->bind_param('i', $this->intId);
+                
+                if (!$stmt->execute()) {
+                    throw new \Exception("Error al ejecutar la consulta de verificación.");
+                }
+
+                $result = $stmt->get_result();
+                
+                if ($result->num_rows > 0) {
+                    $tenant_db->rollback();
+                    return [
+                        'status' => 'existe',
+                        'id' => null
+                    ];
+                }
+
+                $stmt->close();
+
+                // Preparar inserción
+                $stmt = $tenant_db->prepare('
+                    INSERT INTO `factura_predials` (
+                        `id`,
+                        `ip`, 
+                        `data`, 
+                        `user_id`, 
+                        `created_at`, 
+                        `updated_at`
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                ');
+
+                if (!$stmt) {
+                    throw new \Exception("Error en la preparación de la consulta INSERT.");
+                }
+
+                $ip = getRealIP();
+                $jsonData = json_encode($data, JSON_UNESCAPED_UNICODE);
+                
+                if ($jsonData === false) {
+                    throw new \Exception("Error al codificar los datos JSON");
+                }
+
+                $timestamp = date('Y-m-d H:i:s');
+
+                $stmt->bind_param('ississ', 
+                    $this->intId,
+                    $ip, 
+                    $jsonData, 
+                    $this->intIdUser, 
+                    $timestamp, 
+                    $timestamp
+                );
+
+                if (!$stmt->execute()) {
+                    throw new \Exception("Error al insertar la factura: " . $stmt->error);
+                }
+
+                // Obtener el ID insertado
+                $insertedId = $stmt->insert_id;
+
+                // Si no se usa auto_increment, usar el ID proporcionado
+                /* if ($insertedId === 0) {
+                    $insertedId = $this->intId;
+                } */
+
+                // Confirmar transacción
+                $tenant_db->commit();
+                
+                return $insertedId;
+
+            } catch (\Exception $e) {
+                // Revertir transacción en caso de error
+                if ($tenant_db) {
+                    $tenant_db->rollback();
+                }
+                throw $e;
+
+            } finally {
+                // Liberar recursos
+                if ($stmt) {
+                    $stmt->close();
+                }
+                if ($tenant_db) {
+                    $tenant_db->close();
+                }
+            }
         }
 
         public function insertLiquidaPredial(array $data,int $idLiquidacion){
