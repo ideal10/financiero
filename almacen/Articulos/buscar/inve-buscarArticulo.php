@@ -28,7 +28,7 @@
             $sql = "SELECT codigo,nombre,codunspsc,grupoinven,estado, CONCAT(grupoinven,codigo) as codigo_articulo
             FROM almarticulos 
             WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
-            ORDER BY length(codigo),codigo DESC LIMIT $startRows, $perPage";
+            ORDER BY length(codigo),codigo LIMIT $startRows, $perPage";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalRows = intval(mysqli_query($this->linkbd,
                 "SELECT count(*) as total 

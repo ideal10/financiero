@@ -19,6 +19,7 @@ var app = new Vue({
             objLiquidacion:{cdp:"",rp:"",solicitud:"",nomina:"",descripcion:"",format_solicitud:"0",format_cdp:"0",format_rp:"0",vigencia:""},
             arrTerceros:[],
             arrTercerosCopy:[],
+            arrAprobados:[],
             txtSearchTercero:"",
             txtResultadosTerceros:0,
             txtFecha:new Date().toISOString().split("T")[0],
@@ -26,6 +27,10 @@ var app = new Vue({
             searchFechaFinal:new Date().toISOString().split("T")[0],
             searchCodigo:"",
             searchLiquidacion:"",
+            selectMovimiento:"201",
+            txtDescripcionRev:"",
+            txtFechaRev:new Date().toISOString().split("T")[0],
+            selectRevLiquidacion: "",
         }
     },
     mounted() {
@@ -49,6 +54,7 @@ var app = new Vue({
             this.arrLiquidaciones = objData.liquidaciones;
             this.arrTerceros = objData.terceros;
             this.arrTercerosCopy = objData.terceros;
+            this.arrAprobados = objData.aprobados;
             this.txtResultadosTerceros = objData.terceros.length;
         },
         setLiquidacion:async function(){
@@ -110,13 +116,20 @@ var app = new Vue({
             this.isModalTercero = false;
         },
         save:async function(){
-            if(this.selectLiquidacion=="" || this.objTercero.codigo==""){
-                Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
-                return false;
-            }
-            if(this.objLiquidacion.total_cdp != this.objLiquidacion.total_solicitud || this.objLiquidacion.total_rp != this.objLiquidacion.total_solicitud){
-                Swal.fire("Atención!","El valor de la solicitud, CDP y RP deben ser iguales.","warning");
-                return false;
+            if(this.selectMovimiento == "201"){
+                if(this.selectLiquidacion=="" || this.objTercero.codigo==""){
+                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
+                    return false;
+                }
+                if(this.objLiquidacion.total_cdp != this.objLiquidacion.total_solicitud || this.objLiquidacion.total_rp != this.objLiquidacion.total_solicitud){
+                    Swal.fire("Atención!","El valor de la solicitud, CDP y RP deben ser iguales.","warning");
+                    return false;
+                }
+            }else{
+                if(this.txtDescripcionRev == "" || this.selectRevLiquidacion == ""){
+                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
+                    return false;
+                }
             }
 
             Swal.fire({
@@ -136,6 +149,10 @@ var app = new Vue({
                     formData.append("tercero",JSON.stringify(app.objTercero));
                     formData.append("liquidacion",JSON.stringify(app.objLiquidacion));
                     formData.append("consecutivo",app.txtConsecutivo);
+                    formData.append("movimiento",app.selectMovimiento);
+                    formData.append("fecha_rev",app.txtFechaRev);
+                    formData.append("descripcion_rev",app.txtDescripcionRev);
+                    formData.append("nomina_rev",app.selectRevLiquidacion);
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();

@@ -68,8 +68,7 @@ var app = new Vue({
             this.strBienTitulo = this.objBien.titulo;
         },
         save: async function(){
-            if(this.intSelectGrupo < 0 || this.strBuscarBienCodigo =="" || this.strCodigo ==""
-             || this.objBien.titulo == "" || this.strNombre =="" || this.strMedida==""){
+            if(this.intSelectGrupo < 0 || this.strCodigo =="" || this.strNombre =="" || this.strMedida==""){
                 Swal.fire("Error","Todos los campos son obligatorios, inténte de nuevo.","error");
                 return false;
             }
