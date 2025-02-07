@@ -285,7 +285,7 @@
     }
 
     //$sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' GROUP BY cuenta ORDER BY cuenta ASC";
-    $sql_comprobantes = "SELECT cuenta, detalle, 
+    /* $sql_comprobantes = "SELECT cuenta, detalle, 
        SUM(valdebito) AS valdebito, 
        SUM(valcredito) AS valcredito 
         FROM comprobante_det 
@@ -297,7 +297,25 @@
             SELECT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = $consecutivo
         ) 
         GROUP BY cuenta, detalle 
-        ORDER BY cuenta ASC";
+        ORDER BY cuenta ASC"; */
+
+    $sql_comprobantes = "SELECT cuenta, detalle, tipo, valor 
+            FROM (
+                SELECT cuenta, detalle, 'Debito' AS tipo, SUM(valdebito) AS valor 
+                FROM comprobante_det 
+                WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' 
+                AND valdebito > 0 
+                GROUP BY cuenta, detalle 
+
+                UNION ALL
+
+                SELECT cuenta, detalle, 'Credito' AS tipo, SUM(valcredito) AS valor 
+                FROM comprobante_det 
+                WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' 
+                AND valcredito > 0 
+                GROUP BY cuenta, detalle 
+            ) AS subquery
+            ORDER BY cuenta ASC, tipo DESC";
     $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
 
     foreach ($row_comprobantes as $key => $comprobante) {
@@ -453,8 +471,15 @@
         $pdf->SetFillColor(255,255,255);
         $totalDebito = $totalCredito = 0;
         foreach ($row_comprobantes as $comprobante) {
-            $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
+            /* $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
             if($saldoCuenta < 0){
+                $ValDebito = 0;
+                $ValCredito = $comprobante["valcredito"];
+            }else{
+                $ValDebito = $comprobante["valdebito"];
+                $ValCredito = 0;
+            } */
+            if($comprobante["tipo"] == "Credito"){
                 $ValDebito = 0;
                 $ValCredito = $comprobante["valcredito"];
             }else{
