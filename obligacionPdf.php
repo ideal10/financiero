@@ -298,25 +298,7 @@
         ) 
         GROUP BY cuenta, detalle 
         ORDER BY cuenta ASC";
-
-    /* $sql_comprobantes = "SELECT cuenta, detalle, tipo, valor 
-            FROM (
-                SELECT cuenta, detalle, 'Debito' AS tipo, SUM(valdebito) AS valor 
-                FROM comprobante_det 
-                WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' 
-                AND valdebito > 0 
-                GROUP BY cuenta, detalle 
-
-                UNION ALL
-
-                SELECT cuenta, detalle, 'Credito' AS tipo, SUM(valcredito) AS valor 
-                FROM comprobante_det 
-                WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' 
-                AND valcredito > 0 
-                GROUP BY cuenta, detalle 
-            ) AS subquery
-            ORDER BY cuenta ASC, tipo DESC";
-    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC); */
+    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
 
     foreach ($row_comprobantes as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
@@ -479,13 +461,6 @@
                 $ValDebito = $comprobante["valdebito"];
                 $ValCredito = 0;
             }
-            /* if($comprobante["tipo"] == "Credito"){
-                $ValDebito = 0;
-                $ValCredito = $comprobante["valor"];
-            }else{
-                $ValDebito = $comprobante["valor"];
-                $ValCredito = 0;
-            } */
             $height = $pdf->getNumLines($comprobante['detalle'])*7;
             $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
