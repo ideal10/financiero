@@ -60,7 +60,7 @@
             $filtroCondicion = "AND SUBSTRING(cuenta, 1, 3) = '2.1'";
         }
         $sqlCdpCab = "SELECT vigencia, consvigencia, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha, objeto
-        FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo_mov = '201' ORDER BY fecha ASC";
+        FROM ccpetcdp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo_mov = '201' ORDER BY consvigencia ASC";
 
         $resCdpCab = mysqli_query($linkbd, $sqlCdpCab);
         while ($rowCdpCab = mysqli_fetch_row($resCdpCab)) {
