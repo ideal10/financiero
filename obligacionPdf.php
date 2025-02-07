@@ -442,11 +442,11 @@
         foreach ($row_comprobantes as $comprobante) {
             $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
             if($saldoCuenta < 0){
-                $ValDebito = $saldoCuenta*(-1);
-                $ValCredito = 0;
-            }else{
                 $ValDebito = 0;
-                $ValCredito = $saldoCuenta;
+                $ValCredito = $saldoCuenta*(-1);
+            }else{
+                $ValDebito = $saldoCuenta;
+                $ValCredito = 0;
             }
             $height = $pdf->getNumLines($comprobante['detalle'])*7;
             $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
