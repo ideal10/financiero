@@ -18,7 +18,8 @@
                     $intMes = intval($arrLiquidacion['mes']);
                     $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                     $strMes = getMeses()[$intMes];
-                    $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha);
+                    $intMovimiento = intval($_POST['movimiento']);
+                    $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
                     if($request > 0){
                         $requestComp = $this->insertComprobanteCab($arrLiquidacion['nomina'],$strMes,$strFecha);
                         if($requestComp > 0){
@@ -292,6 +293,7 @@
                 $arrData = array(
                     "liquidaciones" =>$this->selectLiquidaciones(),
                     "terceros"=>getTerceros(),
+                    "aprobados"=>$this->selectAprobados()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
