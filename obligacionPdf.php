@@ -481,9 +481,9 @@
             } */
             if($comprobante["tipo"] == "Credito"){
                 $ValDebito = 0;
-                $ValCredito = $comprobante["valcredito"];
+                $ValCredito = $comprobante["valor"];
             }else{
-                $ValDebito = $comprobante["valdebito"];
+                $ValDebito = $comprobante["valor"];
                 $ValCredito = 0;
             }
             $height = $pdf->getNumLines($comprobante['detalle'])*7;
