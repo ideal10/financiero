@@ -179,7 +179,7 @@ titlepag();
 
 						<td class="tamano01" style="width: 8%;">Articulo: </td>
 						<td style="width: 15%;">
-							<input type="text" name='articulo' id='articulo' v-model='articulo' style="width: 100%; height: 30px; text-align:center;" class="colordobleclik" v-on:dblclick="ventanaArticulo" v-on:keyup.13="buscarArticulo" autocomplete="off">
+							<input type="text" name='articulo' id='articulo' v-model='articulo' style="width: 100%; height: 30px; text-align:center;" class="colordobleclik" v-on:dblclick="ventanaArticulo" v-on:keyup.13="buscarArticulo" autocomplete="off" readonly>
 						</td>
 
 						<td>
