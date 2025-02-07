@@ -14,13 +14,26 @@
         private $strCodigo;
         private $strLiquidacion;
         private $intVersion;
+        private $intMovimiento;
 
         function __construct(){
             parent::__construct();
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
             $this->intVersion = getVersionGastosCcpet();
         }
-
+        public function selectAprobados(){
+            $sql = "SELECT id_nom as nomina FROM humnomina_aprobado  WHERE estado = 'S' AND tipo_mov = '201' AND vigencia = $this->intVigencia";
+            $request = $this->select_all($sql);
+            $total = count($request);
+            $arrData = [];
+            for ($i=0; $i < $total ; $i++) {
+                $data = $request[$i];
+                $sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$data['nomina']}";
+                $req = $this->select_all($sql);
+                if(empty($req)){array_push($arrData,$data);}
+            }
+            return $arrData;
+        }
         public function selectLiquidaciones(){
             $sql = "SELECT
             cdprp.nomina,
@@ -38,7 +51,7 @@
             INNER JOIN ccpetcdp cdp ON cdprp.cdp = cdp.consvigencia AND cdprp.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
             INNER JOIN ccpetrp rp ON cdprp.rp = rp.consvigencia AND cdprp.vigencia = rp.vigencia AND rp.tipo_mov = '201'
             INNER JOIN ccpet_solicitudnomina_cdp_cab sol ON cdprp.solicitud = sol.id AND cdprp.vigencia = sol.vigencia
-            WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S'";
+            WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' AND cdprp.vigencia = $this->intVigencia";
             $request = $this->select_all($sql);
             $total = count($request);
             $arrData = [];
@@ -118,25 +131,27 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function insertData(array $arrTercero,array $arrLiquidacion,string $strFecha){
+        public function insertData(array $arrTercero,array $arrLiquidacion,string $strFecha, int $intMovimiento){
             $this->strFecha = $strFecha;
+            $this->intMovimiento = $intMovimiento;
             $sql = "SELECT * FROM humnomina_aprobado
             WHERE estado = 'S' AND tipo_mov = '201' AND id_nom ={$arrLiquidacion['nomina']}";
             $request = $this->select_all($sql);
             $return = "";
             if(empty($request)){
-                $sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,id_rp,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud)
-                VALUES (?,?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,id_rp,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion)
+                VALUES (?,?,?,?,?,?,?,?,?,?)";
                 $arrData = [
                     $arrLiquidacion['nomina'],
                     $this->strFecha,
                     $arrLiquidacion['rp'],
                     "S",
-                    "201",
+                    $this->intMovimiento,
                     $arrLiquidacion['cdp'],
                     $arrTercero['codigo'],
                     $arrLiquidacion['vigencia'],
-                    $arrLiquidacion['solicitud']
+                    $arrLiquidacion['solicitud'],
+                    $arrLiquidacion['descripcion']
                 ];
                 $this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
                 $request = $this->insert($sql,$arrData);
@@ -247,7 +262,7 @@
             coalesce(sol.total,0) as total_solicitud,
             coalesce(cdp.valor,0) as total_cdp,
             coalesce(rp.valor,0) as total_rp,
-            hum.descripcion,
+            cab.descripcion,
             cab.vigencia,
             cab.estado,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
@@ -256,7 +271,6 @@
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre
             FROM humnomina_aprobado cab
-            LEFT JOIN humnomina hum ON cab.id_nom  = hum.id_nom
             LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
