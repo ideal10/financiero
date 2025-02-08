@@ -10,6 +10,7 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
+                    $arrTotal = json_decode($_POST['total'],true);
                     $request = configBasica();
                     $strNit = $request['nit'];
                     $strRazon = $request['razonsocial'];
@@ -168,6 +169,23 @@
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:I$row")->applyFromArray($borders);
                         $row++;
                     }
+
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->mergeCells("A$row:E$row")
+                    ->setCellValue("A$row","Total:")
+                    ->setCellValue("F$row",$arrTotal['total_cdp'])
+                    ->setCellValue("G$row",$arrTotal['total_rp'])
+                    ->setCellValue("H$row",$arrTotal['total_obligacion'])
+                    ->setCellValue("I$row",$arrTotal['total_egreso']);
+
+                    $objPHPExcel-> getActiveSheet ()
+                        -> getStyle ("A$row:I$row")
+                        -> getFill ()
+                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> getStartColor ()
+                        -> setRGB ('99ddff');
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:I$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:I$row")->getFont()->setBold(true);
 
                     $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);

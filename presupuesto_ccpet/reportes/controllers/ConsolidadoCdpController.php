@@ -24,21 +24,28 @@
                 $strDependencia = strClean($_POST['dependencia']);
                 $strTipo = strClean($_POST['tipo']);
                 $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo);
-                $arrDatos = $request['datos'];
-                $arrReversado = $request['reversado'];
+                $arrDatos = $request;
                 $total = count($arrDatos);
+                $totalCdp = 0;
+                $totalRp = 0;
+                $totalObligacion = 0;
+                $totalPago = 0;
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDatos[$i];
-                    $rev = array_values(array_filter($arrReversado,function($e) use($det){
-                        return $e['cuenta'] == $det['cuenta'] && $e['productoservicio'] == $det['productoservicio']
-                        && $e['fuente'] == $det['fuente'] && $e['indicador_producto'] == $det['indicador_producto']
-                        && $e['bpin'] == $det['bpin'] && $e['dependencia'] == $det['dependencia'] && $e['area'] == $det['area'];
-                    }));
-                    if(!empty($rev)){
-                        $totalCdp = $arrDatos[$i]['valor_cdp'];
-                        $totalRev = $rev[0]['valor_cdp'];
-                        $arrDatos[$i]['valor_cdp'] = $totalCdp-$totalRev;
-                    }
+                    $arrDatos[$i]['valor_cdp'] = $this->selectSaldoCdp(
+                        $det['cdp'],
+                        $det['vigencia'],
+                        $det['cuenta'],
+                        $det['fuente'],
+                        $det['bpin'],
+                        $det['indicador_producto'],
+                        $det['productoservicio'],
+                        $det['dependencia'],
+                        $det['area'],
+                        $det['medio_pago'],
+                        $det['vigencia_gasto'],
+                        $det['valor_cdp']
+                    );
                     $arrDatos[$i]['valor_rp'] = $this->selectSaldoRp(
                         $det['cdp'],
                         $det['vigencia'],
@@ -90,8 +97,25 @@
                         $arrDatos[$i]['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago']."-".$det['area'];
                         $arrDatos[$i]['descripcion'] = $det['nombre_proyecto'];
                     }
+                    $totalCdp += $arrDatos[$i]['valor_cdp'];
+                    $totalRp += $arrDatos[$i]['valor_rp'];
+                    $totalObligacion += $arrDatos[$i]['valor_obligacion'];
+                    $totalPago += $arrDatos[$i]['valor_egreso'];
                 }
-                echo json_encode($arrDatos,JSON_UNESCAPED_UNICODE);
+                $arrData = [
+                    "datos"=>$arrDatos,
+                    "totales"=>[
+                        "total_cdp"=>$totalCdp,
+                        "total_rp"=>$totalRp,
+                        "total_obligacion"=>$totalObligacion,
+                        "total_egreso"=>$totalPago,
+                        "format_cdp"=>formatNum($totalCdp),
+                        "format_rp"=>formatNum($totalRp),
+                        "format_obligacion"=>formatNum($totalObligacion),
+                        "format_egreso"=>formatNum($totalPago)
+                    ]
+                ];
+                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

@@ -14,6 +14,7 @@ var app = new Vue({
             arrAreas:[],
             arrTipos:[],
             arrInfo:[],
+            arrTotal:[],
         }
     },
     mounted(){
@@ -37,9 +38,12 @@ var app = new Vue({
             formData.append("area",this.selectArea);
             formData.append("dependencia",this.selectDependencia);
             formData.append("tipo",this.selectTipo);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrInfo = objData;
+            this.isLoading = false;
+            this.arrInfo = objData.datos;
+            this.arrTotal = objData.totales;
         },
         exportData:function(){
             const form = document.createElement("form");
@@ -61,6 +65,7 @@ var app = new Vue({
             addField("dependencia",JSON.stringify(app.arrDependencias.filter(function(e){return e.codigo == app.selectDependencia})[0]));
             addField("tipo",JSON.stringify(app.arrTipos.filter(function(e){return e.codigo == app.selectTipo})[0]));
             addField("data",JSON.stringify(this.arrInfo));
+            addField("total",JSON.stringify(this.arrTotal));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

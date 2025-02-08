@@ -127,6 +127,13 @@
                                 <td class="text-right">{{data.format_obligacion}}</td>
                                 <td class="text-right">{{data.format_egreso}}</td>
                             </tr>
+                            <tr  class="bg-secondary fw-bold text-right">
+                                <td colspan="5">Total:</td>
+                                <td >{{arrTotal.format_cdp}}</td>
+                                <td >{{arrTotal.format_rp}}</td>
+                                <td >{{arrTotal.format_obligacion}}</td>
+                                <td >{{arrTotal.format_egreso}}</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

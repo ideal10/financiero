@@ -46,7 +46,7 @@
             $this->strDependencia = $strDependencia;
             $this->strTipo = $strTipo;
 
-            $sql = "SELECT det.consvigencia as cdp,
+            $sql = "SELECT DISTINCT det.consvigencia as cdp,
             det.vigencia,
             det.cuenta,
             det.productoservicio,
@@ -72,12 +72,25 @@
             AND det.seccion_presupuestal LIKE '$this->strDependencia%'
             AND det.cuenta LIKE '$this->strTipo%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+            AND det.tipo_mov = '201' AND cab.tipo_mov = '201'
             GROUP BY det.cuenta,det.productoservicio,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,det.codigo_vigenciag,det.medio_pago
             ORDER BY det.consvigencia DESC";
             $request = $this->select_all($sql);
-            $arrDatos = array_values(array_filter($request,function($e){return $e['tipo_mov'] == "201";}));
-            $arrReversado = array_values(array_filter($request,function($e){return substr($e['tipo_mov'],0,1) == "4";}));
-            return ["datos"=>$arrDatos,"reversado"=>$arrReversado];
+            return $request;
+        }
+        public function selectSaldoCdp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $productoservicio, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valorCdp){
+            $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
+            FROM ccpetcdp cab
+            INNER JOIN ccpetcdp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
+            WHERE cab.vigencia = '$vigencia' AND det.consvigencia = $idCdp AND cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%'
+            AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
+            AND det.indicador_producto = '$indicador_producto'
+            AND det.productoservicio = '$productoservicio'
+            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'";
+            $requestRev= $this->select($sqlReversado)['valor'];
+            $saldo = round($valorCdp - $requestRev, 2);
+            return $saldo;
         }
         public function selectSaldoRp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $productoservicio, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto){
             $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
@@ -93,7 +106,7 @@
             $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM ccpetrp cab
             INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
-            WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND det.tipo_mov LIKE '4%'
+            WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp AND det.tipo_mov LIKE '4%' AND cab.tipo_mov LIKE '4%'
             AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
             AND det.indicador_producto = '$indicador_producto'
             AND det.productoservicio = '$productoservicio'
