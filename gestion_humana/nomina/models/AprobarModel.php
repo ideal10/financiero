@@ -171,9 +171,19 @@
             return $request;
         }
         public function insertComprobanteDet(int $strLiquidacion,array $arrData){
+            $arrVariablesPara = $this->selectVariablesPara();
             $this->strLiquidacion = $strLiquidacion;
             foreach ($arrData as $det) {
-                $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector']);
+                if(isset($det['cod_para'])){
+                    $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
+                    $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
+                    $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                    $arrConcepto[1] = array_values(array_filter(
+                        getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
+                    ,function($e){return $e['credito'] == "S";}))[0];
+                }else{
+                    $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector']);
+                }
                 foreach($arrConcepto as $concepto){
                     $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?)";
@@ -289,6 +299,11 @@
                     $request[$i]['format_rp'] = formatNum($request[$i]['total_rp']);
                 }
             }
+            return $request;
+        }
+        public function selectParametrosNomina(){
+            $sql = "SELECT * FROM humparametrosliquida";
+            $request = $this->select($sql);
             return $request;
         }
     }

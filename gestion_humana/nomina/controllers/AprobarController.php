@@ -19,14 +19,14 @@
                     $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                     $strMes = getMeses()[$intMes];
                     $intMovimiento = intval($_POST['movimiento']);
+                    $detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
+                    $detalle = $this->orderData($detalle,$strMes);
+                    $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
                     $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
                     if($request > 0){
                         $requestComp = $this->insertComprobanteCab($arrLiquidacion['nomina'],$strMes,$strFecha);
                         if($requestComp > 0){
                             insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                            $detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
-                            $detalle = $this->orderData($detalle,$strMes);
-                            $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
@@ -46,7 +46,8 @@
             $arrCuentas = [];
             if($total > 0){
                 $arrSectores = $this->selectCuentasSectores();
-                $arrVariablesPara = $this->selectVariablesPara();
+                $arrParametros = $this->selectParametrosNomina();
+                /*$arrVariablesPara = $this->selectVariablesPara();
                 $arrPension = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 25;}))[0];
                 $arrSalud = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 26;}))[0];
                 $arrCcf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 28;}))[0];
@@ -54,7 +55,7 @@
                 $arrIcbf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 30;}))[0];
                 $arrSena = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 31;}))[0];
                 $arrEsap = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 32;}))[0];
-                $arrInst = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 33;}))[0];
+                $arrInst = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 33;}))[0];*/
                 for ($i=0; $i < $total ; $i++) {
                     $det = $detalle[$i];
                     $det['cuenta_sector'] ="";
@@ -90,6 +91,7 @@
                     }else{
                         $det['cod_pago'] = $det['funcionamiento'];
                     }
+                    /*
                     $pensionTipo = $det['ptto_para'] =="IN" ? $arrPension['inversion'] : $det['ptto_para'] =="F" ? $arrPension['funcionamiento'] : $arrPension['comercial'];
                     $saludTipo = $det['ptto_para'] =="IN" ? $arrSalud['inversion'] : $det['ptto_para'] =="F" ? $arrSalud['funcionamiento'] : $arrSalud['comercial'];
                     $ccfTipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['comercial'];
@@ -97,7 +99,7 @@
                     $icbfTipo = $det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['comercial'];
                     $senaTipo = $det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['comercial'];
                     $esapTipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial'];
-                    $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial'];
+                    $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial'];*/
 
                     /********************************Salarios y otros pagos*********************************** */
                     //Salarios
@@ -160,10 +162,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_pension_empresa'],
-                                "cod_pago"=>$pensionTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte pensión empleador mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['pension_empleador']
                             ]
                         );
                     }
@@ -173,10 +176,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_pension_empleado'],
-                                "cod_pago"=>$pensionTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte pensión empleado mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['pension_empleado']
                             ]
                         );
                     }
@@ -186,10 +190,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_salud_empresa'],
-                                "cod_pago"=>$saludTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte salud empleador mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['salud_empleador']
                             ]
                         );
                     }
@@ -199,10 +204,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_salud_empleado'],
-                                "cod_pago"=>$saludTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte salud empleado mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['salud_empleado']
                             ]
                         );
                     }
@@ -213,10 +219,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_ccf'],
-                                "cod_pago"=>$ccfTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte caja compensación mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['cajacompensacion']
                             ]
                         );
                     }
@@ -226,9 +233,10 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_arl'],
-                                "cod_pago"=>$arlTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte ARL mes de ".$strMes,
+                                "cod_para"=>$arrParametros['arp']
                             ]
                         );
                     }
@@ -238,10 +246,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_icbf'],
-                                "cod_pago"=>$icbfTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte ICBF mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['icbf']
                             ]
                         );
                     }
@@ -251,10 +260,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_sena'],
-                                "cod_pago"=>$senaTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte SENA mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['sena']
                             ]
                         );
                     }
@@ -264,10 +274,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_esap'],
-                                "cod_pago"=>$esapTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte ESAP mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['esap']
                             ]
                         );
                     }
@@ -277,10 +288,11 @@
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_esap'],
-                                "cod_pago"=>$insTipo,
+                                "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte institutos técnicos mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
+                                "cod_para"=>$arrParametros['iti']
                             ]
                         );
                     }
