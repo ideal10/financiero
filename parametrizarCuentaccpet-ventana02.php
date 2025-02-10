@@ -158,22 +158,26 @@
                         }
                         for($x = 0; $x < count($cuentasDebito); $x++)
                         {
-                            if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
-                            {
-                                $nombreCuentaContable = buscacuenta($cuentasDebito[0]);
+                            $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
+                            $resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
+                            while($rowCuentaSector = mysqli_fetch_row($resCuentaSector)){
+                                if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
+                                {
+                                    $nombreCuentaContable = buscacuenta($cuentasDebito[0]);
 
-                                $con2=$con+ $_POST['numpos'];
-                                echo"
-                                <tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
-                                    <td>$con2</td>
-                                    <td>$cuentasDebito[0]</td>
-                                    <td>$nombreCuentaContable</td>
-                                    <td>$cc[$x]</td>
-                                </tr>";
-                                $con+=1;
-                                $aux=$iter;
-                                $iter=$iter2;
-                                $iter2=$aux;
+                                    $con2=$con+ $_POST['numpos'];
+                                    echo"
+                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                        <td>$con2</td>
+                                        <td>$cuentasDebito[0]</td>
+                                        <td>$nombreCuentaContable</td>
+                                        <td>$cc[$x]</td>
+                                    </tr>";
+                                    $con+=1;
+                                    $aux=$iter;
+                                    $iter=$iter2;
+                                    $iter2=$aux;
+                                }
                             }
                         }
                         echo"</table>";
