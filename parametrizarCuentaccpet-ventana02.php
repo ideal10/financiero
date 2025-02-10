@@ -156,7 +156,7 @@
                             else {$cuentasCredito[] = $rowCuentaContable[0];}
                             $cc[] = $rowCuentaContable[3];
                         }
-                        
+
                         for($x = 0; $x < count($cuentasDebito); $x++)
                         {
                             $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
@@ -164,13 +164,13 @@
                             while($rowCuentaSector = mysqli_fetch_row($resCuentaSector)){
                                 if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
                                 {
-                                    $nombreCuentaContable = buscacuenta($cuentasDebito[0]);
+                                    $nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
 
                                     $con2=$con+ $_POST['numpos'];
                                     echo"
-                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]','$cuentasCredito[$x]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
                                         <td>$con2</td>
-                                        <td>$cuentasDebito[0]</td>
+                                        <td>$cuentasDebito[$x]</td>
                                         <td>$nombreCuentaContable</td>
                                         <td>$cc[$x]</td>
                                     </tr>";
