@@ -24,8 +24,8 @@ if($action == 'show'){
 
     $sql = "WITH RECURSIVE jerarquia AS (
                 SELECT 
-                    IF(t1.codigo_auxiliar IS NULL, t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
-                    IF(t1.codigo_auxiliar IS NULL, t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
                     t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento, t1.codigo_auxiliar, t1.nombre_auxiliar
                 FROM cuentasingresosccpet t1
                 INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
@@ -34,8 +34,8 @@ if($action == 'show'){
                 UNION ALL
 
                 SELECT 
-                    IF(t1.codigo_auxiliar IS NULL, t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
-                    IF(t1.codigo_auxiliar IS NULL, t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP,
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP,
                     t1.tipo, t1.padre, t1.nivel, t1.version, t1.municipio, t1.departamento, t1.codigo_auxiliar, t1.nombre_auxiliar
                 FROM cuentasingresosccpet t1
                 INNER JOIN jerarquia j ON t1.codigo = j.padre
