@@ -36,7 +36,7 @@
             $this->linkbd->set_charset("utf8");
         }
         public function save(string $codigo,string $nombre, string $codunspsc,string $grupoinven,string $estado,string $medida){
-            if(empty($codigo) || empty($nombre) || empty($codunspsc) || empty($grupoinven) || empty($estado) || empty($estado)){
+            if(empty($codigo) || empty($nombre) || empty($grupoinven) || empty($estado) || empty($estado)){
                 $arrResponse = array("status"=>false,"msg"=>"Error de datos");
             }else{
 
