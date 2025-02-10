@@ -115,7 +115,7 @@
                         }
                         for($x = 0; $x < count($cuentasDebito); $x++)
                         {
-                            $nombreCuentaContable = buscacuenta($cuentasDebito[0]);
+                            $nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
 
                             $con2 = $con + $_POST['numpos'];
                             echo"
