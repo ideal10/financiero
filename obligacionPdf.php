@@ -284,20 +284,24 @@
         $acta = "X";
     }
 
-    //$sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' GROUP BY cuenta ORDER BY cuenta ASC";
     $sql_comprobantes = "SELECT cuenta, detalle, 
-       SUM(valdebito) AS valdebito, 
-       SUM(valcredito) AS valcredito 
-        FROM comprobante_det 
-        WHERE tipo_comp = '$tipoComprobante' 
-        AND numerotipo = '$consecutivo' 
-        AND cuenta IN (
-            SELECT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = $consecutivo
-            UNION
-            SELECT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = $consecutivo
-        ) 
-        GROUP BY cuenta, detalle 
-        ORDER BY cuenta ASC";
+    SUM(valdebito) AS valdebito, 
+    SUM(valcredito) AS valcredito 
+    FROM comprobante_det 
+    WHERE tipo_comp = '$tipoComprobante' 
+    AND numerotipo = '$consecutivo' 
+    AND cuenta 
+    IN (
+        SELECT cuenta_deb 
+        FROM tesoordenpago_cuenta 
+        WHERE id_orden = $consecutivo
+        UNION SELECT cuenta_cred 
+        FROM tesoordenpago_cuenta 
+        WHERE id_orden = $consecutivo
+    ) 
+    GROUP BY cuenta, detalle 
+    ORDER BY cuenta ASC";
+
     $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
 
     foreach ($row_comprobantes as $key => $comprobante) {
