@@ -75,7 +75,7 @@
 		<div class="subpantalla" style="height:85%; width:99%; overflow-x:hidden;">
 			<?php
 				$crit1="";
-				if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', TB2.tercero, TB1.razonsocial) LIKE '%$_POST[nombre]%'";}
+				if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', TB2.tercero, TB1.razonsocial, TB3.nombre, TB2.ncuentaban) LIKE '%$_POST[nombre]%'";}
 				if($_POST['tipo']=="C")
 				{
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1";
