@@ -61,8 +61,8 @@
 
 
         $sqlrAccounts = "SELECT 
-                            IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
-                            IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
                             tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
@@ -124,8 +124,8 @@
 
 
         $sqlrAccounts = "SELECT 
-                            IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
-                            IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
                             tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
