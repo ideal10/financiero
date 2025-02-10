@@ -156,6 +156,7 @@
                             else {$cuentasCredito[] = $rowCuentaContable[0];}
                             $cc[] = $rowCuentaContable[3];
                         }
+                        
                         for($x = 0; $x < count($cuentasDebito); $x++)
                         {
                             $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
