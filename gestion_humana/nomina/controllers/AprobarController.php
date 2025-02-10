@@ -19,14 +19,14 @@
                     $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                     $strMes = getMeses()[$intMes];
                     $intMovimiento = intval($_POST['movimiento']);
-                    $detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
-                    $detalle = $this->orderData($detalle,$strMes);
-                    $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
                     $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
                     if($request > 0){
                         $requestComp = $this->insertComprobanteCab($arrLiquidacion['nomina'],$strMes,$strFecha);
                         if($requestComp > 0){
                             insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
+                            $detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
+                            $detalle = $this->orderData($detalle,$strMes);
+                            $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
