@@ -61,7 +61,7 @@
 				<td style="width:7%"><label class="boton02" onClick="parent.despliegamodal2('hidden');">Cerrar</label></td>
 			</tr>
 			<tr>
-        		<td style="width:4.5cm" class="tamano01">:. N&deg; Documento, Nombre o Raz�n Social:</td>
+        		<td style="width:4.5cm" class="tamano01">:. N&deg; Documento, Nombre o Razon Social:</td>
 				<td><input type="search" name="nombre" id="nombre" style="width:100%" value="<?php echo $_POST['nombre'];?>" class="tamano02"/></td>
 				<td style="padding-bottom:5px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
        		</tr>                       
