@@ -48,7 +48,7 @@
                     ->mergeCells('B5:M5')
                     ->mergeCells('B6:M6')
                     ->setCellValue('A1', 'PRESUPUESTO - '.$strRazon)
-                    ->setCellValue('A2', 'CONSOLIDADO DE DISPONIBILIDADES PRESUPUESTALES')
+                    ->setCellValue('A2', 'CONSOLIDADO DE REGISTROS PRESUPUESTALES')
                     ->setCellValue('A3', 'FECHA')
                     ->setCellValue('A4', 'DEPENDENCIA')
                     ->setCellValue('A5', 'TIPO')
