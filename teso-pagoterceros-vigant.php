@@ -2,6 +2,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -858,6 +859,11 @@
 									$sqlrRet = "INSERT INTO tesopagotercerosvigant_retenciones(id_retencion, id_egreso, valor, estado) VALUES($dd, ".$_POST['idcomp'].", '".$_POST['ddesvaloresRet'][$x]."', 'S')";
 									mysqli_query($linkbd, $sqlrRet);
 								}
+								$sql_funcion_auditoria = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
+								$row_funcion_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion_auditoria));
+								$conse = $_POST["idcomp"];
+								$intFuncion = $row_funcion_auditoria["id"];
+								insertAuditoria('teso_auditoria', "teso_funciones_id", $intFuncion, "Crear", $conse);
 								echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
 								//echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
 							}//*** if de guardado
