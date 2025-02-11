@@ -145,7 +145,7 @@
 	$pdf->cell(23,4,'Beneficiario: ','LT',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$ntercero = $_POST['ntercero'];
-	$pdf->cell(90,4,''.substr(ucwords($ntercero),0,100),'T',0,'L',1);
+	$pdf->cell(90,4,''.ucwords($ntercero),'T',0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'C.C o NIT: ','T',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
