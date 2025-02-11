@@ -241,7 +241,8 @@
         $resD = mysqli_query($linkbd, $sqlrD);
         while($rowD = mysqli_fetch_row($resD)){
             
-            $cpc = $rowD[16] != '' ? '%' : $rowD[4];
+            //$cpc = $rowD[16] != '' ? '%' : $rowD[4];
+            $cpc = $rowD[4];
             $saldo = generaSaldoCDPccpetBasico($rowD[2], $vigencia, $fechaf, $rowD[3], $rowD[5], $cpc, $rowD[11], $rowD[16], $rowD[17], $rowD[12], $rowD[14]);
             array_push($valorReg, $saldo);
 
