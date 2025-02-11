@@ -284,17 +284,17 @@
     }
     /* function searchConsecVps(string $tabla, string $campo) {
         $intIdUser = $_SESSION['idusuario'] ?? null; // Verificamos que la sesión esté definida
-        
+
         if (!$intIdUser) {
             throw new \Exception("Usuario no autenticado.");
         }
-    
+
         $tenant_db = DB::connectWithDomain(Route::currentDomain());
-    
+
         if (!$tenant_db) {
             throw new \Exception("Error de conexión con la base de datos.");
         }
-        
+
         $sql_consecutivo = $tenant_db->prepare('SELECT MAX(CONVERT(?, INT)) AS consecutivo FROM ?');
 
         if (!$sql_consecutivo) {
@@ -323,28 +323,28 @@
      * @return int Siguiente número consecutivo
      * @throws \Exception Si hay errores de autenticación o base de datos
      */
-    function searchConsecVps(string $tabla, string $campo): int 
+    function searchConsecVps(string $tabla, string $campo): int
     {
         // Validar nombres de tabla y campo permitidos
         //$tablasPermitidas = ['tabla1', 'tabla2']; // Definir tablas permitidas
         //$camposPermitidos = ['campo1', 'campo2']; // Definir campos permitidos
-        
+
         /* if (!in_array($tabla, $tablasPermitidas) || !in_array($campo, $camposPermitidos)) {
             throw new \Exception("Tabla o campo no válidos");
         } */
 
         $intIdUser = $_SESSION['idusuario'] ?? null;
-        
+
         if (!$intIdUser) {
             throw new \Exception("Usuario no autenticado.");
         }
 
         $tenant_db = null;
         $sql_consecutivo = null;
-        
+
         try {
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
-            
+
             if (!$tenant_db) {
                 throw new \Exception("Error de conexión con la base de datos.");
             }
@@ -355,7 +355,7 @@
                 $tenant_db->real_escape_string($campo),
                 $tenant_db->real_escape_string($tabla)
             );
-            
+
             $sql_consecutivo = $tenant_db->prepare($query);
 
             if (!$sql_consecutivo) {
@@ -367,13 +367,13 @@
             }
 
             $result = $sql_consecutivo->get_result();
-            
+
             if (!$result) {
                 throw new \Exception("Error al obtener el resultado.");
             }
 
             $row = $result->fetch_assoc();
-            
+
             if (!$row) {
                 return 1; // Si no hay registros, comenzar en 1
             }
@@ -402,6 +402,7 @@
         $con = new Mysql();
         $sql = "SELECT $campo AS id FROM $tabla";
         $request = $con->select_all($sql);
+        sort($request);
         return $request;
     }
     function validRoutePermits(string $shortcut,int $idUser,bool $flag = false){
