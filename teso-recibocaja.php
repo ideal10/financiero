@@ -730,8 +730,11 @@ require __DIR__ . '/vendor/autoload.php';
                                     $result = $stmt->get_result();
                                     $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
 
-                                    $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
-                                    $stmt->bind_param('ii', $_POST['idrecaudo'], $_POST['idrecaudo']);
+                                    //$stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
+                                    $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = JSON_REPLACE(`data`, \'$.factura_pagada\', true) WHERE `id` = ?');
+                                    $stmt->bind_param('i', $_POST['idrecaudo']);
+
+                                    //$stmt->bind_param('ii', $_POST['idrecaudo'], $_POST['idrecaudo']);
                                     if (! $stmt->execute()) {
                                         echo($tenant_db->error);
                                     }
