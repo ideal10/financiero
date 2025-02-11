@@ -87,6 +87,7 @@ var app = new Vue({
                     vigencia:objData.data.vigencia,
                     estado:objData.data.estado,
                     comprobante:objData.data.comprobante,
+                    reversado:objData.data.reversado
                 };
                 this.txtFecha = objData.data.fecha;
                 this.objTercero = {codigo:objData.data.codigo,nombre:objData.data.nombre};
@@ -152,7 +153,8 @@ var app = new Vue({
                     formData.append("movimiento",app.selectMovimiento);
                     formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("descripcion_rev",app.txtDescripcionRev);
-                    formData.append("nomina_rev",app.selectRevLiquidacion);
+                    formData.append("nomina_rev",app.arrAprobados.filter(function(e){return e.id == app.selectRevLiquidacion})[0].nomina);
+                    formData.append("aprobado",app.selectRevLiquidacion);
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();

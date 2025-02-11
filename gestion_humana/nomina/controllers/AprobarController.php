@@ -11,7 +11,7 @@
                 $arrLiquidacion = json_decode($_POST['liquidacion'],true);
                 $intMovimiento = intval($_POST['movimiento']);
                 if($intMovimiento == 201){
-                    if(empty($arrTercero['tercero']) || empty($arrLiquidacion['cdp'])){
+                    if(empty($arrTercero) || empty($arrLiquidacion)){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else if($arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_cdp'] || $arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_rp'] ){
                         $arrResponse = array("status"=>false,"msg"=>"El valor de la solicitud, CDP y RP deben ser iguales.");
@@ -46,7 +46,23 @@
                         $strDescripcion = strClean($_POST['descripcion_rev']);
                         $intNomina = intval($_POST['nomina_rev']);
                         $strFecha = strClean($_POST['fecha_rev']);
-                        $request = $this->insertReversar($strDescripcion,$intNomina,$strFecha);
+                        $intAprobado = intval($_POST['aprobado']);
+                        $request = $this->insertReversar($strDescripcion,$intNomina,$strFecha,$intAprobado);
+                        if($request > 0){
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$request);
+                        }else if($request == "aprob"){
+                            $arrResponse = array("status"=>false,"msg"=>"Error al actualizar la aprobación");
+                        }else if($request == "aprov_rev"){
+                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar la aprobación reversada");
+                        }else if($request == "comp_det"){
+                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
+                        }else if($request == "comp"){
+                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
+                        }else if($request == "existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro.");
+                        }else if($request == "egreso"){
+                            $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$intNomina." ya tiene egreso, no puede reversar.");
+                        }
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -59,15 +75,6 @@
             if($total > 0){
                 $arrSectores = $this->selectCuentasSectores();
                 $arrParametros = $this->selectParametrosNomina();
-                /*$arrVariablesPara = $this->selectVariablesPara();
-                $arrPension = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 25;}))[0];
-                $arrSalud = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 26;}))[0];
-                $arrCcf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 28;}))[0];
-                $arrArl = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 29;}))[0];
-                $arrIcbf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 30;}))[0];
-                $arrSena = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 31;}))[0];
-                $arrEsap = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 32;}))[0];
-                $arrInst = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 33;}))[0];*/
                 for ($i=0; $i < $total ; $i++) {
                     $det = $detalle[$i];
                     $det['cuenta_sector'] ="";
@@ -103,15 +110,6 @@
                     }else{
                         $det['cod_pago'] = $det['funcionamiento'];
                     }
-                    /*
-                    $pensionTipo = $det['ptto_para'] =="IN" ? $arrPension['inversion'] : $det['ptto_para'] =="F" ? $arrPension['funcionamiento'] : $arrPension['comercial'];
-                    $saludTipo = $det['ptto_para'] =="IN" ? $arrSalud['inversion'] : $det['ptto_para'] =="F" ? $arrSalud['funcionamiento'] : $arrSalud['comercial'];
-                    $ccfTipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['comercial'];
-                    $arlTipo = $det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['comercial'];
-                    $icbfTipo = $det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['comercial'];
-                    $senaTipo = $det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['comercial'];
-                    $esapTipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial'];
-                    $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial'];*/
 
                     /********************************Salarios y otros pagos*********************************** */
                     //Salarios
@@ -328,7 +326,7 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("humnomina_aprobado","id_aprob"));
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("humnomina_aprobado","id_aprob","tipo_mov",201));
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("humnomina_aprobado ","id_aprob")-1);
                 }
