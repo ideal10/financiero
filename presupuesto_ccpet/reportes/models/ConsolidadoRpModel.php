@@ -46,7 +46,7 @@
             $this->strDependencia = $strDependencia;
             $this->strTipo = $strTipo;
 
-            $sql = "SELECT DISTINCT det.consvigencia as rp,
+            $sql = "SELECT DISTINCT cab.consvigencia as rp,
             cab.idcdp as cdp,
             cab.detalle as objeto,
             det.vigencia,
@@ -63,7 +63,6 @@
             det.codigo_vigenciag as vigencia_gasto,
             det.medio_pago,
             cta.nombre as nombre_cuenta,
-            coalesce(pro.nombre,'') as nombre_proyecto,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
@@ -72,16 +71,27 @@
             FROM ccpetrp cab
             INNER JOIN ccpetrp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
             LEFT JOIN cuentasccpet cta ON det.cuenta = cta.codigo AND cta.version = $this->intVersion
-            LEFT JOIN ccpproyectospresupuesto pro ON det.bpim = pro.codigo
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE det.area LIKE '$this->strArea%'
             AND det.seccion_presupuestal LIKE '$this->strDependencia%'
             AND det.cuenta LIKE '$this->strTipo%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.tipo_mov = '201' AND cab.tipo_mov = '201'
-            GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,det.codigo_vigenciag,det.medio_pago,cab.consvigencia
+            GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,
+            det.codigo_vigenciag,det.medio_pago,det.productoservicio,cab.consvigencia,cab.vigencia
             ORDER BY cab.consvigencia DESC";
+            //dep($sql);exit;
             $request = $this->select_all($sql);
+            $total = count($request);
+            if($total > 0){
+                $arrProyectos = $this->select_all("SELECT * FROM ccpproyectospresupuesto");
+                for ($i=0; $i < $total ; $i++) {
+                    $det = $request[$i];
+                    $data = array_values(array_filter($arrProyectos,function($e)use($det){return $e['codigo'] == $det['bpin'];}))[0];
+                    $det['nombre_proyecto'] = $data['nombre'];
+                    $request[$i] = $det;
+                }
+            }
             return $request;
         }
         public function selectSaldoRp($id,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valor){
