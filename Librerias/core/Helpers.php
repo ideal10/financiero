@@ -398,9 +398,10 @@
         $consecutivo = $request["consecutivo"] + 1;
         return $consecutivo;
     }
-    function getConsecutivos(string $tabla, string $campo){
+    function getConsecutivos(string $tabla, string $campo,string $campoMov="",string $mov = ""){
+        $mov= $mov !="" ? " WHERE $campoMov = '$mov'" : "";
         $con = new Mysql();
-        $sql = "SELECT $campo AS id FROM $tabla";
+        $sql = "SELECT $campo AS id FROM $tabla $mov";
         $request = $con->select_all($sql);
         sort($request);
         return $request;
