@@ -6,6 +6,8 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	class MYPDF extends TCPDF {
+        public $hechoPor = '';
+
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -73,9 +75,8 @@
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
 
-            $data = json_decode($_POST['data'],true);
-
-            $vigencia = $data[0]["vigencia"];
+            $arrData = json_decode($_POST['data'],true);
+            $vigencia = $arrData[0]["vigencia"];
             //Firmas
             $firmas = [];
             $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '8' AND vigencia = '$vigencia'";
@@ -180,12 +181,14 @@
             $respcc=mysqli_query($linkbd, $sqlrcc);
             $rowcc=mysqli_fetch_row($respcc);
 
-			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 10, 'Hecho por: '. $this->hechoPor, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
             $this->Cell(20, 10, 'Página ' . $this->getPageNumGroupAlias() . ' de ' . $this->getPageGroupAlias(), 0, false, 'C');
+
+           
 		}
 	}
 
@@ -194,7 +197,7 @@
     define("CONSECUTIVO", $_POST["consecutivo"]);
     define("FECHA", $_POST["fechaSolicitud"]);
     define("VENCIMIENTO", $_POST["fechaVencimiento"]);
-    define("MOV","101");
+    define("MOV",1);
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
     $pdf->SetDocInfoUnicode (true);
     // set document information
@@ -241,6 +244,9 @@
         $docBeneficiario = $d["docBeneficiario"];
         $nomBeneficiario = $d["nombre"];
         $estado = $d["estado"];
+        $sql_hecho = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$d[usuario]' LIMIT 1";
+        $row_hecho = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_hecho));
+        $pdf->hechoPor  = $row_hecho["nom_usu"];
 
         $arrRetenciones = $d["retenciones"];
 
