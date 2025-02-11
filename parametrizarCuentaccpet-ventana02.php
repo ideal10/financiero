@@ -115,7 +115,7 @@
                         }
                         for($x = 0; $x < count($cuentasDebito); $x++)
                         {
-                            $nombreCuentaContable = buscacuenta($cuentasDebito[0]);
+                            $nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
 
                             $con2 = $con + $_POST['numpos'];
                             echo"
@@ -165,6 +165,13 @@
                                 if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
                                 {
                                     $nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
+
+                                    $sqlrCuentaContableC = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."' AND credito = 'S'";
+
+                                    $resCuentaContableC = mysqli_query($linkbd, $sqlrCuentaContableC);
+                                    $rowCuentaContableC = mysqli_fetch_row($resCuentaContableC);
+
+                                    $cuentasCredito[$x] = $rowCuentaContableC[0] != '' ? $rowCuentaContableC[0] : $cuentasCredito[$x];
 
                                     $con2=$con+ $_POST['numpos'];
                                     echo"
