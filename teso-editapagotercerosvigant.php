@@ -176,9 +176,18 @@
 				}
 			}
 
-			function pdf()
+			function pdfMunicipal()
 			{
 				document.form2.action="teso-pagoterceros-vigantpdf";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+
+			function pdfDepartamental()
+			{
+				document.form2.action="teso-otrosEgresosDptalPdf.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -263,7 +272,21 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>  
-					<a onClick="pdf()" class="mgbt"> <img src="imagenes/print.png" title="Imprimir"/></a>
+					<?php 
+					$sqlr = "SELECT orden FROM configbasica";
+					$resr = mysqli_query($linkbd, $sqlr);
+					$rowr = mysqli_fetch_array($resr);
+					$orden = $rowr['orden'];
+					if ($orden == 'Dptal') {
+					?>
+						<a onClick="pdfDepartamental()" class="mgbt"> <img src="imagenes/print.png" title="Imprimir"/></a>
+					<?php
+            		}else{
+                	?>
+						<a onClick="pdfMunicipal()" class="mgbt"> <img src="imagenes/print.png" title="Imprimir"/></a>
+					<?php
+            		}
+            		?>
 					<a onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
 				</td>
 			</tr>		  

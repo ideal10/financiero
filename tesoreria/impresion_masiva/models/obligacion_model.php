@@ -7,7 +7,7 @@
     class obligacionModel extends Mysql {
         /* Read data */
         public function get_obligaciones($params) {
-            $critConse = "";
+            $critConse = $critFecha = $critBeneficiario = "";
             if ($params["consecutivoIni"] && $params["consecutivoFin"]) {
                 $critConse = "AND orden.id_orden BETWEEN $params[consecutivoIni] AND $params[consecutivoFin] ";
             }
@@ -34,13 +34,14 @@
             orden.iva AS valor_iva,
             orden.tercero AS docBeneficiario,
             orden.estado,
+            orden.user AS usuario,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre
             FROM tesoordenpago AS orden
             INNER JOIN terceros AS t
             ON orden.tercero = t.cedulanit
-            WHERE tipo_mov = '201'
+            WHERE orden.tipo_mov = '201'
             $critConse $critFecha $critBeneficiario";  
             $data = $this->select_all($sql);
 
