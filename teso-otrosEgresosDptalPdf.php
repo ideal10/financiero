@@ -286,7 +286,9 @@
     $row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
 
     $documento = $row_auditoria["cedula"];
-    $nombre = buscatercero($documento);
+    $sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
+    $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+    $nombre = $row_nombre["nom_usu"];
 
 
     $pdf->ln(15);
