@@ -399,7 +399,7 @@
         return $consecutivo;
     }
     function getConsecutivos(string $tabla, string $campo,string $campoMov="",string $mov = ""){
-        $mov= $mov !="" ? " WHERE $campoMov = '$mov'" : "";
+        $mov= $campoMov !="" && $mov !="" ? " WHERE $campoMov = '$mov'" : "";
         $con = new Mysql();
         $sql = "SELECT $campo AS id FROM $tabla $mov";
         $request = $con->select_all($sql);
