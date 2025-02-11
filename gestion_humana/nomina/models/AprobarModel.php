@@ -13,13 +13,14 @@
         private $strFechaFinal;
         private $strCodigo;
         private $strLiquidacion;
-        private $intVersion;
+        private $strDescripcion;
         private $intMovimiento;
+        private $intTipoComp;
+        private $intValor;
 
         function __construct(){
             parent::__construct();
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
-            $this->intVersion = getVersionGastosCcpet();
         }
         public function selectAprobados(){
             $sql = "SELECT id_nom as nomina FROM humnomina_aprobado  WHERE estado = 'S' AND tipo_mov = '201' AND vigencia = $this->intVigencia";
@@ -161,12 +162,15 @@
             }
             return $return;
         }
-        public function insertComprobanteCab(int $strLiquidacion,string $strMes,string $strFecha){
+        public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,string $strFecha,int $intTipoComp,$intValor = 0){
             $this->strLiquidacion = $strLiquidacion;
-            $descripcion = "CAUSACION $this->strLiquidacion MES $strMes";
+            $this->strDescripcion = $strDescripcion;
+            $this->strFecha = $strFecha;
+            $this->intTipoComp = $intTipoComp;
+            $this->intValor = $intValor;
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            $data = array($strLiquidacion, 4, $strFecha, $descripcion, 0, 0, 0, 0, 1);
+            $data = array($this->strDescripcion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1);
             $request = $this->insert($sql,$data);
             return $request;
         }
@@ -203,6 +207,12 @@
                     $this->insert($sql,$data);
                 }
             }
+        }
+        public function insertReversar(string $strDescripcion,int $strLiquidacion,string $strFecha){
+            $this->strFecha = $strFecha;
+            $this->strDescripcion = $strDescripcion;
+            $this->strLiquidacion = $strLiquidacion;
+            $this->insertComprobanteCab($this->strLiquidacion,$this->strDescripcion,$this->strFecha,4);
         }
         public function updateStatus(int $intConsecutivo, int $strLiquidacion){
             $this->intConsecutivo = $intConsecutivo;

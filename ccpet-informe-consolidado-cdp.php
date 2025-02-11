@@ -109,6 +109,7 @@
                                 <th>Descripción</th>
                                 <th class="text-center">Fecha expedición</th>
                                 <th>Solicitante</th>
+                                <th>Objeto</th>
                                 <th>Disponibilidad</th>
                                 <th>Comprometido</th>
                                 <th>Obligaciones</th>
@@ -122,13 +123,14 @@
                                 <td>{{data.descripcion}}</td>
                                 <td class="text-center">{{data.fecha}}</td>
                                 <td>{{data.solicita}}</td>
+                                <td>{{data.objeto}}</td>
                                 <td class="text-right">{{data.format_cdp}}</td>
                                 <td class="text-right">{{data.format_rp}}</td>
                                 <td class="text-right">{{data.format_obligacion}}</td>
                                 <td class="text-right">{{data.format_egreso}}</td>
                             </tr>
                             <tr  class="bg-secondary fw-bold text-right">
-                                <td colspan="5">Total:</td>
+                                <td colspan="6">Total:</td>
                                 <td >{{arrTotal.format_cdp}}</td>
                                 <td >{{arrTotal.format_rp}}</td>
                                 <td >{{arrTotal.format_obligacion}}</td>

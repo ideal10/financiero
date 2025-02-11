@@ -62,7 +62,8 @@
             cta.nombre as nombre_cuenta,
             coalesce(pro.nombre,'') as nombre_proyecto,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
-            cab.solicita
+            cab.solicita,
+            cab.objeto
             FROM ccpetcdp cab
             INNER JOIN ccpetcdp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
             LEFT JOIN cuentasccpet cta ON det.cuenta = cta.codigo AND cta.version = $this->intVersion

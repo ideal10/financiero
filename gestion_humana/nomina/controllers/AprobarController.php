@@ -9,32 +9,44 @@
             if(!empty($_SESSION)){
                 $arrTercero = json_decode($_POST['tercero'],true);
                 $arrLiquidacion = json_decode($_POST['liquidacion'],true);
-                if(empty($arrTercero) || empty($arrLiquidacion)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                }else if($arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_cdp'] || $arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_rp'] ){
-                    $arrResponse = array("status"=>false,"msg"=>"El valor de la solicitud, CDP y RP deben ser iguales.");
-                }else{
-                    $strFecha = strClean($_POST['fecha']);
-                    $intMes = intval($arrLiquidacion['mes']);
-                    $intMes = $intMes < 10 ? "0".$intMes : $intMes;
-                    $strMes = getMeses()[$intMes];
-                    $intMovimiento = intval($_POST['movimiento']);
-                    $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
-                    if($request > 0){
-                        $requestComp = $this->insertComprobanteCab($arrLiquidacion['nomina'],$strMes,$strFecha);
-                        if($requestComp > 0){
-                            insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                            $detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
-                            $detalle = $this->orderData($detalle,$strMes);
-                            $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
-                        }
-                    }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
+                $intMovimiento = intval($_POST['movimiento']);
+                if($intMovimiento == 201){
+                    if(empty($arrTercero['tercero']) || empty($arrLiquidacion['cdp'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    }else if($arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_cdp'] || $arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_rp'] ){
+                        $arrResponse = array("status"=>false,"msg"=>"El valor de la solicitud, CDP y RP deben ser iguales.");
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $strFecha = strClean($_POST['fecha']);
+                        $intMes = intval($arrLiquidacion['mes']);
+                        $intMes = $intMes < 10 ? "0".$intMes : $intMes;
+                        $strMes = getMeses()[$intMes];
+                        $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
+                        if($request > 0){
+                            $descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $strMes";
+                            $requestComp = $this->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,$strFecha,4);
+                            if($requestComp > 0){
+                                insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
+                                $detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
+                                $detalle = $this->orderData($detalle,$strMes);
+                                $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
+                            }
+                        }else if($request =="existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        }
+                    }
+                }else{
+                    if(empty($_POST['descripcion_rev']) || empty($_POST['nomina_rev'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    }else{
+                        $strDescripcion = strClean($_POST['descripcion_rev']);
+                        $intNomina = intval($_POST['nomina_rev']);
+                        $strFecha = strClean($_POST['fecha_rev']);
+                        $request = $this->insertReversar($strDescripcion,$intNomina,$strFecha);
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
