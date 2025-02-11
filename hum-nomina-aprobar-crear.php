@@ -144,10 +144,10 @@
                             <input type="date" v-model="txtFechaRev">
                         </div>
                         <div class="form-control pb-3">
-                            <label class="form-label">Liquidaciones <span class="text-danger fw-bolder">*</span>:</label>
+                            <label class="form-label">Aprobadas <span class="text-danger fw-bolder">*</span>:</label>
                             <select v-model="selectRevLiquidacion">
                                 <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrAprobados" :key="index">{{data.nomina}}</option>
+                                <option v-for="(data,index) in arrAprobados" :key="index" :value="data.id">{{"Aprobación "+data.id+" - liquidacion "+data.nomina}}</option>
                             </select>
                         </div>
                     </div>

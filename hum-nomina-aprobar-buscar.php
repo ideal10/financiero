@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto</title>
+		<title>:: IDEAL 10 - Gestión humana</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -117,7 +117,9 @@
                                 <td class="text-center">{{data.rp}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 'S' && data.comprobante == 0  ? 'badge-success' : data.comprobante != 0 ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.comprobante == 0 ? 'Activo' :data.comprobante!= 0 ? 'Pagado' : 'Anulado'}}</span>
+                                    <span :class="[data.estado == 'S' && data.comprobante == 0  ? 'badge-success' : data.comprobante != 0 ? 'badge-primary' : 'badge-danger']"class="badge">
+                                    {{ data.estado == 'S' && data.comprobante == 0 ? 'Activo' :data.comprobante!= 0 ? 'Pagado' :  data.estado == 'R' ? 'Reversado' : 'Anulado'}}
+                                </span>
                                 </td>
                                 <td>
                                     <div class="d-flex justify-center" v-if="data.estado == 'S' && data.comprobante == 0">

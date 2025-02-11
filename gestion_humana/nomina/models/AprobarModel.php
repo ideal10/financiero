@@ -16,6 +16,7 @@
         private $strDescripcion;
         private $intMovimiento;
         private $intTipoComp;
+        private $intIdComp;
         private $intValor;
 
         function __construct(){
@@ -23,7 +24,7 @@
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
         }
         public function selectAprobados(){
-            $sql = "SELECT id_nom as nomina FROM humnomina_aprobado  WHERE estado = 'S' AND tipo_mov = '201' AND vigencia = $this->intVigencia";
+            $sql = "SELECT id_nom as nomina,id_aprob as id FROM humnomina_aprobado  WHERE estado = 'S' AND tipo_mov = '201' AND vigencia = $this->intVigencia";
             $request = $this->select_all($sql);
             $total = count($request);
             $arrData = [];
@@ -170,7 +171,7 @@
             $this->intValor = $intValor;
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            $data = array($this->strDescripcion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1);
+            $data = array($this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1);
             $request = $this->insert($sql,$data);
             return $request;
         }
@@ -208,11 +209,94 @@
                 }
             }
         }
-        public function insertReversar(string $strDescripcion,int $strLiquidacion,string $strFecha){
+        public function insertReversar(string $strDescripcion,int $strLiquidacion,string $strFecha, int $intAprobado){
             $this->strFecha = $strFecha;
             $this->strDescripcion = $strDescripcion;
             $this->strLiquidacion = $strLiquidacion;
-            $this->insertComprobanteCab($this->strLiquidacion,$this->strDescripcion,$this->strFecha,4);
+            $sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion";
+            $request = $this->select($sql);
+            $return ="";
+            if(empty($request)){
+                $sql  = "SELECT * FROM humnomina_aprobado WHERE tipo_mov = '201' AND estado = 'R' AND id_aprob = $intAprobado";
+                $request = $this->select($sql);
+                if(empty($request)){
+                    $sql  = "SELECT * FROM humnomina_aprobado WHERE tipo_mov = '201' AND estado = 'S' AND id_nom=$this->strLiquidacion";
+                    $request = $this->select($sql);
+                    $arrAprob = $request;
+                    $this->intConsecutivo = $arrAprob['id_aprob'];
+                    $sql = "SELECT det.id_comp,
+                    det.cuenta,
+                    det.tercero,
+                    det.centrocosto,
+                    det.detalle,
+                    det.valdebito,
+                    det.valcredito,
+                    det.vigencia,
+                    det.tipo_comp,
+                    det.numerotipo
+                    FROM comprobante_cab cab
+                    INNER JOIN comprobante_det det ON cab.numerotipo = det.numerotipo AND cab.tipo_comp = det.tipo_comp
+                    WHERE cab.estado = 1 AND det.estado = 1 AND cab.numerotipo = $this->strLiquidacion AND cab.tipo_comp = 4";
+                    $arrCompDet = $this->select_all($sql);
+                    $this->intIdComp = $this->insertComprobanteCab($this->strLiquidacion,$this->strDescripcion,$this->strFecha,2004);
+                    if($this->intIdComp > 0){
+                        $sql ="UPDATE humnomina_aprobado SET estado = ? WHERE id_aprob = $this->intConsecutivo";
+                        $request = $this->update($sql,['R']);
+                        if($request > 0){
+                            $this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
+                            $sql = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,id_rp,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                            $arrData = [
+                                $this->intConsecutivo,
+                                $this->strLiquidacion,
+                                $this->strFecha,
+                                $arrAprob['id_rp'],
+                                "R",
+                                "401",
+                                $arrAprob['id_cdp'],
+                                $arrAprob['tercero'],
+                                $arrAprob['vigencia'],
+                                $arrAprob['id_solicitud'],
+                                $this->strDescripcion
+                            ];
+                            $request = $this->insert($sql,$arrData);
+                            if($request > 0){
+                                foreach ($arrCompDet as $comp) {
+                                    $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+                                    VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                                    $data = [
+                                        "200".$comp['id_comp'],
+                                        $comp['cuenta'],
+                                        $comp['tercero'],
+                                        $comp['centrocosto'],
+                                        $comp['detalle'],
+                                        $comp['valcredito'],
+                                        $comp['valdebito'],
+                                        1,
+                                        $this->intVigencia,
+                                        "2004",
+                                        $this->strLiquidacion,
+                                    ];
+                                    $req = $this->insert($sql,$data);
+                                    if($req == 0){$return = "comp_det"; break;}
+                                }
+                                $return = $this->intConsecutivo;
+                            }else{
+                                $return = "aprob_rev";
+                            }
+                        }else{
+                            $return = "aprob";
+                        }
+                    }else{
+                        $return = "comp";
+                    }
+                }else{
+                    $return = "existe";
+                }
+            }else{
+                $return = "egreso";
+            }
+            return $return;
         }
         public function updateStatus(int $intConsecutivo, int $strLiquidacion){
             $this->intConsecutivo = $intConsecutivo;
@@ -224,6 +308,7 @@
             if(empty($request)){
                 $sql = "UPDATE humnomina_aprobado SET estado = ? WHERE id_aprob = $this->intConsecutivo";
                 $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
+                $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
                 $this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
                 $request = $this->update($sql,['N']);
                 $return = $request;
@@ -247,6 +332,7 @@
             cab.fecha,
             cab.vigencia,
             cab.estado,
+            cab.tipo_mov,
             t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre
@@ -256,7 +342,7 @@
             LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            WHERE cab.id_aprob = $this->intConsecutivo";
+            WHERE cab.id_aprob = $this->intConsecutivo AND cab.tipo_mov = '201'";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request['nomina']}";
@@ -265,6 +351,7 @@
                 $request['format_solicitud'] = formatNum($request['total_solicitud']);
                 $request['format_cdp'] = formatNum($request['total_cdp']);
                 $request['format_rp'] = formatNum($request['total_rp']);
+                $request['reversado'] = $this->select("SELECT * FROM humnomina_aprobado WHERE id_aprob = $this->intConsecutivo AND tipo_mov = '401'");
             }
             return $request;
         }
@@ -289,14 +376,15 @@
             cab.fecha as fecha_n,
             t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-            ELSE t.razonsocial END AS nombre
+            ELSE t.razonsocial END AS nombre,
+            cab.tipo_mov
             FROM humnomina_aprobado cab
             LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.id_nom LIKE '$this->strLiquidacion%'
-            AND cab.id_aprob LIKE '$this->strCodigo%' ORDER BY cab.id_aprob DESC ";
+            AND cab.id_aprob LIKE '$this->strCodigo%' AND cab.tipo_mov = '201' ORDER BY cab.id_aprob DESC ";
             $request = $this->select_all($sql);
             $total = count($request);
             if($total > 0){
