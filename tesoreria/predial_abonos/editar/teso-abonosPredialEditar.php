@@ -48,11 +48,13 @@ class Plantilla{
     }
     public function selectCabecera($id){
 
-        $sql = "SELECT tb.id_abono as idabono,tb.idacuerdo,tb.concepto, tb.valortotal,
-            tb.cierre as liquidacion,tb.recibo, ta.codcatastral, ta.tercero,
+        $sql = "SELECT tb.id_abono as idabono,tb.idacuerdo,tb.concepto, tb.valortotal,tb.recaudado,tb.cuentabanco,tb.cuentacaja,
+            tb.cierre as liquidacion,tb.recibo, ta.codcatastral, ta.tercero,cta.ncuentaban as cuenta_banco,t.razonsocial as nombre_banco,
             DATE_FORMAT(tb.fecha,'%d/%m/%Y') as fecha,tb.tipomovimiento
             FROM tesoabono tb
             INNER JOIN tesoacuerdopredial ta ON tb.idacuerdo = ta.idacuerdo
+            LEFT JOIN tesobancosctas cta ON tb.cuentabanco = cta.cuenta
+            LEFT JOIN terceros t ON cta.tercero = t.cedulanit
             WHERE tb.estado = 'S' AND tb.id_abono = $id";
         $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
         $documento = strClean($request['tercero']);
