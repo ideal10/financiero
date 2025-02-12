@@ -404,30 +404,32 @@
     $pdf->MultiCell(40,5,"$".number_format($valorAPagar, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->ln();
-    $pdf->SetFont('helvetica','B',8);
-    $pdf->SetFillColor(153,221,255);
-    $pdf->MultiCell(190,5,"RETENCIONES APLICADAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->ln();
-    $pdf->MultiCell(80,10,"Nombre retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(30,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(40,10,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(40,10,"Valor retención","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->ln();
-
-    for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
-        $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
-        $pdf->SetFont('helvetica','',8);
-        $pdf->SetFillColor(255,255,255);
-        $pdf->MultiCell(80,$height,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,$height,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,$height,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,$height,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
-
+    if (!empty($arrNombreDescuentos)) {
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,5,"RETENCIONES APLICADAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-
-        $getY = $pdf->getY();
-        if ($getY > 220) {
-            $pdf->AddPage();
+        $pdf->MultiCell(80,10,"Nombre retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,10,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,10,"Valor retención","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+    
+        for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
+            $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
+            $pdf->SetFont('helvetica','',8);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->MultiCell(80,$height,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$height,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$height,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+    
+            $pdf->ln();
+    
+            $getY = $pdf->getY();
+            if ($getY > 220) {
+                $pdf->AddPage();
+            }
         }
     }
 
