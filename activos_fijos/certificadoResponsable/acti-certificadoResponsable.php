@@ -69,7 +69,7 @@
             $filtro = "AND area = '$codDependencia'";
         }
 
-        $sqlPlacas = "SELECT placa FROM acticrearact_det_responsable WHERE tercero = '$documento' ORDER BY placa ASC";
+        $sqlPlacas = "SELECT placa FROM acticrearact_det_responsable WHERE tercero = '$documento' AND estado = 'S' ORDER BY placa ASC";
         $resPlacas = mysqli_query($linkbd, $sqlPlacas);
         $placas = mysqli_fetch_all($resPlacas);
         

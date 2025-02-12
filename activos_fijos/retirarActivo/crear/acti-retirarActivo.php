@@ -170,8 +170,11 @@
     
                         $sql_estado = "UPDATE acticrearact_det SET estado = ? WHERE placa = '$activo[placa]'";
                         $value_estado = ["N"];
-    
+
+                        $sql_estado_tercero = "UPDATE acticrearact_det_responsable SET estado = ? WHERE placa = '$activo[placa]'";
+                        
                         $this->update($sql_estado, $value_estado);
+                        $this->update($sql_estado_tercero, $value_estado);
     
                         $sql_comprobante_det = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                         
